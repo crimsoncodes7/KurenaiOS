@@ -500,12 +500,11 @@ Console.WriteLine(ways[n]);
 
 Console.WriteLine(worked <= n ? "within budget" : "over budget");` },
     "D3.11-shifts": { lesson: "D3.11", title: "Two evenings off", tier: "core", minutes: 25, concepts: ["dp-rebuild", "dp-recurrence"],
-      statement: ["Shifts again, with a stricter rule: after an evening of work you need **two** evenings off. Read one line with the pay of each evening, whole numbers of 0 or more.", "Print the most you can earn, then a line with the evenings to work, counted from 1 and in order. When leaving an evening out gives just as much as taking it, leave it out. If no evening is worked, print `none`."],
+      statement: ["Shifts again, with a stricter rule: after an evening of work you need **two** evenings off. Read one line with the pay of each evening, whole numbers of 0 or more.", "Print the most you can earn, then a line with the evenings to work, counted from 1 and in order. Several choices may be equally good. Decide from the last evening back to the first: when leaving an evening out gives just as much as taking it, leave it out. If no evening is worked, print `none`."],
       starter: C`int[] pay = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
 `,
       examples: [{ stdin: "6 9 7 2 8", out: "17\n2 5" }, { stdin: "3 3", out: "3\n1" }],
       hidden: [{ stdin: "0 0 0", out: "0\nnone" }, { stdin: "5", out: "5\n1" }, { stdin: "1 2 3 4 5 6 7 8 9 10", out: "22\n1 4 7 10" }, { stdin: "10 1 1 9 9 1 10 8", out: "29\n1 4 7" }, { stdin: Array.from({ length: 120 }, function (_, i) { return (i * 37 + 11) % 23; }).join(" "), out: "586\n1 5 10 13 16 19 23 26 29 33 36 39 42 46 49 52 56 59 62 65 69 72 75 79 82 85 88 92 95 98 102 105 110 113 116 120" }],
-      rules: [uses(/for\s*\(|while\s*\(/, "Fill the table, then walk back, with loops.")],
       hints: ["best[i] is the most from the first i evenings. Leave evening i: best[i - 1]. Take it: best[i - 3] + pay[i - 1], where an index below 0 counts as 0.", "Math.Max(0, i - 3) is a neat way to say \"or nothing before that\": best[0] is 0.", "Walk back from at = n: if best[at] == best[at - 1], at--; otherwise add at to the list and at -= 3. Reverse the list."],
       answer: C`int[] pay = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
 int[] best = new int[pay.Length + 1];    // best[i]: the most from the first i evenings
@@ -528,7 +527,7 @@ Console.WriteLine(chosen.Count == 0 ? "none" : string.Join(" ", chosen));` },
 string message = Console.ReadLine() ?? "";
 `,
       examples: [{ stdin: "tea team mate ate am\nteamate", out: "2" }, { stdin: "tea milk\nteatoast", out: "cannot" }],
-      hidden: [{ stdin: "a ab abc c bc\nabcabc", out: "2" }, { stdin: "aa aaa\naaaaaaa", out: "3" }, { stdin: "go\ngogogo", out: "3" }, { stdin: "a aa aaa aaaa\n" + times("a", 199) + "b", out: "cannot" }],
+      hidden: [{ stdin: "a ab abc c bc\nabcabc", out: "2" }, { stdin: "aa aaa\naaaaaaa", out: "3" }, { stdin: "go\ngogogo", out: "3" }, { stdin: "a aa aaa aaaa\n" + times("a", 100) + "b" + times("a", 99), out: "cannot" }],
       hints: ["fewest[i] is the smallest number of words that make the first i letters. fewest[0] is 0. Mark \"impossible\" with null, or with a number larger than any answer.", "To fill fewest[i], try each word as the LAST word: it must end at i, and the letters before it must be possible.", "The test: w.Length <= i && fewest[i - w.Length] is possible && string.CompareOrdinal(message, i - w.Length, w, 0, w.Length) == 0. Then take the smaller of fewest[i] and that cell + 1."],
       answer: C`string[] words = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 string message = Console.ReadLine() ?? "";
@@ -1028,7 +1027,7 @@ foreach (string line in lines) Console.WriteLine(line);`, out: "+ tea\n  bread\n
       ["Edit distance: what do row 0 and column 0 hold, and why?", "0, 1, 2, 3 …: from an empty text you insert every letter; to an empty text you delete every letter."],
       ["Why does the cell (i, j) compare a[i - 1] with b[j - 1]?", "Row i is about the first i letters, and the last of them has index i − 1."],
       ["What is the cost of comparing two texts of n and m letters with a table?", "O(n × m) time. Memory is the same, or O(m) if you keep one row."],
-      ["How do you get a diff out of an LCS table?", "Walk back from the last cell: diagonal is kept, up is removed, left is added; then reverse."],
+      ["How do you get a diff out of an LCS table?", "With the old text down the side, walk back from the last cell: diagonal is kept, up is removed, left is added; then reverse."],
       ["With one row, which old value must you save, and why?", "The diagonal: the cell to the left has already been overwritten when you need its old value."]
     ],
     quiz: [
@@ -1050,7 +1049,7 @@ while ((typed = Console.ReadLine()) is not null && typed != "")
 `,
       examples: [{ stdin: "receive recipe relive\nrecipi\nrelive\nrelieve", out: "recipi: recipe (1)\nrelive: ok\nrelieve: relive (1)" }, { stdin: "cat cot cut dog\nct\nzebra", out: "ct: cat cot cut (1)\nzebra: no idea" }],
       hidden: [{ stdin: "a b\nabc\nabcd", out: "abc: a b (2)\nabcd: no idea" }, { stdin: "planet plane plant\nplanets\nplan\nplaent", out: "planets: planet (1)\nplan: plane plant (1)\nplaent: plant (1)" }],
-      rules: [uses(/Math\.Min|\.Min\s*\(/, "Take the smallest of three neighbours."), noUse(/Contains\s*\(\s*typed\s*\[/, "Compare with an edit distance table, not letter by letter.")],
+      rules: [noUse(/Contains\s*\(\s*typed\s*\[/, "Compare with an edit distance table, not letter by letter.")],
       hints: ["Write static int Distance(string a, string b) first and try it on one pair.", "int[] far = known.Select(w => Distance(typed, w)).ToArray(); then int best = far.Min();", "best 0: ok. best > 2: no idea. Otherwise the words with far[k] == best: known.Where((w, k) => far[k] == best)."],
       answer: C`string[] known = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 string? typed;
@@ -1086,7 +1085,7 @@ string[] b = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmpt
 `,
       examples: [{ stdin: "5 1 9 2 7\n1 2 5 7 3", out: "3 in common\nremove 2, add 2" }],
       hidden: [{ stdin: "1 2 3\n\n", out: "0 in common\nremove 3, add 0" }, { stdin: "4 4\n4 4 4 4", out: "2 in common\nremove 0, add 2" }, { stdin: "1 2 3 4 5\n5 4 3 2 1", out: "1 in common\nremove 4, add 4" }, { stdin: Array.from({ length: 600 }, function (_, i) { return (i * 7) % 31; }).join(" ") + "\n" + Array.from({ length: 600 }, function (_, i) { return (i * 11) % 29; }).join(" "), out: "137 in common\nremove 463, add 463" }],
-      rules: [noUse(/\[\s*,\s*\]|\]\s*\[\s*\]|new\s+\w+\s*\[[^\]]*,[^\]]*\]/, "No two-dimensional table: keep one row or two.")],
+      rules: [noUse(/\[\s*,\s*\]|\]\s*\[\s*\]|new\s+\w+\s*\[(?:[^\](),]|\([^()]*\))*,/, "No two-dimensional table: keep one row or two.")],
       hints: ["row[j] is the LCS of the songs of a read so far and the first j songs of b. Its length is b.Length + 1.", "For each song of a: int diagonal = 0; for each j: int above = row[j]; then write row[j]; then diagonal = above.", "With L in common: remove a.Length - L, add b.Length - L."],
       answer: C`string[] a = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 string[] b = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1105,7 +1104,7 @@ int shared = row[^1];
 Console.WriteLine($"{shared} in common");
 Console.WriteLine($"remove {a.Length - shared}, add {b.Length - shared}");` },
     "D3.12-diff": { lesson: "D3.12", title: "What changed?", tier: "stretch", minutes: 30, concepts: ["dp-diff", "lcs"],
-      statement: ["Read two lines: the old and the new version of a sentence. Print one line with the changes, word by word: a word that was kept as it is, a removed word as `[-word]`, an added word as `[+word]`.", "Keep as many words as possible. On the walk back, when stepping left and stepping up are equally good, step **left** (an added word) first. So a removed word is printed before the word that took its place. If both lines are empty print `nothing`."],
+      statement: ["Read two lines: the old and the new version of a sentence. Print one line with the changes, word by word: a word that was kept as it is, a removed word as `[-word]`, an added word as `[+word]`.", "Keep as many words as possible. Walk back from the ends of both sentences: when the two words are the same, keep the word. When they differ, and stepping left and stepping up are equally good, step **left** (an added word). So a removed word is printed before the word that took its place. If both lines are empty print `nothing`."],
       starter: C`string[] old = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 string[] now = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 `,
@@ -1362,7 +1361,7 @@ Console.WriteLine($"{lighter} and {all - lighter}");`),
 }`),
       { ul: [
         "One more digit in the limit makes the table **ten times** longer. So the table is fast for small limits only. Such a cost is called **pseudo-polynomial**.",
-        "Nobody knows a method that is fast for every knapsack. It is one of the **intractable** problems of the specification: no polynomial-time solution is known.",
+        "Nobody knows a method that is fast for every knapsack. The specification calls such problems **intractable**: no polynomial-time solution is known.",
         "Large limits in round numbers can be made smaller first: 3,000 g and 4,500 g are 6 and 9 units of 500 g."
       ] },
       { h: "Possible or not, 64 totals at a time" },
@@ -1535,7 +1534,7 @@ Console.WriteLine(string.Join(" ", Enumerable.Range(1, 9).Where(t => fewest[t] >
   });
   K.add({ tasks: {
     "D3.13-evening": { lesson: "D3.13", title: "Ten hours before the exam", tier: "core", minutes: 25, concepts: ["knapsack"],
-      statement: ["Read the number of hours you have. Then read topics, one on each line, until an empty line: `name hours marks`.", "Print the most marks you can gain, each topic at most once, and then the topics to study, in the order they were given and separated by spaces. If nothing fits print `nothing`.", "Several choices may be equally good. Decide from the last topic back to the first: when leaving a topic out gives just as much, leave it out. The last test has 30 topics, too many to try every subset."],
+      statement: ["Read the number of hours you have. Then read topics, one on each line, until an empty line: `name hours marks`.", "Print the most marks you can gain, each topic at most once, and on the next line the topics to study, in the order they were given and separated by spaces. If nothing fits, print 0 and then `nothing` in place of the topics.", "Several choices may be equally good. Decide from the last topic back to the first: when leaving a topic out gives just as much, leave it out. The last test has 30 topics, too many to try every subset."],
       starter: C`int limit = int.Parse(Console.ReadLine() ?? "0");
 var topics = new List<(string Name, int Hours, int Marks)>();
 string? line;
@@ -1579,7 +1578,7 @@ for (int i = topics.Count; i > 0; i--)
 Console.WriteLine(best[topics.Count, limit]);
 Console.WriteLine(chosen.Count == 0 ? "nothing" : string.Join(" ", chosen));` },
     "D3.13-change": { lesson: "D3.13", title: "Change, two ways", tier: "core", minutes: 20, concepts: ["fewest-pieces", "counting-totals"],
-      statement: ["Read one line of coin values, then one amount for each line until an empty line. There are as many coins of each value as you like.", "For each amount print the fewest coins that make it exactly, and in how many ways it can be made when the order of the coins does **not** matter: `10: 2 coins, 3 ways`. Write `coins` and `ways` even for 1. If it cannot be made print `7: impossible`."],
+      statement: ["Read one line of coin values, then one amount for each line until an empty line. There are as many coins of each value as you like.", "For each amount print the fewest coins that make it exactly, and in how many ways it can be made when the order of the coins does **not** matter: `10: 2 coins, 4 ways`. Count the ways in a `long`. Write `coins` and `ways` even for 1. If it cannot be made print `7: impossible`."],
       starter: C`int[] coins = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -1621,7 +1620,7 @@ Console.WriteLine(steps <= (long)strengths.Length * (all / 2 + 1) ? "within budg
 `,
       examples: [{ stdin: "9 4 7 12 5", out: "18 and 19, difference 1\nwithin budget" }],
       hidden: [{ stdin: "10 1 1", out: "2 and 10, difference 8\nwithin budget" }, { stdin: "6", out: "0 and 6, difference 6\nwithin budget" }, { stdin: "8 8 8 8", out: "16 and 16, difference 0\nwithin budget" }, { stdin: "3 3 3 5 5 5 7 20", out: "25 and 26, difference 1\nwithin budget" }, { stdin: Array.from({ length: 40 }, function (_, i) { return 50 + (i * 29) % 97; }).join(" "), out: "1979 and 1980, difference 1\nwithin budget" }],
-      rules: [uses(/steps\s*(\+\+|\+=)|\+\+\s*steps/, "Count the totals you look at in steps."), uses(/bool\s*\[\s*\]|HashSet<\s*int\s*>|BigInteger/, "Keep the set of possible totals.", "totals")],
+      rules: [uses(/steps\s*(\+\+|\+=)|\+\+\s*steps/, "Count the totals you look at in steps.")],
       hints: ["can[t] is true when some of the players add up to exactly t. can[0] is true. The array is all / 2 + 1 long.", "For each strength s, for t from all / 2 down to s: steps++; if can[t - s] then can[t] = true.", "The smaller team is the largest t with can[t]: Array.LastIndexOf(can, true). The other has the rest."],
       answer: C`int[] strengths = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
 int all = strengths.Sum();
@@ -1766,7 +1765,7 @@ static int Compares(string text, string word)
         "In the easy text nearly every start fails at the first letter.",
         "In the hard one each start matches 99 letters and then fails. The next start reads **the same letters again**. The cost is O(n × m), for n letters of text and m of the word.",
         "Hard texts are real: DNA has four letters, a scanned page is mostly white, and a log file repeats itself.",
-        "The **Knuth–Morris–Pratt** method (KMP) never reads a letter of the text twice."
+        "The **Knuth–Morris–Pratt** method (KMP) never goes back in the text."
       ] },
       page("Core idea"),
       { h: "What a mismatch already tells you" },
@@ -1841,7 +1840,7 @@ ${PREFIX}`),
       { table: { head: ["Method", "Worst case", "Extra memory", "Reads the text"], rows: [
         ["letter by letter", "O(n × m)", "none", "goes back after a mismatch"],
         ["KMP", "O(n + m)", "O(m), the table", "forwards only"],
-        ["rolling hash", "O(n + m) expected", "O(1)", "each letter twice: in and out"]
+        ["rolling hash", "O(n × m) if nearly every window has to be compared; usually O(n + m)", "O(1)", "each letter twice: in and out"]
       ] } },
 
       page("Variations"),
@@ -2196,7 +2195,7 @@ Console.WriteLine(string.Join(" ", p));`, out: "0 0 1 2", fixedText: "prints 0 0
   });
   K.add({ tasks: {
     "D3.14-every": { lesson: "D3.14", title: "Every place it occurs", tier: "core", minutes: 25, concepts: ["kmp-search", "naive-search"],
-      statement: ["Read a word, then a text, one line each. Print every index at which the word begins in the text, matches that overlap included, separated by spaces. Print `none` when there is no match.", "Budget: add 1 to `compares` each time you compare a letter **of the text** with a letter of the word. Building your table does not count. Then print `within budget` when that is at most 3 × the length of the text, otherwise `over budget`. In the last test the text has 6,000 letters and the word 1,000, all nearly the same."],
+      statement: ["Read a word, then a text, one line each. Print every index at which the word begins in the text, matches that overlap included, separated by spaces. Print `none` when there is no match. Write the search yourself, without `IndexOf` or another ready-made search.", "Budget: add 1 to `compares` each time you compare a letter **of the text** with a letter of the word. Building your table does not count. Then print `within budget` when that is at most 3 × the length of the text, otherwise `over budget`. In the last test the text has 6,000 letters and the word 1,000, all nearly the same."],
       starter: C`string word = Console.ReadLine() ?? "";
 string text = Console.ReadLine() ?? "";
 long compares = 0;
@@ -2257,13 +2256,13 @@ while ((word = Console.ReadLine()) is not null && word != "")
 
 ${PREFIX}` },
     "D3.14-back": { lesson: "D3.14", title: "The phrase that comes back", tier: "stretch", minutes: 35, concepts: ["rolling-hash"],
-      statement: ["Read a size, then a text. Find the first piece of that many letters that has occurred **before** in the text (the two may overlap): go through the text from the left, and stop at the first window equal to an earlier one.", "Print the piece, and the starts of the earliest equal window and of this one: `to be at 0 and 14`. If no piece comes back print `none`.", "Do it with a **rolling hash**, and compare letters only when two hashes agree. Make no string for a window until you print it. The last test has 4,000 letters and windows of 1,000."],
+      statement: ["Read a size, then a text. Find the first piece of that many letters that has occurred **before** in the text (the two may overlap): go through the text from the left, and stop at the first window equal to an earlier one.", "Print the piece, and the starts of the earliest equal window and of this one: `to be at 0 and 13`. If no piece comes back print `none`.", "Do it with a **rolling hash**, using the `Base` and the remainder by `M` from the starter, and compare letters only when two hashes agree. One test holds two **different** windows with the same hash. Make no string for a window until you print it. The last test has 4,000 letters and windows of 1,000."],
       starter: C`int size = int.Parse(Console.ReadLine() ?? "1");
 string text = Console.ReadLine() ?? "";
 const long Base = 65536, M = 1_000_000_007;
 `,
       examples: [{ stdin: "5\nto be or not to be", out: "to be at 0 and 13" }, { stdin: "3\nabcdef", out: "none" }],
-      hidden: [{ stdin: "2\naaaa", out: "aa at 0 and 1" }, { stdin: "9\nshort", out: "none" }, { stdin: "1\nabcb", out: "b at 1 and 3" }, { stdin: "4\nmississippi", out: "issi at 1 and 4" }, { stdin: "1000\n" + COMEBACK, out: COMEBACK.slice(1497, 2497) + " at 1497 and 2997" }],
+      hidden: [{ stdin: "2\naaaa", out: "aa at 0 and 1" }, { stdin: "9\nshort", out: "none" }, { stdin: "1\nabcb", out: "b at 1 and 3" }, { stdin: "4\nmississippi", out: "issi at 1 and 4" }, { stdin: "5\nbzaay aaksa.aaksa", out: "aaksa at 6 and 12" }, { stdin: "1000\n" + COMEBACK, out: COMEBACK.slice(1497, 2497) + " at 1497 and 2997" }],
       rules: [uses(/%/, "Keep the hash as a remainder with %.", "roll"), noUse(/HashSet<\s*string|Dictionary<\s*string|GetHashCode/, "Remember hashes, not strings.")],
       hints: ["power is Base to the size − 1, with % M at each step. When i >= size the letter text[i - size] leaves: hash = (hash - text[i - size] * power % M + M) % M.", "Then the new letter comes in: hash = (hash * Base + text[i]) % M. The window starts at i - size + 1; go on only when that is at least 0.", "Dictionary<long, List<int>> seen. For a hash you know, compare the letters with string.CompareOrdinal(text, s, text, start, size) == 0 for each earlier start s, in order."],
       answer: C`int size = int.Parse(Console.ReadLine() ?? "1");
@@ -2371,10 +2370,11 @@ Console.WriteLine($"the second smallest: {queue.Dequeue()}             a heap");
       ] },
       page("Core idea"),
       { ul: [
-        "D3.1 gave you five moves. Here they are again, with the pattern first. Say them **aloud**, or write them down, in this order." ] },
+        "Here are the moves of D3.1 again, now with the pattern first. Say them **aloud**, or write them down, in this order." ] },
       { ol: [
         "**Pattern.** Which words are clues? Name a method before you type anything.",
-        "**Slow answer.** The most obvious thing that is right. **Cost.** Count it.",
+        "**Slow answer.** The most obvious thing that is right.",
+        "**Cost.** Count the steps of the slow answer.",
         "**Waste.** What is worked out twice, or looked at for nothing?",
         "**Better answer**, its cost, and a check against the slow one."
       ] },
@@ -2817,7 +2817,7 @@ Console.WriteLine(string.Join(" ", answers));
 
 Console.WriteLine(looks <= 2L * heights.Length ? "within budget" : "over budget");` },
     "D3.15-busiest": { lesson: "D3.15", title: "The busiest moment", tier: "core", minutes: 25, concepts: ["event-sweep", "pattern-clues"],
-      statement: ["A museum notes when each visitor comes and goes. Read one visitor on each line, `hh:mm hh:mm`, until an empty line. Somebody who leaves at 10:20 is no longer there at 10:20.", "Print the largest number of visitors in the museum at once and from when to when it **first** had that many: `3 from 10:05 to 10:20`. If nobody came print `empty`. Everybody stays for at least a minute."],
+      statement: ["A museum notes when each visitor comes and goes. Read one visitor on each line, `hh:mm hh:mm`, until an empty line. Somebody who leaves at 10:20 is no longer there at 10:20.", "Print the largest number of visitors in the museum at once and from when to when it **first** had that many: `3 from 10:05 to 10:20`. When one visitor goes in the same minute as another comes, the number has not changed. If nobody came print `empty`. Everybody stays for at least a minute."],
       starter: C`var visits = new List<(int From, int To)>();
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -2865,7 +2865,6 @@ int sizeA = input[0], sizeB = input[1], target = input[2];
 `,
       examples: [{ stdin: "3 5 4", out: "6" }, { stdin: "6 4 3", out: "impossible" }],
       hidden: [{ stdin: "3 5 0", out: "0" }, { stdin: "7 2 7", out: "1" }, { stdin: "3 5 1", out: "4" }, { stdin: "2 3 5", out: "impossible" }, { stdin: "97 89 48", out: "22" }, { stdin: "100 90 55", out: "impossible" }],
-      rules: [uses(/Queue<|Queue\s*\(/, "Explore step by step with a queue.", "queue")],
       hints: ["\"The fewest moves\", all alike: BFS. A vertex is a whole situation: how much is in A and how much is in B. The start is (0, 0).", "From (a, b) there are six moves: (sizeA, b), (a, sizeB), (0, b), (a, 0), and two for pouring.", "Pouring A into B moves int p = Math.Min(a, sizeB - b): the new situation is (a - p, b + p). Keep Dictionary<(int, int), int> moves and use TryAdd when you enqueue."],
       answer: C`int[] input = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
 int sizeA = input[0], sizeB = input[1], target = input[2];
@@ -2894,7 +2893,7 @@ Console.WriteLine("impossible");` }
           ["The fewest moves that solve a sliding puzzle. Every move counts as one. Which search?", "breadth-first search", ["^(bfs|breadth[ -]first([ -]search)?)$"], "the fewest moves in a puzzle"],
           ["An order for twelve jobs in which no job comes before one it needs. Which algorithm?", "topological sort", ["^(a |the )?topological (sort|order)(ing)?$"], "jobs that need other jobs"],
           ["Roads open one by one. After each, are towns A and B joined yet? Which structure?", "union-find", ["^union[ -]?find$", "^disjoint[ -]sets?$"], "roads that open one by one"],
-          ["In how many ways can stamps of 3p, 5p and 9p make 40p? Which method?", "dynamic programming", ["^(dynamic programming|dp|a table|memoisation|memoization)$"], "stamps that make 40p"],
+          ["In how many ways can stamps of 3p, 5p and 9p make 40p? Which method?", "dynamic programming", ["^(dynamic programming|dp|(a |the )?(dp )?table|memoisation|memoization)$"], "stamps that make 40p"],
           ["Print jobs keep arriving, and the shortest one is always printed next. Which structure?", "heap", ["^(a |the )?((min[ -]?)?heap|priority queue)$"], "the shortest print job next"],
           ["All words of a dictionary that begin with the letters typed so far. Which structure?", "trie", ["^(a |the )?(trie|prefix tree)$"], "words for the letters typed so far"]
         ]);
@@ -2927,7 +2926,7 @@ Console.WriteLine("impossible");` }
         var k = 2 + r(2), d = 1 + r(3), cap = 200;
         var bfs = function (a, b) { var s = {}, q = [a]; s[a] = 0; while (q.length) { var n = q.shift(); if (n === b) return String(s[n]); [n * k, n - d].forEach(function (m) { if (m >= 0 && m <= cap && !(m in s)) { s[m] = s[n] + 1; q.push(m); } }); } return "-1"; };
         var head = "int[] p = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nConsole.WriteLine(Fewest(p[0], p[1]));\n";
-        return { prompt: "One move turns the number n into n × " + k + " or into n − " + d + ". Write `static int Fewest(int from, int to)`: the fewest moves from one number to the other, or -1. Numbers must stay between 0 and " + cap + ". The starter calls it.",
+        return { prompt: "One move turns the number n into n × " + k + " or into n − " + d + ". Write `static int Fewest(int from, int to)`: the fewest moves from one number to the other, or -1. Numbers must stay between 0 and " + cap + ". Explore them with a `Queue<int>`. The starter calls it.",
           label: "times " + k + " or minus " + d, params: [String(k), String(d)],
           starter: head,
           cases: [[3, 7], [5, 5], [0, 4], [4, 150], [10, 1]].map(function (c) { return { stdin: c[0] + " " + c[1], out: bfs(c[0], c[1]) }; }),
@@ -3222,7 +3221,7 @@ void Place(int i)
         Place(i + 1);
     }
 }`),
-      { ul: [ "`Place` returns nothing here, since it never stops early. For larger problems leave a branch as soon as its gaps are already as many as the best." ] },
+      { ul: [ "`Place` returns nothing here, since it never stops early. For larger problems leave a branch early. Careful: a later session can **fill** a gap. But the stretch from first to last slot never gets shorter, so stop when that stretch, less the number of **all** the sessions, is already as large as the best." ] },
 
       page("Under the hood"),
       run("growth", "one teacher, n sessions, n − 1 slots: hopeless, and slow to notice", C`for (int n = 4; n <= 8; n++)
@@ -3421,7 +3420,7 @@ for (int i = 0; i < 3; i++)
     slot[i] = k;
 }
 Console.WriteLine(string.Join(" ", slot));`, out: "1 1 2", fixedText: "prints 1 1 2", why: "Only teachers are checked. A slot is also closed when it already holds as many sessions as there are rooms: test slot.Count(x => x == k) >= 2 as well.", concepts: ["timetable-greedy"] },
-        { id: "b2", q: "Five sessions, one teacher, four slots. It should see this before the search: 0 tries.", src: C`string[] teacher = { "ana", "ana", "ana", "ana", "ana" };
+        { id: "b2", q: "Five sessions, one teacher, four slots. It should see this before the search, and print too many sessions, then 0 tries.", src: C`string[] teacher = { "ana", "ana", "ana", "ana", "ana" };
 int slots = 4, tries = 0;
 var taken = new HashSet<int>();
 if (teacher.Length > slots * 2) Console.WriteLine("too many sessions");
@@ -3439,7 +3438,7 @@ bool Place(int i)
         taken.Remove(k);
     }
     return false;
-}`, out: "0 tries", fixedText: "prints 0 tries", cases: [{ stdin: "", out: "0 tries" }], why: "The test compares all sessions with slots times rooms. Count for each teacher: teacher.CountBy(t => t).Any(c => c.Value > slots) means that there is no timetable.", concepts: ["search-cuts"] }
+}`, out: "too many sessions\n0 tries", fixedText: "it counts first, and prints 0 tries", why: "The test compares all sessions with slots times rooms. Count for each teacher: teacher.CountBy(t => t).Any(c => c.Value > slots) means that there is no timetable.", concepts: ["search-cuts"] }
       ]
     },
     flashcards: [
@@ -3477,7 +3476,7 @@ var earliest = new Dictionary<string, int>();    // the sessions that are in the
 ${SESSION}
 `,
       examples: [{ stdin: "show mia blue games,maps\nmaps tom red intro\ngames tom blue -\nintro mia red -\nquiz raj red maps", out: "games 1\nintro 1\nmaps 2\nshow 3\nquiz 3\nat least 3 slots" }, { stdin: "a ana red c\nb ben red -\nc ana blue d\nd cem red a,b", out: "b 1\ncannot order: a c d" }],
-      hidden: [{ stdin: "solo ana red -", out: "solo 1\nat least 1 slots" }, { stdin: "x ana red x", out: "cannot order: x" }, { stdin: "talk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "talk 1\ndraw 1\ncode 1\ntest 2\ndemo 3\nat least 3 slots" }, { stdin: "e t g d\nd t g c\nc t g b\nb t g a\na t g -", out: "a 1\nb 2\nc 3\nd 4\ne 5\nat least 5 slots" }],
+      hidden: [{ stdin: "solo ana red -", out: "solo 1\nat least 1 slots" }, { stdin: "x ana red x", out: "cannot order: x" }, { stdin: "talk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "talk 1\ndraw 1\ncode 1\ntest 2\ndemo 3\nat least 3 slots" }, { stdin: "e t g d\nd t g c\nc t g b\nb t g a\na t g -", out: "a 1\nb 2\nc 3\nd 4\ne 5\nat least 5 slots" }, { stdin: "late ana red first\nfirst ben blue -\nother cem green -", out: "first 1\nlate 2\nother 1\nat least 2 slots" }],
       hints: ["Ready means: not in earliest yet, and every name in Needs is. Look for the first ready session, again and again, until there is none.", "var next = all.FirstOrDefault(s => !earliest.ContainsKey(s.Name) && s.Needs.All(earliest.ContainsKey)); null means that you are finished or stuck.", "Its slot is next.Needs.Select(n => earliest[n] + 1).DefaultIfEmpty(1).Max(). At the end, the sessions that are not in earliest are the ones that cannot be ordered."],
       answer: C`var all = new List<Session>();
 string? line;
@@ -3531,7 +3530,7 @@ ${FITS}
 
 ${SESSION}` },
     "D3.16-solve": { lesson: "D3.16", title: "Until nothing clashes", tier: "stretch", minutes: 45, concepts: ["timetable-search", "search-cuts"],
-      statement: ["Task 3 of 3. The input is that of task 2, but now every session must be placed. Search with **backtracking**: take the sessions in the order of the input, and for each try the slots from the lowest up. So the answer is the first complete timetable in that order. Print its slots as in task 2, or `no timetable`.", "Budget: add 1 to `tries` for each session you test in a slot. Then print `within budget` when `tries` is at most 20,000, otherwise `over budget`. The plain search finds the last timetables only after hundreds of thousands of tries. Work out the **latest** slot of each session first, and never try a later one."],
+      statement: ["Task 3 of 3. The input is that of task 2, but now every session must be placed. Search with **backtracking**: take the sessions in the order of the input, and for each try the slots from the lowest up. So the answer is the first complete timetable in that order. Print its slots as in task 2, or `no timetable`.", "Budget: add 1 to `tries` for each session you test in a slot. Then print `within budget` when `tries` is at most 20,000, otherwise `over budget`. For the last test the plain search needs more than 30 million tries. Work out the **latest** slot of each session first, and never try a later one."],
       starter: READ + C`
 int tries = 0;
 
@@ -3546,7 +3545,7 @@ ${SESSION}
 `,
       examples: [{ stdin: "3 2\ntalk ana red -\ndraw ana blue -\ncode ben red -\ntest ben blue code\ndemo ana red test", out: "1: draw code\n2: talk test\n3: demo\nwithin budget" }, { stdin: "2 2\na ana red -\nb ana blue -\nc ana green -", out: "no timetable\nwithin budget" }],
       hidden: [{ stdin: "4 2\na ana red -\nb ben blue a\nc ana red b\nd ben blue c\ne ana red d", out: "no timetable\nwithin budget" }, { stdin: "3 2\nintro mia red -\nloops mia red intro\ngames tom blue -\nmaps tom red intro\nshow mia blue games", out: "1: intro games\n2: loops\n3: maps show\nwithin budget" }, { stdin: "2 1\na ana red -\nb ben blue -", out: "1: a\n2: b\nwithin budget" }, { stdin: FAIR, out: "1: plan free1 free2\n2: opening build free3\n3: check free4 free5\n4: mend free6 free7\n5: paint\n6: pack\n7: ship\n8: sell\nwithin budget" }],
-      rules: [uses(/tries\s*(\+\+|\+=)|\+\+\s*tries/, "Count each session tested in a slot in tries."), uses(/\.Remove\s*\(|=\s*(0|-1)\s*;/, "Take a session out again when the rest does not work out.", "undo")],
+      rules: [uses(/tries\s*(\+\+|\+=)|\+\+\s*tries/, "Count each session tested in a slot in tries.")],
       hints: ["bool Place(int i): true when i == all.Count; for each slot k: tries++; if Fits(all[i], k), store the slot, and if (Place(i + 1)) return true; then slotOf.Remove(all[i].Name). After the loop return false. Fits is that of task 2.", "The latest slots: var latest = all.ToDictionary(s => s.Name, s => slots); then go through all from the last to the first, and for each need n: latest[n] = Math.Min(latest[n], latest[s.Name] - 1).", "In Place let k run from 1 to latest[all[i].Name], not to slots. If a chain is too long, some latest slot is 0 and the search ends at once."],
       answer: READ + C`
 int tries = 0;
