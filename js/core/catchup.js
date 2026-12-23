@@ -3,22 +3,27 @@
    backlog line spread over a few days, the nearest exam's cards first.
 
    A plan never touches a card's schedule. It is one small record,
-     state.catchup = {start, end}   (days; null = no plan)
+     state.catchup = {start, end}   (days; missing or null = no plan)
    and everything on the page is worked out from it and the queue as it
-   stands. A due card rated while a plan runs carries the day on its own
-   schedule record (`cu`, srs.js rate), which is how today's cards are
-   counted, on any device and after a restore.
+   stands. A card that was already in the queue, rated while a plan runs,
+   carries the day on its own schedule record (`cu`, srs.js rate): that is
+   how today's cards are counted, on any device and after a restore.
 
-     today's share = what is due plus what today already cleared, over the
-                     days left; more when an exam comes first (its cards are
-                     asked for before its day), at most twice the even share.
+     today's share = everything the plan still has to get through (what is
+                     due, what today already cleared, and what comes due by
+                     the last day), over the days left; more when an exam
+                     comes first (its cards are asked for before its day),
+                     at most twice the even share.
      order         = the nearest exam whose scope holds the card, then the
                      cards most likely still remembered (the ones a review
                      can still save), then the longest overdue.
 
-   While a plan runs the Governor's daily backlog drain waits (governor.js
-   tick). Two whole days with no card reviewed end it (a derived read), so a
-   plan is a way through the queue and not round it. It pays nothing.      */
+   It ends on its last day, when nothing overdue is left and the queue is back
+   under the line, or after two whole days with nothing reviewed. The
+   Governor's daily backlog drain waits (`pausing`, governor.js tick) only
+   while cards of the queue are really being reviewed: starting or changing a
+   plan pauses nothing by itself, so it is a way through the queue and not
+   round it. It pays nothing.                                              */
 (function () {
   "use strict";
   var DAYS = [3, 5, 7, 10, 14], A_DAY = 30, QUIET = 3;
@@ -29,20 +34,36 @@
     var p = KOS.store.state.catchup;
     return p && isDay(p.start) && isDay(p.end) && p.end >= p.start && S().daysBetween(p.start, p.end) < 31 ? p : null;
   }
-  /* cards cleared today, and the last day any was, since the plan began */
-  function cleared(p, t) {
-    var srs = KOS.store.state.srs || {}, done = 0, last = p.start;
+  /* cards cleared today; the last day any was; and what is scheduled to come
+     due after today up to `end` (not today's own, they are counted tomorrow) */
+  function scan(t, end) {
+    var srs = KOS.store.state.srs || {}, out = { done: 0, last: null, coming: 0 };
     Object.keys(srs).forEach(function (k) {
       var m = srs[k];
-      if (!m || !m.cu || m.cu < p.start || m.cu > t) return;
-      if (m.cu > last) last = m.cu;
-      if (m.cu === t && m.due > t) done++;      /* one missed today is still in the queue */
+      if (!m || /^[qe]:/.test(k)) return;
+      if (m.cu && m.cu <= t && (!out.last || m.cu > out.last)) out.last = m.cu;
+      if (m.cu === t && m.due > t) out.done++;      /* one missed today is still in the queue */
+      else if (end && m.due > t && m.due <= end && !m.leech) out.coming++;
     });
-    return { done: done, last: last };
+    return out;
   }
+  /* the plan's own day: a clock put back, or a flight west, on the day it
+     began is still its first day */
+  function dayOf(p, t) { return t < p.start && S().daysBetween(t, p.start) === 1 ? p.start : t; }
   function active(today) {
     var p = record(), t = today || S().todayISO();
-    return !!p && t >= p.start && t <= p.end && S().daysBetween(cleared(p, t).last, t) < QUIET;
+    if (!p) return false;
+    var d = dayOf(p, t);
+    if (d < p.start || d > p.end) return false;
+    var last = scan(t).last;
+    return S().daysBetween(last && last > p.start ? last : p.start, d) < QUIET;
+  }
+  /* is the backlog drain waiting? Only for reviews, never for a plan alone */
+  function pausing(today) {
+    var t = today || S().todayISO();
+    if (!active(t)) return false;
+    var last = scan(t).last;
+    return !!last && S().daysBetween(last, t) < QUIET;
   }
 
   /* the queue in the plan's order, and the exams that shaped it */
@@ -62,20 +83,22 @@
     rows.sort(function (a, b) { return a.e - b.e || b.r - a.r || b.c.overdue - a.c.overdue || (a.c.key < b.c.key ? -1 : a.c.key > b.c.key ? 1 : 0); });
     return { cards: rows.map(function (r) { return r.c; }), exams: exams.filter(function (e) { return e.n; }) };
   }
-  function shareOf(dueN, done, daysLeft, exams) {
-    var even = Math.ceil((dueN + done) / daysLeft), need = 0, sum = done;
+  function shareOf(dueN, seen, daysLeft, exams) {
+    var here = dueN + seen.done, even = Math.ceil((here + seen.coming) / daysLeft), need = 0, sum = seen.done;
     exams.forEach(function (e) { sum += e.n; need = Math.max(need, Math.ceil(sum / Math.max(1, e.days))); });
-    return Math.min(dueN + done, Math.max(even, Math.min(even * 2, need)));
+    return Math.min(here, Math.max(even, Math.min(even * 2, need)));
   }
 
-  /* the plan as it stands today, or null */
+  /* the plan as it stands today, or null: none, over, or its work is done */
   function status(today, due) {
     var t = today || S().todayISO();
     if (!active(t)) return null;
-    var p = record(), c = cleared(p, t), o = ordered(due || S().dueCards(), t), n = o.cards.length;
-    var daysLeft = S().daysBetween(t, p.end) + 1, share = shareOf(n, c.done, daysLeft, o.exams), left = Math.min(n, Math.max(0, share - c.done));
-    return { day: S().daysBetween(p.start, t) + 1, days: S().daysBetween(p.start, p.end) + 1, daysLeft: daysLeft, end: p.end,
-      due: n, done: c.done, share: share, left: left, cards: o.cards.slice(0, left), exams: o.exams };
+    var p = record(), d = dayOf(p, t), list = due || S().dueCards(), seen = scan(t, p.end);
+    if (d > p.start && !seen.done && list.length <= limit() && !list.some(function (c) { return c.overdue > 0; })) return null;
+    var o = ordered(list, t), n = list.length, daysLeft = S().daysBetween(d, p.end) + 1;
+    var share = shareOf(n, seen, daysLeft, o.exams), left = Math.min(n, Math.max(0, share - seen.done));
+    return { day: S().daysBetween(p.start, d) + 1, days: S().daysBetween(p.start, p.end) + 1, daysLeft: daysLeft, end: p.end, paused: pausing(t),
+      due: n, done: seen.done, coming: seen.coming, share: share, left: left, cards: o.cards.slice(0, left), exams: o.exams };
   }
   /* the cards a surface should ask for today: what is left of the share
      under a plan, else the whole queue */
@@ -84,10 +107,10 @@
     return s ? s.cards : due;
   }
 
-  /* what a plan of `days` would ask, before one is started */
+  /* what a plan of `days` from today would ask of today, before it is started */
   function preview(days, due, today) {
-    var t = today || S().todayISO(), o = ordered(due || S().dueCards(), t);
-    return { days: days, share: shareOf(o.cards.length, 0, days, o.exams), end: S().addDays(t, days - 1), exams: o.exams, due: o.cards.length };
+    var t = today || S().todayISO(), end = S().addDays(t, days - 1), o = ordered(due || S().dueCards(), t), seen = scan(t, end);
+    return { days: days, share: shareOf(o.cards.length, seen, days, o.exams), done: seen.done, coming: seen.coming, end: end, exams: o.exams, due: o.cards.length };
   }
   function suggest(n) {
     return DAYS.filter(function (d) { return Math.ceil(n / d) <= A_DAY; })[0] || DAYS[DAYS.length - 1];
@@ -102,6 +125,6 @@
   }
   function stop(done) { KOS.store.transact(function () { KOS.store.state.catchup = null; }, done); }
 
-  KOS.catchup = { DAYS: DAYS, A_DAY: A_DAY, QUIET: QUIET, record: record, active: active, status: status, todayCards: todayCards,
+  KOS.catchup = { DAYS: DAYS, A_DAY: A_DAY, QUIET: QUIET, record: record, active: active, pausing: pausing, status: status, todayCards: todayCards,
     ordered: ordered, preview: preview, suggest: suggest, offer: offer, start: start, stop: stop };
 })();

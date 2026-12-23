@@ -116,7 +116,7 @@
      merging an ordering position by position can double one item and lose
      another. Paths are prefixes: the Shrine's tie orders (roadmap 1.5), the
      fitted FSRS parameters (one fit's 21 numbers) and the Wall's showcase (DI-31). */
-  var ATOMIC_PREFIX = ["media.shrine.order.", "srsCfg.fit.w", "achievements.showcase", "catchup"];
+  var ATOMIC_PREFIX = ["media.shrine.order.", "srsCfg.fit.w", "achievements.showcase"];
   /* a Japanese facet (state.japanese.facets["<item>|<skill>"]) is one memory state — stability,
      difficulty and due belong together. Changed on both devices, the one reviewed more recently
      wins whole (a tie goes local), so two devices never mix one facet's numbers (invariant 113). */
@@ -548,6 +548,14 @@
 
     /* schema-aware paths first */
     if (path !== null) {
+      /* one catch-up plan, whole (invariant 111d): changed on both sides, or
+         with no ancestor, a plan beats none and the later one beats the other,
+         the same answer on either device */
+      if (path === "catchup") {
+        ctx.stats.conflicts++;
+        if (!isPlain(l) || !isPlain(r)) return isPlain(l) ? l : r;
+        return String(l.start) + String(l.end) >= String(r.start) + String(r.end) ? l : r;
+      }
       if (ADDITIVE[path] && typeof l === "number" && typeof r === "number") {
         var rule = ADDITIVE[path];
         var v = (hasBase && typeof b === "number") ? b + (l - b) + (r - b) : Math.max(l, r);

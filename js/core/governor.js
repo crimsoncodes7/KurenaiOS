@@ -45,6 +45,16 @@
      drain is keyed by a marker (lastTick, lastBacklogDrain), so it runs as a
      store transaction — under the write lock, after taking in what the
      other tabs wrote — and the second tab finds the day already ticked. */
+  /* the queue's size, the plan and its reviews may all have moved on another
+     device: signed in, the backlog part waits for this load's first pull (the
+     HP it took would sync to the account), and is asked again until then */
+  var asks = 0;
+  function held() {
+    var c = KOS.cloudsync;
+    if (!c || !c.settled || c.settled() || !(KOS.cloud && KOS.cloud.configured && KOS.cloud.configured())) return false;
+    if (asks++ < 24) setTimeout(tick, 5000);      /* two minutes; the half-hourly tick after that */
+    return true;
+  }
   function tick() {
     function body() {
       var g = G(), today = KOS.srs.todayISO();
@@ -62,7 +72,7 @@
 
       /* backlog pressure: due queue past the threshold costs HP once a day,
          unless a catch-up plan is being kept (invariant 111d) */
-      if (g.lastBacklogDrain !== today && !(KOS.catchup && KOS.catchup.active(today)) && KOS.srs.dueCount() > BACKLOG_LIMIT) {
+      if (g.lastBacklogDrain !== today && !(KOS.catchup && KOS.catchup.pausing(today)) && KOS.srs.dueCount() > BACKLOG_LIMIT && !held()) {
         g.hp = clamp(g.hp - BACKLOG_DRAIN);
         g.lastBacklogDrain = today;
       }

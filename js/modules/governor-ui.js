@@ -479,7 +479,7 @@
       var right = el("section", { class: "k-gv-glass k-gv-rightg", "aria-label": "Rhythm and figures" }, [cad, el("div", { class: "k-gv-rightg-low" }, [led, el("span", { class: "k-gv-vrule", "aria-hidden": "true" }), instruments(p, o)])]);
 
       var rules = el("section", { class: "k-gv-glass k-gv-rules", "data-ui": "gov.rules", "aria-label": "How HP works" }, [
-        rule("red", "Drains", "A fully missed day costs 15 HP. A due backlog past " + (KOS.governor.BACKLOG_LIMIT || 30) + " cards costs 10 HP a day, unless you are keeping a catch-up plan (Due today)."),
+        rule("red", "Drains", "A fully missed day costs 15 HP. A due backlog past " + (KOS.governor.BACKLOG_LIMIT || 30) + " cards costs 10 HP a day, unless you are reviewing from a catch-up plan (Due today)."),
         rule("green", "Restores", "Completed sessions, due reviews and tasks restore HP. Recovery is slower while Critical."),
         rule("teal", "Always open", "Specification, notes, flashcards, quizzes, exam questions and Focus never lock.")
       ]);

@@ -324,9 +324,11 @@
     var today = todayISO();
     var p = plan(key, m, rating, today);
     /* a due card rated while a catch-up plan runs is counted by its day
-       (core/catchup.js); the stamp goes with the record, so an undo, a merge
-       and a restore carry it. Questions have their own daily cap. */
-    if (KOS.catchup && KOS.catchup.active(today) && m.due && (m.due <= today || m.cu === today) && !/^[qe]:/.test(key)) m.cu = today;
+       (core/catchup.js); the stamp goes with the record, so a merge and a
+       restore carry it. It must have been in the queue BEFORE today: a new
+       card missed and then known is not backlog. Questions have a cap. */
+    if (KOS.catchup && KOS.catchup.active(today) && !/^[qe]:/.test(key) &&
+        (m.cu === today || (m.due && (m.due < today || (m.due === today && m.last && m.last < today))))) m.cu = today;
     else if (m.cu) delete m.cu;
     m.cap = p.cap;
     m.views++;

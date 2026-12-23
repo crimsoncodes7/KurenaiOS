@@ -7,8 +7,9 @@
      C · THE SHARE: even over the days left, raised to clear an exam's cards before its day, never past
          twice the even share; reviews count, a missed card does not, a new card does not.
      D · THE SCHEDULE IS UNTOUCHED: starting, drawing and stopping change no card's record.
-     E · HP: the daily drain waits while the plan is kept, comes back two whole days after the last
-         review, after the end, and when it is stopped; nothing is paid.
+     E · HP: the daily drain waits while the queue is being reviewed from a plan, comes back two whole
+         days after the last review, after the end, and when it is stopped; starting or changing a plan
+         pauses nothing by itself; signed in, it waits for the first pull; nothing is paid.
      F · TWO DEVICES AND A RESTORE: one plan wins whole; stopping holds; both devices' reviews count;
          a backup brings the plan back; a malformed record is no plan.
      G · THE PAGE: offer → plan → today's share → done; the run asks exactly the share; Home, Todo, the
@@ -45,7 +46,7 @@ function at(day) {
 
 step("boot", async () => {
   app = await boot({ clock: DAY + "T10:00:00" }); K = app.KOS; W = app.window; C = K.catchup;
-  eq(app.errors, [], "boot errors"); eq(st().catchup, null, "no plan by default");
+  eq(app.errors, [], "boot errors"); eq("catchup" in st(), false, "no plan, and no default that could overrule another device's");
 });
 step("A · the offer", () => {
   queue(K, 30); eq(C.offer(K.srs.dueCount()), false, "30 is on the line, not past it");
@@ -79,6 +80,21 @@ step("C · the share", () => {
   eq(C.status().done, 10, "a card met for the first time is not backlog");
   st().catchup = null; K.srs.rate(K.srs.dueCards()[0].key, 2);
   eq(Object.keys(st().srs).filter((k) => st().srs[k].cu).length, 10 + 1, "no stamp without a plan");
+  /* a new card missed, then known */
+  queue(K, 120); C.start(5);
+  K.srs.allCards().filter((c) => !st().srs[c.key]).slice(0, 6).forEach((c) => { K.srs.rate(c.key, 0); K.srs.rate(c.key, 2); });
+  eq([C.status().done, C.status().coming, C.status().share], [0, 6, 26], "new cards missed and then known clear nothing; they come due again on the way, so they are counted in");
+  const old = C.status().cards[0].key; K.srs.rate(old, 0); eq(C.status().done, 0, "an old one missed waits"); K.srs.rate(old, 2); eq(C.status().done, 1, "and counts once known");
+  /* cards that come due on the way are counted in from the start */
+  const flow = (k0, perDay, days) => { queue(K, k0); K.srs.allCards().filter((c) => !st().srs[c.key]).slice(0, perDay * (days - 1)).forEach((c, i) => {
+    const due = K.srs.addDays(DAY, 1 + (i % (days - 1))); st().srs[c.key] = { s: 60, d: 5, fl: "2026-12-10", ivl: 13, reps: 3, due, last: "2026-12-10", views: 3, lapses: 0, lastRating: 2 }; }); };
+  flow(120, 15, 7); const says = C.preview(7).share; C.start(7); eq([says, C.status().share, C.status().coming], [30, 30, 90], "120 due and 15 more a day over 7 days is 30 a day, said at the start");
+  const asked = []; for (let i = 0; i < 7; i++) { at(K.srs.addDays(DAY, i)); const x = C.status(); asked.push(x.share); x.cards.forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; }); }
+  eq([Math.max(...asked) <= 31, K.srs.dueCount()], [true, 0], "level to the last day, and done: " + asked); at(DAY);
+  flow(120, 10, 14); C.start(14); K.srs.dueCards().forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
+  at("2026-12-24"); eq([C.status(), C.todayCards().length, K.srs.dueCount()], [null, 10, 10], "the backlog gone, the next day asks for its whole queue"); at(DAY);
+  queue(K, 120); C.start(5); C.status().cards.forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
+  const p3 = C.preview(3).share; C.start(3); eq(C.status().share, p3, "changing it mid-day asks what the menu said");
   /* an exam in two days */
   queue(K, 120); K.exams.update(exam.id, { date: "2026-12-25" }); C.start(10);
   s = C.status(); const n = s.exams[0].n, need = Math.ceil(n / 2);
@@ -97,26 +113,41 @@ step("D · no card's schedule moves", () => {
 });
 step("E · HP", () => {
   const g = () => st().governor, tick = (day) => { at(day); g().lastTick = day; const hp = g().hp; K.governor.tick(); return g().hp - hp; };
-  queue(K, 120); g().hp = 80; g().lastBacklogDrain = null;
-  const xp = g().xp, gold = g().gold, sess = st().sessions.length;
-  C.start(5);
-  eq(tick("2026-12-23"), 0, "day 1 waits"); eq(tick("2026-12-24"), 0, "one day off is allowed"); eq(tick("2026-12-25"), 0, "the second");
+  const fresh = () => { at(DAY); queue(K, 120); g().hp = 80; g().lastBacklogDrain = null; }, one = () => K.srs.rate(C.status().cards[0].key, 2);
+  fresh(); const xp = g().xp, gold = g().gold, sess = st().sessions.length;
+  C.start(5); one();
+  eq(tick(DAY), 0, "day 1 waits"); eq(tick("2026-12-24"), 0, "one day off is allowed"); eq(tick("2026-12-25"), 0, "the second");
   eq(tick("2026-12-26"), -10, "two whole days with nothing reviewed ends it"); eq(C.status(), null, "no plan"); eq(C.offer(K.srs.dueCount()), true, "offered again");
-  at("2026-12-23"); queue(K, 120); g().lastBacklogDrain = null; C.start(5);
-  ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"].forEach((d) => { eq(tick(d), 0, d + " is kept"); K.srs.rate(C.status().cards[0].key, 2); });
+  fresh(); C.start(5);
+  ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"].forEach((d) => { if (d !== DAY) eq(tick(d), 0, d + " is kept"); one(); });
   eq(tick("2026-12-28"), -10, "past the end the line counts again");
-  at("2026-12-23"); queue(K, 120); g().lastBacklogDrain = null; C.start(5); eq(tick(T), 0, "kept"); C.stop(); eq(tick(T), -10, "stopping brings it back");
+  fresh(); C.start(5); one(); eq(tick(T), 0, "kept"); C.stop(); eq(tick(T), -10, "stopping brings it back");
+  /* a plan nobody reviews from pauses nothing, however often it is changed */
+  fresh(); let lost = 0; for (let i = 0; i < 6; i++) { at(K.srs.addDays(DAY, i)); C.start(14); g().hp = 80; lost += tick(T); }
+  eq(lost, -60, "Change is not a way round it"); eq([!!C.status(), C.status().paused], [true, false], "the plan shows, and says so");
   eq([g().xp, g().gold, st().sessions.length], [xp, gold, sess], "a plan pays nothing and logs nothing");
   /* a missed day still costs what it did */
-  at("2026-12-23"); queue(K, 120); C.start(14); g().hp = 80; g().lastTick = "2026-12-20"; g().lastBacklogDrain = null; const n0 = g().hp; K.governor.tick();
-  assert(g().hp < n0, "a day with no work at all still drains");
+  fresh(); C.start(14); one(); g().lastTick = "2026-12-20"; K.governor.tick(); assert(g().hp < 80, "a day with no work at all still drains");
+  /* the clock put back a day */
+  at("2026-12-24"); queue(K, 120); C.start(5); at(DAY); eq([C.active(), C.status().day], [true, 1], "begun tomorrow is day 1");
+  /* signed in, the first pull not landed: the queue here may be days old */
+  fresh(); const cs = K.cloudsync.settled, cf = K.cloud.configured; K.cloudsync.settled = () => false; K.cloud.configured = () => true;
+  eq(tick(DAY), 0, "the drain waits for the account's copy"); eq(g().lastBacklogDrain, null, "and is still to be asked");
+  K.cloudsync.settled = () => true; eq(tick(DAY), -10, "then it is asked"); K.cloudsync.settled = cs; K.cloud.configured = cf;
 });
 step("F · two devices and a restore", async () => {
   at(DAY); queue(K, 120); const base = copy(st()), L = copy(base), R = copy(base), M = (l, r, b) => K.cloudmerge.merge(b || base, l, r).doc;
   L.catchup = { start: DAY, end: "2026-12-25" }; R.catchup = { start: "2026-12-22", end: "2026-12-31" };
   const m = M(L, R); assert([L.catchup, R.catchup].some((p) => JSON.stringify(p) === JSON.stringify(m.catchup)), "one plan whole, never a mix: " + JSON.stringify(m.catchup));
   eq(M(L, base).catchup, L.catchup, "a plan started on one device arrives"); eq(M(base, L).catchup, L.catchup, "on the other");
-  const b2 = copy(base); b2.catchup = L.catchup; eq(M(base, b2, b2).catchup, null, "stopping holds against an unchanged copy");
+  /* whole, whatever the base was, and the same on either device */
+  const P = (a, b) => ({ start: a, end: b }), three = (b, l, rr) => { const mk = (p) => { const d = copy(base); if (p === undefined) delete d.catchup; else d.catchup = p; return d; }; return [M(mk(l), mk(rr), mk(b)).catchup, M(mk(rr), mk(l), mk(b)).catchup]; };
+  const old20 = P("2026-12-20", "2026-12-26"), a3 = P("2026-12-20", "2026-12-22"), b3 = P("2026-12-23", "2026-12-25");
+  eq(three(old20, a3, b3), [b3, b3], "both changed one plan: the later whole");
+  eq(three(old20, null, b3), [b3, b3], "one stopped, one changed: the plan");
+  eq(three(undefined, null, b3), [b3, b3], "no ancestor: a plan beats none"); eq(three(undefined, undefined, b3), [b3, b3], "nor a device that never heard of plans");
+  eq(K.cloudmerge.merge(null, Object.assign(copy(base), { catchup: null }), Object.assign(copy(base), { catchup: b3 })).doc.catchup, b3, "a first link keeps the account's plan");
+  const b2 = copy(base); b2.catchup = L.catchup; eq(M(Object.assign(copy(base), { catchup: null }), b2, b2).catchup, null, "stopping holds against an unchanged copy");
   /* each reviews other cards */
   st().catchup = copy(L.catchup); const plan = copy(st()), keys = C.status().cards.map((c) => c.key);
   const rateOn = (ks) => { K.store.replaceState(copy(plan)); ks.forEach((k) => K.srs.rate(k, 2)); return copy(st()); };
@@ -129,7 +160,7 @@ step("F · two devices and a restore", async () => {
   [{}, { start: DAY }, { start: DAY, end: "2026-12-01" }, { start: "x", end: "y" }, "2026", { start: DAY, end: "2099-01-01" }, []].forEach((bad) => {
     st().catchup = bad; eq([C.active(), C.status(), C.offer(100)], [false, null, true], JSON.stringify(bad) + " is no plan");
   });
-  const old = copy(base); delete old.catchup; K.store.replaceState(old); eq(C.active(), false, "a state from before plans");
+  const old = copy(base); delete old.catchup; delete old.nothing; K.store.replaceState(old); eq(C.active(), false, "a state from before plans");
 });
 step("G · the page", async () => {
   at(DAY); queue(K, 120);
@@ -142,12 +173,19 @@ step("G · the page", async () => {
   await new Promise((r) => setTimeout(r, 30));
   eq([st().catchup, q('[data-ui="review.catchup"]').length, q('[data-ui~="review.catchup-offer"]').length], [{ start: DAY, end: "2026-12-27" }, 1, 0], "the plan");
   assert(/0 of 24/.test(q('[data-ui="review.catchup-count"]')[0].textContent), "nothing done yet");
+  eq(W.document.activeElement && W.document.activeElement.getAttribute("data-ui"), "review.catchup-start", "focus is on the next thing to press");
+  assert(!/no HP/.test(q('[data-ui="review.catchup"]')[0].textContent), "no promise about HP before a card is reviewed");
+  /* stopped on another device while this page is open: the page has declared what it reads */
+  const reads = K.viewReads ? K.viewReads("review") : null; if (reads) assert(reads.indexOf("catchup") !== -1, "declared");
   eq(K.homeNextAction().label.replace(/\D/g, ""), "24", "Home asks for the share");
   eq(K.catchup.todayCards().length, 24, "the share");
   q('[data-ui="review.catchup-start"]')[0].click();
   assert(/24 cards/.test(q(".k-rv-runwhat")[0].textContent), "the run is the share: " + q(".k-rv-runwhat")[0].textContent);
-  C.status().cards.forEach((c) => K.srs.rate(c.key, 3));
+  C.status().cards.forEach((c) => { K.srs.rate(c.key, 3); });
+  K.show("review", { tab: "due", run: "catchup" });
+  assert(/share is done/.test(main.textContent) && /96 cards are still due/.test(main.textContent) && !/Nothing is due/.test(main.textContent), "the finished run says what is left");
   K.show("review", { tab: "due" });
+  assert(/costing no HP/.test(q('[data-ui="review.catchup"]')[0].textContent), "now it is paused");
   eq([q('[data-ui="review.catchup"]')[0].getAttribute("data-state"), q('[data-ui="review.catchup-start"]').length], ["done", 0], "done for today");
   assert(/All 96/.test(q('[data-ui="review.start"]')[0].textContent), "the rest can still be done");
   assert(!/card/.test(K.homeNextAction().label), "Home stops asking");

@@ -76,8 +76,9 @@
     custom: { nextId: 1, cards: [] },
     /* user-created flashcards: {id, sid, ref, q, a, created:"YYYY-MM-DD"} */
 
-    catchup: null,
-    /* the catch-up plan {start, end} (core/catchup.js, invariant 111d) */
+    /* `catchup`, the catch-up plan {start, end} (core/catchup.js, invariant
+       111d), has no default on purpose: a device that has just updated would
+       bring "no plan" to the merge as its own change and delete another's */
 
     srs: {},
     /* the schedule per card key ("sid:ref:i" curriculum, "u<id>" custom),

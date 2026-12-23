@@ -407,7 +407,13 @@
     return e ? e.n + (e.n === 1 ? " card for " : " cards for ") + e.title + " first (" + (e.days < 1 ? "today" : e.days === 1 ? "tomorrow" : "in " + e.days + " days") + ")"
       : "The cards you are most likely to still remember come first";
   }
-  function redraw() { if (KOS.refreshHUD) KOS.refreshHUD(); KOS.rerender(); }
+  /* the button pressed goes with its card: focus moves to what replaced it */
+  function redraw(to) {
+    if (KOS.refreshHUD) KOS.refreshHUD();
+    KOS.rerender();
+    var n = to && document.querySelector('#main [data-ui="' + to + '"]' + (to === "review.catchup-days" ? '[aria-checked="true"]' : ""));
+    if (n) n.focus();
+  }
   /* the queue is past the backlog line and no plan runs: the choice, with
      what each length would ask of a day */
   var picked = null;
@@ -415,7 +421,7 @@
     var sug = KOS.catchup.suggest(due.length), pick = picked && KOS.catchup.DAYS.indexOf(picked) !== -1 ? picked : sug;
     var facts = el("p", { class: "k-rv-side-p", "data-ui": "review.catchup-facts", "aria-live": "polite" });
     var go = el("button", { type: "button", class: "k-btn", "data-ui": "review.catchup-go", onclick: function () {
-      KOS.catchup.start(pick, function () { picked = null; KOS.ui.toast("Catch-up plan started"); redraw(); });
+      KOS.catchup.start(pick, function () { picked = null; KOS.ui.toast("Catch-up plan started"); redraw("review.catchup-start"); });
     } });
     var opts = KOS.catchup.DAYS.map(function (d) {
       var p = KOS.catchup.preview(d, due);
@@ -435,14 +441,14 @@
         var on = b.getAttribute("data-days") === String(pick);
         KOS.ui.state(b, "active", on); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
       });
-      facts.textContent = "Done by " + dayWord(p.end) + ". " + firstUp(p.exams) + ". Cards that come due on the way join in.";
+      facts.textContent = "Done by " + dayWord(p.end) + ". " + firstUp(p.exams) + "." + (p.coming ? " The figures count the " + p.coming + " more that come due by then." : "");
       go.textContent = "Spread over " + pick + " days";
     }
     paint();
     return el("section", { class: "k-card k-rv-catchup", "data-ui": "review.backlog review.catchup-offer", "aria-label": "Catch up over a few days" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Too many for one day?" }),
-        el("span", { class: "k-card-meta", text: "Past " + KOS.governor.BACKLOG_LIMIT + " due costs 10 HP a day. A plan pauses that while you keep it." })
+        el("span", { class: "k-card-meta", text: "Past " + KOS.governor.BACKLOG_LIMIT + " due costs 10 HP a day. Reviewing from a plan pauses that." })
       ]),
       group,
       el("div", { class: "k-rv-cu-foot" }, [facts, go])
@@ -456,13 +462,13 @@
         el("span", { class: "k-card-title", text: "Catch-up · day " + p.day + " of " + p.days }),
         el("span", { class: "k-card-meta", "data-ui": "review.catchup-count", text: Math.min(p.done, p.share) + " of " + p.share + " done today" }),
         KOS.ui.menu({ label: "Change", className: "k-btn--quiet k-btn--sm k-spacer", items: KOS.catchup.DAYS.map(function (d) {
-          return { label: d + " days from today · " + KOS.catchup.preview(d).share + " a day", onSelect: function () { KOS.catchup.start(d, redraw); } };
-        }).concat([{ label: "Stop the plan", onSelect: function () { KOS.catchup.stop(redraw); } }]) })
+          return { label: d + " days from today · " + KOS.catchup.preview(d).share + " a day", onSelect: function () { KOS.catchup.start(d, function () { redraw("review.catchup-start"); }); } };
+        }).concat([{ label: "Stop the plan", onSelect: function () { KOS.catchup.stop(function () { redraw("review.catchup-days"); }); } }]) })
       ]),
       el("div", { class: "k-rv-cu-bar", role: "progressbar", "aria-label": "Today's share", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, [el("span", { style: "--w: " + pct + "%" })]),
       el("p", { class: "k-rv-side-p", text: (p.left ? firstUp(p.exams) + ". " : "Today's share is done. ") +
         (p.due - p.left > 0 ? (p.due - p.left) + (more > 0 ? " wait for the next " + (more === 1 ? "day" : more + " days") : " are still due") + ". " : "") +
-        "The backlog costs no HP while you keep the plan." })
+        (p.paused ? "The backlog is costing no HP; two days with no review would end that." : "The backlog stops costing HP once you review a card from it.") })
     ]);
   }
 
@@ -476,6 +482,15 @@
       el("span", { class: "k-rv-runwhat", text: cards.length ? cards.length + (cards.length === 1 ? " card · " : " cards · ") + what : what })
     ]));
     if (!cards.length) {
+      if (run === "catchup" && due.length) {
+        var on = KOS.catchup.status(null, due);
+        var over = KOS.ui.emptyState({ compact: true, mark: "澄", title: on ? "Today's share is done" : "No catch-up plan is running",
+          body: due.length + (due.length === 1 ? " card is" : " cards are") + " still due" + (on && on.daysLeft > 1 ? ", spread over the days left." : "."),
+          action: el("button", { type: "button", class: "k-btn", "data-ui": "review.catchup-rest", text: "Review all " + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }) });
+        over.setAttribute("data-ui", (over.getAttribute("data-ui") || "") + " review.catchup-over");
+        main.appendChild(over);
+        return;
+      }
       var clr = KOS.ui.emptyState({ compact: true, mark: "澄", title: "Queue clear",
         body: "Nothing is due — cards come back here when their recall dips to your target.", action: nextStep() });
       clr.setAttribute("data-ui", (clr.getAttribute("data-ui") || "") + " review.due-clear");

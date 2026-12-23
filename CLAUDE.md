@@ -453,7 +453,7 @@ domain file AND its line here, in the same commit.
 - **111a** Only a real exam, or a mock with its cap on, whose resolved scope holds a card's leaf can bring a review forward, and it only ever shortens; within 60 days no interval exceeds a third of the days left (3–21).
 - **111b** A flashcard's 8th lapse sets it aside into Rework; `KOS.srs.topicMemory` is a pure read that feeds RAG and the topic views.
 - **111c** Quiz and exam items are questions with keyed histories and FSRS schedules rated from marks, capped per subject a day and paying nothing.
-- **111d** A catch-up plan is one `{start, end}` record that spreads a backlog, nearest exam first, moves no card's schedule, and pauses only the daily backlog HP drain while it is kept.
+- **111d** A catch-up plan is one `{start, end}` record that spreads a backlog, nearest exam first, moves no card's schedule, and pauses only the daily backlog HP drain, only while the queue is being reviewed from it.
 
 
 ### `spaces.md`
