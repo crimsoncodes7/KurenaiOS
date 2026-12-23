@@ -1235,6 +1235,98 @@
     ]
   };
 
+  /* ================= 10.3 Vector addition and multiplication by scalars ================= */
+  L["10.3"] = {
+    archetypes: [{
+      id: "m.vector-ratio", title: "Prove geometry with vectors a and b, and find ratios", match: "ratio|prove|midpoint|in terms of",
+      rules: ["Travel along lines you know: $\\overrightarrow{XY}$ is any route from $X$ to $Y$. Going backwards along a vector changes its sign.",
+        "Write every vector in the question in terms of the two base vectors, $\\mathbf{a}$ and $\\mathbf{b}$, before you look for the proof.",
+        "Two lines crossing at $X$: write $\\overrightarrow{OX}$ along each line with its own letter, $\\lambda$ and $\\mu$, then compare the coefficients of $\\mathbf{a}$ and of $\\mathbf{b}$.",
+        "Comparing coefficients is allowed because $\\mathbf{a}$ and $\\mathbf{b}$ are not parallel. Say so.",
+        "End with the ratio or the sentence the question wants."],
+      traps: [{ text: "Using the same letter for the fraction along both lines. Each line needs its own." },
+        { text: "Assuming what is to be proved, such as that the lines cross at their midpoints." },
+        { text: "Writing $\\overrightarrow{AB} = \\mathbf{a} - \\mathbf{b}$. It is $\\mathbf{b} - \\mathbf{a}$: back to $O$, then out to $B$." }],
+      variations: [
+        { v: "A", t: "Two lines crossing inside a triangle", m: 7,
+          q: "In triangle $OAB$, $\\overrightarrow{OA} = \\mathbf{a}$ and $\\overrightarrow{OB} = \\mathbf{b}$. The point $C$ lies on $OA$ with $OC:CA = 2:1$, and $D$ is the midpoint of $OB$. The lines $AD$ and $BC$ cross at $X$.\n\n(a) Write down $\\overrightarrow{AD}$ and $\\overrightarrow{BC}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$. **(2)**\n\n(b) Find $\\overrightarrow{OX}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$, and hence show that $X$ is the midpoint of $AD$. **(5)**",
+          fig: geo([-0.6, 6.8], [-0.7, 4.7], [{ poly: [[0, 0], [6, 0], [1.6, 4]], c: "accent" }, { line: [[6, 0], [0.8, 2]], c: "accent2" }, { line: [[1.6, 4], [4, 0]], c: "accent2" }, { pt: [0, 0], label: "O", pos: "sw" }, { pt: [6, 0], label: "A", pos: "se" }, { pt: [1.6, 4], label: "B", pos: "n" }, { pt: [4, 0], label: "C", pos: "s" }, { pt: [0.8, 2], label: "D", pos: "w" }, { pt: [3.4, 1], label: "X", pos: "ne" }], "Not to scale."),
+          steps: [["(a) $\\overrightarrow{AD} = \\dfrac12\\mathbf{b} - \\mathbf{a}$", "B1", "Back along $\\mathbf{a}$, then half of $\\mathbf{b}$"],
+            ["(a) $\\overrightarrow{BC} = \\dfrac23\\mathbf{a} - \\mathbf{b}$", "B1", ""],
+            ["(b) $\\overrightarrow{OX} = \\mathbf{a} + \\lambda\\left(\\dfrac12\\mathbf{b} - \\mathbf{a}\\right)$ and $\\overrightarrow{OX} = \\mathbf{b} + \\mu\\left(\\dfrac23\\mathbf{a} - \\mathbf{b}\\right)$", "M1", "One route along each line"],
+            ["(b) $1 - \\lambda = \\dfrac23\\mu$ and $\\dfrac12\\lambda = 1 - \\mu$", "M1", "Coefficients of $\\mathbf{a}$ and $\\mathbf{b}$, which are not parallel"],
+            ["(b) $\\lambda = \\dfrac12$ (and $\\mu = \\dfrac34$)", "A1", ""],
+            ["(b) $\\overrightarrow{OX} = \\dfrac12\\mathbf{a} + \\dfrac14\\mathbf{b}$", "A1", ""],
+            ["(b) $\\lambda = \\dfrac12$ means $\\overrightarrow{AX} = \\dfrac12\\overrightarrow{AD}$, so $X$ is the midpoint of $AD$", "A1", ""]] },
+        { v: "B", t: "Show that a line passes through a point", m: 6,
+          q: "$OABC$ is a parallelogram with $\\overrightarrow{OA} = \\mathbf{a}$ and $\\overrightarrow{OC} = \\mathbf{c}$. The point $M$ is the midpoint of $AB$. The point $P$ lies on the diagonal $AC$ with $AP:PC = 1:2$. Prove that $O$, $P$ and $M$ lie on a straight line, and find the ratio $OP:PM$.",
+          steps: [["$\\overrightarrow{OM} = \\mathbf{a} + \\dfrac12\\mathbf{c}$", "B1", "$\\overrightarrow{AB} = \\overrightarrow{OC} = \\mathbf{c}$ in a parallelogram"],
+            ["$\\overrightarrow{AC} = \\mathbf{c} - \\mathbf{a}$", "B1", ""],
+            ["$\\overrightarrow{OP} = \\mathbf{a} + \\dfrac13(\\mathbf{c} - \\mathbf{a})$", "M1", "$AP$ is one part of three"],
+            ["$= \\dfrac23\\mathbf{a} + \\dfrac13\\mathbf{c}$", "A1", ""],
+            ["$= \\dfrac23\\left(\\mathbf{a} + \\dfrac12\\mathbf{c}\\right) = \\dfrac23\\overrightarrow{OM}$, and $O$ is common, so $O$, $P$ and $M$ are collinear", "A1", ""],
+            ["$OP:PM = 2:1$", "B1", ""]] },
+        { v: "C", t: "The diagonals of a trapezium", m: 6,
+          q: "$OABC$ is a trapezium in which $\\overrightarrow{OA} = \\mathbf{a}$, $\\overrightarrow{OC} = \\mathbf{c}$ and $\\overrightarrow{CB} = 3\\mathbf{a}$. The diagonals $OB$ and $AC$ cross at $X$. Find the ratio $OX:XB$.",
+          steps: [["$\\overrightarrow{OB} = \\mathbf{c} + 3\\mathbf{a}$ and $\\overrightarrow{AC} = \\mathbf{c} - \\mathbf{a}$", "B1", ""],
+            ["$\\overrightarrow{OX} = s(3\\mathbf{a} + \\mathbf{c})$", "M1", "Along $OB$"],
+            ["$\\overrightarrow{OX} = \\mathbf{a} + t(\\mathbf{c} - \\mathbf{a})$", "M1", "Along $AC$, with a different letter"],
+            ["$3s = 1 - t$ and $s = t$", "M1", "$\\mathbf{a}$ and $\\mathbf{c}$ are not parallel"],
+            ["$s = \\dfrac14$", "A1", ""],
+            ["$OX:XB = 1:3$", "A1", "The same as the ratio of the parallel sides"]],
+          methods: [{ name: "Vectors along each diagonal", rec: true, when: "The question says \"use vectors\", or the lines are not parallel sides.", lines: [["$s(3\\mathbf{a} + \\mathbf{c}) = \\mathbf{a} + t(\\mathbf{c} - \\mathbf{a})$", "B1 M1 M1"], ["Compare coefficients: $s = \\frac14$", "M1 A1"], ["$1:3$", "A1"]] },
+            { name: "Similar triangles", when: "Two sides are parallel and the method is free: triangles $OAX$ and $BCX$ are similar.", lines: [["$OA \\parallel CB$, so the triangles have equal angles", "B1 M1 M1"], ["Scale factor $\\dfrac{CB}{OA} = 3$, so $\\dfrac{XB}{OX} = 3$", "M1 A1 A1"]] }] },
+        { v: "D", t: "The midpoints of any quadrilateral", m: 5,
+          q: "$OABC$ is any quadrilateral, with $\\overrightarrow{OA} = \\mathbf{a}$, $\\overrightarrow{OB} = \\mathbf{b}$ and $\\overrightarrow{OC} = \\mathbf{c}$. The points $P$, $Q$, $R$ and $S$ are the midpoints of $OA$, $AB$, $BC$ and $CO$. Prove that $PQRS$ is a parallelogram.",
+          steps: [["$\\overrightarrow{OP} = \\dfrac12\\mathbf{a}$ and $\\overrightarrow{OQ} = \\dfrac12(\\mathbf{a} + \\mathbf{b})$", "M1", ""],
+            ["$\\overrightarrow{PQ} = \\dfrac12\\mathbf{b}$", "A1", ""],
+            ["$\\overrightarrow{OR} = \\dfrac12(\\mathbf{b} + \\mathbf{c})$ and $\\overrightarrow{OS} = \\dfrac12\\mathbf{c}$", "M1", ""],
+            ["$\\overrightarrow{SR} = \\dfrac12\\mathbf{b}$", "A1", ""],
+            ["$\\overrightarrow{PQ} = \\overrightarrow{SR}$, so one pair of opposite sides is equal and parallel: $PQRS$ is a parallelogram", "A1", "One pair is enough when it is both equal and parallel"]] }
+      ]
+    }, {
+      id: "m.vector-parallel", title: "Use parallel vectors and the triangle and parallelogram laws", match: "parallel|collinear|triangle law|resultant",
+      rules: ["Parallel means one is a multiple of the other: factorise each vector and compare the brackets.",
+        "Collinear means parallel **and** a point in common.",
+        "Unknown constant: the ratio of the $\\mathbf{a}$ coefficients equals the ratio of the $\\mathbf{b}$ coefficients.",
+        "$\\mathbf{a} + \\mathbf{b}$ and $\\mathbf{a} - \\mathbf{b}$ are the two diagonals of the parallelogram with sides $\\mathbf{a}$ and $\\mathbf{b}$. Find their lengths with the cosine rule."],
+      traps: [{ text: "Taking $|\\mathbf{a} + \\mathbf{b}| = |\\mathbf{a}| + |\\mathbf{b}|$. That is true only when they point the same way." },
+        { text: "Using the angle between $\\mathbf{a}$ and $\\mathbf{b}$ in the cosine rule for $|\\mathbf{a} + \\mathbf{b}|$. In that triangle the angle is $180°$ minus it." }],
+      variations: [
+        { v: "A", t: "Collinear points in $\\mathbf{a}$ and $\\mathbf{b}$", m: 4,
+          q: "The points $P$, $Q$ and $R$ have position vectors $2\\mathbf{a} - \\mathbf{b}$, $3\\mathbf{a} + \\mathbf{b}$ and $6\\mathbf{a} + 7\\mathbf{b}$, where $\\mathbf{a}$ and $\\mathbf{b}$ are not parallel. Prove that $P$, $Q$ and $R$ are collinear, and state the ratio $PQ:QR$.",
+          steps: [["$\\overrightarrow{PQ} = \\mathbf{a} + 2\\mathbf{b}$", "M1", ""],
+            ["$\\overrightarrow{QR} = 3\\mathbf{a} + 6\\mathbf{b}$", "A1", ""],
+            ["$\\overrightarrow{QR} = 3(\\mathbf{a} + 2\\mathbf{b}) = 3\\overrightarrow{PQ}$, and $Q$ is on both, so the points are collinear", "A1", ""],
+            ["$PQ:QR = 1:3$", "B1", ""]] },
+        { v: "B", t: "A constant that makes points collinear", m: 4,
+          q: "The points $A$, $B$ and $C$ have position vectors $\\mathbf{a} + 2\\mathbf{b}$, $4\\mathbf{a} - \\mathbf{b}$ and $k\\mathbf{a} + 6\\mathbf{b}$, where $k$ is a constant and $\\mathbf{a}$ and $\\mathbf{b}$ are not parallel. Given that $A$, $B$ and $C$ lie on a straight line, find the value of $k$.",
+          steps: [["$\\overrightarrow{AB} = 3\\mathbf{a} - 3\\mathbf{b}$", "B1", ""],
+            ["$\\overrightarrow{AC} = (k - 1)\\mathbf{a} + 4\\mathbf{b}$", "B1", ""],
+            ["$\\dfrac{k - 1}{3} = \\dfrac{4}{-3}$", "M1", "The same multiple for $\\mathbf{a}$ and for $\\mathbf{b}$"],
+            ["$k = -3$", "A1", "$\\overrightarrow{AC} = -\\dfrac43\\overrightarrow{AB}$: $C$ is on the other side of $A$"]] },
+        { v: "C", t: "Sum and difference from a diagram", m: 6,
+          q: "The vectors $\\mathbf{a}$ and $\\mathbf{b}$ have magnitudes 5 and 8, and the angle between them is $60°$, as shown in the figure.\n\n(a) Copy the figure and show on it the vectors $\\mathbf{a} + \\mathbf{b}$ and $\\mathbf{a} - \\mathbf{b}$. **(2)**\n\n(b) Find $|\\mathbf{a} + \\mathbf{b}|$, to 3 significant figures. **(2)**\n\n(c) Find $|\\mathbf{a} - \\mathbf{b}|$. **(2)**",
+          fig: geo([-1, 9.5], [-0.8, 5.2], [{ line: [[0, 0], [8, 0]], arrow: true, label: "b", loff: 13 }, { line: [[0, 0], [2.5, 4.3301]], arrow: true, label: "a", loff: -13 }, { arc: [0, 0, 30, 0, 60], label: "60°", loff: 16 }], "Both vectors start at the same point."),
+          steps: [["(a) $\\mathbf{a} + \\mathbf{b}$ is the diagonal of the parallelogram from the common point", "B1", "Triangle law: $\\mathbf{b}$, then $\\mathbf{a}$"],
+            ["(a) $\\mathbf{a} - \\mathbf{b}$ goes from the tip of $\\mathbf{b}$ to the tip of $\\mathbf{a}$", "B1", "Not the other way round", geo([-1, 11.8], [-0.8, 5.2], [{ line: [[0, 0], [8, 0]], arrow: true, label: "b", loff: 13 }, { line: [[0, 0], [2.5, 4.3301]], arrow: true, label: "a", loff: -13 }, { line: [[8, 0], [10.5, 4.3301], [2.5, 4.3301]], c: "muted", dash: true }, { line: [[0, 0], [10.5, 4.3301]], arrow: true, c: "accent2", label: "a + b", loff: 13, lpos: 0.72 }, { line: [[8, 0], [2.5, 4.3301]], arrow: true, c: "accent3", label: "a − b", loff: 16, lpos: 0.72 }], "The two diagonals of the parallelogram.")],
+            ["(b) $|\\mathbf{a} + \\mathbf{b}|^2 = 5^2 + 8^2 - 2(5)(8)\\cos 120°$", "M1", "The angle in that triangle is $180° - 60°$"],
+            ["(b) $= 129$, so $|\\mathbf{a} + \\mathbf{b}| = 11.4$", "A1", "awrt; accept $\\sqrt{129}$"],
+            ["(c) $|\\mathbf{a} - \\mathbf{b}|^2 = 5^2 + 8^2 - 2(5)(8)\\cos 60°$", "M1", "Here the $60°$ is inside the triangle"],
+            ["(c) $= 49$, so $|\\mathbf{a} - \\mathbf{b}| = 7$", "A1", ""]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "In triangle $OAB$, $\\overrightarrow{OA} = \\mathbf{a}$ and $\\overrightarrow{OB} = \\mathbf{b}$. The point $P$ lies on $AB$ with $AP:PB = 1:4$. Find $\\overrightarrow{OP}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$, in its simplest form.", ["B1: $\\overrightarrow{AB} = \\mathbf{b} - \\mathbf{a}$", "M1: $\\overrightarrow{OP} = \\mathbf{a} + \\dfrac15\\overrightarrow{AB}$", "A1: $\\dfrac45\\mathbf{a} + \\dfrac15\\mathbf{b}$"], { arch: "m.vector-ratio" }],
+      [1, 3, "Show that the vectors $6\\mathbf{a} - 9\\mathbf{b}$ and $-4\\mathbf{a} + 6\\mathbf{b}$ are parallel. State whether they have the same direction, and find the ratio of their magnitudes.", ["M1: $3(2\\mathbf{a} - 3\\mathbf{b})$ and $-2(2\\mathbf{a} - 3\\mathbf{b})$", "A1: one is a multiple of the other, so they are parallel; the multiple is negative, so their directions are opposite", "B1: $3:2$"], { arch: "m.vector-parallel" }],
+      [2, 4, "The vectors $\\mathbf{p}$ and $\\mathbf{q}$ have magnitudes 7 and 3, and the angle between their directions is $120°$. Find the exact values of $|\\mathbf{p} + \\mathbf{q}|$ and $|\\mathbf{p} - \\mathbf{q}|$.", ["M1: $|\\mathbf{p} + \\mathbf{q}|^2 = 49 + 9 - 2(7)(3)\\cos 60°$", "A1: $\\sqrt{37}$", "M1: $|\\mathbf{p} - \\mathbf{q}|^2 = 49 + 9 - 2(7)(3)\\cos 120°$", "A1: $\\sqrt{79}$"], { arch: "m.vector-parallel" }],
+      [2, 6, "$ABCDEF$ is a regular hexagon with $\\overrightarrow{AB} = \\mathbf{p}$ and $\\overrightarrow{BC} = \\mathbf{q}$.", [], { fig: geo([-5.6, 5.6], [-4.2, 4.2], [{ poly: [[-2, -3.4641], [2, -3.4641], [4, 0], [2, 3.4641], [-2, 3.4641], [-4, 0]], c: "accent" }, { line: [[-2, -3.4641], [2, -3.4641]], arrow: true, c: "accent2", label: "p", loff: -13 }, { line: [[2, -3.4641], [4, 0]], arrow: true, c: "accent2", label: "q", loff: 13 }, { pt: [-2, -3.4641], label: "A", pos: "sw" }, { pt: [2, -3.4641], label: "B", pos: "se" }, { pt: [4, 0], label: "C", pos: "e" }, { pt: [2, 3.4641], label: "D", pos: "ne" }, { pt: [-2, 3.4641], label: "E", pos: "nw" }, { pt: [-4, 0], label: "F", pos: "w" }], "A regular hexagon.", { h: 280 }), parts: [[2, "Explain why $\\overrightarrow{AD} = 2\\mathbf{q}$, and hence find $\\overrightarrow{CD}$ in terms of $\\mathbf{p}$ and $\\mathbf{q}$.", ["B1: $AD$ passes through the centre; it is parallel to $BC$ and twice as long", "B1: $\\overrightarrow{CD} = -\\mathbf{q} - \\mathbf{p} + 2\\mathbf{q} = \\mathbf{q} - \\mathbf{p}$"]], [2, "Find $\\overrightarrow{AE}$ in terms of $\\mathbf{p}$ and $\\mathbf{q}$.", ["M1: $\\overrightarrow{AD} + \\overrightarrow{DE}$ with $\\overrightarrow{DE} = -\\mathbf{p}$", "A1: $2\\mathbf{q} - \\mathbf{p}$"]], [2, "Prove that $BE$ is parallel to $CD$, and find the ratio $BE:CD$.", ["M1: $\\overrightarrow{BE} = -\\mathbf{p} + 2\\mathbf{q} - \\mathbf{p} = 2(\\mathbf{q} - \\mathbf{p})$", "A1: $\\overrightarrow{BE} = 2\\overrightarrow{CD}$, so they are parallel and the ratio is $2:1$"]]], arch: "m.vector-ratio" }],
+      [2, 6, "In triangle $OAB$, $\\overrightarrow{OA} = \\mathbf{a}$ and $\\overrightarrow{OB} = \\mathbf{b}$. The point $P$ is on $OA$ produced with $\\overrightarrow{OP} = 3\\mathbf{a}$, $Q$ is the midpoint of $AB$, and $R$ lies on $OB$ with $OR:RB = 3:2$. Prove that $P$, $Q$ and $R$ are collinear, and find the ratio $PQ:QR$.", ["B1: $\\overrightarrow{OQ} = \\dfrac12\\mathbf{a} + \\dfrac12\\mathbf{b}$", "M1: $\\overrightarrow{PQ} = -\\dfrac52\\mathbf{a} + \\dfrac12\\mathbf{b}$", "A1: $\\overrightarrow{PR} = -3\\mathbf{a} + \\dfrac35\\mathbf{b}$", "M1: $\\overrightarrow{PR} = \\dfrac65\\overrightarrow{PQ}$", "A1: a multiple with $P$ in common, so the points are collinear", "A1: $5:1$"], { arch: "m.vector-parallel" }],
+      [3, 8, "In triangle $OAB$, $\\overrightarrow{OA} = \\mathbf{a}$ and $\\overrightarrow{OB} = \\mathbf{b}$. The point $P$ lies on $OA$ with $OP:PA = 3:1$. The point $Q$ lies on $AB$ with $AQ:QB = 1:2$. The lines $OQ$ and $BP$ meet at $X$.", [], { parts: [[2, "Find $\\overrightarrow{OQ}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$.", ["M1: $\\mathbf{a} + \\dfrac13(\\mathbf{b} - \\mathbf{a})$", "A1: $\\dfrac23\\mathbf{a} + \\dfrac13\\mathbf{b}$"]], [5, "Find $\\overrightarrow{OX}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$.", ["M1: $\\overrightarrow{OX} = \\lambda\\left(\\dfrac23\\mathbf{a} + \\dfrac13\\mathbf{b}\\right)$", "M1: $\\overrightarrow{OX} = \\mathbf{b} + \\mu\\left(\\dfrac34\\mathbf{a} - \\mathbf{b}\\right)$", "M1: compares coefficients: $\\dfrac23\\lambda = \\dfrac34\\mu$ and $\\dfrac13\\lambda = 1 - \\mu$", "A1: $\\lambda = \\dfrac{9}{11}$ (or $\\mu = \\dfrac{8}{11}$)", "A1: $\\dfrac{6}{11}\\mathbf{a} + \\dfrac{3}{11}\\mathbf{b}$"]], [1, "Hence find the ratio $OX:XQ$.", ["B1ft: $9:2$"]]], arch: "m.vector-ratio" }],
+      [3, 6, "$OABC$ is a tetrahedron, with $\\overrightarrow{OA} = \\mathbf{a}$, $\\overrightarrow{OB} = \\mathbf{b}$ and $\\overrightarrow{OC} = \\mathbf{c}$. The points $P$ and $Q$ are the midpoints of $OA$ and $BC$, and the points $R$ and $S$ are the midpoints of $OB$ and $AC$. Prove that the lines $PQ$ and $RS$ bisect each other.", ["B1: $\\overrightarrow{OP} = \\dfrac12\\mathbf{a}$ and $\\overrightarrow{OQ} = \\dfrac12(\\mathbf{b} + \\mathbf{c})$", "M1: midpoint of $PQ$: $\\dfrac12(\\overrightarrow{OP} + \\overrightarrow{OQ})$", "A1: $\\dfrac14(\\mathbf{a} + \\mathbf{b} + \\mathbf{c})$", "B1: $\\overrightarrow{OR} = \\dfrac12\\mathbf{b}$ and $\\overrightarrow{OS} = \\dfrac12(\\mathbf{a} + \\mathbf{c})$", "A1: midpoint of $RS$ is $\\dfrac14(\\mathbf{a} + \\mathbf{b} + \\mathbf{c})$", "A1: the two midpoints are the same point, so each line bisects the other"], { arch: "m.vector-ratio" }]
+    ]
+  };
+
   /* ================= 10.4 Position vectors and distance ================= */
   L["10.4"] = {
     archetypes: [{
