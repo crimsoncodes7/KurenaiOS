@@ -1743,4 +1743,187 @@
     ]
   };
 
+  /* ================= M9.1 Moments ================= */
+  L["M9.1"] = {
+    archetypes: [
+      { id: "m.moments",
+        rules: [
+          "Draw the ladder with every force: weight at the centre, normal reactions at right angles to the ground and the wall, friction where a surface is rough. A smooth wall gives no friction.",
+          "Moment = force × perpendicular distance. Take moments about the foot $A$: two unknown forces act there and drop out.",
+          "Then resolve vertically and horizontally. Three equations are enough for three unknowns.",
+          "On the point of slipping: $F = \\mu R$. In general: $F \\le \\mu R$, which gives a least value of $\\mu$.",
+          "For a ladder of length $2a$ at $\\theta$ to the ground: a vertical force at distance $d$ from $A$ has moment $W d\\cos\\theta$; a horizontal one has moment $S d\\sin\\theta$."],
+        traps: [
+          {text: "Swapping $\\sin$ and $\\cos$ in the moments. Check with $\\theta = 90°$: a vertical ladder's weight must have zero moment about $A$."},
+          {text: "Writing $F = \\mu R$ when the ladder is not on the point of slipping."},
+          {text: "Leaving the distance out of a term, or adding a force to a moment. Every term in the equation needs a distance."}],
+        variations: [
+          { v: "A", t: "A uniform ladder against a smooth wall", m: 8,
+            q: "The figure shows a uniform ladder $AB$, of mass 20 kg and length 5 m, resting in equilibrium with $A$ on rough horizontal ground and $B$ against a smooth vertical wall. The ladder is in a vertical plane perpendicular to the wall and makes an angle of 65° with the ground. The ladder is modelled as a rod. (a) Find the magnitude of the force of the wall on the ladder. (4) (b) Find the least possible value of the coefficient of friction between the ladder and the ground. (4)",
+            fig: {w: 360, h: 245, items: [{line: [[40, 225], [172.3, 225]], c: "text2", w: 2}, {line: [[172.3, 225], [172.3, 20]], c: "text2", w: 2}, {poly: [[172.3, 20], [184.3, 20], [184.3, 225], [172.3, 225]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[90, 225], [170.3, 52.8]], c: "accent", w: 5}, {arc: [90, 225, 34, 0, 65], label: "65°", c: "accent3"}, {text: [76, 217], t: "A", c: "text", size: 12, b: true}, {text: [156.3, 44.8], t: "B", c: "text", size: 12, b: true}]},
+            steps: [
+              ["(a) About $A$: $20g \\times 2.5\\cos 65° = S \\times 5\\sin 65°$", "M1 A1 A1", "M1 for two moments; A1 for each side", {w: 360, h: 262, items: [{line: [[40, 225], [172.3, 225]], c: "text2", w: 2}, {line: [[172.3, 225], [172.3, 20]], c: "text2", w: 2}, {poly: [[172.3, 20], [184.3, 20], [184.3, 225], [172.3, 225]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[90, 225], [170.3, 52.8]], c: "accent", w: 5}, {arc: [90, 225, 34, 0, 65], label: "65°", c: "accent3"}, {vec: [[90, 225], [90, 177]], c: "text2", w: 2.2}, {text: [90, 164], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[170.3, 52.8], [120.3, 52.8]], c: "text2", w: 2.2}, {text: [105.3, 52.8], t: "S", c: "text2", size: 12.5, b: true}, {vec: [[130.1, 138.9], [130.1, 170.9]], c: "accent2", w: 2.2}, {text: [130.1, 183.9], t: "20g", c: "accent2", size: 12.5, b: true}, {vec: [[90, 225], [134, 225]], c: "danger", w: 2.2}, {text: [116, 239], t: "F", c: "danger", size: 12, b: true}]}],
+              ["$S = 46$ N", "A1", "46 or 45.7"],
+              ["(b) Vertically: $R = 20g$", "B1", ""],
+              ["Horizontally: $F = S = 45.6\\ldots$", "B1ft", "Friction acts towards the wall"],
+              ["$F \\le \\mu R$: $\\mu \\ge \\frac{45.6\\ldots}{196}$", "M1", ""],
+              ["Least $\\mu = 0.23$", "A1", "0.23 or 0.233"]] },
+          { v: "B", t: "How far can the man climb?", m: 9,
+            q: "A uniform ladder $AB$, of mass 18 kg and length 6 m, has $A$ on rough horizontal ground and $B$ against a smooth vertical wall. The coefficient of friction between the ladder and the ground is 0.35. The ladder makes an angle $\\theta$ with the ground, where $\\tan\\theta = 2$, in a vertical plane perpendicular to the wall. A man of mass 72 kg climbs the ladder. The ladder is modelled as a rod and the man as a particle. (a) Find how far along the ladder from $A$ the man can climb before it is on the point of slipping. (8) (b) State how the ladder being modelled as a rod is used. (1)",
+            steps: [
+              ["(a) Man at distance $x$ from $A$. Vertically: $R = 18g + 72g = 90g$", "B1", "", {w: 360, h: 262, items: [{line: [[40, 225], [177, 225]], c: "text2", w: 2}, {line: [[177, 225], [177, 20]], c: "text2", w: 2}, {poly: [[177, 20], [189, 20], [189, 225], [177, 225]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[90, 225], [175, 55.1]], c: "accent", w: 5}, {arc: [90, 225, 34, 0, 63.4], label: "θ", c: "accent3"}, {circle: [149.7, 88.5, 7], fill: "accent2", alpha: 0.7, c: "accent2"}, {vec: [[90, 225], [90, 177]], c: "text2", w: 2.2}, {text: [90, 164], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[175, 55.1], [125, 55.1]], c: "text2", w: 2.2}, {text: [110, 55.1], t: "S", c: "text2", size: 12.5, b: true}, {vec: [[132.5, 140], [132.5, 172]], c: "accent2", w: 2.2}, {text: [132.5, 185], t: "18g", c: "accent2", size: 12.5, b: true}, {vec: [[90, 225], [134, 225]], c: "danger", w: 2.2}, {text: [116, 239], t: "F", c: "danger", size: 12, b: true}, {vec: [[153.7, 97.5], [153.7, 129.5]], c: "accent2", w: 2.2}, {text: [153.7, 142.5], t: "72g", c: "accent2", size: 12.5, b: true}]}],
+              ["On the point of slipping: $F = 0.35 \\times 90g = 31.5g$", "M1", ""],
+              ["Horizontally: $S = F = 31.5g$", "B1", ""],
+              ["About $A$: $18g \\times 3\\cos\\theta + 72g \\times x\\cos\\theta = S \\times 6\\sin\\theta$", "M1 A1 A1", "Three moments"],
+              ["Divide by $g\\cos\\theta$: $54 + 72x = 31.5 \\times 6 \\times 2$", "M1", "$\\tan\\theta = 2$"],
+              ["$x = 4.5$ m", "A1", ""],
+              ["(b) The ladder does not bend, so the angle and the distances do not change when the man climbs", "B1", "Or: it has no thickness"]] },
+          { v: "C", t: "A load at the top, in letters", m: 10,
+            q: "A uniform rod $AB$, of mass $M$ and length $2a$, rests with $A$ on rough horizontal ground and $B$ against a smooth vertical wall. A particle of mass $M$ is attached to the rod at $B$. The rod is in equilibrium in a vertical plane perpendicular to the wall, at an angle $\\theta$ to the ground. The coefficient of friction between the rod and the ground is $\\mu$. (a) Show that $\\mu \\ge \\frac{3}{4}\\cot\\theta$. (6) (b) Given that $\\tan\\theta = \\frac{12}{5}$, find, in terms of $M$ and $g$, the magnitude of the resultant force of the ground on the rod. (4)",
+            steps: [
+              ["(a) About $A$: $Mg \\times a\\cos\\theta + Mg \\times 2a\\cos\\theta = S \\times 2a\\sin\\theta$", "M1 A1", "The particle acts at $B$"],
+              ["$S = \\frac{3}{2}Mg\\cot\\theta$", "A1", ""],
+              ["$R = 2Mg$ and $F = S$", "B1", "Resolving both ways"],
+              ["$F \\le \\mu R$: $\\frac{3}{2}Mg\\cot\\theta \\le 2\\mu Mg$", "M1", "Not limiting, so an inequality"],
+              ["$\\mu \\ge \\frac{3}{4}\\cot\\theta$", "A1*", ""],
+              ["(b) $F = \\frac{3}{2}Mg \\times \\frac{5}{12} = \\frac{5}{8}Mg$", "B1", ""],
+              ["$\\sqrt{(2Mg)^2 + \\left(\\frac{5}{8}Mg\\right)^2}$", "M1 A1ft", "The ground gives two forces, $R$ and $F$, at right angles"],
+              ["$= 2.1Mg$", "A1", "awrt $2.1Mg$, or $\\frac{\\sqrt{281}}{8}Mg$"]] },
+          { v: "D", t: "Rough wall and rough ground", m: 10,
+            q: "A uniform ladder $AB$, of weight $W$ and length $2a$, rests with $A$ on rough horizontal ground and $B$ against a rough vertical wall, in a vertical plane perpendicular to the wall. The coefficient of friction is $\\frac{1}{2}$ at the ground and $\\frac{1}{3}$ at the wall. The ladder is on the point of slipping at both ends, and makes an angle $\\theta$ with the ground. (a) Find the normal reactions at $A$ and at $B$ in terms of $W$. (5) (b) Find the value of $\\theta$. (5)",
+            steps: [
+              ["(a) Horizontally: $S = \\frac{1}{2}R$", "M1 A1", "$F = \\mu R$ at the ground", {w: 380, h: 262, items: [{line: [[40, 225], [268.2, 225]], c: "text2", w: 2}, {line: [[268.2, 225], [268.2, 20]], c: "text2", w: 2}, {poly: [[268.2, 20], [280.2, 20], [280.2, 225], [268.2, 225]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[90, 225], [266.2, 77.2]], c: "accent", w: 5}, {arc: [90, 225, 34, 0, 40], label: "θ", c: "accent3"}, {vec: [[90, 225], [90, 177]], c: "text2", w: 2.2}, {text: [90, 164], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[266.2, 77.2], [216.2, 77.2]], c: "text2", w: 2.2}, {text: [201.2, 77.2], t: "S", c: "text2", size: 12.5, b: true}, {vec: [[178.1, 151.1], [178.1, 183.1]], c: "accent2", w: 2.2}, {text: [178.1, 196.1], t: "W", c: "accent2", size: 12.5, b: true}, {vec: [[90, 225], [134, 225]], c: "danger", w: 2.2}, {text: [116, 239], t: "F", c: "danger", size: 12, b: true}, {vec: [[266.2, 77.2], [266.2, 37.2]], c: "danger", w: 2.2}, {text: [266.2, 24.2], t: "F′", c: "danger", size: 12.5, b: true}], cap: "$B$ is about to slip down, so the friction $F′$ at the wall acts upwards."}],
+              ["Vertically: $R + \\frac{1}{3}S = W$", "M1", "Friction at the wall acts upwards"],
+              ["$R = \\frac{6W}{7}$", "A1", ""],
+              ["$S = \\frac{3W}{7}$", "A1", ""],
+              ["(b) About $A$: $W \\times a\\cos\\theta = S \\times 2a\\sin\\theta + \\frac{1}{3}S \\times 2a\\cos\\theta$", "M1 A1 A1", "Both forces at $B$ have moments"],
+              ["Divide by $Wa\\cos\\theta$: $1 = \\frac{6}{7}\\tan\\theta + \\frac{2}{7}$", "M1", ""],
+              ["$\\tan\\theta = \\frac{5}{6}$, $\\theta = 40°$", "A1", "awrt 39.8°"]] }
+        ] },
+      { id: "m.moments-string-peg", title: "Rods held by a peg, a string or a hinge", match: "peg|rail|string|hinge|rope",
+        rules: [
+          "A smooth peg or rail pushes at RIGHT ANGLES to the rod, so its moment is force × distance along the rod.",
+          "A string at an angle $\\beta$ to the rod: moment $T d\\sin\\beta$. If it is at right angles to the rod, just $Td$.",
+          "At a hinge there are two unknown parts, $X$ horizontal and $Y$ vertical. Take moments about the hinge first.",
+          "Then resolve horizontally and vertically for $X$ and $Y$; the force at the hinge is $\\sqrt{X^2 + Y^2}$.",
+          "A peg at an angle: its force has a part along the ground too, and that is what friction must balance."],
+        traps: [
+          {text: "Drawing the reaction at a peg vertically instead of at right angles to the rod."},
+          {text: "Taking the force at a hinge to be along the rod. In general it is not."},
+          {text: "Using $T$ in place of $T\\sin\\beta$ in the moment of a string at an angle."}],
+        variations: [
+          { v: "A", t: "A rod resting on a smooth peg", m: 9,
+            q: "The figure shows a uniform rod $AB$, of weight 60 N and length 4 m, resting in equilibrium with $A$ on rough horizontal ground and with the point $C$ of the rod in contact with a small smooth peg, where $AC = 3$ m. The rod is at an angle $\\theta$ to the ground, where $\\cos\\theta = \\frac{4}{5}$. Find (a) the magnitude of the force of the peg on the rod, (3) (b) the least possible value of the coefficient of friction between the rod and the ground. (6)",
+            fig: {w: 430, h: 245, items: [{line: [[40, 215], [400, 215]], c: "text2", w: 2}, {line: [[70, 215], [310, 35]], c: "accent", w: 5}, {circle: [254, 87, 5], fill: "text2", alpha: 0.8, c: "text2"}, {arc: [70, 215, 40, 0, 36.9], label: "θ", c: "accent3"}, {text: [56, 205], t: "A", c: "text", size: 12, b: true}, {text: [323, 31], t: "B", c: "text", size: 12, b: true}, {text: [268, 95], t: "C", c: "text2", size: 12, b: true}]},
+            steps: [
+              ["(a) About $A$: $S \\times 3 = 60 \\times 2\\cos\\theta$", "M1 A1", "$S$ is at right angles to the rod", {w: 430, h: 245, items: [{line: [[40, 215], [400, 215]], c: "text2", w: 2}, {line: [[70, 215], [310, 35]], c: "accent", w: 5}, {circle: [254, 87, 5], fill: "text2", alpha: 0.8, c: "text2"}, {arc: [70, 215, 40, 0, 36.9], label: "θ", c: "accent3"}, {vec: [[70, 215], [70, 165]], c: "text2", w: 2.2}, {text: [70, 152], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[70, 215], [120, 215]], c: "danger", w: 2.2}, {text: [100, 229], t: "F", c: "danger", size: 12, b: true}, {vec: [[250, 80], [217, 36]], c: "text2", w: 2.2}, {text: [208, 25.6], t: "S", c: "text2", size: 12.5, b: true}, {vec: [[190, 125], [190, 175]], c: "accent2", w: 2.2}, {text: [190, 188], t: "60", c: "accent2", size: 12.5, b: true}]}],
+              ["$S = 32$ N", "A1", ""],
+              ["(b) Horizontally: $F = S\\sin\\theta = 32 \\times \\frac{3}{5}$", "M1", "$S$ leans at $\\theta$ from the vertical"],
+              ["$F = 19.2$", "A1", ""],
+              ["Vertically: $R + S\\cos\\theta = 60$", "M1", ""],
+              ["$R = 34.4$", "A1", ""],
+              ["$\\mu \\ge \\frac{19.2}{34.4}$", "M1", "$F \\le \\mu R$"],
+              ["Least $\\mu = 0.558$", "A1", "awrt 0.56"]] },
+          { v: "B", t: "A shelf held by a string", m: 10,
+            q: "The figure shows a uniform shelf $AB$, of mass 5 kg and length 1.2 m, with the end $A$ freely hinged to a vertical wall. The shelf is held horizontal by a light string from $B$ to a point on the wall above $A$. The string makes an angle of 30° with the shelf. A pot of mass 3 kg stands on the shelf 0.9 m from $A$. The pot is modelled as a particle. Find (a) the tension in the string, (4) (b) the magnitude and direction of the force of the hinge on the shelf. (6)",
+            fig: {w: 380, h: 230, items: [{line: [[80, 20], [80, 215]], c: "text2", w: 2}, {poly: [[68, 20], [80, 20], [80, 215], [68, 215]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[80, 170], [330, 170]], c: "accent", w: 6}, {line: [[330, 170], [80, 25.7]], c: "text2", w: 1.8}, {arc: [330, 170, 30, 150, 180], label: "30°", c: "accent3"}, {text: [56, 170], t: "A", c: "text", size: 12, b: true}, {text: [345, 170], t: "B", c: "text", size: 12, b: true}, {poly: [[255.5, 167], [279.5, 167], [276.5, 146], [258.5, 146]], fill: "accent2", alpha: 0.4, c: "accent2", w: 1.6}, {line: [[80, 194], [267.5, 194]], c: "muted", w: 1.2, arrow: "both"}, {text: [173.8, 206], t: "0.9 m", c: "text2", size: 11}]},
+            steps: [
+              ["(a) About $A$: $T \\times 1.2\\sin 30° = 5g \\times 0.6 + 3g \\times 0.9$", "M1 A1 A1", "Only the vertical part of $T$ has a moment about $A$", {w: 380, h: 230, items: [{line: [[80, 20], [80, 215]], c: "text2", w: 2}, {poly: [[68, 20], [80, 20], [80, 215], [68, 215]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[80, 170], [330, 170]], c: "accent", w: 6}, {line: [[330, 170], [80, 25.7]], c: "text2", w: 1.8}, {arc: [330, 170, 30, 150, 180], label: "30°", c: "accent3"}, {vec: [[330, 170], [278, 140]], c: "accent", w: 2.2}, {text: [296, 128], t: "T", c: "accent", size: 12, b: true}, {vec: [[205, 170], [205, 208]], c: "accent2", w: 2.2}, {text: [205, 221], t: "5g", c: "accent2", size: 12.5, b: true}, {vec: [[267.5, 170], [267.5, 208]], c: "accent2", w: 2.2}, {text: [267.5, 221], t: "3g", c: "accent2", size: 12.5, b: true}, {vec: [[80, 170], [122, 170]], c: "text2", w: 2.2}, {text: [110, 183], t: "X", c: "text2", size: 12, b: true}, {vec: [[80, 170], [80, 128]], c: "text2", w: 2.2}, {text: [93, 136], t: "Y", c: "text2", size: 12, b: true}]}],
+              ["$T = 93$ N", "A1", "93 or 93.1"],
+              ["(b) Horizontally: $X = T\\cos 30° = 80.6\\ldots$", "M1 A1ft", "Away from the wall"],
+              ["Vertically: $Y + T\\sin 30° = 8g$, $Y = 31.85$", "M1 A1", ""],
+              ["$\\sqrt{80.6\\ldots^2 + 31.85^2} = 87$ N", "A1", "87 or 86.7"],
+              ["$\\tan^{-1}\\frac{31.85}{80.6\\ldots} = 22°$ above the horizontal, away from the wall", "A1", "awrt 22°"]] },
+          { v: "C", t: "A hinged rod with a string at right angles", m: 9,
+            q: "The figure shows a uniform rod $AB$, of weight $W$ and length $2a$, freely hinged to a fixed point at $A$. The rod is held in equilibrium at 30° above the horizontal by a light string attached at $B$. The string is in the same vertical plane as the rod and at right angles to it. (a) Show that the tension in the string is $\\frac{\\sqrt{3}}{4}W$. (3) (b) Find the exact magnitude of the force of the hinge on the rod. (6)",
+            fig: {w: 360, h: 235, items: [{line: [[80, 190], [287.8, 70]], c: "accent", w: 5}, {line: [[287.8, 70], [242.8, -7.9]], c: "text2", w: 1.8}, {line: [[80, 190], [190, 190]], c: "muted", dash: true, w: 1}, {arc: [80, 190, 60, 0, 30], label: "30°", c: "accent3"}, {pt: [80, 190], r: 4, c: "text2"}, {rangle: [[287.8, 70], [183.9, 130], [242.8, -7.9]]}, {text: [66, 196], t: "A", c: "text", size: 12, b: true}, {text: [301.8, 70], t: "B", c: "text", size: 12, b: true}]},
+            steps: [
+              ["(a) About $A$: $T \\times 2a = W \\times a\\cos 30°$", "M1 A1", "The string is at right angles, so its distance is $2a$", {w: 360, h: 235, items: [{line: [[80, 190], [287.8, 70]], c: "accent", w: 5}, {line: [[287.8, 70], [242.8, -7.9]], c: "text2", w: 1.8}, {line: [[80, 190], [190, 190]], c: "muted", dash: true, w: 1}, {arc: [80, 190, 60, 0, 30], label: "30°", c: "accent3"}, {pt: [80, 190], r: 4, c: "text2"}, {rangle: [[287.8, 70], [183.9, 130], [242.8, -7.9]]}, {vec: [[287.8, 70], [262.8, 26.7]], c: "accent", w: 2.2}, {text: [253.8, 46], t: "T", c: "accent", size: 12, b: true}, {vec: [[183.9, 130], [183.9, 176]], c: "accent2", w: 2.2}, {text: [183.9, 189], t: "W", c: "accent2", size: 12.5, b: true}, {vec: [[80, 190], [120, 190]], c: "text2", w: 2.2}, {text: [108, 203], t: "X", c: "text2", size: 12, b: true}, {vec: [[80, 190], [80, 144]], c: "text2", w: 2.2}, {text: [80, 131], t: "Y", c: "text2", size: 12.5, b: true}]}],
+              ["$T = \\frac{1}{2}W \\times \\frac{\\sqrt{3}}{2} = \\frac{\\sqrt{3}}{4}W$", "A1*", ""],
+              ["(b) Horizontally: $X = T\\sin 30° = \\frac{\\sqrt{3}}{8}W$", "M1 A1", "The string is at 60° to the horizontal"],
+              ["Vertically: $Y = W - T\\cos 30° = \\frac{5}{8}W$", "M1 A1", ""],
+              ["$\\sqrt{\\frac{3}{64} + \\frac{25}{64}}\\,W$", "M1", ""],
+              ["$= \\frac{\\sqrt{7}}{4}W$", "A1", ""]] }
+        ] },
+      { id: "m.moments-beam", title: "Horizontal beams: supports, tilting and hanging ropes", match: "beam|plank",
+        rules: [
+          "Mark each force and its distance on a diagram. Uniform: the weight acts at the middle. Non-uniform: at an unknown distance $x$.",
+          "Take moments about a support: its unknown reaction drops out. Then resolve vertically for the other one.",
+          "On the point of tilting about $C$: the reaction at every other support is ZERO.",
+          "Rope about to break: put its greatest tension into the equation. Check both ends."],
+        traps: [
+          {text: "Measuring a distance from the end of the beam when the moments are taken about a support."},
+          {text: "Keeping both reactions when the beam is about to tilt."},
+          {text: "Mixing masses in some terms and weights in others: put $g$ in all of them, or cancel it from all."}],
+        variations: [
+          { v: "A", t: "Two supports, two reactions", m: 5,
+            q: "The figure shows a uniform beam $AB$, of mass 30 kg and length 8 m, resting horizontally on supports at $C$ and $D$, where $AC = 1$ m and $AD = 6$ m. A box of mass 45 kg is on the beam 3 m from $A$. Find the magnitudes of the reactions at $C$ and at $D$.",
+            fig: {w: 500, h: 192, items: [{line: [[50, 95], [450, 95]], c: "accent", w: 6}, {text: [36, 95], t: "A", c: "text", size: 12, b: true}, {text: [464, 95], t: "B", c: "text", size: 12, b: true}, {poly: [[100, 98], [91, 114], [109, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [100, 124], t: "C", c: "text2", size: 11, b: true}, {poly: [[350, 98], [341, 114], [359, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [350, 124], t: "D", c: "text2", size: 11, b: true}, {line: [[50, 171], [100, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [75, 183], t: "1 m", c: "text2", size: 11}, {line: [[100, 171], [350, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [225, 183], t: "5 m", c: "text2", size: 11}, {line: [[350, 171], [450, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [400, 183], t: "2 m", c: "text2", size: 11}]},
+            steps: [
+              ["About $C$: $45g \\times 2 + 30g \\times 3 = 5R_D$", "M1 A1", "Distances from $C$, not from $A$", {w: 500, h: 192, items: [{line: [[50, 95], [450, 95]], c: "accent", w: 6}, {text: [36, 95], t: "A", c: "text", size: 12, b: true}, {text: [464, 95], t: "B", c: "text", size: 12, b: true}, {poly: [[100, 98], [91, 114], [109, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [114, 109], t: "", c: "text2", size: 11, b: true}, {poly: [[350, 98], [341, 114], [359, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [364, 109], t: "", c: "text2", size: 11, b: true}, {vec: [[200, 95], [200, 139]], c: "accent2", w: 2.2}, {text: [200, 152], t: "45g", c: "accent2", size: 12.5, b: true}, {vec: [[250, 95], [250, 139]], c: "accent2", w: 2.2}, {text: [250, 152], t: "30g", c: "accent2", size: 12.5, b: true}, {vec: [[100, 95], [100, 53]], c: "text2", w: 2.2}, {text: [100, 40], t: "R at C", c: "text2", size: 12.5, b: true}, {vec: [[350, 95], [350, 53]], c: "text2", w: 2.2}, {text: [350, 40], t: "R at D", c: "text2", size: 12.5, b: true}, {line: [[50, 171], [100, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [75, 183], t: "1 m", c: "text2", size: 11}, {line: [[100, 171], [200, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [150, 183], t: "2 m", c: "text2", size: 11}, {line: [[200, 171], [250, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [225, 183], t: "1 m", c: "text2", size: 11}, {line: [[250, 171], [350, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [300, 183], t: "2 m", c: "text2", size: 11}, {line: [[350, 171], [450, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [400, 183], t: "2 m", c: "text2", size: 11}]}],
+              ["$R_D = 353$ N", "A1", "awrt 350"],
+              ["Vertically: $R_C + R_D = 75g$", "M1", "Or moments about $D$"],
+              ["$R_C = 382$ N", "A1", "awrt 380"]] },
+          { v: "B", t: "About to tilt", m: 8,
+            q: "A uniform plank $AB$, of mass 24 kg and length 5 m, rests horizontally on supports at $A$ and at $C$, where $AC = 3.5$ m. A man of mass 60 kg walks along the plank from $A$ towards $B$. (a) Find how far he can walk from $A$ before the plank is on the point of tilting. (4) (b) Find the least mass that must be placed at $A$ so that he can walk to $B$. (3) (c) State how you have modelled the man. (1)",
+            steps: [
+              ["(a) On the point of tilting about $C$, so the reaction at $A$ is zero", "M1", "The key idea", {w: 500, h: 192, items: [{line: [[50, 95], [450, 95]], c: "accent", w: 6}, {text: [36, 95], t: "A", c: "text", size: 12, b: true}, {text: [464, 95], t: "B", c: "text", size: 12, b: true}, {poly: [[330, 98], [321, 114], [339, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [344, 109], t: "", c: "text2", size: 11, b: true}, {vec: [[250, 95], [250, 139]], c: "accent2", w: 2.2}, {text: [250, 152], t: "24g", c: "accent2", size: 12.5, b: true}, {vec: [[362, 95], [362, 139]], c: "accent2", w: 2.2}, {text: [362, 152], t: "60g", c: "accent2", size: 12.5, b: true}, {vec: [[330, 95], [330, 53]], c: "text2", w: 2.2}, {text: [330, 40], t: "R at C", c: "text2", size: 12.5, b: true}, {line: [[50, 171], [250, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [150, 183], t: "2.5 m", c: "text2", size: 11}, {line: [[250, 171], [330, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [290, 183], t: "1 m", c: "text2", size: 11}, {line: [[330, 171], [450, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [390, 183], t: "1.5 m", c: "text2", size: 11}]}],
+              ["About $C$: $24g \\times 1 = 60g \\times d$", "M1 A1", "The centre of the plank is 1 m from $C$"],
+              ["$d = 0.4$, so 3.9 m from $A$", "A1", ""],
+              ["(b) About $C$: $mg \\times 3.5 + 24g \\times 1 = 60g \\times 1.5$", "M1 A1", "He is at $B$; the reaction at $A$ is zero"],
+              ["$m = 18.9$ kg", "A1", "awrt 19"],
+              ["(c) As a particle: his weight acts at one point", "B1", ""]] },
+          { v: "C", t: "Find the centre of mass", m: 7,
+            q: "A non-uniform beam $AB$ has length 6 m and mass $M$ kg. It rests horizontally on supports at $C$ and $D$, where $AC = 1$ m and $AD = 4$ m. When a mass of 12 kg is placed at $A$, the beam is on the point of tilting about $C$. When the 12 kg mass is removed and a mass of 9 kg is placed at $B$, the beam is on the point of tilting about $D$. Find the value of $M$ and the distance of the centre of mass of the beam from $A$.",
+            steps: [
+              ["Centre of mass $x$ m from $A$. About $C$: $12g \\times 1 = Mg(x - 1)$", "M1 A1", "Reaction at $D$ is zero"],
+              ["About $D$: $9g \\times 2 = Mg(4 - x)$", "M1 A1", "Reaction at $C$ is zero"],
+              ["Add: $30 = 3M$", "M1", "$x$ cancels"],
+              ["$M = 10$", "A1", ""],
+              ["$x - 1 = 1.2$, so 2.2 m from $A$", "A1", ""]] },
+          { v: "D", t: "Hanging from two ropes that can break", m: 7,
+            q: "A uniform beam $AB$, of mass 20 kg and length 4 m, hangs horizontally from two light vertical ropes attached at $A$ and $B$. Each rope breaks if its tension is greater than 250 N. A load of mass 25 kg is attached to the beam at a distance $x$ metres from $A$. Find the range of values of $x$ for which neither rope breaks.",
+            steps: [
+              ["About $A$: $T_B \\times 4 = 20g \\times 2 + 25gx$", "M1 A1", ""],
+              ["$T_B \\le 250$: $392 + 245x \\le 1000$", "M1", "Greatest tension at $B$"],
+              ["$x \\le 2.48$", "A1", "awrt 2.48"],
+              ["By symmetry (or moments about $B$): $4 - x \\le 2.48$", "M1", "The beam and the ropes are symmetrical"],
+              ["$x \\ge 1.52$", "A1", ""],
+              ["$1.52 \\le x \\le 2.48$", "A1", "awrt; both ends"]] }
+        ] }
+    ],
+    practice: [
+      [1, 2, "A mechanic turns a nut with a spanner. She applies a force of 40 N at a distance of 0.25 m from the centre of the nut, at an angle of 60° to the handle. Find the moment of the force about the centre of the nut.",
+        ["M1: $40 \\times 0.25\\sin 60°$", "A1: 8.66 N m (awrt 8.7), or $5\\sqrt{3}$"], {arch: "m.moments-string-peg"}],
+      [1, 4, "A seesaw is a uniform plank of mass 12 kg resting on a support at its centre. A child of mass 28 kg sits 1.5 m from the centre. A second child, of mass 35 kg, sits on the other side so that the plank is horizontal and in equilibrium.", [], { parts: [
+        [2, "Find the distance of the second child from the centre.", ["M1: $28g \\times 1.5 = 35g \\times d$", "A1: 1.2 m"]],
+        [2, "Find the magnitude of the force of the support on the plank.", ["M1: $(28 + 35 + 12)g$", "A1: 740 N (740 or 735)"]]],
+        arch: "m.moments-beam"}],
+      [2, 6, "The figure shows a uniform plank $AB$, of mass 18 kg and length 6 m, resting horizontally on supports at $C$ and $D$, where $AC = 0.5$ m and $AD = 5$ m. A particle of mass 12 kg is placed on the plank at a distance $x$ metres from $A$. The reactions at $C$ and $D$ are equal.", [], { parts: [
+        [2, "Find the magnitude of each reaction.", ["M1: $2R = 18g + 12g$", "A1: 150 N (150 or 147)"]],
+        [4, "Find the value of $x$.", ["M1: moments about $A$: $18g \\times 3 + 12gx = 15g \\times 0.5 + 15g \\times 5$", "A1: left side correct", "A1: right side correct", "A1: $x = 2.375$ (accept 2.38)"]]],
+        arch: "m.moments-beam", fig: {w: 500, h: 192, items: [{line: [[50, 95], [450, 95]], c: "accent", w: 6}, {text: [36, 95], t: "A", c: "text", size: 12, b: true}, {text: [464, 95], t: "B", c: "text", size: 12, b: true}, {poly: [[83.3, 98], [74.3, 114], [92.3, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [83.3, 124], t: "C", c: "text2", size: 11, b: true}, {poly: [[383.3, 98], [374.3, 114], [392.3, 114]], fill: "text2", alpha: 0.3, c: "text2", w: 1.2}, {text: [383.3, 124], t: "D", c: "text2", size: 11, b: true}, {line: [[50, 171], [83.3, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [66.7, 183], t: "0.5 m", c: "text2", size: 11}, {line: [[83.3, 171], [383.3, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [233.3, 183], t: "4.5 m", c: "text2", size: 11}, {line: [[383.3, 171], [450, 171]], c: "muted", w: 1.2, arrow: "both"}, {text: [416.7, 183], t: "1 m", c: "text2", size: 11}]}}],
+      [2, 9, "A uniform ladder $AB$, of mass 24 kg and length 8 m, rests with $A$ on rough horizontal ground and $B$ against a smooth vertical wall. The ladder is at 70° to the ground in a vertical plane perpendicular to the wall. A painter of mass 80 kg stands on the ladder 6 m from $A$. The ladder is in equilibrium.", [], { parts: [
+        [2, "Draw a diagram that shows all the forces acting on the ladder.", ["B1: weights $24g$ at the centre and $80g$ nearer to $B$, both vertically downwards", "B1: vertical reaction and friction towards the wall at $A$; one horizontal force at $B$"], {msFig: {w: 360, h: 262, items: [{line: [[40, 225], [158.7, 225]], c: "text2", w: 2}, {line: [[158.7, 225], [158.7, 20]], c: "text2", w: 2}, {poly: [[158.7, 20], [170.7, 20], [170.7, 225], [158.7, 225]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[90, 225], [156.7, 41.8]], c: "accent", w: 5}, {arc: [90, 225, 34, 0, 70], label: "70°", c: "accent3"}, {circle: [136, 78.6, 7], fill: "accent2", alpha: 0.7, c: "accent2"}, {vec: [[90, 225], [90, 177]], c: "text2", w: 2.2}, {text: [90, 164], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[156.7, 41.8], [106.7, 41.8]], c: "text2", w: 2.2}, {text: [91.7, 41.8], t: "S", c: "text2", size: 12.5, b: true}, {vec: [[123.3, 133.4], [123.3, 165.4]], c: "accent2", w: 2.2}, {text: [123.3, 178.4], t: "24g", c: "accent2", size: 12.5, b: true}, {vec: [[90, 225], [134, 225]], c: "danger", w: 2.2}, {text: [116, 239], t: "F", c: "danger", size: 12, b: true}, {vec: [[140, 87.6], [140, 119.6]], c: "accent2", w: 2.2}, {text: [140, 132.6], t: "80g", c: "accent2", size: 12.5, b: true}]}}],
+        [4, "Find the magnitude of the force of the wall on the ladder.", ["M1: moments about $A$: $24g \\times 4\\cos 70° + 80g \\times 6\\cos 70° = S \\times 8\\sin 70°$", "A1: left side correct", "A1: right side correct", "A1: 260 N (260 or 257)"]],
+        [3, "Find the least possible value of the coefficient of friction between the ladder and the ground.", ["B1: $R = 104g$", "M1: $\\mu \\ge \\frac{256.8\\ldots}{104g}$", "A1: 0.25 (0.25 or 0.252)"]]],
+        arch: "m.moments"}],
+      [2, 7, "The figure shows a uniform trapdoor $AB$, of mass 14 kg and length 1.6 m, freely hinged at $A$ to a horizontal floor. It is held open at 50° to the floor by a horizontal force of magnitude $P$ newtons applied at $B$. The trapdoor is modelled as a rod.", [], { parts: [
+        [3, "Find the value of $P$.", ["M1: moments about $A$: $P \\times 1.6\\sin 50° = 14g \\times 0.8\\cos 50°$", "A1: correct equation", "A1: 58 (58 or 57.6)"]],
+        [4, "Find the magnitude and direction of the force of the hinge on the trapdoor.", ["B1ft: horizontal part 57.6 N, vertical part $14g$", "M1: $\\sqrt{57.6^2 + 137.2^2}$", "A1: 150 N (150 or 149)", "A1: 67° above the horizontal (awrt)"]]],
+        arch: "m.moments-string-peg", fig: {w: 360, h: 215, items: [{line: [[30, 190], [330, 190]], c: "text2", w: 2}, {line: [[110, 190], [219.3, 59.8]], c: "accent", w: 5}, {arc: [110, 190, 34, 0, 50], label: "50°", c: "accent3"}, {pt: [110, 190], r: 4, c: "text2"}, {text: [98, 204], t: "A", c: "text", size: 12, b: true}, {text: [213.3, 44.8], t: "B", c: "text", size: 12, b: true}, {vec: [[284.3, 59.8], [219.3, 59.8]], c: "accent", w: 2.2}, {text: [299.3, 59.8], t: "P", c: "accent", size: 12.5, b: true}]}}],
+      [3, 9, "A uniform rod $AB$, of mass $M$ and length $2a$, has a particle of mass $M$ attached at $B$. The rod rests in equilibrium with $A$ on rough horizontal ground and with the point $C$ of the rod in contact with a small smooth peg, where $AC = \\frac{3}{2}a$. The rod makes an angle $\\theta$ with the ground, where $\\cos\\theta = \\frac{3}{5}$, and is on the point of slipping.", [], { parts: [
+        [4, "Show that the force of the peg on the rod has magnitude $\\frac{6}{5}Mg$.", ["M1: moments about $A$ with the peg force at right angles to the rod", "A1: $S \\times \\frac{3}{2}a = \\ldots$", "A1: $\\ldots = Mg \\times a\\cos\\theta + Mg \\times 2a\\cos\\theta$", "A1*: $\\frac{3}{2}S = \\frac{9}{5}Mg$, so $S = \\frac{6}{5}Mg$"]],
+        [5, "Find the coefficient of friction between the rod and the ground.", ["M1: $F = S\\sin\\theta$", "A1: $F = \\frac{24}{25}Mg$", "M1: $R = 2Mg - S\\cos\\theta$", "A1: $R = \\frac{32}{25}Mg$", "A1: $\\mu = \\frac{3}{4}$"]]],
+        arch: "m.moments-string-peg"}],
+      [3, 8, "The figure shows a uniform ladder $AB$, of weight $W$ and length $2a$, resting with $A$ on smooth horizontal ground and $B$ against a smooth vertical wall. The ladder is held in equilibrium at an angle $\\theta$ to the ground, where $\\tan\\theta = 2$, by a light horizontal rope that joins $A$ to the foot of the wall. A man of weight $4W$ stands on the ladder at a distance $x$ from $A$.", [], { parts: [
+        [5, "Find, in terms of $W$, $x$ and $a$, the tension in the rope.", ["B1: horizontally, tension $T$ = force of the wall $S$", "M1: moments about $A$", "A1: $W \\times a\\cos\\theta + 4W \\times x\\cos\\theta$", "A1: $= S \\times 2a\\sin\\theta$", "A1: $T = \\frac{W(a + 4x)}{4a}$"]],
+        [2, "The rope breaks if its tension is greater than $2W$. Find the greatest distance the man can climb from $A$.", ["M1: $\\frac{a + 4x}{4a} = 2$", "A1: $x = \\frac{7}{4}a$"]],
+        [1, "Explain why a rope is needed however low on the ladder the man stands.", ["B1: the ground is smooth, so without the rope no horizontal force at $A$ could balance the force of the wall"]]],
+        arch: "m.moments", fig: {w: 360, h: 245, items: [{line: [[40, 225], [177, 225]], c: "text2", w: 2}, {line: [[177, 225], [177, 20]], c: "text2", w: 2}, {poly: [[177, 20], [189, 20], [189, 225], [177, 225]], fill: "muted", alpha: 0.15, c: "muted", w: 0.4}, {line: [[90, 225], [175, 55.1]], c: "accent", w: 5}, {arc: [90, 225, 34, 0, 63.4], label: "θ", c: "accent3"}, {line: [[90, 222], [177, 222]], c: "accent3", w: 2}, {text: [76, 217], t: "A", c: "text", size: 12, b: true}, {text: [161, 47.1], t: "B", c: "text", size: 12, b: true}, {circle: [137, 114, 7], fill: "accent2", alpha: 0.7, c: "accent2"}]}}],
+      [3, 7, "A non-uniform ladder $AB$, of weight $W$ and length $2a$, rests with $A$ on rough horizontal ground and $B$ against a smooth vertical wall, in a vertical plane perpendicular to the wall. The coefficient of friction between the ladder and the ground is $\\frac{1}{3}$. The ladder is on the point of slipping when it makes an angle $\\theta$ with the ground, where $\\tan\\theta = 2$. Find, in terms of $a$, the distance of the centre of mass of the ladder from $A$.",
+        ["B1: $R = W$", "M1: on the point of slipping, $F = \\frac{1}{3}R$", "A1: $S = F = \\frac{1}{3}W$", "M1: moments about $A$", "A1: $Wd\\cos\\theta = \\frac{1}{3}W \\times 2a\\sin\\theta$", "M1: $d = \\frac{2a}{3}\\tan\\theta$", "A1: $\\frac{4a}{3}$"], {arch: "m.moments"}]
+    ]
+  };
+
 })();
