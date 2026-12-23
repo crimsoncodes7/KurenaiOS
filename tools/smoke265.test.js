@@ -110,6 +110,9 @@ step("D · the predicted papers", async () => {
     assert(sets.size === 8, p + ": eight seeds, eight papers");
   });
   K.show("exams", { id: real[PIDS[2]].id, tab: "paper", sub: "2" }); await app.settle();
+  /* a stem is a paragraph: bare text in a prose block puts each formula on a row of its own */
+  const loose = [...app.window.document.querySelectorAll("#main .k-prose")].filter((n) => [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()));
+  eq(loose.map((n) => n.textContent.slice(0, 80)), [], "a stem's text stands in a paragraph");
   const heads = [...app.window.document.querySelectorAll("#main [data-ui='exams.psection']")].map((x) => x.textContent);
   assert(heads.length === 2 && /Section A: Statistics/.test(heads[0]) && /Section B: Mechanics/.test(heads[1]), "the headings are on the sheets: " + heads);
 });

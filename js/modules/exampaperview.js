@@ -25,7 +25,7 @@
   function G() { return KOS.examGuide; }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
-  function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
+  function rich(t) { return KOS.content.block(t || ""); }
   /* a question's figure, or what the answer should look like (89c) */
   /* a scheme row's question label: AQA's parts carry their number
      ("08.1"), Edexcel's a letter after it ("(a)" under 8) */
@@ -273,6 +273,17 @@
     var prev = j > 0 ? String((parts[j - 1] && parts[j - 1].label) || "") : "";
     return prev.slice(0, m[1].length) === m[1] ? m[2] : m[1] + " " + m[2];
   }
+  /* a scheme's lines in rows no taller than about half a sheet: one row is
+     never split, so a long one would run off the bottom of its page */
+  function msChunks(ms) {
+    var out = [[]], h = 0;
+    ms.forEach(function (t) {
+      var n = Math.ceil(String(t).length / 48) + (String(t).match(/\$\$|\\frac|\n/g) || []).length;
+      if (h && h + n > 24) { out.push([]); h = 0; }
+      out[out.length - 1].push(t); h += n;
+    });
+    return out;
+  }
   function pageEls(a, paper, withMs, o) {
     o = o || {};
     var bp = paper.blueprint, pr = a.preset ? E().preset(a.preset) : null;
@@ -327,8 +338,9 @@
       var rows = [];
       paper.questions.forEach(function (q) {
         q.parts.forEach(function (p, j) {
-          rows.push({ est: 40 + (p.ms || []).length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0), build: function () {
-            var msTd = html("td", "", (p.ms || []).map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>"));
+          var bits = msChunks(p.ms || []);
+          rows.push({ est: 40 + bits[0].length * 20 + (p.levels ? p.levels.length * 40 : 0) + (p.indicative ? p.indicative.length * 20 : 0), build: function () {
+            var msTd = html("td", "", bits[0].map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>"));
             return el("tr", {}, [el("td", { text: qLab(q, p, j) }), msTd,
               el("td", { text: p.chips.map(function (c) { return c.label === "✓" || /^\d+$/.test(c.label) ? "" : c.label; }).filter(Boolean).join(" ") || String(p.marks) }),
               el("td", {}, [p.guide ? el("div", { text: p.guide }) : null,
@@ -336,6 +348,11 @@
                 p.indicative ? el("div", { class: "k-ex-indic" }, [el("b", { text: "Indicative content" })].concat(p.indicative.map(function (t) { return el("div", { text: "• " + t }); }))) : null,
                 j === q.parts.length - 1 && q.src ? el("div", { text: "Modelled on " + q.src }) : null].filter(Boolean))]);
           } });
+          bits.slice(1).forEach(function (more) {
+            rows.push({ est: 20 + more.length * 20, build: function () {
+              return el("tr", { "data-ui": "exams.ms-more" }, [el("td", { text: qLab(q, p, j) + " (continued)" }), html("td", "", more.map(function (x) { return inline(KOS.content.aqaWords(x)); }).join("<br>")), el("td"), el("td")]);
+            } });
+          });
           /* what a drawn answer looks like gets the page's width, in a row
              of its own under the scheme (a table cell would shrink it) */
           if (p.msFig && KOS.figures && KOS.figures.list(p.msFig).length) rows.push({ est: 320, build: function () {

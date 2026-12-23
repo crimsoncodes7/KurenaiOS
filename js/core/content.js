@@ -120,13 +120,18 @@
     return t.indexOf("\n") !== -1 ? para(t) : inline(t);
   }
 
+  /* block(s): rich(), but one bare line gets its paragraph. A .k-prose block
+     lays out its children one a row, so bare text would put every formula
+     and every `code` in it on a row of its own. */
+  function block(s) {
+    var h = rich(s);
+    return /^\s*<(p|div|ul|ol|table|pre|h\d|blockquote|figure|section)\b/i.test(h) ? h : "<p>" + h + "</p>";
+  }
   /* lines(s): one line as inline(); more (a table, a listing, paragraphs) as
      blocks of their own, for a question, a step or a mark scheme's line */
   function lines(s) {
     var t = String(s == null ? "" : s);
-    if (!/\n|```/.test(t)) return inline(t);
-    var h = rich(t);
-    return '<div class="k-prose">' + (/^\s*<(p|div|ul|ol|table|pre|h\d|blockquote|figure|section)\b/i.test(h) ? h : "<p>" + h + "</p>") + "</div>";
+    return /\n|```/.test(t) ? '<div class="k-prose">' + block(t) + "</div>" : inline(t);
   }
 
   /* ---------------- Markdown ----------------
@@ -727,7 +732,7 @@
     splitPages: splitPages,
     typeset: typeset,
     inline: inline,
-    rich: rich, lines: lines,
+    rich: rich, block: block, lines: lines,
     isBlockText: isBlockText,
     aqaWords: aqaWords,
     paperKey: paperKey,

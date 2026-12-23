@@ -18,7 +18,7 @@
   function today() { return KOS.srs.todayISO(); }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(text) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(text || "")) : KOS.ui.esc(String(text || "")); }
-  function rich(text) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(text || "")) : inline(text); }
+  function rich(t) { return KOS.content.block(t || ""); }
   function typeset(node) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(node); } catch (e) { /* KaTeX not loaded */ } } return node; }
   function blocks(list) { return KOS.content && KOS.content.renderBlocks ? KOS.content.renderBlocks(list || []) : ""; }
 

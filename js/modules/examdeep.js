@@ -24,14 +24,7 @@
   function G() { return KOS.examGuide; }
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
-  /* one line comes back bare: in a prose block each `code` in it would then
-     stand on a line of its own, so it is given its paragraph */
-  function rich(t) {
-    var h = KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t);
-    return /^\s*<(p|div|ul|ol|table|pre|h\d|blockquote|figure|section)\b/i.test(h) ? h : "<p>" + h + "</p>";
-  }
-  /* one line stays a line; a text with a table, a listing or paragraphs of its
-     own is drawn as blocks, never as raw marks */
+  function rich(t) { return KOS.content.block(t || ""); }
   function lines(t) { return KOS.content.lines(t); }
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function chip(t, tone) { return el("span", { class: "k-ex-mk", "data-tone": tone || null, text: t }); }
