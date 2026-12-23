@@ -195,4 +195,89 @@
     ]
   };
 
+  /* ================= 5.2 Small angle approximations ================= */
+  L["5.2"] = {
+    archetypes: [{
+      id: "m.small-angle",
+      rules: ["Learn the three: $\\sin\\theta \\approx \\theta$, $\\tan\\theta \\approx \\theta$, $\\cos\\theta \\approx 1 - \\frac{\\theta^2}{2}$, with $\\theta$ small and in radians.",
+        "For a multiple, replace the whole angle: $\\cos 6\\theta \\approx 1 - \\frac{(6\\theta)^2}{2} = 1 - 18\\theta^2$. The bracket stops the usual slip.",
+        "Substitute first, expand second, drop powers above the one asked for third. Say that you are ignoring them.",
+        "In a fraction, the same power of $\\theta$ usually cancels and leaves a number.",
+        "To test an approximation, use radians: $6° = \\frac{\\pi}{30}$."],
+      traps: [{ text: "$\\cos 3\\theta \\approx 1 - \\frac{3\\theta^2}{2}$. The 3 is squared as well: $1 - \\frac{9\\theta^2}{2}$." },
+        { text: "Losing the minus sign in $1 - \\cos 6\\theta$: write $1 - (1 - 18\\theta^2)$ with its bracket." },
+        { text: "Using the approximation $\\cos\\theta \\approx 1$ where the $\\theta^2$ term is needed. In $1 - \\cos\\theta$ that leaves zero." }],
+      variations: [
+        { v: "A", t: "A fraction that tends to a number", m: 3,
+          q: "Given that $\\theta$ is small and measured in radians, use the small angle approximations to find an approximate numerical value of $\\dfrac{1 - \\cos 6\\theta}{\\theta\\tan 4\\theta}$.",
+          steps: [["$1 - \\cos 6\\theta \\approx 1 - \\left(1 - \\dfrac{(6\\theta)^2}{2}\\right)$ and $\\tan 4\\theta \\approx 4\\theta$", "M1", "At least one approximation with the right multiple"],
+            ["$\\dfrac{18\\theta^2}{\\theta \\times 4\\theta}$", "A1", "Numerator and denominator both correct"],
+            ["$= \\dfrac{18}{4} = \\dfrac92$", "A1", "$\\theta^2$ cancels"]] },
+        { v: "B", t: "A quadratic approximation, and its error", m: 6,
+          q: "(a) Given that $\\theta$ is small and measured in radians, show that $5\\cos 2\\theta - 3\\sin\\theta + \\tan 4\\theta \\approx a + b\\theta + c\\theta^2$, where $a$, $b$ and $c$ are integers to be found. **(3)**\n\n(b) Use your answer to part (a) to estimate the value of the expression when $\\theta = 0.05$, and find the percentage error in the estimate. **(3)**",
+          steps: [["(a) $5\\left(1 - \\dfrac{(2\\theta)^2}{2}\\right) - 3\\theta + 4\\theta$", "M1", "All three replaced"],
+            ["(a) $5 - 10\\theta^2 - 3\\theta + 4\\theta$", "A1", ""],
+            ["(a) $5 + \\theta - 10\\theta^2$", "A1", "$a = 5$, $b = 1$, $c = -10$"],
+            ["(b) $5 + 0.05 - 10(0.05)^2 = 5.025$", "B1ft", "From their quadratic"],
+            ["(b) Calculator value $5.02779\\ldots$; error $= \\dfrac{5.02779\\ldots - 5.025}{5.02779\\ldots} \\times 100$", "M1", "Radian mode. Divide by the true value"],
+            ["(b) $= 0.056\\%$", "A1", "awrt 0.056: very small, as it should be this near zero"]] },
+        { v: "C", t: "A product: keep terms up to $\\theta^2$", m: 4,
+          q: "Given that $\\theta$ is small and measured in radians, and that terms in $\\theta^3$ and higher powers can be ignored, show that $(2 + \\sin 3\\theta)\\cos 2\\theta \\approx 2 + 3\\theta - 4\\theta^2$.",
+          steps: [["$\\sin 3\\theta \\approx 3\\theta$", "B1", ""],
+            ["$\\cos 2\\theta \\approx 1 - 2\\theta^2$", "B1", ""],
+            ["$(2 + 3\\theta)(1 - 2\\theta^2) = 2 - 4\\theta^2 + 3\\theta - 6\\theta^3$", "M1", "Expand fully, then decide what to drop"],
+            ["Ignoring the $\\theta^3$ term: $2 + 3\\theta - 4\\theta^2$", "A1*", "Say why it goes"]] },
+        { v: "D", t: "A reciprocal: join up with the binomial expansion", m: 5,
+          q: "(a) Given that $\\theta$ is small and measured in radians, show that $\\sec 2\\theta \\approx 1 + 2\\theta^2$. **(3)**\n\n(b) Hence find an approximate numerical value of $\\dfrac{\\sec 2\\theta - 1}{\\theta\\sin 5\\theta}$ when $\\theta$ is small. **(2)**",
+          steps: [["(a) $\\sec 2\\theta = \\dfrac{1}{\\cos 2\\theta} \\approx \\dfrac{1}{1 - 2\\theta^2}$", "M1", "Definition, then the approximation"],
+            ["(a) $= (1 - 2\\theta^2)^{-1} \\approx 1 + (-1)(-2\\theta^2)$", "M1", "Binomial expansion with $n = -1$"],
+            ["(a) $= 1 + 2\\theta^2$", "A1*", "The next term is in $\\theta^4$"],
+            ["(b) $\\dfrac{(1 + 2\\theta^2) - 1}{\\theta \\times 5\\theta}$", "M1", "\"Hence\": use part (a)"],
+            ["(b) $= \\dfrac25$", "A1", ""]] }
+      ]
+    }, {
+      id: "m.small-angle-root", title: "Use small angles to estimate a root, an angle or a stationary point", match: "root|stationary|estimate",
+      rules: ["Replace the trig terms, clear fractions and solve the polynomial that is left, usually a quadratic.",
+        "Keep only the root close to zero, and say why the other goes: the approximation is not valid for it.",
+        "Give the answer to the accuracy asked, not more. It is an estimate.",
+        "At $x = 0$ itself no approximation is needed: $\\sin 0 = 0$ and $\\cos 0 = 1$ are exact."],
+      traps: [{ text: "Giving both roots of the quadratic. A root such as $-3.5$ is not a small angle." },
+        { text: "Mixing the approximation with the exact function in one equation. Replace every trig term, or none." }],
+      variations: [
+        { v: "A", t: "The small root of an equation", m: 5,
+          q: "The equation $3\\cos x = 2 + 5\\sin x$, where $x$ is in radians, has a root $\\alpha$ that is small and positive.\n\n(a) Use the small angle approximations to show that $3\\alpha^2 + 10\\alpha - 2 \\approx 0$. **(2)**\n\n(b) Hence estimate $\\alpha$ to 2 decimal places, giving a reason for the root you choose. **(3)**",
+          steps: [["(a) $3\\left(1 - \\dfrac{\\alpha^2}{2}\\right) \\approx 2 + 5\\alpha$", "M1", "Replace both terms"],
+            ["(a) $6 - 3\\alpha^2 \\approx 4 + 10\\alpha \\Rightarrow 3\\alpha^2 + 10\\alpha - 2 \\approx 0$", "A1*", "Multiply by 2, then collect"],
+            ["(b) $\\alpha = \\dfrac{-10 \\pm \\sqrt{124}}{6}$", "M1", ""],
+            ["(b) $\\alpha = 0.19$", "A1", "$0.189\\ldots$; the true root is $0.190\\ldots$"],
+            ["(b) The other root, $-3.52$, is not small (and not positive), so the approximation does not apply to it.", "B1", "A reason, not only a crossing out"]] },
+        { v: "B", t: "A stationary point", m: 5,
+          q: "A curve has equation $y = f(x)$, where $f'(x) = \\cos 2x - 5x$ and $x$ is in radians. The curve has a stationary point where $x = \\beta$ and $\\beta$ is small.\n\n(a) Use the small angle approximation for $\\cos 2x$ to estimate the value of $\\beta$ to 3 decimal places. **(3)**\n\n(b) Show that this stationary point is a maximum. **(2)**",
+          steps: [["(a) $1 - \\dfrac{(2x)^2}{2} - 5x = 0$", "M1", "$f'(x) = 0$ with the approximation in"],
+            ["(a) $2x^2 + 5x - 1 = 0 \\Rightarrow x = \\dfrac{-5 \\pm \\sqrt{33}}{4}$", "M1", ""],
+            ["(a) $\\beta \\approx 0.186$", "A1", "The other root, $-2.69$, is not small"],
+            ["(b) $f''(x) = -2\\sin 2x - 5$", "M1", "Differentiate the exact $f'$"],
+            ["(b) At $x = 0.186$, $f''(x) = -5.73 < 0$, so a maximum", "A1", "Value, sign, conclusion"]] },
+        { v: "C", t: "A physical model: how high does the bob rise?", m: 5,
+          q: "A pendulum has length 2.5 m. When the string makes an angle of $\\theta$ radians with the vertical, the bob is $h$ metres above its lowest point.\n\n(a) Show that $h = 2.5(1 - \\cos\\theta)$. **(1)**\n\n(b) Given that $\\theta$ is small, show that $h \\approx \\dfrac54\\theta^2$. **(2)**\n\n(c) Hence estimate the angle when the bob is 5 cm above its lowest point. **(2)**",
+          steps: [["(a) The bob is $2.5\\cos\\theta$ below the point of suspension, so it has risen $h = 2.5 - 2.5\\cos\\theta = 2.5(1 - \\cos\\theta)$", "B1", "Right-angled triangle with the string as hypotenuse"],
+            ["(b) $h \\approx 2.5\\left(1 - \\left(1 - \\dfrac{\\theta^2}{2}\\right)\\right)$", "M1", ""],
+            ["(b) $= \\dfrac54\\theta^2$", "A1*", ""],
+            ["(c) $\\dfrac54\\theta^2 = 0.05$", "M1", "5 cm $= 0.05$ m"],
+            ["(c) $\\theta = 0.2$ radians", "A1", "About $11°$. The exact model gives $0.2003$"]],
+          trap: "Centimetres and metres in one equation: $\\frac54\\theta^2 = 5$ gives an angle of 2 radians, which is not small." }
+      ]
+    }],
+    practice: [
+      [1, 2, "Given that $\\theta$ is small and measured in radians, find an approximate numerical value of $\\dfrac{\\sin 8\\theta}{\\tan 2\\theta}$.", ["M1: $\\sin 8\\theta \\approx 8\\theta$ or $\\tan 2\\theta \\approx 2\\theta$", "A1: $4$"], { arch: "m.small-angle" }],
+      [1, 3, "Given that $\\theta$ is small and measured in radians, use the small angle approximations to find an approximate numerical value of $\\dfrac{\\cos 4\\theta - 1}{\\theta\\sin 2\\theta}$.", ["M1: $\\cos 4\\theta \\approx 1 - \\dfrac{(4\\theta)^2}{2}$", "A1: $\\dfrac{-8\\theta^2}{2\\theta^2}$", "A1: $-4$"], { arch: "m.small-angle" }],
+      [1, 3, "A student is told that $x$ is a small angle in radians and writes $\\cos 3x \\approx 1 - \\dfrac{3x^2}{2}$. Explain the student's error, and use a correct approximation to estimate the value of $\\cos 0.3$.", ["B1: the whole angle $3x$ must be squared, not only $x$", "M1: $\\cos 3x \\approx 1 - \\dfrac{9x^2}{2}$ with $x = 0.1$ (or $1 - \\dfrac{0.3^2}{2}$)", "A1: $0.955$"], { arch: "m.small-angle" }],
+      [2, 4, "Given that $\\theta$ is small and measured in radians, show that $(1 + \\sin 2\\theta)^2 + \\cos 4\\theta \\approx p + q\\theta + r\\theta^2$, where $p$, $q$ and $r$ are integers to be found.", ["B1: $\\sin 2\\theta \\approx 2\\theta$", "B1: $\\cos 4\\theta \\approx 1 - 8\\theta^2$", "M1: expands $(1 + 2\\theta)^2$ and collects terms", "A1: $2 + 4\\theta - 4\\theta^2$"], { arch: "m.small-angle" }],
+      [2, 6, "$f(\\theta) = 4\\cos 3\\theta - 7\\sin 2\\theta$, where $\\theta$ is in radians.", [], { parts: [[3, "Show that, when $\\theta$ is small, $f(\\theta) \\approx 4 - 14\\theta - 18\\theta^2$.", ["M1: $\\cos 3\\theta \\approx 1 - \\dfrac{(3\\theta)^2}{2}$ and $\\sin 2\\theta \\approx 2\\theta$", "A1: $4\\left(1 - \\dfrac{9\\theta^2}{2}\\right) - 14\\theta$", "A1*: $4 - 14\\theta - 18\\theta^2$ (cso)"]], [3, "Use the approximation to estimate the value of $4\\cos 6° - 7\\sin 4°$, giving your answer to 3 decimal places.", ["B1: identifies $\\theta = 2°$", "M1: converts, $\\theta = \\dfrac{\\pi}{90} = 0.0349\\ldots$, and substitutes", "A1: $3.489$ (awrt; the calculator value is $3.490$)"]]], arch: "m.small-angle" }],
+      [2, 5, "The equation $\\sin x + \\cos x = 1.2$, where $x$ is in radians, has a small positive root $\\alpha$.", [], { parts: [[3, "Use the small angle approximations to estimate $\\alpha$, giving your answer to 3 decimal places.", ["M1: $x + 1 - \\dfrac{x^2}{2} = 1.2$", "M1: $5x^2 - 10x + 2 = 0$ oe, solved by formula or completing the square", "A1: $\\alpha \\approx 1 - \\sqrt{0.6} = 0.225$, not $1.775$, which is not small"]], [2, "The value of $\\alpha$, correct to 4 decimal places, is $0.2278$. Find the percentage error in your estimate.", ["M1: $\\dfrac{0.2278 - 0.225\\ldots}{0.2278} \\times 100$", "A1: $1.1\\%$ (accept $1.0\\%$ to $1.3\\%$, depending on the rounding used)"]]], arch: "m.small-angle-root" }],
+      [3, 6, "Given that $\\theta$ is small and measured in radians,", [], { parts: [[4, "show that $\\dfrac{\\cos\\theta}{1 + \\sin\\theta} \\approx 1 - \\theta + \\dfrac12\\theta^2$, ignoring terms in $\\theta^3$ and higher powers.", ["B1: $\\cos\\theta \\approx 1 - \\frac12\\theta^2$ and $\\sin\\theta \\approx \\theta$", "M1: $(1 + \\theta)^{-1} \\approx 1 - \\theta + \\theta^2$", "M1: multiplies $\\left(1 - \\frac12\\theta^2\\right)\\left(1 - \\theta + \\theta^2\\right)$", "A1*: $1 - \\theta + \\theta^2 - \\frac12\\theta^2 = 1 - \\theta + \\frac12\\theta^2$ (cso)"]], [1, "Use this result with $\\theta = 0.1$ to estimate the value of $\\dfrac{\\cos 0.1}{1 + \\sin 0.1}$.", ["B1: $0.905$"]], [1, "Explain why the approximation should not be used with $\\theta = 1.4$.", ["B1: $1.4$ radians is not small, so the approximations for sine and cosine (and the ignored terms) are not accurate"]]], arch: "m.small-angle" }],
+      [3, 8, "A road over a hill follows an arc of a circle of radius $r$ metres. The arc subtends an angle of $\\theta$ radians at the centre of the circle. The highest point of the road is $h$ metres above the straight line joining the ends of the arc.", [], { fig: geo([-6.2, 6.2], [-0.8, 9.4], [{ poly: arcP(0, 0, 8, 50, 130), close: false, c: "accent" }, { line: [[-5.142, 6.128], [5.142, 6.128]], dash: true, c: "muted" }, { line: [[0, 0], [5.142, 6.128]], label: "r", loff: 12 }, { line: [[0, 0], [-5.142, 6.128]], label: "r", loff: -12 }, { line: [[0, 6.128], [0, 8]], arrow: "both", c: "accent2", label: "h", loff: 12 }, { arc: [0, 0, 26, 50, 130], label: "θ", loff: 12 }, { pt: [0, 0], label: "O", pos: "s" }], "Not to scale: on the real road $\\theta$ is small."), parts: [[2, "Show that $h = r\\left(1 - \\cos\\dfrac{\\theta}{2}\\right)$.", ["M1: the straight line is $r\\cos\\frac{\\theta}{2}$ from the centre", "A1*: $h = r - r\\cos\\frac{\\theta}{2} = r\\left(1 - \\cos\\frac{\\theta}{2}\\right)$"]], [2, "Given that $\\theta$ is small, show that $h \\approx \\dfrac{r\\theta^2}{8}$.", ["M1: $\\cos\\frac{\\theta}{2} \\approx 1 - \\dfrac{\\left(\\frac{\\theta}{2}\\right)^2}{2}$", "A1*: $h \\approx r \\times \\dfrac{\\theta^2}{8}$"]], [4, "For one hill, $r = 400$ and the highest point of the road is 2 m above the straight line. Use the approximation to estimate the length of the road over the hill, and state one assumption that the model makes about the road.", ["M1: $\\dfrac{400\\theta^2}{8} = 2$", "A1: $\\theta = 0.2$", "A1ft: length $= r\\theta = 400 \\times 0.2 = 80$ m", "B1: e.g. the road is exactly an arc of a circle; the road has no width or bumps"]]], arch: "m.small-angle-root" }]
+    ]
+  };
+
 })();
