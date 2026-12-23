@@ -451,4 +451,102 @@
       [3, 4, "A hospital wants the quickest way to move a bed between any two wards. Some corridors are slower because of ramps, and some lifts are too small for a bed. Describe an abstraction of the hospital that reduces this to a problem that has already been solved. State what is kept and what is removed.", ["Wards and junctions (including lift doors) are vertices, and corridors and lifts are edges (1)", "Each edge has a weight: the time taken to move a bed along it, so ramps are allowed for (1)", "Lifts that are too small are left out, and details such as the colour of the walls are removed (1)", "It is now the shortest path in a weighted graph, solved by Dijkstra's algorithm (1)"], { arch: "cs.problem-reduction" }]
     ]
   };
+
+  /* ================= 4.4.1.9 Decomposition, composition and automation ================= */
+  L["4.4.1.9"] = {
+    archetypes: [
+      { id: "cs.decomposition", title: "Break a problem into sub-problems", match: "decomposition|sub-?problems?",
+        rules: ["Procedural decomposition: breaking a problem into a number of sub-problems, so that each accomplishes an identifiable task, which might itself be further subdivided.",
+          "Name each sub-problem with a verb: \"work out the fare\", not \"fare\".",
+          "Go down a level only where a part still does more than one job. Stop when each part is a single task.",
+          "The parts together must cover the whole problem, and no two parts should do the same job."],
+        traps: [{ text: "Listing the steps of the program line by line. A decomposition names TASKS; the steps inside a task come later." }],
+        variations: [
+          { v: "A", t: "Decompose a problem to two levels", m: 4,
+            ctx: "A vending machine lets a customer choose a snack, takes coins, gives the snack and any change, and reports to the owner when a snack has run out.",
+            q: "Decompose the problem of controlling the machine. Give at least three sub-problems at the first level, and subdivide one of them further.",
+            steps: [["Three or more sub-problems that together cover the description, for example: get the customer's choice; take payment; give the snack and the change; keep the stock record.", "MP1", "The whole problem is covered"],
+              ["Each is one identifiable task with a clear name.", "MP2", "Verb and object"],
+              ["One of them is subdivided, for example \"take payment\" into: read the value of a coin; add it to the amount paid; compare the amount paid with the price.", "MP3", "A second level"],
+              ["Each part at the second level is a single task, so the division can stop.", "MP4", "R. parts that repeat the first level in other words"]] },
+          { v: "B", t: "Is this a good decomposition?", m: 3,
+            ctx: "A student decomposes \"mark a multiple-choice test\" as follows.",
+            code: ["1  Read the pupil's answers", "2  Compare the answers with the key, add up the marks and print a report", "3  Data"],
+            q: "Identify two faults in this decomposition and write a corrected version.",
+            steps: [["Part 2 does several jobs, so it is not one identifiable task.", "MP1", "It should be divided again"],
+              ["Part 3 is not a task at all: it does not say what is to be done.", "MP2", "A noun, not a sub-problem"],
+              ["For example: read the pupil's answers; compare each answer with the key; add up the marks; print the report.", "MP3", "Single tasks that cover the whole problem"]] },
+          { v: "C", t: "Subdivide further, or stop?", m: 2,
+            q: "Part of the design of a chess program contains the sub-problems \"swap the player whose turn it is\" and \"choose the computer's move\". State which one should be subdivided further and explain why.",
+            steps: [["\"Choose the computer's move\".", "MP1", "The other is one simple task"],
+              ["It still contains several tasks, such as listing the legal moves, scoring each one and picking the best.", "MP2", "Gives the parts that are hidden inside it"]] }
+        ] },
+      { id: "cs.composition", title: "Combine procedures or data into something larger", match: "composition|compound|combining",
+        rules: ["Procedural composition: combining procedures to form a compound procedure.",
+          "Data composition: combining data objects to form compound data, for example a tree data structure.",
+          "In an example name the parts, at least two of them, AND the whole that they make.",
+          "Decomposition splits a problem up; composition builds something from parts."],
+        traps: [{ text: "Naming only the compound procedure. \"`PlanPaint` is composition\" gives no parts, so it does not show that anything was combined." }],
+        variations: [
+          { v: "A", t: "Find both kinds in a program", m: 4,
+            code: ["static void PlanPaint()", "{", "    double width = ReadLength(\"Width in metres: \");", "    double height = ReadLength(\"Height in metres: \");", "    double area = WallArea(width, height, 2.5);", "    Console.WriteLine($\"Tins needed: {TinsNeeded(area)}\");", "}", "", "class Wall", "{", "    public double Width;", "    public double Height;", "    public string Colour;", "}"],
+            q: "Explain what is meant by procedural composition and by data composition. Give an example of each from this code.",
+            steps: [["Procedural composition: combining procedures to form a compound procedure.", "MP1", "Definition"],
+              ["`ReadLength`, `WallArea` and `TinsNeeded` are combined to form `PlanPaint`.", "MP2", "At least two parts, and the whole"],
+              ["Data composition: combining data objects to form compound data.", "MP3", "Definition"],
+              ["`Width`, `Height` and `Colour` are combined to form a `Wall`.", "MP4", "At least two parts, and the whole"]] },
+          { v: "B", t: "Write the compound procedure", m: 3,
+            ctx: "These C# subroutines already exist.",
+            code: ["static double ReadLength(string prompt)                                 // asks until the length is more than 0", "static double WallArea(double width, double height, double openings)    // area to paint, in square metres", "static int TinsNeeded(double area)                                      // whole tins, 12 square metres each"],
+            q: "Write a C# subroutine `PlanPaint` that asks for the width and height of a wall which has a door of 2.5 square metres, and outputs the number of tins of paint that are needed. Use all three subroutines.",
+            steps: [["`ReadLength` is called twice and both results are stored.", "MP1", "Width and height"],
+              ["`WallArea` is called with the two lengths and 2.5, and its result is passed to `TinsNeeded`.", "MP2", "The output of one is the input of the next"],
+              ["The number of tins is output from inside a subroutine called `PlanPaint`.\n\n```cs\nstatic void PlanPaint()\n{\n    double width = ReadLength(\"Width in metres: \");\n    double height = ReadLength(\"Height in metres: \");\n    double area = WallArea(width, height, 2.5);\n    Console.WriteLine($\"Tins needed: {TinsNeeded(area)}\");\n}\n```", "MP3", "8.5 m by 2.4 m gives 17.9 square metres, so 2 tins"]],
+            trap: "Copying the code of the three subroutines into `PlanPaint` works but is not composition: the parts should be called." },
+          { v: "C", t: "Compound data that contains itself", m: 3,
+            code: ["class Folder", "{", "    public string Name;", "    public List<Folder> Children = new List<Folder>();", "", "    public Folder(string name) { Name = name; }", "}"],
+            q: "State the name of the data structure that is built when folders are put inside folders, and explain how it is formed by data composition.",
+            steps: [["A (rooted) tree.", "MP1", "One folder at the top, and each folder inside one other"],
+              ["Each `Folder` combines a string and a list into one compound data object.", "MP2", "First level of composition"],
+              ["The list holds other `Folder` objects, so folders are combined to form the whole structure.", "MP3", "Second level: compound objects are the parts"]] }
+        ] },
+      { id: "cs.automation", title: "Put a model into action: automation", match: "automation|models? into action|simulation",
+        rules: ["Automation: putting models (abstractions of real-world objects or phenomena) into action to solve problems.",
+          "It is achieved by: creating algorithms; implementing the algorithms in program code; implementing the models in data structures; executing the code.",
+          "A model holds the minimum amount of detail needed to solve the problem to the required degree of accuracy.",
+          "In a context, attach each stage to something from the question: which algorithm, which data structure, what is run."],
+        traps: [{ text: "\"The computer does it automatically\" is the everyday meaning. In this specification the word is about models being put into action." }],
+        variations: [
+          { v: "A", t: "The stages, in a context", m: 4,
+            ctx: "An engineer wants to predict how full a reservoir will be on each day of next summer.",
+            q: "The engineer has decided on a model of the reservoir. Describe the four things that must now be done to automate it.",
+            steps: [["Create algorithms, for example one that works out the new volume from the rain, the water that flows in and the water that is used each day.", "MP1", "Creating algorithms"],
+              ["Implement the algorithms in program code.", "MP2", "Turned into instructions"],
+              ["Implement the model in data structures, for example an array with the volume for each day.", "MP3", "The model's data"],
+              ["Execute the code to give the predicted volumes.", "MP4", "Run it to solve the problem"]] },
+          { v: "B", t: "What belongs in the model?", m: 4,
+            ctx: "An airport wants to know how many security lanes to open so that nobody queues for longer than 15 minutes.",
+            q: "State two details that the model should include and one that it should leave out. Explain how to decide.",
+            steps: [["Include, for example, the number of passengers who arrive in each minute.", "MP1", "It affects how long the queue is"],
+              ["Include, for example, how long it takes to check one passenger.", "MP2", "A. number of lanes // number of trays a passenger uses"],
+              ["Leave out, for example, where each passenger is flying to.", "MP3", "A. names // colour of luggage"],
+              ["Keep only the detail that is needed to work out the queueing time to the accuracy that is required.", "MP4", "The test for every detail"]] },
+          { v: "C", t: "The model gives a wrong answer", m: 2,
+            ctx: "A simulation of a school canteen says that the longest queue will be 6 people. On a real day it was 25. The program has no errors. The model assumes that pupils arrive at a steady rate.",
+            q: "Explain why the result was wrong and state how the model should be changed.",
+            steps: [["The model has left out a detail that matters: real pupils arrive in a rush when a lesson ends, not at a steady rate.", "MP1", "The fault is in the abstraction, not in the code"],
+              ["Include the times at which lessons end, so that many pupils arrive together at those times.", "MP2", "The detail that is put back"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "A programmer writes `OpenShop`, which only calls `SwitchOnLights`, `UnlockDoor` and `StartTills`. State the name of this way of building a procedure from others.", ["(Procedural) composition (1)"], { arch: "cs.composition" }],
+      [1, 2, "State what is meant by automation in computer science.", ["Putting models into action (1)", "To solve problems (1)"], { arch: "cs.automation" }],
+      [1, 2, "Give two sub-problems that \"run a raffle\" could be broken into. Each must be an identifiable task.", ["For example: record who bought each ticket (1)", "For example: choose the winning tickets at random (1)"], { arch: "cs.decomposition" }],
+      [2, 3, "A program for a zoo works out how much food to order each week. Show how the problem can be decomposed into three sub-problems, and state one of them that would be divided again, with a reason.", ["Three identifiable tasks that cover the problem, for example: read the list of animals; work out the food each animal needs; subtract the food in stock (1)", "One is chosen, for example working out the food for each animal (1)", "The reason: it still contains more than one task, such as finding the amount for a day and multiplying it by seven (1)"], { arch: "cs.decomposition" }],
+      [2, 3, "A `Song` record has a title, an artist and a length. A `Playlist` has a name and an array of `Song` records. Explain how this shows data composition at two levels.", ["Data composition is combining data objects to form compound data (1)", "Title, artist and length are combined to form a `Song` (1)", "A name and several `Song` records are combined to form a `Playlist` (1)"], { arch: "cs.composition" }],
+      [2, 2, "Explain the difference between decomposition and composition.", ["Decomposition breaks a problem into smaller sub-problems (1)", "Composition combines procedures or data objects to form a larger procedure or data object (1)"], { arch: "cs.composition" }],
+      [3, 4, "A town council wants to see how a one-way street would change the traffic. Describe how abstraction and automation would both be used.", ["Abstraction: a model is made that keeps only what matters, such as the junctions, the roads and the number of cars an hour (1)", "Details that do not affect the traffic, such as the colour of the cars, are left out (1)", "Automation: algorithms for moving the cars are created and implemented in code, and the road network is held in a data structure such as a graph (1)", "The code is executed with and without the one-way street, and the results are compared (1)"], { arch: "cs.automation" }],
+      [3, 3, "A weather model divides the country into squares with sides of 10 km. A scientist suggests squares with sides of 1 km. State how many times as many squares there would be, and explain one advantage and one disadvantage of the change.", ["100 times as many (1)", "Advantage: more detail, so the results can be more accurate (1)", "Disadvantage: more data to store and process, so it takes longer to run (1)"], { arch: "cs.automation" }]
+    ]
+  };
 })();
