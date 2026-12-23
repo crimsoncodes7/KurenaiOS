@@ -1669,4 +1669,754 @@ class Cache(Func<string, Task<string>> load)
       } }
   } });
 
+  /* ================================================================
+     D2.8 Channels: producers and consumers
+     ================================================================ */
+  K.add({ concepts: {
+    "channel-basics": { name: "Channels", lesson: "D2.8", about: "WriteAsync at one end, ReadAllAsync at the other, Complete when nothing more comes" },
+    "backpressure": { name: "A full channel pushes back", lesson: "D2.8", about: "bounded: the writer waits for room, or something is dropped, as you choose" },
+    "channel-finish": { name: "Ending a channel", lesson: "D2.8", about: "Complete once, after the last writer; an error can go along, and the queue is still emptied" },
+    "pipeline": { name: "Workers and pipelines", lesson: "D2.8", about: "several readers share one channel; one stage's output is the next one's input" }
+  } });
+  lesson("D2.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Many programs have one part that **makes** work and another that **does** it: files found and files read, orders taken and orders packed. They are called the **producer** and the **consumer**.",
+        "A `ConcurrentQueue` (D2.7) between them is safe. But the consumer has to keep asking whether something has come."
+      ] },
+      run("problem", "a consumer that looks into a queue again and again", C`using System.Collections.Concurrent;
+
+var orders = new ConcurrentQueue<string>();
+Run("BABBBAB", Producer(), Consumer());
+
+IEnumerator<string> Producer()
+{
+    foreach (string order in new[] { "tea", "cake" })
+    {
+        orders.Enqueue(order);
+        yield return $"puts in {order}";
+    }
+}
+
+IEnumerator<string> Consumer()
+{
+    while (true)
+        yield return orders.TryDequeue(out string? order) ? $"serves {order}" : "looks: nothing there";
+}
+
+${RUN}`),
+      { ul: [
+        "Three questions have no answer here:",
+        "How does the consumer wait **without looking** all the time?",
+        "How does it learn that **nothing more** will come?",
+        "What if the producer is quicker? The queue grows until the memory is full."
+      ] },
+      page("Core idea"),
+      { callout: { t: "def", h: "Channel", body: ["A queue with a **writer** end and a **reader** end. The reader waits when it is empty. A **bounded** channel also makes the writer wait when it is full. The writer can say that it has finished."] } },
+      run("core", "a producer, a consumer, and room for two", C`using System.Threading.Channels;
+
+var belt = Channel.CreateBounded<string>(2);
+Task making = MakeAsync(belt.Writer);
+await PackAsync(belt.Reader);
+await making;
+
+static async Task MakeAsync(ChannelWriter<string> writer)
+{
+    foreach (string cake in new[] { "lemon", "plum", "apple", "nut" })
+        await writer.WriteAsync(cake);       // waits while the belt is full
+    writer.Complete();                       // nothing more will come
+}
+
+static async Task PackAsync(ChannelReader<string> reader)
+{
+    int packed = 0;
+    await foreach (string cake in reader.ReadAllAsync())   // waits while it is empty
+        Console.WriteLine($"box {++packed}: {cake}");
+    Console.WriteLine("the belt has stopped");
+}`),
+      { ul: [
+        "Each side gets only the end that it needs: a `ChannelWriter` or a `ChannelReader`.",
+        "`await foreach` takes one item after another as they arrive. It is `foreach` with a wait inside; D2.10 is about it.",
+        "After `Complete()` the reader still gets everything that is on the belt. **Then** its loop ends.",
+        "Both sides run at the same time. Neither knows the other, and neither needs a lock."
+      ] },
+      { h: "Why a limit" },
+      run("backlog", "5 orders a second come in, 3 a second are done", C`foreach (int room in new[] { int.MaxValue, 10 })
+{
+    int waiting = 0, turnedAway = 0;
+    for (int second = 1; second <= 60; second++)
+    {
+        for (int i = 0; i < 5; i++)
+            if (waiting < room) waiting++; else turnedAway++;
+        waiting -= Math.Min(3, waiting);
+    }
+    string limit = room == int.MaxValue ? "no limit" : $"room {room}";
+    Console.WriteLine($"{limit}: {waiting} in the queue, {turnedAway} times \"full\"");
+}`),
+      { ul: [
+        "If work comes in faster than it is done, no queue is long enough. It only hides the problem until the memory runs out.",
+        "A limit makes the fast side **feel** the slow one. This is called **backpressure**: the full queue pushes back."
+      ] },
+      page("Rules"),
+      { h: "Writing" },
+      run("write", "a full channel refuses, or lets you wait", C`using System.Threading.Channels;
+
+var box = Channel.CreateBounded<int>(2);
+Console.WriteLine($"{box.Writer.TryWrite(1)} {box.Writer.TryWrite(2)} {box.Writer.TryWrite(3)}");
+
+ValueTask third = box.Writer.WriteAsync(3);
+Console.WriteLine($"3 is in: {third.IsCompleted}");
+Console.WriteLine($"read {await box.Reader.ReadAsync()}");
+await third;
+Console.WriteLine($"now 3 is in: {box.Reader.Count} waiting to be read");`),
+      { h: "Ending" },
+      run("end", "after Complete: no more writing, but reading goes on", C`using System.Threading.Channels;
+
+var box = Channel.CreateUnbounded<string>();
+box.Writer.TryWrite("one");
+box.Writer.TryWrite("two");
+box.Writer.Complete();
+Console.WriteLine($"write: {box.Writer.TryWrite("three")}");
+Console.WriteLine($"all read: {box.Reader.Completion.IsCompleted}");
+
+while (await box.Reader.WaitToReadAsync())
+    while (box.Reader.TryRead(out string? item)) Console.WriteLine(item);
+Console.WriteLine($"all read: {box.Reader.Completion.IsCompleted}");
+
+try { await box.Writer.WriteAsync("four"); }
+catch (ChannelClosedException) { Console.WriteLine("closed"); }`),
+      { table: { head: ["Call", "Does"], rows: [
+        ["`Channel.CreateBounded<T>(n)`", "room for `n` items"],
+        ["`Channel.CreateUnbounded<T>()`", "no limit: only if something else limits the writer"],
+        ["`writer.WriteAsync(x)`", "waits for room; throws `ChannelClosedException` after `Complete`"],
+        ["`writer.TryWrite(x)`", "never waits: `false` if it is full or closed"],
+        ["`writer.Complete()`", "ends it. A second call throws; `TryComplete()` returns `false` instead"],
+        ["`reader.ReadAllAsync()`", "every item until the end, for `await foreach`"],
+        ["`reader.WaitToReadAsync()`", "waits; `false` means that nothing more will come"],
+        ["`reader.TryRead(out x)`", "never waits: `false` if nothing is there **now**"],
+        ["`reader.Completion`", "a task that ends when the channel is closed **and** empty"]
+      ] } },
+      { ul: [
+        "Items come out in the order they went in.",
+        "Each item goes to **one** reader. A channel shares work out; it does not send copies to everybody.",
+        "Any number of writers and readers may use it at once."
+      ] },
+      page("Variations"),
+      { h: "Several workers" },
+      run("workers", "three workers take from one channel", C`using System.Threading.Channels;
+
+var files = Channel.CreateBounded<string>(4);
+Task<int>[] workers = Enumerable.Range(1, 3).Select(_ => WorkAsync(files.Reader)).ToArray();
+
+foreach (string name in new[] { "notes.txt", "map.png", "essay.docx", "song.mp3", "plan.txt" })
+    await files.Writer.WriteAsync(name);
+files.Writer.Complete();
+
+int[] lengths = await Task.WhenAll(workers);
+Console.WriteLine($"{lengths.Sum()} letters in all");
+
+static async Task<int> WorkAsync(ChannelReader<string> reader)
+{
+    int letters = 0;
+    await foreach (string name in reader.ReadAllAsync())
+    {
+        await Task.Yield();               // the work
+        letters += name.Length;
+    }
+    return letters;
+}`),
+      { ul: [
+        "The number of workers is the limit on how much runs at once. No semaphore is needed.",
+        "Which worker gets which file differs from run to run. So each keeps its own total, and `WhenAll` brings them together.",
+        "With several workers the items are **started** in order but may **finish** in any order. If the order matters, send a number along and sort at the end."
+      ] },
+      { h: "Several producers, one end" },
+      run("producers", "Complete comes after the last of them", C`using System.Threading.Channels;
+
+var news = Channel.CreateBounded<string>(1);
+Task producers = Task.WhenAll(TellAsync("north", 3), TellAsync("south", 2));
+Task closing = CloseAsync();
+
+var heard = new List<string>();
+await foreach (string item in news.Reader.ReadAllAsync()) heard.Add(item);
+await closing;
+Console.WriteLine($"{heard.Count} items: {string.Join(", ", heard.Order())}");
+
+async Task TellAsync(string place, int items)
+{
+    for (int i = 1; i <= items; i++) await news.Writer.WriteAsync($"{place} {i}");
+}
+
+async Task CloseAsync()
+{
+    try { await producers; }
+    finally { news.Writer.Complete(); }
+}`),
+      { ul: [ "No producer may close the channel: the others are still writing. Somebody who waits for **all** of them does it, in a `finally`." ] },
+      { h: "A pipeline" },
+      run("pipeline", "three stages, two channels", C`using System.Threading.Channels;
+
+var lines = Channel.CreateBounded<string>(2);
+var marks = Channel.CreateBounded<int>(2);
+await Task.WhenAll(ReadAsync(lines.Writer), ParseAsync(lines.Reader, marks.Writer), SumAsync(marks.Reader));
+
+static async Task ReadAsync(ChannelWriter<string> output)
+{
+    foreach (string line in new[] { "Ann 71", "Bo 64", "Cy 88" }) await output.WriteAsync(line);
+    output.Complete();
+}
+
+static async Task ParseAsync(ChannelReader<string> input, ChannelWriter<int> output)
+{
+    await foreach (string line in input.ReadAllAsync())
+        await output.WriteAsync(int.Parse(line.Split(' ')[1]));
+    output.Complete();
+}
+
+static async Task SumAsync(ChannelReader<int> input)
+{
+    int sum = 0;
+    await foreach (int mark in input.ReadAllAsync()) sum += mark;
+    Console.WriteLine($"sum {sum}");
+}`),
+      { ul: [
+        "Each stage reads from the channel before it, writes to the one after it, and closes its own output when its input has ended. So the end travels down the line by itself.",
+        "If one stage is slow, give that stage more workers. The others need no change."
+      ] },
+      { h: "When it is full: wait, or drop" },
+      run("modes", "room for two, four written, nobody reading", C`using System.Threading.Channels;
+
+foreach (var mode in Enum.GetValues<BoundedChannelFullMode>())
+{
+    var lost = new List<int>();
+    var options = new BoundedChannelOptions(2) { FullMode = mode };
+    var box = Channel.CreateBounded<int>(options, lost.Add);
+
+    var answers = new List<bool>();
+    for (int i = 1; i <= 4; i++) answers.Add(box.Writer.TryWrite(i));
+
+    var kept = new List<int>();
+    while (box.Reader.TryRead(out int item)) kept.Add(item);
+    Console.WriteLine($"{mode,-10} kept {string.Join(" ", kept)}  lost {string.Join(" ", lost),-4} {string.Join(" ", answers)}");
+}`),
+      { ul: [
+        "`Wait` is the default: nothing is lost, and the writer has to wait.",
+        "`DropOldest` suits a live picture or a temperature: only the latest counts. `DropWrite` throws the new one away, `DropNewest` the one that came just before it.",
+        "In the drop modes `TryWrite` says `true` even for an item that is thrown away. The second argument is a method that is told what was lost."
+      ] },
+      { h: "An error goes down the line" },
+      run("error", "the producer breaks, and the consumer hears of it", C`using System.Threading.Channels;
+
+var data = Channel.CreateBounded<int>(5);
+Task reading = ReadDiskAsync(data.Writer);
+int got = 0;
+try
+{
+    await foreach (int block in data.Reader.ReadAllAsync()) got++;
+    Console.WriteLine("complete");
+}
+catch (IOException e) { Console.WriteLine($"{got} blocks, then: {e.Message}"); }
+await reading;
+
+static async Task ReadDiskAsync(ChannelWriter<int> writer)
+{
+    try
+    {
+        for (int block = 1; ; block++)
+        {
+            if (block == 4) throw new IOException("the disk was pulled out");
+            await writer.WriteAsync(block);
+        }
+    }
+    catch (Exception e) { writer.Complete(e); }
+}`),
+      { ul: [
+        "`Complete(e)` closes the channel and sends the exception along. The reader gets every item that was written, and then the exception.",
+        "Without it the consumer would wait for ever, or take half the data for all of it."
+      ] },
+      { h: "Two ways to stop" },
+      run("stop", "five orders are waiting; finish them, or leave them", C`using System.Threading.Channels;
+
+foreach (bool finish in new[] { true, false })
+{
+    var orders = Channel.CreateUnbounded<int>();
+    for (int i = 1; i <= 5; i++) orders.Writer.TryWrite(i);
+    using var cts = new CancellationTokenSource();
+    int served = 0;
+    try
+    {
+        await foreach (int order in orders.Reader.ReadAllAsync(cts.Token))
+        {
+            cts.Token.ThrowIfCancellationRequested();
+            served++;
+            if (order != 2) continue;
+            if (finish) orders.Writer.Complete();     // closing time
+            else cts.Cancel();                        // the fire alarm
+        }
+    }
+    catch (OperationCanceledException) { }
+    Console.WriteLine($"{(finish ? "Complete" : "Cancel  ")}: served {served}, left {orders.Reader.Count}");
+}`),
+      { ul: [
+        "`Complete` stops the **writing**: what was accepted is still done. A server that shuts down does this first.",
+        "A token stops the **reading**. Two orders are still in the channel, and order 3 was already taken out when the check threw. If that matters, write down what was not done.",
+        "Many programs do both: complete, give the workers a limited time (D2.6), then cancel."
+      ] },
+      page("Under the hood"),
+      { ul: [ "A bounded channel can be built from D2.7's parts: a queue, a lock, and **two** semaphores. One counts the free places, the other the items." ] },
+      run("mini", "the classic bounded buffer", C`var box = new MiniChannel<string>(2);
+Task writing = WriteAllAsync();
+string line = "";
+for (int i = 0; i < 5; i++) line += await box.ReadAsync() + " ";
+await writing;
+Console.WriteLine(line);
+
+async Task WriteAllAsync()
+{
+    foreach (string letter in new[] { "a", "b", "c", "d", "e" }) await box.WriteAsync(letter);
+}
+
+class MiniChannel<T>(int room)
+{
+    private readonly Queue<T> queue = new();
+    private readonly Lock gate = new();
+    private readonly SemaphoreSlim free = new(room), items = new(0);
+
+    public async Task WriteAsync(T item)
+    {
+        await free.WaitAsync();             // take a free place
+        lock (gate) queue.Enqueue(item);
+        items.Release();                    // there is one item more
+    }
+
+    public async Task<T> ReadAsync()
+    {
+        await items.WaitAsync();            // take an item
+        try { lock (gate) return queue.Dequeue(); }
+        finally { free.Release(); }         // there is one place more
+    }
+}`),
+      { ul: [
+        "What one side takes, the other gives. `items` starts at 0, so the first reader waits.",
+        "Both waits are `await`s, so no thread is blocked while the channel is full or empty.",
+        "The real one can also be closed, passes errors on and drops items, and makes few objects while it runs. Use the real one."
+      ] },
+      page("Pitfalls"),
+      { h: "The reader is not a sequence — CS8411" },
+      run("pit-foreach", "await foreach straight over the Reader", C`using System.Threading.Channels;
+
+var box = Channel.CreateBounded<int>(2);
+box.Writer.TryWrite(1);
+box.Writer.Complete();
+await foreach (int x in box.Reader) Console.WriteLine(x);`),
+      "The compiler looks for `GetAsyncEnumerator` and does not find it. Ask for the sequence: `box.Reader.ReadAllAsync()`. And `foreach` without `await` over that one is CS8414.",
+      { h: "Nobody said it was the end" },
+      run("pit-open", "all items are read, and the consumer still waits", C`using System.Threading.Channels;
+
+var box = Channel.CreateUnbounded<int>();
+Task<int> sum = SumAsync();
+for (int i = 1; i <= 3; i++) await box.Writer.WriteAsync(i);
+await Task.Delay(50);
+Console.WriteLine($"items left: {box.Reader.Count}, consumer finished: {sum.IsCompleted}");
+
+async Task<int> SumAsync()
+{
+    int total = 0;
+    await foreach (int x in box.Reader.ReadAllAsync()) total += x;
+    return total;
+}`),
+      "`await sum` here would never come back. A consumer cannot know that nothing more will come; `Complete()` must tell it. Put it in a `finally`, so that a producer which fails says so too.",
+      { h: "Closed too early" },
+      run("pit-early", "the first producer closes the shop for both", C`using System.Threading.Channels;
+
+var box = Channel.CreateUnbounded<string>();
+await SendAsync("north");
+await SendAsync("south");
+
+async Task SendAsync(string place)
+{
+    await box.Writer.WriteAsync(place);
+    box.Writer.Complete();
+}`),
+      "The second `WriteAsync` throws `ChannelClosedException`. With several producers, wait for all of them and complete **once**.",
+      { h: "Filling it before anybody reads" },
+      run("pit-fill", "room for two, three to write, and the reader comes later", C`using System.Threading.Channels;
+
+var box = Channel.CreateBounded<int>(2);
+await box.Writer.WriteAsync(1);
+await box.Writer.WriteAsync(2);
+Task third = box.Writer.WriteAsync(3).AsTask();
+Console.WriteLine($"the third is in: {third.IsCompleted}");`),
+      "`await` the third and the program stands still: the line that starts the reader is never reached. **Start the consumers first**, then write.",
+      { h: "Cancelled, and still going" },
+      run("pit-token", "the token stops the waiting, not the items that are there", C`using System.Threading.Channels;
+
+var box = Channel.CreateUnbounded<int>();
+for (int i = 1; i <= 5; i++) box.Writer.TryWrite(i);
+using var cts = new CancellationTokenSource();
+int done = 0;
+try
+{
+    await foreach (int x in box.Reader.ReadAllAsync(cts.Token))
+    {
+        done++;
+        if (x == 1) cts.Cancel();
+    }
+}
+catch (OperationCanceledException) { }
+Console.WriteLine($"done: {done}");`),
+      "In today's version `ReadAllAsync` looks at its token only when it has to **wait**. Items that are already there still come out. If a cancel must stop at once, call `ThrowIfCancellationRequested()` first in the loop.",
+      { h: "The consumer dies, the producer waits" },
+      "If the only consumer throws, nobody empties a bounded channel, and `WriteAsync` waits for ever. Give both sides one token, and cancel it when either of them fails. The task *A line that stops well* does this.",
+      page("Choosing"),
+      { table: { head: ["You have…", "Use"], rows: [
+        ["work that comes in while other work is done", "a bounded channel and some workers"],
+        ["a fixed list, and each item needs an `await`", "`Parallel.ForEachAsync` (D2.9), or a semaphore (D2.7)"],
+        ["one consumer, and one item made at a time", "an async stream (D2.10): simpler, with no queue"],
+        ["only the newest value matters", "room for 1 and `DropOldest`"],
+        ["the most urgent first", "`Channel.CreateUnboundedPrioritized<T>()`"],
+        ["everybody must get every item", "not a channel: an event (9.7), or a channel for each reader"],
+        ["threads that block, in older code", "`BlockingCollection<T>`: the same idea without `async`"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D2.7 semaphores and concurrent queues; D2.6 stopping; 12.8 a circular queue; D2.2 waits that need no thread.",
+        "**Next:** D2.10 `await foreach` and async streams; this part's project, a file indexer, is a pipeline.",
+        "**AQA:** 4.2.2.1 queues: first in, first out, and the test for a full and an empty one. A bounded channel is such a queue that lets you wait instead."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Bounded, unless you can say what else limits the writer. Start with a small number, such as twice the number of workers.",
+        "Pass a `ChannelWriter` or a `ChannelReader`, not the whole channel. Then nobody can use the wrong end.",
+        "Whoever starts the producers completes the channel, once, in a `finally`.",
+        "Keep the tasks of both sides and `await` them all. An error in a worker nobody awaits is lost."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A counter with three clerks*, *When the shelf is full* and *A line that stops well*." ] },
+      page("Quick reference"),
+      run("qr", "start the readers, write, complete, wait", C`using System.Threading.Channels;
+
+var work = Channel.CreateBounded<int>(4);
+var workers = Enumerable.Range(0, 2).Select(_ => SquareAsync(work.Reader)).ToList();
+
+try { for (int n = 1; n <= 6; n++) await work.Writer.WriteAsync(n); }
+finally { work.Writer.Complete(); }
+
+int[] sums = await Task.WhenAll(workers);
+Console.WriteLine($"sum of squares: {sums.Sum()}");
+
+static async Task<int> SquareAsync(ChannelReader<int> reader)
+{
+    int sum = 0;
+    await foreach (int n in reader.ReadAllAsync()) sum += n * n;
+    return sum;
+}`),
+      { ul: [
+        "`CreateBounded<T>(n)` · `WriteAsync` waits for room · `ReadAllAsync` waits for items.",
+        "`Complete()` once, after the last writer. `Complete(e)` sends an error along.",
+        "What was written before `Complete` is still read.",
+        "One item, one reader. Several readers share the work.",
+        "`FullMode`: `Wait`, `DropOldest`, `DropNewest`, `DropWrite`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS8411", "`await foreach` over the `Reader`: add `.ReadAllAsync()`", "Pitfalls"],
+        ["ChannelClosedException", "a write after `Complete`, or a second `Complete`", "Pitfalls"],
+        ["it never ends", "nobody called `Complete`, or nobody reads", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`using System.Threading.Channels;
+var box = Channel.CreateBounded<char>(3);
+foreach (char c in "abcd") Console.Write(box.Writer.TryWrite(c) ? "y" : "n");
+box.Reader.TryRead(out char first);
+Console.Write(box.Writer.TryWrite('e') ? "y" : "n");
+Console.WriteLine($" {first} {box.Reader.Count}");`, why: "Three fit, d is refused. Reading a makes room for e, so three are waiting again.", concepts: ["backpressure"] },
+        { id: "p2", src: C`using System.Threading.Channels;
+var box = Channel.CreateUnbounded<int>();
+box.Writer.TryWrite(4);
+box.Writer.TryWrite(5);
+box.Writer.Complete();
+Console.Write(box.Writer.TryWrite(6) + " ");
+int sum = 0;
+await foreach (int x in box.Reader.ReadAllAsync()) sum += x;
+Console.WriteLine($"{sum} {await box.Reader.WaitToReadAsync()}");`, why: "6 comes too late. The two items written before Complete are still read, and then there is nothing to wait for.", concepts: ["channel-finish"] },
+        { id: "p3", src: C`using System.Threading.Channels;
+var a = Channel.CreateBounded<int>(1);
+var b = Channel.CreateBounded<int>(1);
+Task first = Task.Run(async () =>
+{
+    foreach (int n in new[] { 1, 2, 3, 4 }) await a.Writer.WriteAsync(n);
+    a.Writer.Complete();
+});
+Task second = Task.Run(async () =>
+{
+    await foreach (int n in a.Reader.ReadAllAsync())
+        if (n % 2 == 0) await b.Writer.WriteAsync(n * 10);
+    b.Writer.Complete();
+});
+await foreach (int n in b.Reader.ReadAllAsync()) Console.Write(n + " ");
+Console.WriteLine("end");`, why: "The middle stage keeps the even numbers and makes them ten times as large. One worker keeps the order.", concepts: ["pipeline"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the loop takes every item, waits for new ones, and stops at the end.", src: C`using System.Threading.Channels;
+var box = Channel.CreateBounded<string>(1);
+Task writing = Task.Run(async () =>
+{
+    foreach (string s in new[] { "x", "y", "z" }) await box.Writer.WriteAsync(s);
+    box.Writer.Complete();
+});
+await foreach (string s in box.Reader.@@) Console.Write(s);
+Console.WriteLine();`, out: "xyz", answer: "ReadAllAsync()", concepts: ["channel-basics"] },
+        { id: "f2", q: "A slow screen should always show the latest reading. Fill the gap with the mode.", src: C`using System.Threading.Channels;
+var latest = Channel.CreateBounded<int>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.@@ });
+foreach (int reading in new[] { 18, 19, 21 }) latest.Writer.TryWrite(reading);
+Console.WriteLine(await latest.Reader.ReadAsync());`, out: "21", answer: "DropOldest", concepts: ["backpressure"] }
+      ],
+      bug: [
+        { id: "b1", q: "The consumer starts first and should wait for the three numbers. It should print 60.", src: C`using System.Threading.Channels;
+var box = Channel.CreateUnbounded<int>();
+Task<int> sum = SumAsync();
+foreach (int n in new[] { 10, 20, 30 }) await box.Writer.WriteAsync(n);
+box.Writer.Complete();
+Console.WriteLine(await sum);
+
+async Task<int> SumAsync()
+{
+    int total = 0;
+    while (box.Reader.TryRead(out int n)) total += n;
+    await Task.Yield();
+    return total;
+}`, out: "60", fixedText: "prints 60", why: "TryRead never waits: false means nothing is there now, not that it is the end. Use await foreach over ReadAllAsync().", concepts: ["channel-basics"] },
+        { id: "b2", q: "Two producers send two letters each. All four should arrive.", src: C`using System.Threading.Channels;
+var box = Channel.CreateUnbounded<string>();
+try { await SendAsync("a"); await SendAsync("b"); }
+catch (ChannelClosedException) { }
+string all = "";
+await foreach (string s in box.Reader.ReadAllAsync()) all += s;
+Console.WriteLine(all);
+
+async Task SendAsync(string letter)
+{
+    await box.Writer.WriteAsync(letter);
+    await box.Writer.WriteAsync(letter);
+    box.Writer.Complete();
+}`, out: "aabb", fixedText: "prints aabb", why: "The first producer closes the channel for the second. Take Complete out of SendAsync and call it once, after both.", concepts: ["channel-finish"] }
+      ]
+    },
+    flashcards: [
+      ["What is a channel?", "A queue with a writer end and a reader end. The reader waits while it is empty, and the writer can say that it has finished."],
+      ["What does WriteAsync do when a bounded channel is full?", "It waits for room, without blocking a thread."],
+      ["What is backpressure?", "A full queue makes the fast producer slow down to the consumer's speed, so the queue cannot grow without end."],
+      ["Items are still in the channel when Complete() is called. What happens to them?", "They are still read. The reader's loop ends only when the channel is closed and empty."],
+      ["Three producers share a channel. Who calls Complete?", "One piece of code that waits for all three, in a finally. Never one of the producers."],
+      ["Three workers read one channel. Who gets an item?", "Exactly one of them. A channel shares work out; it does not make copies."],
+      ["TryRead returned false. What do you know?", "Nothing is there now. More may still come: only WaitToReadAsync returning false means the end."],
+      ["How does a producer tell the reader about an error?", "writer.Complete(exception). The reader gets the items first, then the exception."],
+      ["Why start the consumers before you write to a bounded channel?", "The writer waits as soon as it is full. If nobody is reading yet, it waits for ever."]
+    ],
+    quiz: [
+      { q: "Photos arrive faster than they can be resized, all day long. What does an unbounded channel do?", opts: ["makes the sender wait", "drops the oldest photos", "grows until memory runs out", "starts more workers"], ans: 2, why: "Nothing limits it, so the backlog grows for as long as work comes in faster than it is done." },
+      { q: "A consumer's `await foreach` has handled every item, but the loop never ends. What is missing?", opts: ["a call of Complete", "a second consumer", "a larger capacity", "a TryRead at the end"], ans: 0, why: "Only Complete tells the reader that nothing more will come." },
+      { q: "A log screen must never slow the program down, and only new lines matter. Which mode?", opts: ["Wait", "DropWrite", "DropNewest", "DropOldest"], ans: 3, why: "The writer never waits, and it is the oldest line that makes room for the new one." },
+      { q: "Four workers read numbered items from one channel. What may differ from run to run?", opts: ["how many items are read", "the order in which they finish", "whether an item is read twice", "whether an item is left over"], ans: 1, why: "Each item goes to one worker, once. How long each takes decides who finishes first." },
+      { q: "You call `cts.Cancel()` while 100 items wait in the channel, and the loop uses `ReadAllAsync(cts.Token)` alone. What is likely today?", opts: ["it stops before the next item", "the channel is completed", "the 100 items still come out", "the items are thrown away"], ans: 2, why: "The token is looked at when the reader has to wait. Check it yourself at the top of the loop." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.8-clerks": { lesson: "D2.8", title: "A counter with three clerks", tier: "core", minutes: 25, concepts: ["channel-basics", "pipeline"],
+      statement: ["The first line is the number of clerks. Each further line is an order: `NAME POUNDS`. Write all the orders to a channel with room for 2, and let that many workers read it.", "Each worker keeps its own count and its own total, and returns both when the channel ends.", "Print `N orders, T pounds`, and then the largest single order as `largest: NAME POUNDS`. No two orders are of the same size."],
+      starter: C`using System.Threading.Channels;
+
+int clerks = int.Parse(Console.ReadLine() ?? "1");
+var orders = Channel.CreateBounded<(string Name, int Pounds)>(2);
+`,
+      examples: [{ stdin: "3\nAnn 20\nBo 35\nCy 5\nDee 40\nEd 12", out: "5 orders, 112 pounds\nlargest: Dee 40" }],
+      hidden: [{ stdin: "1\nA 1\nB 2\nC 3\nD 4", out: "4 orders, 10 pounds\nlargest: D 4" }, { stdin: "8\nZoe 99\nYan 100", out: "2 orders, 199 pounds\nlargest: Yan 100" }],
+      rules: [uses(/WriteAsync\s*\(/, "Write the orders with WriteAsync, which waits for room.", "write"), uses(/ReadAllAsync\s*\(/, "Let each clerk read with await foreach over ReadAllAsync().", "read"), uses(/WhenAll\s*\(/, "Wait for all the clerks with Task.WhenAll.", "whenall")],
+      hints: ["Start the clerks first: var work = Enumerable.Range(0, clerks).Select(_ => ServeAsync(orders.Reader)).ToList();", "Then the while loop that reads lines and awaits WriteAsync((w[0], int.Parse(w[1]))). After it, orders.Writer.Complete();", "Let ServeAsync return a tuple (int Count, int Total, (string Name, int Pounds) Best), and combine with Sum and MaxBy after WhenAll."],
+      answer: C`using System.Threading.Channels;
+
+int clerks = int.Parse(Console.ReadLine() ?? "1");
+var orders = Channel.CreateBounded<(string Name, int Pounds)>(2);
+var work = Enumerable.Range(0, clerks).Select(_ => ServeAsync(orders.Reader)).ToList();
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    await orders.Writer.WriteAsync((w[0], int.Parse(w[1])));
+}
+orders.Writer.Complete();
+var done = await Task.WhenAll(work);
+Console.WriteLine($"{done.Sum(d => d.Count)} orders, {done.Sum(d => d.Total)} pounds");
+var best = done.Select(d => d.Best).MaxBy(b => b.Pounds);
+Console.WriteLine($"largest: {best.Name} {best.Pounds}");
+
+static async Task<(int Count, int Total, (string Name, int Pounds) Best)> ServeAsync(ChannelReader<(string Name, int Pounds)> reader)
+{
+    int count = 0, total = 0;
+    (string Name, int Pounds) best = ("", 0);
+    await foreach (var order in reader.ReadAllAsync())
+    {
+        count++;
+        total += order.Pounds;
+        if (order.Pounds > best.Pounds) best = order;
+    }
+    return (count, total, best);
+}` },
+    "D2.8-shelf": { lesson: "D2.8", title: "When the shelf is full", tier: "core", minutes: 25, concepts: ["backpressure", "channel-finish"],
+      statement: ["The first line is `ROOM MODE`, where the mode is one of `Wait`, `DropOldest`, `DropNewest` and `DropWrite`. Make a bounded channel of strings with that room and that `FullMode`.", "Then carry out the commands. `put X` uses `TryWrite`: print `X: in` if it says true, and `X: refused` if it says false. If an item is dropped, print `lost X` at that moment.", "`take` uses `TryRead`: print the item, or `nothing`, or `closed` if the channel has ended and is empty. `close` completes the channel and prints nothing."],
+      starter: C`using System.Threading.Channels;
+
+string[] first = (Console.ReadLine() ?? "1 Wait").Split(' ');
+int room = int.Parse(first[0]);
+var mode = Enum.Parse<BoundedChannelFullMode>(first[1]);
+
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "2 Wait\nput a\nput b\nput c\ntake\nclose\nput d\ntake\ntake", out: "a: in\nb: in\nc: refused\na\nd: refused\nb\nclosed" }, { stdin: "2 DropOldest\nput a\nput b\nput c\ntake\ntake\ntake", out: "a: in\nb: in\nlost a\nc: in\nb\nc\nnothing" }],
+      hidden: [{ stdin: "1 DropWrite\nput x\nput y\ntake\ntake", out: "x: in\nlost y\ny: in\nx\nnothing" }, { stdin: "2 DropNewest\nput 1\nput 2\nput 3\nclose\ntake\ntake\ntake", out: "1: in\n2: in\nlost 2\n3: in\n1\n3\nclosed" }, { stdin: "3 Wait\ntake\nclose\ntake\nput z", out: "nothing\nclosed\nz: refused" }],
+      rules: [uses(/new\s+BoundedChannelOptions\s*\(/, "Set the mode with new BoundedChannelOptions(room) { FullMode = mode }.", "options"), uses(/TryWrite\s*\(/, "Use TryWrite for put.", "trywrite"), uses(/TryRead\s*\(/, "Use TryRead for take.", "tryread")],
+      hints: ["CreateBounded has a second parameter: a method that is told what was dropped. Channel.CreateBounded<string>(options, lost => Console.WriteLine($\"lost {lost}\"))", "The lost line is printed during TryWrite, so call TryWrite first and build the other line from its answer.", "After a failed TryRead, shelf.Reader.Completion.IsCompleted tells you whether it is closed and empty."],
+      answer: C`using System.Threading.Channels;
+
+string[] first = (Console.ReadLine() ?? "1 Wait").Split(' ');
+int room = int.Parse(first[0]);
+var mode = Enum.Parse<BoundedChannelFullMode>(first[1]);
+var shelf = Channel.CreateBounded<string>(new BoundedChannelOptions(room) { FullMode = mode },
+    lost => Console.WriteLine($"lost {lost}"));
+
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    switch (w[0])
+    {
+        case "put":
+            bool isIn = shelf.Writer.TryWrite(w[1]);
+            Console.WriteLine($"{w[1]}: {(isIn ? "in" : "refused")}");
+            break;
+        case "take":
+            if (shelf.Reader.TryRead(out string? item)) Console.WriteLine(item);
+            else Console.WriteLine(shelf.Reader.Completion.IsCompleted ? "closed" : "nothing");
+            break;
+        case "close":
+            shelf.Writer.Complete();
+            break;
+    }
+}` },
+    "D2.8-line": { lesson: "D2.8", title: "A line that stops well", tier: "stretch", minutes: 40, concepts: ["pipeline", "channel-finish"],
+      statement: ["Write `RunAsync(lines)`, a pipeline of three stages joined by **two** bounded channels with room for 1. The first stage writes the lines, the second turns each into a whole number, the third adds them up.", "If a line is not a number, the second stage stops. It completes its output with `new FormatException(\"bad line X\")`, so the numbers before it still reach the third stage.", "The first stage must stop too, instead of waiting for ever for room: give it a token and cancel it. When everything has ended, return `sum S`, or `sum S, then bad line X`."],
+      starter: C`using System.Threading.Channels;
+
+var lines = new List<string>();
+while (Console.ReadLine() is string line) lines.Add(line);
+Console.WriteLine(await RunAsync(lines));
+
+static async Task<string> RunAsync(List<string> lines)
+{
+    await Task.Yield();
+    return "";
+}
+`,
+      examples: [{ stdin: "4\n5\n6", out: "sum 15" }, { stdin: "4\n5\nsix\n7\n8\n9\n10", out: "sum 9, then bad line six" }],
+      hidden: [{ stdin: "x\n1\n2\n3\n4\n5", out: "sum 0, then bad line x" }, { stdin: "1\n1\n1\n1\n1\n1\n1\n1\n1\nend", out: "sum 9, then bad line end" }, { stdin: "42", out: "sum 42" }],
+      rules: [uses(/CreateBounded\s*<\s*string\s*>\s*\(\s*1\s*\)/, "Join the first two stages with a Channel.CreateBounded<string>(1).", "first"), uses(/CreateBounded\s*<\s*int\s*>\s*\(\s*1\s*\)/, "Join the last two stages with a Channel.CreateBounded<int>(1).", "second"), uses(/Complete\s*\(\s*\w+\s*\)|Complete\s*\(\s*new/, "Send the error along: Complete(e).", "error"), uses(/\.Cancel(Async)?\s*\(\s*\)/, "Stop the first stage with a CancellationTokenSource.", "cancel")],
+      hints: ["Stage 1: try { foreach (…) await raw.Writer.WriteAsync(line, stop.Token); } finally { raw.Writer.Complete(); }", "Stage 2: throw the FormatException inside its loop. After the loop, Complete(); in catch (FormatException e) { stop.Cancel(); numbers.Writer.Complete(e); }", "Stage 3 is the await foreach in RunAsync, with a catch (FormatException e). Then await the other two tasks, and let the OperationCanceledException of stage 1 pass quietly."],
+      answer: C`using System.Threading.Channels;
+
+var lines = new List<string>();
+while (Console.ReadLine() is string line) lines.Add(line);
+Console.WriteLine(await RunAsync(lines));
+
+static async Task<string> RunAsync(List<string> lines)
+{
+    using var stop = new CancellationTokenSource();
+    var raw = Channel.CreateBounded<string>(1);
+    var numbers = Channel.CreateBounded<int>(1);
+    Task reading = ReadAsync(), parsing = ParseAsync();
+
+    int sum = 0;
+    string end = "";
+    try { await foreach (int n in numbers.Reader.ReadAllAsync()) sum += n; }
+    catch (FormatException e) { end = $", then {e.Message}"; }
+
+    try { await Task.WhenAll(reading, parsing); }
+    catch (OperationCanceledException) { }
+    return $"sum {sum}{end}";
+
+    async Task ReadAsync()
+    {
+        try { foreach (string line in lines) await raw.Writer.WriteAsync(line, stop.Token); }
+        finally { raw.Writer.Complete(); }
+    }
+
+    async Task ParseAsync()
+    {
+        try
+        {
+            await foreach (string line in raw.Reader.ReadAllAsync())
+            {
+                if (!int.TryParse(line, out int n)) throw new FormatException($"bad line {line}");
+                await numbers.Writer.WriteAsync(n);
+            }
+            numbers.Writer.Complete();
+        }
+        catch (FormatException e)
+        {
+            stop.Cancel();
+            numbers.Writer.Complete(e);
+        }
+    }
+}` }
+  }, cards: {
+    "uD28-room": { title: "Is there room?", lesson: "D2.8", concepts: ["backpressure"], kind: "predict",
+      vary: function (r, n) {
+        var room = 1 + r(3), first = room + 1 + r(2), take = 1 + r(room), more = 1 + r(3);
+        return { prompt: "What does this print?", label: "room " + room + ": write " + first + ", take " + take + ", write " + more, params: [],
+          src: "using System.Threading.Channels;\nvar box = Channel.CreateBounded<int>(" + room + ");\nfor (int i = 1; i <= " + first + "; i++) Console.Write(box.Writer.TryWrite(i) ? \"in \" : \"full \");\nfor (int i = 0; i < " + take + "; i++) box.Reader.TryRead(out _);\nfor (int i = 1; i <= " + more + "; i++) Console.Write(box.Writer.TryWrite(i) ? \"in \" : \"full \");\nConsole.WriteLine(box.Reader.Count);",
+          hint: "TryWrite never waits: it is refused when all the places are taken. Each read frees one place." };
+      } },
+    "uD28-drop": { title: "Which ones are kept?", lesson: "D2.8", concepts: ["backpressure"], kind: "predict",
+      vary: function (r, n) {
+        var mode = pick(r, ["DropOldest", "DropNewest", "DropWrite"]), room = 2 + r(2), many = room + 1 + r(3), a = 1 + r(5);
+        return { prompt: "What does this print?", label: many + " items, room for " + room + ", " + mode, params: [],
+          src: "using System.Threading.Channels;\nvar options = new BoundedChannelOptions(" + room + ") { FullMode = BoundedChannelFullMode." + mode + " };\nvar box = Channel.CreateBounded<int>(options);\nfor (int i = " + a + "; i < " + (a + many) + "; i++) box.Writer.TryWrite(i);\nwhile (box.Reader.TryRead(out int x)) Console.Write(x + \" \");\nConsole.WriteLine();",
+          hint: "DropOldest removes the first in the queue, DropNewest the last one in it, DropWrite the item that is being written." };
+      } },
+    "uD28-end": { title: "After Complete", lesson: "D2.8", concepts: ["channel-finish"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 1 + r(9), read = r(2) === 0, err = r(3) === 0;
+        return { prompt: "What does this print?", label: (err ? "an error at the end" : "a quiet end") + (read ? ", one item read before" : ""), params: [],
+          src: "using System.Threading.Channels;\nvar box = Channel.CreateUnbounded<int>();\nbox.Writer.TryWrite(" + a + ");\nbox.Writer.TryWrite(" + b + ");\n" + (read ? "Console.Write($\"{await box.Reader.ReadAsync()} \");\n" : "") + "box.Writer.Complete(" + (err ? "new IOException(\"cable\")" : "") + ");\nConsole.Write($\"{box.Writer.TryWrite(0)} \");\ntry\n{\n    await foreach (int x in box.Reader.ReadAllAsync()) Console.Write($\"{x} \");\n    Console.WriteLine(\"end\");\n}\ncatch (IOException e) { Console.WriteLine(e.Message); }",
+          hint: "Nothing more goes in, but what is inside still comes out. An error comes after the last item." };
+      } },
+    "uD28-write": { title: "Producer and consumer", lesson: "D2.8", concepts: ["channel-basics"], kind: "write",
+      vary: function (r, n) {
+        var room = 1 + r(3), f = pick(r, [["longest word", "", function (ws) { return ws.reduce(function (a, b) { return b.length > a.length ? b : a; }); }, "string best = \"\";", "if (w.Length > best.Length) best = w;", "best"], ["number of letters in all", "", function (ws) { return String(ws.join("").length); }, "int letters = 0;", "letters += w.Length;", "letters"], ["words in capitals, joined with -", "", function (ws) { return ws.join("-").toUpperCase(); }, "var caps = new List<string>();", "caps.Add(w.ToUpper());", "string.Join(\"-\", caps)"]]);
+        var texts = ["red\ngreen\nblue\nyellow", "one", "a\nbb\nccc\ndddd\ne"];
+        return { prompt: "Read words, one a line, and write them to a bounded channel with room for " + room + ". A consumer that runs at the same time reads the channel to its end. Print the " + f[0] + ".",
+          label: f[0] + ", room for " + room, params: [room, f[0]],
+          starter: "using System.Threading.Channels;\nvar words = Channel.CreateBounded<string>(" + room + ");\n",
+          cases: texts.map(function (t) { return { stdin: t, out: f[2](t.split("\n")) }; }),
+          rules: [uses(/WriteAsync\s*\(/, "Write with WriteAsync, which waits for room.", "write"), uses(/\.Complete\s*\(/, "Say when nothing more comes: Complete().", "complete"), uses(/ReadAllAsync\s*\(/, "Read with await foreach over ReadAllAsync().", "read")],
+          hint: "Start the consumer first and keep its task. Then write all the words, call Complete, and await the consumer.",
+          answer: "using System.Threading.Channels;\nvar words = Channel.CreateBounded<string>(" + room + ");\nTask reading = ReadAsync(words.Reader);\nwhile (Console.ReadLine() is string line) await words.Writer.WriteAsync(line);\nwords.Writer.Complete();\nawait reading;\n\nstatic async Task ReadAsync(ChannelReader<string> reader)\n{\n    " + f[3] + "\n    await foreach (string w in reader.ReadAllAsync()) " + f[4] + "\n    Console.WriteLine(" + f[5] + ");\n}" };
+      } },
+    "uD28-stage": { title: "The middle stage", lesson: "D2.8", concepts: ["pipeline"], kind: "write",
+      vary: function (r, n) {
+        var k = 2 + r(4), f = pick(r, [["passes on only the numbers above " + k * 5, "if (n > " + k * 5 + ") await output.WriteAsync(n);", function (x) { return x > k * 5 ? [x] : []; }], ["multiplies each number by " + k, "await output.WriteAsync(n * " + k + ");", function (x) { return [x * k]; }], ["passes on each number, followed by the number plus " + k, "{ await output.WriteAsync(n); await output.WriteAsync(n + " + k + "); }", function (x) { return [x, x + k]; }]]);
+        var main = "using System.Threading.Channels;\nvar input = Channel.CreateBounded<int>(1);\nvar result = Channel.CreateBounded<int>(1);\nint[] numbers = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nTask first = Task.Run(async () =>\n{\n    foreach (int n in numbers) await input.Writer.WriteAsync(n);\n    input.Writer.Complete();\n});\nTask middle = StageAsync(input.Reader, result.Writer);\nawait foreach (int n in result.Reader.ReadAllAsync()) Console.Write(n + \" \");\nawait Task.WhenAll(first, middle);\nConsole.WriteLine(\"end\");\n\nstatic async Task StageAsync(ChannelReader<int> input, ChannelWriter<int> output)\n{\n";
+        var cases = [[3, 30, 12, 26], [1], [40, 8, 41, 9, 42]];
+        return { prompt: "Write `StageAsync(input, output)`, the middle stage of a pipeline. It " + f[0] + ". The end of its input must become the end of its output.", label: "it " + f[0], params: [f[0]],
+          starter: main + "    await foreach (int n in input.ReadAllAsync()) { }\n    output.Complete();\n}\n",
+          cases: cases.map(function (c) { return { stdin: c.join(" "), out: [].concat.apply([], c.map(f[2])).concat("end").join(" ") }; }),
+          rules: [uses(/output\.(Try)?Complete\s*\(/, "Close your own output when the input has ended.", "complete")],
+          hint: "await foreach over input.ReadAllAsync(), WriteAsync to output, and output.Complete() after the loop.",
+          answer: main + "    await foreach (int n in input.ReadAllAsync())\n        " + f[1] + "\n    output.Complete();\n}" };
+      } }
+  } });
+
 })();
