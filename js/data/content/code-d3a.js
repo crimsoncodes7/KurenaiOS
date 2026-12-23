@@ -74,7 +74,7 @@ static int Quick(int[] till, int k)
 }`),
       { ul: [
         "In the first, `1 2` and `3` both make 3. In the second, `3` alone makes 3, and so does the whole of `2 -2 3`.",
-        "The idea is not silly: it works when every entry is positive (D3.5). It was **used without checking** that this problem allows it."
+        "The idea is not silly: it works when K and every entry are positive (D3.5). It was **used without checking** that this problem allows it."
       ] },
       page("Core idea"),
       "Five moves, in this order. Each one is short, and each makes the next one easier.",
@@ -170,7 +170,7 @@ static double Factorial(double n)
 }`),
       { ul: [
         "Five million is a real limit: this app stops a program after 5,000,000 statements or three seconds, whichever comes first.",
-        "On a computer of your own the figure is far larger, very roughly a hundred million simple steps a second. The **table keeps its shape**: ten times the budget lets n² grow only about three times.",
+        "On a computer of your own the figure is far larger, very roughly a hundred million simple steps a second. The **table keeps its shape**: with an O(n²) method, ten times the budget lets n grow only about three times.",
         "One step of an algorithm is usually several statements, so leave room: aim for a tenth of the budget, not all of it."
       ] },
       { table: { head: ["The statement says", "It is hinting at"], rows: [
@@ -330,7 +330,7 @@ static int Fast(int[] till, int k)
       ] },
       page("Pitfalls"),
       { h: "No starting value for the best so far — CS0165" },
-      run("pit-best", "the compiler sees that an empty list would leave best with no value", C`int[] changes = { -4, -9, -2 };
+      run("pit-best", "best is compared with x before it has ever been given a value", C`int[] changes = { -4, -9, -2 };
 int best;
 foreach (int x in changes)
     if (x > best) best = x;
@@ -477,7 +477,7 @@ static int Best(int[] xs)
   });
   K.add({ tasks: {
     "D3.1-afford": { lesson: "D3.1", title: "What can it afford?", tier: "warm-up", minutes: 15, concepts: ["affordable-cost"],
-      statement: ["Each line holds a size n and a budget of steps, both at least 1. For each, print the first of these that needs no more steps than the budget: `2^n`, `n^2`, `n log n`, `n`. If none fits, print `none`.", "For `log n` use the number of times n can be halved (whole-number division) before it reaches 1. Both numbers can be as large as 9,000,000,000,000,000,000, so n × n may not fit a `long`: find a test that cannot overflow."],
+      statement: ["Each line holds a size n and a budget of steps, both at least 1. For each, print the first of these that needs no more steps than the budget: `2^n`, `n^2`, `n log n`, `n`. If none fits, print `none`.", "For `log n` use the number of times n can be halved (whole-number division) before it reaches 1. Both numbers can be as large as 9,000,000,000,000,000,000, so n × n may not fit a `long`: find a test in `long` that cannot overflow, with no `double`, `decimal` or `BigInteger`."],
       starter: C`while (Console.ReadLine() is string line && line != "")
 {
     long[] parts = line.Split(' ').Select(long.Parse).ToArray();
@@ -486,7 +486,7 @@ static int Best(int[] xs)
 `,
       examples: [{ stdin: "20 5000000\n2000 5000000\n100000 5000000", out: "2^n\nn^2\nn log n" }],
       hidden: [{ stdin: "4000000000 9000000000000000000\n70 9000000000000000000\n5000000 5000000\n5000001 5000000", out: "n log n\nn^2\nn\nnone" }, { stdin: "1 1\n22 4194304\n23 4194304\n64 100", out: "n^2\n2^n\nn^2\nn" }],
-      rules: [noUse(/BigInteger|decimal|double|Math\.Pow/, "Stay with long: compare by dividing, n <= budget / n.")],
+      rules: [noUse(/\b(BigInteger|decimal|double)\b|Math\.Pow/, "Stay with long: compare by dividing, n <= budget / n.")],
       hints: ["n * n <= budget says the same as n <= budget / n in whole numbers, and the division cannot overflow.", "For 2^n: start at 1 and double n times, and stop as soon as the value is more than budget / 2.", "int halvings = 0; for (long m = n; m > 1; m /= 2) halvings++; then halvings <= budget / n, because n is at least 1."],
       answer: C`while (Console.ReadLine() is string line && line != "")
 {
@@ -512,7 +512,7 @@ static bool PowerFits(long n, long budget)
     return true;
 }` },
     "D3.1-ranges": { lesson: "D3.1", title: "Totals on demand", tier: "core", minutes: 20, concepts: ["running-totals", "affordable-cost"],
-      statement: ["A step counter holds one number a day. The starter reads the days into `days` and the questions into `asks`: each asks for the total of the days `From` to `To`, both included, counted from 0. Put one answer a question into `answers`, in order.", "**The budget.** Add 1 to `reads` each time you read an item of `days` or of an array you made yourself. `Report` prints up to five answers, their sum, and whether you kept to 2 × days + 2 × questions reads. A hidden case has 20,000 days and 20,000 questions: adding up each stretch cannot finish it."],
+      statement: ["A step counter holds one number a day. The starter reads the days into `days` and the questions into `asks`: each asks for the total of the days `From` to `To`, both included, counted from 0. Put one answer a question into `answers`, in order.", "**The budget.** Add 1 to `reads` each time you read an item of `days` or of an array you made yourself. `Report` prints up to five answers, their sum, and whether you kept to 2 × days + 2 × questions reads. A hidden case has 20,000 days and 20,000 questions: adding up each stretch cannot finish it. Add the days up once: no `Skip`, no ranges and no `Sum` of a stretch."],
       starter: C`var (days, asks) = Read();
 long reads = 0;
 var answers = new List<long>();
@@ -553,7 +553,7 @@ static (int[] Days, List<(int From, int To)> Asks) Read()
       examples: [{ stdin: "4 1 7 0 5\n0 4\n1 2\n3 3", out: "17\n8\n0\nsum 25\nwithin budget" }],
       hidden: [{ stdin: "6\n0 0", out: "6\nsum 6\nwithin budget" }, { stdin: "made 20000 20000 11", out: "134776347\n19423775\n74841586\n5820361\n85527917\nsum 1350881394494\nwithin budget" }],
       rules: [noUse(/\.Skip\s*\(|\.\.|\.Sum\s*\(\s*\w+\s*=>/, "Work out running totals once: no Skip, no ranges, no Sum of a stretch.")],
-      hints: ["Make long[] totals with one more item than days. totals[0] is 0.", "for each i: totals[i + 1] = totals[i] + days[i]; reads++. That is one pass over the days.", "Each answer is totals[to + 1] - totals[from], which is two reads."],
+      hints: ["Make long[] totals with one more item than days. totals[0] is 0.", "for each i: totals[i + 1] = totals[i] + days[i]; reads += 2. That is one pass over the days.", "Each answer is totals[to + 1] - totals[from], which is two reads."],
       answer: C`var (days, asks) = Read();
 long reads = 0;
 var answers = new List<long>();
@@ -602,7 +602,7 @@ static (int[] Days, List<(int From, int To)> Asks) Read()
 }
 ` + GEN },
     "D3.1-breaks": { lesson: "D3.1", title: "Find the case that breaks it", tier: "core", minutes: 20, concepts: ["slow-oracle", "small-examples"],
-      statement: ["The **largest rise** in a list of temperatures is the most that a **later** reading is above an **earlier** one, or 0 if it never rises. Somebody's `Fast` is in the starter, and it is wrong. Leave it as it is.", "Write `Slow`, which compares every earlier reading with every later one. Each line of input is a small test. For each, print `ok R` when the two agree, or `differs: slow R, fast S`. At the end print `broken by: ` and the first line they differed on, or `never broken`."],
+      statement: ["The **largest rise** in a list of temperatures is the most that a **later** reading is above an **earlier** one, or 0 if it never rises. Somebody's `Fast` is in the starter, and it is wrong. Leave it as it is.", "Write `static int Slow(int[] xs)`, which compares every earlier reading with every later one. Each line of input is a small test. For each, print `ok R` when the two agree, or `differs: slow R, fast S`. At the end print `broken by: ` and the first line they differed on, or `never broken`."],
       starter: C`static int Fast(int[] xs) => xs.Length == 0 ? 0 : xs.Max() - xs.Min();
 `,
       examples: [{ stdin: "1 5 3\n6 2 4\n3", out: "ok 4\ndiffers: slow 2, fast 4\nok 0\nbroken by: 6 2 4" }],
@@ -646,7 +646,7 @@ static string ReadSeason()
 ` + GEN,
       examples: [{ stdin: "WWLLW", out: "longest 4\nwithin budget" }],
       hidden: [{ stdin: "WWW", out: "longest 0\nwithin budget" }, { stdin: "LWWWLWL", out: "longest 4\nwithin budget" }, { stdin: "", out: "longest 0\nwithin budget" }, { stdin: "made 40000 5", out: "longest 22070\nwithin budget" }],
-      rules: [uses(/Dictionary<\s*int\s*,\s*int\s*>|new\s+int\s*\[/, "Remember where each total was first seen.", "remember"), uses(/steps\s*(\+\+|\+=)|\+\+steps/, "Count your steps: steps++ for each letter you read.", "steps")],
+      rules: [uses(/steps\s*(\+\+|\+=|=\s*steps)|\+\+steps/, "Count your steps: steps++ for each letter you read.", "steps")],
       hints: ["Count a win as +1 and a loss as −1. A stretch is even when it adds up to 0.", "A stretch adds up to 0 when the running total is the same at both of its ends.", "Keep, for each total, the FIRST number of games after which it occurred, starting with first[0] = 0. When the same total comes back after i games, the spell is i − first[total] long. Never overwrite the first one."],
       answer: C`string season = ReadSeason();
 long steps = 0;
@@ -681,7 +681,7 @@ static string ReadSeason()
           label: name + ", with a loop", params: [name],
           starter: head,
           cases: [{ stdin: [d, c, d].join(" "), out: f([d, c]) }, { stdin: b + " " + a, out: f([a, b]) }, { stdin: "", out: "none" }, { stdin: String(big ? a : d), out: String(big ? a : d) }],
-          rules: [{ id: "loop", test: function (s) { return !/\.(Max|Min|Order|OrderBy|OrderByDescending|First|Last|Aggregate|DefaultIfEmpty)\s*\(/.test(s); }, msg: "Use a loop, not LINQ." }],
+          rules: [{ id: "loop", test: function (s) { return !/\.(Max|Min|Order|OrderBy|OrderByDescending|First|Last|Aggregate|DefaultIfEmpty)\s*\(/.test(s.replace(/Math\.(Max|Min)/g, "")); }, msg: "Use a loop, not LINQ." }],
           hint: "Decide the empty case first, then start from xs[0], never from 0.",
           answer: head + "\nstatic int? " + name + "(int[] xs)\n{\n    if (xs.Length == 0) return null;\n    int best = xs[0];\n    foreach (int x in xs) if (x " + op + " best) best = x;\n    return best;\n}" };
       } },
