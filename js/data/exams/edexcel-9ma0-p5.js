@@ -742,4 +742,110 @@
     ]
   };
 
+  /* ================= 8.6 Partial fractions in integration ================= */
+  L["8.6"] = {
+    archetypes: [
+      { id: "m.pf-integrate",
+        rules: [
+          "Write the identity with its letters, multiply up, and find the constants with working shown. The first M1 is for the correct form.",
+          "\"Hence\" means integrate your own fractions, so a slip in (a) still earns the method in (b).",
+          "$\\frac{A}{ax + b}$ integrates to $\\frac Aa\\ln|ax + b|$. $\\frac{B}{(x + a)^2}$ is a power, not a log: it gives $-\\frac{B}{x + a}$.",
+          "Substitute both limits, collect the logs with the log laws, then compare with the form asked for.",
+          "Same degree on top and bottom, or higher on top: divide first, so there is a constant or a linear term as well."],
+        traps: [
+          { text: "$\\int \\frac{1}{4 - x}\\,dx = \\ln|4 - x|$: the $-1$ in front of $x$ makes it $-\\ln|4 - x|$." },
+          { text: "Using only $\\frac{A}{x^2} + \\frac{B}{x + 2}$ for a repeated factor. The $\\frac1x$ term is needed too." },
+          { text: "$\\int \\frac{4}{x^2}\\,dx = 4\\ln x^2$. It is $-\\frac4x$." },
+          { text: "Combining $3\\ln 4 - 2\\ln 8$ as $\\ln\\frac{12}{16}$: powers first, $\\ln\\frac{64}{64}$." }],
+        variations: [
+          { v: "A", t: "Two linear factors", m: 7,
+            q: "$$f(x) = \\frac{x + 11}{(x - 1)(x + 3)}$$\n\n(a) Express $f(x)$ in partial fractions. (3)\n\n(b) Hence show that $\\displaystyle\\int_2^5 f(x)\\,dx = \\ln k$, where $k$ is an integer to be found. (4)",
+            steps: [["(a) $x + 11 \\equiv A(x + 3) + B(x - 1)$", "M1", "The correct form, multiplied up"],
+              ["$x = 1$: $12 = 4A$, $A = 3$. $\\;x = -3$: $8 = -4B$, $B = -2$", "A1", "One constant correct"],
+              ["$f(x) = \\dfrac{3}{x - 1} - \\dfrac{2}{x + 3}$", "A1", "Written out as fractions"],
+              ["(b) $\\Big[3\\ln|x - 1| - 2\\ln|x + 3|\\Big]_2^5$", "M1 A1ft", "Two logs, with their constants"],
+              ["$= (3\\ln 4 - 2\\ln 8) - (3\\ln 1 - 2\\ln 5)$", "dM1", "Both limits substituted"],
+              ["$3\\ln 4 = \\ln 64 = 2\\ln 8$, so the integral is $2\\ln 5 = \\ln 25$ and $k = 25$", "A1", ""]] },
+          { v: "B", t: "Coefficients of x that are not 1", m: 7,
+            q: "Use partial fractions to show that\n\n$$\\int_0^2 \\frac{9}{(2x + 1)(4 - x)}\\,dx = \\ln 10$$",
+            steps: [["$9 \\equiv A(4 - x) + B(2x + 1)$", "M1", ""],
+              ["$x = 4$: $B = 1$. $\\;x = -\\tfrac12$: $9 = \\tfrac92A$, $A = 2$", "A1", ""],
+              ["$\\dfrac{2}{2x + 1} + \\dfrac{1}{4 - x}$", "A1", ""],
+              ["$\\Big[\\ln|2x + 1| - \\ln|4 - x|\\Big]_0^2$", "M1 A1", "$\\frac22 = 1$ for the first; $\\frac{1}{-1} = -1$ for the second"],
+              ["$= (\\ln 5 - \\ln 2) - (\\ln 1 - \\ln 4)$", "dM1", ""],
+              ["$= \\ln\\dfrac{5 \\times 4}{2} = \\ln 10$", "A1*", "Log laws shown"]],
+            trap: "Both signs matter: with $+\\ln|4 - x|$ the answer comes out as $\\ln\\frac52$." },
+          { v: "C", t: "A repeated factor", m: 9,
+            q: "(a) Find the constants $A$, $B$ and $C$ for which\n\n$$\\frac{3x^2 + 6x + 8}{x^2(x + 2)} \\equiv \\frac Ax + \\frac{B}{x^2} + \\frac{C}{x + 2}$$ (4)\n\n(b) Hence find the exact value of $\\displaystyle\\int_1^2 \\frac{3x^2 + 6x + 8}{x^2(x + 2)}\\,dx$, giving your answer in the form $a + \\ln b$. (5)",
+            steps: [["(a) $3x^2 + 6x + 8 \\equiv Ax(x + 2) + B(x + 2) + Cx^2$", "M1", "All three terms multiplied up"],
+              ["$x = 0$: $8 = 2B$, $B = 4$", "A1", ""],
+              ["$x = -2$: $12 - 12 + 8 = 4C$, $C = 2$", "A1", ""],
+              ["$x^2$ terms: $3 = A + C$, so $A = 1$", "A1", "Compare coefficients for the one no substitution finds"],
+              ["(b) $\\displaystyle\\int \\left(\\frac1x + \\frac{4}{x^2} + \\frac{2}{x + 2}\\right)dx = \\ln|x| - \\frac4x + 2\\ln|x + 2|$", "M1 A1ft", "Two logs and one power"],
+              ["$(\\ln 2 - 2 + 2\\ln 4) - (0 - 4 + 2\\ln 3)$", "dM1", ""],
+              ["$= 2 + \\ln 2 + \\ln 16 - \\ln 9$", "A1", "The number part is 2"],
+              ["$= 2 + \\ln\\dfrac{32}{9}$", "A1", ""]] },
+          { v: "D", t: "Improper: a constant as well", m: 9,
+            q: "$$\\frac{2x^2 - x + 2}{(x - 1)(x + 2)} \\equiv A + \\frac{B}{x - 1} + \\frac{C}{x + 2}$$\n\n(a) Find the values of $A$, $B$ and $C$. (4)\n\n(b) Hence find the exact value of $\\displaystyle\\int_2^4 \\frac{2x^2 - x + 2}{(x - 1)(x + 2)}\\,dx$, giving your answer in the form $p + q\\ln 2 + r\\ln 3$. (5)",
+            steps: [["(a) $A = 2$, from the $x^2$ terms", "B1", "Or by division"],
+              ["$2x^2 - x + 2 \\equiv 2(x - 1)(x + 2) + B(x + 2) + C(x - 1)$", "M1", ""],
+              ["$x = 1$: $3 = 3B$, $B = 1$", "A1", ""],
+              ["$x = -2$: $12 = -3C$, $C = -4$", "A1", ""],
+              ["(b) $\\Big[2x + \\ln|x - 1| - 4\\ln|x + 2|\\Big]_2^4$", "M1 A1ft", "The constant integrates to $2x$"],
+              ["$= (8 + \\ln 3 - 4\\ln 6) - (4 + 0 - 4\\ln 4)$", "dM1", ""],
+              ["$4\\ln 6 = 4\\ln 2 + 4\\ln 3$ and $4\\ln 4 = 8\\ln 2$", "M1", "Breaks each log into $\\ln 2$ and $\\ln 3$"],
+              ["$= 4 + 4\\ln 2 - 3\\ln 3$", "A1", ""]] }
+        ] },
+      { id: "m.rational-shapes", title: "Integrate a fraction: a log, a power, or divide first?", match: "improper|rational function|divide",
+        rules: [
+          "A linear bottom gives $\\frac1a\\ln|ax + b|$. A linear bottom to a power gives a power: raise the index by one, divide by the new index and by $a$.",
+          "If the top is a multiple of the derivative of the whole bottom, the answer is one log.",
+          "If the top has the same degree as the bottom or higher, divide first.",
+          "Keep the modulus until the numbers are in. It matters when $ax + b$ is negative between the limits."],
+        traps: [
+          { text: "$\\int \\frac{6}{(3x + 5)^2}\\,dx = 2\\ln(3x + 5)^2$: a power on the bottom is not a log." },
+          { text: "Splitting the bottom: $\\frac{6x}{3x^2 + 5}$ is not $\\frac{6x}{3x^2} + \\frac{6x}{5}$." },
+          { text: "Writing $\\ln(-7)$ and stopping: $\\ln|-7| = \\ln 7$." }],
+        variations: [
+          { v: "A", t: "Three fractions that look alike", m: 6,
+            q: "Find\n\n(a) $\\displaystyle\\int \\frac{6}{3x + 5}\\,dx$ (2)\n\n(b) $\\displaystyle\\int \\frac{6}{(3x + 5)^2}\\,dx$ (2)\n\n(c) $\\displaystyle\\int \\frac{6x}{3x^2 + 5}\\,dx$ (2)",
+            steps: [["(a) Linear bottom: a log, $k\\ln|3x + 5|$", "M1", ""],
+              ["$2\\ln|3x + 5| + c$", "A1", "$6 \\div 3$"],
+              ["(b) $6(3x + 5)^{-2}$: a power, $k(3x + 5)^{-1}$", "M1", ""],
+              ["$\\dfrac{6(3x + 5)^{-1}}{-1 \\times 3} = -\\dfrac{2}{3x + 5} + c$", "A1", "Divide by $-1$ and by 3"],
+              ["(c) The top is exactly the derivative of the bottom: $k\\ln(3x^2 + 5)$", "M1", "$\\frac{f'}{f}$"],
+              ["$\\ln(3x^2 + 5) + c$", "A1", "No modulus needed: $3x^2 + 5 > 0$"]] },
+          { v: "B", t: "Divide, then integrate", m: 5,
+            q: "Show that $\\displaystyle\\int_0^4 \\frac{6x + 5}{2x + 1}\\,dx = 12 + 2\\ln 3$.",
+            steps: [["$6x + 5 = 3(2x + 1) + 2$", "M1", "Division or rewriting the top"],
+              ["$\\dfrac{6x + 5}{2x + 1} = 3 + \\dfrac{2}{2x + 1}$", "A1", ""],
+              ["$\\Big[3x + \\ln|2x + 1|\\Big]_0^4$", "M1", "A linear term and a log"],
+              ["$= (12 + \\ln 9) - (0 + \\ln 1)$", "dM1", ""],
+              ["$= 12 + 2\\ln 3$", "A1*", "$\\ln 9 = 2\\ln 3$"]] },
+          { v: "C", t: "When the modulus matters", m: 4,
+            q: "(a) Find the exact value of $\\displaystyle\\int_0^3 \\frac{4}{2x - 7}\\,dx$. (3)\n\n(b) Explain why the value is negative. (1)",
+            steps: [["(a) $\\Big[2\\ln|2x - 7|\\Big]_0^3$", "M1 A1", "The form $k\\ln|2x - 7|$, then $k = 2$"],
+              ["$= 2\\ln|-1| - 2\\ln|-7| = -2\\ln 7$", "A1", "$|-1| = 1$ and $\\ln 1 = 0$"],
+              ["(b) $2x - 7 < 0$ for $0 \\le x \\le 3$, so the curve is below the $x$-axis over the whole interval.", "B1", "Refers to the sign of the function"]],
+            trap: "Limits on either side of $x = 3.5$ would not be allowed: the function is not defined there." }
+        ] }
+    ],
+    practice: [
+      [1, 3, "Find $\\displaystyle\\int \\left(\\frac{5}{2x + 9} + \\frac{1}{(x - 1)^2}\\right)dx$.", ["M1: $k\\ln|2x + 9|$ or $k(x - 1)^{-1}$", "A1: one term correct", "A1: $\\frac52\\ln|2x + 9| - \\frac{1}{x - 1} + c$"], { arch: "m.rational-shapes" }],
+      [1, 5, "", [], { arch: "m.pf-integrate", parts: [
+        [3, "Express $\\dfrac{5x + 4}{x(x + 2)}$ in partial fractions.", ["M1: $5x + 4 \\equiv A(x + 2) + Bx$", "A1: $A = 2$ or $B = 3$", "A1: $\\frac2x + \\frac{3}{x + 2}$"]],
+        [2, "Hence find $\\displaystyle\\int \\frac{5x + 4}{x(x + 2)}\\,dx$.", ["M1: two log terms", "A1ft: $2\\ln|x| + 3\\ln|x + 2| + c$, with the constants from part (a)"]]] }],
+      [2, 7, "Use partial fractions to show that $\\displaystyle\\int_1^4 \\frac{10}{(x + 3)(2x + 1)}\\,dx = \\ln\\frac{144}{49}$.", ["M1: $10 \\equiv A(2x + 1) + B(x + 3)$", "A1: $A = -2$ or $B = 4$", "A1: $\\frac{4}{2x + 1} - \\frac{2}{x + 3}$", "M1: integrates to $a\\ln|2x + 1| + b\\ln|x + 3|$", "A1: $\\left[2\\ln|2x + 1| - 2\\ln|x + 3|\\right]_1^4$", "dM1: $(2\\ln 9 - 2\\ln 7) - (2\\ln 3 - 2\\ln 4)$", "A1*: $2\\ln\\frac{9 \\times 4}{7 \\times 3} = 2\\ln\\frac{12}{7} = \\ln\\frac{144}{49}$"], { arch: "m.pf-integrate" }],
+      [2, 6, "Find the exact value of $\\displaystyle\\int_0^4 \\frac{4x^2 - 3}{2x + 1}\\,dx$, giving your answer in the form $a - b\\ln 3$, where $a$ and $b$ are integers.", ["M1: divides to get a linear quotient and a constant remainder", "A1: $2x - 1 - \\frac{2}{2x + 1}$", "M1: integrates, including $k\\ln|2x + 1|$", "A1ft: $x^2 - x - \\ln|2x + 1|$", "dM1: $(16 - 4 - \\ln 9) - 0$", "A1: $12 - 2\\ln 3$"], { arch: "m.rational-shapes" }],
+      [2, 4, "A student writes\n\n$$\\int_{-4}^0 \\frac{3}{1 - 2x}\\,dx = \\Big[3\\ln|1 - 2x|\\Big]_{-4}^0 = 3\\ln 1 - 3\\ln 9 = -6\\ln 3$$", [], { arch: "m.rational-shapes", parts: [
+        [1, "Without integrating, explain how you can tell that the answer must be wrong.", ["B1: $\\frac{3}{1 - 2x} > 0$ for $-4 \\le x \\le 0$, so the integral must be positive"]],
+        [3, "Identify the student's error and find the correct value.", ["B1: did not divide by $-2$, the coefficient of $x$", "M1: $\\left[-\\frac32\\ln|1 - 2x|\\right]_{-4}^0$ with both limits substituted", "A1: $\\frac32\\ln 9 = 3\\ln 3$"]]] }],
+      [3, 10, "The curve $C$ has equation $y = \\dfrac{12}{(x + 1)(5 - x)}$, $-1 < x < 5$. The line $l$ has equation $y = \\dfrac32$.", [], { arch: "m.pf-integrate", parts: [
+        [3, "Find the $x$-coordinates of the points where $C$ and $l$ meet.", ["M1: $(x + 1)(5 - x) = 8$", "A1: $x^2 - 4x + 3 = 0$", "A1: $x = 1$ and $x = 3$"]],
+        [7, "Show that the area of the finite region bounded by $C$ and $l$ is $3 - 4\\ln 2$.", ["M1: partial fractions of the correct form", "A1: $\\frac{2}{x + 1} + \\frac{2}{5 - x}$", "M1: integrates to $a\\ln|x + 1| + b\\ln|5 - x|$", "A1: $2\\ln|x + 1| - 2\\ln|5 - x|$", "dM1: limits 1 and 3: $(2\\ln 4 - 2\\ln 2) - (2\\ln 2 - 2\\ln 4) = 4\\ln 2$", "M1: rectangle $2 \\times \\frac32 = 3$ minus their integral", "A1*: $3 - 4\\ln 2$, with a reason: at $x = 2$ the curve is at $\\frac43 < \\frac32$, so the line is on top"]]] }],
+      [3, 7, "Given that $k > 1$ and $\\displaystyle\\int_1^k \\frac{2}{x(x + 2)}\\,dx = \\ln 2$, use algebra to find the value of $k$.", ["M1: partial fractions of the correct form", "A1: $\\frac1x - \\frac{1}{x + 2}$", "M1: $\\ln x - \\ln(x + 2)$", "dM1: $\\ln\\frac{k}{k + 2} - \\ln\\frac13$", "A1: $\\ln\\frac{3k}{k + 2}$", "dM1: $\\frac{3k}{k + 2} = 2$", "A1: $k = 4$"], { arch: "m.pf-integrate" }],
+      [3, 8, "Use the substitution $u = e^x$ to show that $\\displaystyle\\int_0^{\\ln 3} \\frac{1}{1 + e^x}\\,dx = \\ln\\frac32$.", ["B1: $\\frac{du}{dx} = e^x = u$, so $dx = \\frac1u\\,du$", "M1: $\\displaystyle\\int \\frac{1}{u(1 + u)}\\,du$", "B1: limits 1 and 3", "M1: partial fractions of the correct form", "A1: $\\frac1u - \\frac{1}{1 + u}$", "M1: $\\left[\\ln u - \\ln(1 + u)\\right]_1^3$", "dM1: $(\\ln 3 - \\ln 4) - (0 - \\ln 2)$", "A1*: $\\ln\\frac{3 \\times 2}{4} = \\ln\\frac32$"], { arch: "m.pf-integrate" }]
+    ]
+  };
+
 })();
