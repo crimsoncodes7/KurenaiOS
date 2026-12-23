@@ -1855,7 +1855,7 @@ class Node
       page("Connections"),
       { ul: [
         "**Back:** 12.11 trees of nodes; 12.6 recursion; 4.3 dictionaries; 5.6 comparing text.",
-        "**Next:** D3.9 cuts off a word search early with a trie; D3.14 searches inside a text.",
+        "**Next:** D3.9 backtracking, where a trie can tell a word search to turn back early; D3.14 searches inside a text.",
         "**AQA:** 4.2.5.1 trees: a rooted tree, though not a binary one. The trie itself goes beyond the specification."
       ] },
       page("Good practice"),
