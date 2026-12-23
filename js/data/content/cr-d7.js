@@ -229,7 +229,7 @@
         { p: "Waiting is easier when you know that something is happening. How much to show depends on how long it takes:" },
         { list: ["Under 1 second: nothing special. A flash of \"Loading\" only distracts.", "1 to 10 seconds: show that it is working.", "Over 10 seconds: show how far it has got, and give people a way to stop it."] },
         { p: "Those limits come from research on how long people keep their attention on a task." },
-        { ex: { label: "The list of loans, loading", text: "Your loans\n\n▁▁▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁\n\n▁▁▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁\n\nGetting your loans…", note: "The title is already real. Pale shapes stand where the cards will be, at the same size, so nothing jumps when they arrive." } },
+        { ex: { label: "The list of loans, loading", text: "Your loans\n\n████████████\n████████\n\n████████████\n████████\n\nGetting your loans…", note: "The title is already real. The bars are pale shapes that stand where the cards will be, at the same size, so nothing jumps when they arrive." } },
         { p: "A button can load too. When you save a drawing in KurenaiOS's sketchbook, the button says \"Saving…\" and can't be pressed a second time." },
         { pair: { before: "A spinning circle in the middle of a white page.", after: "The title, pale card shapes, and \"Getting your loans…\"", why: "The first could be any app. The second tells you that you are in the right place." } }
       ] },
