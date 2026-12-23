@@ -1569,7 +1569,7 @@ while (at + 100 < goal)
 }
 Console.WriteLine($"→ {stops} stops");`),
       { ul: [
-        "**Exchange:** your friend's best journey stops first at some other charger, nearer than yours. Move that stop forward to yours. From there the next stop is nearer than before, so it is still in reach. The number of stops is the same.",
+        "**Exchange:** your friend's best journey stops first at some other charger, nearer than yours. Move that stop forward to yours. From there the next stop is nearer than before, so it is still in reach. If it lies behind you now, leave it out. The number of stops does not grow.",
         "**Near miss:** let every stop have a price, and ask for the cheapest journey. Chargers at 30 (£1), 90 (£9) and 120 (£1), goal 200. The furthest first costs 9 + 1. Stopping at 30 and 120 costs 1 + 1. Moving the stop forward is still allowed, but it is no longer **no worse**. That needs a table (D3.11)."
       ] },
       { h: "Join the two smallest: Huffman's code" },
@@ -1704,7 +1704,7 @@ Console.WriteLine($"sorted once: {once}, with a heap: {right}");`),
       page("Connections"),
       { ul: [
         "**Back:** D3.1 the slow oracle; D3.2 the heap; D3.7 the same exchange, on a graph.",
-        "**Next:** D3.9 takes choices back; D3.13 the knapsack, where greedy by value a kilo is right for flour and wrong for whole things; D3.16 begins with a greedy timetable.",
+        "**Next:** D3.9 takes choices back; D3.13 the knapsack, where greedy by value a kilo is right for flour and wrong for whole things; D3.16 makes its first timetable greedily.",
         "**In real life:** Huffman's code is part of ZIP, PNG and JPEG files."
       ] },
       page("Good practice"),
@@ -1905,7 +1905,7 @@ while (at + range < goal)
 if (stops.Count > 0) Console.WriteLine(string.Join(" ", stops));
 Console.WriteLine($"{stops.Count} stops");` },
     "D3.8-files": { lesson: "D3.8", title: "Join the files", tier: "core", minutes: 20, concepts: ["smallest-merge"],
-      statement: ["Two sorted files of a and b lines can be joined into one of a + b lines, and that takes a + b steps. Any two files may be joined, also files that were joined before. Set `least` to the fewest steps in which `files` become a single file, and `firstSix` to the sizes of the first six files that you make (or all, if there are fewer), in order.", "The hidden case has 30,000 files: sorting them again after every join cannot finish."],
+      statement: ["Two sorted files of a and b lines can be joined into one of a + b lines, and that takes a + b steps. Any two files may be joined, also files that were joined before. Set `least` to the fewest steps in which `files` become a single file, and `firstSix` to the sizes of the first six files that you make (or all, if there are fewer), in order. Other plans can take as few steps, so make them by always joining the **two smallest**.", "The hidden case has 30,000 files: sorting them again after every join cannot finish."],
       starter: C`int[] files = Read();
 long least = 0;
 var firstSix = new List<int>();
@@ -2026,7 +2026,7 @@ static (int LastDay, int Fine)[] Read()
           label: what[0] + (gap ? ", " + gap + " between" : ""), params: [what[0], gap],
           starter: head,
           cases: [mk(ts), mk([[0, 9], [1, 2], [2 + gap, 4 + gap], [4 + 2 * gap, 6 + 2 * gap]]), mk([[3, 7], [6 + gap, 8 + gap], [7 + gap, 12 + gap]])],
-          rules: [{ id: "order", test: function (s) { return /Order|Sort|MinBy|PriorityQueue/.test(s); }, msg: "Sort first, then pass over them once." }],
+          rules: [],
           hint: "Which one leaves the most time for the rest?",
           answer: head + "int free = 0, count = 0;\nforeach (var (start, end) in list.OrderBy(t => t.End))\n    if (start >= free) { count++; free = end" + (gap ? " + " + gap : "") + "; }\nConsole.WriteLine(count);" };
       } },
@@ -2050,7 +2050,7 @@ static (int LastDay, int Fine)[] Read()
           label: what + ": " + (ask === "bits" ? "the total" : "total and joins"), params: [what, ask],
           starter: head,
           cases: [mk(xs), mk([5]), mk([1, 2, 3, 4, 5]), mk([4, 4, 4])],
-          rules: [{ id: "heap", test: function (s) { return /PriorityQueue|Sort|Order/.test(s); }, msg: "The joined one must go back among the others, in its place." }],
+          rules: [],
           hint: "A heap: take two out, add them, put the sum back, until one is left.",
           answer: head + "var heap = new PriorityQueue<int, int>(sizes.Select(s => (s, s)));\nint total = 0, joins = 0;\nwhile (heap.Count > 1)\n{\n    int sum = heap.Dequeue() + heap.Dequeue();\n    total += sum;\n    joins++;\n    heap.Enqueue(sum, sum);\n}\nConsole.WriteLine(" + (ask === "bits" ? "total" : "$\"{total} {joins}\"") + ");" };
       } },
