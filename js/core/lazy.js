@@ -225,7 +225,7 @@
     return n[1] ? stub(o, heavyMap(n[1], bundle), label) : o;
   }
   /* the heavy fields a subject's content usually has: left unsaid in its rows */
-  var USUAL = { code: "notes,practice,flashcards,quiz", creatives: "pages,flashcards" };
+  var USUAL = { code: "notes,practice,flashcards,quiz", creatives: "pages,flashcards", ja: "pages" };
 
   /* install(index): put the stand-ins where the bundles will register.
      Called by js/data/lazy-index.js; nothing to do in an eager boot, where
@@ -265,6 +265,15 @@
       (sp.creatives.LESSONS || []).forEach(function (r) { R.lesson(unpack(r, "content-creatives", "KOS_CR.LESSONS." + r[0].id)); });
       (sp.creatives.UNITS || []).forEach(function (u) { R.unit(u[0], unpack(u[1], "content-creatives", "KOS_CR.UNITS." + u[0])); });
       R.spine();
+    }
+    /* Japanese's lessons, units and checkpoints are small: they are kept whole, so the path, the
+       locks and the day's plan need no bundle; the items' words load with it */
+    var J = window.KOS_JA;
+    if (sp.ja && J && known["content-ja"]) {
+      (sp.ja.LESSONS || []).forEach(J.addLesson);
+      (sp.ja.UNITS || []).forEach(function (u) { J.addUnit(u[0], u[1]); });
+      (sp.ja.CHECKPOINTS || []).forEach(J.addCheckpoint);
+      J.spine();
     }
     var K = window.KOS_CODE, code = ix.code || {};
     if (K && known["content-code"]) {
@@ -409,6 +418,7 @@
     code: function () { return CODE; },
     /* the two spaces' own pages show their lessons' words */
     mind: function () { return ["content-mind"]; },
+    japanese: function () { return ["content-ja"]; },
     creatives: function () { return ["content-creatives"]; },
     /* one assessment's pages assemble its Companion and its papers from its
        subject's notes and question banks */

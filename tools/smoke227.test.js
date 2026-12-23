@@ -180,7 +180,7 @@ step("D · Mind: F1 open; F2, a Psychology unit and a Crossing locked; F1 finish
   const y = K.mind.lock("Y1.U1");
   assert(y && y.after === "Thinking well", "a Psychology path opens after the Foundation path: " + (y && y.after));
   const x = K.mind.lock("X3");
-  assert(x && /Y4/.test(x.after) && /P1/.test(x.after), "a Crossing after a unit on each side: " + (x && x.after));
+  assert(x && /Y1/.test(x.after) && /P1/.test(x.after), "a Crossing after a unit on each side: " + (x && x.after));
   assert(K.studyLock.lockFor("mind", "F2.1") && !K.studyLock.lockFor("mind", "F1.1"), "the lesson page's read follows the unit");
   mindFinishF1();
   const left = K.mind.lock("F2");

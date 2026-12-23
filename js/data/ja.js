@@ -87,9 +87,20 @@
       "cp-K": { id: "cp-K", unit: "K", title: "Katakana checkpoint", skills: ["R", "W", "L"] }
   };
 
-  /* a unit's own file (js/data/ja-s1.js …) adds its items, lessons and checkpoint and calls
-     KOS_JA.spine() again, so the spine below always lists every released unit */
-  window.KOS_JA = { STAGES: STAGES, LESSONS: LESSONS, ITEMS: ITEMS, CHECKPOINTS: CHECKPOINTS, SENTENCES: {}, spine: spine };
+  /* a unit's own file (js/data/ja-s1.js …) adds its items, lessons (addLesson), unit (addUnit)
+     and checkpoint (addCheckpoint) and calls KOS_JA.spine() again, so the spine below always
+     lists every released unit. It loads with content-ja (invariant 168): until then
+     js/data/lazy-index.js has put the same lessons, units and checkpoints in through the same
+     functions, and the real ones take their places. */
+  function addLesson(l) { LESSONS[l.id] = l; return l.id; }
+  function addUnit(stage, u) {
+    var st = STAGES.filter(function (x) { return x.id === stage; })[0], i = st.units.map(function (x) { return x.id; }).indexOf(u.id);
+    if (i < 0) st.units.push(u); else st.units[i] = u;
+    return u.id;
+  }
+  function addCheckpoint(c) { CHECKPOINTS[c.id] = c; return c.id; }
+  window.KOS_JA = { STAGES: STAGES, LESSONS: LESSONS, ITEMS: ITEMS, CHECKPOINTS: CHECKPOINTS, SENTENCES: {}, spine: spine,
+    addLesson: addLesson, addUnit: addUnit, addCheckpoint: addCheckpoint };
 
   /* the spine every Study surface reads (units → lessons), like KOS_DATA.code. Loading it is what
      makes Japanese a live subject (invariant 112). */

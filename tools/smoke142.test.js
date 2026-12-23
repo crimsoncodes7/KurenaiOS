@@ -439,10 +439,10 @@ step("J · every page that names what it needs opens from cold without an early 
     ["review", { tab: "due", run: "all" }, ["content-compsci", "content-maths", "content-it"]],
     ["cardstats", undefined, ["content-compsci", "content-maths", "content-it"]],
     /* W8 (AP-01 stage 2): page modules on first use */
-    ["code", "units", ["content-code", "page-code"]], ["subject", "mind", ["page-mind", "content-mind"]], ["subject", "ja", ["page-ja"]],
+    ["code", "units", ["content-code", "page-code"]], ["subject", "mind", ["page-mind", "content-mind"]], ["subject", "ja", ["page-ja", "content-ja"]],
     ["ref", { subject: "mind", ref: E.KOS.hub.LEAVES.mind[0].ref }, ["page-mind", "content-mind"]],
     ["money", undefined, ["page-money"]], ["governor", undefined, ["page-governor", "page-achievements"]], ["mind", undefined, ["page-mind", "content-mind"]],
-    ["japanese", undefined, ["page-ja"]], ["help", undefined, ["page-help"]], ["shrine", undefined, ["page-shrine"]],
+    ["japanese", undefined, ["page-ja", "content-ja"]], ["help", undefined, ["page-help"]], ["shrine", undefined, ["page-shrine"]],
     ["reports", undefined, ["page-reports"]], ["mediasync", undefined, ["page-sync"]],
     /* 1A, 20 Nov 2026: Creatives' pages and Backup & Restore */
     ["creatives", { page: "drills" }, ["page-creatives", "content-creatives"]], ["subject", "creatives", ["page-creatives", "content-creatives"]], ["data", undefined, ["page-data"]],
@@ -454,7 +454,7 @@ step("J · every page that names what it needs opens from cold without an early 
     ["routines", undefined, ["page-routines"]], ["assistant", undefined, ["ai", "page-assistant"]], ["wishlist", undefined, ["page-vaults"]],
     ["ref", { subject: "maths", ref: E.KOS.hub.LEAVES.maths[0].ref }, ["content-maths", "page-topic", "ink-ui"]],
     ["ref", { subject: "code", ref: E.KOS.hub.LEAVES.code[0].ref }, ["content-code", "page-code", "page-topic"]],
-    ["ref", { subject: "ja", ref: E.KOS.hub.LEAVES.ja[0].ref }, ["page-ja", "page-topic"]],
+    ["ref", { subject: "ja", ref: E.KOS.hub.LEAVES.ja[0].ref }, ["page-ja", "content-ja", "page-topic"]],
     ["reminders", undefined, ["page-reminders"]], ["achievements", undefined, ["page-achievements"]]
   ];
   for (const [view, arg, want] of jobs) {

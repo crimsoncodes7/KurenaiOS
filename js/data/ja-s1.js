@@ -447,8 +447,7 @@
   /* ================= the unit ================= */
   function lesson(id, title, can, items, produce) {
     var unit = "F" + id.split(".")[0];
-    J.LESSONS[id] = { id: id, unit: unit, title: title, can: can, items: items, produce: produce };
-    return id;
+    return J.addLesson({ id: id, unit: unit, title: title, can: can, items: items, produce: produce });
   }
   var F1 = [
     lesson("1.1", "This, that and that over there", "Point at things and name them: これ・それ・あれ with は and です, and ask what something is.",
@@ -478,13 +477,12 @@
     lesson("2.6", "Phone numbers", "Give and take a phone number, and open and close a call.",
       L26, ["w:電話", "w:電話番号", "w:何番", "w:もしもし"])
   ];
-  var s1 = J.STAGES.filter(function (st) { return st.id === "s1"; })[0];
-  s1.units.push({ id: "F1", name: "First conversations", lessons: F1, checkpoint: "cp-F1",
+  J.addUnit("s1", { id: "F1", name: "First conversations", lessons: F1, checkpoint: "cp-F1",
     can: { R: "Read a café menu's prices and a station's signs.", L: "Follow a self-introduction and a price said aloud.", W: "Write an introduction and an order.", S: "Introduce yourself and order (when speaking is on)." } });
-  J.CHECKPOINTS["cp-F1"] = { id: "cp-F1", unit: "F1", title: "First conversations checkpoint", skills: ["R", "W", "L"] };
-  s1.units.push({ id: "F2", name: "Days and times", lessons: F2, checkpoint: "cp-F2",
+  J.addCheckpoint({ id: "cp-F1", unit: "F1", title: "First conversations checkpoint", skills: ["R", "W", "L"] });
+  J.addUnit("s1", { id: "F2", name: "Days and times", lessons: F2, checkpoint: "cp-F2",
     can: { R: "Read a time, a date, opening hours and a train's platform.", L: "Catch a time, a day and a phone number said aloud.", W: "Write a time, a date, and when something starts and ends.", S: "Ask the time and give your number (when speaking is on)." } });
-  J.CHECKPOINTS["cp-F2"] = { id: "cp-F2", unit: "F2", title: "Days and times checkpoint", skills: ["R", "W", "L"] };
+  J.addCheckpoint({ id: "cp-F2", unit: "F2", title: "Days and times checkpoint", skills: ["R", "W", "L"] });
 
   J.spine();
 })();

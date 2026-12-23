@@ -72,7 +72,13 @@
   }
 
   /* ---------------- the curriculum, read ---------------- */
-  function item(key) { return J().ITEMS[key] || null; }
+  /* an item past the kana loads with content-ja: asked for before that, it is a miss (the bundle
+     starts loading), like any field a stand-in leaves out */
+  function item(key) {
+    var it = J().ITEMS[key];
+    if (!it && /^[wjg]:/.test(key) && KOS.lazy && !KOS.lazy.ready("content-ja")) KOS.lazy.miss("content-ja", "KOS_JA.ITEMS." + key);
+    return it || null;
+  }
   function lesson(id) { return J().LESSONS[id] || null; }
   function lessons() {
     var out = [];
@@ -117,8 +123,13 @@
   var CHECKS = ["Read the notes", "Heard every example", "Passed the practice", "Held in reviews"];
   function content(id) { return (window.KOS_CONTENT || {})["ja:" + id] || null; }
   function pagesOf(id) { var c = content(id); return c && c.pages ? c.pages : []; }
+  /* before content-ja is in (invariant 168) a lesson's stand-in knows how many pages it has and
+     the lines it voices (`voiced`: what was heard is kept by a line's text), so the evidence is
+     the same with and without the bundle */
+  function pageCount(id) { var s = KOS.lazy ? KOS.lazy.summary(content(id)) : null; return s ? s.pages : pagesOf(id).length; }
   function linesOf(id) {
-    var out = [];
+    var out = [], c = content(id);
+    if (c && c.voiced) return c.voiced;
     /* every example line a lesson voices: its lines, its patterns' examples and its shadowing set */
     pagesOf(id).forEach(function (pg) { (pg.blocks || []).forEach(function (b) {
       if (b.line) out.push(b.line.ja);
@@ -130,7 +141,7 @@
   /* evidence(id) → { checks[4], read, pages, heard, lines, practised, held, items } — a read */
   function evidence(id) {
     var l = lesson(id), j = peek(), rec = obj(j.lessons[id]);
-    var pages = pagesOf(id).length, read = Object.keys(obj(rec.pages)).filter(function (i) { return +i < pages; }).length;
+    var pages = pageCount(id), read = Object.keys(obj(rec.pages)).filter(function (i) { return +i < pages; }).length;
     var lines = linesOf(id), heard = lines.filter(function (t) { return obj(rec.heard)[t]; }).length;
     var items = l ? l.items : [], rf = items.map(function (k) { return j.facets[k + "|R"] || j.facets[k + "|L"]; });
     var held = rf.filter(function (f) { return f && f.reps >= 2 && f.s >= T().HOLD; }).length;
@@ -553,7 +564,7 @@
 
   KOS.ja = {
     SID: SID, knows: knows, normalise: normalise, item: item, lesson: lesson, lessons: lessons, produces: produces, syncAll: syncAll,
-    startLesson: startLesson, markPage: markPage, markHeard: markHeard, evidence: evidence, syncChecks: syncChecks,
+    startLesson: startLesson, markPage: markPage, markHeard: markHeard, evidence: evidence, linesOf: linesOf, syncChecks: syncChecks,
     unitState: unitState, checkpointState: checkpointState, lock: lock, stats: stats, content: content, CHECKS: CHECKS, record: record, finishSession: finishSession, syncSession: syncSession, finishLesson: finishLesson, lessonPass: lessonPass, lessonMisses: lessonMisses,
     recordCheckpoint: recordCheckpoint, award: award, paidToday: paidToday,
     mine: mine, addInput: addInput, setSettings: setSettings,

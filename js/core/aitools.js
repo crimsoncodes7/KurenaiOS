@@ -1060,6 +1060,13 @@
       if (!jaReady(cb)) return;
       var J = KOS.ja, L = J.lesson(args.id), F = J.peek().facets;
       if (!L) { cb({ error: "No Japanese lesson " + args.id + "." }); return; }
+      /* the items' words load with content-ja (invariant 168) */
+      if (KOS.lazy && !KOS.lazy.ready("content-ja")) {
+        KOS.lazy.need("content-ja").then(function () { answer(); }, function () { cb({ error: "Japanese could not load. Check the connection and try again." }); });
+        return;
+      }
+      answer();
+      function answer() {
       var ev = J.evidence(L.id);
       cb(null, { id: L.id, title: L.title, unit: L.unit,
         checks: { pagesRead: ev.checks[0], linesHeard: ev.checks[1], practised: ev.checks[2], held: ev.checks[3] },
@@ -1068,6 +1075,7 @@
           var it = J.item(k) || {}, f = F[k + "|R"] || F[k + "|L"];
           return { item: it.w || k, reading: it.r || undefined, meaning: it.en ? it.en.join(", ") : undefined, held: !!(f && f.reps >= 2 && f.s >= KOS.jaSrs.HOLD), due: f ? f.due : null };
         }) });
+      }
     }
   });
 

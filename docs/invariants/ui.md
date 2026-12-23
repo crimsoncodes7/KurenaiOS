@@ -488,7 +488,7 @@ Read this file before editing or testing anything in its domain.
     smoke142). The scripts inside a `<template data-lazy="NAME">` block of
     `index.html` are a BUNDLE (`exam-index`, `exams-deep`, `content-compsci`,
     `content-maths`, `content-it`, `content-code`, `content-mind`,
-    `content-creatives`, `code-projects`): inert at
+    `content-creatives`, `content-ja`, `code-projects`): inert at
     boot and injected, in order, the first time something needs them. The
     tags ARE the manifest: the service worker's precache and every test
     loader read the same tags, so nothing else lists the files, and a file
@@ -554,9 +554,19 @@ Read this file before editing or testing anything in its domain.
     run): the notes' Write it out listener is `inkui.js`'s and loads the
     drills first. The split is always the same: the boot part exports what
     the page reads (`_k`), the page aliases it, and a mutable value is read
-    through a getter. Japanese's content, Creatives' curriculum file
+    through a getter. Creatives' curriculum file
     (`js/data/creatives.js`: the tracks and the lessons it defines itself)
     and the remaining modules still load at boot.
+    JAPANESE'S LESSONS (23 Dec 2026, smoke266): the kana (`js/data/ja.js`)
+    stay at boot; every later unit's items (`js/data/ja-s1.js`,
+    `ja-f3.js` …) and every lesson's pages (`js/data/content/ja-*.js`) ride
+    `content-ja`. A unit's file registers through `KOS_JA.addLesson`,
+    `addUnit` and `addCheckpoint`; the index keeps those three whole (they
+    are small), and for each lesson its page count and the lines it voices
+    (`voiced`: what was heard is kept by a line's text), so evidence, locks,
+    the plan and the figures need no bundle. An item's words do:
+    `KOS.ja.item` past the kana is a miss until it is in, and whatever shows
+    them waits (`NEEDS.japanese`, the subject and topic pages, `ja_lesson`).
     MIND'S AND CREATIVES' LESSONS (22 Dec 2026, smoke257): every
     `js/data/content/mind-*.js` rides `content-mind` and every `cr-*.js`
     `content-creatives`. They register through `KOS_MIND.concept`, `lesson`,

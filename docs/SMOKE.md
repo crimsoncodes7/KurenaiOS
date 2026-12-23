@@ -5,10 +5,12 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 245 / 245 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–265; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 246 / 246 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–266; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
+
+266 is Japanese on first use (invariant 168, `content-ja`): one account with work in both stages booted eager and lazy agrees on the spine, evidence, locks, stats, due queue, plan, timeline, badges and goals before the bundle is in, with nothing read early; the real units take their stand-ins' places; every page opened cold shows the eager words; the Assistant's `ja_lesson` waits for the bundle.
 
 265 is the full Companion for Edexcel Maths, Papers 1 to 3 (invariants 125, 127, 130): the per-leaf contract with Edexcel's marks (a dependent mark follows its method, "show that" ends in a starred mark); Papers 1 and 2 hold the same 62 Pure leaves and Paper 3 its 27, none partial; every formula sets in KaTeX (`npm install katex@0.16.11`; without it, braces are counted); eight predicted papers of 100 marks each, Paper 3's in two sections of 50; the parts of a question laid out as parts, and no stem left as bare text.
 

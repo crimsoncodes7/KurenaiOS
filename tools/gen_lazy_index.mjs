@@ -16,6 +16,7 @@
        l   light fields kept whole (sims, gens, aqa, _examN)
        h   the heavy fields left out (a Code lesson's usual four are not said)
      KOS_CODE.CONCEPTS / TASKS / CARDS / CAPSTONES / PROJECTS / DATASETS
+     KOS_JA's lessons, units and checkpoints, whole; a lesson's voiced lines
      KOS_MIND's CONCEPTS / LESSONS / CHECKPOINTS / TENSIONS and KOS_CR's LESSONS
        and UNITS that a lazy file registers (SPACES below names the light
        fields; a new unit's file needs only a regenerate)
@@ -38,7 +39,7 @@ const { boot } = require("./lib/app-harness.js");
 /* a field is LIGHT when it is small; the rest are named and left out */
 const LIGHT_MAX = 400;
 /* a subject's usual heavy fields go unsaid (js/core/lazy.js USUAL) */
-const USUAL = { code: "notes,practice,flashcards,quiz", creatives: "pages,flashcards" };
+const USUAL = { code: "notes,practice,flashcards,quiz", creatives: "pages,flashcards", ja: "pages" };
 const size = (v) => (typeof v === "function" ? Infinity : (JSON.stringify(v) || "").length);
 
 function lazyBundles(html) {
@@ -174,6 +175,8 @@ export async function build() {
       if (["notes", "pages", "flashcards", "quiz", "exam", "practice"].includes(k) || size(e[k]) > LIGHT_MAX) heavy.push(k);
       else light[k] = e[k];
     });
+    /* Japanese: the lines a lesson voices, since what was heard is kept by a line's text */
+    if (sid === "ja") light.voiced = KOS.ja.linesOf(key.slice(3));
     if (Object.keys(light).length) row.l = light;
     /* the bundle is always content-<subject>, so lazy.js works it out */
     if (heavy.join(",") !== (USUAL[sid] || "")) row.h = heavy.join(",");
@@ -183,6 +186,17 @@ export async function build() {
   /* ---- Mind's and Creatives' registries ---- */
   ix.spaces = {};
   Object.keys(SPACES).forEach((sid) => { if (bundles[SPACES[sid].bundle]) ix.spaces[sid] = spaceRows(w, SPACES[sid]); });
+
+  /* ---- Japanese: the lessons, units and checkpoints a lazy file adds, whole ---- */
+  if (bundles["content-ja"]) {
+    const all = w.KOS_JA, base = atBoot({ global: "KOS_JA", file: "js/data/ja.js" });
+    const ids = (J) => new Set([].concat(...J.STAGES.map((s) => s.units.map((u) => u.id)))), had = ids(base);
+    ix.spaces.ja = {
+      LESSONS: Object.keys(all.LESSONS).filter((k) => !base.LESSONS[k]).map((k) => all.LESSONS[k]),
+      UNITS: [].concat(...all.STAGES.map((s) => s.units.filter((u) => !had.has(u.id)).map((u) => [s.id, u]))),
+      CHECKPOINTS: Object.keys(all.CHECKPOINTS).filter((k) => !base.CHECKPOINTS[k]).map((k) => all.CHECKPOINTS[k])
+    };
+  }
 
   /* ---- Code's registries ---- */
   const K = w.KOS_CODE;
