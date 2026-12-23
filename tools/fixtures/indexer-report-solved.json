@@ -1,0 +1,158 @@
+{
+  "schema": "kurenai.validation/1",
+  "project": {
+    "id": "rp-d2b-indexer",
+    "scaffoldVersion": 1
+  },
+  "validator": {
+    "version": "1.1.1",
+    "sha256": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+  },
+  "env": {
+    "sdk": "10.0.302",
+    "os": "macOS 27.0.1",
+    "arch": "arm64"
+  },
+  "source": {
+    "treeSha256": "d127ab17263c141145fdd37fe52ad0fc62a0a3eb3cf74583748f5d3ba0f0ac2c",
+    "gitCommit": "003945e98615ea06ccb92306c77d5c910adf70de",
+    "dirty": false
+  },
+  "protected": {
+    "ok": true,
+    "mismatched": [],
+    "files": {
+      "Directory.Build.props": "20ba05de9808e2347b49b7fec883a9847080f2f7a7a85d95151b7f839711968e",
+      "tests/Indexer.Acceptance/Indexer.Acceptance.csproj": "97b8ba009a471dd96891b7952af08ece9a2a8e225dc273feb63d393c4ea436e9",
+      "tests/Indexer.Acceptance/FakeSource.cs": "1449c83e4ff24273354f6dfc1c025972c596263797ef1d78270890b2516b85ff",
+      "tests/Indexer.Acceptance/Milestone1.cs": "925b9de95d755389a74b6c0d87406ea05af9ba27aa09f6d39dd80de3a4872d9d",
+      "tests/Indexer.Acceptance/Milestone2.cs": "b3803282aef60e130c2ad97caecd60baeee26c2d2234c7fd8a5df357b638ac79",
+      "tests/Indexer.Acceptance/Milestone3.cs": "b1fb26e13661a6a4df3e53903ecb278581c755ffa179f6612ebee079cf627c8c",
+      "tests/Indexer.Acceptance/Milestone4.cs": "7a236af25d094064f786e68e52940acb8c32f3149928ed5bbc582d607af9fc80",
+      ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+    }
+  },
+  "steps": [
+    {
+      "id": "preflight",
+      "ran": true,
+      "exit": 0,
+      "ms": 119,
+      "sdk": "10.0.302"
+    },
+    {
+      "id": "restore",
+      "ran": true,
+      "exit": 0,
+      "ms": 918
+    },
+    {
+      "id": "build",
+      "ran": true,
+      "exit": 0,
+      "ms": 1029,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "id": "test",
+      "ran": true,
+      "exit": 0,
+      "ms": 1431,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "milestones": [
+    {
+      "id": "m1",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "2 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "6 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "4 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "4 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "run",
+          "ok": true,
+          "note": "output as expected"
+        },
+        {
+          "type": "owntests",
+          "ok": true,
+          "note": "5 of your tests pass, 0 fail (at least 5 needed)"
+        },
+        {
+          "type": "warnings",
+          "ok": true,
+          "note": "0 warning(s), at most 0"
+        },
+        {
+          "type": "git",
+          "ok": true,
+          "note": "committed, clean"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "startedAt": "2026-12-23T15:23:15Z",
+  "finishedAt": "2026-12-23T15:23:19Z",
+  "reportSha256": "18891b68802daecd79f02bf07b92a5604e61b3c628e471e06c5dbc18b6c20f47"
+}

@@ -37,7 +37,10 @@
    passed to the model (m3, m4 and m5); then Track T3's capstone, A RAG
    study helper (rp-ct3-study) fresh, solved (m1–m5,
    study-report-solved.json) and with a quote looked for in every source
-   and the statements it took out left uncounted (m4 and m5). Needs the
+   and the statements it took out left uncounted (m4 and m5); then D2B's
+   A parallel file indexer (rp-d2b-indexer) fresh (its shipped race is
+   caught), solved (m1–m5, indexer-report-solved.json) and with a queue
+   without a limit and every exception swallowed (m2, m3 and m4). Needs the
    .NET 10 SDK, NuGet and git; outside the jsdom gate. macOS here; Windows and Linux are still to be run.
      node tools/validator_check.mjs                                          */
 import { createRequire } from "module";
@@ -51,7 +54,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 global.window = global;
 window.KOS_CONTENT = {}; window.KOS_DATA = {}; window.KOS = {};
-for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-t3d.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
+for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-t3d.js", "js/data/content/code-d2b.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
 const K = window.KOS_CODE;
 window.KOS.code = { project: (id) => K.PROJECTS[id] || null };
 window.KOS.codeProject._setValidator(fs.readFileSync(path.join(ROOT, "assets/code/validator/validate.cs"), "utf8"));
@@ -3821,6 +3824,162 @@ fs.writeFileSync(path.join(ROOT, "tools/fixtures/study-report-solved.json"), v.t
 v = validate(d);
 { const at = (id) => v.rep.milestones.find((m) => m.id === id);
   expect(at("m1").ok && at("m2").ok && at("m3").ok && !at("m4").ok && !at("m5").ok, "study helper with a quote looked for in every source and dropped statements left uncounted: m4 and m5 fail (" + at("m4").checks.map((c) => c.note).join(" · ") + " / " + at("m5").checks.map((c) => c.note).join(" · ") + ")"); }
+
+/* ---------------- D2B: A parallel file indexer ---------------- */
+files = await window.KOS.codeProject.files("rp-d2b-indexer");
+d = fresh(); v = validate(d);
+expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "indexer fresh: builds, no milestone passes, protected files match (" + ms(v.rep) + ")");
+{ const c = v.rep.milestones.find((m) => m.id === "m1").checks[0].note;
+  expect(/^1 passed, 1 failed/.test(c), "indexer fresh: the race that is shipped is caught, and only it (" + c + ")"); }
+
+d = fresh();
+{ const f = path.join(d, "src/Indexer/WordIndex.cs"), t = fs.readFileSync(f, "utf8"), a = t.indexOf("        foreach (string word in Split(text))"), b = t.indexOf("    }\n\n    /// <summary>The files that contain");
+  if (a < 0 || b < a) throw new Error("edit anchor missing in src/Indexer/WordIndex.cs");
+  fs.writeFileSync(f, t.slice(0, a) + "        foreach (string word in Split(text))\n            _files.AddOrUpdate(word, _ => NoFiles.Add(path), (_, before) => before.Add(path));\n" + t.slice(b)); }
+put("src/Indexer/FileIndexer.cs", String.raw`using System.Collections.Concurrent;
+using System.Threading.Channels;
+
+namespace Indexer;
+
+/// <summary>Reads the files of a source, several at a time, and puts their words into an index.</summary>
+public sealed class FileIndexer(IFileSource source, IndexerOptions options)
+{
+    /// <summary>Runs until every file is dealt with, or until the token is cancelled.</summary>
+    public async Task<IndexResult> RunAsync(IProgress<IndexProgress>? progress = null, CancellationToken token = default)
+    {
+        var index = new WordIndex();
+        var failures = new ConcurrentDictionary<string, string>();
+        int files = 0, done = 0;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var queue = Channel.CreateBounded<string>(new BoundedChannelOptions(options.Capacity) { SingleWriter = true });
+
+        Task[] all = [StopOnErrorAsync(ProduceAsync), .. Enumerable.Range(0, options.Workers).Select(_ => StopOnErrorAsync(WorkAsync))];
+        bool cancelled = false;
+        try { await Task.WhenAll(all); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { cancelled = true; }
+        return new IndexResult(index, files, failures, cancelled);
+
+        async Task ProduceAsync()
+        {
+            await foreach (string path in source.PathsAsync(stop.Token))
+                await queue.Writer.WriteAsync(path, stop.Token);
+            queue.Writer.Complete();
+        }
+
+        async Task WorkAsync()
+        {
+            await foreach (string path in queue.Reader.ReadAllAsync(stop.Token))
+            {
+                try
+                {
+                    index.Add(path, await source.ReadAsync(path, stop.Token));
+                    Interlocked.Increment(ref files);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failures[path] = e.Message; }
+                progress?.Report(new IndexProgress(Interlocked.Increment(ref done), path));
+            }
+        }
+
+        // one task that fails stops the others: nobody waits for a queue that nobody serves
+        async Task StopOnErrorAsync(Func<Task> work)
+        {
+            try { await work(); }
+            catch { stop.Cancel(); throw; }
+        }
+    }
+}
+`);
+put("src/Indexer.Cli/Program.cs", String.raw`using Indexer;
+
+IFileSource source = args is [string folder] ? new FolderSource(folder) : new DemoLibrary();
+using var cts = new CancellationTokenSource();
+ConsoleCancelEventHandler stop = (_, e) => { e.Cancel = true; cts.Cancel(); };
+Console.CancelKeyPress += stop;
+IndexResult result = await new FileIndexer(source, new IndexerOptions()).RunAsync(new ToError(), cts.Token);
+Console.CancelKeyPress -= stop;
+
+string start = result.Cancelled ? "Stopped after" : "Indexed";
+Console.WriteLine($"{start} {result.Files} files, {result.Failures.Count} failed.");
+while (Console.ReadLine() is string word && word != "quit")
+{
+    IReadOnlyList<string> found = result.Index.Find(word);
+    Console.WriteLine($"{word}: {(found.Count == 0 ? "in no file" : string.Join(", ", found))}");
+}
+Console.WriteLine("Bye.");
+
+sealed class ToError : IProgress<IndexProgress>
+{
+    public void Report(IndexProgress value) => Console.Error.WriteLine($"{value.Done} · {value.Path}");
+}
+`);
+put("tests/Indexer.Tests/IndexerTests.cs", String.raw`using System.Runtime.CompilerServices;
+
+namespace Indexer.Tests;
+
+public class IndexerTests
+{
+    sealed class Files(params (string Path, string Text)[] files) : IFileSource
+    {
+        public Task Gate { get; init; } = Task.CompletedTask;
+
+        public async IAsyncEnumerable<string> PathsAsync([EnumeratorCancellation] CancellationToken token = default)
+        {
+            foreach (var (path, _) in files) { await Task.Yield(); token.ThrowIfCancellationRequested(); yield return path; }
+        }
+
+        public async Task<string> ReadAsync(string path, CancellationToken token = default)
+        {
+            await Gate.WaitAsync(token);
+            string text = files.First(f => f.Path == path).Text;
+            return text == "!" ? throw new IOException("bad disk") : text;
+        }
+    }
+
+    static Task<IndexResult> Run(IFileSource source, CancellationToken token = default) =>
+        new FileIndexer(source, new IndexerOptions { Workers = 2, Capacity = 1 }).RunAsync(token: token);
+
+    [Fact]
+    public async Task Finds_a_word_in_two_files() =>
+        Assert.Equal(["a", "c"], (await Run(new Files(("a", "red tea"), ("b", "milk"), ("c", "Tea!")))).Index.Find("tea"));
+
+    [Fact]
+    public async Task A_bad_file_is_named() =>
+        Assert.Equal("bad disk", (await Run(new Files(("a", "x"), ("b", "!")))).Failures["b"]);
+
+    [Fact]
+    public async Task Cancelled_while_reading()
+    {
+        using var cts = new CancellationTokenSource();
+        Task<IndexResult> run = Run(new Files(("a", "x"), ("b", "y")) { Gate = new TaskCompletionSource().Task }, cts.Token);
+        cts.Cancel();
+        Assert.True((await run).Cancelled);
+    }
+
+    [Fact]
+    public void Two_threads_add_the_same_word()
+    {
+        for (int round = 0; round < 2000; round++)
+        {
+            var index = new WordIndex();
+            Parallel.For(0, 4, i => index.Add($"f{i}", "tea"));
+            Assert.Equal(4, index.Find("tea").Count);
+        }
+    }
+}
+`);
+sh("git", ["init", "-q"], d); sh("git", ["add", "-A"], d);
+sh("git", ["-c", "user.email=kurenai@example.com", "-c", "user.name=Kurenai", "commit", "-qm", "The file indexer"], d);
+v = validate(d);
+expect(v.exit === 0 && ms(v.rep) === "m1,m2,m3,m4,m5" && v.rep.protected.ok, "indexer solved: every milestone passes, exit 0 (" + ms(v.rep) + ")");
+if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n(folder " + d + ")");
+fs.writeFileSync(path.join(ROOT, "tools/fixtures/indexer-report-solved.json"), v.text);
+{ const f = path.join(d, "src/Indexer/FileIndexer.cs"), t = fs.readFileSync(f, "utf8");
+  const a = "Channel.CreateBounded<string>(new BoundedChannelOptions(options.Capacity) { SingleWriter = true })", b = "catch (Exception e) when (e is IOException or UnauthorizedAccessException)";
+  if (!t.includes(a) || !t.includes(b)) throw new Error("edit anchor missing in src/Indexer/FileIndexer.cs");
+  fs.writeFileSync(f, t.replace(a, "Channel.CreateUnbounded<string>()").replace(b, "catch (Exception e)")); }
+v = validate(d);
+{ const at = (id) => v.rep.milestones.find((m) => m.id === id);
+  expect(at("m1").ok && !at("m2").ok && !at("m3").ok && !at("m4").ok, "indexer with a queue without a limit and every exception swallowed: m2, m3 and m4 fail (" + ["m2", "m3", "m4"].map((id) => at(id).checks.map((c) => c.note).join(" · ")).join(" / ") + ")"); }
 
 console.log(bad ? "✗ " + bad + " check(s) failed" : "✓ the validator behaves on every scenario");
 process.exit(bad ? 1 : 0);

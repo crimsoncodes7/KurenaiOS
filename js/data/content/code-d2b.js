@@ -3804,4 +3804,36 @@ class Sensor
       } }
   } });
 
+  /* ---------------- the part's project, built in Rider ---------------- */
+  K.project("rp-d2b-indexer", {
+    unit: "D2B", title: "A parallel file indexer", folder: "file-indexer", solution: "FileIndexer.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "An index of the words in a folder, built by several readers at a time over a bounded channel: progress, bad files, cancellation in the middle, and one race that is there for you to find. Built in Rider.",
+    brief: [
+      "`FileIndexer.RunAsync(progress, token)` reads the files of an `IFileSource` and puts their words into a `WordIndex`; `Find(\"tea\")` then names the files with that word. `src/Indexer/FileIndexer.cs` is yours to build. `src/Indexer.Cli` is the command line, with a small demo library inside it. `tests/Indexer.Tests` holds your tests, and Kurenai's acceptance tests (`tests/Indexer.Acceptance`) check milestones 1–4 with a fake source.",
+      { ul: [
+        "`WordIndex` is written, and it has a **race**: with several threads, files go missing without an error. Find it before you build on it.",
+        "One producer, a bounded channel, `options.Workers` consumers. A bad file is noted, any other exception ends the run, and a cancelled run returns what it has.",
+        "The tests hold reads at a gate and never sleep. Yours should do the same: then they pass thirty times in a row.",
+        "`Directory.Build.props`, `tests/Indexer.Acceptance/` and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "Find the race", lessons: ["D2.7"], about: "WordIndex.Add loses files when many threads add at once, though its dictionary is a concurrent one. Repair it.", checks: [{ type: "tests", class: "Milestone1" }] },
+      { id: "m2", title: "A producer and workers", lessons: ["D2.8", "D2.10"], about: "Paths go through a bounded channel to options.Workers readers: never more reads at once, and a full queue holds the producer back.",
+        checks: [{ type: "tests", class: "Milestone2" }, { type: "source", path: "src/Indexer", contains: ["Channel\\.CreateBounded"], forbids: ["Thread\\.Sleep"] }] },
+      { id: "m3", title: "Progress and failures", lessons: ["D2.7", "D2.8"], about: "Report each file once; a file that cannot be read goes into Failures; any other exception ends the run without a hang.", checks: [{ type: "tests", class: "Milestone3" }] },
+      { id: "m4", title: "Cancellation", lessons: ["D2.6"], about: "The token reaches the source, the channel and each read; a cancelled run returns what it has, and nothing of it still runs.", checks: [{ type: "tests", class: "Milestone4" }] },
+      { id: "m5", title: "The command line, tested and committed", lessons: ["D2.6", "D2.10"], about: "Index a folder or the demo library, answer one word a line, stop cleanly on Ctrl+C; five or more of your own tests without sleeps; no warnings; committed.",
+        checks: [
+          { type: "source", path: "src/Indexer.Cli", contains: ["CancelKeyPress"] },
+          { type: "source", path: "tests/Indexer.Tests", forbids: ["Thread\\.Sleep"] },
+          { type: "run", project: "src/Indexer.Cli", stdin: "tea\nBiscuits\nunicorn\nquit\n", contains: ["Indexed 7 files, 1 failed.", "tea: kitchen.txt, letter.txt, shop.txt", "Biscuits: kitchen.txt", "unicorn: in no file", "Bye."] },
+          { type: "owntests", prefix: "Indexer.Tests.", min: 5 }, { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", "tests/Indexer.Acceptance/Indexer.Acceptance.csproj", "tests/Indexer.Acceptance/FakeSource.cs", "tests/Indexer.Acceptance/Milestone1.cs", "tests/Indexer.Acceptance/Milestone2.cs", "tests/Indexer.Acceptance/Milestone3.cs", "tests/Indexer.Acceptance/Milestone4.cs", ".kurenai/validate.cs"],
+    reward: { xp: 150, gold: 40, hp: 8 }
+  });
+
 })();

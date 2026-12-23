@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The command line (milestone 5). DemoLibrary.cs holds a few files in memory. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Indexer/Indexer.csproj" />
+  </ItemGroup>
+</Project>
