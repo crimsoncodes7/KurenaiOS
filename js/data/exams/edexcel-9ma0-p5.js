@@ -278,4 +278,113 @@
     ]
   };
 
+  /* ================= 8.4 Integration as the limit of a sum ================= */
+  L["8.4"] = {
+    archetypes: [
+      { id: "m.limit-sum",
+        rules: [
+          "Translate before you calculate: $\\lim\\sum$ becomes $\\int$, $\\delta x$ becomes $dx$, and the values under and over the $\\sum$ become the limits. That line alone is the B1.",
+          "Everything that multiplies $\\delta x$ goes inside the integral, constants too.",
+          "Then it is an ordinary definite integral: square brackets, limits, exact answer in the form asked.",
+          "In context, $\\sum(\\text{rate})\\,\\delta t$ is a total amount. Say what it is, with units."],
+        traps: [
+          { text: "Writing the integral with no limits, or with no $dx$. The mark is for the complete integral." },
+          { text: "Keeping the limit or the $\\sum$ in front of the integral. The integral IS the limit." },
+          { text: "Adding up values at whole numbers of $x$, as if $\\sum$ meant a series with steps of 1." },
+          { text: "Answering $1.5\\ln 5$ when the question asks for $\\ln k$." }],
+        variations: [
+          { v: "A", t: "Write as an integral and evaluate", m: 3,
+            q: "Evaluate\n\n$$\\lim_{\\delta x \\to 0}\\sum_{x = 1}^{8} \\frac{6}{\\sqrt[3]{x}}\\,\\delta x$$\n\nshowing all stages of your working.",
+            steps: [["$= \\displaystyle\\int_1^8 6x^{-1/3}\\,dx$", "B1", "The integral with both limits and $dx$"],
+              ["$= \\Big[9x^{2/3}\\Big]_1^8$", "M1", "$x^{-1/3} \\to x^{2/3}$: $6 \\div \\frac23 = 9$"],
+              ["$= 9(4) - 9(1) = 27$", "A1", "$8^{2/3} = 4$"]] },
+          { v: "B", t: "Show that it equals ln k", m: 3,
+            q: "(a) Express $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 1.5}^{7.5} \\frac{3}{2x}\\,\\delta x$ as an integral. (1)\n\n(b) Hence show that $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 1.5}^{7.5} \\frac{3}{2x}\\,\\delta x = \\ln k$, where $k$ is a constant to be found. (2)",
+            steps: [["(a) $\\displaystyle\\int_{1.5}^{7.5} \\frac{3}{2x}\\,dx$", "B1", "Keeps the $\\frac32$ inside"],
+              ["(b) $\\Big[\\tfrac32\\ln x\\Big]_{1.5}^{7.5} = \\tfrac32(\\ln 7.5 - \\ln 1.5) = \\tfrac32\\ln 5$", "M1", "Integrates to $k\\ln x$ and uses the quotient law"],
+              ["$= \\ln 5^{3/2} = \\ln(5\\sqrt5)$, so $k = 5\\sqrt5$", "A1", "Power law; $\\sqrt{125}$ or $5^{3/2}$ oe"]],
+            trap: "$\\int \\frac{3}{2x}dx$ is $\\frac32\\ln x$, not $3\\ln 2x$." },
+          { v: "C", t: "A trig function under the sum", m: 3,
+            q: "Find the exact value of $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 0}^{\\pi/6} 4\\cos 3x\\;\\delta x$.",
+            steps: [["$\\displaystyle\\int_0^{\\pi/6} 4\\cos 3x\\,dx$", "B1", ""],
+              ["$= \\Big[\\tfrac43\\sin 3x\\Big]_0^{\\pi/6}$", "M1", "$\\cos 3x \\to k\\sin 3x$"],
+              ["$= \\tfrac43\\sin\\dfrac{\\pi}{2} - 0 = \\dfrac43$", "A1", ""]] },
+          { v: "D", t: "A rate in context", m: 5,
+            q: "Water leaks from a pipe. After $t$ minutes the rate of leaking is $12e^{-0.2t}$ litres per minute.\n\n(a) Find the exact value of $\\displaystyle\\lim_{\\delta t \\to 0}\\sum_{t = 0}^{10} 12e^{-0.2t}\\,\\delta t$. (4)\n\n(b) State what your answer to part (a) represents. (1)",
+            steps: [["(a) $\\displaystyle\\int_0^{10} 12e^{-0.2t}\\,dt$", "B1", "The variable is $t$, so $\\delta t$ becomes $dt$"],
+              ["$= \\Big[-60e^{-0.2t}\\Big]_0^{10}$", "M1", "$12 \\div (-0.2) = -60$: form $ke^{-0.2t}$"],
+              ["$= -60e^{-2} - (-60)$", "dM1", "Both limits; $e^0 = 1$"],
+              ["$= 60(1 - e^{-2})$", "A1", "Exact; about 51.9"],
+              ["(b) The total volume of water, in litres, that leaks out in the first 10 minutes.", "B1", "Quantity, units and time interval"]],
+            trap: "\"The rate of leaking after 10 minutes\" is the integrand at $t = 10$, not the integral." }
+        ] },
+      { id: "m.strip-sum", title: "Rectangles under a curve: upper sums, lower sums and their limit", match: "rectangle|strips",
+        rules: [
+          "Each strip has area (height) × (width). Say which end of the strip gives the height.",
+          "Decreasing curve: left-end heights give the upper sum, right-end heights the lower sum. Increasing curve: the other way round.",
+          "The true area lies between the two sums. As the strips get thinner both sums tend to $\\int_a^b f(x)\\,dx$.",
+          "In an explanation, name the shape of the curve: \"$f$ is decreasing, so each left-hand height is the greatest value on its strip\"."],
+        traps: [
+          { text: "Using all five heights for four strips. Rectangles use one height each: $n$ strips, $n$ heights." },
+          { text: "Halving the end heights as in the trapezium rule. These are rectangles." },
+          { text: "Saying \"it is an overestimate because the rectangles are too big\", with no reason from the curve." }],
+        variations: [
+          { v: "A", t: "Trap an area between two sums", m: 7,
+            q: "The figure shows the curve $y = \\dfrac{12}{x^2}$ for $1 \\le x \\le 3$ with four rectangles of width 0.5. The height of each rectangle is the value of $y$ at the left-hand end of its strip.\n\n(a) Find the total area of the four rectangles, to 2 decimal places. (2)\n\n(b) By using the value of $y$ at the right-hand end of each strip, find a lower bound for the area under the curve, to 2 decimal places. (2)\n\n(c) Write $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 1}^{3} \\frac{12}{x^2}\\,\\delta x$ as an integral and show that its value lies between your answers. (3)",
+            fig: { x: [0, 3.5], y: [0, 13.5], axes: { xt: [1, 1.5, 2, 2.5, 3], yt: [4, 8, 12] }, items: [
+              { poly: [[1, 0], [1, 12], [1.5, 12], [1.5, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+              { poly: [[1.5, 0], [1.5, 5.3333], [2, 5.3333], [2, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+              { poly: [[2, 0], [2, 3], [2.5, 3], [2.5, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+              { poly: [[2.5, 0], [2.5, 1.92], [3, 1.92], [3, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+              { fn: "12/x^2", from: 0.95, to: 3.4, c: "accent2", label: "y = 12/x²", at: 1.5, pos: "ne", dx: 8 }], cap: "Four rectangles of width 0.5, each as tall as the curve at the left of its strip." },
+            steps: [["(a) $0.5\\left(12 + \\dfrac{16}{3} + 3 + \\dfrac{48}{25}\\right)$", "M1", "Heights at $x = 1, 1.5, 2, 2.5$, each times 0.5"],
+              ["$= 11.13$", "A1", "11.1266…"],
+              ["(b) $0.5\\left(\\dfrac{16}{3} + 3 + \\dfrac{48}{25} + \\dfrac43\\right)$", "M1", "Heights at $x = 1.5, 2, 2.5, 3$: the 12 goes and $\\frac43$ comes in"],
+              ["$= 5.79$", "A1", "5.7933…"],
+              ["(c) $\\displaystyle\\int_1^3 \\frac{12}{x^2}\\,dx$", "B1", "Both limits and $dx$"],
+              ["$= \\Big[-\\dfrac{12}{x}\\Big]_1^3 = -4 - (-12) = 8$", "M1", "$x^{-2} \\to x^{-1}$ and both limits"],
+              ["$5.79 < 8 < 11.13$, as expected: $\\dfrac{12}{x^2}$ is decreasing, so the left-hand heights are too big and the right-hand heights too small.", "A1", "8 and the comparison"]] },
+          { v: "B", t: "n strips, then let n tend to infinity", m: 5,
+            q: "The region under $y = x^2$ from $x = 0$ to $x = 3$ is divided into $n$ strips of equal width. Each strip is given a rectangle whose height is the value of $y$ at the right-hand end of the strip.\n\n(a) Show that the total area of the rectangles is $\\displaystyle\\frac{27}{n^3}\\sum_{r = 1}^{n} r^2$. (2)\n\n(b) Given that $\\displaystyle\\sum_{r = 1}^{n} r^2 = \\frac16n(n + 1)(2n + 1)$, use part (a) to find the area under the curve as $n \\to \\infty$. (3)",
+            steps: [["(a) Each width is $\\dfrac3n$, and the $r$th strip ends at $x = \\dfrac{3r}{n}$.", "M1", "The width and the right-hand end"],
+              ["Total $= \\displaystyle\\sum_{r = 1}^{n} \\left(\\frac{3r}{n}\\right)^2 \\times \\frac3n = \\frac{27}{n^3}\\sum_{r = 1}^{n} r^2$", "A1*", "$\\frac{9r^2}{n^2} \\times \\frac3n$ is seen"],
+              ["(b) $\\dfrac{27}{n^3} \\times \\dfrac{n(n + 1)(2n + 1)}{6} = \\dfrac{9(n + 1)(2n + 1)}{2n^2}$", "M1", "Substitutes the given formula"],
+              ["$= \\dfrac92\\left(1 + \\dfrac1n\\right)\\left(2 + \\dfrac1n\\right)$", "M1", "Divides through so that each $\\frac1n \\to 0$ can be seen"],
+              ["$\\to \\dfrac92 \\times 1 \\times 2 = 9$ as $n \\to \\infty$", "A1", "Agrees with $\\int_0^3 x^2\\,dx = 9$"]] },
+          { v: "C", t: "How many strips for a given accuracy", m: 4,
+            q: "The area under $y = \\sqrt x$ from $x = 4$ to $x = 9$ is estimated by an upper sum $U$ and a lower sum $L$, each made from $n$ rectangles of equal width $h$.\n\n(a) Explain why $U - L = h$. (2)\n\n(b) Find the least number of strips for which $U - L$ is no more than 0.01. (2)",
+            steps: [["(a) $\\sqrt x$ is increasing, so $U$ uses the right-hand heights and $L$ the left-hand heights. Every height except the first and the last is in both sums.", "M1", "Sees that the shared rectangles cancel"],
+              ["$U - L = h\\left(\\sqrt9 - \\sqrt4\\right) = h(3 - 2) = h$", "A1", "The last height minus the first, times $h$"],
+              ["(b) $h = \\dfrac{9 - 4}{n} = \\dfrac5n \\le 0.01$", "M1", "Width = interval ÷ number of strips"],
+              ["$n \\ge 500$, so 500 strips", "A1", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 2, "Write $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 2}^{5} 2x\\,\\delta x$ as an integral, and find its value.", ["B1: $\\displaystyle\\int_2^5 2x\\,dx$", "B1: $25 - 4 = 21$"], { arch: "m.limit-sum" }],
+      [1, 3, "Evaluate $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 1}^{4} 3\\sqrt x\\;\\delta x$, showing all stages of your working.", ["B1: $\\displaystyle\\int_1^4 3x^{1/2}\\,dx$", "M1: $\\left[2x^{3/2}\\right]_1^4$ (power raised by one)", "A1: $16 - 2 = 14$"], { arch: "m.limit-sum" }],
+      [2, 4, "", [], { arch: "m.limit-sum", parts: [
+        [1, "Express $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 0}^{\\ln 3} 6e^{3x}\\,\\delta x$ as an integral.", ["B1: $\\displaystyle\\int_0^{\\ln 3} 6e^{3x}\\,dx$"]],
+        [3, "Hence show that its value is 52.", ["M1: $\\left[2e^{3x}\\right]_0^{\\ln 3}$ (form $ke^{3x}$)", "dM1: uses $e^{3\\ln 3} = 27$ and $e^0 = 1$", "A1*: $54 - 2 = 52$"]]] }],
+      [2, 4, "Given that $k > 1$ and $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 1}^{k} \\frac6x\\,\\delta x = \\ln 64$, find the value of $k$.", ["B1: writes $\\displaystyle\\int_1^k \\frac6x\\,dx$", "M1: $6\\ln k - 6\\ln 1$", "M1: $\\ln k^6 = \\ln 64$ (or $\\ln 64 = 6\\ln 2$)", "A1: $k = 2$"], { arch: "m.limit-sum" }],
+      [2, 8, "The figure shows the curve $y = \\dfrac{10}{x + 1}$ for $0 \\le x \\le 4$, with four rectangles of width 1.", [], { arch: "m.strip-sum",
+        fig: { x: [0, 5], y: [0, 11.5], axes: { xt: [1, 2, 3, 4], yt: [2, 4, 6, 8, 10] }, items: [
+          { poly: [[0, 0], [0, 5], [1, 5], [1, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+          { poly: [[1, 0], [1, 3.3333], [2, 3.3333], [2, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+          { poly: [[2, 0], [2, 2.5], [3, 2.5], [3, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+          { poly: [[3, 0], [3, 2], [4, 2], [4, 0]], fill: "accent", alpha: 0.12, c: "accent", w: 1.3 },
+          { fn: "10/(x+1)", from: 0, to: 4.9, c: "accent2", label: "y = 10/(x + 1)", at: 1, pos: "ne", dx: 6 }], cap: "Four rectangles of width 1 drawn below the curve." },
+        parts: [
+          [2, "Find the total area of the four rectangles, giving your answer as a fraction.", ["M1: $1 \\times \\left(5 + \\frac{10}{3} + \\frac52 + 2\\right)$, heights at the right of each strip", "A1: $\\frac{77}{6}$"]],
+          [4, "Express $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 0}^{4} \\frac{10}{x + 1}\\,\\delta x$ as an integral and find its exact value.", ["B1: $\\displaystyle\\int_0^4 \\frac{10}{x + 1}\\,dx$", "M1: integrates to $k\\ln(x + 1)$", "dM1: substitutes both limits", "A1: $10\\ln 5$"]],
+          [2, "Explain, with reference to the curve, why the answer to part (a) is smaller than the answer to part (b).", ["M1: the curve is decreasing (the gradient is negative)", "A1: so the height at the right of each strip is the least value on that strip, and every rectangle lies below the curve"]]] }],
+      [3, 7, "A cyclist moves along a straight road. At time $t$ seconds, $0 \\le t \\le 5$, her velocity is $v = 12t - 3t^2$ m s$^{-1}$.", [], { arch: "m.limit-sum", parts: [
+        [3, "Find the value of $\\displaystyle\\lim_{\\delta t \\to 0}\\sum_{t = 0}^{5} v\\,\\delta t$.", ["B1: $\\displaystyle\\int_0^5 (12t - 3t^2)\\,dt$", "M1: $\\left[6t^2 - t^3\\right]_0^5$", "A1: $150 - 125 = 25$"]],
+        [4, "Explain why this is not the total distance she travels, and find that distance.", ["B1: $v < 0$ for $4 < t \\le 5$, so she turns round; the sum gives the displacement", "M1: splits the integral at $t = 4$", "A1: $\\displaystyle\\int_0^4 v\\,dt = 32$ and $\\displaystyle\\int_4^5 v\\,dt = -7$", "A1: distance $= 32 + 7 = 39$ m"]]] }],
+      [3, 7, "The region under the curve $y = 3x^2$ from $x = 0$ to $x = 2$ is covered by $n$ rectangles of equal width. The height of each rectangle is the value of $y$ at the right-hand end of its strip.\n\nYou may use $\\displaystyle\\sum_{r = 1}^{n} r^2 = \\frac16n(n + 1)(2n + 1)$.", [], { arch: "m.strip-sum", parts: [
+        [3, "Show that the total area of the rectangles is $\\dfrac{4(n + 1)(2n + 1)}{n^2}$.", ["B1: width $\\frac2n$ and heights $3\\left(\\frac{2r}{n}\\right)^2$", "M1: $\\displaystyle\\sum_{r = 1}^{n} \\frac{24r^2}{n^3}$ with the given formula substituted", "A1*: $\\frac{24}{n^3} \\times \\frac{n(n + 1)(2n + 1)}{6}$ simplified with no errors"]],
+        [1, "Use this expression to state the exact area under the curve.", ["B1: 8, the limit as $n \\to \\infty$"]],
+        [3, "Find the least value of $n$ for which the total area of the rectangles is within 1% of the exact area.", ["M1: $\\frac{4(n + 1)(2n + 1)}{n^2} \\le 8.08$", "A1: $0.08n^2 - 12n - 4 \\ge 0$ (oe)", "A1: $n \\ge 150.3\\ldots$, so $n = 151$"]]] }]
+    ]
+  };
+
 })();
