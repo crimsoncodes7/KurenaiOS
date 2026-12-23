@@ -45,7 +45,7 @@
    A thread that must wait yields a line that begins with "waits" and tries
    again on its next turn: while (taken) yield return "waits for the lock";
 
-   RUN TO THE END (D2.4, D2.5). The constant RUNALL: after the given order it
+   RUN TO THE END (D2.5). The constant RUNALL: after the given order it
    deals turns round and round, until all have finished or a whole round
    passes in which nobody did anything but wait:
 
@@ -1980,6 +1980,745 @@ async Task PayAsync(string name, int amount, Task<bool> manager)
         return { prompt: "What does this print?", label: k[0] + " and " + k[1] + ", order " + order, params: [],
           src: "int " + k[0] + " = " + a + ", " + k[1] + " = " + b + ";\nRun(\"" + order + "\", Swap(), Read());\n\nIEnumerator<string> Swap()\n{\n    int old = " + k[0] + ";\n    " + k[0] + " = " + k[1] + ";\n    yield return \"sets " + k[0] + "\";\n    " + k[1] + " = old;\n    yield return \"sets " + k[1] + "\";\n}\n\nIEnumerator<string> Read()\n{\n    yield return $\"sees {" + k[0] + "} and {" + k[1] + "}\";\n}\n\n" + RUN,
           hint: "Between the two writes, one variable has its new value and the other still has its old one." };
+      } }
+  } });
+
+  /* ================================================================
+     D2.4 Locks
+     ================================================================ */
+  K.add({ concepts: {
+    "critical-section": { name: "One at a time", lesson: "D2.4", about: "lock turns several steps into one, for everybody who uses the same lock" },
+    "lock-choice": { name: "What to lock on", lesson: "D2.4", about: "one private, readonly Lock for each piece of data" },
+    "short-locks": { name: "Hold it briefly", lesson: "D2.4", about: "copy inside, work outside; no await and no foreign code while holding" },
+    "lock-owner": { name: "Who holds the lock", lesson: "D2.4", about: "the thread owns it: it may enter again, and only it may leave" }
+  } });
+  lesson("D2.4", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "D2.3 found the bad orders: a like is lost, a seat is sold twice, a report sees half a change.",
+        "All of them need one thing: another thread comes **between** two steps that belong together.",
+        "A **lock** closes that gap. While one thread is inside, every other thread that wants the same lock waits at the door."
+      ] },
+      page("Core idea"),
+      run("lock", "four tasks, one counter, and no like is lost", C`var likes = new LikeCounter();
+var tasks = new List<Task>();
+for (int t = 0; t < 4; t++)
+    tasks.Add(Task.Run(() =>
+    {
+        for (int i = 0; i < 1000; i++) likes.Add();
+    }));
+await Task.WhenAll(tasks);
+Console.WriteLine($"{likes.Count} likes");
+
+class LikeCounter
+{
+    private readonly Lock gate = new();
+    private int count;
+
+    public void Add()
+    {
+        lock (gate) { count++; }
+    }
+
+    public int Count { get { lock (gate) { return count; } } }
+}`),
+      { ul: [
+        "`Lock` is a type made for this (.NET 9 and later). One object guards one piece of data.",
+        "`lock (gate) { … }` means: wait until the lock is free, take it, run the block, give it back.",
+        "The block is called a **critical section**. Only one thread at a time is in it, for each lock.",
+        "On a computer these four tasks run on several cores, and the answer is 4000 **every** time."
+      ] },
+      { h: "The same thing, one step at a time" },
+      run("steps", "B arrives while A is inside, and has to wait", C`int likes = 10;
+bool taken = false;
+Run("ABABABBB", Like(), Like());
+Console.WriteLine($"likes: {likes}");
+
+IEnumerator<string> Like()
+{
+    while (taken) yield return "waits for the lock";
+    taken = true;
+    int seen = likes;
+    yield return $"takes the lock, reads {seen}";
+    likes = seen + 1;
+    yield return $"writes {seen + 1}";
+    taken = false;
+    yield return "gives the lock back";
+}
+
+${RUN}`),
+      { ul: [
+        "This is D2.3's counter with a model of a lock around it. B's turns are not lost work: it asks again until the lock is free.",
+        "In the model, *is it free?* and *take it* are **one** step. The processor has special instructions that promise exactly that. A plain `bool` in real code does not: see Pitfalls."
+      ] },
+      page("Rules"),
+      run("every", "with the lock, every one of 252 orders is right", C`int all = 0, wrong = 0;
+foreach (string order in Orders(5, 5))
+{
+    int likes = 10;
+    bool taken = false;
+    var threads = new[] { Like(), Like() };
+    foreach (char who in order + "ABABABABAB") threads[who - 'A'].MoveNext();
+    all++;
+    if (likes != 12) wrong++;
+
+    IEnumerator<int> Like()
+    {
+        while (taken) yield return 0;
+        taken = true;
+        int seen = likes;
+        yield return 1;
+        likes = seen + 1;
+        yield return 2;
+        taken = false;
+        yield return 3;
+    }
+}
+Console.WriteLine($"{all} orders, {wrong} wrong");
+
+${ORDERS}`),
+      { ul: [
+        "A lock does not choose who comes first. It makes sure that **whoever comes first finishes** before the next one starts.",
+        "It works only if **everybody** who touches the data uses the **same** lock. That includes code that only reads: it could see half a change (D2.3).",
+        "Taking a lock also makes everything visible that was written before the last thread gave it back.",
+        "Nothing is guarded by itself. The link between `gate` and `count` is only in your head, so put them side by side and make both `private`."
+      ] },
+      { h: "It always opens again" },
+      run("release", "an exception leaves the block, and the lock with it", C`var gate = new Lock();
+try
+{
+    lock (gate)
+    {
+        Console.WriteLine($"inside: {gate.IsHeldByCurrentThread}");
+        throw new InvalidOperationException("no paper");
+    }
+}
+catch (InvalidOperationException e) { Console.WriteLine($"caught: {e.Message}"); }
+Console.WriteLine($"outside: {gate.IsHeldByCurrentThread}");`),
+      { ul: [ "`lock` is a `try`/`finally`: `return`, `break` and an exception all give it back. The data may still be half changed, though. Do what can fail **before** you change anything." ] },
+      { h: "A lock belongs to a thread" },
+      { table: { head: ["The rule", "What follows"], rows: [
+        ["the thread that took it owns it", "only that thread can give it back"],
+        ["the owner may take it again", "a locked method may call another one that uses the same lock"],
+        ["it is free when the owner has left as often as it entered", "a nested `lock` does not open the door early"],
+        ["everybody else waits, blocked", "a waiting thread does nothing at all: keep the wait short"]
+      ] } },
+      run("again", "one thread enters twice", C`var score = new Score();
+score.AddTwice(5);
+Console.WriteLine(score.Total);
+
+class Score
+{
+    private readonly Lock gate = new();
+    private int total;
+    public int Total { get { lock (gate) return total; } }
+
+    public void Add(int n) { lock (gate) total += n; }
+
+    public void AddTwice(int n)
+    {
+        lock (gate)        // enters
+        {
+            Add(n);        // enters again: the same thread, so it need not wait
+            Add(n);
+        }
+    }
+}`),
+      page("Variations"),
+      { h: "Check and act in one block" },
+      run("tickets", "100 buyers and 30 seats", C`var office = new BoxOffice(30);
+var tasks = new List<Task<bool>>();
+for (int i = 0; i < 100; i++) tasks.Add(Task.Run(office.TryBuy));
+bool[] got = await Task.WhenAll(tasks);
+Console.WriteLine($"{got.Count(g => g)} sold, {office.Left} left");
+
+class BoxOffice(int seats)
+{
+    private readonly Lock gate = new();
+    private int left = seats;
+    public int Left { get { lock (gate) return left; } }
+
+    public bool TryBuy()
+    {
+        lock (gate)
+        {
+            if (left == 0) return false;
+            left--;
+            return true;
+        }
+    }
+}`),
+      { ul: [
+        "The check and the act are in **one** `lock`. Two locks, one for each, would leave the gap open.",
+        "So the class offers one method, `TryBuy`. With a public `Left` and a separate `Buy()`, the **caller** would have the gap: `if (office.Left > 0) office.Buy();`."
+      ] },
+      { h: "Copy inside, work outside" },
+      run("copy", "the lock is held for the copy, not for the slow part", C`var chat = new Chat();
+chat.Join("Ann");
+chat.Join("Bo");
+chat.Send("hello");
+
+class Chat
+{
+    private readonly Lock gate = new();
+    private readonly List<string> members = new();
+
+    public void Join(string name) { lock (gate) members.Add(name); }
+
+    public void Send(string text)
+    {
+        string[] now;
+        lock (gate) now = members.ToArray();       // quick
+        foreach (string name in now)                // slow, and the lock is free
+            Console.WriteLine($"to {name}: {text} (holding: {gate.IsHeldByCurrentThread})");
+    }
+}`),
+      { ul: [
+        "While `Send` talks to a slow network, others can still join.",
+        "Return a **copy** from a property too. `return members;` hands out the list itself, and the caller walks it with no lock at all."
+      ] },
+      { h: "Make something once" },
+      run("lazy", "twenty tasks ask for the settings; they are loaded once", C`int loads = 0;
+var settings = new Lazy<string>(() =>
+{
+    loads++;
+    return "dark theme";
+});
+var tasks = Enumerable.Range(0, 20).Select(_ => Task.Run(() => settings.Value));
+string[] seen = await Task.WhenAll(tasks);
+Console.WriteLine($"loaded {loads} time, everybody saw the same: {seen.All(s => s == "dark theme")}");`),
+      { ul: [ "`Lazy<T>` holds the lock and the check for you: the first caller makes the value, the others wait for it. Write this rather than your own `if (x is null) x = …`." ] },
+      { h: "An await in the middle" },
+      run("async", "a SemaphoreSlim with one place is a lock that you may hold across an await", C`var gate = new SemaphoreSlim(1, 1);
+int saved = 0;
+var disk = new TaskCompletionSource();
+
+Task a = SaveAsync("A", disk.Task);
+Task b = SaveAsync("B", Task.CompletedTask);
+disk.SetResult();
+await Task.WhenAll(a, b);
+Console.WriteLine($"saved {saved}");
+
+async Task SaveAsync(string who, Task writing)
+{
+    await gate.WaitAsync();
+    try
+    {
+        int seen = saved;
+        Console.WriteLine($"{who} is in, sees {seen}");
+        await writing;
+        saved = seen + 1;
+    }
+    finally { gate.Release(); }
+}`),
+      { ul: [
+        "`lock` refuses an `await` in its block. `WaitAsync` waits **without** blocking a thread, and `Release` in a `finally` gives the place back.",
+        "It has no owner. So it cannot be entered twice: a method that holds it and waits for it again waits for ever. More in D2.7."
+      ] },
+      { h: "Do not wait for ever" },
+      cs("TryEnter: take it if you can, or give up after a time", C`var gate = new Lock();
+using var held = new ManualResetEventSlim();
+using var tried = new ManualResetEventSlim();
+var holder = new Thread(() =>
+{
+    lock (gate) { held.Set(); tried.Wait(); }
+});
+holder.Start();
+held.Wait();
+Console.WriteLine($"at once: {gate.TryEnter()}");
+Console.WriteLine($"within 50 ms: {gate.TryEnter(50)}");
+tried.Set();
+holder.Join();
+Console.WriteLine($"after the holder left: {gate.TryEnter()}");
+gate.Exit();`),
+      txt("its output", C`at once: False
+within 50 ms: False
+after the holder left: True`),
+      { ul: [
+        "`ManualResetEventSlim` is a gate that starts shut: `Wait()` blocks until somebody calls `Set()`. Here it makes sure that the holder really is inside.",
+        "After a `TryEnter` that said true, **you** must call `Exit()`, in a `finally`."
+      ] },
+      page("Under the hood"),
+      run("monitor", "what lock stands for, with a Lock and with a plain object", C`int n = 0;
+
+var gate = new Lock();
+using (gate.EnterScope())          // lock (gate) with a Lock
+{
+    n++;
+}
+
+object old = new();                // lock (old) with any other object
+bool taken = false;
+try
+{
+    Monitor.Enter(old, ref taken);
+    n++;
+}
+finally { if (taken) Monitor.Exit(old); }
+
+Console.WriteLine($"{n}, free again: {!gate.IsHeldByCurrentThread && !Monitor.IsEntered(old)}");`),
+      { ul: [
+        "Before .NET 9 every lock was the second kind: `Monitor` can use **any** object as a lock. You will see `private readonly object _lock = new();` in most existing code. It is still right.",
+        "Keep a `Lock` in a variable of type `Lock`. As an `object` it would be locked the old way, which does not meet the new one: warning CS9216.",
+        "A free lock costs very little: a few machine instructions, and no call to the operating system.",
+        "A **taken** lock is dear. The thread tries again for a moment, then the system puts it to sleep and wakes it later: two context switches (D2.1).",
+        "So what costs is not locking but **waiting**. One lock around everything makes ten threads as slow as one."
+      ] },
+      page("Pitfalls"),
+      { h: "await inside a lock — CS1996" },
+      run("pit-await", "the rest might run on another thread, which does not own the lock", C`var gate = new Lock();
+int total = 0;
+lock (gate)
+{
+    total += await Task.FromResult(5);
+}
+Console.WriteLine(total);`),
+      "Do the `await` first and lock afterwards, or use a `SemaphoreSlim`. Calling `Monitor.Enter` and `Exit` yourself gets past the compiler, and shows why it is right:",
+      cs("the lock was taken by one thread, and another tries to give it back", C`var gate = new object();
+Monitor.Enter(gate);
+Console.WriteLine($"mine: {Monitor.IsEntered(gate)}");
+await Task.Delay(50);
+Console.WriteLine($"mine after the await: {Monitor.IsEntered(gate)}");
+try { Monitor.Exit(gate); }
+catch (SynchronizationLockException) { Console.WriteLine("not yours to give back"); }`),
+      txt("its output", C`mine: True
+mine after the await: False
+not yours to give back`),
+      { h: "Locking on a number — CS0185" },
+      run("pit-int", "a lock needs an object that everybody shares", C`int count = 0;
+lock (count) { Console.WriteLine("inside"); }`),
+      "An `int` is not a reference type. Boxing it by hand, `lock ((object)count)`, compiles and protects nothing: each time makes a **new** box, so nobody ever meets.",
+      { h: "Two locks for one piece of data" },
+      run("pit-two", "both hold a lock, and the like is lost all the same", C`int likes = 10;
+bool homeLock = false, phoneLock = false;
+Run("AABBABAB", LikeAtHome(), LikeOnPhone());
+Console.WriteLine($"likes: {likes}");
+
+IEnumerator<string> LikeAtHome()
+{
+    while (homeLock) yield return "waits";
+    homeLock = true;
+    yield return "takes the home lock";
+    int seen = likes;
+    yield return $"reads {seen}";
+    likes = seen + 1;
+    homeLock = false;
+    yield return $"writes {seen + 1}";
+}
+
+IEnumerator<string> LikeOnPhone()
+{
+    while (phoneLock) yield return "waits";
+    phoneLock = true;
+    yield return "takes the phone lock";
+    int seen = likes;
+    yield return $"reads {seen}";
+    likes = seen + 1;
+    phoneLock = false;
+    yield return $"writes {seen + 1}";
+}
+
+${RUN}`),
+      "A lock only keeps out those who use the **same** one. `lock (new object())` is the extreme case: a new door for each visitor. So is an instance lock around a `static` field: each object has its own door to one shared room.",
+      { h: "A lock that others can use too" },
+      run("pit-string", "two classes, two string constants, one object", C`Console.WriteLine(ReferenceEquals(Mailer.Gate, Printer.Gate));
+
+class Mailer { public const string Gate = "lock"; }
+class Printer { public const string Gate = "lock"; }`),
+      "Equal string constants are **one** object in .NET, so the mailer and the printer would block each other without knowing it. `lock (this)` and `lock (typeof(Order))` have the same fault: anybody can lock on them. Use a `private readonly` object made for the job.",
+      { h: "Giving back a lock you do not hold — SynchronizationLockException" },
+      run("pit-exit", "Exit without Enter", C`var gate = new Lock();
+if (gate.TryEnter())
+{
+    try { Console.WriteLine("inside"); }
+    finally { gate.Exit(); }
+}
+gate.Exit();`),
+      "One `Exit` for each successful `Enter`, on the same thread. The `lock` statement never gets this wrong: use it unless you need `TryEnter`.",
+      { h: "A bool is not a lock" },
+      run("pit-bool", "looking and taking as two steps: both get in", C`bool taken = false;
+Run("ABAB", Enter(), Enter());
+
+IEnumerator<string> Enter()
+{
+    while (taken) yield return "waits";
+    yield return "sees that it is free";
+    taken = true;
+    yield return "is inside";
+}
+
+${RUN}`),
+      "This is check-then-act once more. Building a lock needs a step that looks **and** takes at once, such as `Interlocked.CompareExchange` (D2.7). Use the ones that exist.",
+      page("Choosing"),
+      { table: { head: ["You need…", "Use"], rows: [
+        ["several steps on shared data, no `await` inside", "`lock` on a `Lock` (or on an `object`, before .NET 9)"],
+        ["to give up if it is busy", "`TryEnter`, with a time"],
+        ["the same across an `await`", "`SemaphoreSlim(1, 1)` and `WaitAsync` (D2.7)"],
+        ["one number to add to, and nothing else", "`Interlocked` (D2.7)"],
+        ["many readers, rare writers, and long reads", "`ReaderWriterLockSlim`, after measuring; or an immutable value that is replaced whole (D1.5)"],
+        ["a value that is made once", "`Lazy<T>`"],
+        ["no sharing at all", "nothing. Still the best (D2.3)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D2.3 the orders that a lock removes; D1.8 `try` and `finally`; 7.3 encapsulation: a private field is a field you can protect; T1.25 many clients of one server.",
+        "**Next:** D2.5 two locks and two threads that wait for each other; D2.7 smaller tools; D2.9 why too much locking ends all speed-up.",
+        "**AQA:** 4.10.5 a **record lock** is the same idea in a database: while one user edits the record, others cannot change it."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "One `private readonly Lock` for each group of fields that belong together, declared right above them.",
+        "Inside: only reading and changing those fields. No files, no network, no events, no calls to code you do not know.",
+        "Lock in **every** method that touches the fields, readers too.",
+        "Offer whole actions (`TryBuy`, `Move`), so that callers need no lock of their own."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A safe purse*, *Tell them outside* and *A lock, from the inside*." ] },
+      page("Quick reference"),
+      run("qr", "a class that is safe for many threads", C`var shelf = new Shelf();
+await Task.WhenAll(Enumerable.Range(1, 50).Select(i => Task.Run(() => shelf.Add($"book {i}"))));
+Console.WriteLine($"{shelf.Titles().Length} books");
+
+class Shelf
+{
+    private readonly Lock gate = new();
+    private readonly List<string> titles = new();     // guarded by gate
+
+    public void Add(string title) { lock (gate) titles.Add(title); }
+    public string[] Titles() { lock (gate) return titles.ToArray(); }
+}`),
+      { ul: [
+        "`lock (gate) { … }`: wait, enter, run, leave, whatever happens.",
+        "Same data, same lock, everywhere, reads included.",
+        "The owner is a thread: it may enter again; nobody else may leave for it.",
+        "Copy inside, work outside. No `await` in a `lock`.",
+        "Never lock on a string, `this`, a `Type` or anything public."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1996", "`await` inside a `lock`", "Pitfalls"],
+        ["CS0185", "`lock` on a value type", "Pitfalls"],
+        ["CS9216 (warning)", "a `Lock` was turned into an `object`; `lock` on that uses the old way, and does not meet the new one", "Under the hood"],
+        ["SynchronizationLockException", "`Exit` by a thread that does not hold the lock", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`bool taken = false;
+Run("ABBAB", Visit(), Visit());
+
+IEnumerator<string> Visit()
+{
+    while (taken) yield return "waits";
+    taken = true;
+    yield return "goes in";
+    taken = false;
+    yield return "goes out";
+}
+
+${RUN}`, why: "B asks twice while A is inside. A goes out on its second turn, and B's next turn finds the lock free.", concepts: ["critical-section"] },
+        { id: "p2", src: C`var gate = new object();
+lock (gate)
+{
+    lock (gate) { Console.Write(Monitor.IsEntered(gate) + " "); }
+    Console.Write(Monitor.IsEntered(gate) + " ");
+}
+Console.WriteLine(Monitor.IsEntered(gate));`, why: "The same thread entered twice. Leaving the inner block takes one entry off, so it still holds the lock until it leaves the outer one.", concepts: ["lock-owner"] },
+        { id: "p3", src: C`object a = 7, b = 7;
+string c = "gate", d = "gate";
+Console.WriteLine($"{ReferenceEquals(a, b)} {ReferenceEquals(c, d)}");`, why: "Each boxing makes a new object, so two threads would never meet at a. Equal string constants are one object, so strangers would meet at c.", concepts: ["lock-choice"] }
+      ],
+      fill: [
+        { id: "f1", q: "The lock should be held only for the copy. Fill the gap.", src: C`var gate = new Lock();
+var names = new List<string> { "Ann", "Bo" };
+string[] now;
+lock (gate) now = names.@@;
+foreach (string n in now) Console.WriteLine($"{n} {gate.IsHeldByCurrentThread}");`, out: "Ann False\nBo False", answer: "ToArray()", concepts: ["short-locks"] },
+        { id: "f2", q: "An async method needs a lock that it may hold across its await. Fill the gap with the call that waits for a place.", src: C`var gate = new SemaphoreSlim(1, 1);
+await gate.@@();
+try { await Task.CompletedTask; Console.WriteLine($"places left: {gate.CurrentCount}"); }
+finally { gate.Release(); }
+Console.WriteLine($"places left: {gate.CurrentCount}");`, out: "places left: 0\nplaces left: 1", answer: "WaitAsync", concepts: ["short-locks"] }
+      ],
+      bug: [
+        { id: "b1", q: "The listener should be told outside the lock: news, held: False.", src: C`var feed = new Feed();
+feed.Posted += t => Console.WriteLine($"{t}, held: {feed.Held}");
+feed.Post("news");
+
+class Feed
+{
+    private readonly Lock gate = new();
+    private readonly List<string> items = new();
+    public event Action<string>? Posted;
+    public bool Held => gate.IsHeldByCurrentThread;
+
+    public void Post(string text)
+    {
+        lock (gate)
+        {
+            items.Add(text);
+            Posted?.Invoke(text);
+        }
+    }
+}`, out: "news, held: False", fixedText: "says held: False", why: "Raise the event after the lock block. A listener is foreign code: it may be slow, or want a lock of its own.", concepts: ["short-locks"] },
+        { id: "b2", q: "Both tills must use one lock. In this order B should have to wait, and the total should be 30.", src: C`int total = 0;
+bool lockA = false, lockB = false;
+Run("ABABABAB", Till(10, () => lockA, v => lockA = v), Till(20, () => lockB, v => lockB = v));
+Console.WriteLine(total);
+
+IEnumerator<string> Till(int amount, Func<bool> taken, Action<bool> set)
+{
+    while (taken()) yield return "waits";
+    set(true);
+    int seen = total;
+    yield return $"in, reads {seen}";
+    total = seen + amount;
+    set(false);
+    yield return "out";
+}
+
+${RUN}`, out: "A: in, reads 0\nB: waits\nA: out\nB: in, reads 10\nB: out\n30", fixedText: "B waits, total 30", why: "Each till has a lock of its own, so neither keeps the other out. Give both tills lockA.", concepts: ["lock-choice"] }
+      ]
+    },
+    flashcards: [
+      ["What does lock promise?", "While one thread is in the block, no other thread is in any block that locks on the same object."],
+      ["What is a critical section?", "The steps that must not be interrupted by others who use the same data: the block inside the lock."],
+      ["Why must a method that only reads the data lock too?", "Without the lock it can read in the middle of somebody else's change."],
+      ["What should you lock on?", "A private readonly Lock (or object) made only for that, one for each group of fields that belong together."],
+      ["Why never lock on a string or on this?", "Other code can lock on the same object, and you would block each other without knowing."],
+      ["What happens to the lock if the block throws?", "It is given back: lock is a try with a finally. The data may be left half changed."],
+      ["May a thread enter a lock that it already holds?", "Yes. It must then leave as often as it entered before the lock is free."],
+      ["Why does the compiler refuse an await in a lock?", "The rest could run on another thread, and only the thread that took a lock can give it back."],
+      ["What belongs inside a lock, and what does not?", "Inside: a few steps on the guarded fields. Outside: files, network, events and other people's code."]
+    ],
+    quiz: [
+      { q: "`Add()` locks on `gate`. `Count` returns the field without a lock. What can happen?", opts: ["nothing: reading alone is always safe", "Count waits until every Add is done", "Count may see an old or unfinished state", "the compiler refuses the property"], ans: 2, why: "A lock keeps out only those who ask for it; a reader who does not ask may come in the middle." },
+      { q: "A cache holds one lock while it downloads a missing page. What is the effect?", opts: ["everybody else waits for the download", "the download is done by all threads", "the page may be downloaded twice", "the lock is lost when the page comes"], ans: 0, why: "All who want the cache queue behind one slow network call. Download outside, lock to store the result." },
+      { q: "A method that holds `gate` calls another method that also says `lock (gate)`. What happens?", opts: ["it waits for itself for ever", "it goes straight in, and counts to two", "the inner lock frees the outer one", "a SynchronizationLockException"], ans: 1, why: "The owner may enter again. The lock is free only when it has left as often as it entered." },
+      { q: "Which is the best object to lock on in a class `Basket`?", opts: ["the basket itself, with lock (this)", "the string \"basket\", shared by all", "a new object made at each lock", "a private readonly Lock field"], ans: 3, why: "It is shared by all the methods of this basket and by nobody else." },
+      { q: "Ten threads use one lock and are inside it nearly all the time. How fast is the program?", opts: ["about as fast as one thread", "about ten times one thread", "as fast as the number of cores", "it stops, as locks run out"], ans: 0, why: "Only one can be inside at a time, so the others wait. Hold the lock briefly to win anything." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.4-purse": { lesson: "D2.4", title: "A safe purse", tier: "core", minutes: 20, concepts: ["critical-section", "lock-choice"],
+      statement: ["Write a class `Purse` that many tasks may use at once. It starts with an amount of coins. `bool TrySpend(int coins)` takes them if there are enough, and otherwise changes nothing and answers false. `void Add(int coins)` puts coins in. `int Coins` reads the amount.", "Guard the field with one private lock, in every member. The starter sends in the tasks: first line the coins, then `spend N TIMES` or `add N TIMES`. It prints how many of each line's tasks succeeded."],
+      starter: C`var purse = new Purse(int.Parse(Console.ReadLine() ?? "0"));
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    int coins = int.Parse(w[1]), times = int.Parse(w[2]);
+    var tasks = Enumerable.Range(0, times).Select(_ => Task.Run(() =>
+    {
+        if (w[0] == "spend") return purse.TrySpend(coins);
+        purse.Add(coins);
+        return true;
+    }));
+    bool[] done = await Task.WhenAll(tasks);
+    Console.WriteLine($"{line}: {done.Count(d => d)} of {times}, {purse.Coins} left");
+}
+`,
+      examples: [{ stdin: "100\nspend 7 20\nadd 5 10\nspend 50 3", out: "spend 7 20: 14 of 20, 2 left\nadd 5 10: 10 of 10, 52 left\nspend 50 3: 1 of 3, 2 left" }],
+      hidden: [{ stdin: "0\nspend 1 5\nadd 1 200\nspend 2 150", out: "spend 1 5: 0 of 5, 0 left\nadd 1 200: 200 of 200, 200 left\nspend 2 150: 100 of 150, 0 left" }, { stdin: "10\nspend 10 2", out: "spend 10 2: 1 of 2, 0 left" }],
+      rules: [uses(/private\s+readonly\s+(Lock|object)\s+\w+/, "Lock on a private readonly field made for it.", "gate"), uses(/lock\s*\([\s\S]*lock\s*\([\s\S]*lock\s*\(/, "All three members need the lock: TrySpend, Add and Coins.", "all"), noUse(/lock\s*\(\s*(this|"|typeof)/, "Do not lock on this, a string or a type.")],
+      hints: ["class Purse(int start) { private readonly Lock gate = new(); private int coins = start; … }", "In TrySpend the check and the change go in one lock block: if (coins < n) return false; coins -= n; return true;", "public int Coins { get { lock (gate) return coins; } }"],
+      answer: C`var purse = new Purse(int.Parse(Console.ReadLine() ?? "0"));
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    int coins = int.Parse(w[1]), times = int.Parse(w[2]);
+    var tasks = Enumerable.Range(0, times).Select(_ => Task.Run(() =>
+    {
+        if (w[0] == "spend") return purse.TrySpend(coins);
+        purse.Add(coins);
+        return true;
+    }));
+    bool[] done = await Task.WhenAll(tasks);
+    Console.WriteLine($"{line}: {done.Count(d => d)} of {times}, {purse.Coins} left");
+}
+
+class Purse(int start)
+{
+    private readonly Lock gate = new();
+    private int coins = start;
+
+    public int Coins { get { lock (gate) return coins; } }
+
+    public bool TrySpend(int n)
+    {
+        lock (gate)
+        {
+            if (coins < n) return false;
+            coins -= n;
+            return true;
+        }
+    }
+
+    public void Add(int n) { lock (gate) coins += n; }
+}` },
+    "D2.4-outside": { lesson: "D2.4", title: "Tell them outside", tier: "core", minutes: 20, concepts: ["short-locks"],
+      statement: ["`Auction` keeps the best bid. `Bid` is safe, but it holds its lock while it tells the watchers, and a watcher may be slow. Repair `Bid`: decide and change **inside** the lock, copy what you need, and call the watchers **outside** it.", "A bid counts only if it is higher than the best so far. A bid that is too low tells nobody. Each watcher prints whether the lock is held at that moment. A watcher named `late` joins during the first message: it must not be told that one, and must not disturb the loop."],
+      starter: C`var auction = new Auction();
+foreach (string name in (Console.ReadLine() ?? "").Split(' ')) auction.Watch(name);
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    Console.WriteLine($"{line}: {(auction.Bid(w[0], int.Parse(w[1])) ? "best" : "too low")}");
+}
+
+class Auction
+{
+    private readonly Lock gate = new();
+    private readonly List<string> watchers = new();
+    private int best;
+
+    public void Watch(string name) { lock (gate) watchers.Add(name); }
+
+    public bool Bid(string who, int amount)
+    {
+        lock (gate)
+        {
+            if (amount <= best) return false;
+            best = amount;
+            foreach (string name in watchers) Tell(name, $"{who} bids {amount}");
+            return true;
+        }
+    }
+
+    private void Tell(string name, string text)
+    {
+        Console.WriteLine($"  {name}: {text} (lock held: {gate.IsHeldByCurrentThread})");
+        if (name == "first") { lock (gate) if (!watchers.Contains("late")) watchers.Add("late"); }
+    }
+}
+`,
+      examples: [{ stdin: "ann bo\nCy 10\nDi 8\nDi 12", out: "  ann: Cy bids 10 (lock held: False)\n  bo: Cy bids 10 (lock held: False)\nCy 10: best\nDi 8: too low\n  ann: Di bids 12 (lock held: False)\n  bo: Di bids 12 (lock held: False)\nDi 12: best" }],
+      hidden: [{ stdin: "first ann\nX 5\nY 6", out: "  first: X bids 5 (lock held: False)\n  ann: X bids 5 (lock held: False)\nX 5: best\n  first: Y bids 6 (lock held: False)\n  ann: Y bids 6 (lock held: False)\n  late: Y bids 6 (lock held: False)\nY 6: best" }, { stdin: "ann\nX 5\nX 5", out: "  ann: X bids 5 (lock held: False)\nX 5: best\nX 5: too low" }],
+      rules: [uses(/lock\s*\(\s*gate\s*\)[\s\S]*\bbest\s*=\s*amount/, "Change best inside the lock.", "inside"), uses(/\.ToArray\s*\(\s*\)|\.ToList\s*\(\s*\)|\[\s*\.\.\s*watchers\s*\]/, "Copy the watchers inside the lock.", "copy")],
+      hints: ["Declare string[] now; before the lock, and fill it inside, after best = amount;.", "return false; inside the lock is fine: it gives the lock back.", "After the block: foreach (string name in now) Tell(…); return true;"],
+      answer: C`var auction = new Auction();
+foreach (string name in (Console.ReadLine() ?? "").Split(' ')) auction.Watch(name);
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    Console.WriteLine($"{line}: {(auction.Bid(w[0], int.Parse(w[1])) ? "best" : "too low")}");
+}
+
+class Auction
+{
+    private readonly Lock gate = new();
+    private readonly List<string> watchers = new();
+    private int best;
+
+    public void Watch(string name) { lock (gate) watchers.Add(name); }
+
+    public bool Bid(string who, int amount)
+    {
+        string[] now;
+        lock (gate)
+        {
+            if (amount <= best) return false;
+            best = amount;
+            now = watchers.ToArray();
+        }
+        foreach (string name in now) Tell(name, $"{who} bids {amount}");
+        return true;
+    }
+
+    private void Tell(string name, string text)
+    {
+        Console.WriteLine($"  {name}: {text} (lock held: {gate.IsHeldByCurrentThread})");
+        if (name == "first") { lock (gate) if (!watchers.Contains("late")) watchers.Add("late"); }
+    }
+}` },
+    "D2.4-inside": { lesson: "D2.4", title: "A lock, from the inside", tier: "stretch", minutes: 30, concepts: ["lock-owner"],
+      statement: ["Write a class `ModelLock` that keeps the books of one lock: its **owner**, how many times the owner has entered, and a queue of those who wait. Nothing here blocks: the threads are names.", "Read commands until the end. `enter NAME`: if the lock is free, or NAME owns it, print `NAME is in (N)`, where N is how often he has entered. Otherwise he joins the queue: `NAME waits`. `exit NAME`: if NAME is not the owner print `NAME does not hold it`. Otherwise print `NAME is in (N)` if entries are left, or `NAME is out`; then the first in the queue gets the lock, with `NAME is in (1)`.", "At the end print `owner: NAME` or `owner: nobody`, and `waiting: ` with the queue, or `nobody`."],
+      starter: C`while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "enter A\nenter B\nenter A\nexit A\nexit B\nexit A", out: "A is in (1)\nB waits\nA is in (2)\nA is in (1)\nB does not hold it\nA is out\nB is in (1)\nowner: B\nwaiting: nobody" }],
+      hidden: [{ stdin: "exit X", out: "X does not hold it\nowner: nobody\nwaiting: nobody" }, { stdin: "enter A\nenter B\nenter C\nenter D\nexit A\nexit B", out: "A is in (1)\nB waits\nC waits\nD waits\nA is out\nB is in (1)\nB is out\nC is in (1)\nowner: C\nwaiting: D" }, { stdin: "enter A\nexit A\nenter B", out: "A is in (1)\nA is out\nB is in (1)\nowner: B\nwaiting: nobody" }],
+      rules: [uses(/class\s+ModelLock/, "Write the class ModelLock.", "class"), uses(/Queue\s*<\s*string\s*>/, "Those who wait stand in a Queue<string>.", "queue")],
+      hints: ["Fields: string? owner; int entries; Queue<string> waiting.", "Enter: if (owner is null || owner == name) { owner = name; entries++; print } else enqueue.", "Exit: after the last entry, if (waiting.TryDequeue(out var next)) { owner = next; entries = 1; print } else owner = null."],
+      answer: C`var model = new ModelLock();
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    if (w[0] == "enter") model.Enter(w[1]);
+    else model.Exit(w[1]);
+}
+model.Report();
+
+class ModelLock
+{
+    private string? owner;
+    private int entries;
+    private readonly Queue<string> waiting = new();
+
+    public void Enter(string name)
+    {
+        if (owner is not null && owner != name)
+        {
+            waiting.Enqueue(name);
+            Console.WriteLine($"{name} waits");
+            return;
+        }
+        owner = name;
+        entries++;
+        Console.WriteLine($"{name} is in ({entries})");
+    }
+
+    public void Exit(string name)
+    {
+        if (owner != name) { Console.WriteLine($"{name} does not hold it"); return; }
+        entries--;
+        if (entries > 0) { Console.WriteLine($"{name} is in ({entries})"); return; }
+        Console.WriteLine($"{name} is out");
+        owner = null;
+        if (waiting.TryDequeue(out var next)) Enter(next);
+    }
+
+    public void Report()
+    {
+        Console.WriteLine($"owner: {owner ?? "nobody"}");
+        Console.WriteLine($"waiting: {(waiting.Count == 0 ? "nobody" : string.Join(" ", waiting))}");
+    }
+}` }
+  }, cards: {
+    "uD24-wait": { title: "Who waits, and when?", lesson: "D2.4", concepts: ["critical-section"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 1 + r(9), order = ["ABABAB", "BABABA", "ABBAAB", "AABBAB"][n % 4];
+        return { prompt: "What does this print?", label: "order " + order, params: [],
+          src: "int sum = 0;\nbool taken = false;\nRun(\"" + order + "\", Add(" + a + "), Add(" + b + "));\nConsole.WriteLine(sum);\n\nIEnumerator<string> Add(int n)\n{\n    while (taken) yield return \"waits\";\n    taken = true;\n    int seen = sum;\n    yield return $\"in, reads {seen}\";\n    sum = seen + n;\n    taken = false;\n    yield return \"out\";\n}\n\n" + RUN,
+          hint: "A turn while the lock is taken is a wait: nothing changes. The next turn asks again. Some threads may not be finished when the order ends." };
+      } },
+    "uD24-owner": { title: "Is it still held?", lesson: "D2.4", concepts: ["lock-owner"], kind: "predict",
+      vary: function (r, n) {
+        var k = n % 3, body = ["lock (gate) { Say(\"inner\"); }", "Inner();", "try { lock (gate) { Say(\"inner\"); throw new Exception(); } }\n    catch (Exception) { Say(\"catch\"); }"][k];
+        var who = pick(r, ["gate", "door", "key"]);
+        return { prompt: "What does this print?", label: ["nested locks", "a locked method calls another", "an exception in the inner lock"][k], params: [],
+          src: ("var gate = new object();\nlock (gate)\n{\n    " + body + "\n    Say(\"outer\");\n}\nSay(\"after\");\n\n" + (k === 1 ? "void Inner() { lock (gate) Say(\"inner\"); }\n" : "") + "void Say(string where) => Console.WriteLine($\"{where} {Monitor.IsEntered(gate)}\");").replace(/\bgate\b/g, who),
+          hint: "The thread leaves as often as it entered. It holds the lock until the outermost block ends." };
+      } },
+    "uD24-safe": { title: "Make the class safe", lesson: "D2.4", concepts: ["critical-section", "lock-choice"], kind: "write",
+      vary: function (r, n) {
+        var k = pick(r, [["Tally", "Hit", "Score", "keeps the sum of all hits", function (xs) { return xs.reduce(function (p, q) { return p + q; }, 0); }, "value += n;"], ["Highest", "Offer", "Best", "keeps the largest number offered, and starts at 0", function (xs) { return Math.max.apply(null, [0].concat(xs)); }, "if (n > value) value = n;"], ["Counter", "Seen", "Even", "counts the even numbers it is given", function (xs) { return xs.filter(function (x) { return x % 2 === 0; }).length; }, "if (n % 2 == 0) value++;"]]);
+        var a = 1 + r(20), sets = [[a, a + 3, 8], [5], [2, 4, 6, 7, 9]];
+        var starter = "int[] xs = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nvar shared = new " + k[0] + "();\nawait Task.WhenAll(xs.Select(x => Task.Run(() => shared." + k[1] + "(x))));\nConsole.WriteLine(shared." + k[2] + ");\n";
+        return { prompt: "Write the class `" + k[0] + "`, safe for many threads. `void " + k[1] + "(int n)` and `int " + k[2] + "`: it " + k[3] + ". Use one private readonly lock in both members. The starter calls it from many tasks.",
+          label: k[0] + "." + k[1], params: [k[0]], starter: starter,
+          cases: sets.map(function (s) { return { stdin: s.join(" "), out: String(k[4](s)) }; }),
+          rules: [uses(/private\s+readonly\s+(Lock|object)\s+\w+/, "Lock on a private readonly field.", "gate"), uses(/lock\s*\([\s\S]*lock\s*\(/, "Both members need the lock, the one that reads too.", "both")],
+          hint: "private readonly Lock gate = new(); private int value; and lock (gate) in the method and in the property.",
+          answer: starter + "\nclass " + k[0] + "\n{\n    private readonly Lock gate = new();\n    private int value;\n    public void " + k[1] + "(int n) { lock (gate) { " + k[5] + " } }\n    public int " + k[2] + " { get { lock (gate) return value; } }\n}" };
+      } },
+    "uD24-copy": { title: "Inside or outside the lock?", lesson: "D2.4", concepts: ["short-locks"], kind: "predict",
+      vary: function (r, n) {
+        var copy = n % 2 === 0, names = pick(r, [["Ann", "Bo"], ["Cy", "Di"], ["Ed", "Fay"]]);
+        return { prompt: "What does this print?", label: copy ? "copied, then told" : "told inside the lock", params: [],
+          src: "var gate = new Lock();\nvar people = new List<string> { \"" + names.join("\", \"") + "\" };\n" + (copy ? "string[] now;\nlock (gate) now = people.ToArray();\nforeach (string p in now) Tell(p);\n" : "lock (gate)\n{\n    foreach (string p in people) Tell(p);\n}\n") + "Console.WriteLine($\"end {gate.IsHeldByCurrentThread}\");\n\nvoid Tell(string who) => Console.WriteLine($\"{who} {gate.IsHeldByCurrentThread}\");",
+          hint: "IsHeldByCurrentThread is true only between entering the block and leaving it." };
       } }
   } });
 })();
