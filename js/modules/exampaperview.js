@@ -157,20 +157,21 @@
      and, when asked, the mark scheme — one component, screen and print */
   /* a part's question: its paragraphs, then a data table or a table to
      complete (authored papers, the rework §7.1) */
-  function tableEl(t, blanks) {
-    return el("div", { class: "k-scroll-x" }, [el("table", { class: "k-ex-ms-table k-ex-ptable" }, [
+  function tableEl(t, blanks, plain) {
+    /* plain: every column in one type, not the mark scheme's columns */
+    return el("div", { class: "k-scroll-x" }, [el("table", { class: "k-ex-ms-table k-ex-ptable", "data-plain": plain ? "" : null }, [
       el("thead", {}, [el("tr", {}, t.head.map(function (h) { return el("th", { scope: "col", text: h }); }))]),
-      el("tbody", {}, t.rows.map(function (r) { return el("tr", {}, r.map(function (c) { return el("td", { text: c === "" && blanks ? " " : c, "data-blank": c === "" && blanks ? "" : null }); })); }))])]);
+      el("tbody", {}, t.rows.map(function (r) { return el("tr", {}, r.map(function (c) { return el("td", { text: c === "" && blanks ? " " : c, "data-blank": c === "" && blanks ? "" : null, "data-word": plain && /^\S{1,12}$/.test(c) ? "" : null }); })); }))])]);
   }
-  function partBody(p) {
+  function partBody(p, plain) {
     var paras = String(p.q || "").split(/\n\n+/);
     var out = [];
     if (p.code) out.push(el("pre", { class: "k-ex-pre k-mono", text: codeText(p.code) }));
     /* a data table sits where the question says "the records above" */
-    if (p.table && paras.length > 1) { out.push(html("p", "", inline(paras[0]))); out.push(tableEl(p.table)); paras = paras.slice(1); }
+    if (p.table && paras.length > 1) { out.push(html("p", "", inline(paras[0]))); out.push(tableEl(p.table, false, plain)); paras = paras.slice(1); }
     paras.forEach(function (t) { out.push(html("p", "", inline(t).replace(/\n/g, "<br>"))); });
-    if (p.table && !out.some(function (n) { return n.classList && n.classList.contains("k-scroll-x"); })) out.push(tableEl(p.table));
-    if (p.fill) out.push(tableEl(p.fill, true));
+    if (p.table && !out.some(function (n) { return n.classList && n.classList.contains("k-scroll-x"); })) out.push(tableEl(p.table, false, plain));
+    if (p.fill) out.push(tableEl(p.fill, true, plain));
     var pf = figEl(p.fig);
     if (pf) out.push(pf);
     return el("div", { class: "k-ex-pbody" }, out);
@@ -308,8 +309,10 @@
         var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? codeText(p.code).split("\n").length * 22 : 0) + (p.fig ? 1200 : 0);
         units.push({ lines: Math.min(18, p.marks * 2 + 2), est: 30 + Math.ceil(textLen / 80) * 21, build: function (n, cont, final) {
           var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + q.n + p.label + " continued" }), el("b")]
-            : [el("span", { text: lbl }), partBody(p), el("b", { text: marksTag(paper, p.marks) })];
-          if (n) kids.push(el("div", { class: "k-ex-lines", style: "--n: " + n }));
+            : [el("span", { text: lbl }), partBody(p, ocr(paper)), el("b", { text: marksTag(paper, p.marks) })];
+          /* a rule a line, never a gradient: macOS draws a PDF's gradient too
+             coarsely to show 1 px rules, and most of the lines went missing */
+          if (n) kids.push(el("div", { class: "k-ex-lines", style: "--n: " + n }, Array.from({ length: n }, function () { return el("i"); })));
           if (final && total) kids.push(total());
           return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: cont ? "" : num }), el("div", { class: "k-ex-pq-part" }, kids)]);
         } });
@@ -470,7 +473,7 @@
       if (q.table) col.appendChild(tableEl(q.table));
       if (q.fig) col.appendChild(figEl(q.fig));
       col.appendChild(el("div", { class: "k-ex-tq-parts" }, q.parts.map(function (p, j) {
-        return el("div", { class: "k-ex-tq-part", "data-ui": "exams.tpart" }, [partLabel(paper, q, p, j), partBody(p), el("span", { class: "k-mono k-ex-muted k-ex-tq-mk", text: marksTag(paper, p.marks) }),
+        return el("div", { class: "k-ex-tq-part", "data-ui": "exams.tpart" }, [partLabel(paper, q, p, j), partBody(p, ocr(paper)), el("span", { class: "k-mono k-ex-muted k-ex-tq-mk", text: marksTag(paper, p.marks) }),
           answerPad(a, paper, q, p, j, s)]);
       })));
       col.appendChild(el("div", { class: "k-ex-inline" }, [q.n > 1 ? u.btn("‹ Question " + (q.n - 1), "sm", function () { go(q.n - 1); }) : null, el("span", { class: "k-ex-grow" }),

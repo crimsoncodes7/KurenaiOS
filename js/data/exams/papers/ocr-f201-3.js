@@ -150,7 +150,7 @@
           { label: "(b)", command: "Explain", ref: "F201.5.1", marks: 2,
             q: "An extract of the data from Freshway's fridge and freezer sensors:\n\nExplain how Freshway could use the data from its fridge and freezer sensors to improve energy efficiency.",
             table: { head: ["Unit", "Target (°C)", "Reading (°C)", "Door open (min)", "Power used (kW)"],
-              rows: [["Fridge 1", "4", "3", "0", "1.2"], ["Fridge 2", "4", "9", "35", "2.6"], ["Freezer 1", "-18", "-26", "2", "3.1"], ["Freezer 2", "-18", "-12", "0", "2.4"]] },
+              rows: [["Fridge\u00a01", "4", "3", "0", "1.2"], ["Fridge\u00a02", "4", "9", "35", "2.6"], ["Freezer\u00a01", "-18", "-26", "2", "3.1"], ["Freezer\u00a02", "-18", "-12", "0", "2.4"]] },
             ms: ["The readings show units running colder than needed, failing, or with doors left open (1)",
               "so settings can be changed or faults fixed, and the units use less electricity (1)"] },
           { label: "(c)", command: "Explain", ref: "F201.2.6", marks: 2,

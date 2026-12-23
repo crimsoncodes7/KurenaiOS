@@ -793,7 +793,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-pq-part { display: grid; grid-template-columns: minmax(var(--sp-26), max-content) minmax(0, 1fr) var(--sp-40); gap: var(--sp-4); margin-block-end: var(--sp-8); }
 .k-ex-pq-part > span:first-child { white-space: nowrap; }
 .k-ex-pq-part > b { text-align: end; font-family: Arial, Helvetica, sans-serif; }
-.k-ex-lines { grid-column: 1 / -1; block-size: calc(var(--n, 4) * var(--ex-line-h)); background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--ex-line-h) - var(--hairline)), var(--ex-paper-rule) calc(var(--ex-line-h) - var(--hairline)) var(--ex-line-h)); opacity: 0.8; }
+.k-ex-lines { display: grid; grid-column: 1 / -1; grid-auto-rows: var(--ex-line-h); block-size: calc(var(--n, 4) * var(--ex-line-h)); opacity: 0.8; }
+.k-ex-lines > i { border-block-end: var(--hairline) solid var(--ex-paper-rule); }
 .k-ex-pq-total { align-self: flex-end; font: var(--weight-bold) var(--fs-11) Arial, Helvetica, sans-serif; }
 .k-ex-ms-key { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-12); padding: var(--sp-8) var(--sp-10); border: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-11) / 1.4 Arial, Helvetica, sans-serif; }
 .k-ex-ms-table { inline-size: 100%; border-collapse: collapse; font: var(--fs-11-5) / 1.45 Arial, Helvetica, sans-serif; }
@@ -830,6 +831,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-pbody { display: flex; flex-direction: column; gap: var(--sp-6); min-inline-size: 0; }
 .k-ex-pbody p { margin: 0; }
 .k-ex-ptable { inline-size: auto; min-inline-size: 60%; }
+.k-ex-ptable[data-plain] td:nth-child(n) { font: inherit; white-space: normal; }
+.k-ex-ptable[data-plain] td[data-word] { white-space: nowrap; }
 .k-ex-ptable td[data-blank] { min-inline-size: var(--sp-40); }
 .k-ex-pcontext { margin: 0 0 var(--sp-12); padding: var(--sp-8); border: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-13) / 1.5 Arial, Helvetica, sans-serif; }
 .k-ex-tq-case { max-inline-size: 72ch; color: var(--text-2); }

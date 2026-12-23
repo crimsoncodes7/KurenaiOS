@@ -17,6 +17,9 @@
      F · ONE RULE FOR NAMES, the notes': the specification's full name is the answer, in the three
          papers' schemes and the essentials' model answer; the IoT is not the IoE.
      G · The pages write nothing and raise nothing.
+     I · THE PREDICTED PAPER'S PAGES: the Companion names and opens paper 4 (the authored three come
+         first); Another paper reaches paper 5 on; [n], no total line and OCR's cover; no count of
+         questions quoted from sittings there have not been. A CS predicted paper prints as it did.
      H · ON A LAZY BOOT the pages wait for the exams-deep bundle, then draw it.
 
    Run: node tools/smoke261.test.js            the whole paper
@@ -176,6 +179,44 @@ whole("G · the pages draw, write nothing and raise nothing", async () => {
   assert(ov.querySelector(".k-ex-drill table, .k-ex-drill ul, .k-ex-drill ol"), "drawn as blocks, not as one line: " + ov.querySelector(".k-ex-drill").innerHTML.slice(0, 400));
   ov.close(); DD.recognition = deck;
   eq(snap() === before, true, "nothing written");
+  eq(app.errors.concat(app.consoleErrors || []), [], "no errors");
+});
+whole("I · the predicted paper's pages: its own number, OCR's print, a way to paper 5 on", async () => {
+  const doc = app.document, $ = (h) => doc.querySelector("[data-ui~='" + h + "']"), all = (q) => [...doc.querySelectorAll(q)];
+  const go = async (arg) => { K.show("exams", Object.assign({ id: real.id }, arg)); await app.settle(); };
+  /* (1) the first predicted paper is the one after the authored three, by its label and its link */
+  for (const [arg, hook] of [[{ tab: "deep" }, "exams.deep-predicted"], [{ tab: "deep", sub: d.archs[0].id }, "exams.deep-topredicted"]]) {
+    await go(arg);
+    eq($(hook).textContent, "Predicted paper 4", hook);
+    $(hook).click(); await app.settle();
+    assert(/^Predicted paper 4: /.test(doc.querySelector(".k-ex-cover-title h1").textContent), hook + " opens it: " + doc.querySelector(".k-ex-cover-title h1").textContent);
+  }
+  /* (2) Another paper: the one before and the two after */
+  const near = async (sub) => { await go({ tab: "paper", sub: String(sub) }); return all("[data-ui~='exams.paper-seed']").map((b) => +/paper (\d+)/.exec(b.textContent)[1]); };
+  eq([await near(1), await near(2), await near(3), await near(4), await near(9), await near("pack-F201.2.2")], [[2, 3, 4], [1, 3, 4], [2, 4, 5], [3, 5, 6], [8, 10, 11], [1, 2, 3]], "the papers near this one");
+  await near(4);
+  all("[data-ui~='exams.paper-seed']")[1].click(); await app.settle();
+  assert(/^Predicted paper 5: /.test(doc.querySelector(".k-ex-cover-title h1").textContent), "paper 5 is reached");
+  /* (3) [n] and no total line, on a predicted paper, a pack and a set; every question in the cover's grid */
+  for (const sub of ["4", "10", "pack-F201.2.2", "set-F201.2.6"]) {
+    await go({ tab: "paper", sub });
+    const p = P.build(real, sub), marks = all(".k-ex-pq-part > b").map((b) => b.textContent).filter(Boolean);
+    eq(marks, p.questions.reduce((o, q) => o.concat(q.parts.map((x) => "[" + x.marks + "]")), []), sub + ": OCR's marks");
+    eq([all(".k-ex-pq-total").length, all(".k-ex-cover-grid > span").length], [0, p.questions.length], sub + ": no total line, every question on the cover");
+    assert(/shown in brackets \[ \]/.test(doc.querySelector(".k-ex-cover").textContent) && !/Show your working/.test(doc.querySelector(".k-ex-cover").textContent), sub + ": OCR's cover");
+    assert(!/questions a sitting/.test($("exams.paper-bp").textContent) && /60 marks in 1 h 30 min/.test($("exams.paper-bp").textContent), sub + ": no count quoted from sittings there have not been: " + $("exams.paper-bp").textContent);
+  }
+  /* a data table is a table, in one type, and each answer line is a rule of its own (a gradient prints as bars) */
+  await go({ tab: "paper", sub: "3" });
+  const tb = all(".k-ex-ptable").find((t) => /Freezer\s2/.test(t.textContent));
+  assert(tb && tb.hasAttribute("data-plain") && tb.querySelectorAll("tbody tr").length === 4 && !/\|/.test($("exams.pages").textContent), "paper 3's sensor readings are a table");
+  assert(all(".k-ex-lines").every((x) => x.children.length === +/--n:\s*(\d+)/.exec(x.getAttribute("style"))[1]), "a rule for every answer line");
+  /* Edexcel and AQA print as they did */
+  const cs = K.exams.add({ preset: "aqa-7517-2", tier: "real_exam", title: "Paper 2", date: "2027-06-10" }, { quiet: true });
+  await go({ id: cs.id, tab: "deep" });
+  eq($("exams.deep-predicted").textContent, "Predicted paper 1", "no authored paper: 1 is the first");
+  await go({ id: cs.id, tab: "paper", sub: "1" });
+  assert(all(".k-ex-pq-total").length > 0 && all(".k-ex-pq-part > b").filter((b) => b.textContent).every((b) => /^\(\d+\)$/.test(b.textContent)) && /questions a sitting/.test($("exams.paper-bp").textContent), "a CS predicted paper is unchanged");
   eq(app.errors.concat(app.consoleErrors || []), [], "no errors");
 });
 whole("H · a lazy boot: the pages wait for exams-deep, then draw it", async () => {
