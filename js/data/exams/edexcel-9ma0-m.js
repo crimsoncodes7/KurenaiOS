@@ -877,4 +877,138 @@
     ]
   };
 
+  /* ================= M8.1 Forces and Newton's first law ================= */
+  L["M8.1"] = {
+    archetypes: [
+      { id: "m.friction-horizontal",
+        rules: [
+          "Draw every force: weight, normal reaction $R$, the push or pull, and friction $F$ opposing the motion or the motion that is about to happen.",
+          "Resolve vertically first to find $R$. A pull above the horizontal makes $R$ less than $mg$; a push downwards makes it greater.",
+          "Moving, or on the point of moving: $F = \\mu R$. At rest and not at the limit: friction is only as large as it needs to be, $F \\le \\mu R$.",
+          "Constant velocity means the resultant force is zero: forces to the right = forces to the left.",
+          "Speeding up or slowing down: resultant horizontal force $= ma$, with $R$ still from the vertical equation."],
+        traps: [
+          {text: "Writing $R = mg$ when a force acts at an angle."},
+          {text: "Using $F = \\mu R$ for a box at rest before checking whether it is at the limit."},
+          {text: "Swapping $\\sin$ and $\\cos$: the part along the floor of a force at an angle $\\theta$ to the floor is $P\\cos\\theta$."}],
+        variations: [
+          { v: "A", t: "Pulled by a rope at an angle, constant speed", m: 7,
+            q: "A sledge of mass 35 kg is pulled along rough horizontal ground at a constant speed by a rope inclined at 25° above the horizontal, as shown in the figure. The coefficient of friction between the sledge and the ground is 0.2. The sledge is modelled as a particle and the rope as a light string. Find (a) the tension in the rope, (6) (b) the magnitude of the normal reaction of the ground on the sledge. (1)",
+            fig: {w: 500, h: 190, items: [{line: [[20, 160], [480, 160]], c: "text2", w: 2}, {poly: [[210, 160], [290, 160], [290, 116], [210, 116]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[290, 138], [367, 102.1]], c: "accent", w: 2.2}, {text: [380.6, 96.6], t: "T", c: "accent", size: 12.5, b: true}, {arc: [290, 138, 48, 0, 25], label: "25°", c: "accent3"}, {line: [[290, 138], [368, 138]], c: "muted", dash: true, w: 1}]},
+            steps: [
+              ["(a) Vertically: $R + T\\sin 25° = 35g$", "M1 A1", "Three vertical forces", {w: 500, h: 250, items: [{line: [[20, 160], [480, 160]], c: "text2", w: 2}, {poly: [[210, 160], [290, 160], [290, 116], [210, 116]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[290, 138], [367, 102.1]], c: "accent", w: 2.2}, {text: [380.6, 96.6], t: "T", c: "accent", size: 12.5, b: true}, {arc: [290, 138, 48, 0, 25], label: "25°", c: "accent3"}, {line: [[290, 138], [368, 138]], c: "muted", dash: true, w: 1}, {vec: [[250, 116], [250, 56]], c: "text2", w: 2.2}, {text: [250, 43], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[250, 160], [250, 215]], c: "accent2", w: 2.2}, {text: [250, 228], t: "35g", c: "accent2", size: 12.5, b: true}, {vec: [[210, 150], [150, 150]], c: "danger", w: 2.2}, {text: [135, 150], t: "F", c: "danger", size: 12.5, b: true}], cap: "$T$ has an upward part, so $R$ is less than $35g$."}],
+              ["Horizontally: $T\\cos 25° = F$", "B1", "Constant speed, so no resultant force"],
+              ["$F = 0.2R$, so $T\\cos 25° = 0.2(35g - T\\sin 25°)$", "M1", "Moving, so friction takes its greatest value"],
+              ["$T(\\cos 25° + 0.2\\sin 25°) = 68.6$", "A1", "Collects the $T$ terms"],
+              ["$T = 69$ N", "A1", "69 or 69.2"],
+              ["(b) $R = 35g - 69.2\\ldots\\sin 25° = 310$ N", "B1ft", "310 or 314"]],
+            trap: "$R = 35g$ gives $T = 75.7$ N: the upward pull of the rope has been ignored." },
+          { v: "B", t: "At rest, at the limit, or moving?", m: 7,
+            q: "A box of mass 8 kg is at rest on a rough horizontal floor. The coefficient of friction between the box and the floor is $\\frac{3}{8}$. A horizontal force of magnitude $X$ newtons acts on the box. (a) Find the greatest value of $X$ for which the box stays at rest. (3) (b) State the magnitude of the friction force when $X = 20$. (1) (c) Find the acceleration of the box when $X = 40$. (3)",
+            steps: [
+              ["(a) $R = 8g = 78.4$", "B1", ""],
+              ["$F_{\\max} = \\frac{3}{8} \\times 78.4$", "M1", ""],
+              ["Greatest $X = 29$", "A1", "29 or 29.4"],
+              ["(b) 20 N", "B1", "20 < 29.4, so the box stays at rest and friction balances the push"],
+              ["(c) $40 - 29.4 = 8a$", "M1 A1", "Now moving, so $F = \\mu R$"],
+              ["$a = 1.3$ m s$^{-2}$", "A1", "1.3 or 1.33"]] },
+          { v: "C", t: "Pushed at an angle downwards", m: 7,
+            q: "The figure shows a crate of mass 10 kg at rest on rough horizontal ground. A force of magnitude $P$ newtons pushes down on the crate at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{3}{4}$. The coefficient of friction between the crate and the ground is $\\frac{1}{4}$ and the crate is on the point of sliding. Find (a) the value of $P$, (6) (b) the magnitude of the normal reaction. (1)",
+            fig: {w: 500, h: 190, items: [{line: [[20, 160], [480, 160]], c: "text2", w: 2}, {poly: [[210, 160], [290, 160], [290, 116], [210, 116]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[146, 68], [210, 116]], c: "accent", w: 2.2}, {text: [134, 59], t: "P", c: "accent", size: 12.5, b: true}, {arc: [210, 116, 32, 143.1, 180], label: "α", c: "accent3"}, {line: [[210, 116], [140, 116]], c: "muted", dash: true, w: 1}]},
+            steps: [
+              ["(a) Vertically: $R = 10g + P\\sin\\alpha = 98 + \\frac{3}{5}P$", "M1 A1", "The push has a downward part", {w: 500, h: 250, items: [{line: [[20, 160], [480, 160]], c: "text2", w: 2}, {poly: [[210, 160], [290, 160], [290, 116], [210, 116]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[146, 68], [210, 116]], c: "accent", w: 2.2}, {text: [134, 59], t: "P", c: "accent", size: 12.5, b: true}, {arc: [210, 116, 32, 143.1, 180], label: "α", c: "accent3"}, {line: [[210, 116], [140, 116]], c: "muted", dash: true, w: 1}, {vec: [[250, 116], [250, 56]], c: "text2", w: 2.2}, {text: [250, 43], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[250, 160], [250, 215]], c: "accent2", w: 2.2}, {text: [250, 228], t: "10g", c: "accent2", size: 12.5, b: true}, {vec: [[210, 150], [150, 150]], c: "danger", w: 2.2}, {text: [135, 150], t: "F", c: "danger", size: 12.5, b: true}], cap: "Pushing down makes $R$ greater than $10g$."}],
+              ["Horizontally: $\\frac{4}{5}P = F$", "B1", "$\\cos\\alpha = \\frac{4}{5}$"],
+              ["$\\frac{4}{5}P = \\frac{1}{4}\\left(98 + \\frac{3}{5}P\\right)$", "M1", "On the point of sliding, so $F = \\mu R$"],
+              ["$0.65P = 24.5$", "A1", ""],
+              ["$P = 38$", "A1", "38 or 37.7"],
+              ["(b) $98 + 0.6 \\times 37.6\\ldots = 120$ N", "B1ft", "120 or 121"]] },
+          { v: "D", t: "Friction as the only horizontal force", m: 6,
+            q: "In a game of curling a stone of mass 18 kg is given a speed of 2.8 m s$^{-1}$ along a horizontal sheet of ice. The coefficient of friction between the stone and the ice is 0.04. The stone is modelled as a particle. (a) Find the deceleration of the stone. (3) (b) Find how far the stone slides before it stops. (2) (c) A stone of mass 20 kg is given the same speed on the same ice. State how far it slides, with a reason. (1)",
+            steps: [
+              ["(a) $F = 0.04 \\times 18g$", "M1", "$R = 18g$"],
+              ["$-0.04 \\times 18g = 18a$", "M1", "The only horizontal force"],
+              ["Deceleration $= 0.39$ m s$^{-2}$", "A1", "0.39 or 0.392"],
+              ["(b) $0 = 2.8^2 - 2 \\times 0.392s$", "M1", ""],
+              ["$s = 10$ m", "A1", ""],
+              ["(c) The same distance: the mass cancels in $\\mu mg = ma$", "B1", "Reason needed"]] }
+        ] },
+      { id: "m.first-law", title: "Newton's first law: rest or constant velocity", match: "constant speed|limiting equilibrium",
+        rules: [
+          "Newton's first law: a particle stays at rest, or keeps moving at a constant velocity, unless a resultant force acts on it.",
+          "So \"at rest\", \"constant velocity\" and \"in equilibrium\" all mean: total force zero in every direction.",
+          "With vectors: add all the forces and set both the $\\mathbf{i}$-total and the $\\mathbf{j}$-total to zero.",
+          "If one force is removed from a balanced set, the resultant is equal and opposite to the force removed.",
+          "Tension pulls. Thrust pushes. A rod or tow-bar can do both; a string or rope can only pull."],
+        traps: [
+          {text: "Saying that a moving body needs a force in the direction of motion. At constant velocity the resultant is zero."},
+          {text: "Saying \"the forces are equal\" with no directions. Say what balances what."},
+          {text: "Treating \"constant speed\" as an acceleration of zero when the path is not a straight line."}],
+        variations: [
+          { v: "A", t: "Two bodies at a constant speed", m: 5,
+            q: "A tractor pulls a trailer along a straight horizontal road at a constant speed. They are joined by a light horizontal tow-bar, as shown in the figure. The resistances to motion have constant magnitudes 900 N on the tractor and 650 N on the trailer. Find (a) the driving force of the tractor, (2) (b) the tension in the tow-bar, (2) and (c) state how the constant speed was used. (1)",
+            fig: {w: 500, h: 165, items: [{line: [[20, 130], [480, 130]], c: "text2", w: 2}, {poly: [[60, 130], [160, 130], [160, 85], [60, 85]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [110, 108], t: "trailer", c: "text", size: 11, b: true}, {poly: [[260, 130], [380, 130], [380, 75], [260, 75]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [320, 103], t: "tractor", c: "text", size: 11, b: true}, {line: [[160, 110], [260, 110]], c: "text2", w: 2.5}]},
+            steps: [
+              ["(a) Whole system: $D - 900 - 650 = 0$", "M1", "The tension is internal, so it does not appear"],
+              ["$D = 1550$ N", "A1", ""],
+              ["(b) Trailer: $T - 650 = 0$", "M1", "Take the body with fewer forces", {w: 500, h: 175, items: [{line: [[20, 150], [480, 150]], c: "text2", w: 2}, {poly: [[80, 150], [170, 150], [170, 105], [80, 105]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [125, 128], t: "trailer", c: "text", size: 11, b: true}, {poly: [[290, 150], [380, 150], [380, 95], [290, 95]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [335, 123], t: "tractor", c: "text", size: 11, b: true}, {vec: [[80, 128], [40, 128]], c: "danger", w: 2.2}, {text: [21.9, 128], t: "650", c: "danger", size: 12.5, b: true}, {vec: [[170, 128], [205, 128]], c: "accent", w: 2.2}, {text: [220, 128], t: "T", c: "accent", size: 12.5, b: true}, {vec: [[290, 140], [255, 140]], c: "accent", w: 2.2}, {text: [240, 140], t: "T", c: "accent", size: 12.5, b: true}, {vec: [[290, 108], [255, 108]], c: "danger", w: 2.2}, {text: [234.9, 108], t: "900", c: "danger", size: 12.5, b: true}, {vec: [[380, 123], [430, 123]], c: "accent", w: 2.2}, {text: [445, 123], t: "D", c: "accent", size: 12.5, b: true}], cap: "Along the road only: the bar pulls the trailer forwards and the tractor backwards."}],
+              ["$T = 650$ N", "A1", "Check: tractor $1550 - 900 - 650 = 0$"],
+              ["(c) The acceleration is zero, so the resultant force on each body is zero", "B1", "Newton's first law"]] },
+          { v: "B", t: "Forces in i and j that balance", m: 6,
+            q: "Three forces $\\mathbf{F}_1 = (7\\mathbf{i} - 3\\mathbf{j})$ N, $\\mathbf{F}_2 = (-2\\mathbf{i} + 9\\mathbf{j})$ N and $\\mathbf{F}_3$ act on a particle, which moves with constant velocity. (a) Find $\\mathbf{F}_3$. (2) (b) Find the magnitude of $\\mathbf{F}_3$. (2) The force $\\mathbf{F}_2$ is removed. (c) Write down the resultant force now acting on the particle and state what happens to its velocity. (2)",
+            steps: [
+              ["(a) $\\mathbf{F}_1 + \\mathbf{F}_2 + \\mathbf{F}_3 = \\mathbf{0}$", "M1", "Constant velocity"],
+              ["$\\mathbf{F}_3 = (-5\\mathbf{i} - 6\\mathbf{j})$ N", "A1", ""],
+              ["(b) $\\sqrt{5^2 + 6^2}$", "M1", ""],
+              ["$= 7.81$ N", "A1", "awrt 7.8, or $\\sqrt{61}$"],
+              ["(c) $(2\\mathbf{i} - 9\\mathbf{j})$ N", "B1", "Equal and opposite to $\\mathbf{F}_2$"],
+              ["The velocity changes: the particle accelerates in the direction of $2\\mathbf{i} - 9\\mathbf{j}$", "B1", ""]] },
+          { v: "C", t: "Explain a constant velocity", m: 4,
+            q: "A parachutist of total mass 72 kg falls vertically at a constant speed of 5 m s$^{-1}$. (a) Find the magnitude of the total resistance acting on the parachutist. (2) (b) A student says, \"The weight must be greater than the resistance, because the parachutist is moving down.\" Explain why the student is wrong. (2)",
+            steps: [
+              ["(a) Constant velocity, so resistance = weight $= 72g$", "M1", ""],
+              ["$= 710$ N", "A1", "710 or 706"],
+              ["(b) The velocity is constant, so the acceleration is zero", "B1", ""],
+              ["By Newton's first law the resultant force is zero, so the two forces are equal. A greater weight would make the parachutist speed up", "B1", "Links the force to the acceleration, not to the motion"]] },
+          { v: "D", t: "Tension or thrust?", m: 5,
+            q: "A locomotive pushes a wagon along a straight horizontal track at a constant speed. They are joined by a light horizontal rod. The resistances have magnitudes 1100 N on the locomotive and 320 N on the wagon. (a) Find the force in the rod, and state whether it is a tension or a thrust. (3) (b) Find the driving force of the locomotive. (1) (c) Explain why the rod could not be replaced by a rope. (1)",
+            steps: [
+              ["(a) Wagon: force from the rod $- 320 = 0$", "M1", "The rod is the only thing pushing the wagon forwards"],
+              ["320 N", "A1", ""],
+              ["Thrust: the rod pushes the wagon away from the locomotive", "B1", ""],
+              ["(b) $1100 + 320 = 1420$ N", "B1", ""],
+              ["(c) A rope would go slack: it can pull but it cannot push", "B1", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 3, "A horizontal force of magnitude 42 N pulls a box of mass 14 kg along a rough horizontal floor at a constant speed. Find the coefficient of friction between the box and the floor.",
+        ["B1: friction is 42 N, because the speed is constant", "M1: $42 = \\mu \\times 14g$", "A1: 0.31 (0.31 or 0.306)"], {arch: "m.friction-horizontal"}],
+      [1, 4, "A puck slides in a straight line across smooth horizontal ice at a constant speed of 6 m s$^{-1}$.", [], { parts: [
+        [2, "State the magnitude of the resultant force on the puck, giving a reason.", ["B1: zero", "B1: the velocity is constant, so by Newton's first law there is no resultant force"]],
+        [2, "The puck then moves onto a rough horizontal surface. Describe what happens to its speed, and explain why.", ["B1: the speed decreases until the puck stops", "B1: friction acts opposite to the motion, so there is a resultant force"]]],
+        arch: "m.first-law"}],
+      [2, 6, "The figure shows a suitcase of mass 12 kg at rest on a rough horizontal floor. A strap attached to the suitcase is pulled with a force of 30 N at 20° above the horizontal. The suitcase stays at rest.", [], { parts: [
+        [2, "Find the magnitude of the friction force on the suitcase.", ["M1: $F = 30\\cos 20°$", "A1: 28 N (28 or 28.2)"]],
+        [2, "Find the magnitude of the normal reaction.", ["M1: $R + 30\\sin 20° = 12g$", "A1: 110 N (110 or 107)"]],
+        [2, "Find the least possible value of the coefficient of friction between the suitcase and the floor.", ["M1: $28.19\\ldots \\le \\mu \\times 107.3\\ldots$", "A1: 0.26 (0.26 or 0.263)"]]],
+        arch: "m.friction-horizontal", fig: {w: 500, h: 190, items: [{line: [[20, 160], [480, 160]], c: "text2", w: 2}, {poly: [[210, 160], [290, 160], [290, 116], [210, 116]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [250, 138], t: "12 kg", c: "text", size: 12, b: true}, {vec: [[290, 138], [369.9, 108.9]], c: "accent", w: 2.2}, {text: [389.4, 104.5], t: "30 N", c: "accent", size: 12.5, b: true}, {arc: [290, 138, 52, 0, 20], label: "20°", c: "accent3"}, {line: [[290, 138], [368, 138]], c: "muted", dash: true, w: 1}]}}],
+      [2, 4, "An aircraft of mass 2400 kg flies horizontally in a straight line at a constant speed. The air resistance has magnitude 5200 N. The aircraft is modelled as a particle.", [], { parts: [
+        [2, "Write down the magnitude of the thrust of the engine, and find the magnitude of the lift force.", ["B1: 5200 N", "B1: $2400g = 23\\,500$ N (accept 24 000)"]],
+        [2, "The thrust is increased to 7000 N. Find the acceleration of the aircraft at this instant.", ["M1: $7000 - 5200 = 2400a$", "A1: 0.75 m s$^{-2}$"]]],
+        arch: "m.first-law"}],
+      [2, 5, "The forces $(a\\mathbf{i} + 5\\mathbf{j})$ N, $(4\\mathbf{i} + b\\mathbf{j})$ N and $(-9\\mathbf{i} - 2\\mathbf{j})$ N act on a particle of mass 2 kg, which is in equilibrium.", [], { parts: [
+        [2, "Find the value of $a$ and the value of $b$.", ["M1: $a + 4 - 9 = 0$ and $5 + b - 2 = 0$", "A1: $a = 5$ and $b = -3$"]],
+        [3, "The force $(-9\\mathbf{i} - 2\\mathbf{j})$ N is removed. Find the magnitude of the acceleration of the particle.", ["B1: resultant $9\\mathbf{i} + 2\\mathbf{j}$", "M1: $\\frac{1}{2}\\sqrt{9^2 + 2^2}$", "A1: 4.61 m s$^{-2}$ (awrt 4.6)"]]],
+        arch: "m.first-law"}],
+      [3, 9, "A chest of mass 16 kg stands on rough horizontal ground. The coefficient of friction between the chest and the ground is 0.3. The chest is modelled as a particle.", [], { parts: [
+        [4, "A force of magnitude $P$ newtons pulls the chest upwards at 30° to the horizontal. Find the value of $P$ for which the chest is on the point of sliding.", ["M1: $R + P\\sin 30° = 16g$", "M1: $P\\cos 30° = 0.3R$", "A1: $P(\\cos 30° + 0.3\\sin 30°) = 0.3 \\times 16g$", "A1: 46 (46 or 46.3)"]],
+        [2, "The force now pushes downwards at 30° to the horizontal instead. Find the new value of $P$ for which the chest is on the point of sliding.", ["M1: $R = 16g + P\\sin 30°$, so $P(\\cos 30° - 0.3\\sin 30°) = 0.3 \\times 16g$", "A1: 66 (66 or 65.7)"]],
+        [3, "Show that, if the coefficient of friction were $\\mu$ with $\\mu \\ge \\sqrt{3}$, no push at this angle could move the chest, however large.", ["M1: to slide it needs $P\\cos 30° > \\mu(16g + P\\sin 30°)$", "M1: $P(\\cos 30° - \\mu\\sin 30°) > 16\\mu g$, where the right-hand side is positive", "A1*: if $\\mu \\ge \\sqrt{3}$ then $\\cos 30° - \\mu\\sin 30° \\le 0$, so this is never true"]]],
+        arch: "m.friction-horizontal"}],
+      [3, 8, "A block of mass $m$ is pulled along rough horizontal ground at a constant speed by a light rope with tension $T$, inclined at an angle $\\theta$ above the horizontal. The coefficient of friction between the block and the ground is $\\mu$.", [], { parts: [
+        [4, "Show that $T = \\frac{\\mu mg}{\\cos\\theta + \\mu\\sin\\theta}$.", ["M1: $R = mg - T\\sin\\theta$", "M1: $T\\cos\\theta = \\mu R$", "A1: $T\\cos\\theta = \\mu mg - \\mu T\\sin\\theta$", "A1*: collects $T$ to reach the printed answer"]],
+        [4, "Given that $\\theta$ can change but the block still moves at a constant speed, show that $T$ is least when $\\tan\\theta = \\mu$.", ["M1: $T$ is least when $\\cos\\theta + \\mu\\sin\\theta$ is greatest", "M1: differentiates: $-\\sin\\theta + \\mu\\cos\\theta = 0$", "A1*: $\\tan\\theta = \\mu$", "A1: greatest, not least, because the second derivative $-\\cos\\theta - \\mu\\sin\\theta$ is negative for an acute angle"]]],
+        arch: "m.friction-horizontal"}]
+    ]
+  };
+
 })();
