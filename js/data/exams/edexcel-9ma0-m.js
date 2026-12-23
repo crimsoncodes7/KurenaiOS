@@ -377,4 +377,193 @@
     ]
   };
 
+  /* ================= M7.3 Constant acceleration ================= */
+  L["M7.3"] = {
+    archetypes: [
+      { id: "m.suvat",
+        rules: [
+          "Say which direction is positive. List $s, u, v, a, t$, then pick the equation without the letter you neither know nor want.",
+          "Vertical motion: the acceleration is 9.8 downwards all the way, up and down. One equation covers the whole flight, with $s$ negative for a point below the start.",
+          "The method mark is for a complete equation with every value substituted: write it before you use the calculator.",
+          "Two objects: one clock and one origin. Write each position, then set them equal or subtract for the gap.",
+          "With $g = 9.8$ give 2 or 3 significant figures; reject a negative time and say so."],
+        traps: [
+          {text: "Mixing signs: $u$ upwards positive but $a = +9.8$."},
+          {text: "Using $v = 0$ at the ground. The object hits the ground with a speed; $v = 0$ is at the highest point."},
+          {text: "Using the same $t$ for two objects that start at different times."},
+          {text: "Splitting a flight at the top and forgetting to add the two times."}],
+        variations: [
+          { v: "A", t: "Three points on a road", m: 7,
+            q: "A car moves along a straight horizontal road with constant acceleration $a$ m s$^{-2}$. It passes points $A$, $B$ and $C$ in that order. $AB = 60$ m, $BC = 94$ m, and the car takes 3 seconds from $A$ to $B$ and 4 seconds from $B$ to $C$. Find (a) the value of $a$, (5) (b) the speed of the car at $C$. (2)",
+            steps: [
+              ["(a) $A$ to $B$: $60 = 3u + \\frac{9}{2}a$", "M1 A1", "$u$ is the speed at $A$"],
+              ["$A$ to $C$: $154 = 7u + \\frac{49}{2}a$", "M1 A1", "Both equations start at $A$, so $u$ is the same"],
+              ["Solve: $a = 1$ (and $u = 18.5$)", "A1", ""],
+              ["(b) $v = 18.5 + 1 \\times 7$", "M1", "$v = u + at$ from $A$"],
+              ["$= 25.5$ m s$^{-1}$", "A1", ""]],
+            methods: [
+              {name: "Two equations from A", when: "Always works", lines: [["$60 = 3u + 4.5a$", "M1 A1"], ["$154 = 7u + 24.5a$", "M1 A1"]], rec: true, slip: "Using the speed at $A$ for the stage $B$ to $C$"},
+              {name: "Average speeds", when: "Quick with constant acceleration: the average speed is the speed at the middle TIME", lines: [["Speed 20 at $t = 1.5$ and 23.5 at $t = 5$", "M1 A1"], ["$a = \\frac{23.5 - 20}{3.5} = 1$", "M1 A1 A1"]]}] },
+          { v: "B", t: "Thrown up from a height", m: 8,
+            q: "A ball is thrown vertically upwards with speed 7 m s$^{-1}$ from a window 21 m above horizontal ground. It is modelled as a particle moving freely under gravity. Find (a) the greatest height of the ball above the ground, (3) (b) the speed of the ball as it hits the ground, (2) (c) the time from when the ball is thrown until it hits the ground. (3)",
+            steps: [
+              ["(a) $0 = 7^2 - 2 \\times 9.8s$", "M1", "$v = 0$ at the top"],
+              ["$s = 2.5$", "A1", ""],
+              ["$21 + 2.5 = 23.5$ m", "A1", "Accept 24"],
+              ["(b) $v^2 = 7^2 + 2 \\times (-9.8) \\times (-21)$", "M1", "Whole flight, up positive, $s = -21$"],
+              ["Speed 21 m s$^{-1}$", "A1", "21 or 21.5; positive, because it is a speed"],
+              ["(c) $-21.46\\ldots = 7 - 9.8t$", "M1 A1", "Or $-21 = 7t - 4.9t^2$; $v$ is negative going down"],
+              ["$t = 2.9$ s", "A1", "2.9 or 2.90"]] },
+          { v: "C", t: "Time above a height", m: 5,
+            q: "A firework is fired vertically upwards from the ground with speed 35 m s$^{-1}$. It is modelled as a particle moving freely under gravity. Find the total time for which the firework is more than 40 m above the ground.",
+            steps: [
+              ["$40 = 35t - 4.9t^2$", "M1 A1", "The two times at a height of 40 m"],
+              ["$4.9t^2 - 35t + 40 = 0$, so $t = \\frac{35 \\pm \\sqrt{35^2 - 4 \\times 4.9 \\times 40}}{9.8}$", "dM1", "Solves their quadratic"],
+              ["$t = 1.428\\ldots$ and $t = 5.714\\ldots$", "A1", "Both"],
+              ["$5.714\\ldots - 1.428\\ldots = 4.3$ s", "A1", "4.3 or 4.29"]],
+            methods: [
+              {name: "Use the speed at 40 m", when: "Avoids the quadratic", lines: [["$v^2 = 35^2 - 2 \\times 9.8 \\times 40$, so $v = \\pm 21$", "M1 A1"], ["$-21 = 21 - 9.8t$", "dM1 A1"], ["$t = 4.3$ s", "A1"]], rec: true}] },
+          { v: "D", t: "Two balls that meet, one second apart", m: 6,
+            q: "At time $t = 0$ a ball $A$ is dropped from rest from the top of a tower 50 m high. One second later a ball $B$ is thrown vertically upwards from the foot of the tower with speed 25 m s$^{-1}$. The balls move freely under gravity along the same vertical line. Find the height above the ground at which they meet.",
+            steps: [
+              ["$A$ has fallen $4.9t^2$", "B1", "Time measured from when $A$ is dropped"],
+              ["$B$ has risen $25(t - 1) - 4.9(t - 1)^2$", "M1 A1", "$B$ has moved for $t - 1$ seconds"],
+              ["$4.9t^2 + 25(t - 1) - 4.9(t - 1)^2 = 50$", "M1", "The two distances add to the height of the tower"],
+              ["$34.8t = 79.9$, so $t = 2.295\\ldots$", "A1", "The $t^2$ terms cancel"],
+              ["Height $= 50 - 4.9 \\times 2.295\\ldots^2 = 24$ m", "A1", "24 or 24.2"]],
+            trap: "Using $t$ for both balls gives $25t = 50$, the answer to a different question." },
+          { v: "E", t: "Catching up, and the greatest gap", m: 6,
+            q: "A cyclist moves along a straight road at a constant speed of 6 m s$^{-1}$. As she passes a bus stop, a bus starts from rest there and moves in the same direction with constant acceleration 1.2 m s$^{-2}$. (a) Find the time the bus takes to catch the cyclist. (3) (b) Find the greatest distance between the cyclist and the bus before it catches her. (3)",
+            steps: [
+              ["(a) $6t = \\frac{1}{2} \\times 1.2t^2$", "M1 A1", "Same distance from the bus stop"],
+              ["$t = 10$ s", "A1", "$t = 0$ is the start"],
+              ["(b) The gap grows until the speeds are equal: $1.2t = 6$", "M1", "Or differentiate the gap $6t - 0.6t^2$"],
+              ["$t = 5$: gap $= 6 \\times 5 - 0.6 \\times 5^2$", "M1", ""],
+              ["$= 15$ m", "A1", ""]] }
+        ] },
+      { id: "m.suvat-vector",
+        rules: [
+          "$\\mathbf{v} = \\mathbf{u} + \\mathbf{a}t$ and $\\mathbf{r} = \\mathbf{r}_0 + \\mathbf{u}t + \\frac{1}{2}\\mathbf{a}t^2$. Do not forget $\\mathbf{r}_0$ when the particle does not start at $O$.",
+          "There is no vector form of $v^2 = u^2 + 2as$.",
+          "Use one component to find $t$, then put this $t$ into the other component.",
+          "Moving parallel to $\\mathbf{j}$: the $\\mathbf{i}$-component of $\\mathbf{v}$ is zero. Moving in the direction of $\\mathbf{i} + \\mathbf{j}$: the components are equal AND positive.",
+          "Speed, distance and bearing come last: find the vector first, then use Pythagoras or $\\tan^{-1}$."],
+        traps: [
+          {text: "Using the position vector to decide the direction of motion."},
+          {text: "Taking the displacement as the position at time $t$ when the start is not $O$."},
+          {text: "Two particles meet only if BOTH components agree at the same time. One is not enough."}],
+        variations: [
+          { v: "A", t: "Find the acceleration, then the displacement", m: 6,
+            q: "A particle $P$ moves with constant acceleration. At time $t = 0$ its velocity is $(-\\mathbf{i} + 5\\mathbf{j})$ m s$^{-1}$ and at $t = 4$ seconds its velocity is $(7\\mathbf{i} - \\mathbf{j})$ m s$^{-1}$. Find (a) the magnitude of the acceleration of $P$, (4) (b) the displacement of $P$ during these 4 seconds. (2)",
+            steps: [
+              ["(a) $\\mathbf{a} = \\frac{(7\\mathbf{i} - \\mathbf{j}) - (-\\mathbf{i} + 5\\mathbf{j})}{4}$", "M1", "Change in velocity over time"],
+              ["$= 2\\mathbf{i} - 1.5\\mathbf{j}$", "A1", ""],
+              ["$\\sqrt{2^2 + 1.5^2}$", "M1", ""],
+              ["$= 2.5$ m s$^{-2}$", "A1", ""],
+              ["(b) $\\frac{1}{2}(\\mathbf{u} + \\mathbf{v})t = \\frac{1}{2}(6\\mathbf{i} + 4\\mathbf{j}) \\times 4$", "M1", "Or $\\mathbf{u}t + \\frac{1}{2}\\mathbf{a}t^2$"],
+              ["$= (12\\mathbf{i} + 8\\mathbf{j})$ m", "A1", ""]] },
+          { v: "B", t: "Moving due north: a time, then a position", m: 7,
+            q: "[In this question $\\mathbf{i}$ and $\\mathbf{j}$ are unit vectors due east and due north.] At time $t = 0$ a particle $P$ is at the point with position vector $(\\mathbf{i} + 3\\mathbf{j})$ m, moving with velocity $(6\\mathbf{i} - 4\\mathbf{j})$ m s$^{-1}$. It has constant acceleration $(-1.5\\mathbf{i} + 2\\mathbf{j})$ m s$^{-2}$. (a) Find the time when $P$ is moving due north. (3) (b) Find the position vector of $P$ at this time. (3) (c) State the speed of $P$ at this time. (1)",
+            steps: [
+              ["(a) $\\mathbf{v} = (6 - 1.5t)\\mathbf{i} + (-4 + 2t)\\mathbf{j}$", "M1", "$\\mathbf{v} = \\mathbf{u} + \\mathbf{a}t$"],
+              ["Due north: $6 - 1.5t = 0$", "M1", "$\\mathbf{i}$-component zero"],
+              ["$t = 4$ s", "A1", "Check: the $\\mathbf{j}$-component is $+4$, so north and not south"],
+              ["(b) $\\mathbf{r} = (\\mathbf{i} + 3\\mathbf{j}) + 4(6\\mathbf{i} - 4\\mathbf{j}) + 8(-1.5\\mathbf{i} + 2\\mathbf{j})$", "M1 A1", "Includes the starting position"],
+              ["$= (13\\mathbf{i} + 3\\mathbf{j})$ m", "A1", ""],
+              ["(c) 4 m s$^{-1}$", "B1", ""]] },
+          { v: "C", t: "Show that two particles collide", m: 7,
+            q: "At time $t = 0$ a particle $P$ leaves the origin $O$ with velocity $(2\\mathbf{i} + 6\\mathbf{j})$ m s$^{-1}$ and moves with constant acceleration $(2\\mathbf{i} - 2\\mathbf{j})$ m s$^{-2}$. At the same time a particle $Q$ leaves the point with position vector $(24\\mathbf{i} - 3\\mathbf{j})$ m and moves with constant velocity $(-3\\mathbf{i} + 4\\mathbf{j})$ m s$^{-1}$. Show that $P$ and $Q$ collide, and find the position vector of the point where they collide.",
+            steps: [
+              ["$P$: $\\mathbf{r} = (2t + t^2)\\mathbf{i} + (6t - t^2)\\mathbf{j}$", "M1 A1", "$\\mathbf{u}t + \\frac{1}{2}\\mathbf{a}t^2$"],
+              ["$Q$: $\\mathbf{r} = (24 - 3t)\\mathbf{i} + (-3 + 4t)\\mathbf{j}$", "B1", ""],
+              ["$\\mathbf{i}$: $2t + t^2 = 24 - 3t$, so $t^2 + 5t - 24 = 0$", "M1", "One component set equal"],
+              ["$(t + 8)(t - 3) = 0$, so $t = 3$", "A1", "$t = -8$ is before the start"],
+              ["$\\mathbf{j}$ at $t = 3$: $P$ has $18 - 9 = 9$ and $Q$ has $-3 + 12 = 9$, equal, so they collide", "M1", "The other component must be checked"],
+              ["At $(15\\mathbf{i} + 9\\mathbf{j})$ m", "A1", ""]],
+            trap: "Equal $\\mathbf{i}$-components alone only show that one particle is directly north or south of the other." },
+          { v: "D", t: "Column vectors", m: 6,
+            q: "A particle moves in a plane with constant acceleration. At time $t = 0$ it is at the point $A$ with velocity $\\begin{pmatrix} 5 \\\\ -2 \\end{pmatrix}$ m s$^{-1}$. When $t = 2$ seconds it is at the point $B$, where $\\overrightarrow{AB} = \\begin{pmatrix} 4 \\\\ 6 \\end{pmatrix}$ m. (a) Find the acceleration of the particle. (3) (b) Find the speed of the particle when $t = 4$. (3)",
+            steps: [
+              ["(a) $\\begin{pmatrix} 4 \\\\ 6 \\end{pmatrix} = 2\\begin{pmatrix} 5 \\\\ -2 \\end{pmatrix} + \\frac{1}{2}\\mathbf{a} \\times 2^2$", "M1 A1", ""],
+              ["$\\mathbf{a} = \\begin{pmatrix} -3 \\\\ 5 \\end{pmatrix}$ m s$^{-2}$", "A1", ""],
+              ["(b) $\\mathbf{v} = \\begin{pmatrix} 5 \\\\ -2 \\end{pmatrix} + 4\\begin{pmatrix} -3 \\\\ 5 \\end{pmatrix} = \\begin{pmatrix} -7 \\\\ 18 \\end{pmatrix}$", "M1", ""],
+              ["$\\sqrt{7^2 + 18^2}$", "M1", ""],
+              ["$= 19.3$ m s$^{-1}$", "A1", "awrt 19.3, or $\\sqrt{373}$"]] }
+        ] },
+      { id: "m.suvat-derive", title: "Derive a constant acceleration formula", match: "derive|derivation",
+        rules: [
+          "State where you start: the velocity–time graph, or $\\frac{\\mathrm{d}v}{\\mathrm{d}t} = a$ with $a$ constant.",
+          "From the graph: gradient $= \\frac{v - u}{t}$ gives $v = u + at$, and the area gives the displacement.",
+          "From calculus: integrate, and find each constant from $t = 0$. Without the constants the proof is not complete.",
+          "You may not start from the formula you are asked to prove, or from one you have not derived."],
+        traps: [
+          {text: "Writing \"$+\\,c$\" but never saying why $c = u$: put $t = 0$, $v = u$."},
+          {text: "Quoting $s = ut + \\frac{1}{2}at^2$ to prove $s = \\frac{1}{2}(u + v)t$ when neither has been derived."}],
+        variations: [
+          { v: "A", t: "From the velocity–time graph", m: 5,
+            q: "The figure shows the velocity–time graph of a particle that moves in a straight line with constant acceleration $a$. Its velocity increases from $u$ to $v$ in time $t$, and its displacement in this time is $s$. Use the graph to show that (a) $v = u + at$, (2) (b) $s = ut + \\frac{1}{2}at^2$. (3)",
+            fig: {x: [0, 10], y: [0, 10], w: 440, h: 220, axes: {x: "time", y: "velocity", xt: [{v: 8, label: "t"}], yt: [{v: 3, label: "u"}, {v: 8, label: "v"}]}, items: [{line: [[0, 3], [8, 8]], c: "accent", w: 2.4}, {line: [[8, 0], [8, 8]], c: "muted", dash: true}, {line: [[0, 3], [8, 3]], c: "muted", dash: true}]},
+            steps: [
+              ["(a) The acceleration is the gradient: $a = \\frac{v - u}{t}$", "M1", "States that gradient = acceleration"],
+              ["$at = v - u$, so $v = u + at$", "A1*", ""],
+              ["(b) $s$ is the area: rectangle $ut$ plus triangle $\\frac{1}{2}t(v - u)$", "M1 A1", "Or the trapezium $\\frac{1}{2}(u + v)t$"],
+              ["$v - u = at$, so $s = ut + \\frac{1}{2}at^2$", "A1*", "Uses part (a)"]] },
+          { v: "B", t: "Remove the time", m: 3,
+            q: "A particle moves in a straight line with constant acceleration $a$. Its velocity changes from $u$ to $v$ while its displacement is $s$. Given that $v = u + at$ and $s = \\frac{1}{2}(u + v)t$, show that $v^2 = u^2 + 2as$.",
+            steps: [
+              ["$t = \\frac{v - u}{a}$", "M1", "Makes $t$ the subject"],
+              ["$s = \\frac{1}{2}(u + v) \\times \\frac{v - u}{a}$, so $2as = (v + u)(v - u)$", "M1", "Substitutes to remove $t$"],
+              ["$2as = v^2 - u^2$, so $v^2 = u^2 + 2as$", "A1*", "No slips"]] },
+          { v: "C", t: "By integration", m: 5,
+            q: "A particle moves in a straight line with constant acceleration $a$. At time $t = 0$ it is at the origin and its velocity is $u$. At time $t$ its velocity is $v$ and its displacement from the origin is $s$. Use calculus to show that $s = ut + \\frac{1}{2}at^2$.",
+            steps: [
+              ["$\\frac{\\mathrm{d}v}{\\mathrm{d}t} = a$, so $v = \\int a\\,\\mathrm{d}t = at + c$", "M1", "$a$ is constant"],
+              ["$t = 0$, $v = u$ gives $c = u$, so $v = u + at$", "A1", "The constant must be explained"],
+              ["$s = \\int (u + at)\\,\\mathrm{d}t$", "M1", "$v = \\frac{\\mathrm{d}s}{\\mathrm{d}t}$"],
+              ["$= ut + \\frac{1}{2}at^2 + d$", "A1", ""],
+              ["$t = 0$, $s = 0$ gives $d = 0$, so $s = ut + \\frac{1}{2}at^2$", "A1*", ""]] },
+          { v: "D", t: "Use a formula in a proof", m: 4,
+            q: "A particle moves in a straight line with constant acceleration $a$ and starts with velocity $u$, where $u$ and $a$ are positive. (a) Show that the distance it travels in the third second of its motion is $u + \\frac{5a}{2}$. (3) (b) Write down the distance it travels in the fourth second. (1)",
+            steps: [
+              ["(a) After 3 s: $3u + \\frac{9a}{2}$; after 2 s: $2u + 2a$", "M1 A1", "The third second runs from $t = 2$ to $t = 3$"],
+              ["Subtract: $u + \\frac{5a}{2}$", "A1*", ""],
+              ["(b) $u + \\frac{7a}{2}$", "B1", "Each second is $a$ more than the one before"]] }
+        ] }
+    ],
+    practice: [
+      [1, 4, "A plane starts from rest and moves along a straight horizontal runway with constant acceleration. It takes off when its speed is 70 m s$^{-1}$, after moving 1400 m.", [], { parts: [
+        [2, "Find the acceleration of the plane.", ["M1: $70^2 = 0 + 2a \\times 1400$", "A1: 1.75 m s$^{-2}$"]],
+        [2, "Find the time the plane takes to reach its take-off speed.", ["M1: $1400 = \\frac{1}{2}(0 + 70)t$", "A1: 40 s"]]],
+        arch: "m.suvat"}],
+      [1, 4, "A particle has initial velocity $(4\\mathbf{i} - 3\\mathbf{j})$ m s$^{-1}$ and constant acceleration $(-2\\mathbf{i} + 3\\mathbf{j})$ m s$^{-2}$. Find its speed after 2.5 seconds.",
+        ["M1: $\\mathbf{v} = (4\\mathbf{i} - 3\\mathbf{j}) + 2.5(-2\\mathbf{i} + 3\\mathbf{j})$", "A1: $-\\mathbf{i} + 4.5\\mathbf{j}$", "M1: $\\sqrt{1^2 + 4.5^2}$", "A1: 4.61 m s$^{-1}$ (awrt 4.6)"], {arch: "m.suvat-vector"}],
+      [2, 7, "A stone is thrown vertically downwards with speed 3 m s$^{-1}$ from a bridge 22 m above a river. It is modelled as a particle moving freely under gravity.", [], { parts: [
+        [3, "Find the time the stone takes to reach the river.", ["M1: $22 = 3t + 4.9t^2$", "dM1: solves the quadratic", "A1: 1.8 s (1.8 or 1.83)"]],
+        [2, "Find the speed of the stone as it reaches the river.", ["M1: $v^2 = 3^2 + 2 \\times 9.8 \\times 22$", "A1: 21 m s$^{-1}$ (21 or 21.0)"]],
+        [2, "A second stone is thrown vertically upwards from the bridge with speed 3 m s$^{-1}$. Explain why it reaches the river with the same speed as the first stone.", ["M1: it returns to the level of the bridge moving downwards with speed 3 m s$^{-1}$, or $u^2$ is the same in $v^2 = u^2 + 2as$", "A1: so from there its motion is the same as that of the first stone"]]],
+        arch: "m.suvat"}],
+      [2, 5, "A particle moves in a straight line with constant acceleration $a$. In time $t$ its displacement is $s$ and its velocity changes from $u$ to $v$.", [], { parts: [
+        [3, "Starting from $v = u + at$ and $s = \\frac{1}{2}(u + v)t$, show that $s = vt - \\frac{1}{2}at^2$.", ["M1: $u = v - at$", "M1: $s = \\frac{1}{2}(v - at + v)t$", "A1*: $s = vt - \\frac{1}{2}at^2$"]],
+        [2, "A tram slows down with constant deceleration 1.2 m s$^{-2}$ until it stops. Find the distance it moves in the last 5 seconds.", ["M1: $s = 0 \\times 5 - \\frac{1}{2} \\times (-1.2) \\times 5^2$", "A1: 15 m"]]],
+        arch: "m.suvat-derive"}],
+      [2, 6, "At time $t = 0$ a particle $P$ is at the point with position vector $(2\\mathbf{i} - \\mathbf{j})$ m, moving with velocity $(-3\\mathbf{i} + 7\\mathbf{j})$ m s$^{-1}$. It moves with constant acceleration $(1.5\\mathbf{i} - 0.5\\mathbf{j})$ m s$^{-2}$.", [], { parts: [
+        [4, "Find the speed of $P$ when it is moving in the direction of the vector $\\mathbf{i} + \\mathbf{j}$.", ["M1: $\\mathbf{v} = (-3 + 1.5t)\\mathbf{i} + (7 - 0.5t)\\mathbf{j}$", "M1: $-3 + 1.5t = 7 - 0.5t$", "A1: $t = 5$, so $\\mathbf{v} = 4.5\\mathbf{i} + 4.5\\mathbf{j}$", "A1: 6.36 m s$^{-1}$ (awrt 6.4), or $\\frac{9\\sqrt{2}}{2}$"]],
+        [2, "Find the position vector of $P$ at this time.", ["M1: $(2\\mathbf{i} - \\mathbf{j}) + 5(-3\\mathbf{i} + 7\\mathbf{j}) + 12.5(1.5\\mathbf{i} - 0.5\\mathbf{j})$", "A1: $(5.75\\mathbf{i} + 27.75\\mathbf{j})$ m"]]],
+        arch: "m.suvat-vector"}],
+      [3, 8, "A rocket starts from rest on the ground and moves vertically upwards with constant acceleration 6 m s$^{-2}$ for 10 seconds. The engine then stops, and the rocket moves freely under gravity until it hits the ground.", [], { parts: [
+        [4, "Find the greatest height of the rocket above the ground.", ["M1: at 10 s the speed is 60 m s$^{-1}$ and the height is $\\frac{1}{2} \\times 6 \\times 10^2$", "A1: 300 m", "M1: $0 = 60^2 - 2 \\times 9.8h$", "A1: $300 + 183.6\\ldots = 484$ m (480 or 484)"]],
+        [4, "Find the total time from when the rocket starts to move until it hits the ground.", ["M1: $-300 = 60t - 4.9t^2$", "A1: correct equation", "dM1: solves, or uses the greatest height, to get $t = 16.05\\ldots$", "A1: 26 s (26 or 26.1)"]]],
+        arch: "m.suvat"}],
+      [3, 9, "A car is moving at 27 m s$^{-1}$ along a straight road. A lorry is 40 m in front of the car, moving in the same direction at a constant speed of 15 m s$^{-1}$. At time $t = 0$ the driver of the car brakes, and the car decelerates at a constant 2 m s$^{-2}$. The vehicles are modelled as particles.", [], { parts: [
+        [3, "Show that, while the car is braking, the distance between the vehicles is $(t^2 - 12t + 40)$ m.", ["B1: the lorry moves $15t$", "M1: the car moves $27t - t^2$", "A1*: $40 + 15t - (27t - t^2) = t^2 - 12t + 40$"]],
+        [3, "Hence show that the car does not hit the lorry, and find the least distance between them.", ["M1: $(t - 6)^2 + 4$, or differentiates", "A1: always positive, so they do not collide", "A1: 4 m"]],
+        [3, "In fact the driver takes 0.5 seconds to react before she brakes. Use the model to determine whether the car hits the lorry.", ["M1: in 0.5 s the gap falls by $(27 - 15) \\times 0.5 = 6$ m", "M1: the gap is now $34 + 15t - (27t - t^2) = (t - 6)^2 - 2$", "A1: this is zero or less for some $t$, so the car hits the lorry"]]],
+        arch: "m.suvat"}],
+      [3, 8, "A particle $P$ moves with constant acceleration $(2\\mathbf{i} + q\\mathbf{j})$ m s$^{-2}$. At time $t = 0$ it is at the point with position vector $(3\\mathbf{i} - 2\\mathbf{j})$ m, moving with velocity $(p\\mathbf{i} + 2\\mathbf{j})$ m s$^{-1}$. When $t = 4$ its position vector is $(15\\mathbf{i} - 10\\mathbf{j})$ m.", [], { parts: [
+        [4, "Find the value of $p$ and the value of $q$.", ["M1: $\\mathbf{i}$: $15 = 3 + 4p + 16$", "A1: $p = -1$", "M1: $\\mathbf{j}$: $-10 = -2 + 8 + 8q$", "A1: $q = -2$"]],
+        [4, "Find the time when the direction of motion of $P$ is perpendicular to its direction of motion at $t = 0$.", ["M1: $\\mathbf{v} = (-1 + 2t)\\mathbf{i} + (2 - 2t)\\mathbf{j}$", "M1: perpendicular to $-\\mathbf{i} + 2\\mathbf{j}$: $\\frac{2 - 2t}{-1 + 2t} = \\frac{1}{2}$, or scalar product zero", "A1: $-(-1 + 2t) + 2(2 - 2t) = 0$ (oe)", "A1: $t = \\frac{5}{6}$ s (accept 0.83)"]]],
+        arch: "m.suvat-vector"}]
+    ]
+  };
+
 })();
