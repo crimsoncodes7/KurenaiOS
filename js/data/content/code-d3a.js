@@ -1354,7 +1354,7 @@ static IEnumerable<int> Scores(string line)
 }
 ` + GEN },
     "D3.2-middle": { lesson: "D3.2", title: "The middle of what has arrived", tier: "stretch", minutes: 35, concepts: ["priority-queue", "keep-best"],
-      statement: ["After each new number, the **middle** is the one with as many below it as above it once everything so far is sorted; with an even count, take the **lower** of the two in the middle. Put the middle after each arrival into `middles`.", "`Report` prints the first ten and the sum of them all. A hidden case has 5,000 numbers, where sorting again after each arrival takes too long. Use two queues: the lower half and the upper half."],
+      statement: ["After each new number, the **middle** is the one with as many below it as above it once everything so far is sorted; with an even count, take the **lower** of the two in the middle. Put the middle after each arrival into `middles`.", "`Report` prints the first ten and the sum of them all. A hidden case has 15,000 numbers, where sorting again after each arrival takes too long. Use two queues: the lower half and the upper half."],
       starter: C`int[] numbers = Read();
 var middles = new List<int>();
 
@@ -1370,7 +1370,7 @@ static int[] Read()
 }
 ` + GEN,
       examples: [{ stdin: "5 9 1 7 3", out: "5 5 5 5 5\nsum 25" }, { stdin: "1 2 3 4 5", out: "1 1 2 2 3\nsum 9" }],
-      hidden: [{ stdin: "9 8 7 -6 -6 -6", out: "9 8 8 7 7 -6\nsum 33" }, { stdin: "4", out: "4\nsum 4" }, { stdin: "made 5000 9", out: "34435 34435 34435 26888 34435 26888 34435 34435 34435 26888\nsum 240040016" }],
+      hidden: [{ stdin: "9 8 7 -6 -6 -6", out: "9 8 8 7 7 -6\nsum 33" }, { stdin: "4", out: "4\nsum 4" }, { stdin: "made 15000 9", out: "34435 34435 34435 26888 34435 26888 34435 34435 34435 26888\nsum 733964929" }],
       rules: [{ id: "two", test: function (s) { return (s.match(/new\s+PriorityQueue\s*</g) || []).length >= 2 || /PriorityQueue<[\s\S]*PriorityQueue</.test(s); }, msg: "Use two PriorityQueues, one for each half." }, noUse(/\.Order(By)?(Descending)?\s*\(|\.Sort\s*\(|SortedSet|BinarySearch/, "No sorting: the two halves keep the order you need.")],
       hints: ["`low` holds the smaller half, biggest first (a reversed comparer). `high` holds the bigger half, smallest first. The middle is low.Peek().", "Keep low.Count equal to high.Count, or one more. That is what makes low.Peek() the lower middle.", "For each x: int moved = low.EnqueueDequeue(x, x); high.Enqueue(moved, moved); then, if high.Count > low.Count, move high's smallest back to low."],
       answer: C`int[] numbers = Read();
@@ -3052,6 +3052,678 @@ static (int Computers, (int A, int B)[] Cables) Read()
           rules: [{ id: "find", test: function (s) { return !/Queue<|HashSet/.test(s); }, msg: "Use a parent array, not a search." }],
           hint: "parent[i] = i to begin. For each line compare the two roots, and join them when they differ.",
           answer: head + "int[] parent = Enumerable.Range(0, n).ToArray();\nint spare = 0, groups = n;\nwhile (Console.ReadLine() is string line && line != \"\")\n{\n    int[] p = line.Split(' ').Select(int.Parse).ToArray();\n    int a = Find(p[0]), b = Find(p[1]);\n    if (a == b) { spare++; continue; }\n    parent[b] = a;\n    groups--;\n}\nConsole.WriteLine(" + want + ");\n\nint Find(int x)\n{\n    while (parent[x] != x) x = parent[x];\n    return x;\n}" };
+      } }
+  } });
+
+  /* ================================================================
+     D3.5 Two pointers and sliding windows
+     ================================================================ */
+  K.add({ concepts: {
+    "two-pointers": { name: "In from both ends", lesson: "D3.5", about: "a sorted array, and one end ruled out at each step" },
+    "read-write": { name: "One place reads, one writes", lesson: "D3.5", about: "keep, drop or squash items in the same array" },
+    "fixed-window": { name: "A window of a fixed size", lesson: "D3.5", about: "add the one that enters, take away the one that leaves" },
+    "sliding-window": { name: "A window that grows and shrinks", lesson: "D3.5", about: "the longest or shortest stretch that keeps a rule" },
+    "window-extremes": { name: "The highest in a window", lesson: "D3.5", about: "a line of candidates, with the beaten ones thrown out" }
+  } });
+  /* the playlist of the core page: a row of boxes, the window filled */
+  function rowFig(vals, from, to, cap) {
+    var items = [];
+    vals.forEach(function (v, i) {
+      items.push({ node: "b" + i, t: String(v), at: [30 + i * 52, 26], shape: "box", w: 44, h: 32, fill: i >= from && i <= to ? "accent2" : undefined });
+    });
+    items.push({ text: [30 + from * 52, 60], t: "left", size: 12 }, { text: [30 + to * 52, 60], t: "right", size: 12 });
+    return { fig: { w: 60 + (vals.length - 1) * 52, h: 74, items: items, cap: cap } };
+  }
+  lesson("D3.5", {
+    aqa: "4.4.4.3",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A walk to school takes 9 minutes. Your playlist is fixed, and you may start and stop anywhere: which is the **longest run of songs** that fits?",
+        "The slow answer tries every start and every end. But when one start is finished with, the next one begins almost the same work again.",
+        "Two positions that only ever move **forwards** do it in one pass."
+      ] },
+      run("slow", "every start, every end", C`foreach (int n in new[] { 100, 200, 400 })
+{
+    int[] songs = Enumerable.Range(0, n).Select(i => 1 + i * 7 % 5).ToArray();     // 1 to 5 minutes
+    long added = 0;
+    int longest = 0;
+    for (int from = 0; from < n; from++)
+    {
+        int total = 0;
+        for (int to = from; to < n; to++)
+        {
+            added++;
+            total += songs[to];
+            if (total <= 9) longest = Math.Max(longest, to - from + 1);
+        }
+    }
+    Console.WriteLine($"{n} songs: {added,6:N0} additions, longest {longest}");
+}`),
+      page("Core idea"),
+      { h: "One window, two edges" },
+      { ul: [
+        "A **window** is the stretch from `left` to `right`, both included. Keep one number about it: its total.",
+        "Move `right` on by one and add that song. While the total is too big, take a song off at `left`.",
+        "After that the window is the longest one that **ends here** and fits. Remember the best."
+      ] },
+      rowFig([4, 2, 6, 1, 3, 2], 1, 3, "After the fourth song: 2 + 6 + 1 = 9 fits, three songs long. The 4 has left for good."),
+      run("window", "watch both edges move", C`int[] songs = { 4, 2, 6, 1, 3, 2 };
+int limit = 9, left = 0, total = 0, best = 0;
+for (int right = 0; right < songs.Length; right++)
+{
+    total += songs[right];
+    while (total > limit) total -= songs[left++];
+    best = Math.Max(best, right - left + 1);
+    Console.WriteLine($"{left} to {right}: {string.Join(" ", songs[left..(right + 1)]),-6} = {total}, best {best}");
+}`),
+      { h: "In from both ends" },
+      { ul: [
+        "The other shape starts with one position at **each end** of a **sorted** array. Here: which two prices make exactly 19?"
+      ] },
+      run("ends", "too little: move the left one up; too much: move the right one down", C`int[] prices = { 3, 5, 8, 11, 12, 17 };       // sorted
+int want = 19, left = 0, right = prices.Length - 1;
+while (left < right)
+{
+    int sum = prices[left] + prices[right];
+    Console.Write($"{prices[left]} + {prices[right]} = {sum}: ");
+    if (sum == want) { Console.WriteLine("found"); break; }
+    if (sum < want) { left++; Console.WriteLine("too little"); }
+    else { right--; Console.WriteLine("too much"); }
+}`),
+      { ul: [ "Six prices have 15 pairs. Five were looked at, and the others were **ruled out**, not forgotten. The next page says why." ] },
+      page("Rules"),
+      { h: "Why nothing is missed" },
+      { ul: [
+        "**Both ends.** Say 3 + 17 is too much. Then 17 with anything else left is too much as well, because 3 is the smallest. So 17 can go. Each step rules out one item with **all** its partners.",
+        "**Window.** Say the window from 0 to 2 is too long. Then 0 to 3, 0 to 4 and so on are too long as well, because every song **adds** time. So 0 can go, for every later end.",
+        "Both arguments need something from the data. Without it, the method is wrong, however neat it looks."
+      ] },
+      { table: { head: ["Shape", "Needs", "Moves when"], rows: [
+        ["in from both ends", "a **sorted** array", "the sum is too small (left) or too big (right)"],
+        ["a window that shrinks", "growing the window never makes the total smaller: **no negatives**", "the rule is broken: left; otherwise right"],
+        ["a window of size k", "nothing", "both edges, one step at a time"],
+        ["one reads, one writes", "nothing", "read always; write only when an item is kept"]
+      ] } },
+      { h: "A loop in a loop that is not O(n²)" },
+      run("moves", "count what each edge does over the whole run", C`foreach (int n in new[] { 1_000, 2_000, 4_000 })
+{
+    int[] songs = Enumerable.Range(0, n).Select(i => 1 + i * 7 % 5).ToArray();
+    int left = 0, total = 0, added = 0, dropped = 0;
+    for (int right = 0; right < n; right++)
+    {
+        total += songs[right];
+        added++;
+        while (total > 9)
+        {
+            total -= songs[left++];
+            dropped++;
+        }
+    }
+    Console.WriteLine($"{n} songs: {added} added, {dropped} dropped");
+}`),
+      { ul: [
+        "Do not judge by the shape of the loops. A song is dropped **at most once**, because `left` never goes back.",
+        "So the inner loop runs at most n times in **total**, not n times for each song. Together: at most 2n moves, O(n)."
+      ] },
+      page("Variations"),
+      { h: "One reads, one writes" },
+      run("readwrite", "drop the zeros without a second array", C`int[] readings = { 5, 0, 7, 0, 0, 3 };
+int write = 0;
+for (int read = 0; read < readings.Length; read++)
+    if (readings[read] != 0) readings[write++] = readings[read];
+Console.WriteLine($"{write} kept: {string.Join(" ", readings[..write])}");
+Console.WriteLine($"the whole array: {string.Join(" ", readings)}");`),
+      { ul: [
+        "`write` is never ahead of `read`, so nothing is overwritten before it has been read.",
+        "What lies beyond `write` is left over. `List<T>.RemoveAll` works this way, and then cuts the end off."
+      ] },
+      { h: "A window of a fixed size" },
+      run("fixed", "the best three days in a row", C`int[] steps = { 6, 2, 9, 4, 8, 1, 7 };
+int k = 3, total = 0, best = int.MinValue, bestFrom = 0;
+for (int i = 0; i < steps.Length; i++)
+{
+    total += steps[i];                         // enters
+    if (i >= k) total -= steps[i - k];         // leaves
+    if (i < k - 1) continue;                   // not full yet
+    if (total > best) (best, bestFrom) = (total, i - k + 1);
+}
+Console.WriteLine($"days {bestFrom} to {bestFrom + k - 1}: {best}");`),
+      { h: "The longest stretch without a repeat" },
+      run("norepeat", "the window's memory is a set", C`foreach (string text in new[] { "abcabd", "noon", "aaa" })
+{
+    var inside = new HashSet<char>();
+    int left = 0, best = 0, from = 0;
+    for (int right = 0; right < text.Length; right++)
+    {
+        while (!inside.Add(text[right])) inside.Remove(text[left++]);     // shrink until it goes in
+        if (right - left + 1 > best) (best, from) = (right - left + 1, left);
+    }
+    Console.WriteLine($"{text}: {text.Substring(from, best)}");
+}`),
+      { ul: [ "Any memory will do if you can **add** on the right and **take away** on the left: a total, a set, a dictionary of counts." ] },
+      { h: "The shortest stretch that is enough" },
+      run("shortest", "turn it round: shrink while the rule still HOLDS", C`int[] pages = { 3, 1, 2, 5, 1, 4, 2 };
+int goal = 9, left = 0, total = 0, best = int.MaxValue;
+for (int right = 0; right < pages.Length; right++)
+{
+    total += pages[right];
+    while (total >= goal)
+    {
+        best = Math.Min(best, right - left + 1);      // note it before shrinking
+        total -= pages[left++];
+    }
+}
+Console.WriteLine(best == int.MaxValue ? "never" : $"{best} days");`),
+      { ul: [
+        "**Longest**: shrink while the rule is **broken**, then measure.",
+        "**Shortest**: measure and shrink while the rule **holds**."
+      ] },
+      { h: "Count them all" },
+      run("countall", "how many stretches fit? each end adds the length of its window", C`int[] songs = { 4, 2, 6, 1, 3, 2 };
+int left = 0, total = 0, fits = 0;
+for (int right = 0; right < songs.Length; right++)
+{
+    total += songs[right];
+    while (total > 9) total -= songs[left++];
+    fits += right - left + 1;                  // left..right, left+1..right, … , right..right
+}
+Console.WriteLine($"window: {fits}");
+
+int slow = 0;
+for (int from = 0; from < songs.Length; from++)
+    for (int to = from; to < songs.Length; to++)
+        if (songs[from..(to + 1)].Sum() <= 9) slow++;
+Console.WriteLine($"slow:   {slow}");`),
+      { ul: [ "If 2 6 1 fits, so do 6 1 and 1. And exactly K = (at most K) − (at most K − 1), which is two passes." ] },
+      page("Under the hood"),
+      { h: "The highest in every window" },
+      { ul: [
+        "A total forgets the item that leaves with one subtraction. A **maximum** cannot: when the highest leaves, who is next?",
+        "Keep a line of **candidates**. When a new item arrives, every earlier one that is not higher can go: it is lower, and it will leave first, so it can never be the highest again.",
+        "What is left falls from front to back, and the front is the highest."
+      ] },
+      run("highest", "the candidates, front to back", C`int[] temps = { 3, 1, 4, 1, 5, 9, 2, 6 };
+int k = 3;
+var line = new LinkedList<int>();                       // places, not values
+for (int i = 0; i < temps.Length; i++)
+{
+    while (line.Last != null && temps[line.Last.Value] <= temps[i]) line.RemoveLast();
+    line.AddLast(i);
+    if (line.First!.Value <= i - k) line.RemoveFirst(); // the front has left the window
+    if (i >= k - 1)
+        Console.WriteLine($"{string.Join(" ", temps[(i - k + 1)..(i + 1)])}: highest {temps[line.First!.Value]}, line {string.Join(" ", line.Select(p => temps[p]))}");
+}`),
+      { ul: [
+        "The line holds **places**, so you can tell when the front has left the window.",
+        "A `LinkedList<T>` adds and removes at both ends in O(1). A queue open at both ends is called a **deque**.",
+        "Each item joins once and leaves once: O(n) for all the windows, whatever their size. Turn the comparison round for the lowest."
+      ] },
+      { h: "Where you have met it before" },
+      { ul: [
+        "Merging two sorted halves (12.5) is one position in each.",
+        "Quicksort's partition (12.5) is a read place and a write place.",
+        "Binary search (12.3) also moves two ends towards each other, throwing away **half** at a time and not one."
+      ] },
+      page("Pitfalls"),
+      { h: "The positions are gone after the loop — CS0103" },
+      run("pit-scope", "left and right live only inside the for", C`int[] prices = { 3, 5, 8, 12 };
+for (int left = 0, right = prices.Length - 1; left < right;)
+{
+    if (prices[left] + prices[right] == 13) break;
+    if (prices[left] + prices[right] < 13) left++; else right--;
+}
+Console.WriteLine($"{prices[left]} and {prices[right]}");`),
+      "Declare them before the loop when you need them after it, and use `while`.",
+      { h: "Both ends of an unsorted array" },
+      run("pit-unsorted", "8 + 5 is 13, and it walks past them", C`int[] prices = { 8, 12, 3, 5, 4 };
+int left = 0, right = prices.Length - 1;
+bool found = false;
+while (left < right && !found)
+{
+    int sum = prices[left] + prices[right];
+    if (sum == 13) found = true;
+    else if (sum < 13) left++;
+    else right--;
+}
+Console.WriteLine(found ? "found" : "no pair makes 13");`),
+      "No exception, only a wrong answer. Sort first, or use a set (D3.1) when you need the original places.",
+      { h: "Negative numbers in a shrinking window" },
+      run("pit-negative", "the whole list makes 9, and the window has thrown the front away", C`int[] changes = { 8, 4, -5, 2 };
+int left = 0, total = 0, best = 0;
+for (int right = 0; right < changes.Length; right++)
+{
+    total += changes[right];
+    while (total > 9) total -= changes[left++];
+    best = Math.Max(best, right - left + 1);
+}
+Console.WriteLine($"window {best}, but 8 + 4 - 5 + 2 = {changes.Sum()} is 4 long");`),
+      "8 + 4 is too much **now**, but the −5 would have brought it back. With negatives, use running totals (D3.1).",
+      { h: "Shrinking an empty window — IndexOutOfRangeException" },
+      run("pit-empty", "no window has a total below 0, so left runs off the end", C`int[] songs = { 4, 2 };
+int limit = -1, left = 0, total = 0;
+for (int right = 0; right < songs.Length; right++)
+{
+    total += songs[right];
+    while (total > limit) total -= songs[left++];
+}
+Console.WriteLine(left);`),
+      "Add `left <= right &&` to the condition when the rule might not hold even for an empty window.",
+      { h: "A step where nothing moves" },
+      "If one branch of the `while` moves neither position, the loop never ends. Check that every path does `left++`, `right--` or `break`.",
+      page("Choosing"),
+      { table: { head: ["The question", "Use"], rows: [
+        ["two items of a sorted array that make a total", "in from both ends"],
+        ["the same, unsorted, and the places matter", "a dictionary of what you have seen (D3.1)"],
+        ["the longest or shortest stretch, nothing negative", "a window that grows and shrinks"],
+        ["stretches that make exactly K, negatives allowed", "running totals and a dictionary (D3.1)"],
+        ["every stretch of k items", "a fixed window; for the highest, a line of candidates"],
+        ["many totals of stretches chosen by somebody else", "running totals (D3.1)"],
+        ["remove items from an array in place", "one reads, one writes"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D3.1 the quick idea that failed there was this one, used where it does not hold; 12.5 merging and partition; 12.7 linked lists.",
+        "**Next:** D3.12 compares two texts with a position in each; D3.14 slides a pattern along a text.",
+        "**AQA:** 4.4.4.3: two nested loops are not always O(n²). Count the steps."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Say the window's rule in one sentence **before** you code: *left to right is the longest stretch ending here that fits.*",
+        "Say which fact lets you throw an item away. If you cannot, do not throw it away.",
+        "Use one meaning for the edges everywhere. Here both are inside, so the length is `right - left + 1`.",
+        "Try a window that never opens, one that never closes, and a single item too big by itself."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Two of each at most*, *The best week*, *Spend as much as you can*, *Two kinds of fruit* and *The steady spell*." ] },
+      page("Quick reference"),
+      run("qr", "the longest window that fits, and a pair from both ends", C`int[] xs = { 2, 5, 1, 1, 3 };
+int left = 0, total = 0, best = 0;
+for (int right = 0; right < xs.Length; right++)
+{
+    total += xs[right];
+    while (total > 6) total -= xs[left++];
+    best = Math.Max(best, right - left + 1);
+}
+Console.WriteLine($"longest {best}");
+
+int[] sorted = { 1, 4, 6, 9 };
+int lo = 0, hi = sorted.Length - 1;
+while (lo < hi && sorted[lo] + sorted[hi] != 10)
+    if (sorted[lo] + sorted[hi] < 10) lo++; else hi--;
+Console.WriteLine(lo < hi ? $"{sorted[lo]} + {sorted[hi]}" : "none");`),
+      { ul: [
+        "Both ends: **sorted**. Too little: `left++`. Too much: `right--`.",
+        "Shrinking window: **no negatives**. Longest: shrink while broken. Shortest: shrink while it holds.",
+        "Length `right - left + 1`; stretches ending at `right`: the same number.",
+        "Each edge moves at most n times: O(n), in spite of the inner loop.",
+        "Highest in a window: throw out candidates that are not higher; the front is the answer."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0103", "`left` was declared in the `for`, and the loop is over", "Pitfalls"],
+        ["IndexOutOfRangeException", "the window shrank past empty", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int[] xs = { 1, 2, 4, 7, 9 };
+int left = 0, right = xs.Length - 1, looks = 0;
+while (left < right)
+{
+    looks++;
+    int sum = xs[left] + xs[right];
+    if (sum == 11) break;
+    if (sum < 11) left++; else right--;
+}
+Console.WriteLine($"{xs[left]} {xs[right]} after {looks}");`, why: "1 + 9 is 10, too little. 2 + 9 is 11.", concepts: ["two-pointers"] },
+        { id: "p2", src: C`int[] a = { 4, 4, 6, 6, 6, 9 };
+int write = 1;
+for (int read = 1; read < a.Length; read++)
+    if (a[read] != a[write - 1]) a[write++] = a[read];
+Console.WriteLine($"{write}: {string.Join(" ", a)}");`, why: "Each new value is written once: 4 6 9. The last three places still hold what was there before.", concepts: ["read-write"] },
+        { id: "p3", src: C`int[] xs = { 5, 3, 4, 4, 2 };
+var line = new List<int>();
+foreach (int x in xs)
+{
+    while (line.Count > 0 && line[^1] <= x) line.RemoveAt(line.Count - 1);
+    line.Add(x);
+}
+Console.WriteLine(string.Join(" ", line));`, why: "4 throws out the 3, the second 4 throws out the first (not higher), and 2 joins the end.", concepts: ["window-extremes"] }
+      ],
+      fill: [
+        { id: "f1", q: "The best two days in a row. Fill the gap with the reading that leaves the window.", src: C`int[] xs = { 3, 8, 2, 7, 4 };
+int total = xs[0] + xs[1], best = total;
+for (int i = 2; i < xs.Length; i++)
+{
+    total += xs[i] - @@;
+    best = Math.Max(best, total);
+}
+Console.WriteLine(best);`, out: "11", answer: "xs[i - 2]", concepts: ["fixed-window"] },
+        { id: "f2", q: "The longest stretch with a total of at most 7. Fill the gap with its length.", src: C`int[] xs = { 3, 4, 1, 1, 6 };
+int left = 0, total = 0, best = 0;
+for (int right = 0; right < xs.Length; right++)
+{
+    total += xs[right];
+    while (total > 7) total -= xs[left++];
+    best = Math.Max(best, @@);
+}
+Console.WriteLine(best);`, out: "3", answer: "right - left + 1", concepts: ["sliding-window"] }
+      ],
+      bug: [
+        { id: "b1", q: "It should print the SHORTEST stretch with a total of at least 8: 2 (the 5 and the 4).", src: C`int[] xs = { 2, 1, 5, 4, 1 };
+int left = 0, total = 0, best = int.MaxValue;
+for (int right = 0; right < xs.Length; right++)
+{
+    total += xs[right];
+    while (total >= 8) total -= xs[left++];
+    best = Math.Min(best, right - left + 1);
+}
+Console.WriteLine(best);`, out: "2", fixedText: "prints 2", why: "It measures after shrinking, when the total is already below 8. For the shortest, measure inside the while, before the left item is taken off.", concepts: ["sliding-window"] },
+        { id: "b2", q: "It should find the two numbers that make 10: 4 and 6.", src: C`int[] xs = { 1, 4, 6, 8 };
+int left = 0, right = xs.Length - 1;
+while (left < right && xs[left] + xs[right] != 10)
+    if (xs[left] + xs[right] > 10) left++; else right--;
+Console.WriteLine(left < right ? $"{xs[left]} and {xs[right]}" : "none");`, out: "4 and 6", fixedText: "prints 4 and 6", why: "The moves are the wrong way round. 1 + 8 is too little, so the small end must go up: left++. Too much means right--.", concepts: ["two-pointers"] }
+      ]
+    },
+    flashcards: [
+      ["What must be true of the array before two positions come in from both ends?", "It must be sorted. Otherwise a step can rule out an item that was still needed."],
+      ["A pair from both ends adds up to too much. Which position moves, and why?", "The right one. Its item is too much even with the smallest one left."],
+      ["When is a shrinking window safe for totals?", "When nothing is negative, so making the window longer never makes its total smaller."],
+      ["Why is a window O(n), though it has a while inside a for?", "The left edge never goes back, so the inner loop runs at most n times in all."],
+      ["Longest stretch or shortest stretch: when does the window shrink?", "Longest: while the rule is broken, then measure. Shortest: while the rule holds, measuring first."],
+      ["How long is a window from left to right, both included?", "right − left + 1. That is also how many stretches that fit end at right."],
+      ["What changes when a window of fixed size k moves on by one?", "One item enters and one leaves, so the total needs one addition and one subtraction."],
+      ["What is the read place and write place pattern for?", "Keeping some items of an array in place: read looks at each one, write moves only when one is kept."],
+      ["Why may a candidate for \"highest in the window\" be thrown out?", "A later item is at least as high and will leave the window after it."],
+      ["Stretches that make exactly K, with negative numbers allowed: window or running totals?", "Running totals with a dictionary. A shrinking window may drop items it still needs."]
+    ],
+    quiz: [
+      { q: "A sorted array holds 2 3 7 10, and you want 12. The first sum is 2 + 10. What happens?", opts: ["found: stop at once", "left moves up to 3", "right moves down to 7", "both of them move"], ans: 0, why: "2 + 10 is exactly 12." },
+      { q: "A window looks for the longest stretch with at most 3 different letters. What does it need to remember?", opts: ["every letter of the whole text, sorted", "how many of each letter are inside it", "only the last letter that was added", "the total of the letters' codes"], ans: 1, why: "When a letter leaves, its count goes down, and at zero it is no longer one of the kinds." },
+      { q: "The inner while of a window ran 4 times for one value of right. What follows?", opts: ["the method has become O(n²)", "right has to go back four places", "four items left and never come back", "four stretches were not counted"], ans: 2, why: "Each item is dropped once at most, so the drops add up to n or fewer over the whole run." },
+      { q: "You want the highest reading in each stretch of 1,000 days, over 100,000 days. Which costs least?", opts: ["sort each stretch, then take its end", "scan each stretch from start to end", "one running total for all the days", "a line of candidates, beaten ones out"], ans: 3, why: "Each day joins and leaves the line once, so the size of the stretch does not matter." },
+      { q: "Which change to the data breaks the longest-stretch window?", opts: ["some readings become negative", "some readings become equal", "the readings are sorted first", "the limit is made much larger"], ans: 0, why: "A later negative could bring a total back under the limit after the left items had been dropped." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.5-two": { lesson: "D3.5", title: "Two of each at most", tier: "warm-up", minutes: 15, concepts: ["read-write"],
+      statement: ["The line holds whole numbers in ascending order. Keep at most **two** of each value, in the same array: one place reads and one place writes. Make no second collection.", "Print `N kept`, then the kept numbers separated by spaces. An empty line gives `0 kept` and nothing else."],
+      starter: C`int[] xs = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+int write = 0;
+
+`,
+      examples: [{ stdin: "1 1 1 2 3 3 3 3 4", out: "6 kept\n1 1 2 3 3 4" }],
+      hidden: [{ stdin: "", out: "0 kept" }, { stdin: "5", out: "1 kept\n5" }, { stdin: "7 7 7 7 7", out: "2 kept\n7 7" }, { stdin: "-2 -2 0 0 0 9", out: "5 kept\n-2 -2 0 0 9" }],
+      rules: [noUse(/new\s+(List|HashSet|Dictionary|int\s*\[)|GroupBy|Distinct|\.Where\s*\(/, "Stay in the one array: no list, set, dictionary or query.")],
+      hints: ["For each read: may xs[read] be kept? The first two items always may.", "After that, compare it with xs[write - 2], the last but one that you kept. If they are equal, you have two already.", "if (write < 2 || xs[read] != xs[write - 2]) xs[write++] = xs[read];"],
+      answer: C`int[] xs = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+int write = 0;
+for (int read = 0; read < xs.Length; read++)
+    if (write < 2 || xs[read] != xs[write - 2]) xs[write++] = xs[read];
+
+Console.WriteLine($"{write} kept");
+if (write > 0) Console.WriteLine(string.Join(" ", xs[..write]));` },
+    "D3.5-week": { lesson: "D3.5", title: "The best week", tier: "core", minutes: 20, concepts: ["fixed-window"],
+      statement: ["The starter reads k and the days. Find the k days in a row with the highest total. Print `day D: T`, where D is the first day of that stretch, counted from 1. If two stretches tie, take the earlier. If there are fewer than k days, print `too short`.", "**The budget.** Add 1 to `reads` each time you read an item of `days`; then print `within budget` if `reads` is at most 2 × days, otherwise `over budget`. A hidden case has 20,000 days and stretches of 5,000. Totals may be negative."],
+      starter: C`int k = int.Parse(Console.ReadLine() ?? "1");
+int[] days = Read();
+long reads = 0;
+
+// your code here
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    return p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), -500, 500) : p.Select(int.Parse).ToArray();
+}
+` + GEN,
+      examples: [{ stdin: "3\n6 2 9 4 8 1 7", out: "day 3: 21\nwithin budget" }],
+      hidden: [{ stdin: "4\n1 2 3", out: "too short\nwithin budget" }, { stdin: "2\n-5 -1 -9 -1 -5", out: "day 1: -6\nwithin budget" }, { stdin: "1\n4 9 9", out: "day 2: 9\nwithin budget" }, { stdin: "5000\nmade 20000 41", out: "day 14737: 21490\nwithin budget" }],
+      rules: [noUse(/\.Skip\s*\(|\.\.|\.Sum\s*\(/, "Slide one total along: no Skip, no ranges and no Sum."), uses(/reads\s*(\+\+|\+=)|\+\+reads/, "Count your reads.", "reads")],
+      hints: ["total += days[i]; and, once i >= k, total -= days[i - k]. That is two reads.", "The window is full from i == k - 1 onwards. It began at day i - k + 1, which is i - k + 2 counted from 1.", "Start best at long.MinValue, not 0, and change it only when total > best, so that the earlier of a tie stays."],
+      answer: C`int k = int.Parse(Console.ReadLine() ?? "1");
+int[] days = Read();
+long reads = 0;
+
+long total = 0, best = long.MinValue;
+int bestDay = 0;
+for (int i = 0; i < days.Length; i++)
+{
+    total += days[i];
+    reads++;
+    if (i >= k)
+    {
+        total -= days[i - k];
+        reads++;
+    }
+    if (i >= k - 1 && total > best) (best, bestDay) = (total, i - k + 2);
+}
+Console.WriteLine(bestDay == 0 ? "too short" : $"day {bestDay}: {best}");
+Console.WriteLine(reads <= 2L * days.Length ? "within budget" : "over budget");
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    return p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), -500, 500) : p.Select(int.Parse).ToArray();
+}
+` + GEN },
+    "D3.5-spend": { lesson: "D3.5", title: "Spend as much as you can", tier: "core", minutes: 25, concepts: ["two-pointers"],
+      statement: ["You have a gift card and may buy exactly **two different items** from a price list that is already in ascending order. Get as close to the card's value as you can without passing it.", "Print `A + B = T`, the cheaper one first, or `nothing fits`. If two pairs give the same total, take the pair with the cheaper first item. **The budget:** add 1 to `looks` for each pair you add up, and print `within budget` if `looks` is at most the number of prices, otherwise `over budget`. A hidden list has 12,000 prices."],
+      starter: C`int card = int.Parse(Console.ReadLine() ?? "0");
+int[] prices = Read();
+long looks = 0;
+
+// your code here
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    if (p[0] != "made") return p.Select(int.Parse).ToArray();
+    int[] made = Made(int.Parse(p[1]), int.Parse(p[2]), 1, 1_000_000);
+    Array.Sort(made);
+    return made;
+}
+` + GEN,
+      examples: [{ stdin: "15\n2 3 8 9 11", out: "3 + 11 = 14\nwithin budget" }],
+      hidden: [{ stdin: "4\n2 3 8", out: "nothing fits\nwithin budget" }, { stdin: "10\n1 4 5 6 9", out: "1 + 9 = 10\nwithin budget" }, { stdin: "8\n4 4 20", out: "4 + 4 = 8\nwithin budget" }, { stdin: "7\n7", out: "nothing fits\nwithin budget" }, { stdin: "777777\nmade 12000 59", out: "15598 + 762179 = 777777\nwithin budget" }],
+      rules: [uses(/looks\s*(\+\+|\+=)|\+\+looks/, "Count each pair you add up.", "looks"), noUse(/BinarySearch|HashSet|Dictionary/, "Two positions are enough.")],
+      hints: ["left = 0, right = prices.Length - 1; while (left < right).", "If the sum is more than the card, right--. Otherwise it fits: keep it if it beats the best, then left++ to look for a bigger one.", "Keep it only when sum > best, not >=. left only goes up, so the first pair with a total has the cheaper first item."],
+      answer: C`int card = int.Parse(Console.ReadLine() ?? "0");
+int[] prices = Read();
+long looks = 0;
+
+int left = 0, right = prices.Length - 1, best = -1, first = 0;
+while (left < right)
+{
+    int sum = prices[left] + prices[right];
+    looks++;
+    if (sum > card) { right--; continue; }
+    if (sum > best) (best, first) = (sum, prices[left]);
+    left++;
+}
+Console.WriteLine(best < 0 ? "nothing fits" : $"{first} + {best - first} = {best}");
+Console.WriteLine(looks <= prices.Length ? "within budget" : "over budget");
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    if (p[0] != "made") return p.Select(int.Parse).ToArray();
+    int[] made = Made(int.Parse(p[1]), int.Parse(p[2]), 1, 1_000_000);
+    Array.Sort(made);
+    return made;
+}
+` + GEN },
+    "D3.5-fruit": { lesson: "D3.5", title: "Two kinds of fruit", tier: "core", minutes: 25, concepts: ["sliding-window"],
+      statement: ["Trees stand in a row, one letter a tree for its fruit. You have k baskets, and a basket holds one **kind**, as much of it as you like. Start at any tree and pick from every tree in turn until you meet a kind that has no basket.", "The starter reads k and the row. Print `N trees`, the most you can pick from, and then the row of letters you picked (the first such row if there are several). A long made row is not printed: the starter's `Show` sees to that. A hidden row has 20,000 trees and long stretches."],
+      starter: C`int k = int.Parse(Console.ReadLine() ?? "2");
+string row = Read();
+int from = 0, best = 0;
+
+// your code here: set from and best
+
+Show(from, best);
+
+void Show(int start, int length)
+{
+    Console.WriteLine($"{length} trees");
+    Console.WriteLine(length <= 60 ? row.Substring(start, length) : $"from tree {start}");
+}
+
+static string Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    if (p[0] != "made") return p[0];
+    // a rare Z among many letters from A to H
+    return string.Concat(Made(int.Parse(p[1]), int.Parse(p[2]), 0, 8_000).Select(x => x == 0 ? 'Z' : (char)('A' + x % 8)));
+}
+` + GEN,
+      examples: [{ stdin: "2\nABACCCA", out: "5 trees\nACCCA" }],
+      hidden: [{ stdin: "1\nPPAAAP", out: "3 trees\nAAA" }, { stdin: "3\nABAB", out: "4 trees\nABAB" }, { stdin: "2\nABCABC", out: "2 trees\nAB" }, { stdin: "8\nmade 20000 13", out: "8181 trees\nfrom tree 4447" }],
+      rules: [uses(/Dictionary<\s*char\s*,\s*int\s*>|new\s+int\s*\[/, "Count how many of each letter are in the window.", "counts"), noUse(/Distinct|GroupBy|\.\./, "Keep the counts as the edges move: do not look over the window again.")],
+      hints: ["counts[row[right]] goes up by one as a tree enters. counts.Count is the number of kinds inside.", "While there are more than k kinds: take one from the count of row[left]; when it reaches 0, Remove that letter; left++.", "Then, if right - left + 1 > best, note best and from = left. Only when it is longer, so the first row stays."],
+      answer: C`int k = int.Parse(Console.ReadLine() ?? "2");
+string row = Read();
+int from = 0, best = 0;
+
+var counts = new Dictionary<char, int>();
+int left = 0;
+for (int right = 0; right < row.Length; right++)
+{
+    counts[row[right]] = counts.GetValueOrDefault(row[right]) + 1;
+    while (counts.Count > k)
+    {
+        char gone = row[left++];
+        if (--counts[gone] == 0) counts.Remove(gone);
+    }
+    if (right - left + 1 > best) (best, from) = (right - left + 1, left);
+}
+
+Show(from, best);
+
+void Show(int start, int length)
+{
+    Console.WriteLine($"{length} trees");
+    Console.WriteLine(length <= 60 ? row.Substring(start, length) : $"from tree {start}");
+}
+
+static string Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    if (p[0] != "made") return p[0];
+    // a rare Z among many letters from A to H
+    return string.Concat(Made(int.Parse(p[1]), int.Parse(p[2]), 0, 8_000).Select(x => x == 0 ? 'Z' : (char)('A' + x % 8)));
+}
+` + GEN },
+    "D3.5-steady": { lesson: "D3.5", title: "The steady spell", tier: "stretch", minutes: 40, concepts: ["window-extremes", "sliding-window"],
+      statement: ["A greenhouse is **steady** over a stretch of readings when its highest and its lowest differ by at most d. The starter reads d and the readings. Print `steady N`, the length of the longest steady stretch, and `from I`, where the first such stretch begins, counted from 0.", "A hidden case has 20,000 readings, and most steady stretches in it are hundreds long. Keep two lines of candidates, one for the highest and one for the lowest."],
+      starter: C`int d = int.Parse(Console.ReadLine() ?? "0");
+int[] readings = Read();
+
+// your code here
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    return p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), 0, 1_000) : p.Select(int.Parse).ToArray();
+}
+` + GEN,
+      examples: [{ stdin: "4\n10 1 2 4 7 2 5 6", out: "steady 3\nfrom 1" }],
+      hidden: [{ stdin: "0\n3 3 3 4 4", out: "steady 3\nfrom 0" }, { stdin: "5\n8", out: "steady 1\nfrom 0" }, { stdin: "3\n9 6 3 0 1 2 3", out: "steady 5\nfrom 2" }, { stdin: "995\nmade 20000 67", out: "steady 1438\nfrom 10685" }],
+      rules: [uses(/LinkedList<|Queue<|List<|new\s+int\s*\[/, "Keep a line of candidates for each extreme.", "line"), noUse(/\.Max\s*\(|\.Min\s*\(|SortedSet|SortedDictionary|PriorityQueue/, "No searching the window again: the front of each line is the answer.")],
+      hints: ["Two LinkedList<int> of PLACES. When reading i arrives, remove from the back of `high` every place whose reading is <= readings[i]; from the back of `low` every one whose reading is >= readings[i]. Then add i to both.", "While readings[high.First.Value] - readings[low.First.Value] > d: left++, and remove the front of a line if its place is now below left.", "Then the window from left to i is steady. Note it only when it is longer than the best."],
+      answer: C`int d = int.Parse(Console.ReadLine() ?? "0");
+int[] readings = Read();
+
+var high = new LinkedList<int>();       // places, their readings falling
+var low = new LinkedList<int>();        // places, their readings rising
+int left = 0, best = 0, from = 0;
+for (int i = 0; i < readings.Length; i++)
+{
+    while (high.Last != null && readings[high.Last.Value] <= readings[i]) high.RemoveLast();
+    while (low.Last != null && readings[low.Last.Value] >= readings[i]) low.RemoveLast();
+    high.AddLast(i);
+    low.AddLast(i);
+    while (readings[high.First!.Value] - readings[low.First!.Value] > d)
+    {
+        left++;
+        if (high.First.Value < left) high.RemoveFirst();
+        if (low.First.Value < left) low.RemoveFirst();
+    }
+    if (i - left + 1 > best) (best, from) = (i - left + 1, left);
+}
+Console.WriteLine($"steady {best}");
+Console.WriteLine($"from {from}");
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    return p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), 0, 1_000) : p.Select(int.Parse).ToArray();
+}
+` + GEN }
+  }, cards: {
+    "uD35-ends": { title: "In from both ends", lesson: "D3.5", concepts: ["two-pointers"], kind: "write",
+      vary: function (r, n) {
+        var count = n % 2 === 0, noun = pick(r, ["prices", "weights", "lengths"]);
+        var mk = function (len) { var a = [], v = 1 + r(3); for (var i = 0; i < len; i++) { a.push(v); v += 1 + r(5); } return a; };
+        var f = function (a, w) { var c = 0, p = "none"; for (var i = 0; i < a.length; i++) for (var j = a.length - 1; j > i; j--) if (a[i] + a[j] === w) { c++; if (p === "none") p = a[i] + " " + a[j]; } return count ? String(c) : p; };
+        var a = mk(7), b = mk(6), w = a[1] + a[4], x = b[0] + b[5];
+        var head = "int[] " + noun + " = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nint want = int.Parse(Console.ReadLine() ?? \"0\");\n";
+        return { prompt: "The " + noun + " are sorted and all different. " + (count ? "Print **how many pairs** add up to `want`." : "Print the pair that adds up to `want`, the smaller first, or `none`. If there are several, print the one with the smallest first number.") + " Use one position at each end and a single loop.",
+          label: noun + ": " + (count ? "how many pairs" : "which pair"), params: [noun],
+          starter: head,
+          cases: [{ stdin: a.join(" ") + "\n" + w, out: f(a, w) }, { stdin: b.join(" ") + "\n" + x, out: f(b, x) }, { stdin: "1 2 3 4 5 6\n7", out: f([1, 2, 3, 4, 5, 6], 7) }, { stdin: "4 9\n5", out: f([4, 9], 5) }],
+          rules: [{ id: "one", test: function (s) { return !/HashSet|Dictionary|BinarySearch/.test(s) && (s.match(/\b(for|foreach|while)\s*\(/g) || []).length <= 1; }, msg: "One loop, two positions and no set." }],
+          hint: "Too little: the left one moves up. Too much: the right one moves down." + (count ? " Equal: count it and move both." : ""),
+          answer: head + "int left = 0, right = " + noun + ".Length - 1, found = 0;\nstring pair = \"none\";\nwhile (left < right)\n{\n    int sum = " + noun + "[left] + " + noun + "[right];\n    if (sum == want)\n    {\n        found++;\n        if (pair == \"none\") pair = $\"{" + noun + "[left]} {" + noun + "[right]}\";\n        left++;\n        right--;\n    }\n    else if (sum < want) left++;\n    else right--;\n}\nConsole.WriteLine(" + (count ? "found" : "pair") + ");" };
+      } },
+    "uD35-write": { title: "Read here, write there", lesson: "D3.5", concepts: ["read-write"], kind: "predict",
+      vary: function (r, n) {
+        var bad = 1 + r(3), a = []; for (var i = 0; i < 6; i++) a.push(1 + r(4)); a[1 + r(3)] = bad; a[5] = bad === 3 ? 1 : bad + 1;
+        var kind = n % 2 === 0;
+        return { prompt: "What does this print?", label: kind ? "dropping every " + bad : "dropping repeats side by side", params: [],
+          src: "int[] a = { " + a.join(", ") + " };\nint write = 0;\nfor (int read = 0; read < a.Length; read++)\n    if (" + (kind ? "a[read] != " + bad : "write == 0 || a[read] != a[write - 1]") + ") a[write++] = a[read];\nConsole.WriteLine($\"{write}: {string.Join(\" \", a)}\");",
+          hint: "The whole array is printed. Places from write onwards keep whatever was there." };
+      } },
+    "uD35-fixed": { title: "Slide a window of k", lesson: "D3.5", concepts: ["fixed-window"], kind: "write",
+      vary: function (r, n) {
+        var k = 2 + r(3), low = n % 2 === 0, noun = pick(r, ["rain", "sales", "goals"]);
+        var mk = function (len) { var a = []; for (var i = 0; i < len; i++) a.push(r(20) - 4); return a; };
+        var f = function (a) { var best = null; for (var i = 0; i + k <= a.length; i++) { var s = 0; for (var j = i; j < i + k; j++) s += a[j]; if (best === null || (low ? s < best : s > best)) best = s; } return String(best); };
+        var a = mk(8), b = mk(k), c = mk(6);
+        var head = "int[] " + noun + " = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\n";
+        return { prompt: "Print the " + (low ? "**lowest**" : "**highest**") + " total of any " + k + " numbers in a row. There are at least " + k + ". Keep **one** total and slide it: no inner loop, no `Sum`.",
+          label: (low ? "lowest" : "highest") + " total of " + k + " in a row", params: [noun, String(k)],
+          starter: head,
+          cases: [{ stdin: a.join(" "), out: f(a) }, { stdin: b.join(" "), out: f(b) }, { stdin: c.join(" "), out: f(c) }],
+          rules: [{ id: "slide", test: function (s) { return !/\.Sum\s*\(|\.Skip\s*\(|\.\./.test(s) && (s.match(/\b(for|foreach|while)\s*\(/g) || []).length <= 2; }, msg: "Slide one total along: no Sum, no ranges." }],
+          hint: "Add the one that enters; from place " + k + " on, take away the one " + k + " places back. The totals may be negative.",
+          answer: head + "int total = 0, best = " + (low ? "int.MaxValue" : "int.MinValue") + ";\nfor (int i = 0; i < " + noun + ".Length; i++)\n{\n    total += " + noun + "[i];\n    if (i >= " + k + ") total -= " + noun + "[i - " + k + "];\n    if (i >= " + (k - 1) + ") best = Math." + (low ? "Min" : "Max") + "(best, total);\n}\nConsole.WriteLine(best);" };
+      } },
+    "uD35-window": { title: "Longest or shortest?", lesson: "D3.5", concepts: ["sliding-window"], kind: "write",
+      vary: function (r, n) {
+        var longest = n % 2 === 0, lim = 7 + r(8), noun = pick(r, ["songs", "chapters", "jobs"]);
+        var mk = function (len) { var a = []; for (var i = 0; i < len; i++) a.push(1 + r(7)); return a; };
+        var f = function (a) { var best = 0; for (var i = 0; i < a.length; i++) { var s = 0; for (var j = i; j < a.length; j++) { s += a[j]; var L = j - i + 1; if (longest ? s <= lim && L > best : s >= lim && (!best || L < best)) best = L; } } return String(best); };
+        var a = mk(8), b = mk(7);
+        var head = "int[] " + noun + " = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\n";
+        var move = "total -= " + noun + "[left++];";
+        return { prompt: "Every number is at least 1. Print the length of the **" + (longest ? "longest** stretch whose total is at most " + lim : "shortest** stretch whose total is at least " + lim) + ", or 0 if there is none. Use one window.",
+          label: (longest ? "longest, at most " : "shortest, at least ") + lim, params: [noun, String(lim)],
+          starter: head,
+          cases: [{ stdin: a.join(" "), out: f(a) }, { stdin: b.join(" "), out: f(b) }, longest ? { stdin: "20 20", out: "0" } : { stdin: "1 2", out: "0" }, { stdin: "1 1 1 1 1", out: f([1, 1, 1, 1, 1]) }],
+          rules: [{ id: "window", test: function (s) { return !/\.Sum\s*\(|\.Skip\s*\(|\.\./.test(s); }, msg: "Keep one total as the edges move." }],
+          hint: longest ? "Shrink while the total is over " + lim + ", then measure." : "While the total is at least " + lim + ": measure, then take the left one off.",
+          answer: head + "int left = 0, total = 0, best = 0;\nfor (int right = 0; right < " + noun + ".Length; right++)\n{\n    total += " + noun + "[right];\n" + (longest
+            ? "    while (total > " + lim + ") " + move + "\n    best = Math.Max(best, right - left + 1);\n"
+            : "    while (total >= " + lim + ")\n    {\n        int length = right - left + 1;\n        if (best == 0 || length < best) best = length;\n        " + move + "\n    }\n") + "}\nConsole.WriteLine(best);" };
+      } },
+    "uD35-line": { title: "Who is still a candidate?", lesson: "D3.5", concepts: ["window-extremes"], kind: "predict",
+      vary: function (r, n) {
+        var hi = n % 2 === 0, a = []; for (var i = 0; i < 6; i++) a.push(1 + r(9));
+        return { prompt: "What does this print?", label: "the " + (hi ? "highest" : "lowest") + " in each window of 3", params: [],
+          src: "int[] a = { " + a.join(", ") + " };\nvar line = new LinkedList<int>();\nfor (int i = 0; i < a.Length; i++)\n{\n    while (line.Last != null && a[line.Last.Value] " + (hi ? "<=" : ">=") + " a[i]) line.RemoveLast();\n    line.AddLast(i);\n    if (line.First!.Value <= i - 3) line.RemoveFirst();\n    if (i >= 2) Console.Write(a[line.First!.Value] + \" \");\n}\nConsole.WriteLine($\"| {line.Count} left\");",
+          hint: "A new item throws out every earlier one that is not " + (hi ? "higher" : "lower") + ". The front leaves when it is three places back." };
       } }
   } });
 })();
