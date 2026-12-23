@@ -173,7 +173,7 @@
        answer, last — or the ones its blueprint's shape names (OCR's F201: a
        6 and a 9), with every topic area of the scope asked */
     if (pid) {
-      var due = dueShapes(pid), ext = null, shape = bp.shape || null, exts = [];
+      var due = dueShapes(pid), ext = null, shape = bp.shape || null, exts = [], sect = {};
       DD().bank(pid, E().leaves(a)).forEach(function (it) {
         if (it.extended && shape) { exts.push(it); return; }
         if (it.extended) { if (!ext || rand() < 0.5) ext = it; return; }
@@ -181,10 +181,24 @@
         pool.push({ it: it, w: (0.5 + lw) * (due[it.arch] ? 1.5 : 1) * (it.d === 3 ? 1.2 : 1), r: rand() });
       });
       exts = shape ? extendeds(a, seed, exts, shape.extended) : ext ? [ext] : [];
-      var pr = pick(pool, target - exts.reduce(function (t, x) { return t + x.marks; }, 0), !!(shape && shape.areas));
+      /* a paper in sections (Edexcel's Paper 3: Statistics, then Mechanics)
+         picks each to its own share of the marks and keeps them in order */
+      var left = target - exts.reduce(function (t, x) { return t + x.marks; }, 0), pr = null;
+      var secs = shape && shape.sections ? shape.sections.map(function (s) {
+        return { s: s, pool: pool.filter(function (c) { var n = E().nodeOf(c.it.key); return n && n.paper === s.paper; }) };
+      }).filter(function (x) { return x.pool.length; }) : [];
+      if (secs.length > 1) {
+        var share = secs.reduce(function (t, x) { return t + x.s.marks; }, 0);
+        pr = { picked: [], sum: 0 };
+        secs.forEach(function (x) {
+          var one = pick(x.pool, Math.round(left * x.s.marks / share));
+          if (one.picked.length) sect[pr.picked.length] = x.s.title + " · " + one.sum + " marks";
+          pr.picked = pr.picked.concat(one.picked); pr.sum += one.sum;
+        });
+      } else pr = pick(pool, left, !!(shape && shape.areas));
       exts.forEach(function (x) { pr.picked.push(x); pr.sum += x.marks; });
       return { aid: a.id, seed: seed, kind: "predicted", title: "Predicted paper " + seed, for: a.title, subject: a.subject, board: bp.board, blueprint: bp,
-        questions: number(pr.picked), marks: pr.sum, mins: minsFor(bp, pr.sum), allowed: allowedFor(bp, pr.sum) };
+        questions: number(pr.picked).map(function (q, i) { if (sect[i]) q.section = sect[i]; return q; }), marks: pr.sum, mins: minsFor(bp, pr.sum), allowed: allowedFor(bp, pr.sum) };
     }
     E().leaves(a).forEach(function (k) {
       var info = C().leafInfo(k);

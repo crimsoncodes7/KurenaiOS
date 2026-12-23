@@ -160,6 +160,9 @@
       "Set the calculator: degrees or radians, fractions mode, statistics cleared."
     ]
   };
+  /* Paper 3 is two halves of 50 marks, answered in their own sections */
+  E["edexcel-9ma0-3"] = Object.assign({}, E["board:Edexcel"], { paper: { extended: [], sections: [
+    { paper: "Statistics", title: "Section A: Statistics", marks: 50 }, { paper: "Mechanics", title: "Section B: Mechanics", marks: 50 }] } });
   E["edexcel-9ma0-pure-mock"] = Object.assign({}, E["board:Edexcel"], {
     glance: E["board:Edexcel"].glance.concat([["This mock", "Pure only: all of AS Pure, and the A2 chapters on algebraic methods, sequences and series, functions and graphs, radians, trigonometric functions, further trigonometry and 3D vectors"]]),
     /* the school's mock list (told 17 November 2026) */

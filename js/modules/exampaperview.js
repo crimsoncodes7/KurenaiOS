@@ -293,7 +293,7 @@
       ocr(paper) ? el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• The total mark for this paper is " + paper.marks + "." }),
         el("div", { text: "• The marks for each question are shown in brackets [ ]." }), el("div", { text: paper.format ? "• Every question is about " + (paper.org || "one organisation") + "." : "• There are " + paper.questions.length + " questions. They get longer through the paper." })]) :
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Information" }), el("div", { text: "• There are " + paper.questions.length + " questions. The total mark is " + paper.marks + "." }),
-        el("div", { text: "• The marks for each question are shown in brackets." }), el("div", { text: "• Questions get longer through the paper." })]),
+        el("div", { text: "• The marks for each question are shown in brackets." }), el("div", { text: paper.questions.some(function (q) { return q.section; }) ? "• Questions get longer through each section." : "• Questions get longer through the paper." })]),
       el("div", { class: "k-ex-cover-sec" }, [el("b", { text: "Advice" }), el("div", { text: "• Read each question carefully. Keep an eye on the time: about " + (Math.round(bp.perMark * 10) / 10) + " minutes a mark." })]),
       el("div", { class: "k-ex-cover-grid" }, (ocr(paper) ? paper.questions : paper.questions.slice(0, 48)).map(function (q) { return el("span", { text: "Q" + q.n }); }))
     ].forEach(function (n) { cover.body.appendChild(n); });
@@ -302,6 +302,7 @@
     if (paper.context) units.push({ est: 90, build: function () { return el("p", { class: "k-ex-pcontext", "data-ui": "exams.pcontext", text: paper.context }); } });
     paper.questions.forEach(function (q) {
       var lead = true;
+      if (q.section) units.push({ keep: true, est: 40, build: function () { return el("p", { class: "k-ex-psection", "data-ui": "exams.psection" }, [el("b", { text: q.section })]); } });
       if (q.ctx || q.fig) { units.push({ keep: ocr(paper), est: 50 + (q.fig ? 300 : 0), build: function () { return el("div", { class: "k-ex-su" }, [el("b", { class: "k-ex-pq-n", text: String(q.n) }),
         el("div", {}, [q.ctx ? html("div", "k-ex-pq-ctx k-prose", rich(q.ctx)) : null, figEl(q.fig)].filter(Boolean))]); } }); lead = false; }
       q.parts.forEach(function (p, j) {

@@ -834,6 +834,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-ptable[data-plain] td:nth-child(n) { font: inherit; white-space: normal; }
 .k-ex-ptable[data-plain] td[data-word] { white-space: nowrap; }
 .k-ex-ptable td[data-blank] { min-inline-size: var(--sp-40); }
+.k-ex-psection { margin: 0 0 var(--sp-12); padding-block-end: var(--sp-5); border-block-end: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-14) / 1.5 Arial, Helvetica, sans-serif; }
 .k-ex-pcontext { margin: 0 0 var(--sp-12); padding: var(--sp-8); border: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-13) / 1.5 Arial, Helvetica, sans-serif; }
 .k-ex-tq-case { max-inline-size: 72ch; color: var(--text-2); }
 .k-ex-tq-case p { margin: var(--sp-6) 0 0; line-height: 1.6; }
