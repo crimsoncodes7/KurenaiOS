@@ -197,4 +197,90 @@
       [3, 4, "This procedure exchanges the values of two integer variables without using a third. State the output of the program, and explain the last value.", ["`11 6` (1)", "In the second call, `a` and `b` are both references to the same variable, `r` (1)", "a = a + b makes r 12, then b = a - b makes r 12 - 12 = 0, and the last line leaves it at 0 (1)", "`0` (1)"], { arch: "cs.value-reference", code: ["static void Mix(ref int a, ref int b)", "{", "    a = a + b;", "    b = a - b;", "    a = a - b;", "}", "", "int p = 6, q = 11;", "Mix(ref p, ref q);", "Console.WriteLine(p + \" \" + q);", "int r = 6;", "Mix(ref r, ref r);", "Console.WriteLine(r);"] }]
     ]
   };
+
+  /* ================= 4.1.1.12 Returning a value from a subroutine ================= */
+  L["4.1.1.12"] = {
+    archetypes: [
+      { id: "cs.return-trace", title: "Trace an algorithm that calls a function", match: "trace .*(function|returned)",
+        rules: ["Work out the function's value first, then write that value where the call stood.",
+          "RETURN ends the subroutine at once, even in the middle of a loop. Nothing after it in that call is executed.",
+          "A call inside a call: do the inner one first. Its value is the outer one's argument.",
+          "Every call starts afresh: the function's own variables begin again.",
+          "Returning is not outputting. The output column changes only when an OUTPUT statement is executed."],
+        traps: [{ text: "Carrying on with the loop after RETURN has been executed. A search that returns on the first match never looks at the rest of the array." }],
+        variations: [
+          { v: "A", t: "Complete a trace table", m: 4,
+            code: ["SUBROUTINE Points(Steps)", "  IF Steps ≥ 10000 THEN", "    RETURN 5", "  ENDIF", "  IF Steps ≥ 6000 THEN", "    RETURN 2", "  ENDIF", "  RETURN 0", "ENDSUBROUTINE", "", "Total ← 0", "FOR d ← 0 TO 4", "  P ← Points(Walk[d])", "  IF P = 0 THEN", "    Total ← Total - 1", "  ELSE", "    Total ← Total + P", "  ENDIF", "ENDFOR", "OUTPUT Total"],
+            q: "The array `Walk` holds [6200, 11050, 5999, 10000, 3100], indexed from 0. Trace the main program, showing the values of `d`, `P` and `Total`, and state the output.",
+            try: [{ "trace": { "code": "SUBROUTINE Points(Steps)\n  IF Steps ≥ 10000 THEN\n    RETURN 5\n  ENDIF\n  IF Steps ≥ 6000 THEN\n    RETURN 2\n  ENDIF\n  RETURN 0\nENDSUBROUTINE\n\nTotal ← 0\nFOR d ← 0 TO 3\n  P ← Points(Walk[d])\n  IF P = 0 THEN\n    Total ← Total - 1\n  ELSE\n    Total ← Total + P\n  ENDIF\nENDFOR", "lang": "pseudo", "cols": ["d", "P", "Total"], "rows": [["", "", "0"], ["0", "0", "-1"], ["1", "2", "1"], ["2", "5", "6"], ["3", "0", "5"]], "given": [[0, 2]], "cap": "Another week: Walk = [5000, 6000, 12000, 900]. Each row is one pass of the loop." } }],
+            steps: [["`d` runs 0, 1, 2, 3, 4.", "MP1", ""],
+              ["`P` is 2, 5, 0, 5, 0.", "MP2", "11050 returns 5 and never reaches the second test; 10000 ≥ 10000 is True"],
+              ["`Total` is 0, then 2, 7, 6, 11, 10.\n\n| d | P | Total |\n|---|---|---|\n|  |  | 0 |\n| 0 | 2 | 2 |\n| 1 | 5 | 7 |\n| 2 | 0 | 6 |\n| 3 | 5 | 11 |\n| 4 | 0 | 10 |", "MP3", "One mark off for every 0"],
+              ["The output is 10.", "MP4", "Output once, after the loop"]] },
+          { v: "B", t: "A return inside a loop", m: 3,
+            code: ["SUBROUTINE FirstOver(T)", "  FOR i ← 0 TO 5", "    IF Rain[i] > T THEN", "      RETURN i", "    ENDIF", "  ENDFOR", "  RETURN -1", "ENDSUBROUTINE"],
+            q: "`Rain` holds [3, 8, 2, 14, 8, 20], indexed from 0. For each of the calls `FirstOver(7)`, `FirstOver(13)` and `FirstOver(25)`, state the value returned and the number of elements that are compared with `T`.",
+            steps: [["`FirstOver(7)` returns 1, after 2 comparisons.", "MP1", "8 > 7 at index 1: the loop is abandoned"],
+              ["`FirstOver(13)` returns 3, after 4 comparisons.", "MP2", "It returns the index, not the value 14"],
+              ["`FirstOver(25)` returns −1, after 6 comparisons.", "MP3", "The loop finishes, so the last line is reached"]] },
+          { v: "C", t: "Calls inside calls", m: 3,
+            code: ["SUBROUTINE Gap(a, b)", "  IF a > b THEN", "    RETURN a - b", "  ENDIF", "  RETURN b - a", "ENDSUBROUTINE", "", "OUTPUT Gap(20, Gap(Gap(3, 10), Gap(8, 2)))"],
+            q: "State the value returned by each call of `Gap`, in the order in which the calls finish, and the value output.",
+            steps: [["`Gap(3, 10)` returns 7 and `Gap(8, 2)` returns 6.", "MP1", "The innermost calls, from left to right"],
+              ["`Gap(7, 6)` returns 1.", "MP2", "Its arguments are the two values just returned"],
+              ["`Gap(20, 1)` returns 19, which is output.", "MP3", "Four calls altogether, one output"]] },
+          { v: "D", t: "A function in the condition of a loop", m: 4,
+            code: ["SUBROUTINE HasSeven(N)", "  WHILE N > 0", "    IF N MOD 10 = 7 THEN", "      RETURN True", "    ENDIF", "    N ← N DIV 10", "  ENDWHILE", "  RETURN False", "ENDSUBROUTINE", "", "x ← 268", "WHILE NOT HasSeven(x)", "  x ← x + 1", "ENDWHILE", "OUTPUT x"],
+            q: "`N` is passed by value. State the value returned each time `HasSeven` is called and the value output by the program. Explain why `x` is not changed by the statement `N ← N DIV 10`.",
+            steps: [["`HasSeven(268)` and `HasSeven(269)` both return False.", "MP1", "No digit is 7"],
+              ["`HasSeven(270)` returns True.", "MP2", "N becomes 27, and 27 MOD 10 = 7"],
+              ["The output is 270.", "MP3", "The loop stops, so x is not increased again"],
+              ["`N` is a copy of `x`, because it is passed by value. Dividing `N` down to 0 leaves `x` alone.", "MP4", "Passed by reference, `x` would be 0 after the first call"]] }
+        ] },
+      { id: "cs.return-write", title: "Write or correct a subroutine that returns a value or several", match: "(write|correct).*(function|returns)",
+        rules: ["Every route through the function must reach a `return`, and the value must be of the type in the heading.",
+          "Searching or checking a list? Return early when the answer is certain; return the other answer AFTER the loop, never in an `else` inside it.",
+          "Asked to RETURN a value? Do not output it. The caller decides what to do with it.",
+          "Several results: return them together as a tuple, record or array, or give them to the caller through by-reference parameters (`out` in C#).",
+          "In the caller, use the value: store it, output it or test it. A function called as a lone statement throws its value away."],
+        traps: [{ text: "`if (found) return true; else return false;` inside the loop: the function always ends on its first pass, so only the first element is ever checked." }],
+        variations: [
+          { v: "A", t: "Write a function that counts", m: 4,
+            q: "Write a C# function `CountDoubles` that takes a word and returns the number of places where two letters next to each other are the same. For example, \"bookkeeper\" returns 3 and \"a\" returns 0.",
+            steps: [["`static int CountDoubles(string word)`", "MP1", "The parameter's type and the return type"],
+              ["`int count = 0;` and `for (int i = 0; i < word.Length - 1; i++)`", "MP2", "Stop one before the end, because each pass looks at i + 1"],
+              ["`if (word[i] == word[i + 1]) count++;`", "MP3", "oo, kk, ee"],
+              ["`return count;` after the loop\n\n```cs\nstatic int CountDoubles(string word)\n{\n    int count = 0;\n    for (int i = 0; i < word.Length - 1; i++)\n    {\n        if (word[i] == word[i + 1]) count++;\n    }\n    return count;\n}\n```", "MP4", "R. `Console.WriteLine(count)`"]] },
+          { v: "B", t: "Find the return that comes too soon", m: 3,
+            code: ["static bool AllPaid(bool[] paid)", "{", "    foreach (bool p in paid)", "    {", "        if (p) return true;", "        else return false;", "    }", "    return true;", "}"],
+            q: "This function should return true only if every element of `paid` is true. State the value it returns for the array { true, false, true }, explain the error, and correct the body of the loop.",
+            steps: [["It returns true.", "MP1", "It should be false"],
+              ["Both branches return, so the function always ends on the first pass: only `paid[0]` is ever checked.", "MP2", "One true element cannot prove that all are true"],
+              ["`if (!p) return false;` with no `else`. The `return true;` after the loop then means that no false element was found.", "MP3", "Return early only when the answer is certain"]] },
+          { v: "C", t: "Return two results", m: 3,
+            q: "Write a C# subroutine `SplitTime` that is given a number of minutes, such as 500, and gives the caller both the whole hours and the minutes left over (8 and 20). Include a call to it.",
+            steps: [["A heading with two results, for example `static (int Hours, int Minutes) SplitTime(int total)`.", "MP1", "One tuple holding two integers"],
+              ["`return (total / 60, total % 60);`", "MP2", "Integer division, then the remainder"],
+              ["`var (h, m) = SplitTime(500);`", "MP3", "The caller stores both"]],
+            methods: [{ name: "Return a tuple", rec: true, when: "The two results belong together and are both wanted. The heading shows them clearly.", lines: [["`static (int Hours, int Minutes) SplitTime(int total)`", "MP1"], ["`return (total / 60, total % 60);`", "MP2"], ["`var (h, m) = SplitTime(500);`", "MP3"]] },
+              { name: "Use by-reference parameters", when: "The returned value is needed for something else, such as whether it worked. This is how `int.TryParse` does it.", lines: [["`static void SplitTime(int total, out int hours, out int minutes)`", "MP1"], ["`hours = total / 60; minutes = total % 60;`", "MP2"], ["`SplitTime(500, out int h, out int m);`", "MP3"]], slip: "`out` must be written in the call as well as in the heading." }] },
+          { v: "D", t: "Output is not return", m: 3,
+            code: ["static void Tax(double pay)", "{", "    Console.WriteLine(pay * 0.2);", "}", "", "double net = 1500 - Tax(1500);"],
+            q: "Explain why the last line of this C# program will not compile, and rewrite the subroutine so that `net` is given the value 1200.",
+            steps: [["`Tax` is a procedure (`void`): it displays the tax but returns nothing, so there is no value to subtract from 1500.", "MP1", "A call in an expression needs a returned value"],
+              ["`static double Tax(double pay)`", "MP2", "The return type is changed"],
+              ["`return pay * 0.2;` in place of the output statement.", "MP3", "1500 − 300 = 1200"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "`Distance(3, 8)` returns 5. State the value of the expression `Distance(3, 8) * 2 + 1`.", ["11 (1)"], { arch: "cs.return-trace" }],
+      [1, 1, "State what happens to the remaining statements of a subroutine when a RETURN statement is executed.", ["They are not executed: the subroutine ends and control goes back to the calling routine (1)"], { arch: "cs.return-trace" }],
+      [2, 2, "A student expects this C# program to display `ZOE`, but it displays `zoe`. Explain why, and correct the second line.", ["`ToUpper` returns a new string, and the program does not use the returned value; `name` itself is not changed (1)", "`name = name.ToUpper();` (1)"], { arch: "cs.return-write", code: ["string name = \"zoe\";", "name.ToUpper();", "Console.WriteLine(name);"] }],
+      [2, 4, "`Trip` holds [2, 5, 1, 3], indexed from 0. Trace the main program, showing the value returned by each call of `Fare` and the value of `Total` after each pass, and state the output.", ["Fares returned: 190 for 2 zones and 300 for 5 zones (1)", "150 for 1 zone and 230 for 3 zones (1)", "`Total`: 190, 490, 640, 870 (1)", "Output: 870 (once) (1)"], { arch: "cs.return-trace", code: ["SUBROUTINE Fare(Zones)", "  Cost ← 150", "  IF Zones = 1 THEN", "    RETURN Cost", "  ENDIF", "  Cost ← Cost + 40 * (Zones - 1)", "  IF Cost > 300 THEN", "    RETURN 300", "  ENDIF", "  RETURN Cost", "ENDSUBROUTINE", "", "Total ← 0", "FOR k ← 0 TO 3", "  Total ← Total + Fare(Trip[k])", "ENDFOR", "OUTPUT Total"] }],
+      [2, 2, "A function `SeatOf(Name)` searches an array of passengers, indexed from 0, and returns the index at which the name was found. If the name is not in the array, it returns −1. Explain why 0 would be a poor choice instead of −1, and state what the calling routine must do with the returned value.", ["0 is a real index: the caller could not tell \"found at index 0\" from \"not found\" (1)", "Check whether it is −1 before using it as an index (1)"], { arch: "cs.return-write" }],
+      [2, 3, "State the values returned by the three calls of `Next`, in the order in which the calls finish, when `Next(Next(Next(6)))` is evaluated.", ["`Next(6)` returns 3 (1)", "`Next(3)` returns 10 (1)", "`Next(10)` returns 5 (1)"], { arch: "cs.return-trace", code: ["SUBROUTINE Next(n)", "  IF n MOD 2 = 0 THEN", "    RETURN n DIV 2", "  ENDIF", "  RETURN 3 * n + 1", "ENDSUBROUTINE"] }],
+      [3, 5, "Write a C# function `LongestRun` that takes a string and returns the length of its longest run of the same character. For example, \"aabbbbc\" returns 4, \"abc\" returns 1 and the empty string returns 0.", ["Heading `static int LongestRun(string s)`, and 0 returned for an empty string (1)", "Loops through the characters, comparing each with the one before it, without going outside the string (1)", "Adds 1 to the current run when they are the same, and sets it back to 1 when they differ (1)", "Keeps the longest run found so far, including a run at the very end of the string (1)", "Returns the longest run after the loop (1)"], { arch: "cs.return-write" }],
+      [3, 3, "A card reader's subroutine must give the calling routine both a Boolean, which says whether a payment was accepted, and the card's new balance. Write C# for a subroutine `Pay` that takes the balance and the price. A payment is accepted only if the balance is at least the price; otherwise the balance stays the same.", ["Interface with two results, e.g. `static (bool Ok, double Balance) Pay(double balance, double price)` // `static bool Pay(double balance, double price, out double newBalance)` (1)", "`if (balance >= price)` gives back true and `balance - price` (1)", "Otherwise gives back false and the unchanged balance (1)"], { arch: "cs.return-write" }]
+    ]
+  };
 })();
