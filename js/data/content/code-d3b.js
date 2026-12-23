@@ -1922,7 +1922,7 @@ static int[] Read()
 ` + GEN,
       examples: [{ stdin: "4 1 5 2 3", out: "33 steps: 3 6 9 15" }],
       hidden: [{ stdin: "12", out: "0 steps:" }, { stdin: "7 7", out: "14 steps: 14" }, { stdin: "1 1 1 1 1 1 1 1", out: "24 steps: 2 2 2 2 4 4" }, { stdin: "100 1 50 2 25 4 12", out: "361 steps: 3 7 19 44 94 194" }, { stdin: "made 30000 9", out: "1980565189 steps: 4 6 7 8 8 8" }],
-      rules: [uses(/PriorityQueue<|Queue</, "Keep the files in a heap: a PriorityQueue.")],
+      rules: [],
       hints: ["The two smallest go together, always. The joined file goes back in with its new size.", "new PriorityQueue<int, int>(files.Select(f => (f, f))) puts them all in at once.", "While the heap holds more than one: take two out, add the sum to least, note it if firstSix has fewer than six, and put it back."],
       answer: C`int[] files = Read();
 long least = 0;
@@ -2072,7 +2072,7 @@ static (int LastDay, int Fine)[] Read()
     "tightest-first": { name: "The tightest choice first", lesson: "D3.9", about: "decide first where the fewest options are left" }
   } });
   lesson("D3.9", {
-    aqa: "4.4.4.1",
+    aqa: "4.4.4.4",
     notes: [
       page("The problem it solves"),
       { ul: [
@@ -2400,7 +2400,7 @@ int Ways(int i, int sum, bool cut)
       { ul: [
         "**Back:** 12.6 stack frames; 12.12 depth-first search; D3.3 the trie, which tells a word search at once that no word goes on like this.",
         "**Next:** D3.10 keeps \"who is used\" in one integer; D3.11 remembers half-made answers that come back; D3.16 puts a whole timetable together this way.",
-        "**AQA:** 4.4.4.1 is about how the time grows, and exponential time is what you see here. The method itself goes beyond the specification."
+        "**AQA:** 4.4.4.4 calls a problem **intractable** when no algorithm solves it in polynomial time. Searches like this one, with a good rule of thumb for the order, are how such problems are attacked in practice."
       ] },
       page("Good practice"),
       { ul: [
@@ -2778,6 +2778,552 @@ bool Solve()
         return { prompt: "Each person needs a room of their own. " + who.map(function (w, i) { return w + ": " + opts[i].join(", "); }).join("; ") + ". The **" + taken + "** room has just been given to somebody else. For whom should the search choose next? Write the name.",
           label: who.map(function (w, i) { return w + " " + opts[i].map(function (o) { return o.slice(0, 2); }).join("/"); }).join(", ") + ", without " + taken, params: [], answer: who[least], accept: ["^" + who[least] + "$"], ci: true,
           hint: "Cross out the room that is gone, and count what each person has left. The fewest options come first." };
+      } }
+  } });
+
+  /* ================================================================
+     D3.10 Bit manipulation
+     ================================================================ */
+  /* eight boxes, bit 7 on the left; the ones in `set` are filled */
+  function bits(rows, cap) {
+    var items = [];
+    for (var b = 0; b < 8; b++) items.push({ text: [118 + (7 - b) * 40, 12], t: String(b), size: 12, c: "muted" });
+    rows.forEach(function (row, k) {
+      var y = 26 + k * 44;
+      items.push({ text: [46, y + 17], t: row[0], size: 13, c: "text" });
+      for (var b = 0; b < 8; b++) {
+        var on = (row[1] >> b) & 1, x = 100 + (7 - b) * 40;
+        items.push({ poly: [[x, y], [x + 36, y], [x + 36, y + 34], [x, y + 34]], close: true, c: on ? "good" : "muted", fill: on ? "good" : null, alpha: 0.18 });
+        items.push({ text: [x + 18, y + 17], t: String(on), size: 14, b: !!on, c: on ? "good" : "muted" });
+      }
+    });
+    return { fig: { w: 430, h: 34 + rows.length * 44, items: items, cap: cap } };
+  }
+  K.add({ concepts: {
+    "integer-sets": { name: "A set in one integer", lesson: "D3.10", about: "bit i is 1 when i is a member: join, meet and take away in one step" },
+    "walk-bits": { name: "Walk the members", lesson: "D3.10", about: "the lowest 1, its place, and taking it off" },
+    "every-subset": { name: "Every subset by counting", lesson: "D3.10", about: "the numbers 0 to 2ⁿ − 1 are all the sets" },
+    "xor-cancels": { name: "Pairs cancel", lesson: "D3.10", about: "x ^ x is 0, in any order" }
+  } });
+  lesson("D3.10", {
+    aqa: "4.5.4.1",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Which hours is everybody free? Which of these words share no letter? Which people together know all six languages?",
+        "All three ask about **small sets**, thousands of times over. With `HashSet` each question walks through the members of a set, one by one.",
+        "If the members are whole numbers from 0 to 31, a set fits into **one `int`**. Then one machine step answers for all members at once."
+      ] },
+      run("problem", "when are both free? as sets, and as two numbers", C`var ana = new HashSet<int> { 9, 10, 11, 14, 15 };
+var ben = new HashSet<int> { 10, 11, 12, 15, 16 };
+int looks = 0;
+var both = new List<int>();
+foreach (int hour in ana)
+{
+    looks++;
+    if (ben.Contains(hour)) both.Add(hour);
+}
+Console.WriteLine($"{string.Join(" ", both)}, after {looks} lookups");
+
+int a = 0, b = 0;
+foreach (int hour in ana) a |= 1 << hour;
+foreach (int hour in ben) b |= 1 << hour;
+int common = a & b;                                      // one step, however many hours
+Console.WriteLine(string.Join(" ", Enumerable.Range(0, 24).Where(h => (common >> h & 1) == 1)));`),
+      { ul: [ "12.2 taught the operators and how to set, clear and test one bit. Here a whole integer **is** a set. It is often called a **bitmask**, or a mask." ] },
+      page("Core idea"),
+      { ul: [
+        "Bit i is 1 when i is a member. The empty set is 0. The set { 0, 2, 3, 6 } is 1 + 4 + 8 + 64 = 77.",
+        "`1 << i` is the set with the single member i. Everything else is made from it."
+      ] },
+      bits([["a", 77], ["b", 25], ["a & b", 77 & 25], ["a | b", 77 | 25]], "a is { 0, 2, 3, 6 } and b is { 0, 3, 4 }. & keeps what is in both, | what is in either."),
+      run("core", "the work of a HashSet, with operators", C`int a = 0, b = 0;
+foreach (int i in new[] { 0, 2, 3, 6 }) a |= 1 << i;             // add
+foreach (int i in new[] { 0, 3, 4 }) b |= 1 << i;
+Console.WriteLine($"a = {a}: {Show(a)}, b = {b}: {Show(b)}");
+Console.WriteLine($"in both:       {Show(a & b)}");
+Console.WriteLine($"in either:     {Show(a | b)}");
+Console.WriteLine($"in a, not b:   {Show(a & ~b)}");
+Console.WriteLine($"in just one:   {Show(a ^ b)}");
+a &= ~(1 << 6);                                                  // remove 6
+Console.WriteLine($"without 6:     {Show(a)}");
+Console.WriteLine($"2 in a: {(a & 1 << 2) != 0}, 5 in a: {(a & 1 << 5) != 0}");
+Console.WriteLine($"both of 0 and 3 in b: {(b & 0b1001) == 0b1001}");
+
+static string Show(int set) => "{ " + string.Join(", ", Enumerable.Range(0, 32).Where(i => (set >> i & 1) == 1)) + " }";`),
+      page("Rules"),
+      { table: { head: ["You want", "HashSet", "Integer"], rows: [
+        ["add i", "`s.Add(i)`", "`s |= 1 << i`"],
+        ["remove i", "`s.Remove(i)`", "`s &= ~(1 << i)`"],
+        ["is i in it?", "`s.Contains(i)`", "`(s & 1 << i) != 0`"],
+        ["in both", "`IntersectWith`", "`a & b`"],
+        ["in either", "`UnionWith`", "`a | b`"],
+        ["in a, not in b", "`ExceptWith`", "`a & ~b`"],
+        ["is a inside b?", "`a.IsSubsetOf(b)`", "`(a & b) == a`"],
+        ["how many?", "`s.Count`", "`BitOperations.PopCount((uint)s)`"],
+        ["all of 0 … n − 1", "a loop", "`(1 << n) - 1`, for n up to 31"]
+      ] } },
+      { ul: [
+        "`BitOperations` is in the namespace `System.Numerics`. Its methods want a `uint` or a `ulong`, so write the cast.",
+        "An `int` or `uint` holds members 0 to 31, and a `long` or `ulong` 0 to 63. For those begin with `1L << i` or `1UL << i`."
+      ] },
+      { h: "Walk the members" },
+      run("walk", "only the members, from the smallest, and not one empty place", C`using System.Numerics;
+
+string[] day = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+uint open = 0b1101010;                                  // Tue, Thu, Sat, Sun
+int turns = 0;
+for (uint left = open; left != 0; left &= left - 1)     // take the lowest 1 off
+{
+    turns++;
+    int i = BitOperations.TrailingZeroCount(left);      // how many 0s below it: its place
+    Console.Write($"{day[i]} ");
+}
+Console.WriteLine($"in {turns} turns, {BitOperations.PopCount(open)} members");
+Console.WriteLine($"last: {day[BitOperations.Log2(open)]}");`),
+      { ul: [
+        "`left & (left - 1)` takes away the **lowest 1**. The loop turns once for each member.",
+        "`TrailingZeroCount` counts the 0s at the right end, so it gives the smallest member. `Log2` gives the largest."
+      ] },
+      page("Variations"),
+      { h: "Every subset, by counting" },
+      run("subsets", "the numbers 0 to 7 are the eight sets of three things", C`string[] things = { "tent", "rope", "map" };
+int[] kg = { 4, 2, 1 };
+for (int set = 0; set < 1 << things.Length; set++)
+{
+    int weight = 0;
+    var names = new List<string>();
+    for (int i = 0; i < things.Length; i++)
+        if ((set >> i & 1) == 1) { weight += kg[i]; names.Add(things[i]); }
+    Console.WriteLine($"{set:b3} {weight} kg {string.Join(" ", names)}".TrimEnd());
+}`),
+      { ul: [
+        "Counting in binary visits every pattern of 0s and 1s, and each pattern is one set. No recursion, no undo.",
+        "2ⁿ sets: 20 things give about a million, 30 more than a thousand million. There is no cutting here either. For that you need D3.9."
+      ] },
+      { h: "Every subset of a set" },
+      run("submasks", "only the sets inside { 0, 2, 3 }", C`int mask = 0b1101, seen = 0;
+for (int sub = mask; ; sub = (sub - 1) & mask)
+{
+    seen++;
+    Console.Write($"{sub:b4} ");
+    if (sub == 0) break;
+}
+Console.WriteLine($"→ {seen}");`),
+      { ul: [ "Taking 1 away flips the lowest 1 and every 0 below it. `& mask` then throws out the places that are not in the set. What is left is the next smaller set inside it." ] },
+      { h: "Which letters does a word use?" },
+      run("letters", "one integer for each word", C`string[] words = { "dusty", "climb", "music", "worth", "zebra" };
+int[] letters = words.Select(w => w.Aggregate(0, (set, c) => set | 1 << (c - 'a'))).ToArray();
+for (int i = 0; i < words.Length; i++)
+    for (int j = i + 1; j < words.Length; j++)
+        if ((letters[i] & letters[j]) == 0) Console.WriteLine($"{words[i]} and {words[j]} share no letter");`),
+      { h: "Pairs cancel" },
+      run("xor", "everybody signed in and out again, but one", C`int[] log = { 17, 42, 8, 17, 23, 8, 42 };
+int left = 0;
+foreach (int badge in log)
+{
+    left ^= badge;
+    Console.Write($"{left} ");
+}
+Console.WriteLine($"→ badge {left} is still inside");`),
+      { ul: [
+        "`x ^ x` is 0 and `x ^ 0` is x, and the order does not matter. So everything that comes **twice** disappears, however far apart, and what is left came an odd number of times.",
+        "One variable, no dictionary. The numbers in between mean nothing."
+      ] },
+      { h: "The fewest people who know everything" },
+      run("cover", "skills as bits in a person, people as bits in a team", C`using System.Numerics;
+
+string[] who = { "Ada", "Ben", "Cy", "Dee" };
+int[] knows = { 0b00011, 0b01110, 0b10001, 0b11100 };           // five skills
+int all = (1 << 5) - 1, best = -1;
+for (int team = 0; team < 1 << who.Length; team++)
+{
+    int known = 0;
+    for (int i = 0; i < who.Length; i++)
+        if ((team >> i & 1) == 1) known |= knows[i];
+    if (known != all) continue;
+    if (best < 0 || BitOperations.PopCount((uint)team) < BitOperations.PopCount((uint)best)) best = team;
+}
+Console.WriteLine(string.Join(" and ", Enumerable.Range(0, who.Length).Where(i => (best >> i & 1) == 1).Select(i => who[i])));`),
+      { ul: [ "`known |= knows[i]` puts together all that one person knows, in one step. Ada and Dee would do as well: `<` keeps the first of the smallest teams that the loop meets." ] },
+      page("Under the hood"),
+      { h: "Why −x finds the lowest 1" },
+      run("lowest", "x, its negative, and what both have", C`int x = 0b0101_1000;
+Console.WriteLine($"x           {x & 0xFF:b8}");
+Console.WriteLine($"~x          {~x & 0xFF:b8}");
+Console.WriteLine($"-x = ~x + 1 {-x & 0xFF:b8}");
+Console.WriteLine($"x & -x      {x & -x:b8}");
+Console.WriteLine($"x - 1       {x - 1:b8}");
+Console.WriteLine($"x & (x - 1) {x & (x - 1):b8}");`),
+      { ul: [
+        "A negative number is stored in **two's complement**: flip every bit and add 1 (AQA 4.5.4.3).",
+        "After the flip, the 0s at the right end are 1s. Adding 1 runs through them and stops at the old lowest 1. To the left of it every bit is the opposite of x, and to the right there are only 0s. So the two numbers share **exactly one** 1.",
+        "`x & -x` keeps the lowest 1. `x & (x - 1)` keeps all the others."
+      ] },
+      { h: "Queens again, with three integers" },
+      run("queens", "columns and both diagonals as sets: the search of D3.9", C`using System.Numerics;
+
+foreach (int n in new[] { 6, 8 })
+{
+    int all = (1 << n) - 1, calls = 0;
+    Console.WriteLine($"{n} queens: {Place(0, 0, 0)} ways, {calls} calls");
+
+    int Place(int cols, int left, int right)                // what is attacked in this row
+    {
+        calls++;
+        if (cols == all) return 1;                          // a queen in every column
+        int ways = 0;
+        for (int free = all & ~(cols | left | right); free != 0; free &= free - 1)
+        {
+            int q = free & -free;                           // the lowest free square
+            ways += Place(cols | q, (left | q) << 1, (right | q) >> 1);
+        }
+        return ways;
+    }
+}`),
+      { ul: [
+        "The same tree: 2,057 calls are the start and the 2,056 queens of D3.9. But no call looks at the queens above it any more. One line gives **all** the free squares of a row.",
+        "One row further down, a diagonal has moved by one column. That is a shift.",
+        "There is no undo: each call gets its own three numbers. Copying an `int` costs nothing worth counting."
+      ] },
+      { h: "Counting the 1s" },
+      { ul: [
+        "`PopCount` is a single instruction on most of today's processors, and .NET uses it where it can. Otherwise it works the number out with shifts and masks. The answer is the same.",
+        "For many numbers you can fill a table: `ones[i] = ones[i >> 1] + (i & 1)`. Without its last bit, i is a smaller number whose count is known."
+      ] },
+      run("table", "each answer from a smaller one", C`int[] ones = new int[16];
+for (int i = 1; i < ones.Length; i++) ones[i] = ones[i >> 1] + (i & 1);
+Console.WriteLine(string.Join(" ", ones));`),
+      page("Pitfalls"),
+      { h: "PopCount wants a uint — CS1503" },
+      run("pit-uint", "an int is not turned into a uint by itself", C`using System.Numerics;
+
+int set = 0b1011;
+Console.WriteLine(BitOperations.PopCount(set));`),
+      "`PopCount((uint)set)`. The bits stay the same; only their reading changes.",
+      { h: "The lowest member of an empty set — IndexOutOfRangeException" },
+      run("pit-empty", "no 1 at all: 32 zeros", C`using System.Numerics;
+
+string[] names = { "ann", "ben", "cy" };
+uint free = 0;
+Console.WriteLine(BitOperations.TrailingZeroCount(free));
+Console.WriteLine(names[BitOperations.TrailingZeroCount(free)]);`),
+      "Test `free != 0` first.",
+      { h: "Member 35 in an int" },
+      run("pit-wide", "for an int, 1 << 35 is the same as 1 << 3", C`long seats = 0;
+seats |= 1 << 35;
+Console.WriteLine($"seat 35 taken: {(seats >> 35 & 1) == 1}, seat 3 taken: {(seats >> 3 & 1) == 1}");
+seats = 1L << 35;
+Console.WriteLine($"seat 35 taken: {(seats >> 35 & 1) == 1}, seat 3 taken: {(seats >> 3 & 1) == 1}");`),
+      "The left side decides the width of a shift (12.2), not the variable that receives it. Write `1L`.",
+      { h: "While it is greater than 0" },
+      run("pit-sign", "bit 31 is the sign: the set is negative", C`int set = 1 << 31 | 1 << 4 | 1;
+int found = 0;
+for (int left = set; left > 0; left &= left - 1) found++;
+Console.WriteLine($"{found} members in {set}");
+found = 0;
+for (int left = set; left != 0; left &= left - 1) found++;
+Console.WriteLine($"{found} members");`),
+      "Compare with `!= 0`, or use `uint` for sets.",
+      { h: "Minus is not \"take away\"" },
+      run("pit-minus", "a − b borrows from the neighbours", C`int a = 0b0110, b = 0b0011;                      // { 1, 2 } without { 0, 1 }
+Console.WriteLine($"a - b  = {a - b:b4}");
+Console.WriteLine($"a & ~b = {a & ~b:b4}");`),
+      "The two agree only when all of b is inside a.",
+      page("Choosing"),
+      { table: { head: ["Your set", "Use"], rows: [
+        ["members 0 to 31 or 63, millions of questions", "`uint` or `ulong`"],
+        ["named yes-or-no options", "a `[Flags]` enum (7.9): the same bits, with names"],
+        ["numbers up to thousands, one question at a time", "`bool[]`, or `BitArray` for an eighth of the memory"],
+        ["strings, large numbers, anything", "`HashSet<T>`"],
+        ["every subset, up to about 20 things", "count from 0 to 2ⁿ − 1"],
+        ["subsets with rules that fail early", "backtracking (D3.9), perhaps **with** bits"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 12.2 the operators and single bits; 7.9 `[Flags]`; D3.9 the search that a mask makes lighter.",
+        "**Next:** D3.13 shifts a whole set of totals at once; D3.16 can keep \"who is busy in this slot\" as a mask.",
+        "**In real life:** file permissions, network masks and chess programs (64 squares, one `ulong`) all hold sets this way.",
+        "**AQA:** 4.5.4.1 binary numbers, 4.5.4.3 two's complement, and 4.7.3.5 AND, OR, NOT, XOR and shifts in assembly language."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write a comment for the meaning of a bit: `// bit h: free at h o'clock`. Without it nobody can read the rest.",
+        "Give the operations names when they come often: `bool Has(uint set, int i) => (set >> i & 1) == 1;`.",
+        "Print with `:b8` while you look for a mistake. 77 says nothing, `01001101` does.",
+        "Do not use bits to look clever. Use them when sets are small and questions are many, or when every subset is wanted."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *An hour for everybody*, *No letter in common*, *The smallest team* and *Two that came once*." ] },
+      page("Quick reference"),
+      run("qr", "make, ask, walk", C`using System.Numerics;
+
+uint set = 1u << 2 | 1u << 5 | 1u << 7;
+set &= ~(1u << 5);
+Console.WriteLine($"{set:b8}, {BitOperations.PopCount(set)} members, 2 in it: {(set >> 2 & 1) == 1}");
+for (uint left = set; left != 0; left &= left - 1)
+    Console.Write($"{BitOperations.TrailingZeroCount(left)} ");
+Console.WriteLine();`),
+      { ul: [
+        "Add `|= 1 << i`, remove `&= ~(1 << i)`, test `(s >> i & 1) == 1`.",
+        "Both `&`, either `|`, a without b `a & ~b`, just one `^`.",
+        "`x & -x` is the lowest 1; `x & (x - 1)` is all but the lowest.",
+        "Every subset: `for (int s = 0; s < 1 << n; s++)`.",
+        "`x ^ x` is 0: pairs cancel. From member 32 on: `1L`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1503", "`BitOperations` needs a `uint` or `ulong`", "Pitfalls"],
+        ["IndexOutOfRangeException", "the place of the lowest 1 in an empty set is 32", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int a = 0b1110, b = 0b0110;
+Console.WriteLine($"{a & ~b:b4} {(a & b) == b} {(a & b) == a}");`, why: "Taking 1 and 2 out of { 1, 2, 3 } leaves 3: 1000. All of b is in a, but not all of a is in b.", concepts: ["integer-sets"] },
+        { id: "p2", src: C`int x = 0b10110, steps = 0;
+while (x != 0)
+{
+    Console.Write($"{x & -x} ");
+    x &= x - 1;
+    steps++;
+}
+Console.WriteLine($"/ {steps}");`, why: "The 1s stand for 2, 4 and 16. Each turn shows the lowest one and takes it off.", concepts: ["walk-bits"] },
+        { id: "p3", src: C`int[] kg = { 5, 3, 2 };
+int count = 0;
+for (int set = 0; set < 1 << 3; set++)
+{
+    int sum = 0;
+    for (int i = 0; i < 3; i++) if ((set >> i & 1) == 1) sum += kg[i];
+    if (sum == 5) count++;
+}
+Console.WriteLine(count);`, why: "Of the eight sets, { 5 } and { 3, 2 } weigh 5.", concepts: ["every-subset"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the loop turns once for each member, and not for each place.", src: C`uint left = 0b1000_0001;
+int turns = 0;
+while (left != 0)
+{
+    @@;
+    turns++;
+}
+Console.WriteLine(turns);`, out: "2", answer: "left &= left - 1", concepts: ["walk-bits"] },
+        { id: "f2", q: "Every number comes twice except one. Fill the gap.", src: C`int single = 0;
+foreach (int n in new[] { 9, 4, 7, 4, 9 })
+    single @@ n;
+Console.WriteLine(single);`, out: "7", answer: "^=", concepts: ["xor-cancels"] }
+      ],
+      bug: [
+        { id: "b1", q: "There are 3 things, so 8 sets, the empty one included. It should print 8.", src: C`int n = 3, sets = 0;
+for (int set = 1; set < 2 * n; set++) sets++;
+Console.WriteLine(sets);`, out: "8", fixedText: "prints 8", why: "The sets are the numbers from 0 (the empty set) to 2ⁿ − 1. The loop is for (int set = 0; set < 1 << n; set++).", concepts: ["every-subset"] },
+        { id: "b2", q: "Remove member 1 from { 0, 2 }. It is not in there, so the set should stay 101.", src: C`int set = 0b101;
+set ^= 1 << 1;
+Console.WriteLine($"{set:b3}");`, out: "101", fixedText: "prints 101", why: "^ flips the bit, so it adds a member that was missing. To remove, write set &= ~(1 << 1).", concepts: ["integer-sets"] }
+      ]
+    },
+    flashcards: [
+      ["How does an integer hold a set of small numbers?", "Bit i is 1 when i is a member. The empty set is 0."],
+      ["What is a without b, for sets held in integers?", "`a & ~b`. A minus sign would borrow from neighbouring bits."],
+      ["How do you test that every member of a is in b?", "`(a & b) == a`"],
+      ["What does `x & (x - 1)` give?", "x without its lowest 1. A loop over it turns once for each member."],
+      ["What does `x & -x` give?", "Only the lowest 1 of x, as a number."],
+      ["What does `BitOperations.TrailingZeroCount` tell you about a set?", "Its smallest member: the number of 0s below the lowest 1. For an empty `uint` set it gives 32."],
+      ["How do you loop over every subset of n things?", "`for (int s = 0; s < 1 << n; s++)`: each number is one set. Good for n up to about 20."],
+      ["Every number comes twice but one. How do you find it in one variable?", "XOR them all. Equal pairs cancel, in any order."],
+      ["Why must you write `1L << 35`?", "The shift is done in the type of its left side. For an int, 35 counts as 3."],
+      ["Why test `left != 0` and not `left > 0`?", "Bit 31 of an int is the sign, so a set with that member is negative."]
+    ],
+    quiz: [
+      { q: "a is the set { 1, 3 }. What number holds it?", opts: ["4", "8", "10", "13"], ans: 2, why: "2¹ + 2³ = 2 + 8." },
+      { q: "Which expression is 0 exactly when two sets have no common member?", opts: ["a ^ b", "a & b", "a | b", "a & ~b"], ans: 1, why: "& keeps only the common members. ^ is 0 when the sets are equal." },
+      { q: "A loop goes through every subset of 25 things. About how many turns is that?", opts: ["625", "33 thousand", "a thousand million", "34 million"], ans: 3, why: "2²⁵ = 33,554,432." },
+      { q: "x is 0b101000. What is x & (x - 1)?", opts: ["0b100000", "0b001000", "0b101000", "0b100111"], ans: 0, why: "x − 1 is 100111. What it has in common with x is everything but the lowest 1." },
+      { q: "You need the set of all users who are online, with ids up to ten million. What do you use?", opts: ["one ulong", "a [Flags] enum", "a HashSet or a BitArray", "every subset, by counting"], ans: 2, why: "One integer holds at most 64 members. For large ids use a collection." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.10-hour": { lesson: "D3.10", title: "An hour for everybody", tier: "core", minutes: 25, concepts: ["integer-sets", "walk-bits"],
+      statement: ["The first line is how long a meeting lasts, in whole hours. Each line after it is a person and the hours at which they are free, as `ana 9 10 11 15`: free at 9 means from 9 to 10. Hours go from 0 to 23. Somebody may have no free hour at all.", "Keep each person's hours in **one integer**. Print `all free: ` and the hours at which everybody is free, or `all free: none`. Then print `start: H` with the earliest hour at which the whole meeting fits, or `start: none`. The meeting must end by midnight."],
+      starter: C`int length = int.Parse(Console.ReadLine() ?? "1");
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "2\nana 9 10 11 14 15 16\nben 10 14 15 16 20\ncy 8 10 13 14 15", out: "all free: 10 14 15\nstart: 14" }],
+      hidden: [{ stdin: "1\nana 9 10\nben 11", out: "all free: none\nstart: none" }, { stdin: "3\nana 21 22 23 0 1", out: "all free: 0 1 21 22 23\nstart: 21" }, { stdin: "2\nana 22 23 0 5 7\nben 0 23 5 7", out: "all free: 0 5 7 23\nstart: none" }, { stdin: "1\nana 5\nben", out: "all free: none\nstart: none" }],
+      rules: [uses(/<<|>>/, "Hold the hours as bits: 1 << hour.")],
+      hints: ["common begins as all 24 hours: (1 << 24) - 1. For each person build their hours with |= 1 << h, and then common &= hours.", "common & (common >> 1) has bit h exactly when h and h + 1 are both free. Do that length - 1 times.", "BitOperations.TrailingZeroCount gives the smallest member. Ask first whether there is one."],
+      answer: C`int length = int.Parse(Console.ReadLine() ?? "1");
+int common = (1 << 24) - 1;                          // bit h: everybody is free at h
+while (Console.ReadLine() is string line && line != "")
+{
+    int hours = 0;
+    foreach (string h in line.Split(' ').Skip(1)) hours |= 1 << int.Parse(h);
+    common &= hours;
+}
+
+int starts = common;                                 // bit h: free from h for the whole meeting
+for (int k = 1; k < length; k++) starts &= common >> k;
+Console.WriteLine($"all free: {(common == 0 ? "none" : string.Join(" ", Enumerable.Range(0, 24).Where(h => (common >> h & 1) == 1)))}");
+Console.WriteLine($"start: {(starts == 0 ? "none" : System.Numerics.BitOperations.TrailingZeroCount(starts))}");` },
+    "D3.10-letters": { lesson: "D3.10", title: "No letter in common", tier: "core", minutes: 25, concepts: ["integer-sets"],
+      statement: ["`words` holds words of small letters. Set `pairs` to the number of pairs of words that share **no letter**, and `longest` to the most letters that such a pair has together (0 if there is no pair). Two places in the list make a pair even if both hold the same word.", "The hidden case has 1,100 words and so 604,450 pairs. So keep the letters of each word in **one integer**, made once: then a pair costs a single `&`."],
+      starter: C`string[] words = Read();
+int pairs = 0, longest = 0;
+
+// your code here
+
+Console.WriteLine($"{pairs} pairs, longest {longest}");
+
+/* words on one line; or: made WORDS SEED */
+static string[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    if (p[0] != "made") return p;
+    int n = int.Parse(p[1]), seed = int.Parse(p[2]);
+    int[] length = Made(n, seed, 3, 30), letter = Made(30 * n, seed + 1, 0, 25), kinds = Made(n, seed + 2, 1, 7);
+    return Enumerable.Range(0, n)
+        .Select(i => string.Concat(Enumerable.Range(30 * i, length[i]).Select(k => (char)('a' + (letter[30 * i + letter[k] % kinds[i]] + i) % 26))))
+        .ToArray();
+}
+` + GEN,
+      examples: [{ stdin: "dusty climb music worth zebra", out: "5 pairs, longest 10" }],
+      hidden: [{ stdin: "aa aa b", out: "2 pairs, longest 3" }, { stdin: "one", out: "0 pairs, longest 0" }, { stdin: "abc cde eab", out: "0 pairs, longest 0" }, { stdin: "made 1100 21", out: "380821 pairs, longest 60" }],
+      rules: [uses(/<</, "Hold the letters of a word as bits: 1 << (c - 'a')."), uses(/[^&]&[^&]/, "Compare two words with one &.", "and")],
+      hints: ["Before the double loop, make one integer for each word: bit 0 for a, bit 1 for b, and so on.", "int set = 0; foreach (char c in word) set |= 1 << (c - 'a');", "Two words share nothing when (sets[i] & sets[j]) == 0. Only then look at the lengths."],
+      answer: C`string[] words = Read();
+int pairs = 0, longest = 0;
+
+int[] sets = words.Select(w => w.Aggregate(0, (set, c) => set | 1 << (c - 'a'))).ToArray();
+for (int i = 0; i < words.Length; i++)
+    for (int j = i + 1; j < words.Length; j++)
+        if ((sets[i] & sets[j]) == 0)
+        {
+            pairs++;
+            longest = Math.Max(longest, words[i].Length + words[j].Length);
+        }
+
+Console.WriteLine($"{pairs} pairs, longest {longest}");
+
+static string[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    if (p[0] != "made") return p;
+    int n = int.Parse(p[1]), seed = int.Parse(p[2]);
+    int[] length = Made(n, seed, 3, 30), letter = Made(30 * n, seed + 1, 0, 25), kinds = Made(n, seed + 2, 1, 7);
+    return Enumerable.Range(0, n)
+        .Select(i => string.Concat(Enumerable.Range(30 * i, length[i]).Select(k => (char)('a' + (letter[30 * i + letter[k] % kinds[i]] + i) % 26))))
+        .ToArray();
+}
+` + GEN },
+    "D3.10-team": { lesson: "D3.10", title: "The smallest team", tier: "core", minutes: 30, concepts: ["every-subset", "integer-sets"],
+      statement: ["The first line names the skills a project needs, separated by spaces, at most 20. Each line after it is a person and their skills, `ada sql css`; a person may also have skills the project does not need. There are at most 14 people.", "Find the smallest teams that have every skill between them. Print `teams of N`, and then each such team on a line: its names in the order of the input, separated by spaces. Sort the lines with `StringComparer.Ordinal`. If even all together lack a skill, print `not possible`."],
+      starter: C`string[] skills = (Console.ReadLine() ?? "").Split(' ');
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "sql css test design\nada sql css\nben css test design\ncy sql design\ndee test", out: "teams of 2\nada ben\nben cy" }],
+      hidden: [{ stdin: "sql\nada css\nben", out: "not possible" }, { stdin: "sql css\nzoe sql css\nada css sql java\nmax sql", out: "teams of 1\nada\nzoe" }, { stdin: "a b c\nx a\ny b\nz c", out: "teams of 3\nx y z" }, { stdin: "a b c d e f\np1 a b\np2 c d\np3 e f\np4 a c e\np5 b d f\np6 a\np7 f\np8 b c\np9 d e", out: "teams of 2\np4 p5" }],
+      rules: [],
+      hints: ["Each person becomes an integer: bit k is 1 when they have skills[k]. Array.IndexOf gives k, or -1 for a skill that is not needed.", "For each team from 0 to (1 << people) - 1: join with | the skills of its members, and compare with (1 << skills.Length) - 1.", "PopCount is the size of a team. A smaller size than the best so far: empty the list and begin again. The same size: add the line."],
+      answer: C`using System.Numerics;
+
+string[] skills = (Console.ReadLine() ?? "").Split(' ');
+var names = new List<string>();
+var knows = new List<int>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    int set = 0;
+    foreach (string s in p.Skip(1))
+        if (Array.IndexOf(skills, s) is int k and >= 0) set |= 1 << k;
+    names.Add(p[0]);
+    knows.Add(set);
+}
+
+int all = (1 << skills.Length) - 1, smallest = int.MaxValue;
+var teams = new List<string>();
+for (int team = 0; team < 1 << names.Count; team++)
+{
+    int size = BitOperations.PopCount((uint)team);
+    if (size > smallest) continue;
+    int known = 0;
+    for (int left = team; left != 0; left &= left - 1) known |= knows[BitOperations.TrailingZeroCount(left)];
+    if (known != all) continue;
+    if (size < smallest) { smallest = size; teams.Clear(); }
+    teams.Add(string.Join(" ", names.Where((_, i) => (team >> i & 1) == 1)));
+}
+Console.WriteLine(teams.Count == 0 ? "not possible" : $"teams of {smallest}");
+foreach (string t in teams.Order(StringComparer.Ordinal)) Console.WriteLine(t);` },
+    "D3.10-two": { lesson: "D3.10", title: "Two that came once", tier: "stretch", minutes: 30, concepts: ["xor-cancels", "walk-bits"],
+      statement: ["Whole numbers, one a line; some are negative. Every number comes exactly **twice**, except two different numbers that come once each. Print those two, the smaller first, separated by a space.", "Imagine that the list is far too long to keep all its **different** numbers in memory: use no `HashSet`, no `Dictionary`, no sorting, no `GroupBy`, and no searching the list for a number. An array of the input to go through twice is allowed."],
+      starter: C`var numbers = new List<int>();
+while (Console.ReadLine() is string line && line != "") numbers.Add(int.Parse(line));
+`,
+      examples: [{ stdin: "5\n12\n9\n5\n7\n9", out: "7 12" }],
+      hidden: [{ stdin: "-3\n8", out: "-3 8" }, { stdin: "0\n6\n6\n1000000", out: "0 1000000" }, { stdin: "-1\n-2\n-2\n4\n4\n-9", out: "-9 -1" }, { stdin: "-2147483648\n7\n0\n7", out: "-2147483648 0" }],
+      rules: [noUse(/HashSet|Dictionary|GroupBy|OrderBy|\.Order\(|\.Sort\(|\.Distinct|\.Count\(|CountBy|\.Except|IndexOf|Contains|\.Remove/, "No sets, no dictionaries, no sorting and no searching: XOR is enough."), uses(/\^/, "Let the pairs cancel with ^.", "xor")],
+      hints: ["XOR everything. The pairs cancel, and you are left with a ^ b. It is not 0, because a and b differ.", "Any 1 in a ^ b is a place where a and b differ. Take the lowest: bit = both & -both.", "Go through the numbers again, and XOR only those that have this bit. Each pair falls on one side together, and so do a and b, but on different sides. That gives a, and b is both ^ a."],
+      answer: C`var numbers = new List<int>();
+while (Console.ReadLine() is string line && line != "") numbers.Add(int.Parse(line));
+
+int both = 0;
+foreach (int n in numbers) both ^= n;          // a ^ b: the pairs are gone
+int bit = both & -both;                        // one place where a and b differ
+int a = 0;
+foreach (int n in numbers)
+    if ((n & bit) != 0) a ^= n;                // only one of the two is on this side
+int b = both ^ a;
+Console.WriteLine($"{Math.Min(a, b)} {Math.Max(a, b)}");` }
+  }, cards: {
+    "uD310-sets": { title: "Which members are left?", lesson: "D3.10", concepts: ["integer-sets"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(63), b = 1 + r(63), op = pick(r, ["a & b", "a | b", "a & ~b", "a ^ b", "b & ~a"]);
+        var bin = function (x) { return "0b" + ("00000" + x.toString(2)).slice(-6); };
+        return { prompt: "What does this print?", label: op + " for " + bin(a) + " and " + bin(b), params: [],
+          src: "int a = " + bin(a) + ", b = " + bin(b) + ";\nint set = " + op + ";\nvar members = Enumerable.Range(0, 6).Where(i => (set >> i & 1) == 1);\nConsole.WriteLine($\"{set:b6}: {string.Join(\" \", members)}\");",
+          hint: "Write one number under the other. Member 0 is on the far right." };
+      } },
+    "uD310-walk": { title: "Only the members", lesson: "D3.10", concepts: ["walk-bits"], kind: "write",
+      vary: function (r, n) {
+        var ask = pick(r, [["the members from the smallest up, separated by spaces, or `none` for 0", "list"], ["the sum of the members (0 for the empty set)", "sum"], ["how many members there are, a space, and the smallest one, or just `0` for the empty set", "count"]]), v = pick(r, ["set", "mask", "bits"]);
+        var f = function (x) { var m = []; for (var i = 0; i < 32; i++) if (Math.floor(x / Math.pow(2, i)) % 2) m.push(i); return ask[1] === "list" ? (m.length ? m.join(" ") : "none") : ask[1] === "sum" ? String(m.reduce(function (a, b) { return a + b; }, 0)) : (m.length ? m.length + " " + m[0] : "0"); };
+        var head = "using System.Numerics;\n\nuint " + v + " = uint.Parse(Console.ReadLine() ?? \"0\");\n";
+        var body = { list: "var members = new List<int>();\nfor (uint left = " + v + "; left != 0; left &= left - 1)\n    members.Add(BitOperations.TrailingZeroCount(left));\nConsole.WriteLine(members.Count == 0 ? \"none\" : string.Join(\" \", members));", sum: "int sum = 0;\nfor (uint left = " + v + "; left != 0; left &= left - 1)\n    sum += BitOperations.TrailingZeroCount(left);\nConsole.WriteLine(sum);", count: "int count = 0;\nfor (uint left = " + v + "; left != 0; left &= left - 1) count++;\nConsole.WriteLine(count == 0 ? \"0\" : $\"{count} {BitOperations.TrailingZeroCount(" + v + ")}\");" }[ask[1]];
+        var xs = [1 + r(1000), 1000 + r(1000000), 0, 2147483648 + r(500)];
+        return { prompt: "The number read is a set: bit i is 1 when i is a member. Print " + ask[0] + ". Walk with a loop that turns **once for each member**, by taking off the lowest 1.",
+          label: v + ": " + ask[1], params: [v, ask[1]],
+          starter: head,
+          cases: xs.map(function (x) { return { stdin: String(x), out: f(x) }; }),
+          rules: [{ id: "lowest", test: function (s) { return /-\s*1\)?|&\s*-|&\s*\(?~|\^=/.test(s); }, msg: "Take off the lowest 1: left &= left - 1." }],
+          hint: "left &= left - 1 removes the lowest 1. TrailingZeroCount(left) is its place.",
+          answer: head + body };
+      } },
+    "uD310-subsets": { title: "Count the sets", lesson: "D3.10", concepts: ["every-subset"], kind: "write",
+      vary: function (r, n) {
+        var q = pick(r, [["add up to **exactly** the target", "sum == target", function (s, t) { return s === t; }], ["add up to **at most** the target", "sum <= target", function (s, t) { return s <= t; }], ["add up to **more than** the target", "sum > target", function (s, t) { return s > t; }]]), what = pick(r, ["weights", "prices", "scores"]);
+        var f = function (xs, t) { var k = 0; for (var s = 0; s < 1 << xs.length; s++) { var sum = 0; for (var i = 0; i < xs.length; i++) if (s >> i & 1) sum += xs[i]; if (q[2](sum, t)) k++; } return String(k); };
+        var xs = []; for (var i = 0; i < 6; i++) xs.push(1 + r(12)); var t = 8 + r(14);
+        var head = "int[] " + what + " = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nint target = int.Parse(Console.ReadLine() ?? \"0\");\n";
+        return { prompt: "The first line gives some " + what + ", the second a target. Of all the sets you can choose, the **empty** one included, how many " + q[0] + "? Go through the sets as the numbers from 0 to 2ⁿ − 1.",
+          label: what + " " + q[1], params: [what, q[1]],
+          starter: head,
+          cases: [{ stdin: xs.join(" ") + "\n" + t, out: f(xs, t) }, { stdin: "3\n0", out: f([3], 0) }, { stdin: "2 2 2 4\n4", out: f([2, 2, 2, 4], 4) }],
+          rules: [{ id: "count", test: function (s) { return /<<|Pow\(/.test(s); }, msg: "Count from 0 to 1 << n." }],
+          hint: "for (int set = 0; set < 1 << n; set++), and inside it one loop over the bits.",
+          answer: head + "int count = 0;\nfor (int set = 0; set < 1 << " + what + ".Length; set++)\n{\n    int sum = 0;\n    for (int i = 0; i < " + what + ".Length; i++)\n        if ((set >> i & 1) == 1) sum += " + what + "[i];\n    if (" + q[1] + ") count++;\n}\nConsole.WriteLine(count);" };
+      } },
+    "uD310-xor": { title: "What is left over?", lesson: "D3.10", concepts: ["xor-cancels"], kind: "predict",
+      vary: function (r, n) {
+        var pool = shuffled(r, [3, 5, 6, 9, 10, 12, 17, 20, 24, 33]), pairs = pool.slice(0, 3), one = pool[3], thrice = r(2) === 0, list = pairs.concat(pairs);
+        list.push(one); if (thrice) { list.push(one); list.push(one); }
+        list = shuffled(r, list);
+        return { prompt: "What does this print?", label: "^ over " + list.join(" "), params: [],
+          src: "int x = 0;\nforeach (int n in new[] { " + list.join(", ") + " }) x ^= n;\nConsole.WriteLine($\"{x} {x ^ " + one + "}\");",
+          hint: "Cross out equal numbers in pairs. The order does not matter." };
       } }
   } });
 })();
