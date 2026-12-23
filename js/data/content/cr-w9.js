@@ -72,7 +72,7 @@
         give: "The first half of a story: two people, one place, one thing", vary: "The SECOND half only: 100 words or fewer, one turn, then stop",
         setup: "The first half is done. Write the second half under it, in 100 words or fewer. Tomo sees what is on the paper. Something changes between them. Then stop. Don't add a person or a place, and leave the first half as it is. (The first half is 82 words long, so the count under the page should end at 182 or fewer once you have deleted these instructions and the line under them.)\n\n---\n\nThe night bus was late. Tomo sat on one end of the bench with everything he owned in two bags, and Nao stood at the other end, reading the timetable as if it might have changed.\n\n\"You didn't have to come,\" he said.\n\n\"I was passing.\"\n\nIt was twenty to twelve. Nobody passed here. She put her hand into her coat pocket, and took it out, and put it in again. Then she held out a piece of paper, folded very small.\n\n" }
     ],
-    check: { skill: "One moment changes something, and the story stops there", rows: ["Does the whole piece happen in one place, in one short stretch of time?", "Can you point to the line where something changes?", "Is there no more than a line or two after it?"],
+    check: { skill: "One moment changes something, and the story stops there", rows: ["Does the whole piece happen in one place, in one short stretch of time?", "Can you point to the line where something changes, with only a line or two after it?"],
       good: "Yours may explain a little too much at the end. That is the last habit to go. Pass if it is one moment, you can point to the line where it turns, and it stops soon after. Ignore whether it feels big enough: small is the form.",
       ignore: IGNORE } });
 
@@ -136,7 +136,7 @@
         give: "A scene up to the choice, the two answers, and the line where the paths meet", vary: "What happens on the two PATHS only: three to five lines each",
         setup: "Write the two paths. Each one is three to five lines, and ends with -> JOIN. On each path, Hana must learn something different or feel something different. Don't change the opening or the JOIN.\n\n---\n\n[SCENE: kitchen, morning]\n[SHOW: Hana, holding two halves of a blue cup]\nHANA: It was Dad's.\nHANA: It was fine on Monday.\n[CHOICE]\n  > \"It was me.\"  -> TRUTH\n  > \"Maybe it was already cracked.\"  -> LIE\n\n== TRUTH\n\n-> JOIN\n\n== LIE\n\n-> JOIN\n\n== JOIN\n(She puts both halves on the shelf, side by side, where the cup used to stand.)\nHANA: We've got glue somewhere.\n" }
     ],
-    check: { skill: "Short boxes, and a choice that changes something", rows: ["Is every box one thought, in about 25 words or fewer?", "Does each path of the choice change what somebody knows or feels?", "Does every path lead somewhere, with an arrow?"],
+    check: { skill: "Short boxes, and a choice that changes something", rows: ["Is every box one thought, in about 25 words or fewer?", "Does each path change what somebody knows or feels, and lead somewhere with an arrow?"],
       good: "It will look bare next to your prose. That is right: the pictures and the sound do the rest. Pass if the boxes are short, each path changes something, and no path is left hanging. Ignore how it would look on a screen.",
       ignore: IGNORE } });
 
@@ -204,7 +204,7 @@
         give: "Somebody's list of nine last things to fix", vary: "The CHOICE only: pick the three that a reader would notice, and let the rest go",
         setup: "A friend has finished a short story about a lighthouse, 1,400 words long. They want to fix nine more things before they stop. They may fix only three. Put a 1, 2 or 3 next to those, and write \"leave\" next to the rest. Give one reason for each of the three.\n\n( ) Change \"walked\" to \"strolled\" on page one\n( ) The keeper is called Goro at the start and Taro at the end\n( ) Try a different font\n( ) The lamp goes out, and nobody ever says why\n( ) Put back the comma I took out on Sunday\n( ) The last paragraph explains the ending again\n( ) Look up what kind of gull it is\n( ) Maybe set it in winter?\n( ) Check whether \"grey\" is used twice on page three\n\nWhy 1:\nWhy 2:\nWhy 3:\n" }
     ],
-    check: { skill: "The piece ends, holds together, and has been stopped", rows: ["Does it have an ending, in an action or an object?", "Did you check names, time and things in a pass of their own?", "Did you make your last three fixes, and then leave it alone?"],
+    check: { skill: "The piece ends, holds together, and has been stopped", rows: ["Does it have an ending, and do its names, times and things agree all the way through?", "Did you make your last three fixes, and then leave it alone?"],
       good: "You will still see things that you would change. So does everyone, in everything they finish. Pass if it ends, it holds together and you have stopped. Ignore the feeling that it could be better: that feeling is what the next story is for.",
       ignore: IGNORE } });
 
