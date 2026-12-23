@@ -1633,9 +1633,9 @@
             q: "A particle is projected with speed 7 m s$^{-1}$ up a line of greatest slope of a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\sin\\alpha = \\frac{3}{5}$. The coefficient of friction between the particle and the plane is $\\frac{1}{2}$. (a) Find the distance the particle moves up the plane before it comes to rest. (5) (b) Show that the particle then slides back down the plane. (2) (c) Find its speed when it returns to its starting point. (4)",
             steps: [
               ["(a) $R = \\frac{4}{5}mg$ and $F = \\frac{1}{2}R = \\frac{2}{5}mg$", "B1", "", {w: 380, h: 245, items: [{poly: [[40, 225], [310, 225], [310, 22.5]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 225, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[155, 138.8], [195, 108.8], [175.8, 83.2], [135.8, 113.2]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[155.8, 98.2], [127, 59.8]], c: "text2", w: 2.2}, {text: [118, 49.3], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[175, 123.8], [175, 178.8]], c: "accent2", w: 2.2}, {text: [175, 191.8], t: "mg", c: "accent2", size: 12.5, b: true}, {vec: [[145.4, 126], [107, 154.8]], c: "danger", w: 2.2}, {text: [95, 162.6], t: "F", c: "danger", size: 12.5, b: true}], cap: "Moving up: friction acts down the plane."}],
-              ["Up the plane: $-\\frac{3}{5}mg - \\frac{2}{5}mg = ma$", "M1 A1", "Both forces act down the plane"],
+              ["Up the plane: $-\\frac{3}{5}mg - \\frac{2}{5}mg = ma$", "M1", "Both forces act down the plane"],
               ["$a = -g$", "A1", "$-9.8$"],
-              ["$0 = 7^2 - 2 \\times 9.8s$, $s = 2.5$ m", "A1", ""],
+              ["$0 = 7^2 - 2 \\times 9.8s$, $s = 2.5$ m", "M1 A1", "$v^2 = u^2 + 2as$ with their $a$"],
               ["(b) At rest: part of the weight down the plane $\\frac{3}{5}mg$; greatest friction $\\frac{2}{5}mg$", "M1", "Compare the two"],
               ["$\\frac{3}{5}mg > \\frac{2}{5}mg$, so it slides down", "A1", ""],
               ["(c) Down the plane: $\\frac{3}{5}mg - \\frac{2}{5}mg = ma$", "M1", "Friction now acts up the plane"],
