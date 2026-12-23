@@ -1006,8 +1006,8 @@
         variations: [
           { v: "A", t: "Two ways to show it", m: 3,
             q: "The alphabet is x and y. Show that the language of all strings with an even number of x's (including none) is regular.",
-            steps: [["The x's must come in pairs, with any number of y's after each one: `(xy*xy*)*`.", "MP1", "A. an FSM with two states, one for an even and one for an odd number of x's so far"],
-              ["Any number of y's may come first, which completes the expression: `y*(xy*xy*)*`.", "MP2", "A. an FSM with every transition right, and the even state as both the start state and the accepting state", fsm(330, 150, [["E", 90, 90, "sa"], ["O", 240, 90, ""]], [["E", "E", "y", "n"], ["E", "O", "x", 26], ["O", "E", "x", 26], ["O", "O", "y", "n"]])],
+            steps: [["The x's must come in pairs, with any number of y's after each one: `(xy*xy*)*`.", "MP1", "A. an FSM with an odd state, and an even state that is both the start state and the accepting state"],
+              ["Any number of y's may come first, which completes the expression: `y*(xy*xy*)*`.", "MP2", "A. an FSM with all four transitions right", fsm(330, 150, [["E", 90, 90, "sa"], ["O", 240, 90, ""]], [["E", "E", "y", "n"], ["E", "O", "x", 26], ["O", "E", "x", 26], ["O", "O", "y", "n"]])],
               ["The language can be represented by a regular expression (or is accepted by an FSM), so it is regular.", "MP3", "The conclusion, tied to the definition"]],
             methods: [
               { name: "Write a regular expression", rec: true, when: "The strings are built from repeating pieces.", lines: [["Before the first x, any number of y's: `y*`.", ""], ["Then x's in pairs, with y's allowed after each: `(xy*xy*)*`.", "MP1"], ["`y*(xy*xy*)*`", "MP2"], ["It can be represented by a regular expression, so it is regular.", "MP3"]], slip: "`(xx)*y*` forces the two x's to be side by side and misses xyx." },
