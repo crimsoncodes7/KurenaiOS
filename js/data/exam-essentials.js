@@ -222,6 +222,8 @@
       "Boolean identities and De Morgan's laws; a half adder."
     ]
   };
+  /* Paper 1 sets one program to write (9 to 12 marks), whichever its size */
+  E["aqa-7517-1"] = Object.assign({}, E["board:AQA"], { paper: { extended: [0] } });
   E["aqa-7517-ppe"] = Object.assign({}, E["board:AQA"], {
     glance: [["This mock", "2 h 30, 100 marks, written — your school's topic list from both papers"],
       ["Topics", "Logic gates and Boolean algebra, hardware, OOP, stacks, queues, recursion, graphs, trees, assembly language, consequences of computing, databases, sorting and searching"],

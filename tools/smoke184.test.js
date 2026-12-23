@@ -30,7 +30,9 @@ let app, K, DD, PARTIAL;
 step("boot", async () => {
   app = await boot(); K = app.KOS; DD = K.examDeep; await app.settle();
   const D = app.window.KOS_EXAMS.deep;
-  PARTIAL = Object.keys(D).filter((p) => D[p].partial);
+  /* Paper 1's is whole since 23 December 2026: held partial here, so the rule for a partial one stays tested */
+  D["aqa-7517-1"].partial = true; DD._reset();
+  PARTIAL = Object.keys(D).filter((p) => D[p].partial && Object.keys(D[p].leaves).length);
   assert(PARTIAL.indexOf("aqa-7517-1") >= 0, "CS Paper 1's partial Companion is registered: " + PARTIAL.join(","));
 });
 

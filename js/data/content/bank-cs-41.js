@@ -310,7 +310,7 @@ X("compsci:4.1.1.11", {
       "Easier to **reuse in a different program** and to **test independently**",
       "Makes it **clear which values from outside** are used inside, because they are explicitly listed"
     ]},
-    { callout: { t: "memorise", h: "By value vs by reference", body: "**By value**: a copy of the data is passed; changes inside the subroutine do not affect the caller's variable. **By reference**: the address is passed; the subroutine works on the caller's variable so changes persist. Arrays are passed by reference in most languages." }}
+    { callout: { t: "memorise", h: "By value vs by reference", body: "**By value**: a copy of the data is passed; changes inside the subroutine do not affect the caller's variable. **By reference**: the address is passed; the subroutine works on the caller's variable so changes persist. In C#, an array variable holds a reference: passed by value, the reference is copied, so changes to the elements still reach the caller's array." }}
   ],
   flashcards: [
     ["What is a parameter?", "A variable in the subroutine's declaration that receives a value (the argument) when the subroutine is called.", 9],

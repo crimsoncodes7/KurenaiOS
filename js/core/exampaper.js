@@ -214,7 +214,8 @@
     function inside(r) { return on[a.subject + ":" + r]; }
     function clash(x, y) { return x.refs.some(function (r) { return y.refs.indexOf(r) !== -1; }); }
     sizes.forEach(function (m) {
-      var all = items.filter(function (it) { return it.marks === m; });
+      /* 0: one extended answer of any size (a Paper 1 program is 9 to 12) */
+      var all = items.filter(function (it) { return !m || it.marks === m; });
       var list = all.filter(function (it) { return it.refs.every(inside); });
       if (!list.length) list = all.filter(function (it) { return inside(it.refs[0]); });
       if (!list.length) list = all;

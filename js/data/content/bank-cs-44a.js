@@ -32,10 +32,10 @@ X("compsci:4.4.1.1", {
   exam: [
     { src: "AQA 2018 · P1 Q01.1", q: "Three sealed boxes contain, respectively, only red pens, only blue pens, and a mix of both. Every box is labelled, but every label is wrong. You may take one pen from one box without looking inside. Explain which box you should take a pen from and how you can then correctly label all three boxes.", marks: 2,
       ms: ["Take a pen from the box labelled \"mixed\" — because that label is wrong it contains only one colour, which the pen reveals (1)", "If it is red, the box labelled \"blue\" (which cannot be blue) must be mixed and the box labelled \"red\" must be blue; and symmetrically if the pen is blue (1)"] },
-    { src: "AQA 2022 · P1 Q03", ctx: "Exactly one of the following statements is true. S1: \"S3 is true.\" S2: \"S1 and S4 are true.\" S3: \"S2 is false.\" S4: \"S3 is false.\"",
+    { src: "AQA 2022 · P1 Q03", ctx: "Exactly one of the following statements is true. S1: \"S3 is true.\" S2: \"S1 and S4 are true.\" S3: \"S2 is true.\" S4: \"S3 is false.\"",
       parts: [
         { q: "Explain why S1 cannot be the true statement.", marks: 1, ms: ["If S1 were true then S3 would also be true, giving more than one true statement — contradiction (1)"] },
-        { q: "Identify the true statement, justifying your answer.", marks: 2, ms: ["S3 (1)", "S3 true means S2 false (consistent); S1 false requires S3 true (consistent); S4 says S3 is false, so S4 is false — exactly one true statement (1)"] }
+        { q: "Identify the true statement, justifying your answer.", marks: 2, ms: ["S4 (1)", "S4 true means S3 is false; then S1 is false, S3 is false and S2 is false (it needs S1), so exactly one is true. If S2 were true, S1 and S4 would be too; if S3 were true, S2 would be too (1)"] }
       ] },
     { src: "AQA 2023 · P1 Q02", ctx: "A game uses six tokens: red circle, red square, red star, green circle, green square, blue star. One is chosen secretly. You ask \"Is it red?\" — No. \"Is it a square?\" — No.",
       parts: [

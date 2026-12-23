@@ -25,6 +25,9 @@
   function html(tag, cls, str) { var n = el(tag, { class: cls }); n.innerHTML = str; return n; }
   function inline(t) { return KOS.content && KOS.content.inline ? KOS.content.inline(String(t || "")) : KOS.ui.esc(String(t || "")); }
   function rich(t) { return KOS.content && KOS.content.rich ? KOS.content.rich(String(t || "")) : inline(t); }
+  /* one line stays a line; a text with a table, a listing or paragraphs of its
+     own is drawn as blocks, never as raw marks */
+  function lines(t) { return /\n|```/.test(String(t || "")) ? "<div class=\"k-prose\">" + rich(t) + "</div>" : inline(t); }
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function chip(t, tone) { return el("span", { class: "k-ex-mk", "data-tone": tone || null, text: t }); }
   function chips(marks) { return el("span", { class: "k-ex-mks" }, DD().tokens(marks).map(function (t) { return chip(t); })); }
@@ -217,15 +220,19 @@
     var stepsEl = el("div", { class: "k-ex-steps", "data-ui": "exams.deep-steps" });
     var ctrl = el("div", { class: "k-ex-actions" });
     var done = DD().isWorked(pid, A.id, v.v);
+    var listing = !A.ref && !v.levels && !!v.code;
     function draw() {
       stepsEl.textContent = "";
       if (v.levels) stepsEl.appendChild(levelsEl(v.levels));
       v.steps.forEach(function (s, i) {
         var hide = blind && i >= shown;
         stepsEl.appendChild(el("div", { class: "k-ex-step", "data-ui": "exams.deep-step", hidden: hide ? "" : null }, [
-          html("div", "k-ex-step-t", inline(s.text) + (s.fig && KOS.figures ? KOS.figures.renderAll(s.fig) : "")),
+          html("div", "k-ex-step-t", lines(s.text) + (s.fig && KOS.figures ? KOS.figures.renderAll(s.fig) : "")),
           el("div", { class: "k-ex-step-m" }, [s.marks ? chips(s.marks) : el("span", { class: "k-ex-muted k-ex-small", text: v.levels ? "a point to make" : "working" }), s.why ? html("span", "k-ex-muted k-ex-small", inline(s.why)) : null].filter(Boolean))]));
       });
+      /* a program to write: its listing IS the answer, so it follows the marks
+         and waits with them */
+      if (listing && !(blind && shown < scoring)) stepsEl.appendChild(el("div", { class: "k-ex-listing", "data-ui": "exams.deep-listing" }, [el("span", { class: "k-kicker", text: "One full answer" }), code(v.code)]));
       ctrl.textContent = "";
       if (blind && shown < scoring) {
         ctrl.appendChild(u.btn("Show the next step", "primary sm", function () { shown++; draw(); typeset(stepsEl); u.announce("Step " + shown + " of " + scoring + " shown."); if (shown >= scoring) finishBlind(); }, { "data-ui": "exams.deep-next-step" }));
@@ -253,7 +260,7 @@
     return u.card([
       el("div", { class: "k-ex-inline k-ex-vhead" }, [el("span", { class: "k-ex-vkey", "aria-hidden": "true", text: v.v }), el("h2", { class: "k-ex-vtitle", text: "Variation " + v.v + " · " + v.t }), el("span", { class: "k-ex-grow" }),
         u.muted(u.plural(v.m, "mark") + " · " + (v.levels ? "levels of response" : board === "AQA" ? "AQA mark points" : (board || "") + " conventions"))]),
-      el("div", { class: "k-ex-vq" }, [v.ctx ? html("div", "k-prose", rich(v.ctx)) : null, v.code ? code(v.code) : null, html("p", "", inline(v.q) + " <span class=\"k-mono k-ex-muted\">(" + v.m + ")</span>"),
+      el("div", { class: "k-ex-vq" }, [v.ctx ? html("div", "k-prose", rich(v.ctx)) : null, v.code && !listing ? code(v.code) : null, html(/\n|```/.test(v.q) ? "div" : "p", "", lines(v.q) + " <span class=\"k-mono k-ex-muted\">(" + v.m + ")</span>"),
         /* the variation's figure, and its part to fill in (5.19, 43) */
         v.fig ? html("div", "k-prose", KOS.content.renderBlocks([{ fig: v.fig }])) : null].filter(Boolean)),
       v.try ? el("div", { class: "k-prose k-n-wtry", "data-ui": "exams.deep-try" }, [el("span", { class: "k-kicker", text: "Your turn" }), html("div", "", KOS.content.renderBlocks(v.try))]) : null,
@@ -348,7 +355,7 @@
   /* a question in parts: its stem, then each part with its own marks */
   function partsList(p) {
     return el("div", {}, [p.stem ? html("div", "k-prose", rich(p.stem)) : null].concat(p.parts.map(function (x) {
-      return html("div", "k-ex-pq-part", "<b>" + x.label + "</b> " + inline(x.q) + ' <span class="k-mono k-ex-muted">(' + x.marks + ")</span>");
+      return html("div", "k-ex-pq-part", "<b>" + x.label + "</b> " + lines(x.q) + ' <span class="k-mono k-ex-muted">(' + x.marks + ")</span>");
     })).filter(Boolean));
   }
   function practiceCard(a, pid, x) {
@@ -359,9 +366,9 @@
       list.textContent = "";
       all.forEach(function (p, i) {
         list.appendChild(el("li", { class: "k-ex-pq-row" }, [el("span", { class: "k-mono", text: String(i + 1) }),
-          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, p.parts ? partsList(p) : html("div", "", inline(p.q)),
+          el("div", {}, [p.ctx ? html("div", "k-prose", rich(p.ctx)) : null, p.code ? code(p.code) : null, p.parts ? partsList(p) : html("div", "", lines(p.q)),
             p.fig && KOS.figures ? html("div", "k-prose", KOS.figures.renderAll(p.fig)) : null,
-            showMs ? html("div", "k-ex-ms", p.ms.map(inline).join("<br>") + (p.msFig && KOS.figures ? KOS.figures.renderAll(p.msFig) : "")) : null].filter(Boolean)),
+            showMs ? html("div", "k-ex-ms", p.ms.map(lines).join("<br>") + (p.msFig && KOS.figures ? KOS.figures.renderAll(p.msFig) : "")) : null].filter(Boolean)),
           el("span", { class: "k-ex-pq-meta" }, [diff(p.d), el("span", { class: "k-mono k-ex-muted", text: "(" + p.marks + ")" })])]));
       });
       typeset(list);

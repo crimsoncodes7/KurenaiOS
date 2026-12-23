@@ -1,5 +1,5 @@
 /* Kurenai OS — js/data/exams/aqa-7517-1-ppe-a.js
-   AQA 7517 Paper 1, a PARTIAL full Companion (the Exams & Papers rework
+   AQA 7517 Paper 1, the full Companion (the Exams & Papers rework
    §9.2; invariant 130): the December pre-public exam's Paper 1 topics, part
    A — 4.1.2.3 object-oriented programming, 4.2.2.1 queues, 4.2.3.1 stacks
    and 4.1.1.16 recursive techniques. AUTHORED, original (see
@@ -15,7 +15,6 @@
   var D = X.deep = X.deep || {};
   var P = D["aqa-7517-1"] = D["aqa-7517-1"] || { leaves: {} };
   P.leaves = P.leaves || {};
-  P.partial = true;
   var L = P.leaves;
 
   var Q_REMOVE = { sitting: "2022-06", q: "Q02.1", text: "Removing from a circular queue went badly. Answers took the item from the rear, or shuffled every item up one place (that is a linear queue), or never checked whether the queue was empty. The marks are: check empty, take the item at the front, move the front pointer on one with a wrap (MOD), and reduce the count." };

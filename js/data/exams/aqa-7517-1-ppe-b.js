@@ -1,5 +1,5 @@
 /* Kurenai OS — js/data/exams/aqa-7517-1-ppe-b.js
-   AQA 7517 Paper 1, the full Companion (PARTIAL: the leaves of the
+   AQA 7517 Paper 1, the full Companion (the leaves of the
    December pre-public exam): 4.2.4 graphs, 4.2.5 trees, 4.3.1 graph
    traversal, 4.3.2 tree traversal, 4.3.4 searching and 4.3.5 sorting.
    AUTHORED, original (see aqa-7517-2-45.js for the shape and the rules).
@@ -14,7 +14,6 @@
   var X = window.KOS_EXAMS = window.KOS_EXAMS || {};
   var D = X.deep = X.deep || {};
   var P = D["aqa-7517-1"] = D["aqa-7517-1"] || { leaves: {} };
-  P.partial = true;
   var L = P.leaves;
 
   /* shared figures, as text */
@@ -606,7 +605,7 @@
       [1, 1, "Which of bubble sort, merge sort, linear search and binary search has time complexity O(n log n)?", ["Merge sort (1)"]],
       [2, 2, "Merge the sorted lists [4, 15, 22] and [9, 11, 30] into one sorted list, and state how many comparisons are made.", ["4, 9, 11, 15, 22, 30 (1)", "5 comparisons (1)"]],
       [2, 3, "Show the stages of a merge sort on [8, 3, 5, 1].", ["Split to [8] [3] [5] [1] (1)", "Merge to [3, 8] and [1, 5] (1)", "Merge to [1, 3, 5, 8] (1)"]],
-      [2, 2, "Give one advantage and one disadvantage of a merge sort compared with a bubble sort.", ["Advantage: faster on large lists, O(n log n) rather than O(n²) (1)", "Disadvantage: needs extra memory for the sub-lists / is harder to write (1)"]],
+      [2, 2, "A sensor with very little free memory keeps 30 readings, and the list is already almost in order when it is sorted. Give two reasons why a bubble sort that stops after a pass with no swaps may suit it better than a merge sort.", ["It sorts in place, so it needs no extra memory for sub-lists (1)", "On a list that is almost in order it can finish after a few passes, close to O(n), while a merge sort always does all its splits and merges (1)"]],
       [3, 3, "Explain why a merge sort is usually written as a recursive subroutine, and identify its base case.", ["Each half is sorted by the same method, so the subroutine calls itself on each half (1)", "Base case: a list of one item (or none) is already sorted and is returned as it is (1)", "When both calls return, the two sorted halves are merged (1)"]],
       [3, 2, "A list of 1,024 items is merge sorted. State how many levels of splitting there are, and roughly how many item moves the merging makes in total.", ["10 levels (1)", "About 1,024 × 10 = 10,240 (1)"]]
     ]
