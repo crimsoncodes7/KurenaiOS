@@ -1011,4 +1011,168 @@
     ]
   };
 
+  /* ================= M8.2 Newton's second law ================= */
+  L["M8.2"] = {
+    archetypes: [
+      { id: "m.newton-line", title: "$F = ma$ along the line of motion", match: "driving force|find F and mu",
+        rules: [
+          "Choose the direction of the acceleration as positive. Then: forces forwards − forces backwards $= ma$.",
+          "$F$ in $F = ma$ is the RESULTANT force, in newtons, with mass in kilograms (1 tonne = 1000 kg).",
+          "Forces and motion meet at $a$: find $a$ from one (suvat or $F = ma$), then use it in the other.",
+          "A force that stops acting changes the acceleration: start a new suvat stage with the speed at that moment.",
+          "Vertical motion: the weight $mg$ is one of the forces in the equation."],
+        traps: [
+          {text: "Leaving a resistance out of the equation: the driving force alone is not $ma$."},
+          {text: "For braking, making the brake force act against the resistance. Both act backwards."},
+          {text: "Using $mg$ for the mass, or giving the mass in tonnes."}],
+        variations: [
+          { v: "A", t: "Braking: from the motion to the force", m: 5,
+            q: "A lorry of mass 7500 kg is moving at 18 m s$^{-1}$ along a straight horizontal road when the driver applies the brakes. The lorry stops in a distance of 45 m. As well as the braking force there is a constant resistance to motion of magnitude 1500 N. The braking force is constant. Find (a) the deceleration of the lorry, (2) (b) the magnitude of the braking force. (3)",
+            steps: [
+              ["(a) $0 = 18^2 + 2a \\times 45$", "M1", "Motion first"],
+              ["$a = -3.6$, so the deceleration is 3.6 m s$^{-2}$", "A1", ""],
+              ["(b) $B + 1500 = 7500 \\times 3.6$", "M1 A1", "Both forces act backwards"],
+              ["$B = 25\\,500$ N", "A1", "Accept 26 000"]],
+            trap: "$B - 1500 = 27\\,000$ treats the resistance as if it helped the lorry to move." },
+          { v: "B", t: "Horizontal pull against friction", m: 7,
+            q: "A box of mass 6 kg is at rest on a rough horizontal floor. The coefficient of friction between the box and the floor is 0.25. A horizontal force of magnitude 30 N is applied to the box. The box is modelled as a particle. Find (a) the acceleration of the box, (5) (b) the distance the box moves in the first 2 seconds. (2)",
+            steps: [
+              ["(a) $R = 6g = 58.8$", "B1", "No vertical acceleration"],
+              ["$F = 0.25 \\times 58.8 = 14.7$", "M1", "Moving, so $F = \\mu R$; note 30 > 14.7"],
+              ["$30 - 14.7 = 6a$", "M1 A1", ""],
+              ["$a = 2.6$ m s$^{-2}$", "A1", "2.6 or 2.55"],
+              ["(b) $s = \\frac{1}{2} \\times 2.55 \\times 2^2$", "M1", "From rest"],
+              ["$= 5.1$ m", "A1", ""]] },
+          { v: "C", t: "Falling through a liquid", m: 5,
+            q: "A stone of mass 0.5 kg is released from rest at the surface of a lake and sinks vertically. The total upward force on the stone has constant magnitude 1.9 N. (a) Find the acceleration of the stone. (3) (b) Find the speed of the stone when it is 3 m below the surface. (2)",
+            steps: [
+              ["(a) $0.5g - 1.9 = 0.5a$", "M1 A1", "Down positive; weight 4.9 N"],
+              ["$a = 6.0$ m s$^{-2}$", "A1", "Accept 6"],
+              ["(b) $v^2 = 0 + 2 \\times 6 \\times 3$", "M1", ""],
+              ["$v = 6.0$ m s$^{-1}$", "A1", "Accept 6"]] },
+          { v: "D", t: "Two stages: pulled, then released", m: 8,
+            q: "A sledge of mass 30 kg is at rest on horizontal snow. It is pulled by a horizontal rope with a constant tension of 80 N for 6 seconds. The rope is then released. Throughout the motion there is a constant resistance of magnitude 35 N. (a) Find the speed of the sledge when the rope is released. (4) (b) Find the total distance the sledge moves. (4)",
+            steps: [
+              ["(a) $80 - 35 = 30a$", "M1", ""],
+              ["$a = 1.5$", "A1", ""],
+              ["$v = 1.5 \\times 6$", "M1", ""],
+              ["$= 9$ m s$^{-1}$", "A1", ""],
+              ["(b) While pulled: $\\frac{1}{2} \\times 1.5 \\times 6^2 = 27$ m", "B1", ""],
+              ["After release: $-35 = 30a$, $a = -\\frac{7}{6}$", "M1", "A new acceleration"],
+              ["$0 = 9^2 - 2 \\times \\frac{7}{6}s$, so $s = 34.7\\ldots$", "M1", ""],
+              ["Total 61.7 m", "A1", "awrt 62"]] }
+        ] },
+      { id: "m.newton-resolve", title: "$F = ma$ with a force or a slope at an angle", match: "incline|handle|rope",
+        rules: [
+          "Resolve along the direction of motion and at right angles to it. $F = ma$ goes along the motion; at right angles the forces balance.",
+          "On a slope at angle $\\alpha$: weight has a part $mg\\sin\\alpha$ down the slope and a part $mg\\cos\\alpha$ into it.",
+          "A force $P$ at angle $\\theta$ to the motion: part $P\\cos\\theta$ along it, part $P\\sin\\theta$ at right angles.",
+          "On a smooth slope the acceleration is $g\\sin\\alpha$ down the slope whether the particle is moving up or down."],
+        traps: [
+          {text: "Using the whole weight, or $mg\\cos\\alpha$, along the slope."},
+          {text: "Including $R$ in the equation along the slope: $R$ is at right angles to it."},
+          {text: "Two equal forces at the same angle: forgetting to double the forward part."}],
+        variations: [
+          { v: "A", t: "Pulled up a smooth slope", m: 6,
+            q: "The figure shows a parcel of mass 8 kg being pulled up a line of greatest slope of a smooth plane inclined at 25° to the horizontal, by a force of magnitude 50 N parallel to the plane. Find (a) the acceleration of the parcel, (4) (b) the magnitude of the normal reaction between the parcel and the plane. (2)",
+            fig: {w: 460, h: 250, items: [{poly: [[40, 230], [400, 230], [400, 62.1]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 230, 36, 0, 25], label: "25°", c: "accent3"}, {poly: [[204.5, 153.3], [249.9, 132.1], [236.3, 103.1], [191, 124.3]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [220.4, 128.2], t: "8 kg", c: "text", size: 11.5, b: true}, {vec: [[243.1, 117.6], [297.5, 92.3]], c: "accent", w: 2.2}, {text: [316.2, 86.8], t: "50 N", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["(a) Up the plane: $50 - 8g\\sin 25° = 8a$", "M1 A1 A1", "M1 for a resolved weight; A1 for each side", {w: 460, h: 262, items: [{poly: [[40, 230], [400, 230], [400, 62.1]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 230, 36, 0, 25], label: "25°", c: "accent3"}, {poly: [[204.5, 153.3], [249.9, 132.1], [236.3, 103.1], [191, 124.3]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [220.4, 128.2], t: "8 kg", c: "text", size: 11.5, b: true}, {vec: [[243.1, 117.6], [297.5, 92.3]], c: "accent", w: 2.2}, {text: [311.1, 86.8], t: "50", c: "accent", size: 12.5, b: true}, {vec: [[213.7, 113.7], [192.5, 68.4]], c: "text2", w: 2.2}, {text: [186.2, 56.6], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[227.2, 142.7], [227.2, 202.7]], c: "accent2", w: 2.2}, {text: [227.2, 215.7], t: "8g", c: "accent2", size: 12.5, b: true}, {vec: [[153.6, 150.5], [189.9, 133.6]], c: "muted", w: 1.6}, {text: [166.2, 130.3], t: "a", c: "muted", size: 12, i: true}], cap: "Along the slope the weight has a part $8g\\sin 25°$ down the plane."}],
+              ["$a = 2.1$ m s$^{-2}$", "A1", "2.1 or 2.11"],
+              ["(b) $R = 8g\\cos 25°$", "M1", "At right angles to the plane: no acceleration"],
+              ["$= 71$ N", "A1", "71 or 71.1"]] },
+          { v: "B", t: "Pulled along the level by an angled handle", m: 6,
+            q: "The figure shows a trolley of mass 40 kg being pulled along horizontal ground by a force of 90 N acting at 30° above the horizontal. There is a constant resistance to motion of magnitude 25 N. Find (a) the acceleration of the trolley, (3) (b) the magnitude of the normal reaction of the ground on the trolley. (3)",
+            fig: {w: 500, h: 180, items: [{line: [[20, 150], [480, 150]], c: "text2", w: 2}, {poly: [[200, 150], [290, 150], [290, 105], [200, 105]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [245, 128], t: "40 kg", c: "text", size: 11.5, b: true}, {vec: [[290, 128], [363.6, 85.5]], c: "accent", w: 2.2}, {text: [381.3, 79], t: "90 N", c: "accent", size: 12.5, b: true}, {line: [[290, 128], [375, 128]], c: "muted", dash: true, w: 1}, {arc: [290, 128, 50, 0, 30], label: "30°", c: "accent3"}]},
+            steps: [
+              ["(a) $90\\cos 30° - 25 = 40a$", "M1 A1", "Only the horizontal part moves it"],
+              ["$a = 1.32$ m s$^{-2}$", "A1", "awrt 1.3"],
+              ["(b) $R + 90\\sin 30° = 40g$", "M1 A1", "The pull lifts a little"],
+              ["$R = 350$ N", "A1", "350 or 347"]] },
+          { v: "C", t: "Projected up a smooth slope", m: 7,
+            q: "A particle is projected with speed 7 m s$^{-1}$ up a line of greatest slope of a smooth plane inclined at an angle $\\alpha$ to the horizontal, where $\\sin\\alpha = \\frac{1}{4}$. (a) Find the acceleration of the particle, stating its direction. (3) (b) Find the distance it moves up the plane before it comes to rest. (2) (c) Find the time from when it is projected until it returns to its starting point. (2)",
+            steps: [
+              ["(a) Up the plane: $-mg\\sin\\alpha = ma$", "M1", "No forward force acts after projection"],
+              ["$a = -\\frac{9.8}{4}$, magnitude 2.45 m s$^{-2}$", "A1", "Accept 2.5; the mass cancels"],
+              ["Down the plane", "B1", ""],
+              ["(b) $0 = 7^2 - 2 \\times 2.45s$", "M1", ""],
+              ["$s = 10$ m", "A1", ""],
+              ["(c) $0 = 7t - \\frac{1}{2} \\times 2.45t^2$", "M1", "Same acceleration up and down, as the plane is smooth"],
+              ["$t = 5.7$ s", "A1", "5.7 or 5.71"]] },
+          { v: "D", t: "Two ropes at equal angles", m: 4,
+            q: "A barge of mass 25 tonnes is pulled along a straight canal by two horizontal ropes. Each rope has tension 4000 N and makes an angle of 15° with the direction of motion, one on each side, as shown in the figure. The resistance of the water has magnitude 3500 N. Find the acceleration of the barge.",
+            fig: {w: 480, h: 190, items: [{poly: [[85, 75], [190, 75], [215, 100], [190, 125], [85, 125]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [143, 100], t: "barge", c: "text", size: 12, b: true}, {vec: [[215, 100], [340.6, 66.4]], c: "accent", w: 2.2}, {text: [366.6, 63], t: "4000 N", c: "accent", size: 12.5, b: true}, {vec: [[215, 100], [340.6, 133.6]], c: "accent", w: 2.2}, {text: [366.6, 137], t: "4000 N", c: "accent", size: 12.5, b: true}, {line: [[215, 100], [400, 100]], c: "muted", dash: true, w: 1}, {arc: [215, 100, 95, 0, 15], label: "15°", c: "accent3"}, {arc: [215, 100, 70, -15, 0], label: "15°", c: "accent3"}, {vec: [[85, 100], [55, 100]], c: "accent", w: 2.2}, {text: [33.8, 100], t: "3500", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["Forward pull: $2 \\times 4000\\cos 15°$", "M1 A1", "The sideways parts cancel"],
+              ["$2 \\times 4000\\cos 15° - 3500 = 25\\,000a$", "M1", "Mass in kilograms"],
+              ["$a = 0.169$ m s$^{-2}$", "A1", "awrt 0.17"]] }
+        ] },
+      { id: "m.newton-vector", title: "$\\mathbf{F} = m\\mathbf{a}$ in $\\mathbf{i}$ and $\\mathbf{j}$", match: "\\|F\\||velocity; bearing|two i-j",
+        rules: [
+          "Add ALL the forces first: $\\mathbf{F}_1 + \\mathbf{F}_2 + \\ldots = m\\mathbf{a}$. Then divide each component by $m$.",
+          "With $\\mathbf{a}$ constant, use $\\mathbf{v} = \\mathbf{u} + \\mathbf{a}t$ and $\\mathbf{r} = \\mathbf{r}_0 + \\mathbf{u}t + \\frac{1}{2}\\mathbf{a}t^2$.",
+          "\"Magnitude of the acceleration\" means Pythagoras on $\\mathbf{a}$; with an unknown inside, square both sides.",
+          "The acceleration is in the direction of the resultant force. The velocity need not be."],
+        traps: [
+          {text: "Finding the magnitude of each force and adding these."},
+          {text: "Taking the direction of the force as the direction of motion when the particle already has a velocity."},
+          {text: "Losing the second value when $(p + 1)^2 = 16$."}],
+        variations: [
+          { v: "A", t: "Force, acceleration, then velocity", m: 6,
+            q: "A particle $P$ of mass 4 kg moves under the action of a single constant force $\\mathbf{F} = (10\\mathbf{i} - 24\\mathbf{j})$ N. (a) Find the magnitude of the acceleration of $P$. (3) At time $t = 0$ the velocity of $P$ is $(-3\\mathbf{i} + 8\\mathbf{j})$ m s$^{-1}$. (b) Find the speed of $P$ when $t = 2$ seconds. (3)",
+            steps: [
+              ["(a) $\\mathbf{a} = \\frac{1}{4}(10\\mathbf{i} - 24\\mathbf{j}) = 2.5\\mathbf{i} - 6\\mathbf{j}$", "M1", "$\\mathbf{F} = m\\mathbf{a}$"],
+              ["$\\sqrt{2.5^2 + 6^2}$", "M1", "Or $|\\mathbf{F}| = 26$, then $26 \\div 4$"],
+              ["$= 6.5$ m s$^{-2}$", "A1", ""],
+              ["(b) $\\mathbf{v} = (-3\\mathbf{i} + 8\\mathbf{j}) + 2(2.5\\mathbf{i} - 6\\mathbf{j})$", "M1", ""],
+              ["$= 2\\mathbf{i} - 4\\mathbf{j}$", "A1", ""],
+              ["Speed $\\sqrt{20} = 4.47$ m s$^{-1}$", "A1", "awrt 4.5, or $2\\sqrt{5}$"]] },
+          { v: "B", t: "An unknown in a force", m: 5,
+            q: "Two forces, $(p\\mathbf{i} - 4\\mathbf{j})$ N and $(\\mathbf{i} + 7\\mathbf{j})$ N, where $p$ is a constant, act on a particle of mass 2.5 kg. No other force acts on the particle. The magnitude of the acceleration of the particle is 2 m s$^{-2}$. Find the two possible values of $p$.",
+            steps: [
+              ["Resultant $= (p + 1)\\mathbf{i} + 3\\mathbf{j}$", "B1", ""],
+              ["$|\\mathbf{F}| = 2.5 \\times 2 = 5$", "M1", "$|\\mathbf{F}| = m|\\mathbf{a}|$"],
+              ["$(p + 1)^2 + 3^2 = 5^2$", "M1", ""],
+              ["$p + 1 = \\pm 4$", "A1", "Both square roots"],
+              ["$p = 3$ or $p = -5$", "A1", ""]] },
+          { v: "C", t: "From two velocities back to the force", m: 5,
+            q: "A particle of mass 1.5 kg moves under the action of a constant force $\\mathbf{F}$ newtons. In 6 seconds its velocity changes from $(\\mathbf{i} - 2\\mathbf{j})$ m s$^{-1}$ to $(13\\mathbf{i} + 7\\mathbf{j})$ m s$^{-1}$. Find (a) $\\mathbf{F}$, (3) (b) the magnitude of $\\mathbf{F}$. (2)",
+            steps: [
+              ["(a) $\\mathbf{a} = \\frac{(13\\mathbf{i} + 7\\mathbf{j}) - (\\mathbf{i} - 2\\mathbf{j})}{6}$", "M1", ""],
+              ["$= 2\\mathbf{i} + 1.5\\mathbf{j}$", "A1", ""],
+              ["$\\mathbf{F} = 1.5\\mathbf{a} = 3\\mathbf{i} + 2.25\\mathbf{j}$", "A1ft", "Their $\\mathbf{a}$"],
+              ["(b) $\\sqrt{3^2 + 2.25^2}$", "M1", ""],
+              ["$= 3.75$ N", "A1", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 3, "A runner of mass 60 kg starts a race along a straight horizontal track. The forward force of the ground on her has magnitude 90 N, and the total resistance to her motion has magnitude 36 N. Find her acceleration.",
+        ["M1: $90 - 36 = 60a$, with all three terms", "A1: correct equation", "A1: 0.9 m s$^{-2}$"], {arch: "m.newton-line"}],
+      [1, 3, "A particle of mass 0.2 kg moves under the action of a single force $(3\\mathbf{i} - 0.8\\mathbf{j})$ N. Find the magnitude of the acceleration of the particle.",
+        ["M1: $\\mathbf{a} = 15\\mathbf{i} - 4\\mathbf{j}$", "M1: $\\sqrt{15^2 + 4^2}$", "A1: 15.5 m s$^{-2}$ (awrt), or $\\sqrt{241}$"], {arch: "m.newton-vector"}],
+      [2, 8, "A skier of mass 65 kg starts from rest and moves straight down a slope inclined at 12° to the horizontal. The total resistance to her motion has constant magnitude 40 N.", [], { parts: [
+        [3, "Find the acceleration of the skier.", ["M1: $65g\\sin 12° - 40 = 65a$", "A1: correct equation", "A1: 1.4 m s$^{-2}$ (1.4 or 1.42)"]],
+        [2, "The slope is 80 m long. Find her speed at the bottom.", ["M1: $v^2 = 2 \\times 1.42\\ldots \\times 80$", "A1: 15 m s$^{-1}$ (15 or 15.1)"]],
+        [3, "At the bottom she moves onto horizontal snow with no change in speed. The resistance is unchanged. Find how far she moves along the horizontal snow before she stops.", ["M1: $-40 = 65a$", "M1: $0 = 15.1^2 - 2 \\times \\frac{40}{65}s$", "A1: 180 m or 185 m (awrt)"]]],
+        arch: "m.newton-resolve"}],
+      [2, 7, "A car of mass 1100 kg is moving at 26 m s$^{-1}$ along a straight horizontal road when the driver sees a hazard. She takes 0.8 seconds to react, during which the speed does not change, and then applies the brakes. The constant braking force is 4100 N and the constant resistance to motion is 300 N.", [], { parts: [
+        [3, "Find the deceleration of the car while the brakes are applied.", ["M1: $4100 + 300 = 1100a$", "A1: correct equation, both forces backwards", "A1: 4 m s$^{-2}$"]],
+        [4, "Find the total distance the car travels from the moment the driver sees the hazard until the car stops.", ["B1: $26 \\times 0.8 = 20.8$ m", "M1: $0 = 26^2 - 2 \\times 4s$", "A1: 84.5 m", "A1: 105 m (awrt)"]]],
+        arch: "m.newton-line"}],
+      [2, 6, "A particle $P$ of mass 0.5 kg starts from rest at the origin $O$ and moves under the action of a constant force $(1.5\\mathbf{i} - 2\\mathbf{j})$ N.", [], { parts: [
+        [4, "Find the time when $P$ is 40 m from $O$.", ["M1: $\\mathbf{a} = 3\\mathbf{i} - 4\\mathbf{j}$", "A1: $|\\mathbf{a}| = 5$", "M1: $40 = \\frac{1}{2} \\times 5t^2$ (motion in a straight line from rest)", "A1: $t = 4$ s"]],
+        [2, "Find the velocity of $P$ at this time.", ["M1: $\\mathbf{v} = 4(3\\mathbf{i} - 4\\mathbf{j})$", "A1: $(12\\mathbf{i} - 16\\mathbf{j})$ m s$^{-1}$"]]],
+        arch: "m.newton-vector"}],
+      [3, 8, "The figure shows a crate of mass 15 kg on a smooth horizontal floor. It is pulled by a rope with tension $P$ newtons at an angle $\\alpha$ above the horizontal, where $\\tan\\alpha = \\frac{3}{4}$.", [], { parts: [
+        [4, "Given that $P = 100$, find the acceleration of the crate and the magnitude of the normal reaction of the floor on it.", ["M1: $100 \\times \\frac{4}{5} = 15a$", "A1: 5.3 m s$^{-2}$ (5.3 or 5.33)", "M1: $R + 100 \\times \\frac{3}{5} = 15g$", "A1: 87 N"]],
+        [4, "Find the greatest possible acceleration of the crate if it is to stay in contact with the floor.", ["M1: about to leave the floor, so $R = 0$", "A1: $\\frac{3}{5}P = 15g$, $P = 245$", "M1: $\\frac{4}{5} \\times 245 = 15a$", "A1: 13 m s$^{-2}$ (13 or 13.1)"]]],
+        arch: "m.newton-resolve", fig: {w: 500, h: 195, items: [{line: [[20, 170], [480, 170]], c: "text2", w: 2}, {poly: [[200, 170], [280, 170], [280, 125], [200, 125]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [240, 148], t: "15 kg", c: "text", size: 11.5, b: true}, {vec: [[280, 148], [352, 94]], c: "accent", w: 2.2}, {text: [364, 86.2], t: "P", c: "accent", size: 12.5, b: true}, {line: [[280, 148], [355, 148]], c: "muted", dash: true, w: 1}, {arc: [280, 148, 40, 0, 36.9], label: "α", c: "accent3"}]}}],
+      [3, 10, "A ball of mass 0.3 kg is thrown vertically upwards from ground level with speed 18 m s$^{-1}$. Air resistance on the ball is modelled as a constant force of magnitude 0.6 N, which always opposes the motion.", [], { parts: [
+        [4, "Find the greatest height reached by the ball.", ["M1: up: $-(0.3g + 0.6) = 0.3a$", "A1: $a = -11.8$", "M1: $0 = 18^2 - 2 \\times 11.8s$", "A1: 14 m (14 or 13.7)"]],
+        [4, "Find the speed of the ball when it returns to the ground.", ["M1: down: $0.3g - 0.6 = 0.3a$", "A1: $a = 7.8$", "M1: $v^2 = 2 \\times 7.8 \\times 13.7\\ldots$", "A1: 15 m s$^{-1}$ (15 or 14.6)"]],
+        [2, "Without further calculation, state with a reason whether the ball takes longer to go up or to come down.", ["B1: longer to come down", "B1: the distance is the same, but the average speed is smaller on the way down (the final speed is less than 18 m s$^{-1}$)"]]],
+        arch: "m.newton-line"}]
+    ]
+  };
+
 })();
