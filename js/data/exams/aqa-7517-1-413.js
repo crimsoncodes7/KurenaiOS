@@ -479,4 +479,76 @@
     ]
   };
 
+  /* ================= 4.13.1.5 Evaluation ================= */
+  L["4.13.1.5"] = {
+    archetypes: [
+      { id: "cs.evaluate-requirements", title: "Evaluate a solution against its requirements", match: "evaluat",
+        rules: ["Take the requirements one at a time. For each: met, partly met or not met.",
+          "Follow every verdict with evidence: a measurement, a test result or a user's words.",
+          "If a requirement is not fully met, say how far short it falls and what would close the gap.",
+          "Judge only what was asked for. A clever feature that nobody required meets no requirement.",
+          "Testing looks for errors. Evaluation judges whether the whole solution does the job that it was made for."],
+        traps: [{ text: "\"The program works well and looks good.\" No requirement is named and no evidence is given, so it earns nothing." },
+          { text: "Leaving out a requirement that was not met. An honest \"not met\", with the reason, is worth marks." }],
+        variations: [
+          { v: "A", t: "Give a verdict on each requirement", m: 4,
+            ctx: "A receipt printer for a market stall was built to these requirements and then tested.\n\n| Requirement | Evidence |\n|---|---|\n| 1. A receipt is printed within 3 seconds of the sale | Ten sales timed: 2.1 to 2.8 seconds |\n| 2. The printer works for 8 hours on one charge | Lasted 5 hours 40 minutes |\n| 3. Every receipt shows the date, the items and the total | 50 receipts checked: 4 longer ones had no total |",
+            q: "Evaluate the solution against its three requirements.",
+            steps: [["Requirement 1 is met: the slowest of ten sales took 2.8 seconds, which is within the 3 seconds allowed.", "MP1", "Verdict and evidence; the slowest is what counts"],
+              ["Requirement 2 is not met: it falls 2 hours 20 minutes short of 8 hours.", "MP2", "Verdict and how far short"],
+              ["Requirement 3 is partly met: 46 of the 50 receipts were complete, but the total was missing from 4 longer ones.", "MP3", "Verdict and evidence"],
+              ["Overall it is not ready to be used: a receipt with no total is no use to a customer, and the charge would run out during the day. These two must be put right first.", "MP4", "A judgement on the whole, based on the evidence"]],
+            trap: "\"Requirement 2 is partly met because it lasted most of the day\" ignores the number. 5 hours 40 minutes is not 8 hours." },
+          { v: "B", t: "Repair a weak evaluation", m: 3,
+            q: "A student's evaluation says: \"My bird-ringing database is really good. Searching is fast and my friend liked it. I also added a dark mode.\" The requirements were that a ring number is found within 1 second among 20,000 records, and that wardens can add a bird without training. Explain three weaknesses in the evaluation.",
+            steps: [["\"Fast\" is not measured against the requirement: it should give the time taken to search 20,000 records.", "MP1", "Evidence that matches the requirement"],
+              ["The friend is not an intended user. A warden should have tried to add a bird without training.", "MP2", "The right person doing the right task"],
+              ["Dark mode was not a requirement, so it does not show that the solution meets its requirements.", "MP3", "Judge what was asked for"]] },
+          { v: "C", t: "Tell evaluation from testing", m: 3,
+            q: "For each statement, state whether it belongs to testing or to evaluation.\n\n(i) Entering −1 as the number of tickets gives an error message.\n\n(ii) The theatre asked for sales to take under a minute; staff average 40 seconds, so this is met.\n\nThen explain how the results of testing are used in an evaluation.",
+            steps: [["(i) Testing.", "MP1", "One input, one expected result"], ["(ii) Evaluation.", "MP2", "A requirement, evidence and a verdict"],
+              ["Test results are the evidence that shows whether each requirement is met.", "MP3", "The two stages are linked"]] },
+          { v: "D", t: "Why the requirements must come first", m: 2,
+            q: "The developer of a swimming club's timing system writes the list of success criteria after the system is finished. Explain why this makes the evaluation unreliable.",
+            steps: [["The criteria can be chosen to match what was built, so the system is bound to pass.", "MP1", "The yardstick is no longer independent"],
+              ["It does not show whether the system does what the club asked for at the start.", "MP2", "Evaluation is against the INITIAL requirements"]] }
+        ] },
+      { id: "cs.evaluation-feedback", title: "Use feedback and results to improve a solution", match: "feedback|improve(ment)?s? to",
+        rules: ["Ask the people the system was made for, doing the tasks it was made for.",
+          "Feedback is evidence, not a verdict. Say which requirement it supports, and how far.",
+          "An improvement has three parts: what would change, why it would help and how it could be done.",
+          "Do first what the system cannot be used without. Then do what helps the most people."],
+        traps: [{ text: "\"Add more features\" or \"make it faster\" is a wish. Name the change and say how it would be made." }],
+        variations: [
+          { v: "A", t: "Plan how to collect feedback", m: 3,
+            q: "A program that helps farm workers to identify crop diseases from a photograph is finished. Describe how useful feedback could be collected for its evaluation.",
+            steps: [["Choose farm workers, the intended users, and not the developers or their friends.", "MP1", "Who"],
+              ["Ask them to do real tasks, such as identifying ten diseased leaves in a field, and note the mistakes and the time taken.", "MP2", "What they do; it can be measured"],
+              ["Ask each of them the same questions, based on the requirements, so that the answers can be compared.", "MP3", "A. an interview or a questionnaire linked to the requirements"]] },
+          { v: "B", t: "Turn a comment into an improvement", m: 3,
+            q: "A user of a marathon-training app says: \"I gave up looking for last month's runs.\" The app shows every run ever recorded in one long list, oldest first. Suggest an improvement. State what would change, why it would help and how it could be done.",
+            steps: [["What: show the newest runs first and let the user choose a month.", "MP1", "A definite change"],
+              ["Why: the runs that people look for are recent, so they would be found without scrolling through the whole list.", "MP2", "Linked to the comment"],
+              ["How: sort the runs by date, latest first, and output only those whose month matches the one chosen.", "MP3", "Enough for a programmer to begin"]] },
+          { v: "C", t: "Decide what to do first", m: 4,
+            ctx: "An evaluation of a dental surgery's booking system found three shortcomings.\n\n1. The colour of the buttons is dull.\n2. Two patients can be given the same appointment if two receptionists save at the same moment.\n3. Printing the day's list takes 25 seconds; the requirement was 10.",
+            q: "State the order in which the shortcomings should be dealt with, and justify your order.",
+            steps: [["First shortcoming 2, then 3, then 1.", "MP1", "The order"],
+              ["2: the main purpose, reliable bookings, fails, so the system cannot be trusted until it is corrected.", "MP2", "The most serious requirement"],
+              ["3: a requirement is not met, but the list is still printed, so people can work with it for now.", "MP3", "Unmet, but not critical"],
+              ["1: this is an opinion about appearance and breaks no requirement.", "MP4", "Least effect"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State what a completed solution should be evaluated against.", ["The initial requirements (1)", "R. \"the test data\""], { arch: "cs.evaluate-requirements" }],
+      [1, 2, "State two kinds of evidence that could be used to support a verdict in an evaluation.", ["Test results / measurements (1)", "Feedback from the intended users (1)"], { arch: "cs.evaluate-requirements" }],
+      [1, 1, "Explain why feedback for an evaluation should come from the intended users.", ["They know whether it does the job that it was made for / they use it in the real situation (1)"], { arch: "cs.evaluation-feedback" }],
+      [2, 3, "A requirement was: \"The lift program sends a lift to a waiting passenger within 40 seconds on average.\" In a trial of five calls the waits were 22, 35, 51, 30 and 37 seconds. Evaluate the program against this requirement.", ["Mean wait: 175 ÷ 5 = 35 seconds (1)", "The requirement is met, because it is about the average, although one wait was 51 seconds (1)", "Five calls are too few to be sure: it should be tried with more calls, including at busy times (1)"], { arch: "cs.evaluate-requirements" }],
+      [2, 3, "In an evaluation of a school's homework app, a teacher writes: \"I still keep my own paper list, because I can't see who has not handed work in.\" Suggest an improvement: state what it is, why it would help and how it could be done.", ["What: a page listing the pupils who have not handed in a chosen piece of work (1)", "Why: the teacher would no longer need the paper list (1)", "How: compare the class list with the names of those who have handed the work in, and output the ones that are missing (1)"], { arch: "cs.evaluation-feedback" }],
+      [2, 2, "A program passed all of its tests, but its evaluation says that it does not solve the client's problem. Explain how both can be true.", ["The tests show that the program does what its design says, without errors (1)", "but the requirements were misunderstood or incomplete, so it is not what the client needed (1)"], { arch: "cs.evaluate-requirements" }],
+      [3, 5, "A blood-donor centre asked for a system that: (1) lets a donor book in under 2 minutes; (2) refuses a booking less than 84 days after the last donation; (3) sends a reminder the day before. In a trial, 18 of 20 donors booked in under 2 minutes; bookings 83 days after a donation were refused and those at 84 days accepted; reminders have not been written yet. Evaluate the solution.", ["(1) Partly met / nearly met: 18 of 20, or 90%, did it in the time (1)", "with a comment on the other two, e.g. watch them to find out what slowed them down (1)", "(2) Met: it was tested on both sides of the limit, 83 and 84 days (1)", "(3) Not met: it could be added with a daily check for the next day's bookings (1)", "An overall judgement, e.g. it can be used for bookings now, but reminders are needed before it is complete (1)"], { arch: "cs.evaluate-requirements" }],
+      [3, 4, "Two improvements are suggested for a bus company's journey planner. Improvement X: \"Make it better on phones.\" Improvement Y: \"Store the user's last five journeys and show them as buttons on the first screen, because most people make the same few journeys.\" Explain which is the better suggestion, and rewrite the other one to the same standard.", ["Y is better: it says exactly what would be changed and how (1)", "and why it would help the users (1)", "X rewritten with a definite change, e.g. show one journey on each row, with larger text, when the screen is narrow (1)", "and a reason, e.g. because the table of times is cut off on a phone and cannot be read (1)"], { arch: "cs.evaluation-feedback" }]
+    ]
+  };
+
 })();
