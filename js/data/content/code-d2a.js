@@ -629,4 +629,703 @@ IEnumerator<int> Worker(int id)
           answer: "var lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\nvar tasks = new List<Task<int>>();\nforeach (string text in lines) tasks.Add(Task.Run(() => text.Split(' ')." + f[1] + "));\nint[] answers = await Task.WhenAll(tasks);\nConsole.WriteLine(string.Join(\" \", answers));\nConsole.WriteLine(answers." + (best ? "Max" : "Sum") + "());" };
       } }
   } });
+
+  /* ================================================================
+     D2.2 What await really does
+     ================================================================ */
+  /* a context that is a queue, as a window has one */
+  var DESK = C`class Desk : SynchronizationContext
+{
+    private readonly Queue<Action> waiting = new();
+
+    public override void Post(SendOrPostCallback work, object? state)
+    {
+        Console.WriteLine("(posted to the desk)");
+        waiting.Enqueue(() => work(state));
+    }
+
+    public void Drain()
+    {
+        SetSynchronizationContext(this);
+        while (waiting.TryDequeue(out var next)) next();
+        SetSynchronizationContext(null);
+    }
+}`;
+  K.add({ concepts: {
+    "await-pause": { name: "When await pauses", lesson: "D2.2", about: "a finished task: carry straight on; an unfinished one: return to the caller" },
+    "completion-source": { name: "A task you finish yourself", lesson: "D2.2", about: "TaskCompletionSource: SetResult runs what was waiting" },
+    "async-machine": { name: "The async state machine", lesson: "D2.2", about: "the method cut into pieces at its awaits, with its locals in fields" },
+    "await-context": { name: "Where the rest runs", lesson: "D2.2", about: "the captured context, Post, and ConfigureAwait(false)" }
+  } });
+  lesson("D2.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "11.5 gave you the rule: `await` pauses the method and gives the thread back. Usually that is all you need.",
+        "Then a question comes up that the rule cannot answer. **Which** thread runs the line after the `await`? Why did two lines print in that order? Why does a window freeze for ever on `.Result`?",
+        "The answers are all in what the compiler does with an `async` method. It is less than you may think: a class, a number and a callback."
+      ] },
+      page("Core idea"),
+      run("pause", "a task finished by hand, so you can see each step", C`var kettle = new TaskCompletionSource<int>();
+
+Task tea = MakeTeaAsync(kettle.Task);
+Console.WriteLine($"main: back again; tea finished: {tea.IsCompleted}");
+kettle.SetResult(98);
+Console.WriteLine($"main: tea finished: {tea.IsCompleted}");
+
+static async Task MakeTeaAsync(Task<int> boiling)
+{
+    Console.WriteLine("tea: fill the kettle");
+    int degrees = await boiling;
+    Console.WriteLine($"tea: pour at {degrees} degrees");
+}`),
+      { ul: [
+        "A `TaskCompletionSource<int>` holds a task that **you** finish. Its `Task` is unfinished until you call `SetResult`. No clock is involved, so the order is always the same.",
+        "The call `MakeTeaAsync(…)` runs like any method, up to the first `await` that has to wait.",
+        "There the method **returns** to its caller. It hands back a `Task` that is not finished yet.",
+        "`SetResult(98)` finishes the kettle's task. That runs whatever was waiting for it: the **rest** of `MakeTeaAsync`."
+      ] },
+      { callout: { t: "def", h: "Continuation", body: ["The **rest of a method after an `await`**, kept as something that can be called later. `await` on an unfinished task means: *when you are done, call this*."] } },
+      { table: { head: ["`await task` meets…", "What it does"], rows: [
+        ["a task that is **finished**", "takes the result and goes on at once. No pause, no return"],
+        ["a task that is **not finished**", "hands over the continuation, and returns to the caller"],
+        ["a task that **failed** or was cancelled", "throws the stored exception, right here"]
+      ] } },
+      page("Rules"),
+      run("ready", "the same method, once with a finished task and once without", C`var slow = new TaskCompletionSource<string>();
+
+Task first = PrintAsync("cached", Task.FromResult("page 1"));
+Console.WriteLine("-- after the first call");
+Task second = PrintAsync("network", slow.Task);
+Console.WriteLine("-- after the second call");
+slow.SetResult("page 2");
+await Task.WhenAll(first, second);
+
+static async Task PrintAsync(string from, Task<string> source)
+{
+    Console.WriteLine($"{from}: asking");
+    string page = await source;
+    Console.WriteLine($"{from}: {page}");
+}`),
+      { ul: [
+        "`async` does not start a thread and does not make anything later. Only an `await` that **has to wait** does.",
+        "So code after a call may run before **or** after the method's last lines. If you need one order, `await` the call.",
+        "One `await` waits once. In a loop, each turn asks again: finished, or not?"
+      ] },
+      { h: "Exceptions go into the task" },
+      run("throws", "the call never throws, even for a mistake on the first line", C`Task<int> ages = ReadAgeAsync("minus one");
+Console.WriteLine($"the call came back: {ages.Status}");
+try { Console.WriteLine(await ages); }
+catch (FormatException) { Console.WriteLine("the await threw"); }
+
+static async Task<int> ReadAgeAsync(string text)
+{
+    int age = int.Parse(text);
+    await Task.CompletedTask;
+    return age;
+}`),
+      { ul: [
+        "The compiler wraps the body in a `try`. An exception that leaves the body is stored, and the task's status is `Faulted`.",
+        "To refuse a bad argument **at the call**, use the shape of 9.11's iterators: a plain method that checks, and then returns the task of an `async` one."
+      ] },
+      page("Variations"),
+      { h: "await, written out by hand" },
+      run("byhand", "the three calls behind one await", C`var price = new TaskCompletionSource<int>();
+
+var awaiter = price.Task.GetAwaiter();
+Console.WriteLine($"finished already: {awaiter.IsCompleted}");
+awaiter.OnCompleted(() => Console.WriteLine($"the rest: {awaiter.GetResult()} pounds"));
+
+Console.WriteLine("main goes on");
+price.SetResult(12);`),
+      { ul: [
+        "`GetAwaiter()` gives the object that `await` talks to.",
+        "`IsCompleted` answers \"do I have to wait?\". `OnCompleted(…)` takes the continuation. `GetResult()` gives the value, or throws.",
+        "In your own code, write `await`. This is only to see what is inside it."
+      ] },
+      { h: "Several methods in progress, one thread" },
+      run("interleave", "three methods at once, finished in the order the answers come", C`string[] towns = { "Leeds", "York", "Hull" };
+var answers = towns.Select(t => new TaskCompletionSource<int>()).ToArray();
+var reports = towns.Select((t, i) => ReportAsync(t, answers[i].Task)).ToArray();
+
+answers[2].SetResult(9);
+answers[0].SetResult(7);
+answers[1].SetResult(8);
+await Task.WhenAll(reports);
+
+static async Task ReportAsync(string town, Task<int> degrees)
+{
+    Console.WriteLine($"asking {town}");
+    Console.WriteLine($"{town}: {await degrees} degrees");
+}`),
+      { ul: [ "Three methods were half done at the same time, and no second thread existed. This is **concurrent** but not parallel (D2.1)." ] },
+      { h: "Turn an event into a task" },
+      run("event", "a question box with an event, wrapped so that it can be awaited", C`var box = new QuestionBox();
+Task<string> name = AskAsync(box, "Your name?");
+box.Type("Mina");
+Console.WriteLine($"hello, {await name}");
+
+static Task<string> AskAsync(QuestionBox box, string question)
+{
+    var done = new TaskCompletionSource<string>();
+    void Answered(string text)
+    {
+        box.Answered -= Answered;
+        done.SetResult(text);
+    }
+    box.Answered += Answered;
+    Console.WriteLine(question);
+    return done.Task;
+}
+
+class QuestionBox
+{
+    public event Action<string>? Answered;
+    public void Type(string text) => Answered?.Invoke(text);
+}`),
+      { ul: [
+        "This is the main use of `TaskCompletionSource` in real programs: something finishes by calling you back, and you want to `await` it.",
+        "The handler takes itself off the event first, so a second answer does not try to finish the task again."
+      ] },
+      { h: "Where the rest runs: the context" },
+      run("context", "a desk that collects the work, as a window does", C`var desk = new Desk();
+await ShowAsync(goBack: true);
+await ShowAsync(goBack: false);
+
+async Task ShowAsync(bool goBack)
+{
+    var answer = new TaskCompletionSource<string>();
+    SynchronizationContext.SetSynchronizationContext(desk);     // we are at the desk
+    Task load = LoadAsync(answer.Task, goBack);
+    SynchronizationContext.SetSynchronizationContext(null);     // now we are not
+
+    answer.SetResult("photo");
+    Console.WriteLine($"loaded: {load.IsCompleted}");
+    desk.Drain();
+    Console.WriteLine($"loaded: {load.IsCompleted}");
+}
+
+static async Task LoadAsync(Task<string> answer, bool goBack)
+{
+    string what = await answer.ConfigureAwait(goBack);
+    bool atDesk = SynchronizationContext.Current is Desk;
+    Console.WriteLine($"showing the {what}, at the desk: {atDesk}");
+}
+
+${DESK}`),
+      { ul: [
+        "A **`SynchronizationContext`** says where work should run. Its `Post` takes a piece of work and sees that it runs **there**.",
+        "A desktop app installs one whose `Post` puts work in the window's queue. The one UI thread takes from that queue, for ever.",
+        "`await` **captures** the current context before it pauses. Afterwards it posts the rest to that context. That is why you may touch the window after an `await`.",
+        "`ConfigureAwait(false)` says: do not go back, run the rest wherever the task finished. The second run shows it: nothing was posted.",
+        "A console app and ASP.NET Core have no such context. There the rest runs on a pool thread."
+      ] },
+      page("Under the hood"),
+      { ul: [ "The compiler cuts the method at each `await` that may pause, the way it cuts an iterator at each `yield` (D1.1). Here is a method with two cuts, and the same method written by hand:" ] },
+      cs("what you write", C`static async Task<int> TotalAsync(Task<int> food, Task<int> drink)
+{
+    int a = await food;
+    int b = await drink;
+    return a + b;
+}`),
+      run("machine", "the same thing as a class: a state, the locals as fields, one Next method", C`var food = new TaskCompletionSource<int>();
+var drink = new TaskCompletionSource<int>();
+
+var machine = new TotalMachine(food.Task, drink.Task);
+machine.Next();
+Console.WriteLine("main: back again");
+food.SetResult(12);
+Console.WriteLine("main: food is in");
+drink.SetResult(5);
+Console.WriteLine($"total {await machine.Total}");
+
+class TotalMachine(Task<int> food, Task<int> drink)
+{
+    private int state;                                   // which piece comes next
+    private int a, b;                                    // the local variables
+    private readonly TaskCompletionSource<int> total = new();
+    public Task<int> Total => total.Task;                // what the caller gets
+
+    public void Next()
+    {
+        Console.WriteLine($"  Next, state {state}");
+        if (state == 0)
+        {
+            state = 1;
+            if (Pause(food)) return;
+        }
+        if (state == 1)
+        {
+            a = food.GetAwaiter().GetResult();
+            state = 2;
+            if (Pause(drink)) return;
+        }
+        b = drink.GetAwaiter().GetResult();
+        total.SetResult(a + b);
+    }
+
+    private bool Pause(Task<int> task)
+    {
+        var awaiter = task.GetAwaiter();
+        if (awaiter.IsCompleted) return false;           // no wait: go straight on
+        awaiter.OnCompleted(Next);                       // call me when it is done
+        return true;
+    }
+}`),
+      { ul: [
+        "`state` remembers which piece comes next. `Next` is called once at the start, and once after each real wait.",
+        "`a` has to survive while the method is away, so it is a **field**, not a local on the stack (D1.7).",
+        "The compiler's version calls `Next` **MoveNext**, catches exceptions and puts them in the task, and captures the context. In a release build it is a struct that moves to the heap only at the first real wait. A method that never waits stays cheap."
+      ] },
+      { h: "Which thread, on a computer?" },
+      cs("a console app has no context to go back to", C`Console.WriteLine($"start: pool thread {Thread.CurrentThread.IsThreadPoolThread}");
+await Task.CompletedTask;
+Console.WriteLine($"after a finished task: pool thread {Thread.CurrentThread.IsThreadPoolThread}");
+await Task.Delay(50);
+Console.WriteLine($"after a real wait: pool thread {Thread.CurrentThread.IsThreadPoolThread}");`),
+      txt("its output", C`start: pool thread False
+after a finished task: pool thread False
+after a real wait: pool thread True`),
+      { ul: [ "During the delay **no** thread was waiting. The timer finished the task, and a pool thread ran the rest. So one method can run on several threads, one after another, never two at once." ] },
+      page("Pitfalls"),
+      { h: "await in a method that is not async — CS4032" },
+      run("pit-notasync", "only an async method can be cut into pieces", C`Console.WriteLine(Total());
+
+static int Total()
+{
+    int food = await Task.FromResult(12);
+    return food;
+}`),
+      "The message ends with the cure: mark it `async` and return `Task<int>`. Then its caller must `await` it too. In a method that returns nothing the code is CS4033.",
+      { h: "Finishing a task twice — InvalidOperationException" },
+      run("pit-twice", "a task finishes once", C`var done = new TaskCompletionSource<string>();
+done.SetResult("saved");
+Console.WriteLine(done.TrySetResult("saved again"));
+done.SetException(new IOException("disk full"));`),
+      "`SetResult`, `SetException` and `SetCanceled` throw if the task is already finished. When two things may finish it, such as an answer and a timeout, use the `Try…` versions. They answer false to the one that came second.",
+      { h: "A task that nobody finishes" },
+      run("pit-never", "the failure is printed, and the caller waits for ever", C`var loader = new Loader();
+Task<string> text = LoadAsync(loader);
+loader.Fail("no connection");
+Console.WriteLine($"finished: {text.IsCompleted}");
+
+static Task<string> LoadAsync(Loader loader)
+{
+    var done = new TaskCompletionSource<string>();
+    loader.Loaded += t => done.TrySetResult(t);
+    loader.Failed += why => Console.WriteLine($"error: {why}");
+    return done.Task;
+}
+
+class Loader
+{
+    public event Action<string>? Loaded;
+    public event Action<string>? Failed;
+    public void Finish(string text) => Loaded?.Invoke(text);
+    public void Fail(string why) => Failed?.Invoke(why);
+}`),
+      "No error and no result: an `await` here would never come back. Every way the work can end must finish the task. Here: `done.TrySetException(new IOException(why))`.",
+      { h: "SetResult runs other people's code" },
+      run("pit-inline", "the listener runs inside your method, half way through it", C`var door = new TaskCompletionSource<string>();
+bool open = false;
+Task guest = WaitAsync();
+
+door.SetResult("open");
+open = true;
+Console.WriteLine("door: finished opening");
+await guest;
+
+async Task WaitAsync()
+{
+    string state = await door.Task;
+    Console.WriteLine($"guest: told it is {state}; really open: {open}");
+}`),
+      "With no context in the way, `SetResult` normally runs the continuation **before it returns**. So call it last, when your own data is right, and never while you hold a lock (D2.4). Or make the source with `TaskCreationOptions.RunContinuationsAsynchronously`: then the continuation goes to the pool.",
+      page("Choosing"),
+      { table: { head: ["You are writing…", "After an `await`"], rows: [
+        ["code of a window or a page", "a plain `await`: you need to come back to the UI"],
+        ["a library that others will call", "`ConfigureAwait(false)` on every `await`: you do not know their context, and you do not need it"],
+        ["a console app or an ASP.NET Core server", "a plain `await`: there is no context to go back to"],
+        ["a wrapper for an event or a callback", "`TaskCompletionSource`, and finish it on every path"],
+        ["a wrapper for something that has an `…Async` method", "that method: no source needed"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 11.5 `async` and `await`; 11.8 what `.Result` does; D1.1 the iterator's state machine; 9.7 events.",
+        "**Next:** D2.5 the deadlock that the context and `.Result` make together; D2.6 a source that a token can cancel; D2.10 async streams.",
+        "**AQA:** 4.1.1.15 a paused method has left the call stack: its frame is gone and its variables are on the heap."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Read an `async` method as several short methods with gaps between them. In a gap, anything can change.",
+        "After an `await`, check again what you checked before it: the window may be closed, the list may be shorter.",
+        "Do not rely on the thread. Rely on the context if there is one, and on nothing if there is not."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The hatch*, *A desk of your own* and *The machine by hand*." ] },
+      page("Quick reference"),
+      run("qr", "a task finished by hand", C`var ready = new TaskCompletionSource<int>();
+Task<int> doubled = DoubleAsync(ready.Task);
+Console.WriteLine(doubled.IsCompleted);
+ready.SetResult(21);
+Console.WriteLine(await doubled);
+
+static async Task<int> DoubleAsync(Task<int> source) => 2 * await source;`),
+      { ul: [
+        "Finished task: go straight on. Unfinished: hand over the rest, return to the caller.",
+        "`TaskCompletionSource<T>`: `Task` to await, `SetResult`, `SetException`, `SetCanceled`, and a `Try…` of each.",
+        "The locals of an `async` method live in fields of its state machine.",
+        "The rest goes to the captured `SynchronizationContext`; with `ConfigureAwait(false)`, or with no context, it does not."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS4032, CS4033", "`await` in a method that is not `async`", "Pitfalls"],
+        ["InvalidOperationException", "a `TaskCompletionSource` finished twice", "Pitfalls"],
+        ["an `await` that never comes back", "a path that never finishes the source", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`Task t = StepAsync(Task.CompletedTask);
+Console.Write("main ");
+await t;
+Console.WriteLine();
+
+static async Task StepAsync(Task wait)
+{
+    Console.Write("one ");
+    await wait;
+    Console.Write("two ");
+}`, why: "The task is finished already, so the await does not pause: the whole method runs before the call returns.", concepts: ["await-pause"] },
+        { id: "p2", src: C`var a = new TaskCompletionSource();
+var b = new TaskCompletionSource();
+Task x = PrintAsync("x", a.Task), y = PrintAsync("y", b.Task);
+b.SetResult();
+Console.Write("main ");
+a.SetResult();
+Console.WriteLine();
+
+static async Task PrintAsync(string name, Task wait)
+{
+    await wait;
+    Console.Write(name + " ");
+}`, why: "Each SetResult runs the rest of the method that was waiting for it, before it returns: y first, then x.", concepts: ["completion-source"] },
+        { id: "p3", src: C`var m = new Machine();
+m.Next();
+m.Next();
+Console.WriteLine(m.Note);
+
+class Machine
+{
+    private int state, count = 1;
+    public string Note = "";
+    public void Next()
+    {
+        switch (state)
+        {
+            case 0: count += 4; Note += $"a{count} "; state = 1; break;
+            case 1: count *= 2; Note += $"b{count} "; state = 2; break;
+        }
+    }
+}`, why: "count is a field, so it keeps its 5 between the two pieces. The second piece doubles it.", concepts: ["async-machine"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the waiting method gets its answer.", src: C`var answer = new TaskCompletionSource<string>();
+Task greet = GreetAsync(answer.Task);
+answer.@@("Priya");
+await greet;
+
+static async Task GreetAsync(Task<string> name) => Console.WriteLine($"hi {await name}");`, out: "hi Priya", answer: "SetResult", concepts: ["completion-source"] },
+        { id: "f2", q: "The context should collect the work and not run it yet. Fill the gap with the method to override.", src: C`var shelf = new Shelf();
+shelf.Post(_ => Console.WriteLine("run"), null);
+Console.WriteLine($"{shelf.Work.Count} waiting");
+shelf.Work.Dequeue()();
+
+class Shelf : SynchronizationContext
+{
+    public Queue<Action> Work = new();
+    public override void @@(SendOrPostCallback d, object? state) => Work.Enqueue(() => d(state));
+}`, out: "1 waiting\nrun", answer: "Post", concepts: ["await-context"] }
+      ],
+      bug: [
+        { id: "b1", q: "The guest should be told the truth: ready, 3 plates.", src: C`var ready = new TaskCompletionSource();
+int plates = 0;
+Task guest = GuestAsync();
+ready.SetResult();
+plates = 3;
+await guest;
+
+async Task GuestAsync()
+{
+    await ready.Task;
+    Console.WriteLine($"ready, {plates} plates");
+}`, out: "ready, 3 plates", fixedText: "says 3 plates", why: "SetResult runs the guest's rest at once, before plates is set. Change the data first and call SetResult last.", concepts: ["completion-source"] },
+        { id: "b2", q: "The call should be refused where it is made: refused, and nothing else.", src: C`try
+{
+    Task<int> t = HalveAsync(7);
+    Console.WriteLine("accepted");
+    Console.WriteLine(await t);
+}
+catch (ArgumentException) { Console.WriteLine("refused"); }
+
+static async Task<int> HalveAsync(int n)
+{
+    if (n % 2 != 0) throw new ArgumentException("odd");
+    await Task.CompletedTask;
+    return n / 2;
+}`, out: "refused", fixedText: "prints refused only", why: "In an async method the exception goes into the task, so the call succeeds. Check in a plain method that then returns the task of a local async function.", concepts: ["await-pause"] }
+      ]
+    },
+    flashcards: [
+      ["What does await do with a task that is already finished?", "Takes its result and goes straight on. The method does not pause and does not return to its caller."],
+      ["What is a continuation?", "The rest of a method after an await, kept as something that can be called when the task finishes."],
+      ["What is a TaskCompletionSource for?", "It holds a task that your own code finishes: to turn an event or a callback into something you can await."],
+      ["Where do an async method's local variables live while it is paused?", "In fields of its state machine object on the heap: its stack frame has gone."],
+      ["What number does the state machine keep, and why?", "Its state: which piece of the method to run next time it is called."],
+      ["What does await capture before it pauses, so that a UI method comes back to the UI?", "The current SynchronizationContext. The rest is posted to it."],
+      ["What does ConfigureAwait(false) ask for?", "Not to go back to the captured context: run the rest wherever the task finished."],
+      ["Does an async method that throws on its first line throw at the call?", "No. The exception is stored in the task and comes out at the await."],
+      ["Why call SetResult as the last thing a method does?", "It may run the waiting code at once, before it returns, and that code would see half-changed data."]
+    ],
+    quiz: [
+      { q: "An `async` method is called, and its first `await` meets a finished task. What has the caller got so far?", opts: ["nothing: the method is still running", "a task that is waiting to be started", "a task running on a second thread", "an exception, as nothing was awaited"], ans: 0, why: "There is no pause at a finished task, so control has not come back to the caller yet." },
+      { q: "In a window's code: `string s = await LoadAsync(); label.Text = s;`. Why is the second line allowed to touch the label?", opts: ["LoadAsync ran on the UI thread throughout", "the rest was posted to the window's context", "labels may be changed from any thread", "await makes a copy of the label first"], ans: 1, why: "await captured the UI's SynchronizationContext, and Post put the rest in the window's own queue." },
+      { q: "A method pauses at its second `await`. What keeps its local variable `total`?", opts: ["the stack of the thread that called it", "the result of the task it waits for", "a static field shared by all its calls", "a field of its state machine object"], ans: 3, why: "The stack frame is gone when the method returns, so the compiler moves the locals to fields." },
+      { q: "A console app does `await Task.Delay(1000);`. What does its thread do during that second?", opts: ["it sleeps inside the await", "it counts the milliseconds", "it is free for other work", "it is ended and made again"], ans: 2, why: "The method has returned; a timer will finish the task, and a pool thread runs the rest." },
+      { q: "Two callbacks may each finish the same `TaskCompletionSource`: an answer and a timeout. Which call fits both?", opts: ["SetResult for one, SetException for the other", "TrySetResult and TrySetException", "SetResult inside an if on IsCompleted", "Dispose, then a new source for the second"], ans: 1, why: "The Try versions answer false to whoever came second; the others throw, and a check first can be overtaken." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.2-hatch": { lesson: "D2.2", title: "The hatch", tier: "core", minutes: 20, concepts: ["completion-source", "await-pause"],
+      statement: ["A kitchen hatch: guests ask for a dish, and dishes become ready. Write `static async Task ServeAsync(string guest, Task<string> dish)`. It prints `GUEST waits`, awaits the dish, and prints `GUEST gets DISH`. If the dish is ready already it prints only `GUEST gets DISH`.", "Read commands until the end. `ask GUEST` calls `ServeAsync` for that guest. `ready GUEST DISH` finishes that guest's task. Either may come first.", "At the end print `still waiting: ` and the guests whose dish never came, in alphabetical order separated by `, `, or `still waiting: nobody`. Use one `TaskCompletionSource<string>` for each guest, and no delays."],
+      starter: C`while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "ask Ann\nask Bo\nready Bo soup\nready Cy cake\nask Cy", out: "Ann waits\nBo waits\nBo gets soup\nCy gets cake\nstill waiting: Ann" }],
+      hidden: [{ stdin: "ready Di tea\nask Di", out: "Di gets tea\nstill waiting: nobody" }, { stdin: "ask Zed\nask Al\nask Bo\nready Al pie", out: "Zed waits\nAl waits\nBo waits\nAl gets pie\nstill waiting: Bo, Zed" }],
+      rules: [uses(/TaskCompletionSource\s*<\s*string\s*>/, "Use a TaskCompletionSource<string> for each guest.", "tcs"), uses(/async\s+Task\s+ServeAsync\s*\(/, "Write async Task ServeAsync(…).", "serve"), noUse(/Task\.Delay|Thread\.|Task\.Run/, "No delays and no other threads: SetResult is enough.")],
+      hints: ["Keep a Dictionary<string, TaskCompletionSource<string>>. A local function Hatch(guest) finds the guest's source, or makes one: either command may be the first.", "In ServeAsync: if (!dish.IsCompleted) print that the guest waits. Then string d = await dish;", "At the end, a guest is still waiting if he asked and his source's Task.IsCompleted is false. Keep the guests who asked in a list."],
+      answer: C`var hatch = new Dictionary<string, TaskCompletionSource<string>>();
+var asked = new List<string>();
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    var source = Hatch(w[1]);
+    if (w[0] == "ask")
+    {
+        asked.Add(w[1]);
+        _ = ServeAsync(w[1], source.Task);
+    }
+    else source.SetResult(w[2]);
+}
+var left = asked.Where(g => !hatch[g].Task.IsCompleted).Order().ToList();
+Console.WriteLine($"still waiting: {(left.Count == 0 ? "nobody" : string.Join(", ", left))}");
+
+TaskCompletionSource<string> Hatch(string guest)
+{
+    if (!hatch.TryGetValue(guest, out var source))
+        hatch[guest] = source = new TaskCompletionSource<string>();
+    return source;
+}
+
+static async Task ServeAsync(string guest, Task<string> dish)
+{
+    if (!dish.IsCompleted) Console.WriteLine($"{guest} waits");
+    string what = await dish;
+    Console.WriteLine($"{guest} gets {what}");
+}` },
+    "D2.2-desk": { lesson: "D2.2", title: "A desk of your own", tier: "core", minutes: 25, concepts: ["await-context"],
+      statement: ["Write the class `Desk`, a `SynchronizationContext` that keeps work in a queue. `Post` adds a piece of work. `Count` says how many are waiting. `Drain()` makes the desk the current context, runs the work in order until none is left, and puts `null` back as the context.", "The starter opens one window for each name while the desk is the current context. It then reads lines `NUMBER TEXT`: the answer for that window has arrived, from outside. It prints how much work is waiting, and drains the desk when a line says `run`."],
+      starter: C`string[] names = (Console.ReadLine() ?? "").Split(' ');
+var answers = names.Select(_ => new TaskCompletionSource<string>()).ToArray();
+var desk = new Desk();
+
+SynchronizationContext.SetSynchronizationContext(desk);
+for (int i = 0; i < names.Length; i++) _ = ShowAsync(names[i], answers[i].Task);
+SynchronizationContext.SetSynchronizationContext(null);
+
+while (Console.ReadLine() is string line)
+{
+    if (line == "run") { desk.Drain(); continue; }
+    string[] w = line.Split(' ', 2);
+    answers[int.Parse(w[0]) - 1].SetResult(w[1]);
+    Console.WriteLine($"{desk.Count} waiting");
+}
+Console.WriteLine($"end: context {(SynchronizationContext.Current is null ? "none" : "left behind")}");
+
+static async Task ShowAsync(string name, Task<string> answer)
+{
+    string text = await answer;
+    string where = SynchronizationContext.Current is Desk ? "at the desk" : "somewhere else";
+    Console.WriteLine($"{name} shows {text} {where}");
+}
+`,
+      examples: [{ stdin: "news map\n2 roads\n1 rain today\nrun", out: "1 waiting\n2 waiting\nmap shows roads at the desk\nnews shows rain today at the desk\nend: context none" }],
+      hidden: [{ stdin: "a b c\n1 x\nrun\n3 z\nrun", out: "1 waiting\na shows x at the desk\n1 waiting\nc shows z at the desk\nend: context none" }, { stdin: "a\n1 x", out: "1 waiting\nend: context none" }, { stdin: "a\nrun\n1 y\nrun", out: "1 waiting\na shows y at the desk\nend: context none" }],
+      rules: [uses(/class\s+Desk\s*:\s*SynchronizationContext/, "Desk inherits from SynchronizationContext.", "class"), uses(/override\s+void\s+Post\s*\(/, "Override Post.", "post")],
+      hints: ["public override void Post(SendOrPostCallback work, object? state) adds () => work(state) to a Queue<Action>.", "public int Count => queue.Count; the class goes below the static method.", "Drain: SetSynchronizationContext(this); while (queue.TryDequeue(out var next)) next(); then SetSynchronizationContext(null);"],
+      answer: C`string[] names = (Console.ReadLine() ?? "").Split(' ');
+var answers = names.Select(_ => new TaskCompletionSource<string>()).ToArray();
+var desk = new Desk();
+
+SynchronizationContext.SetSynchronizationContext(desk);
+for (int i = 0; i < names.Length; i++) _ = ShowAsync(names[i], answers[i].Task);
+SynchronizationContext.SetSynchronizationContext(null);
+
+while (Console.ReadLine() is string line)
+{
+    if (line == "run") { desk.Drain(); continue; }
+    string[] w = line.Split(' ', 2);
+    answers[int.Parse(w[0]) - 1].SetResult(w[1]);
+    Console.WriteLine($"{desk.Count} waiting");
+}
+Console.WriteLine($"end: context {(SynchronizationContext.Current is null ? "none" : "left behind")}");
+
+static async Task ShowAsync(string name, Task<string> answer)
+{
+    string text = await answer;
+    string where = SynchronizationContext.Current is Desk ? "at the desk" : "somewhere else";
+    Console.WriteLine($"{name} shows {text} {where}");
+}
+
+class Desk : SynchronizationContext
+{
+    private readonly Queue<Action> queue = new();
+    public int Count => queue.Count;
+
+    public override void Post(SendOrPostCallback work, object? state) => queue.Enqueue(() => work(state));
+
+    public void Drain()
+    {
+        SetSynchronizationContext(this);
+        while (queue.TryDequeue(out var next)) next();
+        SetSynchronizationContext(null);
+    }
+}` },
+    "D2.2-machine": { lesson: "D2.2", title: "The machine by hand", tier: "stretch", minutes: 35, concepts: ["async-machine", "completion-source"],
+      statement: ["Here is an `async` method: `static async Task<string> OrderAsync(Task<int> count, Task<int> price) { int n = await count; int p = await price; return $\"{n} for {n * p}\"; }`", "Write it as a class `OrderMachine`, without the words `async` and `await`. It takes the two tasks. `Next()` runs one piece, and hands itself to `OnCompleted` when it must wait. `Result` is the `Task<string>` for the caller.", "Print `piece S` at the start of every call to `Next`, where S is the state: 0, 1 or 2. The starter reads the two numbers in either order, `count N` and `price P`. If the first line is `ready`, both arrive before the machine starts, and there is only one call."],
+      starter: C`var count = new TaskCompletionSource<int>();
+var price = new TaskCompletionSource<int>();
+string first = Console.ReadLine() ?? "";
+OrderMachine? order = null;
+if (first != "ready") { order = Begin(); Answer(first); }
+while (Console.ReadLine() is string line) Answer(line);
+order ??= Begin();
+Console.WriteLine(order.Result.IsCompleted ? order.Result.Result : "not finished");
+
+OrderMachine Begin()
+{
+    var m = new OrderMachine(count.Task, price.Task);
+    m.Next();
+    return m;
+}
+
+void Answer(string line)
+{
+    string[] w = line.Split(' ');
+    (w[0] == "count" ? count : price).SetResult(int.Parse(w[1]));
+}
+`,
+      examples: [{ stdin: "count 3\nprice 4", out: "piece 0\npiece 1\npiece 2\n3 for 12" }, { stdin: "price 4\ncount 3", out: "piece 0\npiece 1\n3 for 12" }],
+      hidden: [{ stdin: "ready\ncount 2\nprice 10", out: "piece 0\n2 for 20" }, { stdin: "count 5", out: "piece 0\npiece 1\nnot finished" }],
+      rules: [uses(/class\s+OrderMachine/, "Write the class OrderMachine.", "class"), uses(/OnCompleted\s*\(/, "Hand Next to OnCompleted when the machine must wait.", "oncompleted"), noUse(/\b(async|await)\b/, "No async and no await: that is the point.")],
+      hints: ["Fields: int state, int n, and a TaskCompletionSource<string>. Result is that source's Task.", "Pause(task): var awaiter = task.GetAwaiter(); if (awaiter.IsCompleted) return false; awaiter.OnCompleted(Next); return true;", "Piece 0: state = 1; if (Pause(count)) return; then fall into piece 1: n = count's result; state = 2; if (Pause(price)) return; then the last piece."],
+      answer: C`var count = new TaskCompletionSource<int>();
+var price = new TaskCompletionSource<int>();
+string first = Console.ReadLine() ?? "";
+OrderMachine? order = null;
+if (first != "ready") { order = Begin(); Answer(first); }
+while (Console.ReadLine() is string line) Answer(line);
+order ??= Begin();
+Console.WriteLine(order.Result.IsCompleted ? order.Result.Result : "not finished");
+
+OrderMachine Begin()
+{
+    var m = new OrderMachine(count.Task, price.Task);
+    m.Next();
+    return m;
+}
+
+void Answer(string line)
+{
+    string[] w = line.Split(' ');
+    (w[0] == "count" ? count : price).SetResult(int.Parse(w[1]));
+}
+
+class OrderMachine(Task<int> count, Task<int> price)
+{
+    private int state;
+    private int n;
+    private readonly TaskCompletionSource<string> result = new();
+    public Task<string> Result => result.Task;
+
+    public void Next()
+    {
+        Console.WriteLine($"piece {state}");
+        if (state == 0)
+        {
+            state = 1;
+            if (Pause(count)) return;
+        }
+        if (state == 1)
+        {
+            n = count.GetAwaiter().GetResult();
+            state = 2;
+            if (Pause(price)) return;
+        }
+        int p = price.GetAwaiter().GetResult();
+        result.SetResult($"{n} for {n * p}");
+    }
+
+    private bool Pause(Task<int> task)
+    {
+        var awaiter = task.GetAwaiter();
+        if (awaiter.IsCompleted) return false;
+        awaiter.OnCompleted(Next);
+        return true;
+    }
+}` }
+  }, cards: {
+    "uD22-pause": { title: "Does this await pause?", lesson: "D2.2", concepts: ["await-pause"], kind: "predict",
+      vary: function (r, n) {
+        var w = pick(r, [["mix", "bake"], ["load", "show"], ["ask", "greet"]]), ready = n % 2 === 0;
+        return { prompt: "What does this print?", label: ready ? "a finished task" : "an unfinished task", params: [],
+          src: "var gate = new TaskCompletionSource();\n" + (ready ? "gate.SetResult();\n" : "") + "Task job = JobAsync(gate.Task);\nConsole.Write(\"main \");\n" + (ready ? "" : "gate.SetResult();\n") + "Console.Write(\"end \");\nawait job;\nConsole.WriteLine();\n\nstatic async Task JobAsync(Task wait)\n{\n    Console.Write(\"" + w[0] + " \");\n    await wait;\n    Console.Write(\"" + w[1] + " \");\n}",
+          hint: "At a finished task the method goes straight on. At an unfinished one it returns, and SetResult runs the rest." };
+      } },
+    "uD22-order": { title: "Who carries on first?", lesson: "D2.2", concepts: ["completion-source"], kind: "predict",
+      vary: function (r, n) {
+        var names = pick(r, [["red", "green", "blue"], ["tea", "milk", "cake"], ["one", "two", "three"]]), o = pick(r, [[2, 0, 1], [1, 2, 0], [2, 1, 0], [1, 0, 2]]), k = 1 + r(2);
+        return { prompt: "What does this print?", label: "three waiting methods", params: [],
+          src: "var gates = new TaskCompletionSource[3];\nfor (int i = 0; i < 3; i++) gates[i] = new TaskCompletionSource();\nstring[] names = { \"" + names.join("\", \"") + "\" };\nfor (int i = 0; i < 3; i++) _ = SayAsync(names[i], gates[i].Task);\n" + o.map(function (g, i) { return "gates[" + g + "].SetResult();\n" + (i + 1 === k ? "Console.Write(\"| \");\n" : ""); }).join("") + "Console.WriteLine();\n\nstatic async Task SayAsync(string name, Task gate)\n{\n    await gate;\n    Console.Write(name + \" \");\n}",
+          hint: "Each SetResult runs the rest of the one method that waits for that gate, before the next line of main." };
+      } },
+    "uD22-machine": { title: "Read an async machine", lesson: "D2.2", concepts: ["async-machine"], kind: "predict",
+      vary: function (r, n) {
+        var a = 2 + r(5), b = 2 + r(6), early = n % 2 === 0;
+        return { prompt: "What does this print?", label: early ? "the second task is ready early" : "two real waits", params: [],
+          src: "var x = new TaskCompletionSource<int>();\nvar y = new TaskCompletionSource<int>();\nvar m = new Machine(x.Task, y.Task);\n" + (early ? "y.SetResult(" + b + ");\n" : "") + "m.Next();\nx.SetResult(" + a + ");\n" + (early ? "" : "y.SetResult(" + b + ");\n") + "Console.WriteLine($\"{m.Calls} calls, {m.Sum}\");\n\nclass Machine(Task<int> x, Task<int> y)\n{\n    private int state;\n    public int Calls, Sum;\n    public void Next()\n    {\n        Calls++;\n        if (state == 0) { state = 1; if (Pause(x)) return; }\n        if (state == 1) { Sum += x.GetAwaiter().GetResult(); state = 2; if (Pause(y)) return; }\n        Sum += y.GetAwaiter().GetResult();\n    }\n    private bool Pause(Task<int> t)\n    {\n        var w = t.GetAwaiter();\n        if (w.IsCompleted) return false;\n        w.OnCompleted(Next);\n        return true;\n    }\n}",
+          hint: "One call to start, and one more after each real wait. A task that is finished causes no wait." };
+      } },
+    "uD22-context": { title: "Posted, or run at once?", lesson: "D2.2", concepts: ["await-context"], kind: "predict",
+      vary: function (r, n) {
+        var back = n % 2 === 0, what = pick(r, ["photo", "chart", "map"]);
+        return { prompt: "What does this print?", label: back ? "back to the context" : "ConfigureAwait(false)", params: [],
+          src: "var queue = new Box();\nvar answer = new TaskCompletionSource<string>();\nSynchronizationContext.SetSynchronizationContext(queue);\n_ = ShowAsync();\nSynchronizationContext.SetSynchronizationContext(null);\nanswer.SetResult(\"" + what + "\");\nConsole.WriteLine($\"{queue.Work.Count} in the queue\");\nwhile (queue.Work.TryDequeue(out var next)) next();\n\nasync Task ShowAsync() => Console.WriteLine($\"shows the {await answer.Task" + (back ? "" : ".ConfigureAwait(false)") + "}\");\n\nclass Box : SynchronizationContext\n{\n    public Queue<Action> Work = new();\n    public override void Post(SendOrPostCallback d, object? s) => Work.Enqueue(() => d(s));\n}",
+          hint: "A plain await posts the rest to the context that was current when it paused. ConfigureAwait(false) does not." };
+      } },
+    "uD22-wrap": { title: "Wait for the event", lesson: "D2.2", concepts: ["completion-source"], kind: "write",
+      vary: function (r, n) {
+        var k = pick(r, [["Bell", "Rang", "Ring", "string", "at the door"], ["Printer", "Printed", "Print", "string", "page 3"], ["Scale", "Settled", "Settle", "string", "4 kg"]]);
+        var two = r(2) === 0;
+        return { prompt: "Write `static Task<string> NextAsync(" + k[0] + " source)`. It returns a task that is finished by the **next** `" + k[1] + "` event, with the event's text. Later events must do no harm.",
+          label: k[0] + "." + k[1] + (two ? ", twice" : ""), params: [k[0], k[1]],
+          starter: "var source = new " + k[0] + "();\nTask<string> next = NextAsync(source);\nConsole.WriteLine(next.IsCompleted);\nwhile (Console.ReadLine() is string line) source." + k[2] + "(line);\nConsole.WriteLine(await next);\n\nclass " + k[0] + "\n{\n    public event Action<string>? " + k[1] + ";\n    public void " + k[2] + "(string text) => " + k[1] + "?.Invoke(text);\n}\n",
+          cases: [{ stdin: k[4], out: "False\n" + k[4] }, { stdin: k[4] + "\nagain", out: "False\n" + k[4] }].concat(two ? [{ stdin: "a\nb\nc", out: "False\na" }] : []),
+          rules: [uses(/TaskCompletionSource\s*<\s*string\s*>/, "Use a TaskCompletionSource<string>.", "tcs")],
+          hint: "Subscribe with a handler that calls TrySetResult, then return the source's Task.",
+          answer: "var source = new " + k[0] + "();\nTask<string> next = NextAsync(source);\nConsole.WriteLine(next.IsCompleted);\nwhile (Console.ReadLine() is string line) source." + k[2] + "(line);\nConsole.WriteLine(await next);\n\nstatic Task<string> NextAsync(" + k[0] + " source)\n{\n    var done = new TaskCompletionSource<string>();\n    source." + k[1] + " += text => done.TrySetResult(text);\n    return done.Task;\n}\n\nclass " + k[0] + "\n{\n    public event Action<string>? " + k[1] + ";\n    public void " + k[2] + "(string text) => " + k[1] + "?.Invoke(text);\n}" };
+      } }
+  } });
 })();
