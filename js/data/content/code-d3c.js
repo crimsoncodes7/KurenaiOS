@@ -852,7 +852,7 @@ Console.WriteLine($"{a[(end - best)..end]} ({best})");`),
       run("pit-jagged", "a rectangular array is not an array of arrays", C`string a = "SPLIT", b = "SLIP";
 int[][] t = new int[a.Length + 1, b.Length + 1];
 Console.WriteLine(t.Length);`),
-      "`int[,]` is one block and you read it as `t[i, j]`. `int[][]` is an array of rows, read as `t[i][j]`, and each row has to be made (5.7 shows both). For DP tables `int[,]` is simplest.",
+      "`int[,]` is one block and you read it as `t[i, j]`. `int[][]` is an array of rows, read as `t[i][j]`, and each row has to be made (4.6 shows both). For DP tables `int[,]` is simplest.",
       { h: "The letter for row i — IndexOutOfRangeException" },
       run("pit-index", "row 5 is about the first five letters: the last of them is a[4]", C`string a = "SPLIT", b = "SLIP";
 int[,] t = new int[a.Length + 1, b.Length + 1];
@@ -895,7 +895,7 @@ Console.WriteLine(row[^1]);`),
       ] } },
       page("Connections"),
       { ul: [
-        "**Back:** D3.11 state, base, rule, order, answer; 5.7 two-dimensional arrays; 5.1 strings.",
+        "**Back:** D3.11 state, base, rule, order, answer; 4.6 two-dimensional arrays; 5.1 strings.",
         "**Next:** D3.13 another table with two directions: items and weight.",
         "**AQA:** 4.2.1.2 two-dimensional arrays; 4.4.4.3 order of complexity: this is O(n × m)."
       ] },
@@ -1430,7 +1430,7 @@ Console.WriteLine(ways[10]);`),
       page("Practise"),
       { ul: [ "**Tasks:** *Ten hours before the exam*, *Change, two ways* and *Two fair teams*." ] },
       page("Quick reference"),
-      run("qr", "four questions, one row each", C`int[] w = { 2, 3, 4 }, v = { 3, 5, 6 };
+      run("qr", "four questions, one row each", C`int[] w = { 2, 3, 4 }, v = { 4, 5, 6 };
 int limit = 7;
 int[] once = new int[limit + 1], repeat = new int[limit + 1], fewest = new int[limit + 1];
 long[] ways = new long[limit + 1];
@@ -1689,6 +1689,645 @@ Console.WriteLine(steps <= (long)strengths.Length * (all / 2 + 1) ? "within budg
           rules: [{ id: "sig", test: function (s) { return /static\s+int\s+Fewest\s*\(\s*int/.test(s); }, msg: "Write static int Fewest(int total)." }],
           hint: "Cell 0 is 0, every other cell starts as a large \"impossible\" value. Then the smaller of t[i] and t[i - c] + 1.",
           answer: head + "\nstatic int Fewest(int total)\n{\n    const int Impossible = 1_000_000;\n    int[] fewest = new int[total + 1];\n    Array.Fill(fewest, Impossible);\n    fewest[0] = 0;\n    for (int t = 1; t <= total; t++)\n        foreach (int c in new[] { " + set + " })\n            if (t >= c) fewest[t] = Math.Min(fewest[t], fewest[t - c] + 1);\n    return fewest[total] >= Impossible ? -1 : fewest[total];\n}" };
+      } }
+  } });
+
+  /* ================================================================
+     D3.14 Finding text fast
+     ================================================================ */
+  /* a mismatch, and where the word goes next: the kept part is shaded */
+  function shiftFig(text, word, at, matched, keep, cap) {
+    var S = 30, X = 92, items = [];
+    function row(y, label, s, from, tone) {
+      items.push({ text: [X - 12, y + S / 2 + 1], t: label, pos: "w", size: 12 });
+      s.split("").forEach(function (c, i) {
+        var x = X + (from + i) * S, k = tone(i);
+        items.push({ poly: [[x, y], [x + S, y], [x + S, y + S], [x, y + S]], close: true, c: "line", w: 1, fill: k || "none", alpha: k ? 0.35 : 0 });
+        items.push({ text: [x + S / 2, y + S / 2 + 1], t: c, pos: "c", b: !!k, size: 13 });
+      });
+    }
+    var bad = at + matched;
+    row(10, "text", text, 0, function (i) { return i === bad ? "danger" : i >= bad - keep && i < bad ? "good" : null; });
+    row(50, "word, now", word, at, function (i) { return i === matched ? "danger" : i >= matched - keep && i < matched ? "good" : null; });
+    row(90, "word, next", word, at + matched - keep, function (i) { return i < keep ? "good" : null; });
+    return { fig: { w: X + Math.max(text.length, at + matched - keep + word.length) * S + 14, h: 132, items: items, cap: cap } };
+  }
+  /* 3,000 letters that look random, then 1,000 of them again */
+  var COMEBACK = (function () {
+    var x = 7, o = "";
+    for (var i = 0; i < 3000; i++) { x = (x * 1103 + 12345) % 65521; o += "abcd"[x % 4]; }
+    return o + o.slice(1500, 2500);
+  })();
+  /* the prefix table, the way every listing here builds it */
+  var PREFIX = C`static int[] PrefixTable(string word)
+{
+    int[] prefix = new int[word.Length];
+    int k = 0;                                       // letters of the start matched so far
+    for (int i = 1; i < word.Length; i++)
+    {
+        while (k > 0 && word[i] != word[k]) k = prefix[k - 1];
+        if (word[i] == word[k]) k++;
+        prefix[i] = k;
+    }
+    return prefix;
+}`;
+  K.add({ concepts: {
+    "naive-search": { name: "Searching letter by letter", lesson: "D3.14", about: "try every start; what a mismatch throws away" },
+    "prefix-table": { name: "The prefix table", lesson: "D3.14", about: "the longest start of the word that is also the end of each piece" },
+    "kmp-search": { name: "Searching without going back", lesson: "D3.14", about: "after a mismatch, keep what the table says still fits" },
+    "rolling-hash": { name: "Rolling hashes", lesson: "D3.14", about: "a number for each window, updated from the last one" }
+  } });
+  lesson("D3.14", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [ "To find a word in a text you try every start, and compare letter by letter. For ordinary text that is fine. For some text it is not." ] },
+      run("naive", "the same method on two texts of 2,000 letters", C`string easy = string.Concat(Enumerable.Repeat("the cat sat on a mat ", 96))[..2000];
+string hard = new string('a', 2000);
+Console.WriteLine($"easy: {Compares(easy, "mattress"),7:N0} compares");
+Console.WriteLine($"hard: {Compares(hard, new string('a', 99) + "b"),7:N0} compares");
+
+static int Compares(string text, string word)
+{
+    int compares = 0;
+    for (int start = 0; start + word.Length <= text.Length; start++)
+    {
+        int k = 0;
+        while (k < word.Length)
+        {
+            compares++;
+            if (text[start + k] != word[k]) break;
+            k++;
+        }
+        if (k == word.Length) return compares;
+    }
+    return compares;
+}`),
+      { ul: [
+        "In the easy text nearly every start fails at the first letter.",
+        "In the hard one each start matches 99 letters and then fails. The next start reads **the same letters again**. The cost is O(n × m), for n letters of text and m of the word.",
+        "Hard texts are real: DNA has four letters, a scanned page is mostly white, and a log file repeats itself.",
+        "The **Knuth–Morris–Pratt** method (KMP) never reads a letter of the text twice."
+      ] },
+      page("Core idea"),
+      { h: "What a mismatch already tells you" },
+      shiftFig("ABABABC", "ABABC", 0, 4, 2, "Four letters match, then A is not C. The last two letters read, AB, are also the start of the word. So the word moves two places, and AB need not be read again."),
+      { ul: [
+        "After four matching letters you **know** the text there: it is `ABAB`, the start of your own word.",
+        "So the question \"how far may I move the word?\" has nothing to do with the text. It is about the word: how long is the longest **start** of `ABAB` that is also its **end**? `AB`: 2.",
+        "Work that out for every piece in advance. This is the **prefix table**."
+      ] },
+      run("prefix", "straight from the definition: slow, but clear", C`string word = "ABABC";
+for (int length = 1; length <= word.Length; length++)
+{
+    string piece = word[..length];
+    int keep = length - 1;                  // shorter than the piece itself
+    while (!piece.EndsWith(word[..keep], StringComparison.Ordinal)) keep--;
+    Console.WriteLine($"{piece,-5} {keep}  {(keep == 0 ? "-" : word[..keep])}");
+}`),
+      { h: "The search" },
+      run("kmp", "the text index i only ever goes forwards", C`string text = "ABABABCABABC", word = "ABABC";
+int[] prefix = PrefixTable(word);
+Console.WriteLine($"table: {string.Join(" ", prefix)}");
+
+int k = 0;                                           // letters of the word matched so far
+for (int i = 0; i < text.Length; i++)
+{
+    while (k > 0 && text[i] != word[k]) k = prefix[k - 1];   // keep what still fits
+    if (text[i] == word[k]) k++;
+    if (k == word.Length)
+    {
+        Console.WriteLine($"found at {i - word.Length + 1}");
+        k = prefix[k - 1];                           // go on: the next match may overlap
+    }
+}
+
+${PREFIX}`),
+      { ul: [
+        "`k` is how many letters of the word match, ending at letter i of the text.",
+        "Same letter: k grows. Different: k falls to `prefix[k - 1]`, and the **same** letter is tried again, perhaps several times, until something fits or k is 0.",
+        "`PrefixTable` is the same loop. It searches for the word **in itself**, starting one letter later."
+      ] },
+
+      page("Rules"),
+      { ul: [
+        "`prefix[i]` is the length of the longest start of the word that is also an end of `word[0..i]` (letter i included), and is **shorter** than that piece.",
+        "`prefix[0]` is always 0.",
+        "After k matched letters, the entry you need is `prefix[k - 1]`: the piece of k letters ends at index k − 1.",
+        "The table depends on the word only. One table serves any number of texts."
+      ] },
+      run("trace", "k after each letter of the text", C`string text = "AABAACAABAAB", word = "AABAAB";
+int[] prefix = PrefixTable(word);
+var ks = new List<int>();
+int k = 0;
+foreach (char c in text)
+{
+    if (k == word.Length) k = prefix[k - 1];
+    while (k > 0 && c != word[k]) k = prefix[k - 1];
+    if (c == word[k]) k++;
+    ks.Add(k);
+}
+Console.WriteLine("text   " + string.Join(" ", text.ToCharArray()));
+Console.WriteLine("k      " + string.Join(" ", ks));
+Console.WriteLine("prefix " + string.Join(" ", prefix));
+
+${PREFIX}`),
+      { ul: [ "At `C` five letters had matched. k falls 5 → 2 → 1 → 0, all at one letter of the text. k reaches 6 at the end: a match." ] },
+      { h: "Why it is linear" },
+      { ul: [
+        "k goes up by at most 1 for each letter of the text: at most n times in all.",
+        "Every fallback makes k smaller. It cannot fall more often than it has risen.",
+        "So there are at most n rises and n falls: **O(n)**, and O(m) for the table. O(n + m) together, whatever the text."
+      ] },
+      { table: { head: ["Method", "Worst case", "Extra memory", "Reads the text"], rows: [
+        ["letter by letter", "O(n × m)", "none", "goes back after a mismatch"],
+        ["KMP", "O(n + m)", "O(m), the table", "forwards only"],
+        ["rolling hash", "O(n + m) expected", "O(1)", "each letter twice: in and out"]
+      ] } },
+
+      page("Variations"),
+      { h: "A number for each window" },
+      { ul: [
+        "Another idea, by **Rabin and Karp**: give every window of m letters a number, its **hash** (12.10). Compare numbers, not letters.",
+        "The trick is the **rolling hash**: get the next window's number from the last one, in one step."
+      ] },
+      run("digits", "with digits you can see it: drop the 3, move up, add the 2", C`string text = "3141592";
+int hash = 314;
+Console.WriteLine($"{text[..3]} {hash}");
+for (int i = 3; i < text.Length; i++)
+{
+    int leaving = text[i - 3] - '0', coming = text[i] - '0';
+    hash = (hash - leaving * 100) * 10 + coming;
+    Console.WriteLine($"{text[(i - 2)..(i + 1)]} {hash}");
+}`),
+      run("hash", "letters are digits too, in a larger base and with a remainder", C`string text = "the cat sat on the mat", word = "the";
+const long Base = 65536, M = 1_000_000_007;       // a char is below 65,536; M is a prime
+int m = word.Length;
+long power = 1;
+for (int i = 1; i < m; i++) power = power * Base % M;
+
+long target = 0, window = 0;
+for (int i = 0; i < m; i++)
+{
+    target = (target * Base + word[i]) % M;
+    window = (window * Base + text[i]) % M;
+}
+for (int start = 0; ; start++)
+{
+    if (window == target && string.CompareOrdinal(text, start, word, 0, m) == 0)
+        Console.WriteLine($"found at {start}");
+    if (start + m == text.Length) break;
+    window = (window - text[start] * power % M + M) % M;        // the first letter leaves
+    window = (window * Base + text[start + m]) % M;             // the next one comes in
+}`),
+      { ul: [
+        "The numbers would get too long, so only the **remainder** by a large prime is kept.",
+        "Different windows can have the same remainder: a **collision**. So equal numbers mean \"look closely\", and then the letters are compared.",
+        "`+ M` before the last `%`: in C# the remainder of a negative number is negative."
+      ] },
+      { h: "Where hashes win: a piece that comes back" },
+      run("repeat", "the first six letters in a row that occur twice", C`string text = "to be here, or not to be here";
+const long Base = 65536, M = 1_000_000_007;
+const int Size = 6;
+long power = 1, hash = 0;
+for (int i = 1; i < Size; i++) power = power * Base % M;
+var seen = new Dictionary<long, List<int>>();
+for (int i = 0; i < text.Length; i++)
+{
+    if (i >= Size) hash = (hash - text[i - Size] * power % M + M) % M;
+    hash = (hash * Base + text[i]) % M;
+    int start = i - Size + 1;
+    if (start < 0) continue;
+    if (!seen.TryGetValue(hash, out var starts)) seen[hash] = starts = new List<int>();
+    foreach (int s in starts)
+        if (string.CompareOrdinal(text, s, text, start, Size) == 0)
+        {
+            Console.WriteLine($"\"{text.Substring(start, Size)}\" at {s} and {start}");
+            return;
+        }
+    starts.Add(start);
+}
+Console.WriteLine("nothing comes back");`),
+      { ul: [ "KMP needs to know the word first. Here there are 24 possible words. A dictionary of hashes checks them all in one pass, and no strings are made for them. Tools that look for copied text work like this." ] },
+      { h: "Text that arrives a letter at a time" },
+      run("stream", "nothing is kept but k, so the text can be a stream", C`string word = "STOP";
+int[] prefix = PrefixTable(word);
+int k = 0, read = 0;
+foreach (char c in Letters())
+{
+    read++;
+    while (k > 0 && c != word[k]) k = prefix[k - 1];
+    if (c == word[k]) k++;
+    if (k == word.Length) break;
+}
+Console.WriteLine($"{word} after {read} letters");
+
+static IEnumerable<char> Letters()      // stands for a network or a file
+{
+    while (true) foreach (char c in "SSTSTOSTOP") yield return c;
+}
+
+${PREFIX}`),
+      { h: "What a word is made of" },
+      run("unit", "the last entry of the table shows the repeat", C`foreach (string word in new[] { "abcabcabc", "aaaa", "abcab" })
+{
+    int[] prefix = PrefixTable(word);
+    int unit = word.Length - prefix[^1];
+    Console.WriteLine(word.Length % unit == 0 && unit < word.Length
+        ? $"{word}: {word[..unit]} × {word.Length / unit}"
+        : $"{word}: not a repeat");
+}
+
+${PREFIX}`),
+      { ul: [ "`abcabcabc` starts and ends with the same 6 letters. Move it by the other 3 and it lies on itself, so those 3 letters are the unit." ] },
+      { h: "What you will really write" },
+      run("library", "IndexOf for one word, SearchValues for many", C`using System.Buffers;
+
+string text = "the cat sat on the mat";
+for (int at = text.IndexOf("at", StringComparison.Ordinal); at >= 0; at = text.IndexOf("at", at + 1, StringComparison.Ordinal))
+    Console.Write($"{at} ");
+Console.WriteLine();
+
+SearchValues<string> words = SearchValues.Create(["dog", "mat", "sat"], StringComparison.Ordinal);
+int first = text.AsSpan().IndexOfAny(words);
+Console.WriteLine($"{first}: {text.Substring(first, 3)}");`),
+      { ul: [
+        "`text.IndexOf(word)` without a comparison uses the rules of the current **culture**, not plain letters. For a search say `StringComparison.Ordinal` (5.6).",
+        "`SearchValues` prepares a set of words once and then looks for all of them together. Make it once, and keep it.",
+        "For many words with the same beginnings, a trie (D3.3) does the job."
+      ] },
+
+      page("Under the hood"),
+      run("measure", "compares with the text: letter by letter, and KMP", C`string repeats = string.Concat(Enumerable.Range(0, 3000).Select(i => "ACGT"[i * i % 7 % 4]));
+foreach (var (name, text, word) in new[]
+{
+    ("repeats", repeats, repeats[2000..2040]),
+    ("aaaa", new string('a', 3000), new string('a', 39) + "b")
+})
+    Console.WriteLine($"{name}: letter by letter {Naive(text, word),7:N0}, KMP {Kmp(text, word),5:N0}");
+
+static int Naive(string text, string word)
+{
+    int compares = 0;
+    for (int start = 0; start + word.Length <= text.Length; start++)
+        for (int k = 0; k < word.Length; k++)
+        {
+            compares++;
+            if (text[start + k] != word[k]) break;
+        }
+    return compares;
+}
+
+static int Kmp(string text, string word)
+{
+    int[] prefix = PrefixTable(word);
+    int compares = 0, k = 0;
+    foreach (char c in text)
+    {
+        while (true)
+        {
+            compares++;
+            if (c == word[k]) { k++; break; }
+            if (k == 0) break;
+            k = prefix[k - 1];
+        }
+        if (k == word.Length) k = prefix[k - 1];
+    }
+    return compares;
+}
+
+${PREFIX}`),
+      { ul: [
+        "KMP stays below 2 compares a letter on any text. Letter by letter depends on the text.",
+        "Even so, `IndexOf` is what you should call. Today's .NET tests many letters at once with **vector** instructions: one machine instruction for a block of letters. Ordinary text is searched faster than by any loop of yours.",
+        "Write KMP when the text arrives letter by letter, when you need the table itself, or when somebody else chooses the text and could pick a hard one."
+      ] },
+
+      page("Pitfalls"),
+      { h: "A letter against a text — CS0019" },
+      run("pit-char", "text[i] is a char, \"b\" is a string", C`string text = "abc";
+int found = -1;
+for (int i = 0; i < text.Length; i++)
+    if (text[i] == "b") found = i;
+Console.WriteLine(found);`),
+      "Single quotes for a letter: `'b'`. To compare a piece with a string use `text.AsSpan(i).StartsWith(\"b\")` or `string.CompareOrdinal`.",
+      { h: "Starting too near the end — IndexOutOfRangeException" },
+      run("pit-end", "the last starts have no room for the word", C`string text = "banana", word = "nab";
+for (int start = 0; start < text.Length; start++)
+{
+    int k = 0;
+    while (k < word.Length && text[start + k] == word[k]) k++;
+    if (k == word.Length) Console.WriteLine($"found at {start}");
+}`),
+      "The last start with room is `text.Length - word.Length`. The loop runs while `start + word.Length <= text.Length`.",
+      { h: "Matches that overlap" },
+      run("pit-overlap", "ana is in banana twice", C`string text = "banana", word = "ana";
+int count = 0, at = 0;
+while ((at = text.IndexOf(word, at, StringComparison.Ordinal)) >= 0)
+{
+    count++;
+    at += word.Length;
+}
+Console.WriteLine(count);`),
+      "Jumping over the whole match loses the one that begins inside it. Go on from `at + 1`; in KMP, `k = prefix[k - 1]` and not `k = 0`. Decide which count you want: replacing text needs matches that do **not** overlap.",
+      { h: "Equal numbers, different letters" },
+      run("pit-collision", "a small remainder, and no second look", C`Console.WriteLine($"cat {Hash("cat")}, map {Hash("map")}, dog {Hash("dog")}");
+string text = "a map of the town";
+for (int i = 0; i + 3 <= text.Length; i++)
+    if (Hash(text.Substring(i, 3)) == Hash("cat")) Console.WriteLine($"cat at {i}?");
+
+static int Hash(string s)
+{
+    int h = 0;
+    foreach (char c in s) h = (h * 10 + c) % 83;
+    return h;
+}`),
+      "A large prime makes this rare, never impossible. Compare the letters whenever the numbers agree. And do not use `string.GetHashCode()` for this: it cannot be rolled, and it changes from one run of a program to the next.",
+
+      page("Choosing"),
+      { table: { head: ["You want to find", "Use"], rows: [
+        ["one word in a text", "`IndexOf` with `Ordinal`, or `Contains`"],
+        ["any of several words", "`SearchValues<string>`, or a trie (D3.3)"],
+        ["a word in a stream, or in a text built to be hard", "KMP"],
+        ["a piece that occurs twice, or in both of two texts", "a rolling hash and a dictionary"],
+        ["a pattern: \"three digits and a dash\"", "a regular expression (5.8)"],
+        ["a word that is nearly right", "edit distance (D3.12)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 5.1 strings; 12.10 hashing and collisions; D3.3 tries; D3.5 windows that slide.",
+        "**Next:** D3.15 asks you to spot when a problem is a text search.",
+        "**AQA:** 4.2.6.1 hash tables; 4.4.4.3 order of complexity: O(n × m) against O(n + m)."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Call the library first. Write your own search only for a reason you can name.",
+        "Test with: no match, a match at 0, a match at the very end, overlapping matches, a word longer than the text.",
+        "Decide what an empty word means. `\"abc\".IndexOf(\"\")` answers 0; the KMP loop here needs at least one letter.",
+        "Say `Ordinal`. Then the answer is the same on every computer."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Every place it occurs*, *The repeating unit* and *The phrase that comes back*." ] },
+      page("Quick reference"),
+      run("qr", "build the table, then search", C`string text = "xababab", word = "abab";
+int[] p = new int[word.Length];
+for (int i = 1, k = 0; i < word.Length; i++)
+{
+    while (k > 0 && word[i] != word[k]) k = p[k - 1];
+    if (word[i] == word[k]) k++;
+    p[i] = k;
+}
+for (int i = 0, k = 0; i < text.Length; i++)
+{
+    while (k > 0 && text[i] != word[k]) k = p[k - 1];
+    if (text[i] == word[k]) k++;
+    if (k < word.Length) continue;
+    Console.Write($"{i - k + 1} ");
+    k = p[k - 1];
+}
+Console.WriteLine();`),
+      { ul: [
+        "`p[i]`: the longest start that is also an end of the first i + 1 letters.",
+        "Mismatch: `k = p[k - 1]`, and try the same letter again.",
+        "Rolling hash: `(hash - leaving * power) * Base + coming`, all with `% M`, then compare the letters.",
+        "Everyday work: `text.IndexOf(word, StringComparison.Ordinal)`."
+      ] },
+      { table: { head: ["Problem", "Means", "Page"], rows: [
+        ["CS0019", "a `char` compared with a `string`", "Pitfalls"],
+        ["IndexOutOfRangeException", "a start with no room for the word", "Pitfalls"],
+        ["too few matches", "overlapping ones were jumped over", "Pitfalls"],
+        ["a match that is not one", "hashes compared, letters not", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`string word = "ABACABA";
+int[] p = new int[word.Length];
+int k = 0;
+for (int i = 1; i < word.Length; i++)
+{
+    while (k > 0 && word[i] != word[k]) k = p[k - 1];
+    if (word[i] == word[k]) k++;
+    p[i] = k;
+}
+Console.WriteLine(string.Join(" ", p));`, why: "ABA starts and ends with A; ABACAB starts and ends with AB; the whole word starts and ends with ABA.", concepts: ["prefix-table"] },
+        { id: "p2", src: C`string text = "aabaab", word = "aaa";
+int compares = 0;
+for (int start = 0; start + word.Length <= text.Length; start++)
+    for (int k = 0; k < word.Length; k++)
+    {
+        compares++;
+        if (text[start + k] != word[k]) break;
+    }
+Console.WriteLine(compares);`, why: "The four starts compare 3, 2, 1 and 3 letters before they fail.", concepts: ["naive-search"] },
+        { id: "p3", src: C`string text = "27182";
+int hash = 27;
+Console.Write($"{hash % 7} ");
+for (int i = 2; i < text.Length; i++)
+{
+    hash = (hash - (text[i - 2] - '0') * 10) * 10 + (text[i] - '0');
+    Console.Write($"{hash % 7} ");
+}
+Console.WriteLine();`, why: "The windows are 27, 71, 18 and 82; the remainders by 7 are 6, 1, 4 and 5.", concepts: ["rolling-hash"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the search keeps as much of the word as still fits.", src: C`string text = "ACACACAGT", word = "ACACAG";
+int[] prefix = { 0, 0, 1, 2, 3, 0 };
+int k = 0;
+for (int i = 0; i < text.Length; i++)
+{
+    while (k > 0 && text[i] != word[k]) k = @@;
+    if (text[i] == word[k]) k++;
+    if (k == word.Length) { Console.WriteLine(i - word.Length + 1); break; }
+}`, out: "2", answer: "prefix[k - 1]", concepts: ["kmp-search"] },
+        { id: "f2", q: "The window holds three digits. Fill the gap with the value the first digit had, so that it can leave.", src: C`string text = "90210";
+int window = 902;
+for (int i = 3; i < text.Length; i++)
+{
+    int leaving = text[i - 3] - '0', coming = text[i] - '0';
+    window = (window - @@) * 10 + coming;
+    Console.Write($"{window} ");
+}
+Console.WriteLine();`, out: "21 210", answer: "leaving * 100", concepts: ["rolling-hash"] }
+      ],
+      bug: [
+        { id: "b1", q: "The word aa is in aaaa three times: at 0, 1 and 2.", src: C`string text = "aaaa", word = "aa";
+int[] prefix = { 0, 1 };
+int k = 0;
+for (int i = 0; i < text.Length; i++)
+{
+    while (k > 0 && text[i] != word[k]) k = prefix[k - 1];
+    if (text[i] == word[k]) k++;
+    if (k < word.Length) continue;
+    Console.Write($"{i - 1} ");
+    k = 0;
+}
+Console.WriteLine();`, out: "0 1 2", fixedText: "prints 0 1 2", why: "k = 0 forgets the last a, which begins the next match. After a match go on with k = prefix[k - 1].", concepts: ["kmp-search"] },
+        { id: "b2", q: "The table of abab is 0 0 1 2.", src: C`string word = "abab";
+int[] p = new int[4];
+int k = 0;
+for (int i = 0; i < 4; i++)
+{
+    while (k > 0 && word[i] != word[k]) k = p[k - 1];
+    if (word[i] == word[k]) k++;
+    p[i] = k;
+}
+Console.WriteLine(string.Join(" ", p));`, out: "0 0 1 2", fixedText: "prints 0 0 1 2", why: "From i = 0 the word is compared with itself in the same place, so every letter matches. Start at i = 1: the piece must be shorter than the whole.", concepts: ["prefix-table"] }
+      ]
+    },
+    flashcards: [
+      ["Searching letter by letter: what is the worst case, and for which texts?", "O(n × m): when nearly every start matches many letters before it fails, as in aaaa…"],
+      ["What does prefix[i] hold in the KMP method?", "The length of the longest start of the word that is also an end of its first i + 1 letters, and shorter than them."],
+      ["KMP: k letters match, and the next one does not. What now?", "Set k = prefix[k − 1] and try the same text letter again, until it fits or k is 0."],
+      ["Why is KMP O(n), although it has a loop within a loop?", "k rises at most n times, and each fallback lowers it. So there are at most n fallbacks in all."],
+      ["Which part of a search does the prefix table depend on?", "Only on the word. One table can be used for any number of texts."],
+      ["What is a rolling hash?", "A number for a window of text that is updated in one step: the leaving letter out, the coming letter in."],
+      ["Two windows have the same hash. What must you do, and why?", "Compare the letters: different windows can have equal hashes, a collision."],
+      ["How do you get every overlapping match with KMP?", "After a match set k = prefix[k − 1], not 0."],
+      ["Which comparison do you pass to IndexOf for a plain letter-by-letter search?", "StringComparison.Ordinal. Without it, searching for a string uses the current culture's rules."],
+      ["When is a rolling hash better than KMP?", "When the word is not known in advance: which piece of m letters occurs twice?"]
+    ],
+    quiz: [
+      { q: "The word is `ABCABD`. Five letters matched and the sixth did not. How many stay matched?", opts: ["0", "2", "3", "5"], ans: 1, why: "The first five letters, ABCAB, start and end with AB, so two letters still fit." },
+      { q: "Which text makes the letter-by-letter search for `aaab` do the most work?", opts: ["`bbbbbbbbbbbb`", "`abcdabcdabcd`", "`aaaaaaaaaaaa`", "`baabbaabbaab`"], ans: 2, why: "Every start matches three letters before the fourth one fails." },
+      { q: "Why does a rolling hash keep a **remainder**?", opts: ["so that the number stays small", "so that no two windows are equal", "so that the order of letters is lost", "so that spaces are left out"], ans: 0, why: "The full number would grow with the length of the window and overflow a long." },
+      { q: "In C#, what is `-3 % 7`?", opts: ["4", "3", "-3", "it throws"], ans: 2, why: "The remainder takes the sign of the left side; that is why a rolling hash adds M first." },
+      { q: "A log is read from the network one letter at a time and is not stored. Which search fits?", opts: ["letter by letter, from every start", "KMP, with its count of matched letters", "IndexOf on each letter as it arrives", "sorting the letters, then a binary search"], ans: 1, why: "KMP never goes back in the text: it only needs the table and k." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.14-every": { lesson: "D3.14", title: "Every place it occurs", tier: "core", minutes: 25, concepts: ["kmp-search", "naive-search"],
+      statement: ["Read a word, then a text, one line each. Print every index at which the word begins in the text, matches that overlap included, separated by spaces. Print `none` when there is no match.", "Budget: add 1 to `compares` each time you compare a letter **of the text** with a letter of the word. Building your table does not count. Then print `within budget` when that is at most 3 × the length of the text, otherwise `over budget`. In the last test the text has 6,000 letters and the word 1,000, all nearly the same."],
+      starter: C`string word = Console.ReadLine() ?? "";
+string text = Console.ReadLine() ?? "";
+long compares = 0;
+
+// the table of the word, then one walk through the text
+
+Console.WriteLine(compares <= 3L * text.Length ? "within budget" : "over budget");
+`,
+      examples: [{ stdin: "ana\nbanana", out: "1 3\nwithin budget" }, { stdin: "dog\nthe cat", out: "none\nwithin budget" }],
+      hidden: [{ stdin: "a\naaa", out: "0 1 2\nwithin budget" }, { stdin: "ABABC\nABABABCABABC", out: "2 7\nwithin budget" }, { stdin: "longword\nlong", out: "none\nwithin budget" }, { stdin: times("a", 999) + "b\n" + times("a", 5999) + "b", out: "5000\nwithin budget" }],
+      rules: [uses(/compares\s*(\+\+|\+=)|\+\+\s*compares/, "Count the compares with the text in compares."), noUse(/IndexOf|Contains\s*\(|StartsWith|Regex|CompareOrdinal|SequenceEqual/, "Write the search yourself: no IndexOf, Contains or StartsWith.")],
+      hints: ["int[] prefix: for i from 1, k falls to prefix[k - 1] while word[i] != word[k]; then k++ if they are equal; prefix[i] = k.", "The search is the same loop over the text from i = 0. Put compares++ before each comparison of text[i] with word[k].", "One way to count exactly: while (true) { compares++; if (text[i] == word[k]) { k++; break; } if (k == 0) break; k = prefix[k - 1]; }"],
+      answer: C`string word = Console.ReadLine() ?? "";
+string text = Console.ReadLine() ?? "";
+long compares = 0;
+
+int[] prefix = PrefixTable(word);
+var found = new List<int>();
+int k = 0;
+for (int i = 0; i < text.Length; i++)
+{
+    while (true)
+    {
+        compares++;
+        if (text[i] == word[k]) { k++; break; }
+        if (k == 0) break;
+        k = prefix[k - 1];
+    }
+    if (k < word.Length) continue;
+    found.Add(i - word.Length + 1);
+    k = prefix[k - 1];
+}
+Console.WriteLine(found.Count == 0 ? "none" : string.Join(" ", found));
+
+Console.WriteLine(compares <= 3L * text.Length ? "within budget" : "over budget");
+
+${PREFIX}` },
+    "D3.14-unit": { lesson: "D3.14", title: "The repeating unit", tier: "core", minutes: 20, concepts: ["prefix-table"],
+      statement: ["Read words, one on each line, until an empty line. For each print its prefix table, the numbers separated by spaces. Then, on the next line, say what it is made of: `abc x 3` when the whole word is one shorter unit repeated, otherwise `no repeat`. Use the shortest unit."],
+      starter: C`string? word;
+while ((word = Console.ReadLine()) is not null && word != "")
+{
+}
+`,
+      examples: [{ stdin: "abcabcabc\nabcab", out: "0 0 0 1 2 3 4 5 6\nabc x 3\n0 0 0 1 2\nno repeat" }],
+      hidden: [{ stdin: "aaaa", out: "0 1 2 3\na x 4" }, { stdin: "z", out: "0\nno repeat" }, { stdin: "ababab\nabacabac", out: "0 0 1 2 3 4\nab x 3\n0 0 1 0 1 2 3 4\nabac x 2" }, { stdin: "aabaaab", out: "0 1 0 1 2 2 3\nno repeat" }],
+      hints: ["Two steps: static int[] PrefixTable(string word), then the test for the unit.", "In the table loop: while (k > 0 && word[i] != word[k]) k = prefix[k - 1]; if equal, k++; prefix[i] = k. Start at i = 1.", "int unit = word.Length - prefix[^1]; it is a repeat when unit < word.Length and word.Length % unit == 0."],
+      answer: C`string? word;
+while ((word = Console.ReadLine()) is not null && word != "")
+{
+    int[] prefix = PrefixTable(word);
+    int unit = word.Length - prefix[^1];
+    Console.WriteLine(string.Join(" ", prefix));
+    Console.WriteLine(unit < word.Length && word.Length % unit == 0
+        ? $"{word[..unit]} x {word.Length / unit}"
+        : "no repeat");
+}
+
+${PREFIX}` },
+    "D3.14-back": { lesson: "D3.14", title: "The phrase that comes back", tier: "stretch", minutes: 35, concepts: ["rolling-hash"],
+      statement: ["Read a size, then a text. Find the first piece of that many letters that has occurred **before** in the text (the two may overlap): go through the text from the left, and stop at the first window equal to an earlier one.", "Print the piece, and the starts of the earliest equal window and of this one: `to be at 0 and 14`. If no piece comes back print `none`.", "Do it with a **rolling hash**, and compare letters only when two hashes agree. Make no string for a window until you print it. The last test has 4,000 letters and windows of 1,000."],
+      starter: C`int size = int.Parse(Console.ReadLine() ?? "1");
+string text = Console.ReadLine() ?? "";
+const long Base = 65536, M = 1_000_000_007;
+`,
+      examples: [{ stdin: "5\nto be or not to be", out: "to be at 0 and 13" }, { stdin: "3\nabcdef", out: "none" }],
+      hidden: [{ stdin: "2\naaaa", out: "aa at 0 and 1" }, { stdin: "9\nshort", out: "none" }, { stdin: "1\nabcb", out: "b at 1 and 3" }, { stdin: "4\nmississippi", out: "issi at 1 and 4" }, { stdin: "1000\n" + COMEBACK, out: COMEBACK.slice(1497, 2497) + " at 1497 and 2997" }],
+      rules: [uses(/%/, "Keep the hash as a remainder with %.", "roll"), noUse(/HashSet<\s*string|Dictionary<\s*string|GetHashCode/, "Remember hashes, not strings.")],
+      hints: ["power is Base to the size − 1, with % M at each step. When i >= size the letter text[i - size] leaves: hash = (hash - text[i - size] * power % M + M) % M.", "Then the new letter comes in: hash = (hash * Base + text[i]) % M. The window starts at i - size + 1; go on only when that is at least 0.", "Dictionary<long, List<int>> seen. For a hash you know, compare the letters with string.CompareOrdinal(text, s, text, start, size) == 0 for each earlier start s, in order."],
+      answer: C`int size = int.Parse(Console.ReadLine() ?? "1");
+string text = Console.ReadLine() ?? "";
+const long Base = 65536, M = 1_000_000_007;
+
+long power = 1, hash = 0;
+for (int i = 1; i < size; i++) power = power * Base % M;
+var seen = new Dictionary<long, List<int>>();
+for (int i = 0; i < text.Length; i++)
+{
+    if (i >= size) hash = (hash - text[i - size] * power % M + M) % M;
+    hash = (hash * Base + text[i]) % M;
+    int start = i - size + 1;
+    if (start < 0) continue;
+    if (!seen.TryGetValue(hash, out var starts)) seen[hash] = starts = new List<int>();
+    foreach (int s in starts)
+        if (string.CompareOrdinal(text, s, text, start, size) == 0)
+        {
+            Console.WriteLine($"{text.Substring(start, size)} at {s} and {start}");
+            return;
+        }
+    starts.Add(start);
+}
+Console.WriteLine("none");` }
+  }, cards: {
+    "uD314-naive": { title: "How many compares?", lesson: "D3.14", concepts: ["naive-search"], kind: "predict",
+      vary: function (r) {
+        var text = pick(r, ["aabaaab", "abababb", "aaaabab", "abaabab", "bbabbab"]), word = pick(r, ["aab", "abb", "aaa", "bab"]);
+        return { prompt: "What does this print?", label: word + " in " + text, params: [],
+          src: "string text = \"" + text + "\", word = \"" + word + "\";\nint compares = 0;\nfor (int start = 0; start + word.Length <= text.Length; start++)\n    for (int k = 0; k < word.Length; k++)\n    {\n        compares++;\n        if (text[start + k] != word[k]) break;\n    }\nConsole.WriteLine(compares);",
+          hint: "Five starts. For each count the letters compared, the one that fails included. The loop goes on after a match." };
+      } },
+    "uD314-prefix": { title: "Fill the prefix table", lesson: "D3.14", concepts: ["prefix-table"], kind: "predict",
+      vary: function (r) {
+        var word = pick(r, ["ababc", "aabaa", "abcabd", "aaab", "abacab", "abab", "aabaab", "abcab"]).split("");
+        var m = pick(r, [["a", "b", "c", "d"], ["x", "y", "z", "w"], ["n", "o", "m", "e"]]);
+        word = word.map(function (c) { return m["abcd".indexOf(c)]; }).join("");
+        return { prompt: "What does this print?", label: "the prefix table of " + word, params: [],
+          src: "string word = \"" + word + "\";\nint[] p = new int[word.Length];\nint k = 0;\nfor (int i = 1; i < word.Length; i++)\n{\n    while (k > 0 && word[i] != word[k]) k = p[k - 1];\n    if (word[i] == word[k]) k++;\n    p[i] = k;\n}\nConsole.WriteLine(string.Join(\" \", p));",
+          hint: "For each piece from the front: the longest start of it that is also its end, but not the whole piece." };
+      } },
+    "uD314-kmp": { title: "Search without going back", lesson: "D3.14", concepts: ["kmp-search"], kind: "write",
+      vary: function (r, n) {
+        var first = n % 2 === 0, w = pick(r, ["aba", "aab", "abab", "aa"]);
+        var t = pick(r, ["abababa", "aabaabaab", "ababcabab", "aaaabaa"]);
+        var at = function (word, text) { var o = []; for (var i = 0; i + word.length <= text.length; i++) if (text.slice(i, i + word.length) === word) o.push(i); return first ? (o.length ? String(o[0]) : "-1") : String(o.length); };
+        var name = first ? "First" : "Count";
+        var head = "string word = Console.ReadLine() ?? \"\", text = Console.ReadLine() ?? \"\";\nConsole.WriteLine(" + name + "(word, text));\n";
+        return { prompt: "Write `static int " + name + "(string word, string text)` with a prefix table, never going back in the text. It returns " + (first ? "the index of the first match, or -1" : "the number of matches, overlapping ones included") + ". The starter calls it; the word has at least one letter.",
+          label: first ? "the first match" : "count the matches", params: [name],
+          starter: head,
+          cases: [[w, t], ["ana", "banana"], ["abc", "ab"], ["aab", "aaaaab"]].map(function (p) { return { stdin: p[0] + "\n" + p[1], out: at(p[0], p[1]) }; }),
+          rules: [{ id: "own", test: function (s) { return !/IndexOf|Contains\s*\(|StartsWith|Substring|CompareOrdinal|Regex/.test(s); }, msg: "Compare letter by letter with a table: no library search." }],
+          hint: "Build prefix with i from 1. Search with the same loop over text from 0. A match is k == word.Length" + (first ? ": return i - k + 1." : ": count it, then k = prefix[k - 1]."),
+          answer: head + "\nstatic int " + name + "(string word, string text)\n{\n    int[] prefix = new int[word.Length];\n    for (int i = 1, k = 0; i < word.Length; i++)\n    {\n        while (k > 0 && word[i] != word[k]) k = prefix[k - 1];\n        if (word[i] == word[k]) k++;\n        prefix[i] = k;\n    }\n" + (first ? "" : "    int count = 0;\n") + "    for (int i = 0, k = 0; i < text.Length; i++)\n    {\n        while (k > 0 && text[i] != word[k]) k = prefix[k - 1];\n        if (text[i] == word[k]) k++;\n        if (k < word.Length) continue;\n" + (first ? "        return i - k + 1;\n    }\n    return -1;\n}" : "        count++;\n        k = prefix[k - 1];\n    }\n    return count;\n}") };
+      } },
+    "uD314-roll": { title: "Roll the window on", lesson: "D3.14", concepts: ["rolling-hash"], kind: "predict",
+      vary: function (r) {
+        var d = []; for (var i = 0; i < 5; i++) d.push(1 + r(9));
+        var m = 3 + r(7);
+        return { prompt: "What does this print?", label: "windows of two digits, remainder by " + m, params: [],
+          src: "string text = \"" + d.join("") + "\";\nint window = " + (d[0] * 10 + d[1]) + ";\nfor (int i = 2; i < text.Length; i++)\n{\n    window = (window - (text[i - 2] - '0') * 10) * 10 + (text[i] - '0');\n    Console.Write($\"{window}:{window % " + m + "} \");\n}\nConsole.WriteLine();",
+          hint: "The first digit leaves, the rest moves up one place, the next digit comes in. Then take the remainder." };
       } }
   } });
 })();
