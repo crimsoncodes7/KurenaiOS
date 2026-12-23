@@ -581,7 +581,7 @@
         "Interpolation assumes that the values are evenly spread through the class.",
         "Use the median and IQR when there are outliers or skew."],
       traps: [{ text: "Using the class frequency as the width, or the width as the frequency." },
-        { text: "Using $\\frac{n + 1}{2}$ for grouped data. Edexcel uses $\\frac{n}{2}$." }],
+        { text: "Rounding the position up to a whole number, or averaging two values, for grouped data. That belongs to a list of raw values: here use $\\frac{n}{2}$ as it is." }],
       variations: [
         { v: "A", t: "Median and quartiles of a list", m: 4,
           q: "The numbers of emails that 16 people received one day are given in order.\n\n3, 5, 6, 8, 9, 11, 12, 14, 17, 18, 20, 21, 24, 26, 31, 40\n\n(a) Find the median. (1) (b) Find the interquartile range. (3)",
