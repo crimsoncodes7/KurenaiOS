@@ -313,7 +313,7 @@
               ["`sw.WriteLine(card + \",\" + t);`", "MP2", "One record on one line, with a delimiter"],
               ["Without `true`, the file is overwritten each time it is opened, so only the most recent entry would be kept.", "MP3", "Write mode replaces the contents"]] },
           { v: "D", t: "A pseudo-code loop to the end of the file", m: 4,
-            q: "The text file `rain.txt` holds one whole number on each line, the rainfall in millimetres for one day. There may be any number of lines. Write a pseudo-code algorithm that outputs the mean daily rainfall.",
+            q: "The text file `rain.txt` holds one whole number on each line, the rainfall in millimetres for one day. There may be any number of lines, including none. Write a pseudo-code algorithm that outputs the mean daily rainfall, if there is one.",
             steps: [["Open `rain.txt` for reading, with `Total ← 0` and `Days ← 0`.", "MP1", "Both variables set before the loop"],
               ["`WHILE NOT EndOfFile(rain.txt)` … `ENDWHILE`", "MP2", "The test comes before the read, so an empty file is safe"],
               ["In the loop: `Total ← Total + STRING_TO_INT(READLINE())` and `Days ← Days + 1`.", "MP3", "Converted from text, and counted"],
