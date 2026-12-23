@@ -1208,4 +1208,147 @@
     ]
   };
 
+  /* ================= S4.2 The Normal distribution ================= */
+  L["S4.2"] = {
+    archetypes: [{
+      id: "m.normal",
+      rules: ["Write the probability statement, for example $P(M > 170)$, before the number from the calculator.",
+        "$\\mathrm{N}(\\mu, \\sigma^2)$: the second number is the variance. Take the square root before you use it.",
+        "Inverse Normal needs the area to the LEFT. \"The heaviest 15%\" is an area of 0.85.",
+        "Conditional: $P(X > a \\mid X > b) = \\frac{P(X > a)}{P(X > b)}$ when $a > b$.",
+        "The curve is symmetrical about $\\mu$ and its points of inflection are at $\\mu \\pm \\sigma$."],
+      traps: [{ text: "Using the variance as the standard deviation: $\\mathrm{N}(20, 9)$ has $\\sigma = 3$." },
+        { text: "Using the right-hand area in inverse Normal, which gives a value on the wrong side of the mean." },
+        { text: "Using a continuity correction for a variable that is already continuous." }],
+      variations: [
+        { v: "A", t: "Probabilities and an expected number", m: 4,
+          q: "The masses, $M$ grams, of apples from an orchard are modelled by $M \\sim \\mathrm{N}(154, 12^2)$. (a) Find $P(M > 170)$. (1) (b) Find the probability that an apple has a mass between 140 grams and 160 grams. (1) (c) A tray holds 80 apples chosen at random. Find the expected number with a mass of more than 170 grams. (2)",
+          steps: [["(a) $P(M > 170) = 0.0912$", "B1", "awrt 0.0912", normal(154, 12, [[170, 300]], [[170, "170"]], { xl: "mass (g)" })],
+            ["(b) $P(140 < M < 160) = 0.570$", "B1", "awrt 0.570"],
+            ["(c) $80 \\times 0.0912$", "M1", "$n$ times their probability"],
+            ["$= 7.30$ apples", "A1", "awrt 7.3; an expected number need not be whole"]] },
+        { v: "B", t: "Work back from a percentage", m: 4,
+          q: "The marks in a music examination are modelled by a Normal distribution with mean 68 and standard deviation 9.5. (a) The best 15% of the candidates are given a distinction. Find the lowest mark for a distinction. (2) (b) Find the range of marks, symmetrical about the mean, that contains the middle 60% of the candidates. (2)",
+          steps: [["(a) $P(X < d) = 0.85$", "M1", "Area to the left; or $z = 1.0364$ used"],
+            ["$d = 77.8$", "A1", "awrt 77.8"],
+            ["(b) $P(X < a) = 0.2$ and $P(X < b) = 0.8$", "M1", "20% in each tail"],
+            ["60.0 to 76.0", "A1", "awrt both"]] },
+        { v: "C", t: "Conditional probability", m: 4,
+          q: "The masses, $M$ grams, of apples are modelled by $M \\sim \\mathrm{N}(154, 12^2)$. An apple is graded \"large\" if its mass is more than 160 grams. (a) Find the probability that a large apple has a mass of more than 170 grams. (3) (b) Two large apples are chosen at random. Find the probability that both have a mass of more than 170 grams. (1)",
+          steps: [["(a) $P(M > 170 \\mid M > 160) = \\frac{P(M > 170)}{P(M > 160)}$", "M1", "\"More than 170\" already includes \"more than 160\""],
+            ["$= \\frac{0.0912\\ldots}{0.3085\\ldots}$", "M1", "Both probabilities found"],
+            ["$= 0.296$", "A1", "awrt 0.296"],
+            ["(b) $0.2956^2 = 0.0874$", "B1ft", "Independent choices, their (a) squared"]] },
+        { v: "D", t: "Expected profit", m: 6,
+          q: "The mass of flour in a bag, $X$ grams, is modelled by $X \\sim \\mathrm{N}(505, 4^2)$. A bag with less than 498 grams is thrown away, at a loss of 25p. A bag with 498 to 513 grams makes a profit of 40p. A bag with more than 513 grams makes a profit of 32p. Find the expected profit from 1000 bags.",
+          steps: [["$P(X < 498) = 0.0401$", "B1", "awrt 0.0401"],
+            ["$P(X > 513) = 0.0228$", "B1", "awrt 0.0228"],
+            ["$P(498 < X < 513) = 1 - 0.0401 - 0.0228 = 0.9372$", "B1ft", "The three add to 1"],
+            ["Profit per bag: $0.9372 \\times 40 + 0.0228 \\times 32 - 0.0401 \\times 25$", "M1", "Each probability times its profit; the loss is subtracted"],
+            ["$= 37.2$p", "A1", "awrt 37.2"],
+            ["For 1000 bags: £372", "A1", "awrt 372"]] },
+        { v: "E", t: "Read the curve", m: 4,
+          q: "The curve shows the distribution of $Y \\sim \\mathrm{N}(\\mu, \\sigma^2)$. Its points of inflection are at $y = 17$ and $y = 23$. (a) Write down the values of $\\mu$ and $\\sigma$. (2) (b) Without using a calculator, estimate the percentage of values between 14 and 26. (1) (c) State, with a reason, whether a value of 31 would be unusual. (1)",
+          fig: normal(20, 3, [], [[17, "17"], [23, "23"]], { xl: "y", xt: [17, 23], cap: "The marked lines pass through the points of inflection." }),
+          steps: [["(a) $\\mu = 20$, halfway between them", "B1", "The line of symmetry"],
+            ["$\\sigma = 3$", "B1", "Points of inflection are at $\\mu \\pm \\sigma$"],
+            ["(b) 14 and 26 are $\\mu \\pm 2\\sigma$, so about 95%", "B1", "The two-standard-deviation rule"],
+            ["(c) Yes: it is $\\frac{11}{3} = 3.67$ standard deviations above the mean, and nearly all values are within 3.", "B1", "Compared with $\\mu + 3\\sigma = 29$"]] }
+      ]
+    }, {
+      id: "m.normal-parameters", title: "Find $\\mu$, $\\sigma$ or both from percentages", match: "standard deviation|show sd|mu and sigma",
+      rules: ["Turn each percentage into a $z$ value to 4 decimal places, negative if the value is below the mean.",
+        "Write $\\frac{x - \\mu}{\\sigma} = z$, or $x = \\mu + z\\sigma$, for each fact.",
+        "Two unknowns need two equations: subtract them to remove $\\mu$.",
+        "Check: is $\\mu$ on the correct side of each value, and is $\\sigma$ positive?"],
+      traps: [{ text: "Setting the standardised value equal to the probability instead of to $z$." },
+        { text: "Losing the minus sign of $z$ for a value below the mean: it makes $\\sigma$ negative." }],
+      variations: [
+        { v: "A", t: "One unknown: show the standard deviation", m: 5,
+          q: "A machine fills bottles with water. The volume, $V$ ml, is Normally distributed with mean 750. It is found that 4% of the bottles contain less than 740 ml. (a) Show that the standard deviation is 5.71 ml to 3 significant figures. (3) (b) Find the probability that a bottle contains between 745 ml and 762 ml. (2)",
+          steps: [["(a) $P(V < 740) = 0.04 \\Rightarrow z = -1.7507$", "B1", "awrt $-1.7507$, sign needed"],
+            ["$\\frac{740 - 750}{\\sigma} = -1.7507$", "M1", "Standardises and sets equal to a $z$ value"],
+            ["$\\sigma = \\frac{10}{1.7507} = 5.712\\ldots = 5.71$ (3 s.f.)", "A1*", "More figures seen before rounding"],
+            ["(b) $P(745 < V < 762)$ with $\\sigma = 5.71$", "M1", "A probability statement with both limits"],
+            ["$= 0.792$", "A1", "awrt 0.792"]] },
+        { v: "B", t: "Two unknowns, two percentages", m: 7,
+          q: "The times, $T$ minutes, that students take to finish a task are modelled by $T \\sim \\mathrm{N}(\\mu, \\sigma^2)$. 10% of the students take less than 42 minutes and 25% take more than 60 minutes. (a) Find the value of $\\mu$ and the value of $\\sigma$, showing your working clearly. (6) (b) Find the probability that a student takes more than 65 minutes. (1)",
+          steps: [["(a) $z = -1.2816$ for the lowest 10%", "B1", "awrt $-1.2816$"],
+            ["$z = 0.6745$ for the highest 25%", "B1", "awrt 0.6745"],
+            ["$42 = \\mu - 1.2816\\sigma$ and $60 = \\mu + 0.6745\\sigma$", "M1", "At least one equation with a $z$ value"],
+            ["Subtract: $18 = 1.9561\\sigma$", "M1", "Removes one unknown"],
+            ["$\\sigma = 9.20$", "A1", "awrt 9.2"],
+            ["$\\mu = 42 + 1.2816 \\times 9.202 = 53.8$", "A1", "awrt 53.8"],
+            ["(b) $P(T > 65) = 0.112$", "B1", "awrt 0.11"]] },
+        { v: "C", t: "Set the mean of a machine", m: 4,
+          q: "A machine cuts ribbon. The length, $L$ cm, is Normally distributed with standard deviation 0.8 and a mean, $\\mu$, that can be set. The company wants no more than 2% of the pieces to be shorter than 25 cm. (a) Find the least value of $\\mu$ that should be used. (3) (b) Give a reason why the company would not want to set $\\mu$ much higher than this. (1)",
+          steps: [["(a) $z = -2.0537$", "B1", "awrt $-2.0537$"],
+            ["$\\frac{25 - \\mu}{0.8} = -2.0537$", "M1", "Standardises with $\\mu$ unknown"],
+            ["$\\mu = 26.6$ cm", "A1", "awrt 26.6 (26.64)"],
+            ["(b) The pieces would be longer than they need to be, so ribbon (and money) would be wasted.", "B1", "In context"]] }
+      ]
+    }, {
+      id: "m.normal-approximation", title: "The Normal approximation to a binomial", match: "normal approximation",
+      rules: ["Use it when $n$ is large and $p$ is close to 0.5: $\\mathrm{B}(n, p) \\approx \\mathrm{N}(np, np(1 - p))$.",
+        "$np(1 - p)$ is the variance: square-root it before you standardise.",
+        "Continuity correction: write the whole numbers you want, then go half a unit beyond them. $X > 195$ means 196 and above, so use 195.5.",
+        "To find $n$, put $x = \\sqrt{n}$ to get a quadratic, and reject the negative root."],
+      traps: [{ text: "Leaving out the continuity correction, or moving it the wrong way: $X \\ge 60$ starts at 59.5." },
+        { text: "Using 1 instead of 0.5: 196 for \"more than 195\" is not a continuity correction." }],
+      variations: [
+        { v: "A", t: "A tail with a continuity correction", m: 5,
+          q: "In a large city 45% of adults cycle at least once a week. A random sample of 400 adults is taken. (a) Give two reasons why a Normal approximation may be used for the number who cycle at least once a week. (1) (b) Use a Normal approximation to find the probability that more than 195 of them do so. (4)",
+          steps: [["(a) $n = 400$ is large and $p = 0.45$ is close to 0.5.", "B1", "Both"],
+            ["(b) $np = 180$ and $np(1 - p) = 99$, so $Y \\sim \\mathrm{N}(180, 99)$", "B1", "Mean and variance"],
+            ["$P(X > 195) \\approx P(Y > 195.5)$", "M1", "Continuity correction: 194.5 or 195.5 seen"],
+            ["$P\\left(Z > \\frac{195.5 - 180}{\\sqrt{99}}\\right)$", "M1", "Uses $\\sqrt{99}$, not 99; may be implied by the answer"],
+            ["$= 0.0596$", "A1", "awrt 0.0596"]] },
+        { v: "B", t: "One value and a range", m: 6,
+          q: "$X \\sim \\mathrm{B}(400, 0.45)$. Use a Normal approximation to estimate (a) $P(170 \\le X \\le 190)$, (4) (b) $P(X = 180)$. (2)",
+          steps: [["(a) $Y \\sim \\mathrm{N}(180, 99)$", "B1", "Mean and variance"],
+            ["$P(169.5 < Y < 190.5)$", "M1", "At least one end corrected"],
+            ["Both ends correct.", "A1", "Half a unit outside 170 and 190"],
+            ["$= 0.709$", "A1", "awrt 0.709"],
+            ["(b) $P(179.5 < Y < 180.5)$", "M1", "One whole number becomes an interval of width 1"],
+            ["$= 0.0401$", "A1", "awrt 0.040"]] },
+        { v: "C", t: "Find the sample size", m: 7,
+          q: "40% of the customers of a website are from overseas. In a random sample of $n$ customers, the probability that more than 260 are from overseas, found using a Normal approximation, is 0.0438 to 4 decimal places. Find the value of $n$.",
+          steps: [["$Y \\sim \\mathrm{N}(0.4n, 0.24n)$", "B1", "Mean and variance in terms of $n$"],
+            ["$P(X > 260) \\approx P(Y > 260.5)$", "M1", "Continuity correction"],
+            ["$z = 1.7082$", "B1", "awrt 1.71, from $1 - 0.0438 = 0.9562$"],
+            ["$\\frac{260.5 - 0.4n}{\\sqrt{0.24n}} = 1.7082$", "M1", "Standardises and sets equal to $z$"],
+            ["With $x = \\sqrt{n}$: $0.4x^2 + 0.8368x - 260.5 = 0$", "A1", "A correct quadratic in $\\sqrt{n}$, coefficients to 3 s.f."],
+            ["$x = 24.49\\ldots$ (the other root is negative)", "M1", "Solves"],
+            ["$n = 600$", "A1", "cao, a whole number"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The time, $T$ minutes, that a barber takes for a haircut is modelled by $T \\sim \\mathrm{N}(38, 25)$.", [], { parts: [
+        [1, "Find $P(T > 45)$.", ["B1: 0.0808 (awrt), using $\\sigma = 5$"]],
+        [1, "Find $P(30 < T < 40)$.", ["B1: 0.601 (awrt)"]],
+        [1, "Find the time that is exceeded by 5% of haircuts.", ["B1: 46.2 minutes (awrt)"]]
+      ], arch: "m.normal" }],
+      [1, 2, "$X \\sim \\mathrm{N}(50, \\sigma^2)$ and $P(X < 43) = 0.2$. Write down $P(43 < X < 57)$ and $P(X > 57 \\mid X > 50)$.", ["B1: 0.6", "B1: $\\frac{0.2}{0.5} = 0.4$"], { arch: "m.normal" }],
+      [2, 6, "The length of time, $H$ hours, for which a type of torch battery lasts is modelled by $H \\sim \\mathrm{N}(12.4, 3.1^2)$. A torch needs 4 of these batteries and works only while all 4 are working. A camper puts in 4 new batteries.", [], { parts: [
+        [3, "Find the probability that the torch works for more than 15 hours.", ["M1: $P(H > 15) = 0.2008\\ldots$", "M1: raises it to the power 4", "A1: 0.00163 (awrt)"]],
+        [3, "One battery has already lasted 12 hours. Find the probability that it lasts for at least 3 more hours.", ["M1: $P(H > 15 \\mid H > 12)$", "M1: $\\frac{0.2008}{0.5513}$", "A1: 0.364 (awrt)"]]
+      ], arch: "m.normal" }],
+      [2, 6, "The daily distance, in km, that a delivery driver travels is Normally distributed with mean $\\mu$ and standard deviation $\\sigma$. On 20% of days he travels less than 71 km, and on 5% of days he travels more than 96 km. Find $\\mu$ and $\\sigma$, showing your working clearly.", ["B1: $z = -0.8416$", "B1: $z = 1.6449$", "M1: $71 = \\mu - 0.8416\\sigma$ and $96 = \\mu + 1.6449\\sigma$", "M1: eliminates $\\mu$: $25 = 2.4865\\sigma$", "A1: $\\sigma = 10.1$ (awrt)", "A1: $\\mu = 79.5$ (awrt)"], { arch: "m.normal-parameters" }],
+      [2, 5, "A seed company says that 40% of its tulips are red. A gardener buys 150 tulip bulbs chosen at random.", [], { parts: [
+        [1, "Write down the exact distribution of the number of red tulips.", ["B1: $\\mathrm{B}(150, 0.4)$"]],
+        [4, "Use a Normal approximation to find the probability that fewer than 50 of the tulips are red.", ["B1: $\\mathrm{N}(60, 36)$", "M1: $P(Y < 49.5)$", "M1: $P\\left(Z < \\frac{49.5 - 60}{6}\\right)$", "A1: 0.0401 (awrt)"]]
+      ], arch: "m.normal-approximation" }],
+      [2, 4, "The error, $E$ mm, in the length of a machine part is Normally distributed with mean 0. For 80% of the parts the error is between $-3$ and 3. Find the standard deviation of $E$.", ["M1: $P(E < 3) = 0.9$ by symmetry", "B1: $z = 1.2816$", "M1: $\\frac{3}{\\sigma} = 1.2816$", "A1: 2.34 mm (awrt)"], { arch: "m.normal-parameters" }],
+      [3, 7, "The number of minutes, $W$, that a caller waits is modelled by $W \\sim \\mathrm{N}(6, 4^2)$.", [], { parts: [
+        [2, "Find $P(W < 0)$, and explain what this shows about the model.", ["B1: 0.0668 (awrt)", "B1: a waiting time cannot be negative, so the model is not suitable for short waits"]],
+        [3, "A refined model uses the same distribution but includes only values $W > 0$. Use it to find the probability that a caller waits for more than 10 minutes.", ["M1: $P(W > 10 \\mid W > 0)$", "M1: $\\frac{0.1587}{0.9332}$", "A1: 0.170 (awrt)"]],
+        [2, "Find the median waiting time for the refined model.", ["M1: $P(W > m) = 0.5 \\times 0.9332$, so $P(W < m) = 0.5334$", "A1: 6.34 minutes (awrt 6.3)"]]
+      ], arch: "m.normal" }],
+      [3, 8, "The heights of the women in a rowing club are modelled by a Normal distribution with mean 168 cm and standard deviation $\\sigma$ cm. 28.4% of the women are taller than 172 cm.", [], { parts: [
+        [3, "Show that $\\sigma = 7.0$ to 2 significant figures.", ["B1: $z = 0.571$ (awrt)", "M1: $\\frac{172 - 168}{\\sigma} = 0.571$", "A1*: $\\sigma = 7.005\\ldots = 7.0$ (2 s.f.)"]],
+        [5, "Of the members of the club, 55% are women. A random sample of 220 members is taken. Use a Normal approximation to find the probability that at least 130 of them are women.", ["B1: mean $220 \\times 0.55 = 121$", "B1: variance $121 \\times 0.45 = 54.45$", "M1: $P(Y > 129.5)$", "M1: $P\\left(Z > \\frac{129.5 - 121}{\\sqrt{54.45}}\\right)$", "A1: 0.125 (awrt)"]]
+      ], arch: "m.normal-parameters" }]
+    ]
+  };
+
 })();
