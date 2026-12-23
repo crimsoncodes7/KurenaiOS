@@ -144,7 +144,7 @@ C["maths:8.2"] = {
         { h: "(b)", m: "$\\left[-\\dfrac{1}{2x - k}\\right]_k^{2k} = -\\dfrac{1}{3k} + \\dfrac{1}{k} = \\dfrac{2}{3k}$, a constant divided by $k$", mk: "M1 A1 A1*", n: "$\\int (2x - k)^{-2} = \\frac{(2x - k)^{-1}}{-1 \\cdot 2}$." }
       ], result: "(a) $\\frac23\\ln4$ (b) $\\frac{2}{3k}$" } },
     { worked: { tag: "exam", title: "Trig integral via an identity: $\\int \\frac{\\sin^2 2\\theta}{1 + \\cos 2\\theta}\\,d\\theta$", src: "A-level Specimen · P1 Q12 · 7 marks",
-      q: "Show that $\\displaystyle\\int_0^{\\pi/3}\\frac{\\sin^2 2\\theta}{1 + \\cos 2\\theta}\\,d\\theta = \\frac{\\pi}{3} - \\frac{\\sqrt3}{2}$.",
+      q: "Show that $\\displaystyle\\int_0^{\\pi/3}\\frac{\\sin^2 2\\theta}{1 + \\cos 2\\theta}\\,d\\theta = \\frac{\\pi}{3} - \\frac{\\sqrt3}{4}$.",
       steps: [
         { h: "Simplify with double angles", m: "$\\sin^2 2\\theta = 4\\sin^2\\theta\\cos^2\\theta$ and $1 + \\cos 2\\theta = 2\\cos^2\\theta$, so the integrand is $2\\sin^2\\theta = 1 - \\cos 2\\theta$", mk: "M1 M1 A1", n: "Two double-angle identities turn a nasty quotient into something integrable." },
         { m: "$\\displaystyle\\int_0^{\\pi/3}(1 - \\cos 2\\theta)\\,d\\theta = \\left[\\theta - \\dfrac12\\sin 2\\theta\\right]_0^{\\pi/3} = \\dfrac{\\pi}{3} - \\dfrac12 \\cdot \\dfrac{\\sqrt3}{2} = \\dfrac{\\pi}{3} - \\dfrac{\\sqrt3}{4}$", mk: "M1 A1 M1 A1*", n: "$\\sin\\frac{2\\pi}{3} = \\frac{\\sqrt3}{2}$." }

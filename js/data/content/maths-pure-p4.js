@@ -835,9 +835,13 @@ C["maths:4.3"] = {
 C["maths:4.4"] = {
   notes: [
     { h: "Arithmetic sequences — the whole topic on one page" },
-    "Add the same amount each time. Two formulae (in the booklet), one proof (not in the booklet — you must know it), and a family of savings/loan/gear questions that turn \"the total is …\" into a **quadratic in $n$** whose two roots need interpreting.",
-    { callout: { t: "formula", h: "In the formulae booklet — arithmetic series", body: [
-      "$$u_n = a + (n - 1)d \\qquad S_n = \\dfrac{n}{2}\\left[2a + (n - 1)d\\right] = \\dfrac{n}{2}(a + l)$$",
+    { callout: { t: "key", h: "Add the same amount each time", body: [
+      "- **Given:** the sum formula. **Learn:** the $n$th term, and the proof of the sum.",
+      "- **Usual setting:** savings, loans, gears.",
+      "- **Usual turn:** \"the total is …\" makes a **quadratic in $n$**, and its two roots need interpreting."
+    ] } },
+    { callout: { t: "formula", h: "Arithmetic series: the sum is in the booklet, the $n$th term is not", body: [
+      "Learn: $u_n = a + (n - 1)d$. Given: $S_n = \\dfrac{n}{2}(a + l) = \\dfrac{n}{2}\\left[2a + (n - 1)d\\right]$.",
       "$a$ first term, $d$ common difference, $l$ last term. The spec also expects $\\displaystyle\\sum_{r=1}^{n} r = \\frac{n(n+1)}{2}$."
     ] } },
 
@@ -948,9 +952,14 @@ C["maths:4.4"] = {
 C["maths:4.5"] = {
   notes: [
     { h: "Geometric sequences — the whole topic on one page" },
-    "Multiply by the same ratio each time. The formulae are in the booklet; the **proof** of $S_n$ and the **convergence condition** $|r| < 1$ are not. Questions: three terms in $k$ (a quadratic), a percentage-growth model (find the first year over a target — **logs**), a total over $N$ years, a sum to infinity, and a proof of the sum formula.",
-    { callout: { t: "formula", h: "In the formulae booklet — geometric series", body: [
-      "$$u_n = ar^{n-1} \\qquad S_n = \\dfrac{a(1 - r^n)}{1 - r} \\qquad S_\\infty = \\dfrac{a}{1 - r} \\text{ for } |r| < 1$$"
+    { callout: { t: "key", h: "Multiply by the same ratio each time", body: [
+      "- **Given:** both sums, with $|r| < 1$ beside $S_\\infty$. **Learn:** the $n$th term $ar^{n-1}$, and the proof of $S_n$.",
+      "- **Three terms in $k$** make a quadratic.",
+      "- **Percentage growth:** the first year over a target needs **logs**.",
+      "- **Also set:** a total over $N$ years, a sum to infinity, a proof of the sum formula."
+    ] } },
+    { callout: { t: "formula", h: "Geometric series: the sums are in the booklet, the $n$th term is not", body: [
+      "Learn: $u_n = ar^{n-1}$. Given: $S_n = \\dfrac{a(1 - r^n)}{1 - r}$, and $S_\\infty = \\dfrac{a}{1 - r}$ for $|r| < 1$."
     ] } },
 
     { page: "Formulae, proof, convergence" },

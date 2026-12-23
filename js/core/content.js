@@ -61,7 +61,7 @@
     var codes = [], math = [];
     /* CM-12: "5 m s$^{-1}$" is one unbreakable piece of maths, so a line
        never ends at "5 m s" with "−1" on the next */
-    var src = String(s == null ? "" : s).replace(/(\d(?:\.\d+)?\s)?\b(m|km|cm|kg|N|rad) (s|h)\$\^\{(-?\d)\}\$/g, function (m, num, u1, u2, p) {
+    var src = String(s == null ? "" : s).replace(/(\d+(?:\.\d+)?\s)?\b(m|km|cm|kg|N|rad) (s|h)\$\^\{(-?\d)\}\$/g, function (m, num, u1, u2, p) {
       return "$" + (num ? num.trim() + "\\ " : "") + "\\text{" + u1 + " " + u2 + "}^{" + p + "}$";
     }).replace(/`([^`]+)`/g, function (m, c) {
       codes.push(c);
