@@ -462,7 +462,7 @@
               ["Rehash every existing record: apply the new hash function to its key and store it in the new table. The records cannot simply be copied across, because their locations depend on the size of the table.", "MP4", "The step most often left out"]] }
         ] },
       { id: "cs.hash-apply", title: "Work the hash: positions, collisions and rehashing", match: "apply a hash|calculate the hash|trace a hash",
-        rules: ["Show the arithmetic for every key: 97 MOD 13 = 6, because 97 = 7 × 13 + 6.",
+        rules: ["Show the arithmetic for every key: 75 MOD 13 = 10, because 75 = 5 × 13 + 10.",
           "Add the keys in the order given: the order decides which ones are moved.",
           "Next free location: +1 at a time, wrapping from the last index to 0.",
           "Rehashing with a step uses the rule given, for example (location + 3) MOD 10, as many times as it takes.",
@@ -567,7 +567,7 @@
           "Test that a key exists before you read it: in C#, `d.ContainsKey(k)`. Reading a missing key throws a KeyNotFoundException.",
           "The counting pattern: key already there → add 1 to its value; not there → add it with the value 1.",
           "Finding a key from a VALUE means searching every pair: the dictionary only works quickly in one direction."],
-        traps: [{ text: "Writing a second pair for a key that is already there (red: 2, red: 6) when tracing. A key appears once, with its latest value." }],
+        traps: [{ text: "Writing a second pair for a key that is already there (pear: 3, pear: 8) when tracing. A key appears once, with its latest value." }],
         variations: [
           { v: "A", t: "Trace the operations", m: 3,
             code: ["D ← {\"red\": 2, \"blue\": 5}", "D[\"green\"] ← 4", "D[\"red\"] ← D[\"red\"] + D[\"green\"]", "DELETE D[\"blue\"]", "D[\"green\"] ← D[\"green\"] - 1"],
@@ -760,11 +760,11 @@
       { id: "cs.rpn",
         rules: ["The operands keep their left-to-right order. Only the operators move: each goes straight after the two values it combines.",
           "Bracket the infix expression fully first, using precedence, then move each operator to its closing bracket.",
-          "Operators of equal precedence are done from left to right: `9 - 4 - 3` is `(9 - 4) - 3`.",
-          "Going back to infix, keep the brackets that are needed: `2 5 +` becomes `(2 + 5)` before it is multiplied.",
+          "Operators of equal precedence are done from left to right: `20 - 8 - 5` is `(20 - 8) - 5`.",
+          "Going back to infix, keep the brackets that are needed: `3 8 +` becomes `(3 + 8)` before it is multiplied.",
           "Why RPN: simpler for a MACHINE to evaluate; no brackets or order of precedence needed; operators appear in the order they are carried out."],
         traps: [{ text: "\"RPN is easier to understand\" is rejected. It is simpler for a computer to evaluate, not for a person to read." },
-          { text: "An answer with the right value can still lose a mark: `2 3 4 5 + + +` is not the RPN for `2 + 3 + 4 + 5`, which is worked from the left." }],
+          { text: "An answer with the right value can still lose a mark: `6 1 8 + +` is not the RPN for `6 + 1 + 8`, which is worked from the left: `6 1 + 8 +`." }],
         variations: [
           { v: "A", t: "Convert infix to RPN", m: 2,
             try: [{ "grid": { "cols": ["Infix", "RPN"], "rows": [["15 - 2 * 4", "15 2 4 * -"], ["(18 - 3) / 5", "18 3 - 5 /"], ["(7 + 5) / 4 - 1", "7 5 + 4 / 1 -"], ["30 - (4 + 6) * 2", "30 4 6 + 2 * -"]], "given": [[0, 0], [1, 0], [2, 0], [3, 0]], "cap": "Put one space between items." } }],
