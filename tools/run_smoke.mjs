@@ -16,7 +16,7 @@
      --skip 75,76    leave these suites out (env SMOKE_SKIP); each is named
                      in the summary so a skip is never silent
      --list          print the suites it would run and stop
-     --heavy-timeout S  the heavy suites' limit, and a re-run's (default 900;
+     --heavy-timeout S  the heavy suites' limit, and a re-run's (default 1500;
                      env SMOKE_HEAVY_TIMEOUT)
      --no-retry      do not re-run a failed suite alone at the end
 
@@ -84,7 +84,7 @@ if (skipArg) {
    six minutes even alone, so it gets its own, longer limit (W8, 17 Nov
    2026: both were killed at 300 s under a full parallel load). */
 const HEAVY = ["smoke56.test.js", "smoke75.test.js"];
-const heavyS = Math.max(timeoutS, +opt("--heavy-timeout", process.env.SMOKE_HEAVY_TIMEOUT || 900) || 900);
+const heavyS = Math.max(timeoutS, +opt("--heavy-timeout", process.env.SMOKE_HEAVY_TIMEOUT || 1500) || 1500);
 /* A suite that fails or times out in the parallel pool is run again ALONE
    once the pool is empty (the tail batch). Several suites wait on the wall
    clock for a few seconds (smoke9, 20, 53), which a starved CPU can miss; a

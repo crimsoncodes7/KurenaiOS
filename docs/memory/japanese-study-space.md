@@ -44,3 +44,4 @@ ElevenLabs free tier holds only THREE designed voices (2026-10-23: KOS Akari 2, 
 F1 RELEASED 2026-10-23 (sw kos-japanese-3, https://40739699.kurenai-os.pages.dev); main fast-forwarded to feat/japanese-s1. Next: F2 Days and times (outline in plan §3.1).
 F2 "Days and times" (2.1–2.6, cp-F2) complete on feat/japanese-f2 (0fe5538), not yet deployed. The ElevenLabs API key "KurenaiKey" has its own credit cap (was 2,000; user raised it 2026-10-23) — if a bake fails with quota_exceeded, ask the user to raise the key's limit.
 F2 RELEASED 2026-10-24 (sw kos-japanese-4, https://e424163d.kurenai-os.pages.dev); main fast-forwarded to feat/japanese-f2. Next: F3 Things and places.
+Lessons load on first use since kos-companions-1 (2026-12-23, bundle content-ja): a new unit file goes in that template block. F3–F6 are on the backlog by the user's choice.

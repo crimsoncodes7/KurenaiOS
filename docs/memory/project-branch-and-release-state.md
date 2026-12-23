@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-inksync-1 (Phase 5 complete); next Phase 6 on the user's go-ahead"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-companions-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
 metadata:
   node_type: memory
   type: project
@@ -8,11 +8,16 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**22 Dec 2026 (newest): kos-inksync-1 RELEASED** (main c699ed93 + docs, tag kos-inksync-1, immutable https://c06a26f3.kurenai-os.pages.dev, gate 240). Handwriting sync looped: Postgres jsonb reorders keys, so never compare a cloud record as JSON text. New suites from 261. A new worktree needs js/env.local.js and assets/code/runtime + python copied in (smoke75/76, deploy). Open: a doc's `logged`/`item`/`marks` do not sync.
+**23 Dec 2026 (newest): kos-companions-1 RELEASED** (main 174095b1 + docs, tag kos-companions-1, immutable https://51fa5047.kurenai-os.pages.dev, gate 246, boot JS 5,209,537 B). Every exam's full Companion, Mind Y1, Code D2 + D3, Japanese lessons lazy. New suites from 267. The user then put T5 (to discuss first), Mind P1/X3 and Japanese F3–F6 on the backlog. feat/phase-6 still waits for the user's W10 checklist. smoke75 takes ~700 s alone.
+
+**22 Dec 2026 (earlier): kos-inksync-1 RELEASED** (main c699ed93 + docs, tag kos-inksync-1, immutable https://c06a26f3.kurenai-os.pages.dev, gate 240). Handwriting sync looped: Postgres jsonb reorders keys, so never compare a cloud record as JSON text. New suites from 261. A new worktree needs js/env.local.js and assets/code/runtime + python copied in (smoke75/76, deploy). Open: a doc's `logged`/`item`/`marks` do not sync. Baseline to check the fix on the live account: kos_ink upserts 125,609 calls at 22 Dec 22:39 (Supabase > Query Performance); should barely rise once every device has updated.
+
 
 **22 Dec 2026 (earlier): kos-mind-2 RELEASED** (main 193ed111 + docs, tag kos-mind-2, immutable https://38090139.kurenai-os.pages.dev, gate 239; feat/spaces-mind-creatives deleted). Before it the same day: kos-code-25. New suites from 260. feat/phase-6 still waits for the user's W10 checklist.
 
-**22 Dec 2026 (earlier): kos-qol-21 RELEASED** (main 18184c1e + docs, tag kos-qol-21, immutable https://5eb9e9bd.kurenai-os.pages.dev, gate 234; feat/phase-5 deleted). Phase 5 COMPLETE, with the card-row layout fix (smoke254) and the audit's blocker: a restore deletes from the account only what it replaced whole (invariant 34, smoke253 J). Backup parts live in js/core/stores.js only (a new store = one row). Rules and checklist: docs/REVIEW.md. New suites from 255. Next: Phase 6, on the user's go-ahead. Open: right after a deploy the edge serves some old files for seconds and sw.js can keep them (docs/HANDOFF.md); wait a minute before checking or opening the app.
+**22 Dec 2026 (earlier): Phase 6 BUILT on `feat/phase-6`, NOT merged, NOT released.** The user asked to hold the deploy until they have ticked the W10 checklist on their real Mac, iPad and iPhone. **Why:** they want any real-device tweaks bundled into one kos-qol-22. **How to apply:** when they say they are done, read the ticks with db_list on artifact 28c3df0b-b5f7-400e-be13-46a771f77843 (https://claude.ai/artifact/62xskZFicPFWT4F21TGkEE; collections checks, pages, signoff; source docs/qol/w10/), fill in docs/qol/REPORT.md section 7, then bump sw.js VERSION + CLAUDE.md + changelog for kos-qol-22. Check ids must never be renamed. Open decision: the one-line fix for sideways iPhone fields (REPORT.md section 6). Also on the branch: the sw.js update fix (invariant 37, smoke255, tools/stamp_sw.mjs). New suites from 256.
+
+**22 Dec 2026: kos-qol-21 RELEASED** (main 18184c1e + docs, tag kos-qol-21, immutable https://5eb9e9bd.kurenai-os.pages.dev, gate 234; feat/phase-5 deleted). Phase 5 COMPLETE, with the card-row layout fix (smoke254) and the audit's blocker: a restore deletes from the account only what it replaced whole (invariant 34, smoke253 J). Backup parts live in js/core/stores.js only (a new store = one row). Rules and checklist: docs/REVIEW.md. New suites from 255. Next: Phase 6, on the user's go-ahead. Open: right after a deploy the edge serves some old files for seconds and sw.js can keep them (docs/HANDOFF.md); wait a minute before checking or opening the app.
 
 **21 Dec 2026: kos-qol-20 RELEASED** (main 0b8ff08e + docs, tag kos-qol-20, immutable https://a57ac8fb.kurenai-os.pages.dev, gate 227, Carbon APPROVE; feat/help-guide deleted). Phase 4 COMPLETE. Guide = js/data/help/*.js + 36 pictures (tools/gen_help_shots.mjs, Sample account); every release ADDS A ROW to js/data/changelog.js; the note = js/modules/whatsnew.js, per device in state.ui.whatsNew. Next: Phase 5 (plan sent to the user, waits for a go-ahead; no Phase 5 file edited yet). New suites from 248.
 **Working checkout is now /Users/fj/Developer/KurenaiOS-519** (old worktrees removed 21 Dec). `KurenaiOS - Web` must stay: it holds the real .git and the node_modules that 519 links to.

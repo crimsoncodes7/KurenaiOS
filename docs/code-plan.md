@@ -170,7 +170,7 @@ A task that is about cost has a step budget the learner's own counter
 reports, and a hidden large case a slow method cannot finish.
 
 **D1, D2 and D3 are written** (D1 released 22 December 2026 as `kos-code-25`;
-D2 and D3 on 23 December 2026). D4–D6 are not.
+D2 and D3 on 23 December 2026 as `kos-companions-1`). D4–D6 are not.
 
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 

@@ -37,8 +37,10 @@ record of what was asked for and decided. **What is left:**
 1. **The quality programme** ([qol/PLAN.md](qol/PLAN.md)): its Phase 6 (the
    per-page review checklist and the report). Its Phase 5 (rules, lints and
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
-2. **Content, a unit or a paper at a time:** Japanese F3 on (5.5), the later
-   units of Mind (5.9) and Creatives (5.7). The full Companions (5.8) are
+2. **Content, a unit or a paper at a time** (the user put these on the backlog on
+   23 December 2026): Code's T5, Games and graphics, to be talked through first
+   (its outline in code-plan §3.3 is only a proposal); Mind P1 Ethics and X3
+   Happiness (5.9); Japanese F3 to F6 (5.5); Creatives from Editing 1 (5.7). The full Companions (5.8) are
    all built: F201, CS Papers 1 and 2, Maths Papers 1 to 3.
 3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23.
 4. **Parked:** the table near the end.
@@ -1197,11 +1199,9 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > (smoke93); phase 6's first paper, the exhaustive Companion for CS
 > Paper 2 — every shape of 4.5–4.12 worked with AQA mark points, practice
 > sets, subtopic packs, predicted papers and the recognition drill
-> (smoke94). OCR IT F201 is the second full one (built 23 December 2026 on
-> `feat/f201-and-mind-y1`, not yet released, smoke261). The rest of CS
-> Paper 1 (smoke264) and Maths Papers 1–3 (smoke265) were built the same
-> day on `feat/overnight-queue-dec23`, not yet released. Every paper the
-> user sits now has one.
+> (smoke94). OCR IT F201 is the second full one (smoke261), then the rest of CS
+> Paper 1 (smoke264) and Maths Papers 1–3 (smoke265), all RELEASED
+> 23 December 2026 (`kos-companions-1`). Every paper the user sits now has one.
 
 - **What:** Study → Exams & Papers grows into the hub where assessments,
   readiness, practice evidence, revision planning and goals meet.
@@ -1316,7 +1316,7 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > every F1 concept can reach all four rungs (invariant 137, smoke258), and
 > unit F2, Evidence and belief: seven lessons, seventeen concepts, six
 > dialogues, the checkpoint and the Bayes box (`#/mind/bayes`, smoke259).
-> **BUILT 23 December 2026** on `feat/f201-and-mind-y1` (not yet released):
+> **RELEASED 23 December 2026** (`kos-companions-1`):
 > path Y1, Learning and memory: U1 How memory works (nine lessons) and U2
 > Learning on purpose (seven), twenty-nine concepts, and three memory labs
 > tried on yourself (`#/mind/memory`, smoke262, smoke263). Next: P1. The
@@ -1842,7 +1842,7 @@ ink engine.
 | Automation engine | never existed; Category 6 refused a placeholder | a concrete use case |
 | Syncing media kv (hero picks, per-season scenery, other view picks) | kv also holds provider credentials, so it needs a whitelist of syncable keys, and an uploaded hero is a data URL too large for the state document (it would ride the attachment path instead). The Shrine's tie order already syncs, in the state document | you schedule it (asked for as a nice-to-have, 27 Sep) |
 | Alternate mascots and logo families (Fallen Crown / Faded Oath), re-polished overlays | art work, not code | art exists (◆ for their presentation) |
-| Code's deepening modules and the tracks | the core path is complete (units 1–12, Bridge B and capstones 1–4, 23 October 2026). Every module's project and every track's taster, projects and capstone are planned in [code-plan.md](code-plan.md) §3.5 (Games is now T5, with Unity; the Gacha Lab); the Python path (PY1–PY3, Data analytics, AI/ML/LLMs; T3 narrowed to AI in .NET apps) is decided in §3.6, and the order in §3.7: T1 → T2 → D1–D3 → T5 → Python → PA → PB → T3 → D4–D6 → the rest. **T1 started 23 October 2026**: Spike S done; T1A, Databases, RELEASED (8 lessons in the SQL sandbox and The Case of the Missing Mug); T1B, SQL from C# (3 Rider lessons and Contacts on SQLite), and T1C, Entity Framework Core (6 Rider lessons and The Lending Library on EF Core), RELEASED 23 October 2026 (`2db0b4f`, sw `kos-code-21`); T1D, HTTP and REST (5 lessons in the app against fake servers, and the Weather client in Rider), T1E, Networking (3 Rider lessons and Loopback chat), and T1F, Building an API (3 Rider lessons and the track's capstone, The Planner goes online), RELEASED 23 October 2026 (sw `kos-code-24`) — the whole of T1 is live. **T2 started 23 October 2026** (five parts outlined in code-plan §3.3): the whole of T2 RELEASED 23 October 2026 (`8ff3751`, sw `kos-code-22`) — five parts, 20 Rider lessons, four projects and the track's capstone (The Planner on the desktop), every acceptance suite on Avalonia.Headless. **The Python path started 22 December 2026**, ahead of D1–D3 and T5 (released as `kos-code-25`): the Python runner, PY (29 lessons), PB (28) and PA (22) with a capstone each ([python-plan.md](python-plan.md)). **T3 and D1 written on the same branch, 22 December 2026**: T3's 12 lessons, two Rider projects and capstone CT3, A RAG study helper; D1's 14 lessons with MiniLinq. **D2 and D3 written 23 December 2026**: D2, Concurrency and parallelism (10 lessons and A parallel file indexer in Rider), and D3, Algorithms and problem solving (16 lessons, a timetable solver and the interview ladder, thirty graded problems in the katas bank). Next in the order: T5 (to be talked through with the user first), D4–D6, T4, T6–T9 | — |
+| Code's deepening modules and the tracks | the core path is complete (units 1–12, Bridge B and capstones 1–4, 23 October 2026). Every module's project and every track's taster, projects and capstone are planned in [code-plan.md](code-plan.md) §3.5 (Games is now T5, with Unity; the Gacha Lab); the Python path (PY1–PY3, Data analytics, AI/ML/LLMs; T3 narrowed to AI in .NET apps) is decided in §3.6, and the order in §3.7: T1 → T2 → D1–D3 → T5 → Python → PA → PB → T3 → D4–D6 → the rest. **T1 started 23 October 2026**: Spike S done; T1A, Databases, RELEASED (8 lessons in the SQL sandbox and The Case of the Missing Mug); T1B, SQL from C# (3 Rider lessons and Contacts on SQLite), and T1C, Entity Framework Core (6 Rider lessons and The Lending Library on EF Core), RELEASED 23 October 2026 (`2db0b4f`, sw `kos-code-21`); T1D, HTTP and REST (5 lessons in the app against fake servers, and the Weather client in Rider), T1E, Networking (3 Rider lessons and Loopback chat), and T1F, Building an API (3 Rider lessons and the track's capstone, The Planner goes online), RELEASED 23 October 2026 (sw `kos-code-24`) — the whole of T1 is live. **T2 started 23 October 2026** (five parts outlined in code-plan §3.3): the whole of T2 RELEASED 23 October 2026 (`8ff3751`, sw `kos-code-22`) — five parts, 20 Rider lessons, four projects and the track's capstone (The Planner on the desktop), every acceptance suite on Avalonia.Headless. **The Python path started 22 December 2026**, ahead of D1–D3 and T5 (released as `kos-code-25`): the Python runner, PY (29 lessons), PB (28) and PA (22) with a capstone each ([python-plan.md](python-plan.md)). **T3 and D1 written on the same branch, 22 December 2026**: T3's 12 lessons, two Rider projects and capstone CT3, A RAG study helper; D1's 14 lessons with MiniLinq. **D2 and D3 RELEASED 23 December 2026** (`kos-companions-1`): D2, Concurrency and parallelism (10 lessons and A parallel file indexer in Rider), and D3, Algorithms and problem solving (16 lessons, a timetable solver and the interview ladder, thirty graded problems in the katas bank). Next in the order: T5 (to be talked through with the user first), D4–D6, T4, T6–T9 | — |
 | Code's full runtime on a phone | Code is studied on a Mac, not a phone (17 October 2026). The M4 iPad may run it; checking that is part of 6.9 | you want to code on a phone |
 | The Rider validator on Windows and Linux | macOS is the only machine in use; it is verified there (17 October 2026) | another operating system is used |
 

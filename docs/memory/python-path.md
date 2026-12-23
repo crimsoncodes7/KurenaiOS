@@ -1,6 +1,6 @@
 ---
 name: python-path
-description: Code's Python tracks (PY, PA, PB) on branch feat/code-python in worktree KurenaiOS-python; NOT released
+description: Code's Python tracks (PY, PA, PB) RELEASED 2026-12-22 as kos-code-25
 metadata:
   type: project
 ---
