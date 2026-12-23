@@ -34,3 +34,5 @@ The order the user agreed for later work (roadmap 5.7): server runner + Web Push
 **Phase 3 (2026-10-22):** the optimiser `KOS.fsrsOpt`, the Card stats "Fitted to your reviews" card (off under 1,000 logged reviews), `state.srsCfg.fit`, and the review log replicating to `kos_reviews` — on `feat/after-fsrs`, see [[after-fsrs-branch]].
 
 Related: [[japanese-study-space]], [[code-study-space]], [[project-branch-and-release-state]].
+
+BUILT 2026-12-23 on `feat/exam-features-and-creatives` (not merged or released): the catch-up plan (`KOS.catchup`, invariant 111d, smoke268) spreads a big queue over days and moves no card.

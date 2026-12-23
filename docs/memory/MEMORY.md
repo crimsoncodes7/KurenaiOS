@@ -7,21 +7,21 @@
 - [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D3 all RELEASED (D2/D3 in kos-companions-1); T5 ON HOLD (no storage for Unity); D4–D6 next in the order
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 on the backlog
-- [Branch and release state](project-branch-and-release-state.md) — prod kos-companions-1 (23 Dec); Phase 6 built on feat/phase-6, waiting for the user's device check (no deploy)
+- [Branch and release state](project-branch-and-release-state.md) — prod kos-companions-1 (23 Dec); feat/exam-features-and-creatives built, waiting for merge/deploy; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
 - [Money and Goals](money-goals.md) — roadmap 5.4 RELEASED 2026-10-20 (084a628, sw kos-money-1); smoke84–87; gate adds 84–87
 - [Run tests yourself](run-tests-yourself.md) — always run the full gate myself; never tell the user to run tests
 - [Act without asking](act-without-asking.md) — commit/push/tests/migrations automatically; only a production deploy needs a go-ahead
 - [FSRS scheduler](fsrs-scheduler.md) — roadmap 5.6 phases 1–2 RELEASED 2026-10-20 (fbea5d5, kos-fsrs-1); phase 3 optimiser built on feat/after-fsrs
-- [Exams hub](exams-hub.md) — roadmap 5.8; full Companions for every exam sat RELEASED 2026-12-23 (kos-companions-1); ask before each deploy
+- [Exams hub](exams-hub.md) — roadmap 5.8; full Companions RELEASED 2026-12-23 (kos-companions-1); question-type mastery BUILT (feat/exam-features-and-creatives); ask before each deploy
 - [After-FSRS release](after-fsrs-branch.md) — Focus switch, FSRS3, closed-app runner, GitHub App; RELEASED 2026-10-22 (13cef94, kos-runner-2); env.local.js is deferred
 - [iPad and Pencil](ipad-phase.md) — Phase 6 + Files plan R0–R4 RELEASED (kos-files-1, 445e2aae); next: art/shop audit 5.13 on request; match desktop on iPad
 - [User-made assets](user-made-assets.md) — ask the user for Gemini images / VOICEVOX audio via the manifest; never SVG stand-ins
 - [Mind study space](mind-study-space.md) — roadmap 5.9; F1, F2 and Y1 RELEASED (Y1 in kos-companions-1); P1/X3 on the backlog; adapt the design to the app, no Mind streak
 - [Daily Review and Routines](routines-review.md) — 5.10 RELEASED kos-routines-1, follow-up kos-routines-2 + runner v6; next: Files plan 5.11 (decisions await)
 - [Art and shop audit](art-shop-audit.md) — 5.13/5.14 RELEASED 2026-11-01 (kos-artshop-1, 87dad81e); left: Wallpaper area, desk/page-header rotation
-- [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00); Writing 4–8 + Design 3–4 RELEASED 2026-12-22 (kos-mind-2); next Editing 1
+- [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00); Writing 9 + Design 5–8 BUILT 2026-12-23 (feat/exam-features-and-creatives), both tracks complete; left: Art 4–13, Editing
 - [Google/Todoist integrations](integrations-google-todoist.md) — 5.15 RELEASED 2026-10-30 (kos-connect-1, d47701df), smoke112; real sign-in not yet tried
 - [Design handoffs are a guide](design-handoff-not-1to1.md) — never 1:1; match Code's desk; minimal text; side column never taller than the hero
 - [Achievements badge wall](achievements-badge-wall.md) — 5.16/5.17 RELEASED 2026-10-31 (kos-achievements-1, 65c61e27); all art imported; left: showcase drag-reorder, leave-with-changes prompt

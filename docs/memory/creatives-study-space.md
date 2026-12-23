@@ -25,3 +25,5 @@ RELEASED 2026-12-22 as `kos-mind-2`: Writing 4-8 and Design 3-4 (21 lessons), ea
 **How to apply:** for new pictures: review, import with `python3 -I prototypes/japanese-space/art_import.py art-source/creatives assets/creatives/img` (move report.json out of assets), add ids to KOS_CR.ART. Next build: Art 4–5, Editing or Design 5+. Ask before a production deploy ([[act-without-asking]]); never SVG stand-ins ([[user-made-assets]]).
 
 DECIDED 2026-12-23: Editing's lessons teach DaVinci Resolve for iPad only (free version); verify its current free-tier pages and menus before writing. Not to be built until the user picks it.
+
+BUILT 2026-12-23 on `feat/exam-features-and-creatives` (not merged or released): Writing 9 and Design 5–8, so Writing and Graphic design are complete (60 lessons). Left: Art 4–13 (≈15 Gemini pictures a unit) and Editing.

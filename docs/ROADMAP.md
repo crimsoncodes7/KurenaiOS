@@ -40,8 +40,13 @@ record of what was asked for and decided. **What is left:**
 2. **Content, a unit or a paper at a time** (the user put these on the backlog on
    23 December 2026): Code's D4 to D6, then T4 and T6 to T9 (T5, Games and
    graphics, is ON HOLD at the user's word, 23 December 2026: no storage for Unity); Mind P1 Ethics and X3
-   Happiness (5.9); Japanese F3 to F6 (5.5); Creatives from Editing 1 (5.7). The full Companions (5.8) are
+   Happiness (5.9); Japanese F3 to F6 (5.5); Creatives' Art 4 to 13 and Editing (5.7; Writing and
+   Graphic design are complete). The full Companions (5.8) are
    all built: F201, CS Papers 1 and 2, Maths Papers 1 to 3.
+   Built on `feat/exam-features-and-creatives` on 23 December 2026 and waiting
+   for a release: question-type mastery (invariant 130c), the catch-up plan
+   (111d), updates that download only what changed (37), and Writing 9 with
+   Graphic design 5 to 8.
 3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23. Editing's lessons will
    teach DaVinci Resolve for iPad (decided 23 December 2026; verify its current
    free-tier pages and menus before writing).
@@ -1292,7 +1297,14 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
    Writing 4–8 (description, scene, character, structure, revision) and
    Design 3–4 (grids, colour), 21 lessons and 7 projects, each unit
    checked by a second agent; 45 lessons in all. The lessons load on first
-   use (invariant 168). Next: Editing, Design 5+, Art 4–5.
+   use (invariant 168).
+   **BUILT 23 December 2026** (on `feat/exam-features-and-creatives`, not yet
+   released): Writing 9 (forms: flash fiction, the visual novel script, the
+   short story finished) and Design 5–8 (logos, covers and posters, screens,
+   export), 15 lessons and 5 projects, each unit checked by a second agent; 60
+   lessons in all. **Writing and Graphic design are complete.** Next: Art 4–13
+   (about 15 pictures a unit from the user) and Editing (DaVinci Resolve for
+   iPad, on the user's word; it needs footage).
 4. **Code content** — DONE 23 October 2026: units 10–12 and capstone 4
    complete the core path (unit 10 and capstone 4 in Rider, validator
    1.1.0; units 11–12 on the full runtime). What remains is the deepening
