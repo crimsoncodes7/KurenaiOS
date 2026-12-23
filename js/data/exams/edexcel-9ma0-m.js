@@ -725,4 +725,156 @@
     ]
   };
 
+  /* ================= M7.5 Projectiles ================= */
+  L["M7.5"] = {
+    archetypes: [
+      { id: "m.projectiles",
+        rules: [
+          "Resolve the launch velocity once: $U\\cos\\alpha$ across and $U\\sin\\alpha$ up. Then keep the two directions apart; only the time $t$ is shared.",
+          "Across: no acceleration, $x = (U\\cos\\alpha)t$. Up: $a = -g$, $y = (U\\sin\\alpha)t - \\frac{1}{2}gt^2$.",
+          "Greatest height: the VERTICAL velocity is zero. The ball still has its horizontal velocity there.",
+          "Speed at a point needs both components: $\\sqrt{v_x^2 + v_y^2}$. Its direction is $\\tan^{-1}\\frac{|v_y|}{v_x}$ to the horizontal.",
+          "If $\\tan\\alpha = \\frac{3}{4}$, use $\\sin\\alpha = \\frac{3}{5}$ and $\\cos\\alpha = \\frac{4}{5}$ exactly; do not work out the angle."],
+        traps: [
+          {text: "Putting the launch speed $U$ itself into a vertical equation instead of $U\\sin\\alpha$."},
+          {text: "Giving the vertical velocity at landing as the speed at landing."},
+          {text: "From a height: writing $y = 0$ at the ground when the origin is the launch point. It is $y = -h$."},
+          {text: "Projected horizontally: the initial vertical velocity is 0, not $U$."}],
+        variations: [
+          { v: "A", t: "From level ground: height, range, speed", m: 10,
+            q: "A particle is projected from a point $O$ on horizontal ground with speed 24.5 m s$^{-1}$ at an angle $\\alpha$ above the horizontal, where $\\tan\\alpha = \\frac{4}{3}$. It moves freely under gravity until it hits the ground at $A$. Find (a) the greatest height of the particle above the ground, (3) (b) the distance $OA$, (4) (c) the speed of the particle 3 seconds after it is projected. (3)",
+            steps: [
+              ["(a) Vertical component $24.5 \\times \\frac{4}{5} = 19.6$", "B1", "$\\sin\\alpha = \\frac{4}{5}$"],
+              ["$0 = 19.6^2 - 2 \\times 9.8h$", "M1", "Vertical velocity zero at the top"],
+              ["$h = 19.6$ m", "A1", "Accept 20"],
+              ["(b) $0 = 19.6t - 4.9t^2$", "M1", "Back at ground level"],
+              ["$t = 4$", "A1", ""],
+              ["$OA = 24.5 \\times \\frac{3}{5} \\times 4$", "M1", "Horizontal speed 14.7"],
+              ["$= 59$ m", "A1", "59 or 58.8"],
+              ["(c) $v_y = 19.6 - 9.8 \\times 3 = -9.8$", "M1", ""],
+              ["$\\sqrt{14.7^2 + 9.8^2}$", "M1", "Both components"],
+              ["$= 18$ m s$^{-1}$", "A1", "18 or 17.7"]] },
+          { v: "B", t: "Thrown horizontally from a height", m: 9,
+            q: "A stone is thrown horizontally with speed 15 m s$^{-1}$ from the top of a vertical building 40 m high. It moves freely under gravity and hits the horizontal ground at $A$. Find (a) the time the stone takes to reach the ground, (3) (b) the distance of $A$ from the foot of the building, (2) (c) the speed of the stone as it hits the ground, (3) (d) the angle its direction of motion then makes with the ground. (1)",
+            steps: [
+              ["(a) Down: $40 = \\frac{1}{2} \\times 9.8t^2$", "M1 A1", "Initial vertical velocity 0"],
+              ["$t = 2.9$ s", "A1", "2.9 or 2.86"],
+              ["(b) $15 \\times 2.857\\ldots$", "M1", "Horizontal speed × time"],
+              ["$= 43$ m", "A1", "43 or 42.9"],
+              ["(c) $v_y = 9.8 \\times 2.857\\ldots = 28$", "B1", "Or $v_y^2 = 2 \\times 9.8 \\times 40$"],
+              ["$\\sqrt{15^2 + 28^2}$", "M1", ""],
+              ["$= 32$ m s$^{-1}$", "A1", "32 or 31.8"],
+              ["(d) $\\tan^{-1}\\frac{28}{15} = 62°$", "B1ft", "awrt 62°"]],
+            trap: "$v^2 = 15^2 + 2 \\times 9.8 \\times 40$ gives the right number here, but it mixes two directions. Show the components." },
+          { v: "C", t: "Does it clear the wall?", m: 8,
+            q: "A ball is kicked from a point $O$ on horizontal ground with speed 21 m s$^{-1}$ at 35° above the horizontal. A vertical wall 3 m high stands 30 m from $O$, and the path of the ball is in a vertical plane perpendicular to the wall. The ball is modelled as a particle moving freely under gravity. (a) Show that the ball passes over the wall. (5) (b) Determine whether the ball is rising or falling as it passes over the wall. (2) (c) State one limitation of the model. (1)",
+            fig: {x: [-2, 46], y: [0, 9.5], w: 480, h: 220, axes: {x: "x (m)", y: "y (m)", xt: [{v: 30, label: "30"}], yt: [{v: 3, label: "3"}]}, items: [{param: {x: "17.2*t", y: "12.05*t-4.9*t^2"}, t: [0, 2.459], c: "accent", w: 2.4}, {pt: [0, 0], label: "", pos: "nw", i: false}, {line: [[-2, 0], [46, 0]], c: "muted", w: 2}, {line: [[30, 0], [30, 3]], c: "text2", w: 5}, {vec: [[0, 0], [7, 4.9]], label: "21", lpos: 0.8, loff: -12}]},
+            steps: [
+              ["(a) $30 = (21\\cos 35°)t$", "M1", "Time to reach the wall"],
+              ["$t = 1.743\\ldots$", "A1", ""],
+              ["$y = (21\\sin 35°) \\times 1.743\\ldots - 4.9 \\times 1.743\\ldots^2$", "M1 A1", "Height at that time"],
+              ["$y = 6.10\\ldots > 3$, so the ball passes over the wall", "A1", "Comparison and conclusion"],
+              ["(b) $v_y = 21\\sin 35° - 9.8 \\times 1.743\\ldots = -5.0\\ldots$", "M1", "Or time to the top is 1.23 s"],
+              ["Negative, so the ball is falling", "A1", ""],
+              ["(c) For example: air resistance is ignored", "B1", "Or the size or spin of the ball, or wind"]] },
+          { v: "D", t: "Find the launch speed from a point on the path", m: 9,
+            q: "A basketball player throws a ball from a point $A$, 2.1 m above the floor. The ball leaves her hand with speed $U$ m s$^{-1}$ at 50° above the horizontal and passes through a point $B$, which is 3 m above the floor and 6 m horizontally from $A$. The ball is modelled as a particle moving freely under gravity. (a) Find the value of $U$. (6) (b) Find the greatest height of the ball above the floor. (3)",
+            steps: [
+              ["(a) Across: $6 = (U\\cos 50°)t$", "M1 A1", ""],
+              ["Up: $0.9 = (U\\sin 50°)t - 4.9t^2$", "M1 A1", "$B$ is 0.9 m above $A$"],
+              ["Substitute $Ut = \\frac{6}{\\cos 50°}$: $0.9 = 6\\tan 50° - 4.9t^2$, so $t = 1.129\\ldots$", "dM1", "Removes $U$; depends on both M marks"],
+              ["$U = \\frac{6}{1.129\\ldots \\cos 50°} = 8.3$", "A1", "8.3 or 8.26"],
+              ["(b) $0 = (8.26\\ldots\\sin 50°)^2 - 2 \\times 9.8s$", "M1", "Vertical velocity zero"],
+              ["$s = 2.04\\ldots$", "A1ft", ""],
+              ["$2.1 + 2.04\\ldots = 4.1$ m", "A1", "4.1 or 4.14"]] }
+        ] },
+      { id: "m.projectile-proof", title: "Show that: the range, the path, or an equation in $\\tan\\alpha$", match: "show|trajectory",
+        rules: [
+          "Start from the two equations of motion, with letters. Quoting a formula for the range, the height or the path scores nothing in a \"show that\".",
+          "To remove the time, make $t$ the subject of the HORIZONTAL equation, $t = \\frac{x}{U\\cos\\alpha}$, and substitute.",
+          "$\\frac{1}{\\cos^2\\alpha} = \\sec^2\\alpha = 1 + \\tan^2\\alpha$ turns the equation of the path into a quadratic in $\\tan\\alpha$.",
+          "$2\\sin\\alpha\\cos\\alpha = \\sin 2\\alpha$ gives the range in one term.",
+          "Every line is needed; the last mark is for reaching the printed answer with no slips."],
+        traps: [
+          {text: "Squaring only part of the fraction: $t^2 = \\frac{x^2}{U^2\\cos^2\\alpha}$, with $U$ squared too."},
+          {text: "Putting the given point into the path with the sign of $y$ wrong when the point is below the start."},
+          {text: "Finding one value of $\\tan\\alpha$ when the quadratic has two."}],
+        variations: [
+          { v: "A", t: "Derive the range, then its greatest value", m: 7,
+            q: "A particle is projected from a point on horizontal ground with speed $U$ at an angle $\\alpha$ above the horizontal. It moves freely under gravity and lands at a horizontal distance $R$ from its starting point. (a) Show that $R = \\frac{U^2\\sin 2\\alpha}{g}$. (5) (b) Given that $U$ is fixed and $\\alpha$ can change, find the greatest value of $R$ and the value of $\\alpha$ that gives it. (2)",
+            steps: [
+              ["(a) Up: $0 = (U\\sin\\alpha)t - \\frac{1}{2}gt^2$", "M1", "Same level, so $y = 0$"],
+              ["$t = \\frac{2U\\sin\\alpha}{g}$", "A1", "$t = 0$ is the start"],
+              ["Across: $R = U\\cos\\alpha \\times \\frac{2U\\sin\\alpha}{g}$", "M1 A1", ""],
+              ["$2\\sin\\alpha\\cos\\alpha = \\sin 2\\alpha$, so $R = \\frac{U^2\\sin 2\\alpha}{g}$", "A1*", "The identity must be seen"],
+              ["(b) Greatest when $\\sin 2\\alpha = 1$", "M1", ""],
+              ["$\\alpha = 45°$ and $R = \\frac{U^2}{g}$", "A1", "Both"]] },
+          { v: "B", t: "A point on the path: two angles", m: 11,
+            q: "A ball is projected from a point $O$ on horizontal ground with speed 21 m s$^{-1}$ at an angle $\\alpha$ above the horizontal. It passes through the point $A$, which is 30 m horizontally from $O$ and 10 m above the ground. The ball is modelled as a particle moving freely under gravity. (a) Show that $\\tan^2\\alpha - 3\\tan\\alpha + 2 = 0$. (6) (b) Hence find the two possible values of $\\alpha$. (2) (c) Find the least possible time for the ball to travel from $O$ to $A$. (3)",
+            steps: [
+              ["(a) Across: $30 = (21\\cos\\alpha)t$", "M1", ""],
+              ["$t = \\frac{10}{7\\cos\\alpha}$", "A1", ""],
+              ["Up: $10 = (21\\sin\\alpha)t - 4.9t^2$", "M1", ""],
+              ["$10 = 30\\tan\\alpha - \\frac{10}{\\cos^2\\alpha}$", "A1", "$4.9 \\times \\frac{100}{49} = 10$"],
+              ["$10 = 30\\tan\\alpha - 10(1 + \\tan^2\\alpha)$", "M1", "Uses $\\sec^2\\alpha = 1 + \\tan^2\\alpha$"],
+              ["$10\\tan^2\\alpha - 30\\tan\\alpha + 20 = 0$, then divide by 10", "A1*", ""],
+              ["(b) $(\\tan\\alpha - 1)(\\tan\\alpha - 2) = 0$", "M1", "\"Hence\": from the printed equation"],
+              ["$\\alpha = 45°$ or $63°$", "A1", "awrt 63.4°"],
+              ["(c) $t$ is least when $\\cos\\alpha$ is greatest, so $\\alpha = 45°$", "M1", "The smaller angle has the greater horizontal speed"],
+              ["$t = \\frac{10}{7\\cos 45°}$", "M1", ""],
+              ["$= 2.0$ s", "A1", "2.0 or 2.02"]] },
+          { v: "C", t: "The launch angle from the height and the range", m: 7,
+            q: "A particle is projected from a point on horizontal ground at an angle $\\alpha$ above the horizontal and moves freely under gravity. Its greatest height above the ground is $H$ and its range on the ground is $R$. (a) Show that $\\tan\\alpha = \\frac{4H}{R}$. (5) (b) Find $\\alpha$ for a ball that rises 12 m and lands 60 m away. (2)",
+            steps: [
+              ["(a) $H = \\frac{U^2\\sin^2\\alpha}{2g}$ from $0 = (U\\sin\\alpha)^2 - 2gH$", "M1 A1", "Derived, not quoted"],
+              ["$R = U\\cos\\alpha \\times \\frac{2U\\sin\\alpha}{g} = \\frac{2U^2\\sin\\alpha\\cos\\alpha}{g}$", "M1 A1", "Time of flight from $0 = (U\\sin\\alpha)t - \\frac{1}{2}gt^2$"],
+              ["$\\frac{4H}{R} = \\frac{2U^2\\sin^2\\alpha}{g} \\times \\frac{g}{2U^2\\sin\\alpha\\cos\\alpha} = \\frac{\\sin\\alpha}{\\cos\\alpha} = \\tan\\alpha$", "A1*", ""],
+              ["(b) $\\tan\\alpha = \\frac{48}{60}$", "M1", ""],
+              ["$\\alpha = 39°$", "A1", "awrt 38.7°"]] },
+          { v: "D", t: "The path from a vector velocity", m: 9,
+            q: "A particle $P$ is projected from an origin $O$ on horizontal ground with velocity $(14\\mathbf{i} + 21\\mathbf{j})$ m s$^{-1}$, where $\\mathbf{i}$ is horizontal and $\\mathbf{j}$ is vertically upwards. It moves freely under gravity. At time $t$ seconds the position vector of $P$ is $(x\\mathbf{i} + y\\mathbf{j})$ m. (a) Show that $y = \\frac{3x}{2} - \\frac{x^2}{40}$. (4) (b) Hence find the horizontal distance that $P$ travels while it is more than 20 m above the ground. (3) (c) Use the equation of the path to find the greatest height of $P$. (2)",
+            steps: [
+              ["(a) $x = 14t$ and $y = 21t - 4.9t^2$", "M1 A1", "One for each direction"],
+              ["$t = \\frac{x}{14}$: $y = 21 \\times \\frac{x}{14} - 4.9 \\times \\frac{x^2}{196}$", "M1", "Removes $t$"],
+              ["$y = \\frac{3x}{2} - \\frac{x^2}{40}$", "A1*", ""],
+              ["(b) $\\frac{3x}{2} - \\frac{x^2}{40} = 20$, so $x^2 - 60x + 800 = 0$", "M1", ""],
+              ["$x = 20$ and $x = 40$", "A1", ""],
+              ["$40 - 20 = 20$ m", "A1", ""],
+              ["(c) By symmetry the top is at $x = 30$ (or $\\frac{\\mathrm{d}y}{\\mathrm{d}x} = 0$)", "M1", "Halfway between the two roots"],
+              ["$45 - 22.5 = 22.5$ m", "A1", "Accept 23"]] }
+        ] }
+    ],
+    practice: [
+      [1, 5, "A marble rolls off the edge of a horizontal table with speed 3 m s$^{-1}$. The top of the table is 1.25 m above a horizontal floor. Modelling the marble as a particle moving freely under gravity, find the time it takes to reach the floor and the horizontal distance it travels in this time.",
+        ["M1: $1.25 = \\frac{1}{2} \\times 9.8t^2$", "A1: correct equation, with initial vertical velocity 0", "A1: 0.51 s (0.51 or 0.505)", "M1: $3 \\times 0.505\\ldots$", "A1: 1.5 m (1.5 or 1.52)"], {arch: "m.projectiles"}],
+      [1, 5, "A particle is projected from a point on horizontal ground with velocity $(20\\mathbf{i} + 14.7\\mathbf{j})$ m s$^{-1}$, where $\\mathbf{i}$ is horizontal and $\\mathbf{j}$ is vertically upwards. It moves freely under gravity.", [], { parts: [
+        [2, "Find the greatest height of the particle above the ground.", ["M1: $0 = 14.7^2 - 2 \\times 9.8h$", "A1: 11 m (11 or 11.0)"]],
+        [3, "Find the distance between the point of projection and the point where the particle lands.", ["M1: $0 = 14.7t - 4.9t^2$", "A1: $t = 3$", "A1: 60 m"]]],
+        arch: "m.projectiles"}],
+      [2, 9, "The figure shows the path of a stone projected with speed 25 m s$^{-1}$ from the point $B$ at the top of a vertical cliff 40 m high, at an angle $\\alpha$ above the horizontal, where $\\tan\\alpha = \\frac{3}{4}$. The stone moves freely under gravity and hits the sea at $A$.", [], { parts: [
+        [5, "Find the horizontal distance of $A$ from the foot of the cliff.", ["M1: $-40 = 15t - 4.9t^2$", "A1: correct equation, with $25\\sin\\alpha = 15$", "dM1: $t = 4.77\\ldots$ from the quadratic, positive root", "M1: $20 \\times 4.77\\ldots$", "A1: 95 m (95 or 95.4)"]],
+        [4, "Find the speed of the stone as it hits the sea.", ["M1: $v_y^2 = 15^2 + 2 \\times 9.8 \\times 40$, or $v_y = 15 - 9.8 \\times 4.77\\ldots$", "A1: $v_y^2 = 1009$ (or $v_y = -31.7\\ldots$)", "M1: $\\sqrt{20^2 + 1009}$", "A1: 38 m s$^{-1}$ (38 or 37.5)"]]],
+        arch: "m.projectiles", fig: {x: [-8, 108], y: [0, 62], w: 480, h: 220, axes: {x: "x (m)", y: "y (m)", xt: [], yt: [{v: 40, label: "40"}]}, items: [{param: {x: "20*t", y: "40+15*t-4.9*t^2"}, t: [0, 4.772], c: "accent", w: 2.4}, {pt: [0, 40], label: "B", pos: "nw", i: false}, {pt: [95.4, 0], label: "A", pos: "ne", i: false}, {line: [[-8, 0], [108, 0]], c: "muted", w: 2}, {line: [[0, 0], [0, 40]], c: "muted", w: 3}, {vec: [[0, 40], [14, 50.5]], label: "25", lpos: 0.7, loff: -12}]}}],
+      [2, 8, "A ball is projected with speed $U$ m s$^{-1}$ at 45° above the horizontal from a point $O$ on horizontal ground. It moves freely under gravity. When its horizontal distance from $O$ is $x$ metres its height above the ground is $y$ metres.", [], { parts: [
+        [4, "Show that $y = x - \\frac{gx^2}{U^2}$.", ["M1: $x = (U\\cos 45°)t$ and $y = (U\\sin 45°)t - \\frac{1}{2}gt^2$", "M1: substitutes $t = \\frac{x}{U\\cos 45°}$", "A1: $y = x\\tan 45° - \\frac{gx^2}{2U^2\\cos^2 45°}$", "A1*: $\\tan 45° = 1$ and $\\cos^2 45° = \\frac{1}{2}$, giving the printed answer"]],
+        [4, "A fence 2.5 m high stands 20 m from $O$. Find the least value of $U$ for which the ball passes over the fence.", ["M1: $2.5 = 20 - \\frac{9.8 \\times 400}{U^2}$", "A1: correct equation", "M1: $U^2 = \\frac{3920}{17.5} = 224$", "A1: 15 (15 or 15.0)"]]],
+        arch: "m.projectile-proof"}],
+      [2, 6, "A particle is projected with speed $U$ m s$^{-1}$ at an angle $\\alpha$ above the horizontal from a point on horizontal ground. It moves freely under gravity. After 1.5 seconds it is moving horizontally, and it lands 63 m from its starting point. Find the value of $U$ and the value of $\\alpha$.",
+        ["M1: $0 = U\\sin\\alpha - 9.8 \\times 1.5$", "A1: $U\\sin\\alpha = 14.7$", "M1: time of flight 3 s, so $3U\\cos\\alpha = 63$", "A1: $U\\cos\\alpha = 21$", "M1: $\\sqrt{14.7^2 + 21^2}$ or $\\tan\\alpha = \\frac{14.7}{21}$", "A1: $U = 26$ (25.6) and $\\alpha = 35°$ (35.0°)"], {arch: "m.projectiles"}],
+      [3, 10, "A ball is projected with speed 14 m s$^{-1}$ from a point $O$ on a high balcony, at an angle $\\alpha$ to the horizontal. It moves freely under gravity and passes through a point $B$, which is 10 m horizontally from $O$ and 5 m below the level of $O$.", [], { parts: [
+        [6, "Show that $\\tan^2\\alpha - 4\\tan\\alpha - 1 = 0$.", ["M1: $10 = (14\\cos\\alpha)t$", "M1: $-5 = (14\\sin\\alpha)t - 4.9t^2$", "A1: both correct", "M1: $-5 = 10\\tan\\alpha - \\frac{4.9 \\times 100}{196\\cos^2\\alpha}$", "M1: uses $\\frac{1}{\\cos^2\\alpha} = 1 + \\tan^2\\alpha$", "A1*: $-5 = 10\\tan\\alpha - 2.5(1 + \\tan^2\\alpha)$, leading to the printed equation"]],
+        [4, "Find the two possible values of $\\alpha$, and describe the direction of projection for each.", ["M1: $\\tan\\alpha = 2 \\pm \\sqrt{5}$", "A1: $\\alpha = 76.7°$ or $\\alpha = -13.3°$ (awrt 77° and $-13°$)", "B1: 76.7° above the horizontal", "B1: 13.3° below the horizontal"]]],
+        arch: "m.projectile-proof"}],
+      [3, 9, "The figure shows two balls, $P$ and $Q$. At time $t = 0$, $P$ is thrown horizontally with speed 12 m s$^{-1}$ from the top of a tower 24.5 m high. At the same instant $Q$ is projected from a point on horizontal ground, 42 m from the foot of the tower, with speed $V$ m s$^{-1}$ at an angle $\\theta$ above the horizontal, towards the tower. The balls move freely under gravity in the same vertical plane and collide when $t = 1.75$.", [], { parts: [
+        [3, "Show that $V\\sin\\theta = 14$.", ["M1: heights are equal: $24.5 - 4.9t^2 = (V\\sin\\theta)t - 4.9t^2$", "A1: $24.5 = (V\\sin\\theta)t$", "A1*: $V\\sin\\theta = \\frac{24.5}{1.75} = 14$"]],
+        [4, "Find the value of $V$ and the value of $\\theta$.", ["M1: $12 \\times 1.75 + (V\\cos\\theta) \\times 1.75 = 42$", "A1: $V\\cos\\theta = 12$", "M1: $\\sqrt{14^2 + 12^2}$ or $\\tan\\theta = \\frac{14}{12}$", "A1: $V = 18.4$ and $\\theta = 49.4°$ (awrt)"]],
+        [2, "Find the height above the ground at which the balls collide.", ["M1: $24.5 - 4.9 \\times 1.75^2$", "A1: 9.5 m (9.5 or 9.49)"]]],
+        arch: "m.projectiles", fig: {x: [-3, 48], y: [0, 29], w: 480, h: 220, axes: {x: "x (m)", y: "y (m)", xt: [{v: 42, label: "42"}], yt: [{v: 24.5, label: "24.5"}]}, items: [{param: {x: "12*t", y: "24.5-4.9*t^2"}, t: [0, 1.75], c: "accent", w: 2.4}, {pt: [0, 24.5], label: "P", pos: "ne", i: false}, {pt: [42, 0], label: "Q", pos: "ne", i: false}, {line: [[-3, 0], [48, 0]], c: "muted", w: 2}, {line: [[0, 0], [0, 24.5]], c: "muted", w: 3}, {param: {x: "42-12*t", y: "14*t-4.9*t^2"}, t: [0, 1.75], c: "accent2", w: 2.4}, {vec: [[0, 24.5], [7, 24.5]], label: "12", lpos: 0.7, loff: -10}]}}],
+      [3, 8, "In a sports hall a ball is hit from floor level with speed 18 m s$^{-1}$ at an angle $\\alpha$ above the horizontal. The ceiling is 6 m above the floor. The ball is modelled as a particle moving freely under gravity.", [], { parts: [
+        [4, "Show that the ball does not hit the ceiling if $\\sin\\alpha < 0.602$.", ["M1: greatest height from $0 = (18\\sin\\alpha)^2 - 2 \\times 9.8h$", "A1: $h = \\frac{324\\sin^2\\alpha}{19.6}$", "M1: $\\frac{324\\sin^2\\alpha}{19.6} < 6$", "A1*: $\\sin^2\\alpha < 0.3629\\ldots$, so $\\sin\\alpha < 0.602\\ldots$"]],
+        [4, "Hence find the greatest possible horizontal distance the ball can travel before it returns to the floor without hitting the ceiling.", ["M1: time of flight $\\frac{2 \\times 18\\sin\\alpha}{9.8}$ with $\\sin\\alpha = 0.602\\ldots$", "A1: $t = 2.21\\ldots$", "M1: $18\\cos 37.0\\ldots° \\times 2.21\\ldots$; the range increases with $\\alpha$ up to 45°, so the largest allowed angle is used", "A1: 32 m (32 or 31.8)"]]],
+        arch: "m.projectile-proof"}]
+    ]
+  };
+
 })();
