@@ -452,11 +452,11 @@
     }, {
       id: "m.complete-square",
       rules: ["$a(x + b)^2 + c$: take $a$ out of the $x$ terms, halve and square inside, then multiply the subtracted square by $a$.",
-        "The turning point of $y = a(x + b)^2 + c$ is $(-b, c)$. Its $y$-coordinate gives the range.",
+        "The turning point of $y = a(x + b)^2 + c$ is $(-b, c)$. When the domain is all real $x$, its $y$-coordinate gives the range.",
         "\"Hence\" after a completed square means use it: for a turning point, a greatest or least value, a proof that something is positive.",
         "A sketch needs the shape, the $y$-intercept, any $x$-intercepts (or none) and the turning point, each with coordinates."],
       traps: [{ text: "Forgetting to multiply the subtracted square: $2\\left[(x - 2)^2 - 4\\right] + 13$ has $-8$ in it, not $-4$." },
-        { text: "Giving the least value of $f(x)$ as the greatest value of $\\dfrac{20}{f(x)}$. The reciprocal turns least into greatest, so divide." },
+        { text: "Giving the least value of a positive $f(x)$ as the greatest value of $\\dfrac{20}{f(x)}$. Divide 20 by it: the smallest denominator gives the greatest fraction." },
         { text: "\"Moved 5 right and 7 up\" for a transformation. Write: translation by $\\begin{pmatrix} 5 \\\\ 7 \\end{pmatrix}$." }],
       variations: [
         { v: "A", t: "A negative $x^2$ term and a maximum", m: 5,
