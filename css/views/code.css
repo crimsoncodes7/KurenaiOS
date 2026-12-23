@@ -263,6 +263,8 @@
 .k-cx-ts-note { margin: 0 0 var(--sp-6); font-size: var(--fs-11-5); color: var(--muted); }
 .k-cx-concepts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .k-cx-concepts li { display: flex; align-items: center; gap: var(--sp-8); min-block-size: var(--insp-row); font-size: var(--fs-13); }
+/* a long name with no space (Parallel.ForEachAsync) breaks, so its state stays inside the panel */
+.k-cx-concepts .k-mono { min-inline-size: 0; overflow-wrap: anywhere; }
 .k-cx-concepts small { margin-inline-start: auto; font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
 .k-topic-dots span[data-state~="read"] { background: color-mix(in oklch, var(--code) 55%, var(--s2)); }
 .k-cx-notes .k-cx-listing { max-inline-size: 100%; }
