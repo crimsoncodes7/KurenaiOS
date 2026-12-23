@@ -219,5 +219,96 @@
       good: "A sum may be a pixel out, and the flyer may feel cramped. That is fine. Pass if nothing you chose has been stretched to fit, and nothing on the flyer stops between the page's edge and the safe line. In \"1x, 2x, 3x\", judge only the one with the star. Ignore how good the flyer looks, and what the files are called: names are the next lesson.",
       ignore: IGNORE } });
 
+  /* ================= D8.3 · A set someone can use ================= */
+  C["creatives:D8.3"] = {
+    pages: [
+      { t: "The person who wasn't there", blocks: [
+        { p: "You know what every file is, because you made them all this week. Now think of the person who opens the folder without you: a friend, a print shop, or you a year from now." },
+        { ex: { label: "A folder on somebody's desktop", text: "logo.png\nlogo2.png\nlogo final.png\nlogo final FINAL use this one.png\nFrame 47.pdf\nUntitled.svg", note: "Which one goes on the sign? You would have to open all six, and you still might not be sure." } },
+        { p: "So the last step of a design isn't a drawing. It is a small, tidy set, called an export kit: the right files, named, sorted and checked." },
+        { pair: { before: "\"Here are 31 files. Message me if you can't find something.\"", after: "\"Here are seven files and a note. The note says which is which.\"", why: "The second one lets the other person get on with it. That is the whole point of a kit." } },
+        { callout: { t: "This lesson's skill", body: "A small set of files that somebody else can use without asking you anything." } }
+      ] },
+      { t: "A name in four parts", blocks: [
+        { p: "A good file name answers four questions, always in the same order:" },
+        { list: ["Who is it for? long-shelf", "What is it? mark, swap-post, swap-flyer", "Which one? black, white, v02", "What size? 512, 1080, a5-bleed"] },
+        { ex: { label: "Four files, named", text: "long-shelf_mark_black_512.png\nlong-shelf_mark_black.svg\nlong-shelf_swap-post_v01_1080.png\nlong-shelf_swap-flyer_v02_a5-bleed.pdf", note: "Hyphens join words. Underscores separate the parts. An SVG has no size, so that part is left out." } },
+        { list: ["Small letters only. Some computers treat Mark and mark as two names, and others as one.", "No spaces. In a web address they turn into %20.", "None of these: / \\ : * ? \" < > |. Windows won't allow them in a name.", "No feelings: not \"nice\", \"new\" or \"final\"."] },
+        { callout: { t: "Name it before you export", body: "In Figma the exported file is named after its frame or layer, so rename that and every export is right. A slash in the name puts the file in a folder: screen/swap-post." } }
+      ] },
+      { t: "There is no final", blocks: [
+        { p: "Something nearly always changes after \"final\". So count, and don't promise." },
+        { list: ["Two digits: v01, v02, v03. With one digit, v10 may be listed before v2.", "A new number each time a file leaves you, even for one comma.", "A date instead of a number? Write it 2026-12-23, year first. Then the list sorts itself in order."] },
+        { pair: { before: "You fix the opening time and send the flyer again under the same name.", after: "You fix it, call it v02, and move v01 to a folder named old.", why: "With one name for two files, nobody can tell which one the print shop has. And somebody will print the wrong one." } },
+        { p: "Only the newest version belongs in the kit. The old folder stays with you." }
+      ] },
+      { t: "Folders by job", blocks: [
+        { p: "Sort by what the files are FOR, not by their type. The person knows that they want to print something. They may not know what an SVG is." },
+        { ex: { label: "Long Shelf's kit for its Swap Day", text: "long-shelf_swap-kit_v02\n   notes.txt\n   mark\n      long-shelf_mark_black.svg\n      long-shelf_mark_white.svg\n      long-shelf_mark_black_512.png\n   screen\n      long-shelf_swap-post_v02_1080.png\n      long-shelf_swap-post_v02_2160.png\n   print\n      long-shelf_swap-flyer_v02_a5-bleed.pdf\n      long-shelf_swap-flyer_v02_a5-home.pdf", note: "Seven files, three folders and a note. Files that are used together sit together." } },
+        { p: "Is there a file you can't write a job for? Leave it out. Four JPGs \"just in case\" only make the right one harder to find." },
+        { callout: { t: "Five to ten files", body: "That is enough for most small jobs. If you have more, check whether two of them do the same thing." } }
+      ] },
+      { t: "Keep the original", blocks: [
+        { p: "The original is the file you can still edit: every part separate, every word still a word. An export is a one-way street. You can't get the parts back out of a PNG." },
+        { p: "Even in the SVG and PDF files that Figma makes, the words are normally turned into shapes. They look right on every computer, and nobody can correct a spelling mistake in them." },
+        { list: ["Figma: the original lives in your account. Any plan can also save a local copy, a .fig file. It leaves out the version history and the comments.", "Canva: the original is the design in your account. Put its name in your notes, so that you can find it.", "Keep the photos you used, at full size.", "Write down the names of your typefaces."] },
+        { pair: { before: "\"I deleted the design. I've got the PDF.\"", after: "\"The PDF is for the print shop. The design stays with me.\"", why: "Next year Swap Day has a new date. From the original that takes one minute. From the PDF it means starting again." } },
+        { callout: { t: "Do you give the original away?", body: "Only if somebody needs to edit it. A print shop or a sign maker needs the exports, not the design." } }
+      ] },
+      { t: "Open it where it will be used", blocks: [
+        { p: "In your design app everything looks right, because the app has the original. So check the FILE. Close the app, and open what you exported." },
+        { steps: ["The names: read the list aloud. Could a stranger choose?", "Each picture for a screen: open it on the device it is for, at its real size.", "Each see-through mark: lay it on a pale page and on a dark one.", "Each SVG: open it in a web browser and zoom in a long way. The edges stay sharp.", "Each PDF: read its page size and count its pages. Print one sheet, and measure it with a ruler.", "Last, the words: names, dates, times and prices, out loud."] },
+        { pair: { before: "A black see-through mark, checked on a white page.", after: "The same mark, opened on a phone in dark mode.", why: "On white it was perfect. On the dark screen a black mark disappears. The kit needs a white one too." } },
+        { callout: { t: "Found something?", body: "Fix it in the ORIGINAL, export again and give it a new number. Never repair the export." } }
+      ] },
+      { t: "A note with the set", blocks: [
+        { p: "One small text file saves a page of messages. Say what each file is for, in the order somebody will need it." },
+        { ex: { label: "notes.txt", text: "Long Shelf, Swap Day. Version 2, 23 December 2026\n\nFor the sign or anything big: mark, the SVG files. Black on pale colours, white on dark ones. Never smaller than 24 high.\nFor a post: screen, the 1080 one. The 2160 one is for sharper screens.\nFor the print shop: print, a5-bleed. A5, one side, 3 mm of bleed included.\nTo print at home: print, a5-home. Choose Actual size.\n\nColours: #1F4E5F, #F28C28, #F4E9CD, #1F1F1F\nTypeface: Arial\nThe original is in Figma: long-shelf_swap\nQuestions: ask me", note: "It holds a small part of the usage sheet from Design 5. If you made one, put it in the kit too." } },
+        { p: "Then try the kit on somebody. Give them the folder and one task: \"Find the file for the sign.\" Don't help. If they open the wrong one, the name is at fault, not the person." }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "Studies a and b are done in the Writing Desk, and everything they need is already there. The answers to b are at the bottom of this page, for afterwards." },
+        { ex: { label: "D8.3·c · Open it there", text: "Three files that you have, or can export in a minute:\n1. The Long Shelf mark as a see-through PNG, from \"Three files on orange\"\n2. The same mark as an SVG\n3. The flyer from \"The safe edge\", with its guides hidden, exported as a PDF\n\nClose the design app. Open each file in its place, and take a screenshot:\n1. The PNG on a phone in dark mode, or in any app with a dark page\n2. The SVG in a web browser, with the zoom as high as it will go\n3. The PDF in a PDF reader, with its page size showing. With its bleed, the flyer should be 154 by 216 mm\n\nA new page: 1620 by 1080, white. Put the three screenshots side by side, each 500 wide, at top 40, with their left sides at 40, 560 and 1080.\n\nUnder each, write \"fine\", or what is wrong and what you would do about it.", note: "Don't expect three times \"fine\". If you didn't make one of the files, use two and leave a gap. If a screenshot is too tall, crop it." } },
+        { ex: { label: "The answers to study b", text: "1. Again. A sign needs the SVG. 200 pixels across a metre is only 5 for each inch.\n2. Fine. It is exactly the size the place asks for.\n3. Again. The page is the finished size, so there is no bleed. It should be 154 by 216 mm.\n4. Fine. A white border needs no bleed.\n5. Again. A JPG has no see-through parts, so a white mark sits on a white box. Use a PNG or the SVG.\n6. Fine. 780 × 3 = 2340.\n7. Again. 1080 pixels across A3 is 92 ppi. Send the PDF, or a PNG at 3x.", note: "Three are fine and four go again. If you wrote \"again\" for a fine one, look at what the place asks for." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Ten bad names\". It passes this unit's check." },
+        { beginner: { text: "1. long-shelf_mark_black_512.png\n2. long-shelf_mark_black.svg\n3. long-shelf_mark_white.svg\n4. long-shelf_post_1080.png\n5. long-shelf_post_2160.png\n6. long-shelf_flyer_v02_bleed.pdf\n7. long-shelf_flyer_v02_home-printer.pdf\n8. long-shelf_flyer_v01_OLD.pdf\n9. long-shelf_photo_1080.jpg\n10. long-shelf_original.fig\nThe one that gave me most trouble was 8. I'd move it out of the folder.", note: "The post has no version number, the flyer's names forget to say A5, and OLD is in capitals. But all ten follow the same order, no two can be mixed up, and the old flyer can't be printed by mistake: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Who_what_which_size. The same order every time.", "Small letters, hyphens, no spaces, no \"final\".", "v01, v02. A new number each time it leaves you.", "Dates: 2026-12-23.", "Folders by job: mark, screen, print.", "Five to ten files, and a note.", "Keep the original. An export is one-way.", "Check the file, not the design.", "Fix the original, then export again."] }
+      ] }
+    ],
+    flashcards: [
+      ["What is an export kit?", "A small set of finished files, named, sorted and checked, that somebody else can use without asking."],
+      ["What four things should a design file's name say, in order?", "Who it is for, what it is, which version or colour, and what size."],
+      ["Why number versions with two digits, as in v01 and v02?", "So that they sort in order. With one digit, v10 may be listed before v2."],
+      ["You fix a typo in a flyer you have already sent. Why give it a new version number?", "If two different files share a name, nobody can tell which one they have, and the wrong one may be printed."],
+      ["Why sort a kit into folders by job and not by file type?", "People know that they want to print or post something. They may not know what an SVG is."],
+      ["What is the original of a design, and why keep it?", "The file you can still edit, with its parts separate. You can't get them back out of an export."],
+      ["What is the last check before you hand over a design file?", "Close the design app and open the exported file in the place where it will be used."],
+      ["A see-through black mark looked perfect on a white page. Where can it still fail?", "On a dark background, such as a phone in dark mode, where it disappears. Include a white version."],
+      ["You find a mistake in an exported file. What do you fix?", "The original. Then export it again with a new version number."]
+    ]
+  };
+  CR.lesson({ id: "D8.3", unit: "D8", title: "A set someone can use", min: 45, skill: "a small set of files that somebody else can use without asking",
+    studies: [
+      { id: "a", t: "Ten bad names", min: 12, tool: "desk",
+        give: "The ten files in Long Shelf's folder, with what is really inside each one", vary: "Only the NAMES: who, what, which, size, in the same order every time",
+        setup: "Give each file a new name in the pattern who_what_which_size. Small letters, hyphens between words, no spaces. Leave out a part if it doesn't apply. Keep the ending, such as .png.\n\nOne done for you:\nimage7.png, the mark in black, see-through, 32 wide: long-shelf_mark_black_32.png\n\n1. IMG_2231.png, the mark in black, see-through, 512 wide:\n\n2. logo final.svg, the mark in black:\n\n3. logo final FINAL.svg, the mark in white:\n\n4. Frame 12.png, the post for Swap Day, 1080 square:\n\n5. Frame 12 copy.png, the same post, 2160 square:\n\n6. flyer new.pdf, the Swap Day flyer, second version, A5 with bleed:\n\n7. flyer new 2.pdf, the same second version, A5 with a white border, for a home printer:\n\n8. flyer.pdf, the first version of number 6, with the wrong opening time:\n\n9. photo (1).jpg, the shelves, 1080 wide:\n\n10. Untitled.fig, the design that everything came from:\n\nWhich of the ten should NOT go to other people, and why:\n" },
+      { id: "b", t: "Fine, or again?", min: 12, tool: "desk",
+        give: "Seven finished files, each with its facts and the place it is going", vary: "Only your VERDICT on each: fine, or again and what to change",
+        setup: "After each file write FINE, or AGAIN and what you would export instead. Everything you need is in lessons 1 and 2.\n\nOne done for you:\nA photo for a website that takes JPG or PNG. The file: PNG, 9 MB. AGAIN: a photo should be a JPG, which is much smaller.\n\n1. The mark, for a shop sign one metre wide. The file: PNG, 200 pixels wide.\n\n2. The post, for a place that asks for 1080 by 1080. The file: PNG, 1080 by 1080, flat colours and words.\n\n3. The A5 flyer, for the print shop. The orange goes to the edge. The file: PDF, one page, 148 by 210 mm.\n\n4. The A5 flyer, for customers to print at home. The file: PDF, one page, 148 by 210 mm, with a white border of 15 mm.\n\n5. The white mark, to go on a friend's dark green poster. The file: JPG, 2000 pixels wide.\n\n6. A photo that is 780 wide on the page, for tablets and 3x phones. The file: JPG, 2340 pixels wide.\n\n7. A wall poster, A3. The file: PNG, 1080 by 1528, mostly words and shapes.\n\nNow check them on the notes page. The one I got wrong, or found hardest, and why:\n" },
+      { id: "c", t: "Open it there", min: 16, tool: "outside",
+        give: "Three files from lessons 1 and 2, and a place to open each one in. It is all on the notes page \"Material for the studies\"", vary: "Only the PLACE where each file is opened: a dark phone screen, a web browser, a PDF reader. Put the three screenshots on one page in " + FREE + ", write \"fine\" or what is wrong under each, save it as a picture and add it here" }
+    ],
+    check: { skill: "Somebody else could use it without asking", rows: ["Could a stranger pick the right file, or see what each one is for, without asking you?", "Is anything that would go wrong in its place either fixed or written down?"],
+      good: "The names may be long, and you may have missed a fault. That is fine. Pass if every file you named or judged can be told from the others, and each decision comes from the file itself and not from how it looked in the design app. Finding a fault is a good result, not a fail. Ignore how good the designs are.",
+      ignore: IGNORE } });
+
+  CR.unit("D8", { project: { t: "An export kit", after: "D8.3",
+    brief: "The last project of the track. Take one piece you are pleased with from Design 5, 6 or 7 and make it ready for other people: a screen set, a PDF for print and the mark as shapes, all named, sorted and checked. If the piece has no mark, use your studio's from Design 5. If it is a screen from Design 7, the PDF is one sheet that shows it. Work in " + FREE + ", and use Figma for the SVG. Your files stay on your computer: for each milestone, add a screenshot or a short text here.",
+    milestones: ["The plan: every place the piece will go, with the type and the size of the file it needs", "The screen set: each picture exported from the design at the size on your plan, none of them stretched", "The print PDF: the right page size, with bleed for a print shop or a white border for home, and the words inside the safe line", "The kit: the mark as an SVG, names and folders, a note, and each file opened in the place it is for"] } });
+
   CR.spine();
 })();
