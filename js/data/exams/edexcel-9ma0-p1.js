@@ -306,4 +306,95 @@
     ]
   };
 
+  /* ================= 2.2 Surds ================= */
+  L["2.2"] = {
+    archetypes: [{
+      id: "m.surd-form", title: "Simplify surds and rationalise a denominator", match: "surd|rationalis",
+      rules: ["Take the largest square factor out of each root first: $\\sqrt{98} = 7\\sqrt2$. Like surds then collect like terms.",
+        "To clear $a \\pm \\sqrt b$ from a denominator, multiply top and bottom by the same expression with the other sign.",
+        "Write the multiplication down. \"Show your working\" questions give the method mark for that line, not for the calculator's answer.",
+        "The new denominator is $a^2 - b$: no root is left. Multiply out the numerator with all four terms.",
+        "Finish in the form asked for: split $\\dfrac{17 + 7\\sqrt5}{4}$ into two terms if the question wants $a + b\\sqrt5$."],
+      traps: [{ text: "Multiplying by the same sign: $\\left(3 - \\sqrt5\\right)^2 = 14 - 6\\sqrt5$ still has a surd in it." },
+        { text: "Writing $\\sqrt{x + 9} = \\sqrt x + 3$. A root does not split over addition." },
+        { text: "Dividing only one term of the numerator: $\\dfrac{12 + 9\\sqrt2}{3}$ is $4 + 3\\sqrt2$, not $4 + 9\\sqrt2$." }],
+      variations: [
+        { v: "A", t: "Rationalise, with a surd on top as well", m: 3,
+          q: "Showing each stage of your working, write $\\dfrac{4 + \\sqrt5}{3 - \\sqrt5}$ in the form $a + b\\sqrt5$, where $a$ and $b$ are rational numbers.",
+          steps: [["$\\dfrac{4 + \\sqrt5}{3 - \\sqrt5} \\times \\dfrac{3 + \\sqrt5}{3 + \\sqrt5}$", "M1", "The same surd with the other sign, on the top and the bottom"],
+            ["$= \\dfrac{12 + 4\\sqrt5 + 3\\sqrt5 + 5}{9 - 5}$", "A1", "Four terms on top; the difference of two squares below"],
+            ["$= \\dfrac{17}{4} + \\dfrac74\\sqrt5$", "A1", "Split into the form asked for"]] },
+        { v: "B", t: "Two surds in the denominator", m: 4,
+          q: "Show that $\\dfrac{\\sqrt6}{\\sqrt{27} - \\sqrt{24}}$ can be written in the form $p + q\\sqrt2$, where $p$ and $q$ are integers to be found.",
+          steps: [["$\\sqrt{27} = 3\\sqrt3$ and $\\sqrt{24} = 2\\sqrt6$", "B1", "Simplify first: smaller numbers from here on"],
+            ["$\\dfrac{\\sqrt6\\left(3\\sqrt3 + 2\\sqrt6\\right)}{\\left(3\\sqrt3 - 2\\sqrt6\\right)\\left(3\\sqrt3 + 2\\sqrt6\\right)}$", "M1", "Change the sign between the two surds"],
+            ["$= \\dfrac{3\\sqrt{18} + 12}{27 - 24}$", "A1", "$\\left(3\\sqrt3\\right)^2 = 27$ and $\\left(2\\sqrt6\\right)^2 = 24$"],
+            ["$= \\dfrac{9\\sqrt2 + 12}{3} = 4 + 3\\sqrt2$, so $p = 4$ and $q = 3$", "A1", "$\\sqrt{18} = 3\\sqrt2$; divide both terms by 3"]],
+          trap: "$\\left(3\\sqrt3\\right)^2$ is $9 \\times 3 = 27$. Squaring only the root gives 9 and the wrong denominator." },
+        { v: "C", t: "Surds with letters", m: 3,
+          q: "Given that $x > 0$ and $x \\ne 4$, show that\n\n$$\\frac{x\\sqrt x - 4\\sqrt x}{x - 2\\sqrt x} = \\sqrt x + 2$$",
+          steps: [["$\\dfrac{\\sqrt x\\,(x - 4)}{\\sqrt x\\left(\\sqrt x - 2\\right)} = \\dfrac{x - 4}{\\sqrt x - 2}$", "M1", "$x = \\sqrt x \\times \\sqrt x$, so $\\sqrt x$ is a factor of the top and the bottom"],
+            ["$x - 4 = \\left(\\sqrt x - 2\\right)\\left(\\sqrt x + 2\\right)$", "M1", "$x$ is a square: use the difference of two squares"],
+            ["$\\dfrac{\\left(\\sqrt x - 2\\right)\\left(\\sqrt x + 2\\right)}{\\sqrt x - 2} = \\sqrt x + 2$, as required.", "A1*", "$x \\ne 4$ is what allows the cancelling"]],
+          methods: [{ name: "Factorise", rec: true, when: "When you see $x - 4$ or $x - 9$ next to $\\sqrt x$: two lines.", lines: [["Take out $\\sqrt x$, then $x - 4 = \\left(\\sqrt x - 2\\right)\\left(\\sqrt x + 2\\right)$", "M1 M1"], ["Cancel", "A1*"]] },
+            { name: "Rationalise", when: "When the factor does not jump out.", lines: [["$\\dfrac{x - 4}{\\sqrt x - 2} \\times \\dfrac{\\sqrt x + 2}{\\sqrt x + 2} = \\dfrac{(x - 4)\\left(\\sqrt x + 2\\right)}{x - 4}$", "M1 M1"], ["$= \\sqrt x + 2$", "A1*"]] }] },
+        { v: "D", t: "Rationalise a general term, then add a long list", m: 6,
+          q: "(a) Show that, for all positive integers $n$,\n\n$$\\frac{1}{\\sqrt n + \\sqrt{n + 1}} = \\sqrt{n + 1} - \\sqrt n$$\n\n**(2)**\n\n(b) Hence find the value of\n\n$$\\sum_{n = 4}^{80} \\frac{1}{\\sqrt n + \\sqrt{n + 1}}$$\n\n**(4)**",
+          steps: [["$\\dfrac{1}{\\sqrt{n + 1} + \\sqrt n} \\times \\dfrac{\\sqrt{n + 1} - \\sqrt n}{\\sqrt{n + 1} - \\sqrt n}$", "M1", "The surd with the other sign"],
+            ["$= \\dfrac{\\sqrt{n + 1} - \\sqrt n}{(n + 1) - n} = \\sqrt{n + 1} - \\sqrt n$", "A1*", "The denominator is 1: show it"],
+            ["The sum is $\\left(\\sqrt5 - \\sqrt4\\right) + \\left(\\sqrt6 - \\sqrt5\\right) + \\ldots + \\left(\\sqrt{81} - \\sqrt{80}\\right)$", "M1 A1", "\"Hence\": replace each term using part (a), and write out the first two and the last"],
+            ["Every surd cancels with its neighbour except $-\\sqrt4$ and $\\sqrt{81}$.", "M1", "$\\sqrt5$ appears once with each sign, and so on up to $\\sqrt{80}$"],
+            ["$= 9 - 2 = 7$", "A1", ""]] }
+      ]
+    }, {
+      id: "m.surd-equation", title: "Solve an equation or a geometry problem, exact in surds", match: "exact.*surd|equation.*surd|surd.*equation",
+      rules: ["Collect the terms in $x$ on one side, factorise, divide by the bracket, then rationalise.",
+        "In the quadratic formula simplify $\\sqrt{b^2 - 4ac}$ before you divide.",
+        "If you square both sides, substitute each answer back: squaring can create solutions that do not work.",
+        "$\\sqrt x$ means the positive root, so $\\sqrt x = -2$ has no solution.",
+        "\"Exact\" in a geometry question means surds all the way through, not a decimal at the end."],
+      traps: [{ text: "Dividing by $\\sqrt3 - 2$ and leaving it underneath. The question asked for simplest form, so rationalise." },
+        { text: "Forgetting to reject a root after squaring. $\\sqrt{2x + 7} = x - 4$ needs $x \\ge 4$." },
+        { text: "Squaring term by term: $\\left(\\sqrt7 + 1\\right)^2$ is $8 + 2\\sqrt7$, not 8." }],
+      variations: [
+        { v: "A", t: "A linear equation with surd coefficients", m: 4,
+          q: "**In this question you must show detailed reasoning.**\n\nSolve the equation $x\\sqrt3 = 2x + \\sqrt{12}$, giving your answer in the form $a + b\\sqrt3$, where $a$ and $b$ are integers.",
+          steps: [["$x\\sqrt3 - 2x = 2\\sqrt3 \\Rightarrow x\\left(\\sqrt3 - 2\\right) = 2\\sqrt3$", "M1", "Collect the $x$ terms and factorise; $\\sqrt{12} = 2\\sqrt3$"],
+            ["$x = \\dfrac{2\\sqrt3}{\\sqrt3 - 2} \\times \\dfrac{\\sqrt3 + 2}{\\sqrt3 + 2}$", "M1", "Divide, then rationalise"],
+            ["$= \\dfrac{6 + 4\\sqrt3}{3 - 4}$", "A1", "The denominator is negative: $3 - 4 = -1$"],
+            ["$x = -6 - 4\\sqrt3$", "A1", "Both signs change"]],
+          trap: "Losing the $-1$ in the denominator gives $6 + 4\\sqrt3$. Check with decimals: $x \\approx -12.93$, and $-12.93 \\times 1.732 \\approx -22.4$, which is $2x + 3.46$." },
+        { v: "B", t: "A quadratic with a surd coefficient", m: 4,
+          q: "Use algebra to solve the equation $x^2 - 4\\sqrt3\\,x + 9 = 0$, giving your answers as simplified surds.",
+          steps: [["$b^2 - 4ac = \\left(4\\sqrt3\\right)^2 - 4 \\times 9 = 48 - 36 = 12$", "M1", "$\\left(4\\sqrt3\\right)^2 = 16 \\times 3$"],
+            ["$x = \\dfrac{4\\sqrt3 \\pm \\sqrt{12}}{2}$", "A1", "The formula is not in the booklet"],
+            ["$= \\dfrac{4\\sqrt3 \\pm 2\\sqrt3}{2} = 2\\sqrt3 \\pm \\sqrt3$", "M1", "Simplify $\\sqrt{12}$ so that the terms are like surds"],
+            ["$x = 3\\sqrt3$ or $x = \\sqrt3$", "A1", "Check: product $9$, sum $4\\sqrt3$"]] },
+        { v: "C", t: "A right-angled triangle with surd sides", m: 5,
+          q: "In triangle $ABC$, angle $ABC = 90°$, $AB = \\left(\\sqrt7 + 1\\right)$ cm and $BC = \\left(\\sqrt7 - 1\\right)$ cm.\n\n(a) Find the area of the triangle. **(2)**\n\n(b) Find the exact perimeter of the triangle, giving your answer in simplest form. **(3)**",
+          steps: [["Area $= \\dfrac12\\left(\\sqrt7 + 1\\right)\\left(\\sqrt7 - 1\\right)$", "M1", "The two shorter sides meet at the right angle"],
+            ["$= \\dfrac12(7 - 1) = 3$ cm²", "A1", "The difference of two squares"],
+            ["$AC^2 = \\left(8 + 2\\sqrt7\\right) + \\left(8 - 2\\sqrt7\\right)$", "M1", "Pythagoras, with three terms from each square"],
+            ["$= 16$, so $AC = 4$ cm", "A1", "The surds cancel"],
+            ["Perimeter $= \\left(\\sqrt7 + 1\\right) + \\left(\\sqrt7 - 1\\right) + 4 = \\left(4 + 2\\sqrt7\\right)$ cm", "A1", "Exact, and collected"]] },
+        { v: "D", t: "The unknown is under the root", m: 4,
+          q: "Use algebra to solve the equation $\\sqrt{2x + 7} = x - 4$, justifying your answer.",
+          steps: [["$2x + 7 = (x - 4)^2 = x^2 - 8x + 16$", "M1", "Square both sides: three terms on the right"],
+            ["$x^2 - 10x + 9 = 0$", "A1", "Collect"],
+            ["$(x - 9)(x - 1) = 0 \\Rightarrow x = 9$ or $x = 1$", "M1", "Two candidates, not yet two solutions"],
+            ["$x = 1$ gives $\\sqrt9 = 3$ but $1 - 4 = -3$, so reject it. $x = 9$ gives $5 = 5$, so $x = 9$.", "A1", "The check is the justification"]],
+          trap: "Both numbers solve the squared equation. Only a check in the original shows which one is real." }
+      ]
+    }],
+    practice: [
+      [1, 3, "Showing each stage of your working, write $\\sqrt{98} - \\sqrt{32} + \\dfrac{6}{\\sqrt2}$ in the form $k\\sqrt2$, where $k$ is an integer.", ["B1: $\\sqrt{98} = 7\\sqrt2$ and $\\sqrt{32} = 4\\sqrt2$", "M1: rationalises $\\dfrac{6}{\\sqrt2} = \\dfrac{6\\sqrt2}{2}$", "A1: $6\\sqrt2$"], { arch: "m.surd-form" }],
+      [1, 2, "Expand and simplify $\\left(2\\sqrt3 - 1\\right)^2$", ["M1: at least three correct terms of $12 - 2\\sqrt3 - 2\\sqrt3 + 1$", "A1: $13 - 4\\sqrt3$"], { arch: "m.surd-form" }],
+      [1, 3, "Show that $\\dfrac{11}{4 - \\sqrt5}$ can be written in the form $a + \\sqrt b$, where $a$ and $b$ are integers.", ["M1: multiplies the numerator and denominator by $4 + \\sqrt5$", "A1: $\\dfrac{11\\left(4 + \\sqrt5\\right)}{11}$ (denominator $16 - 5$ seen)", "A1: $4 + \\sqrt5$"], { arch: "m.surd-form" }],
+      [2, 4, "**Solutions relying on calculator technology are not acceptable.**\n\nSolve the equation $x\\sqrt7 - 3 = x + \\sqrt{28}$, giving your answer in the form $\\dfrac{a + b\\sqrt7}{c}$, where $a$, $b$ and $c$ are integers.", ["M1: collects the terms in $x$ and factorises: $x\\left(\\sqrt7 - 1\\right) = 3 + 2\\sqrt7$", "M1: divides and multiplies the top and bottom by $\\sqrt7 + 1$", "A1: $\\dfrac{3\\sqrt7 + 3 + 14 + 2\\sqrt7}{7 - 1}$", "A1: $\\dfrac{17 + 5\\sqrt7}{6}$"], { arch: "m.surd-equation" }],
+      [2, 6, "A right-angled triangle has a base of $\\left(4 + 2\\sqrt3\\right)$ cm and an area of $\\left(5 + 3\\sqrt3\\right)$ cm². The base and the height, $h$ cm, are the two sides that meet at the right angle.", [], { parts: [[3, "Show that $h = 1 + \\sqrt3$.", ["M1: uses area $= \\frac12 \\times$ base $\\times h$ to reach $h = \\dfrac{10 + 6\\sqrt3}{4 + 2\\sqrt3}$", "M1: multiplies the top and bottom by $4 - 2\\sqrt3$ (or cancels 2 and uses $2 - \\sqrt3$)", "A1*: $\\dfrac{40 - 20\\sqrt3 + 24\\sqrt3 - 36}{16 - 12} = \\dfrac{4 + 4\\sqrt3}{4} = 1 + \\sqrt3$ (cso)"]], [3, "The hypotenuse has length $l$ cm. Find $l^2$, giving your answer in the form $p + q\\sqrt3$, where $p$ and $q$ are integers.", ["M1: $l^2 = \\left(4 + 2\\sqrt3\\right)^2 + \\left(1 + \\sqrt3\\right)^2$", "A1: one square correct: $28 + 16\\sqrt3$ or $4 + 2\\sqrt3$", "A1: $32 + 18\\sqrt3$"]]], arch: "m.surd-equation" }],
+      [3, 5, "Use algebra to find the exact solutions of the equation $x - 6\\sqrt x + 7 = 0$, giving each answer in the form $a + b\\sqrt2$.", ["M1: recognises a quadratic in $\\sqrt x$: $u^2 - 6u + 7 = 0$", "M1: completes the square or uses the formula to solve for $u$", "A1: $\\sqrt x = 3 \\pm \\sqrt2$ (both positive, so both allowed)", "M1: squares, with three or four terms", "A1: $x = 11 + 6\\sqrt2$ and $x = 11 - 6\\sqrt2$"], { arch: "m.surd-equation" }],
+      [3, 8, "The positive integers $a$ and $b$ satisfy $\\left(a + b\\sqrt2\\right)^2 = 22 + 12\\sqrt2$.", [], { parts: [[3, "Show that $a^4 - 22a^2 + 72 = 0$.", ["M1: expands and compares both parts: $a^2 + 2b^2 = 22$ and $2ab = 12$", "M1: eliminates $b$: $a^2 + 2\\left(\\dfrac6a\\right)^2 = 22$", "A1*: multiplies by $a^2$ and rearranges to $a^4 - 22a^2 + 72 = 0$ (cso)"]], [3, "Hence find the value of $a$ and the value of $b$.", ["M1: solves as a quadratic in $a^2$: $\\left(a^2 - 4\\right)\\left(a^2 - 18\\right) = 0$", "A1: $a^2 = 4$, with $a^2 = 18$ rejected because $a$ is an integer", "A1: $a = 2$ and $b = 3$"]], [2, "Hence write $\\dfrac{1}{\\sqrt{22 + 12\\sqrt2}}$ in the form $p + q\\sqrt2$, where $p$ and $q$ are rational numbers.", ["M1: $\\dfrac{1}{2 + 3\\sqrt2} \\times \\dfrac{2 - 3\\sqrt2}{2 - 3\\sqrt2}$ oe", "A1: $-\\dfrac17 + \\dfrac{3}{14}\\sqrt2$ oe"]]], arch: "m.surd-form" }]
+    ]
+  };
+
 })();
