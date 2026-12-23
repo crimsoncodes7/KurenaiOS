@@ -3610,7 +3610,7 @@ class Shop(List<int[]> pages)
     }
 }` },
     "D2.10-post": { lesson: "D2.10", title: "Groups for the post", tier: "core", minutes: 25, concepts: ["stream-ops"],
-      statement: ["Parcels arrive as an async stream of weights. Write `VansAsync(parcels, most)`, a stream of arrays: each is the load of one van. A van takes parcels in their order while their weights add up to `most` or less.", "When the next parcel does not fit, the van leaves and the parcel goes into the next one. At the end a van with something in it leaves too.", "The input is `most` and then a line of weights, none larger than `most`. Print each load as it leaves: `van N: A + B = SUM`."],
+      statement: ["Parcels arrive as an async stream of weights. Write `VansAsync(parcels, most)`, a stream of arrays: each is the load of one van. Read the parcels with `await foreach`. A van takes parcels in their order while their weights add up to `most` or less.", "When the next parcel does not fit, the van leaves and the parcel goes into the next one. At the end a van with something in it leaves too.", "The input is `most` and then a line of weights, none larger than `most`. Print each load as it leaves: `van N: A + B = SUM`."],
       starter: C`int most = int.Parse(Console.ReadLine() ?? "1");
 int[] weights = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
 
@@ -3662,7 +3662,7 @@ static async IAsyncEnumerable<int[]> VansAsync(IAsyncEnumerable<int> parcels, in
     if (load.Count > 0) yield return load.ToArray();
 }` },
     "D2.10-sensor": { lesson: "D2.10", title: "Watch a sensor", tier: "stretch", minutes: 40, concepts: ["stream-cancel", "stream-cleanup"],
-      statement: ["A `Sensor` has only an event, `Changed`. Write `WatchAsync(sensor, token)`, a stream of its readings. The handler writes each reading to a channel, and the stream reads from the channel.", "Whichever way the reader leaves, by `break`, an exception or a cancel, the handler must be taken off the event.", "The rest is written. Each line of input is a reading, or `stop`, which cancels the token. The reader leaves by itself after a reading above the limit in the first line."],
+      statement: ["A `Sensor` has only an event, `Changed`. Write `WatchAsync(sensor, token)`, a stream of its readings. The handler writes each reading to a channel, and the stream reads from the channel. Put the handler on **before** the stream's first `await`, or the first reading is lost and the program waits for ever.", "Whichever way the reader leaves, by `break`, an exception or a cancel, the handler must be taken off the event: do it in a `finally`.", "The rest is written. Each line of input is a reading, or `stop`, which cancels the token. The reader leaves by itself after a reading above the limit in the first line."],
       starter: C`using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 
@@ -3801,7 +3801,7 @@ class Sensor
           ["the running total after each item", "int sum = 0;\n    await foreach (int x in source) yield return sum += x;", function (a) { var s = 0; return a.map(function (x) { return s += x; }); }]]);
         var main = "int[] numbers = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nawait foreach (int x in ChangeAsync(SourceAsync())) Console.Write(x + \" \");\nConsole.WriteLine(\"end\");\n\nasync IAsyncEnumerable<int> SourceAsync()\n{\n    foreach (int n in numbers) { await Task.Yield(); yield return n; }\n}\n\nstatic async IAsyncEnumerable<int> ChangeAsync(IAsyncEnumerable<int> source)\n{\n    ";
         var cases = [[4, 4, 7, 7, 7, 4, 1], [5], [1, 2, 3, 4, 5, 6, 7, 8, 8]];
-        return { prompt: "Write `ChangeAsync(source)`, a stream that gives " + f[0] + ". Do not collect the items in a list.", label: f[0], params: [f[0]],
+        return { prompt: "Write `ChangeAsync(source)`, a stream that gives " + f[0] + ". Read it with `await foreach`, and do not collect the items in a list.", label: f[0], params: [f[0]],
           starter: main + "await Task.Yield();\n    yield break;\n}\n",
           cases: cases.map(function (c) { return { stdin: c.join(" "), out: f[2](c).concat("end").join(" ") }; }),
           rules: [uses(/await\s+foreach\s*\([^)]*\bin\s+source/, "Read the source with await foreach.", "read"), noUse(/new\s+List\s*<|ToList/, "One item at a time: no list.", "nolist")],
