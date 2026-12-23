@@ -649,6 +649,692 @@ Console.WriteLine(to == 0 ? "Too few days" : $"Best: {best}\nDays {from} to {to}
   })();
 
   /* ================================================================
+     D3B · Graphs, greed and backtracking
+     ================================================================ */
+  var B = {};
+
+  (function () {
+    var read = C`
+// the order on one line, then one line "JOB NEED" for each need;
+// or: made JOBS SEED
+static (int[] Order, List<(int Job, int Need)> Needs) Read()
+{
+    string[] first = (Console.ReadLine() ?? "").Split(' ');
+    var needs = new List<(int, int)>();
+    if (first[0] == "made")
+    {
+        int n = int.Parse(first[1]), half = n / 2;
+        int[] order = Enumerable.Range(1, n).Reverse().ToArray();
+        (order[half], order[half + 1]) = (order[half + 1], order[half]);
+        int[] far = Made(n, int.Parse(first[2]), 1, n);
+        for (int job = 1; job < n; job++)
+        {
+            needs.Add((job, job + 1));
+            if (far[job] > job) needs.Add((job, far[job]));
+        }
+        needs.Add((half, half - 99));
+        return (order, needs);
+    }
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        needs.Add((int.Parse(p[0]), int.Parse(p[1])));
+    }
+    return (first.Select(int.Parse).ToArray(), needs);
+}
+` + GEN;
+    B["k-d3b-rota"] = { unit: "D3B", lesson: "D3.6", kind: "algorithm", title: "Will this order do?", tier: "warm-up", minutes: 25,
+      concepts: ["topological-order", "circle-check"], requires: ["queue", "graphs"],
+      statement: ["A friend has written down an order for the jobs of a move. The jobs are numbered from 1 to n, and each stands in the order once. A need `JOB NEED` says that NEED must be finished before JOB begins. No need is given twice.", { ol: [
+        "Look through the order from the start. Print `Too early: J` for the first job that comes before something it needs, or `The order works` if there is none.",
+        "Then forget this order. Print `Can be done: yes` if some order meets every need. If not, print `Can be done: no, stuck: N`, where N counts the jobs that nobody can ever begin, because they need each other or need one of those."
+      ] }, "The largest test has 6,000 jobs."],
+      starter: C`var (order, needs) = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "3 1 2 4\n2 1\n4 2\n1 3", out: "The order works\nCan be done: yes" }, { stdin: "1 2 3 4 5\n2 5\n4 1", out: "Too early: 2\nCan be done: yes" }],
+      hidden: [{ stdin: "1", out: "The order works\nCan be done: yes" }, { stdin: "2 1\n1 2\n2 1", out: "Too early: 2\nCan be done: no, stuck: 2" }, { stdin: "1 2 3 4 5\n3 2\n4 3\n3 5\n5 4", out: "Too early: 3\nCan be done: no, stuck: 3" }, { stdin: "5 4 3 2 1\n2 4\n1 2", out: "The order works\nCan be done: yes" }, { stdin: "made 6000 9", out: "Too early: 2999\nCan be done: no, stuck: 3000" }],
+      hints: ["For the first question you only have to compare places. Which job stands where? Work it out once, not for each need.",
+        "For the second, start with the jobs that need nothing. When a job is done, one need fewer stands in the way of every job that waits for it.",
+        "waits[job] counts the needs not yet met. Take jobs with 0 from a queue and count how many you take; the rest never start."],
+      answer: C`// Pattern: topological sort by counting: jobs that never reach the queue are
+// in a circle or behind one.
+// Cost: O(n + m) time and space for n jobs and m needs.
+var (order, needs) = Read();
+
+int n = order.Length;
+int[] place = new int[n + 1], waits = new int[n + 1];
+for (int i = 0; i < n; i++) place[order[i]] = i;
+
+var after = new List<int>[n + 1];
+for (int i = 0; i <= n; i++) after[i] = [];
+int early = n;                                  // the first place that breaks a need
+foreach (var (job, need) in needs)
+{
+    if (place[job] < place[need]) early = Math.Min(early, place[job]);
+    after[need].Add(job);
+    waits[job]++;
+}
+Console.WriteLine(early == n ? "The order works" : $"Too early: {order[early]}");
+
+var ready = new Queue<int>(Enumerable.Range(1, n).Where(j => waits[j] == 0));
+int done = 0;
+while (ready.TryDequeue(out int job))
+{
+    done++;
+    foreach (int next in after[job])
+        if (--waits[next] == 0) ready.Enqueue(next);
+}
+Console.WriteLine(done == n ? "Can be done: yes" : $"Can be done: no, stuck: {n - done}");
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// the row as one string, or: made BEDS SEED
+static string Read()
+{
+    string line = Console.ReadLine() ?? "";
+    if (!line.StartsWith("made ")) return line;
+    string[] p = line.Split(' ');
+    return string.Concat(Made(int.Parse(p[1]), int.Parse(p[2]), 0, 1).Select(x => ".x"[x]));
+}
+` + GEN;
+    B["k-d3b-beds"] = { unit: "D3B", lesson: "D3.8", kind: "algorithm", title: "Water for the dry beds", tier: "warm-up", minutes: 20,
+      concepts: ["safe-choice", "exchange-argument"], requires: ["char-methods", "small-examples"],
+      statement: ["Flower beds lie in a row and are numbered from 1. In the starter's string `beds`, an `x` is a bed that is dry and a `.` one that is wet enough. A sprinkler stands on any bed, dry or not, and waters that bed and `reach` beds on each side. The first line is `reach`, the second the beds.", { ol: [
+        "Print `Sprinklers: N`, the fewest that water every dry bed.",
+        "Print `Beds: ` and where they stand, from left to right with spaces between them: the first ten if there are more. Put each one as far to the right as such a plan allows. Without any sprinkler, print `Beds: none`."
+      ] }, "The largest test has 100,000 beds."],
+      starter: C`int reach = int.Parse(Console.ReadLine() ?? "0");
+string beds = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "1\n.x..xx.x", out: "Sprinklers: 3\nBeds: 3 6 8" }, { stdin: "2\n.....", out: "Sprinklers: 0\nBeds: none" }],
+      hidden: [{ stdin: "0\nx.xx", out: "Sprinklers: 3\nBeds: 1 3 4" }, { stdin: "9\nx.x", out: "Sprinklers: 1\nBeds: 3" }, { stdin: "2\nxxxxxxxxxxx", out: "Sprinklers: 3\nBeds: 3 8 11" }, { stdin: "1\nx..x..x..x..x..x..x..x..x..x..x", out: "Sprinklers: 11\nBeds: 2 5 8 11 14 17 20 23 26 29" }, { stdin: "3\n", out: "Sprinklers: 0\nBeds: none" }, { stdin: "2\nmade 100000 15", out: "Sprinklers: 16650\nBeds: 3 8 14 21 32 37 43 52 57 62" }],
+      hints: ["Some sprinkler must water the first dry bed. Which of the places that can do it helps the beds after it most?",
+        "Take any best plan and move its first sprinkler to that place: does a dry bed go without water? Then the choice is safe, and the same question starts again further on.",
+        "For the first dry bed at i, stand at i + reach, but not past the last bed. Go on from the first bed that sprinkler does not reach; there is no need to go back."],
+      answer: C`// Pattern: greedy. The first dry bed must be watered, and the furthest place
+// that does it is never worse than another.
+// Cost: O(n) time; O(1) extra space without the list of places.
+int reach = int.Parse(Console.ReadLine() ?? "0");
+string beds = Read();
+
+var stands = new List<int>();
+for (int bed = 1; bed <= beds.Length; bed++)
+{
+    if (beds[bed - 1] != 'x') continue;
+    int stand = Math.Min(bed + reach, beds.Length);
+    stands.Add(stand);
+    bed = stand + reach;                        // the loop goes on after this one
+}
+Console.WriteLine($"Sprinklers: {stands.Count}");
+Console.WriteLine("Beds: " + (stands.Count == 0 ? "none" : string.Join(" ", stands.Take(10))));
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// one child a line, a string of the letters A to J; or: made CHILDREN SEED
+static List<string> Read()
+{
+    var children = new List<string>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        if (p[0] != "made") children.Add(line);
+        else
+            foreach (int x in Made(int.Parse(p[1]), int.Parse(p[2]), 1, 1_000_000))
+                children.Add(string.Concat("ABCDEFGHIJ".Where((_, i) => (x >> i) % 3 != 0).DefaultIfEmpty('A')));
+    }
+    return children;
+}
+` + GEN;
+    B["k-d3b-stickers"] = { unit: "D3B", lesson: "D3.10", kind: "algorithm", title: "All ten between us", tier: "warm-up", minutes: 25,
+      concepts: ["integer-sets", "every-subset"], requires: ["bitwise", "counting", "affordable-cost"],
+      statement: ["A page of an album has room for ten stickers, `A` to `J`. Each child writes down the stickers they own as a string of these letters, in any order; a letter may stand there more than once.", { ol: [
+        "Print `Alone: N`, the number of children who own all ten.",
+        "Print `Pairs: P`, the number of pairs of children who own all ten **between them**. A child who owns all ten makes such a pair with every other child."
+      ] }, "The largest test has 20,000 children, which is almost 200 million pairs."],
+      starter: C`List<string> children = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "ABCDE\nFGHIJ\nABCDEFGHIJ\nEFGHIJ", out: "Alone: 1\nPairs: 5" }, { stdin: "ABC\nCBA", out: "Alone: 0\nPairs: 0" }],
+      hidden: [{ stdin: "JIHGFEDCBA", out: "Alone: 1\nPairs: 0" }, { stdin: "AABBCCDDEE\nJJIIHHGGFF\nEDCBA", out: "Alone: 0\nPairs: 2" }, { stdin: "ABCDEFGHIJ\nABCDEFGHIJ\nABCDEFGHIJ", out: "Alone: 3\nPairs: 3" }, { stdin: "ABCDEFGHI\nABCDEFGHJ\nABCDEFGHI\nBCDEFGHIJ\nABCDEFGHJ", out: "Alone: 0\nPairs: 8" }, { stdin: "made 20000 23", out: "Alone: 1841\nPairs: 84094747" }],
+      hints: ["There are many children, but how many DIFFERENT collections of ten stickers can there be?",
+        "Write a collection as one number with a bit for each sticker. Then \"between them\" is one operation.",
+        "count[mask] children own exactly that collection: 1,024 cells. For masks a < b with (a | b) == 1023 there are count[a] * count[b] pairs. Two children with the SAME mask make all ten only if both own everything."],
+      answer: C`// Pattern: sets as bits, and children counted by their set.
+// Cost: O(total letters + 4^s) time for s stickers (here about half a million
+// pairs of sets), O(2^s) space.
+List<string> children = Read();
+
+const int All = (1 << 10) - 1;
+long[] count = new long[All + 1];
+foreach (string own in children)
+{
+    int mask = 0;
+    foreach (char c in own) mask |= 1 << (c - 'A');
+    count[mask]++;
+}
+
+long pairs = count[All] * (count[All] - 1) / 2;
+for (int a = 0; a <= All; a++)
+{
+    if (count[a] == 0) continue;
+    for (int b = a + 1; b <= All; b++)
+        if ((a | b) == All) pairs += count[a] * count[b];
+}
+Console.WriteLine($"Alone: {count[All]}");
+Console.WriteLine($"Pairs: {pairs}");
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// the number of stations, then one piste a line, "FROM TO"; or: made STATIONS SEED
+static (int Stations, List<(int From, int To)> Pistes) Read()
+{
+    string[] first = (Console.ReadLine() ?? "").Split(' ');
+    var pistes = new List<(int, int)>();
+    if (first[0] == "made")
+    {
+        int n = int.Parse(first[1]);
+        int[] skip = Made(3 * n, int.Parse(first[2]), 1, 12);
+        int Name(int place) => place == 0 ? 0 : place == n - 1 ? 1 : n - place;
+        for (int i = 0; i < 3 * n; i++)
+            if (i / 3 + skip[i] < n) pistes.Add((Name(i / 3), Name(i / 3 + skip[i])));
+        return (n, pistes);
+    }
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        pistes.Add((int.Parse(p[0]), int.Parse(p[1])));
+    }
+    return (int.Parse(first[0]), pistes);
+}
+` + GEN;
+    B["k-d3b-pistes"] = { unit: "D3B", lesson: "D3.6", kind: "algorithm", title: "Every way down", tier: "core", minutes: 30,
+      concepts: ["topological-order", "longest-chain"], requires: ["graphs", "queue", "modulo"],
+      statement: ["In a ski area every piste runs downhill from one station to another, so nobody can ski in a circle. Station 0 is at the top and station 1 in the valley; the other numbers say nothing about the height. Two pistes may join the same two stations, and they count as different. Some stations can only be reached by a lift.", { ol: [
+        "Print `Ways: W`, the number of different ways to ski from station 0 to station 1, as the remainder after division by 1,000,000,007.",
+        "Print `Longest: P`, the most pistes that one such way can have.",
+        "If there is no way at all, print only `No way down`."
+      ] }, "The largest test has 5,000 stations and about 15,000 pistes."],
+      starter: C`var (stations, pistes) = Read();
+const int Mod = 1_000_000_007;
+
+// your code here
+` + read,
+      examples: [{ stdin: "5\n0 3\n3 1\n0 4\n4 3\n2 3\n0 1", out: "Ways: 3\nLongest: 3" }, { stdin: "3\n0 2\n2 0", out: "No way down" }],
+      hidden: [{ stdin: "2\n0 1\n0 1", out: "Ways: 2\nLongest: 1" }, { stdin: "3\n0 2", out: "No way down" }, { stdin: "6\n5 1\n4 5\n4 5\n0 4\n0 5\n1 3\n2 4", out: "Ways: 3\nLongest: 3" }, { stdin: "8\n0 7\n0 7\n7 6\n7 6\n6 5\n6 5\n5 1\n5 1\n2 7\n3 2", out: "Ways: 16\nLongest: 4" }, { stdin: "made 5000 3", out: "Ways: 820429670\nLongest: 1685" }],
+      hints: ["The ways to a station are the ways to all the stations just above it, added up. But you can only add them once those are finished.",
+        "So the stations must be taken in an order in which every piste runs forwards. A station is ready when all the pistes that arrive there have been counted.",
+        "Count the pistes that arrive at each station, also those from stations you can never ski to: they start with 0 ways, and they must be taken off too. Keep the longest way as -1 for \"cannot be reached\"."],
+      answer: C`// Pattern: topological sort; the ways and the longest way are handed on in
+// that order.
+// Cost: O(s + p) time and space for s stations and p pistes.
+var (stations, pistes) = Read();
+const int Mod = 1_000_000_007;
+
+var below = new List<int>[stations];
+for (int i = 0; i < stations; i++) below[i] = [];
+int[] arriving = new int[stations], longest = new int[stations];
+long[] ways = new long[stations];
+foreach (var (from, to) in pistes)
+{
+    below[from].Add(to);
+    arriving[to]++;
+}
+Array.Fill(longest, -1);
+(ways[0], longest[0]) = (1, 0);
+
+var ready = new Queue<int>(Enumerable.Range(0, stations).Where(s => arriving[s] == 0));
+while (ready.TryDequeue(out int at))
+    foreach (int to in below[at])
+    {
+        ways[to] = (ways[to] + ways[at]) % Mod;
+        if (longest[at] >= 0) longest[to] = Math.Max(longest[to], longest[at] + 1);
+        if (--arriving[to] == 0) ready.Enqueue(to);
+    }
+Console.WriteLine(longest[1] < 0 ? "No way down" : $"Ways: {ways[1]}\nLongest: {longest[1]}");
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// one road a line, "A B HEIGHT"; or: made TOWNS SEED
+static List<(int A, int B, int Height)> Read()
+{
+    var roads = new List<(int, int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        if (p[0] != "made")
+        {
+            roads.Add((int.Parse(p[0]), int.Parse(p[1]), int.Parse(p[2])));
+            continue;
+        }
+        int n = int.Parse(p[1]), seed = int.Parse(p[2]);
+        int[] to = Made(4 * n, seed, 0, n - 1), height = Made(5 * n, seed + 1, 200, 600);
+        for (int i = 0; i < 4 * n; i++) roads.Add((i % n, to[i], height[i]));
+        for (int i = 1; i < n; i++) roads.Add((i - 1, i, height[4 * n + i]));
+    }
+    return roads;
+}
+` + GEN;
+    B["k-d3b-lorries"] = { unit: "D3B", lesson: "D3.7", kind: "algorithm", title: "How tall may the lorry be?", tier: "core", minutes: 30,
+      concepts: ["prim", "cut-rule"], requires: ["priority-queue", "graphs"],
+      statement: ["Every road of a country has one low bridge, and a lorry may be at most as tall as the bridge is high. The depot is in town 0. For each other town you may choose the route, and it may be as long as you like. The first line is the number of towns, the second the towns you ask about, and the starter reads the roads; each can be used both ways, its bridge given in centimetres.", { ol: [
+        "For each town you ask about, print `Town T: H`, the height of the tallest lorry that can get there from the depot, or `Town T: no road`.",
+        "Print `Every town: H`, the tallest lorry that can reach every town in the country, or `Every town: no` if some town has no route."
+      ] }, "The largest test has 4,000 towns and about 20,000 roads."],
+      starter: C`int towns = int.Parse(Console.ReadLine() ?? "1");
+int[] asked = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+var roads = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "4\n1 3\n0 1 250\n0 2 400\n2 1 380\n1 3 300", out: "Town 1: 380\nTown 3: 300\nEvery town: 300" }, { stdin: "3\n2 1\n0 1 310", out: "Town 2: no road\nTown 1: 310\nEvery town: no" }],
+      hidden: [{ stdin: "2\n1\n0 1 220\n1 0 260\n0 1 240", out: "Town 1: 260\nEvery town: 260" }, { stdin: "5\n4\n0 1 500\n1 2 500\n2 3 500\n3 4 500\n0 4 499", out: "Town 4: 500\nEvery town: 500" }, { stdin: "6\n5 4 3\n0 1 300\n1 2 450\n2 5 350\n0 3 280\n3 4 600\n4 5 290\n1 5 340", out: "Town 5: 300\nTown 4: 290\nTown 3: 290\nEvery town: 290" }, { stdin: "4000\n7 1999 3999\nmade 4000 5", out: "Town 7: 489\nTown 1999: 489\nTown 3999: 489\nEvery town: 335" }],
+      hints: ["A route is only as good as its lowest bridge. This is not a shortest way: adding heights up tells you nothing.",
+        "Look at all the roads that lead out of the towns you have reached. The one with the highest bridge is safe to take. Why can no other route to that town be better?",
+        "A priority queue with the highest bridge first. When you take a road into a new town, its answer is the lower of the bridge and the answer of the town you come from."],
+      answer: C`// Pattern: Prim's algorithm with the highest bridge first: the tree it grows
+// holds the best route to every town.
+// Cost: O(r log r) time for r roads, O(t + r) space for t towns.
+int towns = int.Parse(Console.ReadLine() ?? "1");
+int[] asked = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+var roads = Read();
+
+var next = new List<(int To, int Height)>[towns];
+for (int i = 0; i < towns; i++) next[i] = [];
+foreach (var (a, b, height) in roads)
+{
+    next[a].Add((b, height));
+    next[b].Add((a, height));
+}
+
+int[] tallest = new int[towns];                 // 0: not reached yet
+var queue = new PriorityQueue<(int Town, int Lorry), int>();
+queue.Enqueue((0, int.MaxValue), 0);
+while (queue.TryDequeue(out var way, out _))
+{
+    if (tallest[way.Town] > 0) continue;
+    tallest[way.Town] = way.Lorry;
+    foreach (var (to, height) in next[way.Town])
+        if (tallest[to] == 0) queue.Enqueue((to, Math.Min(way.Lorry, height)), -height);
+}
+
+foreach (int t in asked) Console.WriteLine($"Town {t}: {(tallest[t] == 0 ? "no road" : tallest[t])}");
+int all = tallest.Min();
+Console.WriteLine($"Every town: {(all == 0 ? "no" : all)}");
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// one line of numbers (it may be empty), or: made COUNT SEED HIGHEST
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    return p.Length > 0 && p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), 1, int.Parse(p[3])) : p.Select(int.Parse).ToArray();
+}
+` + GEN;
+    B["k-d3b-vouchers"] = { unit: "D3B", lesson: "D3.8", kind: "algorithm", title: "Vouchers at the till", tier: "core", minutes: 30,
+      concepts: ["safe-choice", "exchange-argument"], requires: ["priority-queue", "sorting", "small-examples"],
+      statement: ["You have a basket of things to buy and a handful of vouchers. A voucher of value v makes **one** thing free, if its price is at most v; what is left of the voucher is lost. A thing needs one voucher only, and vouchers cannot be put together. The starter reads the prices and then the vouchers, all above 0.", { ol: [
+        "Print `To pay: P`, the least you can pay for the whole basket.",
+        "Print `Vouchers used: U`, how many vouchers a cheapest plan uses."
+      ] }, "The largest test has 20,000 things and 15,000 vouchers."],
+      starter: C`int[] prices = Read(), vouchers = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "8 5 12 3\n9 5", out: "To pay: 15\nVouchers used: 2" }, { stdin: "20 30\n10 15", out: "To pay: 50\nVouchers used: 0" }],
+      hidden: [{ stdin: "4 9\n\n", out: "To pay: 13\nVouchers used: 0" }, { stdin: "7\n7 7 9", out: "To pay: 0\nVouchers used: 1" }, { stdin: "6 6 6 2\n6 1 7", out: "To pay: 8\nVouchers used: 2" }, { stdin: "10 9 4 4\n4 10 9 4 3", out: "To pay: 0\nVouchers used: 4" }, { stdin: "10 6 5 1\n5 6 6", out: "To pay: 10\nVouchers used: 3" }, { stdin: "made 20000 7 9000\nmade 15000 8 10000", out: "To pay: 17424873\nVouchers used: 14998" }],
+      hints: ["Which voucher has the fewest possibilities? Whatever it can pay for, a larger one can pay for as well.",
+        "So begin with the smallest voucher. Of the things it can make free, which one should it take? Take any best plan and swap that thing in: can you end up paying more?",
+        "Sort both. Walk through the vouchers from small to large, put every price that has become possible into a priority queue with the dearest first, and take one out for each voucher, if there is one."],
+      answer: C`// Pattern: greedy with a heap. The smallest voucher takes the dearest thing it
+// can: an exchange shows that no plan does better.
+// Cost: O(n log n + m log m) time, O(n) space.
+int[] prices = Read(), vouchers = Read();
+Array.Sort(prices);
+Array.Sort(vouchers);
+
+long pay = 0;
+foreach (int price in prices) pay += price;
+
+var possible = new PriorityQueue<int, int>();
+int next = 0, used = 0;
+foreach (int voucher in vouchers)
+{
+    for (; next < prices.Length && prices[next] <= voucher; next++) possible.Enqueue(prices[next], -prices[next]);
+    if (!possible.TryDequeue(out int free, out _)) continue;
+    pay -= free;
+    used++;
+}
+Console.WriteLine($"To pay: {pay}");
+Console.WriteLine($"Vouchers used: {used}");
+` + read };
+  })();
+
+  B["k-d3b-receipt"] = { unit: "D3B", lesson: "D3.9", kind: "algorithm", title: "A receipt without spaces", tier: "core", minutes: 30,
+    concepts: ["try-undo", "cut-branches"], requires: ["string-methods", "small-examples"],
+    statement: ["A broken till printed the prices of a purchase straight after each other: `12530` may be 12, 5 and 30, or 1, 25 and 30. Every price is a whole number of pence from 1 to 9999, printed without zeros in front. The first line holds the digits, the second the total in pence, which you know from the bank.", { ol: [
+      "Print `Readings: N`, the number of ways to cut the digits into prices that add up to the total.",
+      "Print `First: ` and one of these readings, with ` + ` between the prices. If there are several, take the one whose first price is shortest; if that is equal, the one whose second price is shortest, and so on.",
+      "If there is no reading, print only `Misprint`."
+    ] }, "The largest test has 26 digits. Going through every way to cut them is too slow."],
+    starter: C`string digits = Console.ReadLine() ?? "";
+int total = int.Parse(Console.ReadLine() ?? "0");
+
+// your code here
+`,
+    examples: [{ stdin: "12530\n47", out: "Readings: 1\nFirst: 12 + 5 + 30" }, { stdin: "12530\n48", out: "Misprint" }],
+    hidden: [{ stdin: "7\n7", out: "Readings: 1\nFirst: 7" }, { stdin: "1111\n22", out: "Readings: 1\nFirst: 11 + 11" }, { stdin: "1111\n13", out: "Readings: 3\nFirst: 1 + 1 + 11" }, { stdin: "0123\n6", out: "Misprint" }, { stdin: "10203\n33", out: "Readings: 1\nFirst: 10 + 20 + 3" }, { stdin: "12345\n12345", out: "Misprint" }, { stdin: "31415926535897932384626433\n175", out: "Readings: 56\nFirst: 3 + 1 + 4 + 1 + 5 + 9 + 2 + 6 + 5 + 3 + 5 + 8 + 9 + 7 + 9 + 3 + 2 + 3 + 8 + 4 + 6 + 2 + 64 + 3 + 3" }],
+    hints: ["Choose the first price: 1, 2, 3 or 4 digits. What is left is the same puzzle, with fewer digits and a smaller total.",
+      "Try each length in turn, go deeper, and take the price off your list again before you try the next length. That is also the order the second part asks for.",
+      "Turn back at once if a price begins with 0 or is larger than what is left of the total. You can also turn back if even the smallest cut of the remaining digits, one digit at a time, is too much: keep the sum of the digits from each place on."],
+    answer: C`// Pattern: backtracking, cut off as soon as the rest cannot fit the total.
+// Cost: exponential at worst, up to 2^(n - 1) cuts; the total cuts most of it.
+string digits = Console.ReadLine() ?? "";
+int total = int.Parse(Console.ReadLine() ?? "0");
+
+int[] least = new int[digits.Length + 1];       // the least the digits from here on can add up to
+for (int i = digits.Length - 1; i >= 0; i--) least[i] = least[i + 1] + digits[i] - '0';
+
+int readings = 0;
+string first = "";
+var prices = new List<int>();
+Cut(0, total);
+Console.WriteLine(readings == 0 ? "Misprint" : $"Readings: {readings}\nFirst: {first}");
+
+void Cut(int at, int left)
+{
+    if (at == digits.Length)
+    {
+        if (left == 0 && readings++ == 0) first = string.Join(" + ", prices);
+        return;
+    }
+    if (digits[at] == '0' || least[at] > left) return;
+    int price = 0;
+    for (int end = at; end < digits.Length && end < at + 4; end++)
+    {
+        price = price * 10 + digits[end] - '0';
+        if (price > left) return;
+        prices.Add(price);
+        Cut(end + 1, left - price);
+        prices.RemoveAt(prices.Count - 1);
+    }
+}` };
+
+  (function () {
+    var read = C`
+// one helper a line, the numbers of the jobs they can do; or: made HELPERS JOBS SEED
+static List<int[]> Read()
+{
+    var helpers = new List<int[]>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        if (p[0] != "made")
+        {
+            helpers.Add(p.Select(int.Parse).ToArray());
+            continue;
+        }
+        int n = int.Parse(p[1]), jobs = int.Parse(p[2]);
+        int[] can = Made(n * jobs, int.Parse(p[3]), 0, 99);
+        for (int h = 0; h < n; h++) helpers.Add(Enumerable.Range(1, jobs).Where(j => can[h * jobs + j - 1] < 30 || j == h + 1).ToArray());
+    }
+    return helpers;
+}
+` + GEN;
+    B["k-d3b-helpers"] = { unit: "D3B", lesson: "D3.10", kind: "algorithm", title: "As few helpers as possible", tier: "core", minutes: 30,
+      concepts: ["every-subset", "walk-bits"], requires: ["bitwise", "bitmasks", "affordable-cost"],
+      statement: ["A school fair has jobs numbered from 1 to `jobs`, at most 30. At most 18 people offer to help, and each says which jobs they can do. A **team** is a choice of helpers that can do every job between them; a helper may do several jobs. The first line is `jobs`, then the starter reads the helpers.", { ol: [
+        "Print `Smallest team: N`, the fewest helpers that make a team, or `No team` if all of them together cannot do every job. In that case print nothing else.",
+        "Print `Teams of that size: T`.",
+        "Print `Needed: ` and the helpers, numbered from 1 in the order of the input, who are in **every** team of that size, with spaces between them, or `Needed: nobody`."
+      ] }, "The largest test has 18 helpers and 24 jobs."],
+      starter: C`int jobs = int.Parse(Console.ReadLine() ?? "1");
+var helpers = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "4\n1 2\n3\n2 3 4\n1 4", out: "Smallest team: 2\nTeams of that size: 2\nNeeded: 3" }, { stdin: "3\n1\n1 2", out: "No team" }],
+      hidden: [{ stdin: "1\n1\n1\n1", out: "Smallest team: 1\nTeams of that size: 3\nNeeded: nobody" }, { stdin: "30\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n16 17 18 19 20 21 22 23 24 25 26 27 28 29 30\n30\n1 30", out: "Smallest team: 2\nTeams of that size: 1\nNeeded: 1 2" }, { stdin: "5\n1 2\n3 4\n5\n1 2 5\n2 3 4", out: "Smallest team: 2\nTeams of that size: 2\nNeeded: 4" }, { stdin: "3\n1 2 3\n1 2 3\n1 2", out: "Smallest team: 1\nTeams of that size: 2\nNeeded: nobody" }, { stdin: "24\nmade 18 24 2", out: "Smallest team: 5\nTeams of that size: 112\nNeeded: nobody" }],
+      hints: ["18 helpers make 262,144 possible groups. You can afford to look at each of them once, but not to go through all the helpers of each one again.",
+        "A group is a number with one bit for each helper; what a group can do is a number with one bit for each job.",
+        "can[group] = can[group & (group - 1)] | does[the lowest helper in group]: the smaller group has been worked out before. For the last part, keep the & of all the teams of the smallest size."],
+      answer: C`// Pattern: every subset as a bitmask, each built from a smaller one in one step.
+// Cost: O(2^h) time and space for h helpers.
+int jobs = int.Parse(Console.ReadLine() ?? "1");
+var helpers = Read();
+
+int everything = (1 << jobs) - 1;
+int[] does = helpers.Select(list => list.Aggregate(0, (mask, job) => mask | 1 << (job - 1))).ToArray();
+
+int[] can = new int[1 << helpers.Count];
+int smallest = int.MaxValue, teams = 0, always = 0;
+for (int group = 1; group < can.Length; group++)
+{
+    can[group] = can[group & (group - 1)] | does[System.Numerics.BitOperations.TrailingZeroCount(group)];
+    if (can[group] != everything) continue;
+    int size = System.Numerics.BitOperations.PopCount((uint)group);
+    if (size < smallest) (smallest, teams, always) = (size, 0, group);
+    if (size > smallest) continue;
+    teams++;
+    always &= group;
+}
+
+if (teams == 0) Console.WriteLine("No team");
+else
+{
+    var needed = Enumerable.Range(1, helpers.Count).Where(h => (always >> (h - 1) & 1) == 1);
+    Console.WriteLine($"Smallest team: {smallest}");
+    Console.WriteLine($"Teams of that size: {teams}");
+    Console.WriteLine("Needed: " + (always == 0 ? "nobody" : string.Join(" ", needed)));
+}
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// the rows, an empty line, then one sign a line
+static (int[][] Grid, List<(int Row, int Col, int LowRow, int LowCol)> Signs) Read()
+{
+    var grid = new List<int[]>();
+    while (Console.ReadLine() is string row && row != "") grid.Add(row.Split(' ').Select(int.Parse).ToArray());
+    var signs = new List<(int, int, int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        int[] p = line.Split(' ').Select(x => int.Parse(x) - 1).ToArray();
+        signs.Add((p[0], p[1], p[2], p[3]));
+    }
+    return (grid.ToArray(), signs);
+}
+`;
+    B["k-d3b-signs"] = { unit: "D3B", lesson: "D3.9", kind: "algorithm", title: "Greater than its neighbour", tier: "stretch", minutes: 35,
+      concepts: ["tightest-first", "cut-branches"], requires: ["try-undo", "grid", "bitmasks"],
+      statement: ["A puzzle has n rows and n columns, at most 7. Every row and every column must hold each of the numbers 1 to n once. Some squares are filled in already, and between some squares stands a sign that says which of the two is greater. The starter reads the rows, with 0 for an empty square, and the signs: `A B C D` says that row A, column B holds a greater number than row C, column D. Both are counted from 1.", { ol: [
+        "Print the finished puzzle, one row a line with spaces between the numbers.",
+        "If it cannot be finished, print `No solution`."
+    ] }, "No test has more than one solution. In the largest, filling the squares from left to right and top to bottom takes too long: think about which square to fill next."],
+      starter: C`var (grid, signs) = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "0 0 0\n0 0 0\n0 0 0\n\n1 1 1 2\n1 2 1 3\n2 1 2 2\n2 3 2 1", out: "3 2 1\n2 1 3\n1 3 2" }, { stdin: "1 0\n0 0\n\n2 2 1 2", out: "No solution" }],
+      hidden: [{ stdin: "1", out: "1" }, { stdin: "0\n", out: "1" }, { stdin: "1 1\n0 0", out: "No solution" }, { stdin: "0 0 4 0\n0 0 0 0\n0 1 0 0\n0 0 0 0\n\n2 3 3 3\n2 1 2 2\n1 3 2 3\n4 2 3 2", out: "1 3 4 2\n4 2 3 1\n3 1 2 4\n2 4 1 3" }, { stdin: "0 0 0 0 0 0 0\n0 0 0 0 0 0 0\n3 7 0 6 0 0 0\n0 6 0 0 0 0 2\n0 0 0 0 0 0 7\n4 0 0 5 0 0 1\n0 4 3 0 6 0 0\n\n2 4 2 3\n6 1 7 1\n7 4 7 3\n2 2 1 2\n4 4 4 5\n3 6 2 6\n5 4 5 5\n6 1 6 2\n6 4 5 4\n6 3 7 3", out: "6 2 7 1 5 4 3\n7 5 1 2 4 3 6\n3 7 2 6 1 5 4\n1 6 5 4 3 7 2\n5 1 4 3 2 6 7\n4 3 6 5 7 2 1\n2 4 3 7 6 1 5" }],
+      hints: ["For any empty square you can list the numbers it may still hold: not used in its row or column, and right by every sign to a square that is filled.",
+        "Before each step look at ALL the empty squares and take the one with the fewest possible numbers. With 0 possible you turn back at once; with 1 there is nothing to guess.",
+        "Keep one set of used numbers for each row and each column, as bits. Put a number in, go deeper, and take it out of the square and of both sets when you come back. The numbers filled in at the start can clash as well: check them first."],
+      answer: C`// Pattern: backtracking that always fills the tightest square next.
+// Cost: exponential at worst; each step looks at all n² squares, but good
+// puzzles need few steps.
+var (grid, signs) = Read();
+
+int n = grid.Length, all = (1 << n) - 1;
+int[] inRow = new int[n], inCol = new int[n];
+var seen = new List<(int Row, int Col, bool Greater)>[n, n];
+bool possible = true;
+for (int r = 0; r < n; r++)
+    for (int c = 0; c < n; c++)
+    {
+        seen[r, c] = [];
+        if (grid[r][c] == 0) continue;
+        int bit = 1 << (grid[r][c] - 1);
+        if (((inRow[r] | inCol[c]) & bit) != 0) possible = false;
+        inRow[r] |= bit;
+        inCol[c] |= bit;
+    }
+foreach (var (row, col, lowRow, lowCol) in signs)
+{
+    seen[row, col].Add((lowRow, lowCol, true));
+    seen[lowRow, lowCol].Add((row, col, false));
+    int high = grid[row][col], low = grid[lowRow][lowCol];
+    if (high > 0 && low > 0 && high < low) possible = false;
+}
+
+if (possible && Fill())
+    foreach (int[] row in grid) Console.WriteLine(string.Join(" ", row));
+else Console.WriteLine("No solution");
+
+bool Fill()
+{
+    int row = -1, col = -1, choices = 0, fewest = n + 1;
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+        {
+            if (grid[r][c] != 0) continue;
+            int can = Possible(r, c), count = System.Numerics.BitOperations.PopCount((uint)can);
+            if (count < fewest) (row, col, choices, fewest) = (r, c, can, count);
+        }
+    if (row < 0) return true;                   // no empty square is left
+    for (; choices != 0; choices &= choices - 1)
+    {
+        int bit = choices & -choices;
+        grid[row][col] = System.Numerics.BitOperations.TrailingZeroCount(bit) + 1;
+        inRow[row] |= bit;
+        inCol[col] |= bit;
+        if (Fill()) return true;
+        grid[row][col] = 0;
+        inRow[row] ^= bit;
+        inCol[col] ^= bit;
+    }
+    return false;
+}
+
+// bit v - 1 is 1 when v may stand here
+int Possible(int r, int c)
+{
+    int can = all & ~(inRow[r] | inCol[c]);
+    foreach (var (row, col, greater) in seen[r, c])
+    {
+        int other = grid[row][col];
+        if (greater) can &= other == 0 ? ~1 : all << other;
+        else can &= other == 0 ? all >> 1 : (1 << (other - 1)) - 1;
+    }
+    return can;
+}
+` + read };
+  })();
+
+  (function () {
+    var read = C`
+// one cable a line, "A B PRICE"; or: made VILLAGES CABLES SEED
+static List<(int A, int B, int Price)> Read()
+{
+    var cables = new List<(int, int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        if (p[0] != "made")
+        {
+            cables.Add((int.Parse(p[0]), int.Parse(p[1]), int.Parse(p[2])));
+            continue;
+        }
+        int n = int.Parse(p[1]), m = int.Parse(p[2]), seed = int.Parse(p[3]);
+        int[] a = Made(m, seed, 0, n - 1), step = Made(m, seed + 1, 1, n - 1), price = Made(m + n, seed + 2, 1_000, 99_999);
+        for (int i = 0; i < m; i++) cables.Add((a[i], (a[i] + step[i]) % n, price[i]));
+        for (int i = 1; i < n; i++) cables.Add((i - 1, i, price[m + i]));
+    }
+    return cables;
+}
+` + GEN;
+    B["k-d3b-planb"] = { unit: "D3B", lesson: "D3.7", kind: "algorithm", title: "Plan B for the cables", tier: "stretch", minutes: 35,
+      concepts: ["cut-rule", "spanning-trees"], requires: ["kruskal", "graphs", "disjoint-sets", "affordable-cost"],
+      statement: ["A council wants cables that link all its villages, directly or through others, with **no cable to spare**: take any one away and a village is cut off. It must hand in two different plans, the cheapest and the next one. The first line is the number of villages, numbered from 0; the starter reads the cables that could be laid. There are enough of them to link every village, and two may join the same pair.", { ol: [
+        "Print `Plan A: T`, the price of a cheapest plan.",
+        "Print `Plan B: T`, the least price of a plan that uses a different set of cables. It may cost the same as plan A. If there is only one plan, print `Plan B: none`.",
+        "Print `Same price: yes` or `Same price: no`; leave this line out if there is only one plan."
+      ] }, "The largest test has 300 villages and about 6,000 cables."],
+      starter: C`int villages = int.Parse(Console.ReadLine() ?? "1");
+var cables = Read();
+
+// your code here
+` + read,
+      examples: [{ stdin: "4\n0 1 4\n1 2 3\n2 0 6\n2 3 9\n1 3 11", out: "Plan A: 16\nPlan B: 18\nSame price: no" }, { stdin: "3\n0 1 5\n1 2 5", out: "Plan A: 10\nPlan B: none" }],
+      hidden: [{ stdin: "3\n0 1 5\n1 2 5\n2 0 5", out: "Plan A: 10\nPlan B: 10\nSame price: yes" }, { stdin: "2\n0 1 8\n1 0 3\n0 1 12", out: "Plan A: 3\nPlan B: 8\nSame price: no" }, { stdin: "5\n0 1 1\n1 2 10\n2 3 1\n3 4 1\n4 0 12\n1 3 11", out: "Plan A: 13\nPlan B: 14\nSame price: no" }, { stdin: "1", out: "Plan A: 0\nPlan B: none" }, { stdin: "300\nmade 300 6000 14", out: "Plan A: 1174037\nPlan B: 1174046\nSame price: no" }],
+      hints: ["How far must plan B be from plan A? Try it by hand on the first example: it is enough to exchange a single cable.",
+        "Add a cable that plan A does not use, and there is one loop. Which cable of that loop would you take out to pay as little as possible?",
+        "You need the dearest cable on the way between any two villages in plan A. Walk through plan A once from every village and write it down: 300 walks. Then try every unused cable: price of plan A + its price - that dearest one."],
+      answer: C`// Pattern: a minimum spanning tree, then the best single exchange: a new cable
+// goes in, and the dearest one of the loop it makes goes out.
+// Cost: O(m log m + n²) time for m cables and n villages, O(n² + m) space.
+int villages = int.Parse(Console.ReadLine() ?? "1");
+var cables = Read();
+cables.Sort((x, y) => x.Price.CompareTo(y.Price));
+
+int[] parent = Enumerable.Range(0, villages).ToArray();
+var tree = new List<(int To, int Price)>[villages];
+for (int i = 0; i < villages; i++) tree[i] = [];
+var unused = new List<(int A, int B, int Price)>();
+long planA = 0;
+foreach (var (a, b, price) in cables)
+{
+    int x = Find(a), y = Find(b);
+    if (x == y) { unused.Add((a, b, price)); continue; }
+    parent[x] = y;
+    planA += price;
+    tree[a].Add((b, price));
+    tree[b].Add((a, price));
+}
+
+int[,] dearest = new int[villages, villages];
+for (int from = 0; from < villages; from++)
+{
+    var walk = new Stack<(int At, int Before)>([(from, -1)]);
+    while (walk.TryPop(out var now))
+        foreach (var (to, price) in tree[now.At])
+            if (to != now.Before)
+            {
+                dearest[from, to] = Math.Max(dearest[from, now.At], price);
+                walk.Push((to, now.At));
+            }
+}
+
+long planB = long.MaxValue;
+foreach (var (a, b, price) in unused) planB = Math.Min(planB, planA + price - dearest[a, b]);
+
+Console.WriteLine($"Plan A: {planA}");
+Console.WriteLine(unused.Count == 0 ? "Plan B: none" : $"Plan B: {planB}\nSame price: {(planA == planB ? "yes" : "no")}");
+
+int Find(int x)
+{
+    while (parent[x] != x) x = parent[x] = parent[parent[x]];
+    return x;
+}
+` + read };
+  })();
+
+  /* ================================================================
      D3C · Dynamic programming and text
      ================================================================ */
   var D = {};
@@ -1185,5 +1871,6 @@ Console.WriteLine(longest == 0 ? "Too cold" : $"Longest: {longest}\nDays {from} 
   })();
 
   K.add({ katas: A });
+  K.add({ katas: B });
   K.add({ katas: D });
 })();
