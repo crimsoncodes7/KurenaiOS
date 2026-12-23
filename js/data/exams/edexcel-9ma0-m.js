@@ -444,7 +444,7 @@
       { id: "m.suvat-vector",
         rules: [
           "$\\mathbf{v} = \\mathbf{u} + \\mathbf{a}t$ and $\\mathbf{r} = \\mathbf{r}_0 + \\mathbf{u}t + \\frac{1}{2}\\mathbf{a}t^2$. Do not forget $\\mathbf{r}_0$ when the particle does not start at $O$.",
-          "There is no vector form of $v^2 = u^2 + 2as$.",
+          "Do not put vectors into $v^2 = u^2 + 2as$: find $t$ first, or use the formula on one component at a time.",
           "Use one component to find $t$, then put this $t$ into the other component.",
           "Moving parallel to $\\mathbf{j}$: the $\\mathbf{i}$-component of $\\mathbf{v}$ is zero. Moving in the direction of $\\mathbf{i} + \\mathbf{j}$: the components are equal AND positive.",
           "Speed, distance and bearing come last: find the vector first, then use Pythagoras or $\\tan^{-1}$."],
