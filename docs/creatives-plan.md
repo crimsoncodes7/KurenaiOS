@@ -20,7 +20,7 @@ decisions A–G with three adjustments.
   proven itself. The in-app sketchbook, writing desk and drills come
   first. External instructions name free apps:
   - Art: Autodesk Sketchbook, MediBang or ibisPaint;
-  - Editing: DaVinci Resolve for iPad, CapCut or Alight Motion;
+  - Editing: DaVinci Resolve for iPad (decided 23 December 2026, §2.3);
   - Design: Figma or Canva.
 
   Procreate, Clip Studio, Affinity and LumaFusion are optional upgrades,
@@ -162,8 +162,11 @@ only at the end of a stage. Sizes assume 20–30 minutes a day.
 - shot lists;
 - the theory cards.
 
-The editing itself happens in DaVinci Resolve for iPad (free), CapCut or
-Alight Motion. **Photo** is an optional later module.
+**Decided 23 December 2026: the lessons teach DaVinci Resolve for iPad**, its
+free version, and no other app. Before Editing is written, verify the current
+free tier on the iPad first: which pages and menus it has, and what needs the
+paid version. Nothing for Editing is built yet (not the beat map, not the
+storyboard). **Photo** is an optional later module.
 
 ### 2.4 Writing (the Writing Desk; no external app)
 

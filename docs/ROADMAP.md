@@ -42,8 +42,13 @@ record of what was asked for and decided. **What is left:**
    graphics, is ON HOLD at the user's word, 23 December 2026: no storage for Unity); Mind P1 Ethics and X3
    Happiness (5.9); Japanese F3 to F6 (5.5); Creatives from Editing 1 (5.7). The full Companions (5.8) are
    all built: F201, CS Papers 1 and 2, Maths Papers 1 to 3.
-3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23.
-4. **Parked:** the table near the end.
+3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23. Editing's lessons will
+   teach DaVinci Resolve for iPad (decided 23 December 2026; verify its current
+   free-tier pages and menus before writing).
+4. **Next piece of infrastructure: the state document from `localStorage` to
+   IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until
+   Phase 6 (`kos-qol-22`) is merged, then it is done in this Christmas holiday.
+5. **Parked:** the table near the end.
 
 ---
 
