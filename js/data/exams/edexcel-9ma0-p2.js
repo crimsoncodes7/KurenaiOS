@@ -706,7 +706,7 @@
             ["Add the two expansions", "M1", ""],
             ["$5 + 2x + \\dfrac72 x^2 + \\ldots$", "A1", "Check: $f(0) = \\frac{10}{2} = 5$"],
             ["$|x| < 1$", "B1", "The two ranges are $|x| < 1$ and $|x| < 2$: both must hold"]] },
-        { v: "D", t: "Estimate an integral that you cannot do exactly", m: 6,
+        { v: "D", t: "Use an expansion to estimate an integral", m: 6,
           q: "(a) Find the binomial expansion of $\\sqrt{1 + 4x^2}$, in ascending powers of $x$, up to and including the term in $x^4$. **(3)**\n\n(b) Hence find an estimate for $\\displaystyle\\int_0^{0.2} \\sqrt{1 + 4x^2}\\,\\mathrm{d}x$, giving your answer to 4 decimal places. **(3)**",
           steps: [["$1 + \\dfrac12\\left(4x^2\\right) + \\dfrac{\\frac12\\left(-\\frac12\\right)}{2!}\\left(4x^2\\right)^2$", "M1", "$4x^2$ takes the place of $x$ in the series"],
             ["$1 + 2x^2$", "A1", ""],
