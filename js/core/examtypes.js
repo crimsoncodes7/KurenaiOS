@@ -296,8 +296,10 @@
     return at;
   }
   /* a question's own mark, kept on its row, so Review can tell whether the
-     paper it rebuilds still asks the question that was answered */
-  function mark(id) { return num(String(id)).toString(36); }
+     paper it rebuilds still asks the question that was answered. Made of the
+     words asked and never of its id: most ids are places in a list, and new
+     content can stand in the same place */
+  function mark(q) { return num(JSON.stringify([q.ctx || "", q.parts.map(function (p) { return [p.marks, p.q]; })])).toString(36); }
   /* one question of each coded shape, with its number in the set (a shape
      since taken out leaves the others' numbers as they were) */
   function itemsOf(a, seed) {

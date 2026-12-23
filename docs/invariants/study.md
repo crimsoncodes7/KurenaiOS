@@ -277,8 +277,8 @@ Read this file before editing or testing anything in its domain.
     stamp in the last two days); starting or changing a plan pauses nothing.
     The plan ends after two whole days with no such rating, on its end date,
     with Stop, or for good with the rating that leaves nothing overdue and
-    the day's whole queue under the line (`settle`; on the first day, with
-    an empty queue), so later days ask for all their ordinary cards: a way through the queue and never round it. Signed in, the
+    the day's whole queue under the line, or nothing due at all (`settle`;
+    on the first day only the second), so later days ask for all their ordinary cards: a way through the queue and never round it. Signed in, the
     backlog drain waits for this load's first pull (`KOS.cloudsync.settled`)
     and, after a sleep, for one less than 45 minutes old, since the queue
     here may be days old and the HP it took would sync.

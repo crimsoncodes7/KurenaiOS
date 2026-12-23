@@ -306,7 +306,8 @@ Read this file before editing or testing anything in its domain.
     and never one twice running. A question added to a type seldom changes an
     early set (`draw`); a type taken out leaves the others' numbers, so a
     set's numbers may have a gap and no reader takes a number for a place. A
-    row also keeps which question it was (`item`, a short mark of its id),
+    row also keeps which question it was (`item`, a short mark of
+    the words asked, since an id can be a place in a list),
     and Review and the feedback pack show a rebuilt question only when every
     part's marks agree and it is that question. Reading writes nothing; zero
     Governor traffic (129).

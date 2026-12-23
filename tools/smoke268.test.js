@@ -98,6 +98,11 @@ step("C · the share", () => {
   K.srs.rate(K.srs.allCards().filter((c) => !st().srs[c.key])[0].key, 2);
   eq([st().catchup, C.active()], [null, false], "the rating that clears the backlog ends the plan");
   at("2026-12-24"); K.srs.rate(K.srs.dueCards()[0].key, 3); eq([C.status(), C.todayCards().length], [null, 9], "one rated, the other nine still asked for"); at(DAY);
+  /* cleared on a later day in one long sitting, then a day off */
+  flow(120, 30, 7); C.start(7); C.status().cards.forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
+  at("2026-12-24"); const many = K.srs.dueCards(); many.forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
+  assert(many.length > 30, "more than the line in a day"); eq([K.srs.dueCount(), st().catchup], [0, null], "an empty queue ends it on any day");
+  at("2026-12-26"); eq(C.todayCards().length, K.srs.dueCount(), "later days ask for everything due"); at(DAY);
   /* a queue all due today ends when it is empty, not when it is merely short */
   queue(K, 40); Object.values(st().srs).forEach((m) => { m.due = DAY; m.last = "2026-12-10"; }); C.start(3); C.status().cards.forEach((c) => K.srs.rate(c.key, 3)); assert(C.active(), "day 1's share done is not the end");
   queue(K, 120); C.start(5); C.status().cards.forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });

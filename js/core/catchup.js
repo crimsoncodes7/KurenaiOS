@@ -89,11 +89,11 @@
     return Math.min(here, Math.max(even, Math.min(even * 2, need)));
   }
 
-  /* the backlog is through: nothing overdue is left and the day's whole
-     queue is back under the line. On the first day, when nothing is left at
-     all (a queue all due today has nothing overdue in it) */
+  /* the backlog is through: nothing is left at all, or, after the first day,
+     nothing overdue is and the day's whole queue is back under the line (on
+     the first, a queue all due today has nothing overdue in it) */
   function cleared(p, d, list, done) {
-    return d > p.start ? list.length + done <= limit() && !list.some(function (c) { return c.overdue > 0; }) : !list.length;
+    return !list.length || (d > p.start && list.length + done <= limit() && !list.some(function (c) { return c.overdue > 0; }));
   }
   /* asked by a rating (srs.js): a plan whose work is done ends for good, so
      tomorrow's ordinary cards are not made into a share of it */

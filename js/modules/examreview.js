@@ -229,10 +229,10 @@
       /* only the question that was marked, part by part: the content may have
          moved on since */
       return Object.assign({}, p, { questions: p.questions.filter(function (q) {
-        var mark = q.own ? KOS.examTypes.mark(q.own) : null;
+        var mark = q.id ? KOS.examTypes.mark(q) : null;
         return rows.filter(function (r) { return r.q === String(q.n) || r.q.indexOf(q.n + "(") === 0; }).length <= q.parts.length && q.parts.every(function (x) {
           var r = row[q.n + (x.label || "")], shape = x.shape || q.shape;
-          return !!r && r.max === x.marks && (r.item && mark ? r.item === mark : !r.shape || !shape || r.shape === shape);
+          return !!r && r.max === x.marks && (!r.item || !mark || r.item === mark) && (!r.shape || !shape || r.shape === shape);
         });
       }) });
     } catch (x) { return null; }

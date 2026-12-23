@@ -290,7 +290,7 @@ step("I · what the independent review found", () => {
   eq(K.examReview.paperFor(p1, e).questions.length, 1, "the same question is shown");
   const mock = (f) => { DD.itemsOfShape = (pid, id) => f(real(pid, id)); const n = K.examReview.paperFor(p1, e).questions.length; DD.itemsOfShape = real; return n; };
   eq(mock((l) => l.filter((q) => q.id !== hit.p.questions[0].id)), 0, "another question is not");
-  eq(mock((l) => l.map((q) => Object.assign({}, q, { id: q.id + "x" }))), 0, "even one with the same marks and parts");
+  eq(mock((l) => l.map((q) => Object.assign({}, q, { parts: q.parts.map((x, i) => (i ? x : Object.assign({}, x, { q: "Another question." }))) }))), 0, "even one in the same place with the same marks and parts");
   const back = JSON.parse(JSON.stringify(K.store.state.tracker)); assert(JSON.stringify(back).indexOf('"item":"') !== -1, "and it is kept");
   K.tracker.remove(e.id);
   /* a timed set with a number missing: every question in turn, one Finish, no error */
