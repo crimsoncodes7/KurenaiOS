@@ -14,8 +14,8 @@
     "arch": "arm64"
   },
   "source": {
-    "treeSha256": "d127ab17263c141145fdd37fe52ad0fc62a0a3eb3cf74583748f5d3ba0f0ac2c",
-    "gitCommit": "003945e98615ea06ccb92306c77d5c910adf70de",
+    "treeSha256": "3d6935d52a6b5d6088f8ee26c7c23a9ae28582b236be485c188861f211796812",
+    "gitCommit": "e3b2747dcba532330fc81b9366e9d20c5560df03",
     "dirty": false
   },
   "protected": {
@@ -27,7 +27,7 @@
       "tests/Indexer.Acceptance/FakeSource.cs": "1449c83e4ff24273354f6dfc1c025972c596263797ef1d78270890b2516b85ff",
       "tests/Indexer.Acceptance/Milestone1.cs": "925b9de95d755389a74b6c0d87406ea05af9ba27aa09f6d39dd80de3a4872d9d",
       "tests/Indexer.Acceptance/Milestone2.cs": "b3803282aef60e130c2ad97caecd60baeee26c2d2234c7fd8a5df357b638ac79",
-      "tests/Indexer.Acceptance/Milestone3.cs": "b1fb26e13661a6a4df3e53903ecb278581c755ffa179f6612ebee079cf627c8c",
+      "tests/Indexer.Acceptance/Milestone3.cs": "13bbdd477610534d840060988e98a87cd992c0214b52d244d7e61aa05579682f",
       "tests/Indexer.Acceptance/Milestone4.cs": "7a236af25d094064f786e68e52940acb8c32f3149928ed5bbc582d607af9fc80",
       ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
     }
@@ -37,20 +37,20 @@
       "id": "preflight",
       "ran": true,
       "exit": 0,
-      "ms": 119,
+      "ms": 133,
       "sdk": "10.0.302"
     },
     {
       "id": "restore",
       "ran": true,
       "exit": 0,
-      "ms": 918
+      "ms": 666
     },
     {
       "id": "build",
       "ran": true,
       "exit": 0,
-      "ms": 1029,
+      "ms": 809,
       "errors": 0,
       "warnings": 0
     },
@@ -58,8 +58,8 @@
       "id": "test",
       "ran": true,
       "exit": 0,
-      "ms": 1431,
-      "passed": 21,
+      "ms": 2941,
+      "passed": 22,
       "failed": 0,
       "skipped": 0
     }
@@ -99,7 +99,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "4 passed, 0 failed"
+          "note": "5 passed, 0 failed"
         }
       ]
     },
@@ -152,7 +152,7 @@
     }
   ],
   "failures": [],
-  "startedAt": "2026-12-23T15:23:15Z",
-  "finishedAt": "2026-12-23T15:23:19Z",
-  "reportSha256": "18891b68802daecd79f02bf07b92a5604e61b3c628e471e06c5dbc18b6c20f47"
+  "startedAt": "2026-12-23T15:54:37Z",
+  "finishedAt": "2026-12-23T15:54:43Z",
+  "reportSha256": "b070584680da3491fd59fee3959169d8bdfbc3b39037823a29b27b294f16cb82"
 }

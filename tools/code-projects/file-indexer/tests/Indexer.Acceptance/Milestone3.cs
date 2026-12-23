@@ -39,6 +39,40 @@ public class Milestone3
     }
 
     [Fact]
+    public async Task No_count_is_lost_when_eight_workers_finish_together()
+    {
+        const int workers = 8, files = 400, rounds = 600;
+        for (int round = 1; round <= rounds; round++)
+        {
+            Func<Task> together = GroupsOf(workers);      // eight reads end at the same moment
+            var source = new FakeSource(FakeSource.Names(files))
+            {
+                DuringRead = async (path, _) => { await together(); if (path[^1] is '0' or '5') throw new IOException("bad"); }
+            };
+            var reports = new Reports();
+            IndexResult result = await new FileIndexer(source, new() { Workers = workers, Capacity = 2 * workers }).RunAsync(reports).OrFail("the run ends, with eight reads under way together");
+            Assert.Equal((320, 80), (result.Files, result.Failures.Count));
+            Assert.Equal(Enumerable.Range(1, files), reports.All.Select(r => r.Done).Order());
+        }
+    }
+
+    private static Func<Task> GroupsOf(int size)
+    {
+        var key = new Lock();
+        TaskCompletionSource gate = Waiting.Gate();
+        int here = 0;
+        return () =>
+        {
+            lock (key)
+            {
+                TaskCompletionSource mine = gate;
+                if (++here == size) { here = 0; gate = Waiting.Gate(); mine.SetResult(); }
+                return mine.Task;
+            }
+        };
+    }
+
+    [Fact]
     public async Task Any_other_exception_ends_the_run_and_does_not_hang_the_producer()
     {
         FakeSource source = Failing(200, _ => new InvalidOperationException("a bug"));
