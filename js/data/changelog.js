@@ -10,6 +10,14 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-companions-1"], d: "2026-12-23", t: "Every exam's Companion, memory, and algorithms", p: [
+    "Every exam you sit now has a full Companion: Computer Science Papers 1 and 2, Maths Papers 1 to 3 and IT F201. Each kind of question is worked with its marks, then practised.",
+    "Predicted papers can now be made for all of them.",
+    "Mind has a third unit, Learning and memory: 16 lessons, and three memory labs you try on yourself.",
+    "Code has Module D2, Concurrency and parallelism (10 lessons and a file indexer in Rider), and Module D3, Algorithms and problem solving (16 lessons and a timetable solver).",
+    "The interview ladder: thirty graded problems on Code's Katas page, from warm-up to stretch.",
+    "The Study bar fits an iPad held upright, and the Companion's list of questions fills the page.",
+    "The app starts lighter: Japanese lessons load when you open them."], open: ["Open Exams", "exams"] },
   { v: ["kos-inksync-1"], d: "2026-12-22", t: "Quieter handwriting sync", p: [
     "Handwriting syncs once after you write, then stops. It was sending the same pages again and again in the background.",
     "Reorder a notebook's pages, or change its paper, and your other devices follow."] },

@@ -15,7 +15,24 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-inksync-1` (22 December 2026, main c699ed93; immutable
+- Latest release: sw `kos-companions-1` (23 December 2026, main MAINSHA; immutable
+  IMMUTABLE). Branch `feat/overnight-queue-dec23`;
+  smoke261–266, gate 246, invariants 127, 130, 141 and 168:
+  **every exam's Companion, Mind Y1, and Code's D2 and D3.** Each section was
+  written by one agent and checked by another. The Exams Companions are full for
+  every paper sat: OCR F201 (15 leaves, 85 question shapes, 397 worked
+  variations, 179 practice questions), CS Paper 1 (57, 139, 563, 464), Maths
+  Pure for Papers 1 and 2 (62, 160, 603, 477) and Maths Paper 3 (27, 65, 242,
+  208); the Companion index gives each unit a full-width card. Mind Y1,
+  Learning and memory: 16 lessons and three memory labs. Code D2, Concurrency
+  and parallelism: 10 lessons and the Rider project A parallel file indexer;
+  D3, Algorithms and problem solving: 16 lessons, a timetable solver and the
+  interview ladder, thirty katas. Every C# program was run against .NET.
+  Japanese's lessons load on first use (`content-ja`); the Study bar fits an
+  upright iPad.
+  KNOWN LIMITS: (1) Not tried on a real iPad. (2) D3's large hidden cases were
+  timed on a Mac only. (3) The file indexer was built and tested on macOS only.
+- Previous release: sw `kos-inksync-1` (22 December 2026, main c699ed93; immutable
   https://c06a26f3.kurenai-os.pages.dev). Branch `fix/ink-sync-loop`; smoke260, gate 240,
   invariant 136: **handwriting sync settles.** The cloud showed 125,000
   uploads to `kos_ink` in six days: Postgres jsonb returns keys in another

@@ -115,10 +115,10 @@ topics and a tick when done.
   clock, answer on screen or by hand, then mark it part by part. The attempt can
   be exported for feedback from an AI of your choosing, and the reply brought
   back in.
-- For **Computer Science Paper 2**, a complete **Companion**: every type of
-  exam question explained, worked several ways with the marks shown, common
-  traps from the examiners' own reports, practice sets and predicted papers.
-  Paper 1 has part of one. All of it is original, written for this app. Real
+- For **every exam you sit** (Computer Science Papers 1 and 2, Maths Papers 1
+  to 3 and IT F201), a complete **Companion**: every type of exam question
+  explained, worked several ways with the marks shown, common traps, practice
+  sets and predicted papers. All of it is original, written for this app. Real
   exam questions appear only as references.
 
 **Error Log.** Mistakes in one place, from quizzes, papers or your own notes.
@@ -265,7 +265,10 @@ A complete programming course, treated as another study subject.
   projects** build a text adventure, a shop, a revision planner and more.
 - **Tracks** add depth. Track 1 covers databases (SQL), connecting to them
   from C#, web requests and building a web API. Track 2 builds real desktop
-  apps.
+  apps. Track 3 puts AI into .NET apps.
+- **Modules** go further into the core path: advanced C#, concurrency, and
+  algorithms with an interview ladder of thirty problems. There is also a
+  **Python path**, with data analysis and AI after it.
 - **Tasks run in the app.** You type code, press run and the app tells you
   whether it passes. It explains compile errors in plain words and gives
   hints. Your code runs only on your own device, in a sealed box with no
@@ -459,8 +462,6 @@ dark setting. Every screen is built to be read with a keyboard and a screen read
 
 - More units for **Japanese** (the next is "Things and places"), **Mind** and
   **Creatives**, and a reader for learning Japanese from real media.
-- The full **exam Companion** for the remaining papers, one at a time: the rest
-  of Computer Science Paper 1, then Maths and IT.
-- Further **Code tracks** and a Python path.
+- Further **Code tracks**, with games and graphics likely next.
 
 The detailed plan lives in `docs/ROADMAP.md`.
