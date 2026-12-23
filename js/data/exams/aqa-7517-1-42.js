@@ -770,7 +770,7 @@
             try: [{ "grid": { "cols": ["Infix", "RPN"], "rows": [["15 - 2 * 4", "15 2 4 * -"], ["(18 - 3) / 5", "18 3 - 5 /"], ["(7 + 5) / 4 - 1", "7 5 + 4 / 1 -"], ["30 - (4 + 6) * 2", "30 4 6 + 2 * -"]], "given": [[0, 0], [1, 0], [2, 0], [3, 0]], "cap": "Put one space between items." } }],
             q: "Represent the infix expression `8 - 6 / 2 + 5` in Reverse Polish notation.",
             steps: [["`6 2 /` appears together: the division is done first.", "MP1", "The highest precedence"],
-              ["`8 6 2 / - 5 +`", "MP2", "8, 6, 2, 5 in their original order; − before the 5 and + after it", { "items": [{ "tree": ["+", ["−", "8", ["÷", "6", "2"]], "5"] }], "cap": "The expression as a tree. A post-order traversal reads 8 6 2 ÷ − 5 +." }]],
+              ["`8 6 2 / - 5 +`", "MP2", "8, 6, 2, 5 in their original order; − before the 5 and + after it", { "items": [{ "tree": ["+", ["-", "8", ["/", "6", "2"]], "5"] }], "cap": "The expression as a tree. A post-order traversal reads 8 6 2 / - 5 +." }]],
             methods: [{ name: "Bracket, then move", rec: true, when: "Quickest on paper, and it shows the order of the operations.", slip: "Missing out the outer brackets makes it unclear where the last operator goes.", lines: [["Bracket fully: `((8 - (6 / 2)) + 5)`", ""], ["Move each operator to its closing bracket: `(6 2 /)`, then `(8 6 2 / -)`", "MP1"], ["then `8 6 2 / - 5 +`, without the brackets", "MP2"]] },
               { name: "Expression tree", when: "Useful when the question gives, or has already asked for, a tree.", lines: [["The last operation, +, is the root; its left child is − with children 8 and /; its right child is 5.", ""], ["Post-order traversal (left, right, node): 8, then `6 2 /`", "MP1"], ["then −, 5, + : `8 6 2 / - 5 +`", "MP2"]] },
               { name: "Operator stack", when: "How a program does it. Output operands at once; hold each operator on a stack until one of lower or equal precedence arrives.", slip: "Forgetting to output the operators still on the stack at the end.", lines: [["Output 8; push −; output 6; push / (higher than −); output 2.", ""], ["+ arrives: pop and output /, then −. Push +.", "MP1"], ["Output 5; pop and output +: `8 6 2 / - 5 +`", "MP2"]] }] },
@@ -851,7 +851,116 @@
       [2, 3, "The infix expression `(4 + 6) * 2` needs brackets. Write it, and `4 + 6 * 2`, in Reverse Polish notation, and explain why neither needs brackets in that form.", ["`4 6 + 2 *` (1)", "`4 6 2 * +` (1)", "The position of each operator shows which two values it acts on, so the order of evaluation is already fixed (1)"], { arch: "cs.rpn" }],
       [3, 3, "Represent the infix expression `(p + q) * (r - s) / t` in Reverse Polish notation.", ["`p q +` and `r s -` (1)", "`p q + r s - *` (1)", "`p q + r s - * t /` (1)"], { arch: "cs.rpn" }],
       [3, 4, "Evaluate `24 10 2 3 * - /` using a stack. Give the contents of the stack just before the first operator, and after each operator.", ["Before `*`: 24, 10, 2, 3 (1)", "After `*`: 24, 10, 6 (1)", "After `-`: 24, 4 (1)", "After `/`: 6 (1)"], { arch: "cs.rpn-stack" }],
-      [3, 4, "The figure shows an expression tree. State the traversal that produces Reverse Polish notation from it, write down the Reverse Polish expression, and evaluate it.", ["Post-order (1)", "`1 5 + 3 *` as the first part (1)", "`1 5 + 3 * 8 4 / -` (1)", "16 (1)"], { arch: "cs.rpn", fig: { "items": [{ "tree": ["−", ["×", ["+", "1", "5"], "3"], ["÷", "8", "4"]] }] } }]
+      [3, 4, "The figure shows an expression tree. State the traversal that produces Reverse Polish notation from it, write down the Reverse Polish expression, and evaluate it.", ["Post-order (1)", "`1 5 + 3 *` as the first part (1)", "`1 5 + 3 * 8 4 / -` (1)", "16 (1)"], { arch: "cs.rpn", fig: { "items": [{ "tree": ["-", ["*", ["+", "1", "5"], "3"], ["/", "8", "4"]] }] } }]
+    ]
+  };
+
+  /* ================= 4.3.6.1 Dijkstra's shortest path algorithm ================= */
+  function dijkstra(n, out) {
+    return ["Q ← empty priority queue", "FOR C ← 1 TO " + n, "  D[C] ← 100", "  P[C] ← -1", "  ADD C TO Q", "ENDFOR", "D[1] ← 0", "WHILE Q NOT EMPTY",
+      "  U ← node in Q with the smallest D[U]", "  REMOVE U FROM Q", "  FOR EACH V IN Q WHERE AM[U, V] > 0", "    A ← D[U] + AM[U, V]", "    IF A < D[V] THEN",
+      "      D[V] ← A", "      P[V] ← U", "    ENDIF", "  ENDFOR", "ENDWHILE"].concat(out ? ["OUTPUT " + out] : []);
+  }
+  var LOCKS = { "w": 450, "h": 226, "items": [{ "node": "1", "at": [30, 110], "r": 17 }, { "node": "2", "at": [150, 30], "r": 17 }, { "node": "3", "at": [290, 30], "r": 17 }, { "node": "4", "at": [150, 190], "r": 17 }, { "node": "5", "at": [290, 190], "r": 17 }, { "node": "6", "at": [410, 110], "r": 17 },
+    { "edge": [1, 2], "label": "7" }, { "edge": [1, 4], "label": "3" }, { "edge": [2, 3], "label": "2" }, { "edge": [2, 4], "label": "2" }, { "edge": [2, 5], "label": "6" }, { "edge": [3, 5], "label": "1" }, { "edge": [3, 6], "label": "9" }, { "edge": [4, 5], "label": "8" }, { "edge": [5, 6], "label": "4" }] };
+  var PISTES = { "w": 340, "h": 226, "items": [{ "node": "A", "at": [30, 110], "r": 17 }, { "node": "B", "at": [150, 30], "r": 17 }, { "node": "C", "at": [150, 190], "r": 17 }, { "node": "D", "at": [300, 30], "r": 17 }, { "node": "E", "at": [300, 190], "r": 17 },
+    { "edge": ["A", "B"], "label": "6", "dir": true }, { "edge": ["A", "C"], "label": "2", "dir": true }, { "edge": ["C", "B"], "label": "3", "dir": true }, { "edge": ["B", "D"], "label": "1", "dir": true }, { "edge": ["C", "D"], "label": "7", "dir": true, "lpos": 0.3 }, { "edge": ["C", "E"], "label": "9", "dir": true }, { "edge": ["D", "E"], "label": "2", "dir": true }, { "edge": ["E", "B"], "label": "1", "dir": true, "lpos": 0.3 }] };
+  L["4.3.6.1"] = {
+    archetypes: [
+      { id: "cs.dijkstra",
+        rules: ["You are given the pseudo-code: follow it exactly. You are not asked to recall the steps.",
+          "The next node U is the one still in Q with the smallest D: the smallest TOTAL distance from the start, not the shortest edge.",
+          "Work out A for every neighbour still in Q and write it down, even when it does not improve D.",
+          "Update D and P together: D[V] ← A and P[V] ← U.",
+          "D[V] is the shortest distance from the start to V, a number. P[V] is the node before V on that shortest path: follow P back from the end to rebuild the route."],
+        traps: [{ text: "\"The output is the shortest route\" confuses D with P. D holds distances; the route has to be rebuilt from P." },
+          { text: "Adding only the edge, not D[U] + the edge: A is the whole distance from the start to V." }],
+        variations: [
+          { v: "A", t: "Complete the trace table", m: 7, fig: LOCKS, code: dijkstra(6, "D[6]"),
+            ctx: "The graph shows six locks on a canal network. Each weight is the time in minutes to travel between two locks. `AM` is the adjacency matrix of the graph, and 100 stands for infinity.",
+            try: [{ "grid": { "cols": ["U", "V", "A", "D[1]", "D[2]", "D[3]", "D[4]"], "rows": [["", "", "", "0", "100", "100", "100"], ["1", "2", "5", "", "5", "", ""], ["", "3", "1", "", "", "1", ""], ["3", "2", "4", "", "4", "", ""], ["", "4", "9", "", "", "", "9"], ["2", "4", "6", "", "", "", "6"], ["4", "", "", "", "", "", ""]], "given": [[0, 3], [0, 4], [0, 5], [0, 6], [1, 0], [3, 0], [5, 0], [6, 0]], "cap": "The same algorithm on a graph with four nodes. Edges: 1–2 weight 5, 1–3 weight 1, 2–3 weight 3, 2–4 weight 2, 3–4 weight 8. Fill in a value of D only when it changes." } }],
+            q: "Trace the algorithm for the graph in the figure, recording U, Q, V, A and the changes to the arrays `D` and `P`. State the output.",
+            steps: [["U takes the values 1, 4, 2, 3, 5, 6 in that order.", "MP1", "After node 1, node 4 (3) is nearer than node 2 (7)"],
+              ["The first two values of A are 7 and 3.", "MP2", "0 + 7 and 0 + 3"],
+              ["The remaining values of A are 5, 11, 7, 11, 8, 16, 12, and no more.", "MP3", "The second 11 does not improve D[5], but it is still calculated"],
+              ["`D[2]` is set to 7, then 5, and does not change again.", "MP4", "The route through node 4 is shorter than the direct edge"],
+              ["`D[5]` is set to 11, then 8; `D[6]` is set to 16, then 12.", "MP5", "Each improves once"],
+              ["The final `D` is 0, 5, 7, 3, 8, 12, so the output is 12.", "MP6", ""],
+              ["The final `P` is −1, 4, 2, 1, 3, 5.", "MP7", "The predecessor changes each time D does", T(["U", "Q", "V", "A", "D1", "D2", "D3", "D4", "D5", "D6", "P1", "P2", "P3", "P4", "P5", "P6"], [["", "1,2,3,4,5,6", "", "", "0", "100", "100", "100", "100", "100", "-1", "-1", "-1", "-1", "-1", "-1"], ["1", "2,3,4,5,6", "2", "7", "", "7", "", "", "", "", "", "1", "", "", "", ""], ["", "", "4", "3", "", "", "", "3", "", "", "", "", "", "1", "", ""], ["4", "2,3,5,6", "2", "5", "", "5", "", "", "", "", "", "4", "", "", "", ""], ["", "", "5", "11", "", "", "", "", "11", "", "", "", "", "", "4", ""], ["2", "3,5,6", "3", "7", "", "", "7", "", "", "", "", "", "2", "", "", ""], ["", "", "5", "11", "", "", "", "", "", "", "", "", "", "", "", ""], ["3", "5,6", "5", "8", "", "", "", "", "8", "", "", "", "", "", "3", ""], ["", "", "6", "16", "", "", "", "", "", "16", "", "", "", "", "", "3"], ["5", "6", "6", "12", "", "", "", "", "", "12", "", "", "", "", "", "5"], ["6", "empty", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]], [28, 84, 28, 34, 34, 34, 34, 34, 34, 34, 30, 30, 30, 30, 30, 30], "The completed trace. D and P are filled in only when they change; Q is the queue after U is removed.")]],
+            trap: "Taking node 2 second, because it is the next number, fixes D[2] at 7 before the shorter route through node 4 has been found." },
+          { v: "B", t: "Rebuild a route from P", m: 4,
+            code: ["Node  D   P", "----  --  --", "1     0   -1", "2     5   4", "3     7   2", "4     2   1", "5     11  3", "6     8   3", "7     13  5"],
+            q: "Dijkstra's algorithm has been run from node 1 of a graph with seven nodes. The table shows the final contents of the arrays `D` and `P`. State the shortest path from node 1 to node 7 and its length, and explain how you used `P`. Then state the weight of the edge between nodes 2 and 3.",
+            steps: [["Start at node 7 and follow the predecessors: P[7] = 5, P[5] = 3, P[3] = 2, P[2] = 4, P[4] = 1.", "MP1", "Stop at the node whose P is −1"],
+              ["Reversed: 1, 4, 2, 3, 5, 7.", "MP2", "From the start to the end"],
+              ["Its length is D[7] = 13.", "MP3", ""],
+              ["P[3] = 2, so D[3] = D[2] + the edge: 7 − 5 = 2.", "MP4", "A number the table never states"]] },
+          { v: "C", t: "What D and P are for", m: 3,
+            ctx: "A parcel firm runs Dijkstra's algorithm from its depot, node 1. The weights are driving times in minutes. At the end, `D[9]` is 34 and `P[9]` is 4.",
+            q: "State what each of these two values tells the firm, and explain why both arrays are needed to give a driver directions.",
+            steps: [["The shortest driving time from the depot to node 9 is 34 minutes.", "MP1", "NE. \"the time to node 9\": it is the SHORTEST"],
+              ["On the shortest path from the depot to node 9, node 4 is the one visited immediately before node 9.", "MP2", "The previous node on the shortest path"],
+              ["`D` gives only the total time; `P` is followed back from node 9 to the depot to find the sequence of nodes to drive through.", "MP3", "Number against route"]] },
+          { v: "D", t: "A directed graph", m: 5, fig: PISTES,
+            ctx: "The graph shows the ski runs between five points on a mountain. Runs can be followed only in the direction of the arrow. The weights are times in minutes.",
+            q: "Use Dijkstra's algorithm to find the shortest time from A to every other point. State the order in which the points are removed from the queue, show every value calculated for each point, and state the shortest path from A to E.",
+            steps: [["From A: B = 6, C = 2. C is removed next.", "MP1", "The smallest total so far"],
+              ["From C: B = 2 + 3 = 5 (replaces 6), D = 2 + 7 = 9, E = 2 + 9 = 11.", "MP2", ""],
+              ["From B: D = 5 + 1 = 6 (replaces 9). From D: E = 6 + 2 = 8 (replaces 11).", "MP3", "E → B is never used: B has already been removed from the queue"],
+              ["The order is A, C, B, D, E, and the shortest times are B 5, C 2, D 6, E 8.", "MP4", ""],
+              ["The shortest path to E is A, C, B, D, E.", "MP5", "Predecessors: E ← D ← B ← C ← A"]],
+            trap: "B cannot be reached from D, nor C from B: an edge in a directed graph is used only in the direction of its arrow." },
+          { v: "E", t: "One edge is closed", m: 4, fig: LOCKS,
+            ctx: "The graph shows six locks on a canal network, with times in minutes. The shortest path from lock 1 to lock 6 is 1, 4, 2, 3, 5, 6 and takes 12 minutes. The stretch between locks 3 and 5 is then closed.",
+            q: "Find the new shortest time and path from lock 1 to lock 6.",
+            steps: [["Locks 2, 3 and 4 are not affected: 5, 7 and 3 minutes.", "MP1", "None of their shortest paths used the edge 3–5"],
+              ["Lock 5 is now reached in 3 + 8 = 11 (from 4) or 5 + 6 = 11 (from 2): 11 minutes.", "MP2", "It was 8"],
+              ["Lock 6: 7 + 9 = 16 from lock 3, or 11 + 4 = 15 from lock 5.", "MP3", "Both compared"],
+              ["15 minutes, by 1, 4, 5, 6 (or 1, 4, 2, 5, 6, which takes the same time).", "MP4", "Either path is correct; the algorithm as given finds the first, as 11 < 11 is false"]] }
+        ] },
+      { id: "cs.shortest-path-use", title: "Shortest paths: applications, limits and why it works", match: "applications? of (a |the )?shortest",
+        rules: ["Purpose: to find the shortest (lowest-cost) path from one node to the other nodes of a weighted graph.",
+          "To model a problem, say three things: what the nodes are, what the edges are, and what the weights measure.",
+          "It works on directed and undirected graphs, but the weights must not be negative.",
+          "With no weights, a breadth-first search finds the path with the fewest edges.",
+          "Applications: satellite navigation, routing packets in a network, delivery planning, path-finding in games."],
+        traps: [{ text: "\"It finds the shortest path that visits every node\" describes a different problem, the travelling salesman problem, which is intractable. Dijkstra's paths each go from the start to ONE node." }],
+        variations: [
+          { v: "A", t: "Model a problem as a graph", m: 4,
+            q: "An airline's website finds the cheapest way to fly from one airport to another, changing planes if necessary. Explain how the problem can be represented so that Dijkstra's algorithm can solve it, and what the result would mean.",
+            steps: [["Each airport is a node.", "MP1", ""],
+              ["Each direct flight is an edge, directed from the airport it leaves to the airport it goes to.", "MP2", "Directed: the fare back can be different"],
+              ["The weight of an edge is the fare for that flight.", "MP3", "Not the distance: the question wants the cheapest"],
+              ["The value for each airport is the lowest total fare from the starting airport, and the predecessors give the flights to take.", "MP4", "\"Shortest\" here means \"cheapest\""]] },
+          { v: "B", t: "True or false", m: 3,
+            q: "State whether each statement about Dijkstra's algorithm is true or false, correcting any that are false: (i) it repeatedly chooses the edge with the smallest weight in the whole graph; (ii) a single run gives the shortest distance from the start node to every node that can be reached; (iii) once a node has been removed from the queue, its distance can still be improved.",
+            steps: [["(i) False: it chooses the node in the queue with the smallest total distance from the start.", "MP1", "Node and total, not edge and weight"],
+              ["(ii) True.", "MP2", "Not only to one destination"],
+              ["(iii) False: its distance is final when it is removed.", "MP3", "As long as no weight is negative"]] },
+          { v: "C", t: "Why weights must not be negative", m: 4,
+            code: ["Directed edges: S → A weight 2, S → B weight 5, B → A weight -4"],
+            q: "Show that Dijkstra's algorithm, starting at S, gives the wrong distance to A in this graph, and explain why it does.",
+            steps: [["A is given the distance 2 and B the distance 5, so A is removed from the queue first and its distance is fixed at 2.", "MP1", "2 < 5"],
+              ["The path S, B, A has the length 5 + (−4) = 1, which is shorter.", "MP2", ""],
+              ["It is not found, because A is no longer in the queue when the edges from B are examined.", "MP3", ""],
+              ["The algorithm assumes that adding more edges to a path can never make it shorter. That is true only when no weight is negative.", "MP4", "The assumption behind \"final when removed\""]] },
+          { v: "D", t: "Which algorithm for the job?", m: 4,
+            q: "Two programs are being written. Program 1 finds the smallest number of introductions that link two members of a social network. Program 2 finds the quickest drive between two addresses. State which algorithm, breadth-first search or Dijkstra's algorithm, suits each program, and justify your answers.",
+            steps: [["Program 1: breadth-first search.", "MP1", ""],
+              ["Each introduction counts as one step, so the graph is unweighted, and a breadth-first search reaches the nodes in order of the number of edges from the start.", "MP2", ""],
+              ["Program 2: Dijkstra's algorithm.", "MP3", ""],
+              ["Roads take different times, so the graph is weighted; a route with more roads may be quicker, and Dijkstra's algorithm compares total times.", "MP4", "The fewest edges need not be the shortest path"]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State one application, other than satellite navigation, of a shortest path algorithm.", ["Routing packets through a network / planning deliveries / path-finding for a character in a game / finding the cheapest connecting flights (1)"], { arch: "cs.shortest-path-use" }],
+      [1, 1, "In a trace of Dijkstra's algorithm, `D[U]` is 9, `AM[U, V]` is 4 and `D[V]` is 12. State whether `D[V]` changes, and why.", ["No: 9 + 4 = 13, which is not less than 12 (1)"], { arch: "cs.dijkstra" }],
+      [1, 1, "During a run of Dijkstra's algorithm the queue holds nodes 3, 5, 6 and 8, with distances 14, 9, 11 and 100. State which node is processed next.", ["Node 5: it has the smallest distance (1)"], { arch: "cs.dijkstra" }],
+      [2, 4, "Use Dijkstra's algorithm to find the shortest distance from S to each of the other nodes of the graph in the figure, and the shortest path from S to T.", ["A = 3 and B = 7 (through A, replacing 8) (1)", "C = 9 (through B, replacing 12) (1)", "T = 14 (through C, replacing 17) (1)", "Shortest path: S, A, B, C, T (1)"], { arch: "cs.dijkstra", fig: { "w": 450, "h": 226, "items": [{ "node": "S", "at": [30, 110], "r": 17 }, { "node": "A", "at": [150, 30], "r": 17 }, { "node": "B", "at": [150, 190], "r": 17 }, { "node": "C", "at": [290, 30], "r": 17 }, { "node": "T", "at": [410, 110], "r": 17 }, { "edge": ["S", "A"], "label": "3" }, { "edge": ["S", "B"], "label": "8" }, { "edge": ["A", "B"], "label": "4" }, { "edge": ["A", "C"], "label": "9" }, { "edge": ["B", "C"], "label": "2" }, { "edge": ["B", "T"], "label": "10" }, { "edge": ["C", "T"], "label": "5" }] } }],
+      [2, 2, "Explain why a priority queue, rather than an ordinary queue, is used to hold the nodes in Dijkstra's algorithm.", ["The next node must be the one with the smallest distance from the start, whatever order the nodes were added in (1)", "A priority queue ordered on distance gives this node; an ordinary queue would give the one added first (1)"], { arch: "cs.dijkstra" }],
+      [2, 3, "A water company wants to find the cheapest set of existing pipes to use to carry water from its reservoir to a farm. Explain what the nodes, the edges and the weights would represent if Dijkstra's algorithm were used.", ["Nodes: the reservoir, the farm and the points where pipes meet (1)", "Edges: the pipes (1)", "Weights: the cost of sending water along each pipe (1)"], { arch: "cs.shortest-path-use" }],
+      [3, 4, "The array `P` has been filled in by Dijkstra's algorithm, starting from node 1, so that `P[1]` is −1. Write a pseudo-code algorithm that outputs the nodes on the shortest path from node 1 to the node `Target`, in the order in which they are visited.", ["`Node ← Target` and an empty stack is created (1)", "`WHILE Node <> -1` (1)", "`Push(Node)` then `Node ← P[Node]` inside the loop (1)", "After the loop, pop and output until the stack is empty, which reverses the order (1)"], { arch: "cs.dijkstra" }],
+      [3, 3, "A satnav needs the shortest route to only one destination. Explain how Dijkstra's algorithm could be made to stop early, why the answer would still be correct, and in which situation this saves the most time.", ["Stop as soon as the destination is removed from the queue (1)", "A node's distance is final when it is removed, because every node left in the queue is at least as far from the start (1)", "It saves most when the destination is near the start, as few nodes have been processed by then (1)"], { arch: "cs.shortest-path-use" }]
     ]
   };
 })();
