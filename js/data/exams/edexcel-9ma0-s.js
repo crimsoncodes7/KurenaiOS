@@ -1128,7 +1128,7 @@
             ["$= 0.2486\\ldots$", "A1", "awrt 0.249"],
             ["(b) $Y \\sim \\mathrm{B}(20, 0.2486\\ldots)$", "M1", "A new count: packs, not batteries"],
             ["$P(Y > 5) = 1 - P(Y \\le 5)$", "M1", "Six or more packs"],
-            ["$= 0.378$", "A1", "awrt 0.378"]] },
+            ["$= 0.378$", "A1", "awrt 0.378 (0.379 if 0.249 is used)"]] },
         { v: "D", t: "Find the number of trials", m: 4,
           q: "The probability that a scratch card wins a prize is 0.15. Find the least number of cards that must be bought so that the probability of winning at least one prize is more than 0.95.",
           steps: [["$P(\\text{at least one}) = 1 - 0.85^n$", "M1", "Complement of no prizes"],
@@ -1199,7 +1199,7 @@
         [3, "Eight boxes are opened. Find the probability that exactly 2 of them have no broken bulbs.", ["M1: $Y \\sim \\mathrm{B}(8, 0.1285\\ldots)$", "M1: $\\binom{8}{2}0.1285^2 \\times 0.8715^6$", "A1: 0.203 (awrt)"]]
       ], arch: "m.binomial-prob" }],
       [3, 5, "An airline sells 104 tickets for a flight with 100 seats. Each passenger who has bought a ticket fails to arrive with probability 0.05, independently.", [], { parts: [
-        [3, "Find the probability that more passengers arrive than there are seats.", ["B1: the number who do not arrive is $X \\sim \\mathrm{B}(104, 0.05)$", "M1: $P(X \\le 3)$", "A1: 0.231 (awrt)"]],
+        [3, "Find the probability that more passengers arrive than there are seats.", ["B1: the number who do not arrive is $X \\sim \\mathrm{B}(104, 0.05)$", "M1: $P(X \\le 3)$ (or $P(Y \\ge 101)$ with $Y \\sim \\mathrm{B}(104, 0.95)$, which scores all three marks)", "A1: 0.231 (awrt)"]],
         [2, "Many of the tickets were bought by one group travelling to a conference. Explain the effect this could have on the model.", ["B1: the passengers are not independent: the whole group may arrive or fail to arrive together", "B1: so the binomial model may not be suitable, and the probability could be quite different"]]
       ], arch: "m.binomial-prob" }],
       [3, 10, "The random variable $R$ takes the values $3, 6, 9, \\ldots, 3n$ with $P(R = r) = \\frac{r}{k}$, where $k$ is a constant.", [], { parts: [
@@ -1209,8 +1209,8 @@
       ], arch: "m.discrete" }],
       [3, 8, "$T$ is the number of attempts that a learner needs to pass a driving test.", [], { parts: [
         [2, "Model 1 says that each attempt is passed with probability 0.45, independently. Find $P(T = 4)$.", ["M1: $0.55^3 \\times 0.45$", "A1: 0.0749 (awrt)"]],
-        [3, "Model 2 says that the probability of passing is 0.45 at the first attempt and rises by 0.1 at each attempt after that, up to the greatest value possible. Find $P(T = 4)$ for this model.", ["M1: probabilities of passing 0.45, 0.55, 0.65, 0.75", "M1: $0.55 \\times 0.45 \\times 0.35 \\times 0.75$", "A1: 0.0650 (awrt)"]],
-        [2, "State the greatest number of attempts that a learner could need under Model 2, with a reason.", ["M1: the probability of passing reaches 0.95 at the 6th attempt and cannot be more than 1", "A1: 7, as the 7th attempt is passed with probability 1"]],
+        [3, "Model 2 says that the probability of passing is 0.45 at the first attempt and rises by 0.1 at each attempt after that, until adding 0.1 would give more than 1; from then on it is 1. Find $P(T = 4)$ for this model.", ["M1: probabilities of passing 0.45, 0.55, 0.65, 0.75", "M1: $0.55 \\times 0.45 \\times 0.35 \\times 0.75$", "A1: 0.0650 (awrt)"]],
+        [2, "State the greatest number of attempts that a learner could need under Model 2, with a reason.", ["M1: the probability of passing is 0.95 at the 6th attempt, and $0.95 + 0.1$ is more than 1", "A1: 7, as the 7th attempt is passed with probability 1"]],
         [1, "State, with a reason, which model is more realistic.", ["B1: Model 2, as learners improve with practice (or Model 1, as the same person may keep making the same mistakes)"]]
       ], arch: "m.discrete" }]
     ]
