@@ -7,7 +7,7 @@
    The list is the worker's own (shellFiles in sw.js, read from the staged
    index.html), so the two cannot drift. A file it names that was not staged
    stops the deploy. Never run on the checkout: sw.js there keeps FILES null. */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import vm from "node:vm";
@@ -29,5 +29,17 @@ function fill(text, from, to) {
   return text.replace(from, () => to);
 }
 const json = JSON.stringify(files);
-writeFileSync(at, fill(fill(src, "var FILES = null;", "var FILES = " + json + ";"), 'var BUILD = "";', 'var BUILD = "' + sha(json).slice(0, 8) + '";'));
-console.log("stamped: sw.js checks " + names.length + " files as it installs");
+/* every other picture and sound, for an update to carry across (sw.js, carry);
+   pdf/ and code/ have caches of their own, which a deploy keeps */
+const more = {};
+(function walk(rel) {
+  if (!existsSync(path.join(dir, rel)) || /^assets\/(pdf|code)$/.test(rel)) return;
+  for (const e of readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+    const u = rel + "/" + e.name;
+    if (e.isDirectory()) walk(u); else if (!files[u]) more[u] = sha(readFileSync(path.join(dir, u)));
+  }
+})("assets");
+const list = JSON.stringify(Object.fromEntries(Object.entries(more).sort(([a], [b]) => (a < b ? -1 : 1))));
+writeFileSync(path.join(dir, "sw-assets.json"), list);
+writeFileSync(at, fill(fill(fill(src, 'var ASSETS = "";', 'var ASSETS = "' + sha(list) + '";'), "var FILES = null;", "var FILES = " + json + ";"), 'var BUILD = "";', 'var BUILD = "' + sha(json).slice(0, 8) + '";'));
+console.log("stamped: sw.js checks " + names.length + " files as it installs, and can carry " + Object.keys(more).length + " more across an update");

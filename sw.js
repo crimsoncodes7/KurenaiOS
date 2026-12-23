@@ -44,8 +44,15 @@
    install fails, the version already here goes on as it was, and the browser
    tries again at a later visit, keeping what it had.
 
-   VERSION bumps on deploy force a full precache rebuild and old-cache
-   cleanup. Updates are SAFE by default: no
+   ONLY WHAT CHANGED IS DOWNLOADED: before asking the server for a file, an
+   install looks for its bytes in the caches earlier releases left on this
+   device, and copies them when the fingerprint matches (`stored`). The
+   pictures and sound kept as they were used are carried across the same way,
+   against sw-assets.json (`carry`). A match is by content, so a stale or
+   damaged copy is never taken, whatever release it came from.
+
+   VERSION bumps on deploy build a new cache and clear the old one once the
+   new worker takes over. Updates are SAFE by default: no
    skipWaiting at install — the new worker waits until the page offers the
    user a reload (js/core/pwa.js posts SKIP_WAITING on confirmation), so a
    running session never mixes old page + new assets.                       */
@@ -57,6 +64,7 @@ var VERSION = "kos-companions-1";
    the first 16 hex digits of its SHA-256, …}, and one fingerprint of them all */
 var FILES = null;
 var BUILD = "";
+var ASSETS = "";   // the fingerprint of sw-assets.json, which lists every other picture and sound
 var STATIC_CACHE = "kos-static-" + VERSION + (BUILD && "-" + BUILD);
 var WAITS = [1000, 3000, 8000, 14000, 14000];   // between the rounds of an install
 var RUNTIME_CACHE = "kos-runtime-" + VERSION;
@@ -135,28 +143,60 @@ async function fingerprint(buf) {
   return s;
 }
 /* a copy to keep when these are this release's bytes for u, else null */
-async function verified(res, u) {
+async function verified(res, u, want) {
   if (!res || !res.ok) return null;
   var buf = await res.arrayBuffer();
-  if (await fingerprint(buf) !== FILES[u]) return null;
+  if (await fingerprint(buf) !== (want || FILES[u])) return null;
   return new Response(buf, { headers: { "Content-Type": res.headers.get("Content-Type") || "" } });
+}
+/* this file's bytes from an earlier release's cache here, else null. Read by
+   name through caches.match, which never creates a cache that has gone. */
+async function stored(names, u, want) {
+  for (var i = 0; i < names.length; i++) {
+    try { var ok = await verified(await caches.match(u, { cacheName: names[i] }), u, want); if (ok) return ok; } catch (err) { /* cleared meanwhile */ }
+  }
+  return null;
+}
+async function earlier() {
+  return (await caches.keys()).filter(function (n) { return n.indexOf("kos-static-") === 0 && n !== STATIC_CACHE; }).reverse();
+}
+/* what earlier releases kept as it was used (pictures, sound): copied when it
+   is still this release's. Nothing is downloaded for it but the list, and
+   nothing here can fail an install. */
+async function carry(cache, names) {
+  try {
+    var at = new URL("./", self.location).href, want = {}, n;
+    for (n = 0; n < names.length; n++) (await (await caches.match("index.html", { cacheName: names[n] }) ? (await caches.open(names[n])).keys() : [])).forEach(function (q) {
+      var u = q.url.indexOf(at) === 0 ? q.url.slice(at.length) : "";
+      if (u.indexOf("assets/") === 0 && !FILES[u]) want[u] = 1;
+    });
+    if (!Object.keys(want).length) return;
+    var res = await fetch("sw-assets.json", { cache: "reload" }), buf = res.ok ? await res.arrayBuffer() : null;
+    if (!buf || await fingerprint(buf) !== ASSETS) return;
+    var list = JSON.parse(new TextDecoder().decode(buf));
+    for (var u in want) {
+      if (!list[u] || await cache.match(u)) continue;
+      var ok = await stored(names, u, list[u]);
+      if (ok) await cache.put(u, ok);
+    }
+  } catch (err) { /* they are fetched again when they are next used */ }
 }
 /* every file of this release or none: what is already right stays (an install
    cut short carries on), the rest is asked for in rounds, twelve at a time */
 async function installWhole(cache) {
-  var left = Object.keys(FILES);
+  var left = Object.keys(FILES), names = await earlier();
   for (var round = 0; ; round++) {
     var todo = left; left = [];
     await Promise.all(Array.from({ length: 12 }, async function () {
       for (var u; (u = todo.pop());) {
         if (!round && await verified(await cache.match(u), u)) continue;
-        var ok = null;
+        var ok = round ? null : await stored(names, u);
         /* past the browser's own cache; a second try is a new address too */
-        try { ok = await verified(await fetch(round ? u + "?kos=" + FILES[u] + "-" + round : u, { cache: "reload" }), u); } catch (err) { /* offline: next round */ }
+        if (!ok) try { ok = await verified(await fetch(round ? u + "?kos=" + FILES[u] + "-" + round : u, { cache: "reload" }), u); } catch (err) { /* offline: next round */ }
         if (ok) await cache.put(u, ok); else left.push(u);
       }
     }));
-    if (!left.length) return;
+    if (!left.length) { await carry(cache, names); return; }
     if (round === WAITS.length) throw new Error("Not updated: the server is still sending another release's " + left.slice(0, 3).join(", ") + (left.length > 3 ? " and " + (left.length - 3) + " more" : ""));
     await new Promise(function (go) { setTimeout(go, WAITS[round]); });
   }
