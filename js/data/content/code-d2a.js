@@ -726,7 +726,7 @@ static async Task<int> ReadAgeAsync(string text)
     return age;
 }`),
       { ul: [
-        "The compiler wraps the body in a `try`. An exception that leaves the body is stored, and the task's status is `Faulted`.",
+        "The compiler wraps the body in a `try`. An exception that leaves the body is stored, and the task's status is `Faulted` (or `Canceled`, for an `OperationCanceledException`).",
         "To refuse a bad argument **at the call**, use the shape of 9.11's iterators: a plain method that checks, and then returns the task of an `async` one."
       ] },
       page("Variations"),
@@ -818,8 +818,8 @@ ${DESK}`),
         "A **`SynchronizationContext`** says where work should run. Its `Post` takes a piece of work and sees that it runs **there**.",
         "A desktop app installs one whose `Post` puts work in the window's queue. The one UI thread takes from that queue, for ever.",
         "`await` **captures** the current context before it pauses. Afterwards it posts the rest to that context. That is why you may touch the window after an `await`.",
-        "`ConfigureAwait(false)` says: do not go back, run the rest wherever the task finished. The second run shows it: nothing was posted.",
-        "A console app and ASP.NET Core have no such context. There the rest runs on a pool thread."
+        "`ConfigureAwait(false)` says: do not go back. The rest runs on the thread that finished the task, or on a pool thread. The second run shows it: nothing was posted.",
+        "A console app and ASP.NET Core have no such context. There the rest usually runs on a pool thread, because timers and networks finish their tasks there. After your own `SetResult` it runs on the thread that called it."
       ] },
       page("Under the hood"),
       { ul: [ "The compiler cuts the method at each `await` that may pause, the way it cuts an iterator at each `yield` (D1.1). Here is a method with two cuts, and the same method written by hand:" ] },
@@ -887,7 +887,7 @@ Console.WriteLine($"after a real wait: pool thread {Thread.CurrentThread.IsThrea
       txt("its output", C`start: pool thread False
 after a finished task: pool thread False
 after a real wait: pool thread True`),
-      { ul: [ "During the delay **no** thread was waiting. The timer finished the task, and a pool thread ran the rest. So one method can run on several threads, one after another, never two at once." ] },
+      { ul: [ "During the delay **no** thread was running this code. The timer finished the task, and a pool thread ran the rest. So one call can run on several threads, one after another, never two at once.", "The first thread does not come back. In a console app it stands in the hidden `Main`, blocked until the whole program is done. In a server or a window the thread is free for other work." ] },
       page("Pitfalls"),
       { h: "await in a method that is not async — CS4032" },
       run("pit-notasync", "only an async method can be cut into pieces", C`Console.WriteLine(Total());
@@ -1083,7 +1083,7 @@ static async Task<int> HalveAsync(int n)
       ["Where do an async method's local variables live while it is paused?", "In fields of its state machine object on the heap: its stack frame has gone."],
       ["What number does the state machine keep, and why?", "Its state: which piece of the method to run next time it is called."],
       ["What does await capture before it pauses, so that a UI method comes back to the UI?", "The current SynchronizationContext. The rest is posted to it."],
-      ["What does ConfigureAwait(false) ask for?", "Not to go back to the captured context: run the rest wherever the task finished."],
+      ["What does ConfigureAwait(false) ask for?", "Not to go back to the captured context. The rest may run on any thread."],
       ["Does an async method that throws on its first line throw at the call?", "No. The exception is stored in the task and comes out at the await."],
       ["Why call SetResult as the last thing a method does?", "It may run the waiting code at once, before it returns, and that code would see half-changed data."]
     ],
@@ -1091,7 +1091,7 @@ static async Task<int> HalveAsync(int n)
       { q: "An `async` method is called, and its first `await` meets a finished task. What has the caller got so far?", opts: ["nothing: the method is still running", "a task that is waiting to be started", "a task running on a second thread", "an exception, as nothing was awaited"], ans: 0, why: "There is no pause at a finished task, so control has not come back to the caller yet." },
       { q: "In a window's code: `string s = await LoadAsync(); label.Text = s;`. Why is the second line allowed to touch the label?", opts: ["LoadAsync ran on the UI thread throughout", "the rest was posted to the window's context", "labels may be changed from any thread", "await makes a copy of the label first"], ans: 1, why: "await captured the UI's SynchronizationContext, and Post put the rest in the window's own queue." },
       { q: "A method pauses at its second `await`. What keeps its local variable `total`?", opts: ["the stack of the thread that called it", "the result of the task it waits for", "a static field shared by all its calls", "a field of its state machine object"], ans: 3, why: "The stack frame is gone when the method returns, so the compiler moves the locals to fields." },
-      { q: "A console app does `await Task.Delay(1000);`. What does its thread do during that second?", opts: ["it sleeps inside the await", "it counts the milliseconds", "it is free for other work", "it is ended and made again"], ans: 2, why: "The method has returned; a timer will finish the task, and a pool thread runs the rest." },
+      { q: "A method on a server does `await Task.Delay(1000);`. What does its pool thread do during that second?", opts: ["it sleeps inside the await", "it counts the milliseconds", "it is free for other work", "it is ended and made again"], ans: 2, why: "The method has returned, so the thread goes back to the pool. A timer finishes the task, and a pool thread runs the rest." },
       { q: "Two callbacks may each finish the same `TaskCompletionSource`: an answer and a timeout. Which call fits both?", opts: ["SetResult for one, SetException for the other", "TrySetResult and TrySetException", "SetResult inside an if on IsCompleted", "Dispose, then a new source for the second"], ans: 1, why: "The Try versions answer false to whoever came second; the others throw, and a check first can be overtaken." }
     ]
   });
