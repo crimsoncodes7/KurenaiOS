@@ -50,7 +50,7 @@
             steps: [["`False`", "MP1", ""],
               ["0.7 and 0.1 cannot be represented exactly in binary floating point, so the total is very slightly different from 0.8 (a rounding error).", "MP2", "The program holds 0.7999999999999999"],
               ["Use `decimal` for all of the values // store whole pence in an integer.", "MP3", "0.7m + 0.1m == 0.8m is `True`"]],
-            trap: "Changing `double` to `float` does not solve it: `float` is binary floating point as well." }
+            trap: "Changing `double` to `float` is not a correction: `float` is binary floating point as well, so the prices are still rounded and `sticker + pen == 0.8` is still `False`." }
         ] },
       { id: "cs.data-type-meaning", title: "Explain what a data type or a pointer is", match: "data type|pointer",
         rules: ["A data type fixes three things: the values that can be stored, the memory used and the operations allowed.",
@@ -76,7 +76,7 @@
           { v: "C", t: "Why a structure needs pointers", m: 3,
             q: "A program models a goods train. Each truck is an object with two attributes, `Cargo` and `Next`. Trucks are added while the program is running. State what is stored in `Next`, explain why a pointer/reference data type is suitable for it, and state what `Next` holds for the last truck.",
             steps: [["The memory address of the next truck object.", "MP1", "NE. \"the next truck\""],
-              ["Trucks are created while the program runs (dynamically), so their addresses are not known in advance; a pointer can be given the address when the object is made.", "MP2", ""],
+              ["Trucks are created while the program runs (dynamically), so their addresses are not known in advance; a pointer can be given the address when the object is made.", "MP2", "A. the trucks may be anywhere in memory, so each must store where the next one is"],
               ["A null value: it points to no object.", "MP3", "A. None / nil"]] }
         ] },
       { id: "cs.user-defined-type", title: "Define and use a user-defined data type", match: "user-defined|record definition",
@@ -92,7 +92,7 @@
               ["Fields for the number (`int`) and the honey (`double`).", "MP2", ""],
               ["Fields for the queen (`bool`) and the date (`DateTime`).", "MP3", ""],
               ["`Hive[] hives = new Hive[30];`", "MP4", "An array whose elements are records"],
-              ["`hives[0].Number = 14;` The finished code:\n\n```cs\npublic struct Hive\n{\n    public int Number;\n    public double HoneyKg;\n    public bool HasQueen;\n    public DateTime LastChecked;\n}\n\nHive[] hives = new Hive[30];\nhives[0].Number = 14;\n```", "MP5", "Index, then dot, then field. If `Hive` is a class, `hives[0] = new Hive();` is needed first"]] },
+              ["`hives[0].Number = 14;` The finished code:\n\n```cs\npublic struct Hive\n{\n    public int Number;\n    public double HoneyKg;\n    public bool HasQueen;\n    public DateTime LastChecked;\n}\n\nHive[] hives = new Hive[30];\nhives[0].Number = 14;\n```", "MP5", "Index, then dot, then field. The type is defined outside `Main`; the last two lines go inside it. If `Hive` is a class, `hives[0] = new Hive();` is needed first"]] },
           { v: "B", t: "Loop through an array of records", m: 4,
             q: "`hives` is an array of `Hive` records. Each record has a Boolean field `HasQueen` and a real field `HoneyKg`. Write C# code that outputs the total honey taken from the hives that have a queen.",
             steps: [["A real total is set to 0 before the loop: `double total = 0;`", "MP1", "R. `int`"],
@@ -113,7 +113,7 @@
         ] }
     ],
     practice: [
-      [1, 1, "State the most appropriate data type for a variable that holds the number of people on a fairground ride.", ["Integer (1)"], { arch: "cs.data-type-choice" }],
+      [1, 2, "A fairground ride has cars labelled `A` to `T`. State the most appropriate data type for (i) the number of people on the ride and (ii) the label of one car.", ["(i) Integer (1)", "(ii) Character A. string (1)"], { arch: "cs.data-type-choice" }],
       [1, 2, "An aquarium's program stores the temperature of a tank as an integer. State a more appropriate data type and explain why.", ["Real / float (1)", "A temperature is measured, so it can have a fractional part, such as 24.6, which an integer cannot store (1)"], { arch: "cs.data-type-choice" }],
       [1, 1, "State what is stored in a variable of a pointer (reference) data type.", ["The memory address of a data item / object (1)"], { arch: "cs.data-type-meaning" }],
       [2, 3, "State what each of these C# statements outputs. All three contain a 7 and a 1, but the data types are different.", ["56 (1)", "71 (1)", "8 (1)"], { arch: "cs.data-type-meaning", ctx: "The character code of `'7'` is 55. In C#, a `char` that is added to an integer is treated as its character code.", code: ["Console.WriteLine('7' + 1);", "Console.WriteLine(\"7\" + 1);", "Console.WriteLine(7 + 1);"] }],
