@@ -595,7 +595,7 @@
         "$R = \\sqrt{a^2 + b^2}$, positive. $\\tan\\alpha$ is the number from the $R\\sin\\alpha$ line over the number from the $R\\cos\\alpha$ line.",
         "Give $\\alpha$ in the unit and to the accuracy asked, but carry the full value into the equation.",
         "To solve, shift the interval first: if $0 \\le \\theta < 360°$, then $\\theta + \\alpha$ runs from $\\alpha$ to $360° + \\alpha$.",
-        "Greatest value $R$ when the cosine (or sine) is 1; least value $-R$ when it is $-1$. In a fraction, the least denominator gives the greatest value."],
+        "Greatest value $R$ when the cosine (or sine) is 1; least value $-R$ when it is $-1$. In a fraction with a positive top and a denominator that is always positive, the least denominator gives the greatest value."],
       traps: [{ text: "Taking $\\tan\\alpha = \\frac{a}{b}$ from habit. Which way up it goes depends on the form, so expand each time." },
         { text: "Finding one angle for $\\sin(\\theta + \\alpha) = k$, subtracting $\\alpha$, then using $180° - \\theta$ for the second. Find both values of $\\theta + \\alpha$ first." },
         { text: "Giving the greatest value of the expression when the question asks for the angle or the time, or the other way round." }],
@@ -627,16 +627,16 @@
             ["(c) $\\cos(\\theta - 0.6435) = -1 \\Rightarrow \\theta - 0.6435 = \\pi$", "M1", "The greatest value of f needs the least value of the cosine"],
             ["(c) $\\theta = 3.79$", "A1", "awrt"]] },
         { v: "D", t: "A model: demand for electricity", m: 9,
-          q: "(a) Express $8\\cos x + 6\\sin x$ in the form $R\\cos(x - \\alpha)$, where $R > 0$ and $0 < \\alpha < \\dfrac{\\pi}{2}$, giving $\\alpha$ to 4 decimal places. **(3)**\n\nThe demand for electricity, $D$ gigawatts, in a country $t$ hours after midnight on one day is modelled by $$D = 40 - 8\\cos\\left(\\dfrac{\\pi t}{12}\\right) - 6\\sin\\left(\\dfrac{\\pi t}{12}\\right), \\quad 0 \\le t < 24$$\n\n(b) Find the least demand predicted by the model and the time of day at which it occurs, to the nearest minute. **(3)**\n\n(c) Find the length of time, to the nearest hour, for which the demand is above 45 gigawatts. **(3)**",
-          steps: [["(a) $R = \\sqrt{8^2 + 6^2} = 10$", "B1", ""],
-            ["(a) $\\tan\\alpha = \\dfrac68$", "M1", ""],
-            ["(a) $10\\cos(x - 0.6435)$", "A1", ""],
-            ["(b) $D = 40 - 10\\cos\\left(\\dfrac{\\pi t}{12} - 0.6435\\right)$, so the least demand is 30 gigawatts", "B1", "The cosine is subtracted, so the least $D$ is where the cosine is 1"],
-            ["(b) $\\dfrac{\\pi t}{12} - 0.6435 = 0$", "M1", ""],
-            ["(b) $t = 2.4579\\ldots$, which is 02:27", "A1", "$0.4579 \\times 60 = 27.5$ minutes; accept 02:27 or 02:28"],
-            ["(c) $\\cos\\left(\\dfrac{\\pi t}{12} - 0.6435\\right) = -\\dfrac12$", "M1", "$D = 45$"],
-            ["(c) $\\dfrac{\\pi t}{12} - 0.6435 = \\dfrac{2\\pi}{3}, \\dfrac{4\\pi}{3}$, so $t = 10.45\\ldots, 18.45\\ldots$", "M1", ""],
-            ["(c) 8 hours", "A1", "Exactly a third of the 24-hour period"]] }
+          q: "(a) Express $15\\cos x + 8\\sin x$ in the form $R\\cos(x - \\alpha)$, where $R > 0$ and $0 < \\alpha < \\dfrac{\\pi}{2}$, giving $\\alpha$ to 4 decimal places. **(3)**\n\nThe demand for electricity, $D$ gigawatts, in a country $t$ hours after midnight on one day is modelled by $$D = 50 - 15\\cos\\left(\\dfrac{\\pi t}{12}\\right) - 8\\sin\\left(\\dfrac{\\pi t}{12}\\right), \\quad 0 \\le t < 24$$\n\n(b) Find the least demand predicted by the model and the time of day at which it occurs, to the nearest minute. **(3)**\n\n(c) Find the length of time, in hours to one decimal place, for which the demand is above 60 gigawatts. **(3)**",
+          steps: [["(a) $R = \\sqrt{15^2 + 8^2} = 17$", "B1", ""],
+            ["(a) $\\tan\\alpha = \\dfrac{8}{15}$", "M1", "$R\\cos\\alpha = 15$, $R\\sin\\alpha = 8$"],
+            ["(a) $\\alpha = 0.4900$, so $17\\cos(x - 0.4900)$", "A1", "$0.48995\\ldots$: keep the full value for the later parts"],
+            ["(b) $D = 50 - 17\\cos\\left(\\dfrac{\\pi t}{12} - 0.4900\\right)$, so the least demand is 33 gigawatts", "B1", "The cosine is subtracted, so the least $D$ is where the cosine is 1"],
+            ["(b) $\\dfrac{\\pi t}{12} - 0.4900 = 0$", "M1", ""],
+            ["(b) $t = 1.871\\ldots$, which is 01:52", "A1", "$0.871\\ldots \\times 60 = 52.2\\ldots$ minutes"],
+            ["(c) $\\cos\\left(\\dfrac{\\pi t}{12} - 0.4900\\right) = -\\dfrac{10}{17}$", "M1", "$D = 60$"],
+            ["(c) $\\dfrac{\\pi t}{12} - 0.4900 = 2.199\\ldots$ or $4.083\\ldots$, so $t = 10.27\\ldots$ or $17.46\\ldots$", "M1", "Both: rising through 60, then falling through it"],
+            ["(c) $17.46\\ldots - 10.27\\ldots = 7.2$ hours", "A1", "awrt 7.2"]] }
       ]
     }, {
       id: "m.addition-formulae", title: "Use the addition formulae: exact values, proofs and linear equations", match: "sin\\(x|cos\\(2theta|expand|A \\+ B",
@@ -713,27 +713,27 @@
             ["$\\tan\\theta = \\pm\\sqrt{\\dfrac35}$", "M1", "Two square roots"],
             ["$\\theta = \\pm37.8°$", "A1", "awrt"]] },
         { v: "D", t: "Triple angle, then a cubic equation", m: 9,
-          q: "(a) Prove that $\\sin 3A \\equiv 3\\sin A - 4\\sin^3 A$. **(4)**\n\n(b) By writing $x = \\sin A$, where $-90° \\le A \\le 90°$, use part (a) to find the three solutions of the equation $8x^3 - 6x + 1 = 0$, giving each in the form $\\sin k°$. **(5)**",
+          q: "(a) Prove that $\\sin 3A \\equiv 3\\sin A - 4\\sin^3 A$. **(4)**\n\n(b) By writing $x = \\sin A$, where $-90° \\le A \\le 90°$, use part (a) to find the three solutions of the equation $8x^3 - 6x + \\sqrt3 = 0$, giving each in the form $\\sin k°$. **(5)**",
           steps: [["(a) $\\sin 3A = \\sin(2A + A) = \\sin 2A\\cos A + \\cos 2A\\sin A$", "M1", ""],
             ["(a) $= 2\\sin A\\cos^2 A + (1 - 2\\sin^2 A)\\sin A$", "M1", "The sine form, because the target is all sines"],
             ["(a) $= 2\\sin A(1 - \\sin^2 A) + \\sin A - 2\\sin^3 A$", "A1", ""],
             ["(a) $= 3\\sin A - 4\\sin^3 A$", "A1*", ""],
-            ["(b) $8\\sin^3 A - 6\\sin A + 1 = -2(3\\sin A - 4\\sin^3 A) + 1$", "M1", "Look for $3\\sin A - 4\\sin^3 A$ inside the cubic"],
-            ["(b) $-2\\sin 3A + 1 = 0 \\Rightarrow \\sin 3A = \\dfrac12$", "A1", ""],
-            ["(b) $-270° \\le 3A \\le 270°$: $3A = 30°, 150°, -210°$", "M1", "Three times the interval"],
-            ["(b) $A = 10°, 50°, -70°$", "A1", ""],
-            ["(b) $x = \\sin 10°, \\sin 50°, \\sin(-70°)$", "A1", "Three different values, and a cubic has no more than three"]] }
+            ["(b) $8\\sin^3 A - 6\\sin A + \\sqrt3 = -2(3\\sin A - 4\\sin^3 A) + \\sqrt3$", "M1", "Look for $3\\sin A - 4\\sin^3 A$ inside the cubic"],
+            ["(b) $-2\\sin 3A + \\sqrt3 = 0 \\Rightarrow \\sin 3A = \\dfrac{\\sqrt3}{2}$", "A1", ""],
+            ["(b) $-270° \\le 3A \\le 270°$: $3A = 60°, 120°, -240°$", "M1", "Three times the interval"],
+            ["(b) $A = 20°, 40°, -80°$", "A1", ""],
+            ["(b) $x = \\sin 20°, \\sin 40°, \\sin(-80°)$", "A1", "Three different values, and a cubic has no more than three"]] }
       ]
     }],
     practice: [
       [1, 3, "Without using a calculator, find the exact value of $\\cos 105°$, giving your answer in the form $\\dfrac{\\sqrt a - \\sqrt b}{4}$, where $a$ and $b$ are integers.", ["M1: $\\cos(60° + 45°) = \\cos 60°\\cos 45° - \\sin 60°\\sin 45°$ (or another split into table angles)", "A1: $\\dfrac12 \\times \\dfrac{\\sqrt2}{2} - \\dfrac{\\sqrt3}{2} \\times \\dfrac{\\sqrt2}{2}$", "A1: $\\dfrac{\\sqrt2 - \\sqrt6}{4}$"], { arch: "m.addition-formulae" }],
       [1, 4, "Given that $A$ is acute and $\\sin A = \\dfrac13$, find the exact value of $\\sin 2A$ and the exact value of $\\cos 2A$.", ["B1: $\\cos A = \\dfrac{2\\sqrt2}{3}$", "M1: uses $\\sin 2A = 2\\sin A\\cos A$ or a formula for $\\cos 2A$", "A1: $\\sin 2A = \\dfrac{4\\sqrt2}{9}$", "A1: $\\cos 2A = \\dfrac79$"], { arch: "m.double-angle" }],
       [1, 5, "Express $9\\cos\\theta + 40\\sin\\theta$ in the form $R\\cos(\\theta - \\alpha)$, where $R > 0$ and $0 < \\alpha < 90°$, giving $\\alpha$ to 2 decimal places. Hence write down the greatest value of $9\\cos\\theta + 40\\sin\\theta$ and the smallest positive value of $\\theta$ at which it occurs.", ["B1: $R = 41$", "M1: $\\tan\\alpha = \\dfrac{40}{9}$", "A1: $\\alpha = 77.32°$", "B1ft: greatest value $41$", "B1ft: $\\theta = 77.32°$ (awrt $77.3°$)"], { arch: "m.harmonic" }],
-      [2, 7, "The angle $x$ is measured in radians.", [], { parts: [[3, "Express $4\\cos x - 3\\sin x$ in the form $R\\cos(x + \\alpha)$, where $R > 0$ and $0 < \\alpha < \\dfrac{\\pi}{2}$, giving $\\alpha$ to 4 decimal places.", ["B1: $R = 5$", "M1: $\\tan\\alpha = \\dfrac34$", "A1: $\\alpha = 0.6435$"]], [4, "Hence solve, for $0 \\le x < 2\\pi$, the equation $4\\cos x - 3\\sin x = 2$, giving your answers to 2 decimal places.", ["M1: $\\cos(x + 0.6435) = 0.4$", "M1: $x + 0.6435 = 1.159\\ldots$ or $2\\pi - 1.159\\ldots = 5.123\\ldots$ (at least one)", "A1: $x = 0.52$ (awrt)", "A1: $x = 4.48$ (awrt)"]]], arch: "m.harmonic" }],
+      [2, 7, "The angle $x$ is measured in radians.", [], { parts: [[3, "Express $2\\cos x - 3\\sin x$ in the form $R\\cos(x + \\alpha)$, where $R > 0$ and $0 < \\alpha < \\dfrac{\\pi}{2}$, giving the exact value of $R$ and the value of $\\alpha$ to 4 decimal places.", ["B1: $R = \\sqrt{13}$", "M1: $\\tan\\alpha = \\dfrac32$", "A1: $\\alpha = 0.9828$"]], [4, "Hence solve, for $0 \\le x < 2\\pi$, the equation $2\\cos x - 3\\sin x = 1$, giving your answers to 2 decimal places.", ["M1: $\\cos(x + 0.9828) = \\dfrac{1}{\\sqrt{13}}$", "M1: $x + 0.9828 = 1.289\\ldots$ or $2\\pi - 1.289\\ldots = 4.993\\ldots$ (at least one)", "A1: $x = 0.31$ (awrt)", "A1: $x = 4.01$ (awrt), and no others"]]], arch: "m.harmonic" }],
       [2, 5, "Solve, for $0 \\le x \\le 180°$, the equation $\\tan(x + 45°) = 6\\tan x$, giving your answers to one decimal place.", ["M1: $\\dfrac{\\tan x + 1}{1 - \\tan x} = 6\\tan x$", "A1: $6\\tan^2 x - 5\\tan x + 1 = 0$", "M1: $(2\\tan x - 1)(3\\tan x - 1) = 0$", "A1: $x = 26.6°$ (awrt)", "A1: $x = 18.4°$ (awrt), and no others"], { arch: "m.addition-formulae" }],
       [2, 8, "Angles in this question are in degrees.", [], { parts: [[3, "Show that $\\cos(\\theta + 60°) + \\cos(\\theta - 60°) \\equiv \\cos\\theta$.", ["M1: expands one bracket correctly, e.g. $\\cos\\theta\\cos 60° - \\sin\\theta\\sin 60°$", "A1: both expansions correct, so the sine terms cancel", "A1*: $2\\cos\\theta \\times \\frac12 = \\cos\\theta$ (cso)"]], [5, "Hence solve, for $0 \\le x < 360°$, the equation $\\cos(2x + 60°) + \\cos(2x - 60°) = \\sin x$.", ["M1: uses part (a): $\\cos 2x = \\sin x$", "M1: $\\cos 2x = 1 - 2\\sin^2 x$", "A1: $2\\sin^2 x + \\sin x - 1 = 0$, so $\\sin x = \\frac12$ or $\\sin x = -1$", "A1: $x = 30°, 150°$", "A1: $x = 270°$"]]], arch: "m.addition-formulae" }],
       [3, 9, "$g(x) = 5\\sin x - 12\\cos x$, where $x$ is in radians.", [], { parts: [[3, "Express $g(x)$ in the form $R\\sin(x - \\alpha)$, where $R > 0$ and $0 < \\alpha < \\dfrac{\\pi}{2}$, giving $\\alpha$ to 3 decimal places.", ["B1: $R = 13$", "M1: $\\tan\\alpha = \\dfrac{12}{5}$", "A1: $\\alpha = 1.176$"]], [2, "Describe fully the two transformations that map the graph of $y = \\sin x$ onto the graph of $y = g(x)$.", ["B1ft: a stretch parallel to the $y$-axis, scale factor 13", "B1ft: a translation of $1.176$ in the positive $x$ direction (either order)"]], [4, "The function h is defined by $h(x) = (g(x))^2 + 3$. Find the greatest value and the least value of $h(x)$, and the smallest positive value of $x$ at which the least value occurs.", ["M1: $h(x) = 169\\sin^2(x - 1.176) + 3$, with $0 \\le \\sin^2(x - 1.176) \\le 1$", "A1: greatest value $172$", "A1: least value $3$, not $-166$", "B1ft: $x = 1.176$ (awrt $1.18$), where $\\sin(x - 1.176) = 0$"]]], arch: "m.harmonic" }],
-      [3, 10, "The angle $\\theta$ is measured in radians.", [], { parts: [[3, "Prove that $8\\sin^2\\theta\\cos^2\\theta \\equiv 1 - \\cos 4\\theta$.", ["M1: $8\\sin^2\\theta\\cos^2\\theta = 2(2\\sin\\theta\\cos\\theta)^2 = 2\\sin^2 2\\theta$", "M1: uses $\\cos 4\\theta = 1 - 2\\sin^2 2\\theta$", "A1*: $= 1 - \\cos 4\\theta$ (cso)"]], [3, "Hence solve, for $0 \\le \\theta \\le \\dfrac{\\pi}{2}$, the equation $16\\sin^2\\theta\\cos^2\\theta = 1$, giving your answers in terms of $\\pi$.", ["M1: $2(1 - \\cos 4\\theta) = 1$, so $\\cos 4\\theta = \\dfrac12$", "A1: $\\theta = \\dfrac{\\pi}{12}$", "A1: $\\theta = \\dfrac{5\\pi}{12}$"]], [4, "Use calculus and part (a) to find the exact value of $\\displaystyle\\int_0^{\\frac{\\pi}{8}} \\sin^2\\theta\\cos^2\\theta \\, \\mathrm{d}\\theta$.", ["M1: $\\dfrac18\\displaystyle\\int (1 - \\cos 4\\theta) \\, \\mathrm{d}\\theta$", "A1: $\\dfrac18\\left[\\theta - \\dfrac14\\sin 4\\theta\\right]$", "M1: substitutes the limits $\\frac{\\pi}{8}$ and $0$", "A1: $\\dfrac{\\pi}{64} - \\dfrac{1}{32}$ oe"]]], arch: "m.double-angle" }]
+      [3, 10, "The angle $\\theta$ is measured in radians.", [], { parts: [[4, "Prove that $\\cos^4\\theta + \\sin^4\\theta \\equiv \\dfrac34 + \\dfrac14\\cos 4\\theta$.", ["M1: $(\\cos^2\\theta + \\sin^2\\theta)^2 - 2\\sin^2\\theta\\cos^2\\theta$, or writes both squares in terms of $\\cos 2\\theta$", "A1: $1 - \\dfrac12\\sin^2 2\\theta$, or $\\dfrac12 + \\dfrac12\\cos^2 2\\theta$", "M1: uses $\\cos 4\\theta = 1 - 2\\sin^2 2\\theta$, or $\\cos 4\\theta = 2\\cos^2 2\\theta - 1$", "A1*: $\\dfrac34 + \\dfrac14\\cos 4\\theta$ (cso)"]], [3, "Hence solve, for $0 \\le \\theta \\le \\dfrac{\\pi}{2}$, the equation $\\cos^4\\theta + \\sin^4\\theta = \\dfrac58$, giving your answers in terms of $\\pi$.", ["M1: $\\dfrac34 + \\dfrac14\\cos 4\\theta = \\dfrac58$, so $\\cos 4\\theta = -\\dfrac12$", "A1: $\\theta = \\dfrac{\\pi}{6}$", "A1: $\\theta = \\dfrac{\\pi}{3}$, and no others"]], [3, "Use calculus and part (a) to find the exact value of $\\displaystyle\\int_0^{\\frac{\\pi}{8}} (\\cos^4\\theta + \\sin^4\\theta) \\, \\mathrm{d}\\theta$.", ["M1: integrates to the form $p\\theta + q\\sin 4\\theta$", "A1: $\\dfrac34\\theta + \\dfrac{1}{16}\\sin 4\\theta$", "A1: $\\dfrac{3\\pi}{32} + \\dfrac{1}{16}$ oe"]]], arch: "m.double-angle" }]
     ]
   };
 
