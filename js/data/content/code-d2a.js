@@ -52,6 +52,7 @@
      static string RunAll(string order, params IEnumerator<string>[] threads)
      {
          var waiting = new SortedSet<char>();
+         var over = new HashSet<char>();
          foreach (char who in order) Step(who);
          bool moved = true;
          while (moved)
@@ -65,7 +66,7 @@
          {
              var thread = threads[who - 'A'];
              waiting.Remove(who);
-             if (!thread.MoveNext()) return false;
+             if (!thread.MoveNext()) return over.Add(who);
              Console.WriteLine($"{who}: {thread.Current}");
              if (!thread.Current.StartsWith("waits")) return true;
              waiting.Add(who);
@@ -2719,6 +2720,765 @@ class ModelLock
         return { prompt: "What does this print?", label: copy ? "copied, then told" : "told inside the lock", params: [],
           src: "var gate = new Lock();\nvar people = new List<string> { \"" + names.join("\", \"") + "\" };\n" + (copy ? "string[] now;\nlock (gate) now = people.ToArray();\nforeach (string p in now) Tell(p);\n" : "lock (gate)\n{\n    foreach (string p in people) Tell(p);\n}\n") + "Console.WriteLine($\"end {gate.IsHeldByCurrentThread}\");\n\nvoid Tell(string who) => Console.WriteLine($\"{who} {gate.IsHeldByCurrentThread}\");",
           hint: "IsHeldByCurrentThread is true only between entering the block and leaving it." };
+      } }
+  } });
+
+  /* ================================================================
+     D2.5 Deadlock and starvation
+     ================================================================ */
+  /* run to the end, as the header gives it */
+  var RUNALL = C`static string RunAll(string order, params IEnumerator<string>[] threads)
+{
+    var waiting = new SortedSet<char>();
+    var over = new HashSet<char>();
+    foreach (char who in order) Step(who);
+    bool moved = true;
+    while (moved)
+    {
+        moved = false;
+        for (int i = 0; i < threads.Length; i++) moved |= Step((char)('A' + i));
+    }
+    return waiting.Count == 0 ? "all finished" : $"deadlock: {string.Join(" and ", waiting)}";
+
+    bool Step(char who)
+    {
+        var thread = threads[who - 'A'];
+        waiting.Remove(who);
+        if (!thread.MoveNext()) return over.Add(who);
+        Console.WriteLine($"{who}: {thread.Current}");
+        if (!thread.Current.StartsWith("waits")) return true;
+        waiting.Add(who);
+        return false;
+    }
+}`;
+  /* the circle of waits, drawn */
+  var CIRCLE = { fig: { w: 520, h: 230, items: [
+    { node: "A", at: [80, 115], t: "thread A", shape: "round", w: 96, h: 44, c: "accent" },
+    { node: "S", at: [260, 45], t: "savings", shape: "box", w: 96, h: 40, c: "muted" },
+    { node: "B", at: [440, 115], t: "thread B", shape: "round", w: 96, h: 44, c: "accent" },
+    { node: "W", at: [260, 185], t: "wallet", shape: "box", w: 96, h: 40, c: "muted" },
+    { edge: ["A", "S"], dir: true, label: "holds" },
+    { edge: ["B", "S"], dir: true, dash: true, label: "wants", loff: 18, c: "danger" },
+    { edge: ["B", "W"], dir: true, label: "holds", loff: 18 },
+    { edge: ["A", "W"], dir: true, dash: true, label: "wants", c: "danger" }
+  ], cap: "Each thread holds one lock and wants the other's. Neither can move, and neither will let go." } };
+  K.add({ concepts: {
+    "deadlock": { name: "Deadlock", lesson: "D2.5", about: "a circle of threads, each waiting for what the next one holds" },
+    "lock-order": { name: "One order for all locks", lesson: "D2.5", about: "take several locks in the same order everywhere, and no circle can form" },
+    "blocked-context": { name: "Blocking on your own work", lesson: "D2.5", about: ".Result on the thread that the task needs to finish" },
+    "pool-starvation": { name: "A starved pool", lesson: "D2.5", about: "all pool threads wait for jobs that wait in the pool's queue" }
+  } });
+  lesson("D2.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "D2.4 cured races with locks. Now the program sometimes **stops**: no error, no crash, no work. The window does not answer, and the processor has nothing to do.",
+        "Two threads wait for each other, and both will wait for ever. That is a **deadlock**.",
+        "Its cousin is slower to see: the threads are all busy **waiting**, so new work finds nobody free. That is **starvation**.",
+        "Both can be designed out. You need one rule for locks and one for `async`."
+      ] },
+      page("Core idea"),
+      run("dead", "two transfers in opposite directions, at the same moment", C`var locked = new HashSet<string>();
+Console.WriteLine(RunAll("AB", Move("savings", "wallet"), Move("wallet", "savings")));
+
+IEnumerator<string> Move(string from, string to)
+{
+    while (!locked.Add(from)) yield return $"waits for {from}";
+    yield return $"locks {from}";
+    while (!locked.Add(to)) yield return $"waits for {to}";
+    yield return $"locks {to}";
+    locked.Remove(to);
+    locked.Remove(from);
+    yield return "has moved the money";
+}
+
+${RUNALL}`),
+      CIRCLE,
+      { ul: [
+        "`locked.Add(x)` answers false if `x` is in the set already. So it looks and takes in **one** step, as a real lock does (D2.4).",
+        "`RunAll` follows the order you give, then deals turns round and round. It stops when all have finished, or when a whole round passes with nothing but waiting: a deadlock.",
+        "Each thread is right on its own. In the order `AAABBB` all goes well. In `AB…` it never ends."
+      ] },
+      cs("the same with real threads and real locks", C`object savings = new(), wallet = new();
+using var bothHoldOne = new Barrier(2);
+var a = new Thread(() => Move(savings, wallet)) { IsBackground = true };
+var b = new Thread(() => Move(wallet, savings)) { IsBackground = true };
+a.Start();
+b.Start();
+Console.WriteLine($"A finished within a second: {a.Join(1000)}");
+Console.WriteLine($"B finished within a second: {b.Join(1000)}");
+
+void Move(object from, object to)
+{
+    lock (from)
+    {
+        bothHoldOne.SignalAndWait();      // both are holding one lock now
+        lock (to) { Console.WriteLine("moved"); }
+    }
+}`),
+      txt("its output", C`A finished within a second: False
+B finished within a second: False`),
+      page("Rules"),
+      { ul: [ "A deadlock needs **four** things at the same time. Take away any one, and it cannot happen." ] },
+      { table: { head: ["It needs…", "Which means", "Take it away by"], rows: [
+        ["**one at a time**", "only one thread can have the lock", "not sharing, or sharing only what never changes"],
+        ["**hold and wait**", "a thread keeps one lock while it waits for another", "never holding two; or taking all at once"],
+        ["**no taking away**", "nobody can pull a lock out of a thread's hands", "`TryEnter` with a time, then letting go of everything"],
+        ["**a circle**", "A waits for B, who waits for … A", "**one order for all locks**: the usual cure"]
+      ] } },
+      run("every", "all 20 orders of two threads that each need x and y", C`Console.WriteLine($"opposite orders: {Stuck("y", "x")} of 20 stick");
+Console.WriteLine($"the same order:  {Stuck("x", "y")} of 20 stick");
+
+static int Stuck(string first, string second)
+{
+    int stuck = 0;
+    foreach (string order in Orders(3, 3))
+    {
+        var locked = new HashSet<string>();
+        int finished = 0;
+        var threads = new[] { Use("x", "y"), Use(first, second) };
+        foreach (char who in order + "ABABABABAB") threads[who - 'A'].MoveNext();
+        if (finished < 2) stuck++;
+
+        IEnumerator<int> Use(string one, string two)
+        {
+            while (!locked.Add(one)) yield return 0;
+            yield return 1;
+            while (!locked.Add(two)) yield return 0;
+            yield return 2;
+            locked.Clear();
+            finished++;
+        }
+    }
+    return stuck;
+}
+
+${ORDERS}`),
+      { ul: [
+        "Why one order is enough: look at the thread that holds the **highest** lock in the order. It never waits for a lower one. So it can go on, and then the next one can.",
+        "The order must be the same **everywhere** in the program, for every pair of locks that are ever held together. Write it down beside the locks.",
+        "One `lock`, with nothing else to wait for, cannot make a circle: its owner can always finish."
+      ] },
+      page("Variations"),
+      { h: "Order by something that never changes" },
+      run("ordered", "a hundred transfers each way; every one takes the lower id first", C`var ann = new Account(1, 500);
+var bo = new Account(2, 500);
+var tasks = new List<Task>();
+for (int i = 0; i < 100; i++)
+{
+    tasks.Add(Task.Run(() => Transfer(ann, bo, 3)));
+    tasks.Add(Task.Run(() => Transfer(bo, ann, 1)));
+}
+await Task.WhenAll(tasks);
+Console.WriteLine($"ann {ann.Pounds}, bo {bo.Pounds}, together {ann.Pounds + bo.Pounds}");
+
+static void Transfer(Account from, Account to, int amount)
+{
+    var (first, second) = from.Id < to.Id ? (from, to) : (to, from);
+    lock (first.Gate)
+        lock (second.Gate)
+        {
+            from.Pounds -= amount;
+            to.Pounds += amount;
+        }
+}
+
+class Account(int id, int pounds)
+{
+    public int Id => id;
+    public int Pounds = pounds;
+    public readonly Lock Gate = new();
+}`),
+      { ul: [ "`from` and `to` say which way the money goes. `first` and `second` say which lock comes first. Keep the two apart." ] },
+      { h: "Give up, let go, try again" },
+      cs("A does not wait for ever, so B can finish", C`object savings = new(), wallet = new();
+using var bothHoldOne = new Barrier(2);
+var a = new Thread(() =>
+{
+    lock (savings)
+    {
+        bothHoldOne.SignalAndWait();
+        if (!Monitor.TryEnter(wallet, 100)) { Console.WriteLine("A: gives up and lets go"); return; }
+        Monitor.Exit(wallet);
+    }
+});
+var b = new Thread(() =>
+{
+    lock (wallet)
+    {
+        bothHoldOne.SignalAndWait();
+        lock (savings) { Console.WriteLine("B: has both"); }
+    }
+});
+a.Start();
+b.Start();
+a.Join();
+b.Join();`),
+      txt("its output", C`A: gives up and lets go
+B: has both`),
+      { ul: [ "Use this when you cannot fix an order, because the locks are chosen by others. A must then try again later, or report that it failed." ] },
+      { h: "Both give up, for ever: a livelock" },
+      run("livelock", "two polite threads, always in step", C`var locked = new HashSet<string>();
+Run("ABABABABABAB", Take("left", "right"), Take("right", "left"));
+
+IEnumerator<string> Take(string first, string second)
+{
+    while (true)
+    {
+        while (!locked.Add(first)) yield return $"waits for {first}";
+        yield return $"has {first}";
+        bool free = !locked.Contains(second);
+        yield return $"{second} free: {free}";
+        if (free) { locked.Add(second); yield break; }
+        locked.Remove(first);
+        yield return $"puts {first} back";
+    }
+}
+
+${RUN}`),
+      { ul: [
+        "Nobody is blocked, and nobody gets anywhere: a **livelock**. You see a busy processor and no progress.",
+        "The cure is to break the step: wait a **random** short time before trying again. An order for the locks needs no luck."
+      ] },
+      { h: "A deadlock without a lock: .Result" },
+      cs("a thread waits for a task, and the task waits for that thread", C`var desk = new Desk();
+SynchronizationContext.SetSynchronizationContext(desk);
+Task<string> load = LoadAsync();
+Console.WriteLine($"blocked for a second, and it came: {load.Wait(1000)}");
+Console.WriteLine($"waiting at the desk: {desk.Work.Count}");
+desk.Work.Dequeue()();
+Console.WriteLine($"after the desk did its work: {load.Result}");
+
+static async Task<string> LoadAsync()
+{
+    await Task.Delay(50);
+    return "page";
+}
+
+class Desk : SynchronizationContext
+{
+    public readonly Queue<Action> Work = new();
+    public override void Post(SendOrPostCallback work, object? state) => Work.Enqueue(() => work(state));
+}`),
+      txt("its output", C`blocked for a second, and it came: False
+waiting at the desk: 1
+after the desk did its work: page`),
+      { ul: [
+        "This is a window's thread in small (D2.2). After the delay, the rest of `LoadAsync` is **posted** to the desk.",
+        "The only thread that empties the desk is standing in `Wait`. With `.Result` in place of `Wait(1000)` it would stand there for ever.",
+        "The circle has two members: the thread waits for the task, the task waits for the thread. The cure is `await`: it gives the thread back.",
+        "`ConfigureAwait(false)` inside `LoadAsync` would also open the circle. Do that in libraries, and do not count on it in others' code."
+      ] },
+      { h: "A pool where everybody waits" },
+      run("pool", "two reports each need a chart, and the charts are in the queue", C`foreach (int workers in new[] { 2, 3 })
+{
+    Console.WriteLine($"-- {workers} workers");
+    var queue = new Queue<string>(["report 1", "report 2"]);
+    var done = new HashSet<string>();
+    var pool = Enumerable.Range(0, workers).Select(_ => Worker()).ToArray();
+    Console.WriteLine(RunAll("", pool));
+
+    IEnumerator<string> Worker()
+    {
+        while (queue.TryDequeue(out var job))
+        {
+            if (job.StartsWith("report"))
+            {
+                string chart = job.Replace("report", "chart");
+                queue.Enqueue(chart);
+                yield return $"starts {job}, queues {chart}";
+                while (!done.Contains(chart)) yield return $"waits for {chart}";
+            }
+            done.Add(job);
+            yield return $"finishes {job}";
+        }
+    }
+}
+
+${RUNALL}`),
+      { ul: [
+        "With two workers, both hold a report and wait. The charts are ready to be made, and nobody is free to make them.",
+        "This is `Task.Run(() => MakeChart()).Result` inside another `Task.Run`: a job on the pool that **blocks** for another job on the pool.",
+        "A third worker saves the day here. With three reports it would not."
+      ] },
+      run("await", "with await, one worker is enough", C`var queue = new Queue<string>(["report 1", "report 2"]);
+Console.WriteLine(RunAll("", Worker()));
+
+IEnumerator<string> Worker()
+{
+    while (queue.TryDequeue(out var job))
+    {
+        if (job.StartsWith("report")) queue.Enqueue(job.Replace("report", "chart"));
+        if (job.StartsWith("chart")) queue.Enqueue(job.Replace("chart", "rest of report"));
+        yield return $"does {job}";
+    }
+}
+
+${RUNALL}`),
+      { ul: [ "At its `await` the report **leaves** the worker. When its chart is done, the rest of the report goes into the queue as a new job. Nobody ever stands and waits." ] },
+      page("Under the hood"),
+      { ul: [
+        "The real pool does notice that it is stuck, and adds threads beyond its minimum. It does so slowly, on purpose: more threads are usually the wrong answer.",
+        "So a starved server does not stop. It becomes **slow**, with an idle processor. On a laptop with 10 cores, 40 jobs that each blocked a thread for one second took 4 seconds. The same 40 with `await Task.Delay(1000)` took one.",
+        "`ThreadPool.SetMinThreads` hides the problem until there are more users. Find the blocking call and `await` it."
+      ] },
+      { h: "Finding one in a program that hangs" },
+      { ul: [
+        "Pause it in Rider's debugger and look at **every** thread's stack. Two that stand at a `lock` are your pair: the lines above them say which locks they hold.",
+        "For a program that is already running, the tool `dotnet-stack` prints the stacks: `dotnet-stack report -p <process id>`.",
+        "`dotnet-counters` shows the pool's thread count and the length of its queue. Both growing while the processor idles means starvation."
+      ] },
+      page("Pitfalls"),
+      { h: "The cure that causes it — CS0029" },
+      run("pit-result", "the compiler wants a string and gets a promise of one", C`string page = LoadAsync();
+Console.WriteLine(page);
+
+static async Task<string> LoadAsync()
+{
+    await Task.Delay(10);
+    return "page";
+}`),
+      "*Cannot implicitly convert type 'Task<string>' to 'string'*. Adding `.Result` makes the error go away and builds the circle of the last page. The right cure is `await LoadAsync()`, and `async` on the method around it, all the way up.",
+      { h: "Waiting with no limit — TimeoutException" },
+      run("pit-timeout", "WaitAsync turns a silent hang into an error you can see", C`var answer = new TaskCompletionSource<string>();   // nobody will ever finish it
+string text = await answer.Task.WaitAsync(TimeSpan.FromMilliseconds(100));
+Console.WriteLine(text);`),
+      "Without `WaitAsync` this program would stand still, and tell nobody why. Give every wait on something outside your control a limit. The limit does not **cure** a deadlock; it shows you where it is.",
+      { h: "An order that changes" },
+      run("pit-order", "ordering by a value that others change", C`var ann = new Account("Ann", 50);
+var bo = new Account("Bo", 80);
+Console.WriteLine($"first lock: {First(ann, bo).Name}");
+ann.Pounds += 100;
+Console.WriteLine($"first lock: {First(ann, bo).Name}");
+
+static Account First(Account a, Account b) => a.Pounds < b.Pounds ? a : b;
+
+class Account(string name, int pounds)
+{
+    public string Name => name;
+    public int Pounds = pounds;
+}`),
+      "One thread took Ann first, and a moment later another takes Bo first: the circle is back. Order by an id that never changes and that no two share.",
+      { h: "A place that is never given back" },
+      run("pit-release", "the first save fails, and nobody can save again", C`var gate = new SemaphoreSlim(1, 1);
+try { await SaveAsync("bad:name"); }
+catch (ArgumentException) { Console.WriteLine("the first save failed"); }
+
+Task second = SaveAsync("notes");
+Console.WriteLine($"the second got in: {second.IsCompleted}");
+
+async Task SaveAsync(string name)
+{
+    await gate.WaitAsync();
+    if (name.Contains(':')) throw new ArgumentException("name");
+    gate.Release();
+}`),
+      "A `lock` opens itself when an exception leaves it. A semaphore does not: put `Release()` in a `finally`. The second save waits for a thread that is long gone.",
+      { h: "Calling out while holding a lock" },
+      "An event raised inside a `lock` runs code you have not seen. If that code takes a lock of its own, you hold two, in an order nobody chose. Copy, leave, then call (D2.4). It is the commonest hidden circle in real programs.",
+      page("Choosing"),
+      { table: { head: ["What you see", "Likely cause", "Do"], rows: [
+        ["the program stands still; the processor idles", "a deadlock", "find the two locks; give them one order"],
+        ["it stands still with a busy processor", "a livelock, or a loop that never ends", "a random pause, or an order"],
+        ["a window freezes at one click", "`.Result` or `.Wait()` on the UI thread", "`await`"],
+        ["a server gets slow under load; the processor idles", "a starved pool", "find the blocking call; `await` it"],
+        ["one thread hardly ever gets the lock", "others hold it nearly all the time", "hold it for less time (D2.4)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D2.4 locks and who owns them; D2.2 the context; D2.1 the pool; 12.12 graphs: a deadlock is a cycle in the graph of who waits for whom; 11.8 `.Result`.",
+        "**Next:** D2.6 limits and cancellation; D2.7 semaphores; D2.8 a channel, which needs no lock of yours.",
+        "**AQA:** 4.10.5 two users who each hold a lock on one record and want the other's are deadlocked too. A database chooses one of them, cancels its work and lets it start again."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Hold one lock at a time if you can. If you need two, write their order beside them.",
+        "Never wait for anything while you hold a lock: no `.Result`, no file, no network, no event.",
+        "`async` all the way up. One `.Result` in the middle is enough to freeze a window or starve a server.",
+        "Give waits a limit, and log it when the limit is reached."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Lower number first*, *Async all the way* and *Find the circle*." ] },
+      page("Quick reference"),
+      run("qr", "two locks, always in the same order", C`var a = new Box(1, 5);
+var b = new Box(2, 9);
+await Task.WhenAll(Task.Run(() => Swap(a, b)), Task.Run(() => Swap(b, a)), Task.Run(() => Swap(a, b)));
+Console.WriteLine($"{a.Value} {b.Value}");
+
+static void Swap(Box x, Box y)
+{
+    var (first, second) = x.Id < y.Id ? (x, y) : (y, x);
+    lock (first.Gate)
+        lock (second.Gate)
+            (x.Value, y.Value) = (y.Value, x.Value);
+}
+
+class Box(int id, int value)
+{
+    public int Id => id;
+    public int Value = value;
+    public readonly Lock Gate = new();
+}`),
+      { ul: [
+        "Deadlock: one at a time + hold and wait + no taking away + a circle. Remove one.",
+        "Several locks: one fixed order, by an id that never changes.",
+        "No order possible: `TryEnter` with a time, let go of everything, wait a random moment, try again.",
+        "Never `.Result` or `.Wait()` on a thread that the task may need: `await`.",
+        "Starvation: every pool thread waits. The cure is `await`, not more threads."
+      ] },
+      { table: { head: ["What you see", "Means", "Page"], rows: [
+        ["CS0029 on a `Task<T>`", "`await` is missing; do not add `.Result`", "Pitfalls"],
+        ["TimeoutException from `WaitAsync`", "the task did not finish in time", "Pitfalls"],
+        ["nothing at all, and an idle processor", "a deadlock", "Core idea"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var locked = new HashSet<string>();
+Console.WriteLine(RunAll("AB", Use("pen", "ink"), Use("pen", "ink")));
+
+IEnumerator<string> Use(string one, string two)
+{
+    while (!locked.Add(one)) yield return $"waits for {one}";
+    yield return $"has {one}";
+    while (!locked.Add(two)) yield return $"waits for {two}";
+    locked.Clear();
+    yield return "done";
+}
+
+${RUNALL}`, why: "Both want the pen first, so B waits before it holds anything. A can always finish, and then B can.", concepts: ["lock-order", "deadlock"] },
+        { id: "p2", src: C`var queue = new Queue<string>(["outer"]);
+var done = new HashSet<string>();
+Console.WriteLine(RunAll("", Worker()));
+
+IEnumerator<string> Worker()
+{
+    while (queue.TryDequeue(out var job))
+    {
+        if (job == "outer")
+        {
+            queue.Enqueue("inner");
+            yield return "outer queues inner";
+            while (!done.Contains("inner")) yield return "waits for inner";
+        }
+        done.Add(job);
+        yield return $"{job} done";
+    }
+}
+
+${RUNALL}`, why: "The only worker waits for a job that only it could do. One thread is enough for this kind of deadlock.", concepts: ["pool-starvation"] },
+        { id: "p3", src: C`var box = new Box();
+var gate = new TaskCompletionSource();
+SynchronizationContext.SetSynchronizationContext(box);
+Task job = WorkAsync();
+SynchronizationContext.SetSynchronizationContext(null);
+gate.SetResult();
+Console.WriteLine($"{job.IsCompleted} {box.Work.Count}");
+box.Work.Dequeue()();
+Console.WriteLine($"{job.IsCompleted} {box.Work.Count}");
+
+async Task WorkAsync() { await gate.Task; }
+
+class Box : SynchronizationContext
+{
+    public Queue<Action> Work = new();
+    public override void Post(SendOrPostCallback d, object? s) => Work.Enqueue(() => d(s));
+}`, why: "The wait is over, yet the job is not: its last part stands in the box's queue. A thread that blocked here before emptying the box would wait for ever.", concepts: ["blocked-context"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that every call takes the lower number first, whichever way round the arguments come.", src: C`Console.WriteLine($"{Order(4, 9)} {Order(9, 4)}");
+
+static (int First, int Second) Order(int a, int b) => @@ ? (a, b) : (b, a);`, out: "(4, 9) (4, 9)", answer: "a < b", concepts: ["lock-order"] },
+        { id: "f2", q: "The place must be given back even when the work throws. Fill the gap with the word that starts that block.", src: C`var gate = new SemaphoreSlim(1, 1);
+try { await WorkAsync(); } catch (IOException) { Console.WriteLine("failed"); }
+Console.WriteLine($"free places: {gate.CurrentCount}");
+
+async Task WorkAsync()
+{
+    await gate.WaitAsync();
+    try { throw new IOException(); }
+    @@ { gate.Release(); }
+}`, out: "failed\nfree places: 1", answer: "finally", concepts: ["deadlock"] }
+      ],
+      bug: [
+        { id: "b1", q: "Three friends sit round a table and each needs two forks. Nobody should get stuck: the last line should be all finished.", src: C`var taken = new HashSet<int>();
+string result = RunAll("ABC", Eat(1, 2), Eat(2, 3), Eat(3, 1));
+Console.WriteLine(result);
+
+IEnumerator<string> Eat(int left, int right)
+{
+    while (!taken.Add(left)) yield return $"waits for fork {left}";
+    yield return $"has fork {left}";
+    while (!taken.Add(right)) yield return $"waits for fork {right}";
+    taken.Remove(left);
+    taken.Remove(right);
+    yield return "has eaten";
+}
+
+${RUNALL}`, out: "A: has fork 1\nB: has fork 2\nC: waits for fork 1\nA: waits for fork 2\nB: has eaten\nC: waits for fork 1\nA: has eaten\nC: has fork 1\nC: has eaten\nall finished", fixedText: "ends with all finished", why: "Each takes the left fork and waits for the right: a circle of three. Give the forks one order: C must take fork 1 before fork 3, so Eat(1, 3).", concepts: ["lock-order", "deadlock"] },
+        { id: "b2", q: "One worker should be able to do this: outer starts, inner done, outer done.", src: C`var queue = new Queue<string>(["outer"]);
+var done = new HashSet<string>();
+RunAll("", Worker());
+
+IEnumerator<string> Worker()
+{
+    while (queue.TryDequeue(out var job))
+    {
+        if (job == "outer")
+        {
+            queue.Enqueue("inner");
+            yield return "outer starts";
+            while (!done.Contains("inner")) yield return "waits for inner";
+            yield return "outer done";
+        }
+        else { done.Add(job); yield return $"{job} done"; }
+    }
+}
+
+${RUNALL}`, out: "A: outer starts\nA: inner done\nA: outer done", fixedText: "outer starts, inner done, outer done", why: "The outer job blocks its worker. Do as await does: queue the rest of the job, queue.Enqueue(\"rest\"), and leave. When the worker meets \"rest\", it prints outer done.", concepts: ["pool-starvation"] }
+      ]
+    },
+    flashcards: [
+      ["What is a deadlock?", "Threads wait for each other in a circle, so none of them can ever go on."],
+      ["Which four conditions does a deadlock need?", "One at a time, hold and wait, no taking away, and a circle of waits. Without any one of them it cannot happen."],
+      ["What is the usual cure when code needs two locks?", "Take them in the same order everywhere, for example by an id that never changes."],
+      ["Why can no circle form if all threads take locks in one order?", "The thread that holds the highest lock never waits for a lower one, so it can always go on."],
+      ["Why does `.Result` freeze a window?", "It blocks the UI thread, and the rest of the task was posted to that same thread."],
+      ["What is thread pool starvation?", "Every pool thread is blocked, so queued jobs, perhaps the very ones waited for, find no thread."],
+      ["How does a livelock differ from a deadlock?", "The threads are busy: they keep giving up and trying again in step, and still get nowhere."],
+      ["What do you do when you cannot give the locks an order?", "TryEnter with a time. On failure let go of everything, wait a random moment and try again."],
+      ["A server is slow and its processor is idle. What do you look for?", "A blocking call on pool threads: .Result, .Wait() or Thread.Sleep. Replace it with await."]
+    ],
+    quiz: [
+      { q: "Thread A locks x then y. Thread B locks y then x. Which change is enough to rule out a deadlock?", opts: ["B waits a moment before it starts", "B also locks x first, then y", "both of them use Monitor.Enter", "x and y become static fields"], ans: 1, why: "With one order, nobody holds y while waiting for x, so no circle can form." },
+      { q: "A click handler in a window runs `var t = LoadAsync().Result;` and the window freezes. What is LoadAsync waiting for?", opts: ["the network, which has lost the answer", "a pool thread, as all of them are busy", "a lock that the window took earlier", "the UI thread, to run its last part"], ans: 3, why: "The continuation was posted to the window's queue, and the thread that empties it is blocked in .Result." },
+      { q: "All eight pool threads run `Task.Run(Part).Result`. What happens to the eight Part jobs?", opts: ["they wait until the pool adds threads", "they run first, as they are shorter", "they run on the threads that wait", "they are thrown away after a second"], ans: 0, why: "Nobody is free to take them. The pool slowly adds threads, so the program crawls and may not stop." },
+      { q: "Accounts are locked in order of their **balance**, lowest first. Why is that no good?", opts: ["sorting takes too long inside a lock", "balances are often equal to the penny", "the balance changes, and so the order", "a lock needs a reference, not a number"], ans: 2, why: "Two threads can see two different orders, and then a circle is possible. Order by something fixed." },
+      { q: "Which of these can deadlock even though the program has only one lock in it?", opts: ["a method that locks it and calls itself", "a SemaphoreSlim(1) waited for twice in a row", "two threads that lock it one after another", "a thread that locks it and throws"], ans: 1, why: "A semaphore has no owner, so the second wait stands behind the first, which will never be released." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.5-transfer": { lesson: "D2.5", title: "Lower number first", tier: "core", minutes: 25, concepts: ["lock-order"],
+      statement: ["Write `static void Transfer(Account from, Account to, int amount)`. It locks **both** accounts, always the one with the lower `Id` first. When it has a lock it prints `locks ID`. Then it moves the money and prints `moved AMOUNT`, or prints `not enough` and moves nothing.", "A transfer from an account to itself prints `same account` and locks nothing. The starter reads the accounts, `ID AMOUNT`, up to an empty line, then the transfers, `FROM TO AMOUNT`, and prints the accounts at the end."],
+      starter: C`var accounts = new SortedDictionary<int, Account>();
+while (Console.ReadLine() is string line && line != "")
+{
+    int[] n = line.Split(' ').Select(int.Parse).ToArray();
+    accounts[n[0]] = new Account(n[0], n[1]);
+}
+while (Console.ReadLine() is string line)
+{
+    int[] n = line.Split(' ').Select(int.Parse).ToArray();
+    await Task.Run(() => Transfer(accounts[n[0]], accounts[n[1]], n[2]));
+}
+foreach (var a in accounts.Values) Console.WriteLine($"{a.Id}: {a.Pounds}");
+
+static void Transfer(Account from, Account to, int amount)
+{
+}
+
+class Account(int id, int pounds)
+{
+    public int Id => id;
+    public int Pounds = pounds;
+    public readonly Lock Gate = new();
+}
+`,
+      examples: [{ stdin: "1 100\n4 50\n\n1 4 30\n4 1 80\n4 4 5\n4 1 1", out: "locks 1\nlocks 4\nmoved 30\nlocks 1\nlocks 4\nmoved 80\nsame account\nlocks 1\nlocks 4\nnot enough\n1: 150\n4: 0" }],
+      hidden: [{ stdin: "7 5\n3 5\n\n7 3 5\n7 3 5\n3 7 10", out: "locks 3\nlocks 7\nmoved 5\nlocks 3\nlocks 7\nnot enough\nlocks 3\nlocks 7\nmoved 10\n3: 0\n7: 10" }, { stdin: "1 1\n2 2\n3 3\n\n3 1 3\n2 3 2", out: "locks 1\nlocks 3\nmoved 3\nlocks 2\nlocks 3\nmoved 2\n1: 4\n2: 0\n3: 2" }],
+      rules: [uses(/lock\s*\([\s\S]*?\.Gate\s*\)[\s\S]*lock\s*\([\s\S]*?\.Gate\s*\)/, "Hold both gates: one lock inside the other.", "both"), noUse(/Task\.Delay|Thread\.Sleep/, "No pauses: the order of the locks is the cure.")],
+      hints: ["Compare the two Ids first. If they are equal, say so and return.", "var (first, second) = from.Id < to.Id ? (from, to) : (to, from); then lock (first.Gate) { … lock (second.Gate) { … } }", "Check from.Pounds >= amount only when you hold both locks: before that, it may still change."],
+      answer: C`var accounts = new SortedDictionary<int, Account>();
+while (Console.ReadLine() is string line && line != "")
+{
+    int[] n = line.Split(' ').Select(int.Parse).ToArray();
+    accounts[n[0]] = new Account(n[0], n[1]);
+}
+while (Console.ReadLine() is string line)
+{
+    int[] n = line.Split(' ').Select(int.Parse).ToArray();
+    await Task.Run(() => Transfer(accounts[n[0]], accounts[n[1]], n[2]));
+}
+foreach (var a in accounts.Values) Console.WriteLine($"{a.Id}: {a.Pounds}");
+
+static void Transfer(Account from, Account to, int amount)
+{
+    if (from.Id == to.Id) { Console.WriteLine("same account"); return; }
+    var (first, second) = from.Id < to.Id ? (from, to) : (to, from);
+    lock (first.Gate)
+    {
+        Console.WriteLine($"locks {first.Id}");
+        lock (second.Gate)
+        {
+            Console.WriteLine($"locks {second.Id}");
+            if (from.Pounds < amount) { Console.WriteLine("not enough"); return; }
+            from.Pounds -= amount;
+            to.Pounds += amount;
+            Console.WriteLine($"moved {amount}");
+        }
+    }
+}
+
+class Account(int id, int pounds)
+{
+    public int Id => id;
+    public int Pounds = pounds;
+    public readonly Lock Gate = new();
+}` },
+    "D2.5-allway": { lesson: "D2.5", title: "Async all the way", tier: "core", minutes: 20, concepts: ["blocked-context"],
+      statement: ["The starter compiles, and it blocks a thread in three places: `.Result` twice, and `.Wait()` once. On a computer it works in a console and freezes in a window; in this app a blocked thread is refused at once.", "Make it `async` all the way up, with no `.Result` and no `.Wait()`. Keep the methods and what they print. Give an async method's name the ending `Async`."],
+      starter: C`while (Console.ReadLine() is string town) Show(town);
+Save();
+
+static void Show(string town)
+{
+    string report = Report(town);
+    Console.WriteLine(report);
+}
+
+static string Report(string town)
+{
+    int degrees = MeasureAsync(town).Result;
+    string sky = SkyAsync(degrees).Result;
+    return $"{town}: {degrees} degrees, {sky}";
+}
+
+static void Save()
+{
+    Task.Delay(20).Wait();
+    Console.WriteLine("saved");
+}
+
+static async Task<int> MeasureAsync(string town)
+{
+    await Task.Delay(20);
+    return town.Length * 3;
+}
+
+static async Task<string> SkyAsync(int degrees)
+{
+    await Task.Delay(20);
+    return degrees > 14 ? "sun" : "cloud";
+}
+`,
+      examples: [{ stdin: "Leeds\nYork", out: "Leeds: 15 degrees, sun\nYork: 12 degrees, cloud\nsaved" }],
+      hidden: [{ stdin: "Bath", out: "Bath: 12 degrees, cloud\nsaved" }, { stdin: "", out: "saved" }],
+      rules: [noUse(/\.Result\b|\.Wait\s*\(|GetAwaiter/, "No .Result, no .Wait() and no GetAwaiter(): await.", "noblock"), noUse(/async\s+void/, "Return Task, not void: a caller must be able to await it.", "novoid"), uses(/ShowAsync[\s\S]*ReportAsync[\s\S]*SaveAsync|ReportAsync[\s\S]*ShowAsync[\s\S]*SaveAsync/, "Rename the methods you change: ShowAsync, ReportAsync, SaveAsync.", "names")],
+      hints: ["Start at the bottom: Report becomes async Task<string> ReportAsync, and its two .Result become awaits.", "Its caller Show must then await it, so Show becomes async Task ShowAsync. The same for Save.", "The top-level program may use await: await ShowAsync(town); and await SaveAsync();"],
+      answer: C`while (Console.ReadLine() is string town) await ShowAsync(town);
+await SaveAsync();
+
+static async Task ShowAsync(string town)
+{
+    string report = await ReportAsync(town);
+    Console.WriteLine(report);
+}
+
+static async Task<string> ReportAsync(string town)
+{
+    int degrees = await MeasureAsync(town);
+    string sky = await SkyAsync(degrees);
+    return $"{town}: {degrees} degrees, {sky}";
+}
+
+static async Task SaveAsync()
+{
+    await Task.Delay(20);
+    Console.WriteLine("saved");
+}
+
+static async Task<int> MeasureAsync(string town)
+{
+    await Task.Delay(20);
+    return town.Length * 3;
+}
+
+static async Task<string> SkyAsync(int degrees)
+{
+    await Task.Delay(20);
+    return degrees > 14 ? "sun" : "cloud";
+}` },
+    "D2.5-circle": { lesson: "D2.5", title: "Find the circle", tier: "stretch", minutes: 30, concepts: ["deadlock"],
+      statement: ["A program hangs, and you have its list of locks. Each line is `THREAD holds LOCK` or `THREAD wants LOCK`. A lock is held by at most one thread, and a thread wants at most one lock; it may hold several.", "Find out whether there is a deadlock. If there is, print the circle as `A -> x -> B -> y -> A`: thread, the lock it wants, the thread that holds it, and so on. Start with the thread in the circle that comes first in alphabetical order, and end with the same one.", "If no circle exists print `no deadlock`. There is never more than one circle."],
+      starter: C`var holder = new Dictionary<string, string>();   // lock -> thread
+var wants = new SortedDictionary<string, string>(StringComparer.Ordinal);   // thread -> lock
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    if (w[1] == "holds") holder[w[2]] = w[0];
+    else wants[w[0]] = w[2];
+}
+`,
+      examples: [{ stdin: "B holds y\nA holds x\nA wants y\nB wants x", out: "A -> y -> B -> x -> A" }, { stdin: "A holds x\nB wants x\nC wants x", out: "no deadlock" }],
+      hidden: [{ stdin: "A wants x\nB holds x\nB wants y\nC holds y\nC wants z\nB holds z", out: "B -> y -> C -> z -> B" }, { stdin: "D holds p\nC holds q\nE holds r\nD wants q\nC wants r\nE wants p\nA wants p", out: "C -> r -> E -> p -> D -> q -> C" }, { stdin: "A holds x\nB holds y\nA wants y\nC wants x\nB wants z", out: "no deadlock" }],
+      rules: [noUse(/"B -> |"C -> r/, "Work the circle out: do not type it in.")],
+      hints: ["From a thread there is only one way on: the lock it wants, and the thread that holds that lock. Follow it until the way ends or you are back at the start.", "Try each thread in alphabetical order as the start. Limit the walk to wants.Count steps, so that it cannot run round a circle that the start is not in.", "string at = start; repeat: if at wants nothing, or its lock has no holder, stop. Add the lock and the holder to the path. If the holder is the start, print the path."],
+      answer: C`var holder = new Dictionary<string, string>();   // lock -> thread
+var wants = new SortedDictionary<string, string>(StringComparer.Ordinal);   // thread -> lock
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    if (w[1] == "holds") holder[w[2]] = w[0];
+    else wants[w[0]] = w[2];
+}
+string found = "no deadlock";
+foreach (string start in wants.Keys)
+{
+    var path = Follow(start);
+    if (path is null) continue;
+    found = string.Join(" -> ", path);
+    break;
+}
+Console.WriteLine(found);
+
+List<string>? Follow(string start)
+{
+    var path = new List<string> { start };
+    string at = start;
+    for (int i = 0; i < wants.Count; i++)
+    {
+        if (!wants.TryGetValue(at, out var gate) || !holder.TryGetValue(gate, out var next)) return null;
+        path.Add(gate);
+        path.Add(next);
+        if (next == start) return path;
+        at = next;
+    }
+    return null;
+}` }
+  }, cards: {
+    "uD25-stuck": { title: "Do they get stuck?", lesson: "D2.5", concepts: ["deadlock"], kind: "predict",
+      vary: function (r, n) {
+        var k = pick(r, [["cup", "tea"], ["bat", "ball"], ["map", "torch"]]), same = n % 2 === 0, order = same ? pick(r, ["AB", "BA", "AAB"]) : pick(r, ["AB", "BA", "AAB", "BBA"]);
+        return { prompt: "What does this print?", label: (same ? "the same order" : "opposite orders") + ", start " + order, params: [],
+          src: "var locked = new HashSet<string>();\nConsole.WriteLine(RunAll(\"" + order + "\", Use(\"" + k[0] + "\", \"" + k[1] + "\"), Use(\"" + (same ? k[0] + "\", \"" + k[1] : k[1] + "\", \"" + k[0]) + "\")));\n\nIEnumerator<string> Use(string one, string two)\n{\n    while (!locked.Add(one)) yield return $\"waits for {one}\";\n    yield return $\"has {one}\";\n    while (!locked.Add(two)) yield return $\"waits for {two}\";\n    yield return $\"has {two}\";\n    locked.Remove(one);\n    locked.Remove(two);\n}\n\n" + RUNALL,
+          hint: "After the given order, A and B take turns. It ends when both have finished, or when a whole round is only waiting." };
+      } },
+    "uD25-order": { title: "Two locks, one order", lesson: "D2.5", concepts: ["lock-order"], kind: "write",
+      vary: function (r, n) {
+        var k = pick(r, [["Shelf", "Books", "move"], ["Tank", "Litres", "pour"], ["Team", "Players", "send"]]), by = r(2) === 0;
+        var M = k[2].charAt(0).toUpperCase() + k[2].slice(1), a = 2 + r(5), b = 8 + r(5);
+        var starter = "int[] n = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nvar left = new " + k[0] + "(n[0], 100);\nvar right = new " + k[0] + "(n[1], 100);\nawait Task.WhenAll(Task.Run(() => " + M + "(left, right, 5)), Task.Run(() => " + M + "(right, left, 2)));\nConsole.WriteLine($\"{left." + k[1] + "} {right." + k[1] + "}\");\n";
+        var cls = "\nclass " + k[0] + "(int id, int start)\n{\n    public int Id => id;\n    public int " + k[1] + " = start;\n    public readonly Lock Gate = new();\n}";
+        return { prompt: "Write `static void " + M + "(" + k[0] + " from, " + k[0] + " to, int amount)`. It holds the gates of both, always the **" + (by ? "lower" : "higher") + "** `Id` first, and moves the amount from one to the other.",
+          label: M + ", " + (by ? "lower" : "higher") + " first", params: [k[0], by ? "lower" : "higher"], starter: starter + cls + "\n",
+          cases: [{ stdin: a + " " + b, out: "97 103" }, { stdin: b + " " + a, out: "97 103" }],
+          rules: [uses(/\.Id\s*[<>]=?\s*\w+\.Id|\.Id\.CompareTo|Math\.(Min|Max)/, "Compare the two Ids to choose the first lock.", "order"), uses(/lock\s*\([\s\S]*lock\s*\(/, "Hold both gates.", "both")],
+          hint: "Choose first and second with a comparison of the Ids; from and to keep their meaning for the amounts.",
+          answer: starter + "\nstatic void " + M + "(" + k[0] + " from, " + k[0] + " to, int amount)\n{\n    var (first, second) = from.Id " + (by ? "<" : ">") + " to.Id ? (from, to) : (to, from);\n    lock (first.Gate)\n        lock (second.Gate)\n        {\n            from." + k[1] + " -= amount;\n            to." + k[1] + " += amount;\n        }\n}\n" + cls };
+      } },
+    "uD25-pool": { title: "Enough workers?", lesson: "D2.5", concepts: ["pool-starvation"], kind: "predict",
+      vary: function (r, n) {
+        var jobs = 1 + r(2), workers = n % 2 === 0 ? jobs : jobs + 1;
+        return { prompt: "What does this print?", label: jobs + (jobs === 1 ? " job" : " jobs") + " with a part each, " + workers + (workers === 1 ? " worker" : " workers"), params: [],
+          src: "var queue = new Queue<string>([" + (jobs === 1 ? "\"job1\"" : "\"job1\", \"job2\"") + "]);\nvar done = new HashSet<string>();\nConsole.WriteLine(RunAll(\"\"" + new Array(workers + 1).join(", Worker()") + "));\n\nIEnumerator<string> Worker()\n{\n    while (queue.TryDequeue(out var job))\n    {\n        if (job.StartsWith(\"job\"))\n        {\n            string part = \"part of \" + job;\n            queue.Enqueue(part);\n            yield return $\"starts {job}\";\n            while (!done.Contains(part)) yield return $\"waits for {part}\";\n        }\n        done.Add(job);\n        yield return $\"ends {job}\";\n    }\n}\n\n" + RUNALL,
+          hint: "A worker that waits keeps its place. Is there one left to do the parts?" };
+      } },
+    "uD25-blocked": { title: "Who has to run the rest?", lesson: "D2.5", concepts: ["blocked-context"], kind: "predict",
+      vary: function (r, n) {
+        var back = n % 2 === 0, v = pick(r, ["photo", "score", "letter"]);
+        return { prompt: "What does this print? The two lines tell you whether `load.Result` in their place would come back.", label: back ? "a plain await" : "ConfigureAwait(false)", params: [],
+          src: "var ui = new Ui();\nvar net = new TaskCompletionSource<string>();\nSynchronizationContext.SetSynchronizationContext(ui);\nTask<string> load = LoadAsync();\nSynchronizationContext.SetSynchronizationContext(null);\nnet.SetResult(\"" + v + "\");\nConsole.WriteLine($\"finished: {load.IsCompleted}\");\nConsole.WriteLine($\"left for the UI thread: {ui.Work.Count}\");\n\nasync Task<string> LoadAsync()\n{\n    string s = await net.Task" + (back ? "" : ".ConfigureAwait(false)") + ";\n    return s.ToUpper();\n}\n\nclass Ui : SynchronizationContext\n{\n    public Queue<Action> Work = new();\n    public override void Post(SendOrPostCallback d, object? s) => Work.Enqueue(() => d(s));\n}",
+          hint: "After a plain await the rest goes into the context's queue, and somebody has to empty it." };
       } }
   } });
 })();
