@@ -1991,7 +1991,7 @@
      lesson's tasks. A kata is OPEN once every skill it proves or leans on
      comes from a covered lesson (KOS.code.studied); today's is one open kata
      not yet passed, chosen from the date, so it holds all day */
-  var KATA_UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B"];
+  var KATA_UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B", "D3A", "D3B", "D3C"];
   function kataBank() {
     var known = function (id) { var c = C().concept(id); return !!(c && C().studied(c.lesson)); };
     return C().bankTasks("kata").map(function (t) {
@@ -2002,7 +2002,7 @@
     var cand = rows.filter(function (r) { return r.open && !r.passed; });
     return cand.length ? cand[Math.abs(C().hash("kata-bank:" + day)) % cand.length].t : null;
   }
-  function kataUnitName(u) { return u === "B" ? "Bridge B" : "Unit " + u.slice(1); }
+  function kataUnitName(u) { return u === "B" ? "Bridge B" : /^D/.test(u) ? "Module " + u : "Unit " + u.slice(1); }
 
   function pageKata(main) {
     var head = KOS.ui.pageHeader({ kicker: "Code · Katas", title: "Katas", sub: "A kata a day from the bank, and a five-question quick drill" });

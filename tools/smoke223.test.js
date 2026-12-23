@@ -8,7 +8,9 @@
          statement, at least two examples and three hidden cases, three
          hints, a starter (a refactor's starter also carries rules), tier
          core or stretch, 20–35 minutes; every unit and Bridge B holds at
-         least five; no id is registered twice; the answers themselves are
+         least five (the interview ladder of module D3, 23 December 2026,
+         holds ten a part and also uses the tier warm-up); no id is
+         registered twice; the answers themselves are
          held to .NET by tools/cs_diff.mjs and run by smoke75
      B · THE PAGE. A learner who covered units 1–3 sees Today's kata from
          units 1–3, the same all day; no kata of unit 4 or later is listed,
@@ -39,8 +41,8 @@ function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
 let app, K, doc;
 const q = (s, r) => (r || doc).querySelector(s);
 const qa = (s, r) => Array.from((r || doc).querySelectorAll(s));
-const UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B"];
-const unitOf = (id) => { const m = /^k-(u\d+|b)-/.exec(id); return m ? m[1].toUpperCase() : null; };
+const UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B"], LADDER = ["D3A", "D3B", "D3C"];
+const unitOf = (id) => { const m = /^k-(u\d+|b|d3[abc])-/.exec(id); return m ? m[1].toUpperCase() : null; };
 
 step("boot", async () => {
   app = await boot({ eager: true, clock: "2026-12-11T12:00:00" });
@@ -58,18 +60,20 @@ step("A · every kata of U1–U6 and Bridge B is well formed", () => {
   const per = {};
   katas.forEach((t) => {
     const at = t.id + ": ";
-    assert(/^k-(u[1-6]|b)-[a-z0-9-]+$/.test(t.id), at + "id shape");
-    assert(UNITS.includes(t.unit) && unitOf(t.id) === t.unit, at + "unit " + t.unit);
+    assert(/^k-(u[1-6]|b|d3[abc])-[a-z0-9-]+$/.test(t.id), at + "id shape");
+    const ladder = LADDER.includes(t.unit);
+    assert((ladder || UNITS.includes(t.unit)) && unitOf(t.id) === t.unit, at + "unit " + t.unit);
     per[t.unit] = (per[t.unit] || 0) + 1;
     assert(t.kind === "algorithm" || t.kind === "refactor", at + "kind");
-    assert(t.tier === "core" || t.tier === "stretch", at + "tier");
+    assert(t.tier === "core" || t.tier === "stretch" || (ladder && t.tier === "warm-up"), at + "tier");
     assert(t.minutes >= 20 && t.minutes <= 35, at + "minutes");
     assert((t.concepts || []).length >= 2, at + "at least two concepts");
     const skills = (t.concepts || []).concat(t.requires || []);
     skills.forEach((c) => assert(KC.CONCEPTS[c], at + "unknown skill " + c));
     const latest = skills.map((c) => KC.CONCEPTS[c].lesson).sort((a, b) => order[b] - order[a])[0];
     eq(t.lesson, latest, at + "its lesson is the latest of its skills'");
-    eq(String(t.lesson).split(".")[0], t.unit === "B" ? "B" : t.unit.slice(1), at + "its lesson is in its unit");
+    if (ladder) eq((K.code.lessons().find((l) => l.ref === t.lesson) || {}).unit, t.unit, at + "its lesson is in its part");
+    else eq(String(t.lesson).split(".")[0], t.unit === "B" ? "B" : t.unit.slice(1), at + "its lesson is in its unit");
     const ol = (t.statement || []).find((b) => b && b.ol);
     assert(ol && ol.ol.length >= 2 && ol.ol.length <= 4, at + "two to four numbered parts");
     assert((t.examples || []).length >= 2 && (t.hidden || []).length >= 3, at + "examples and hidden cases");
@@ -80,6 +84,11 @@ step("A · every kata of U1–U6 and Bridge B is well formed", () => {
     assert(!K.code.tasksOf(t.lesson).some((x) => x.id === t.id), at + "not one of its lesson's tasks");
   });
   UNITS.forEach((u) => assert((per[u] || 0) >= 5, u + " has at least five katas: " + (per[u] || 0)));
+  LADDER.forEach((u) => {
+    const mine = katas.filter((t) => t.unit === u), n = (tier) => mine.filter((t) => t.tier === tier).length;
+    if (mine.length) eq([n("warm-up"), n("core"), n("stretch")], [3, 5, 2], u + "'s ladder: three warm-ups, five middling, two hard");
+    mine.forEach((t) => assert(/^\/\/ Pattern: [\s\S]*?\n\/\/ Cost: /.test(t.answer), t.id + ": its answer names its pattern and its cost"));
+  });
   const dupes = (KC.DUPES || []).filter((d) => /k-/.test(d));
   eq(dupes, [], "no kata id registered twice");
 });
