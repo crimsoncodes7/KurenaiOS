@@ -361,7 +361,7 @@
     ],
     practice: [
       [1, 2, "Write $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 2}^{5} 2x\\,\\delta x$ as an integral, and find its value.", ["B1: $\\displaystyle\\int_2^5 2x\\,dx$", "B1: $25 - 4 = 21$"], { arch: "m.limit-sum" }],
-      [1, 3, "Evaluate $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 1}^{4} 3\\sqrt x\\;\\delta x$, showing all stages of your working.", ["B1: $\\displaystyle\\int_1^4 3x^{1/2}\\,dx$", "M1: $\\left[2x^{3/2}\\right]_1^4$ (power raised by one)", "A1: $16 - 2 = 14$"], { arch: "m.limit-sum" }],
+      [1, 3, "Evaluate $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 4}^{25} \\frac{6}{\\sqrt x}\\,\\delta x$, showing all stages of your working.", ["B1: $\\displaystyle\\int_4^{25} 6x^{-1/2}\\,dx$", "M1: $\\left[12x^{1/2}\\right]_4^{25}$ (power raised by one)", "A1: $60 - 24 = 36$"], { arch: "m.limit-sum" }],
       [2, 4, "", [], { arch: "m.limit-sum", parts: [
         [1, "Express $\\displaystyle\\lim_{\\delta x \\to 0}\\sum_{x = 0}^{\\ln 3} 6e^{3x}\\,\\delta x$ as an integral.", ["B1: $\\displaystyle\\int_0^{\\ln 3} 6e^{3x}\\,dx$"]],
         [3, "Hence show that its value is 52.", ["M1: $\\left[2e^{3x}\\right]_0^{\\ln 3}$ (form $ke^{3x}$)", "dM1: uses $e^{3\\ln 3} = 27$ and $e^0 = 1$", "A1*: $54 - 2 = 52$"]]] }],
