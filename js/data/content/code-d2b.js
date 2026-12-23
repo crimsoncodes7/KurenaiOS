@@ -652,7 +652,7 @@ ${CLOCK}`, out: "2 done", fixedText: "prints 2 done", why: "The source is made i
   });
   K.add({ tasks: {
     "D2.6-cause": { lesson: "D2.6", title: "Who stopped it?", tier: "core", minutes: 25, concepts: ["cancel-cause", "hand-clock"],
-      statement: ["The first line is a limit in seconds. Each further line is a job: `NAME NEEDS LEAVES`. It needs that many seconds; `LEAVES` is the second at which the user stops it, or 0 for never.", "The loop that moves the clock is written for you. Write `TryAsync`, which waits `needs` seconds on the given clock with `Task.Delay`, under the user's token **and** the limit.", "It returns `done`, `timed out` or `stopped`. No exception leaves it."],
+      statement: ["The first line is a limit in seconds. Each further line is a job: `NAME NEEDS LEAVES`. It needs that many seconds; `LEAVES` is the second at which the user stops it, or 0 for never.", "The loop that moves the clock is written for you. Write `TryAsync`, which waits `needs` seconds on the given clock with `Task.Delay`, under the user's token **and** the limit. Make the limit with `new CancellationTokenSource(time, clock)`, and join it to the user's token with `CreateLinkedTokenSource`.", "It returns `done`, `timed out` or `stopped`. No exception leaves it."],
       starter: C`int limit = int.Parse(Console.ReadLine() ?? "0");
 while (Console.ReadLine() is string line)
 {
@@ -676,7 +676,7 @@ ${CLOCK}
 `,
       examples: [{ stdin: "5\nlogo 3 0\nvideo 9 0\nmap 9 2", out: "logo: done\nvideo: timed out\nmap: stopped" }],
       hidden: [{ stdin: "2\na 1 0\nb 60 1", out: "a: done\nb: stopped" }, { stdin: "10\nx 11 0\ny 9 0\nz 11 9", out: "x: timed out\ny: done\nz: stopped" }],
-      rules: [uses(/new\s+CancellationTokenSource\s*\([^;]*,\s*clock\s*\)/, "Make the limit with new CancellationTokenSource(time, clock).", "limit"), uses(/CreateLinkedTokenSource\s*\(/, "Join the user's token and the limit with CreateLinkedTokenSource.", "linked"), uses(/Task\.Delay\s*\([^;]*,\s*clock\s*,/, "Wait with Task.Delay(time, clock, token).", "delay")],
+      rules: [uses(/new\s*(CancellationTokenSource)?\s*\([^;]*,\s*clock\s*\)/, "Make the limit with new CancellationTokenSource(time, clock).", "limit"), uses(/CreateLinkedTokenSource\s*\(/, "Join the user's token and the limit with CreateLinkedTokenSource.", "linked"), uses(/Task\.Delay\s*\([^;]*,\s*clock\s*,/, "Wait with Task.Delay(time, clock, token).", "delay")],
       hints: ["Two sources, each with using: one of TimeSpan.FromSeconds(limit) on the clock, and one linked from user and the first one's Token.", "try { await Task.Delay(TimeSpan.FromSeconds(needs), clock, either.Token); return \"done\"; }", "catch (OperationCanceledException) { return user.IsCancellationRequested ? \"stopped\" : \"timed out\"; }"],
       answer: C`int limit = int.Parse(Console.ReadLine() ?? "0");
 while (Console.ReadLine() is string line)
@@ -708,7 +708,7 @@ static async Task<string> TryAsync(int needs, int limit, CancellationToken user,
 
 ${CLOCK}` },
     "D2.6-bell": { lesson: "D2.6", title: "A bell with a way out", tier: "core", minutes: 25, concepts: ["cancel-callback"],
-      statement: ["A `Doorbell` has only an event. Write `RingAsync(bell, token)`: its task finishes at the next ring, or is cancelled when the token is.", "Each line is a command. `wait NAME` starts a wait, `press` rings the bell, `leave NAME` cancels that person's token. The commands are carried out for you.", "However a wait ends, it must take its handler off the event. The last line shows how many handlers are left."],
+      statement: ["A `Doorbell` has only an event. Write `RingAsync(bell, token)`: its task finishes at the next ring, or is cancelled when the token is. Build it from a `TaskCompletionSource` and `token.Register`.", "Each line is a command. `wait NAME` starts a wait, `press` rings the bell, `leave NAME` cancels that person's token. The commands are carried out for you.", "However a wait ends, it must take its handler off the event. The last line shows how many handlers are left."],
       starter: C`var bell = new Doorbell();
 var waits = new List<(string Name, CancellationTokenSource Source, Task Task)>();
 while (Console.ReadLine() is string line)
@@ -929,7 +929,7 @@ class Disk(CancellationTokenSource user, int writesBeforeStop)
         var f = pick(r, [["Scanner", "Scanned", "Scan", "code"], ["Radio", "Heard", "Send", "message"], ["Postbox", "Arrived", "Deliver", "letter"]]);
         var cls = "class " + f[0] + "\n{\n    public event Action<string>? " + f[1] + ";\n    public void " + f[2] + "(string " + f[3] + ") => " + f[1] + "?.Invoke(" + f[3] + ");\n}";
         var main = "var source = new " + f[0] + "();\nusing var cts = new CancellationTokenSource();\nTask<string> next = NextAsync(source, cts.Token);\nstring input = Console.ReadLine() ?? \"\";\nif (input == \"\") cts.Cancel();\nelse source." + f[2] + "(input);\ntry { Console.WriteLine($\"got {await next}\"); }\ncatch (OperationCanceledException) { Console.WriteLine(\"stopped\"); }\n\n";
-        return { prompt: "Write `NextAsync(source, token)`: a task that finishes with the next " + f[3] + " from the event `" + f[1] + "`, or is cancelled when the token is. The rest is written.", label: "the next " + f[3] + ", or a cancel", params: [f[0]],
+        return { prompt: "Write `NextAsync(source, token)`: a task that finishes with the next " + f[3] + " from the event `" + f[1] + "`, or is cancelled when the token is. Build it from a `TaskCompletionSource` and a callback on the token. The rest is written.", label: "the next " + f[3] + ", or a cancel", params: [f[0]],
           starter: main + "static Task<string> NextAsync(" + f[0] + " source, CancellationToken token)\n{\n    throw new NotImplementedException();\n}\n\n" + cls + "\n",
           cases: [{ stdin: "A42", out: "got A42" }, { stdin: "", out: "stopped" }, { stdin: "hello there", out: "got hello there" }],
           rules: [uses(/TaskCompletionSource\s*<\s*string\s*>/, "Make the task with a TaskCompletionSource<string>.", "tcs"), uses(/\.Register\s*\(/, "End the wait with token.Register.", "register")],
