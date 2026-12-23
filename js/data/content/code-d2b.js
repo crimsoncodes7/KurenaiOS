@@ -1362,7 +1362,7 @@ Console.Write(d.TryAdd("a", 7) + " ");
 Console.WriteLine(d["a"]);`, why: "The key is added once with 5. Asking again gives 5, the update doubles it, and TryAdd refuses a key that is there.", concepts: ["concurrent-dict"] }
       ],
       fill: [
-        { id: "f1", q: "Each customer needs a ticket number of his own. Fill the gap.", src: C`int last = 0;
+        { id: "f1", q: "Each customer needs a ticket number of their own. Fill the gap.", src: C`int last = 0;
 int[] tickets = await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Task.Run(() => @@)));
 Console.WriteLine($"{tickets.Distinct().Count()} different, highest {tickets.Max()}");`, out: "100 different, highest 100", answer: "Interlocked.Increment(ref last)", concepts: ["interlocked"] },
         { id: "f2", q: "Fill the gap with the call that adds 1 for a new letter, and 1 to an old one, in one step.", src: C`using System.Collections.Concurrent;
@@ -1555,16 +1555,19 @@ class Kitchen(int pans)
       starter: C`using System.Collections.Concurrent;
 
 var failed = new HashSet<string>();
+var open = new TaskCompletionSource();
 var cache = new Cache(async key =>
 {
     Console.WriteLine($"  loading {key}");
-    await Task.Yield();
+    await open.Task;
     if (key.StartsWith('!') && failed.Add(key)) throw new InvalidOperationException(key);
     return key.ToUpper();
 });
 while (Console.ReadLine() is string line)
 {
+    open = new TaskCompletionSource();
     var asked = line.Split(' ').Select(cache.GetAsync).ToList();
+    open.SetResult();                       // now the loads may finish
     var answers = new List<string>();
     foreach (var task in asked)
     {
@@ -1591,16 +1594,19 @@ class Cache(Func<string, Task<string>> load)
       answer: C`using System.Collections.Concurrent;
 
 var failed = new HashSet<string>();
+var open = new TaskCompletionSource();
 var cache = new Cache(async key =>
 {
     Console.WriteLine($"  loading {key}");
-    await Task.Yield();
+    await open.Task;
     if (key.StartsWith('!') && failed.Add(key)) throw new InvalidOperationException(key);
     return key.ToUpper();
 });
 while (Console.ReadLine() is string line)
 {
+    open = new TaskCompletionSource();
     var asked = line.Split(' ').Select(cache.GetAsync).ToList();
+    open.SetResult();                       // now the loads may finish
     var answers = new List<string>();
     foreach (var task in asked)
     {
@@ -2416,6 +2422,1385 @@ static async Task<string> RunAsync(List<string> lines)
           rules: [uses(/output\.(Try)?Complete\s*\(/, "Close your own output when the input has ended.", "complete")],
           hint: "await foreach over input.ReadAllAsync(), WriteAsync to output, and output.Complete() after the loop.",
           answer: main + "    await foreach (int n in input.ReadAllAsync())\n        " + f[1] + "\n    output.Complete();\n}" };
+      } }
+  } });
+
+  /* ================================================================
+     D2.9 Parallel, PLINQ and what they cost
+     (Parallel and PLINQ are not in the app's runtime: their code is in
+     {code} blocks from real runs, made to print the same every time)
+     ================================================================ */
+  K.add({ concepts: {
+    "parallel-split": { name: "Split, own totals, combine", lesson: "D2.9", about: "each worker keeps its own result; they are joined once, at the end" },
+    "foreach-async": { name: "Parallel.ForEachAsync", lesson: "D2.9", about: "a few workers take the next item each time they are free, and may await" },
+    "keep-order": { name: "Order in parallel", lesson: "D2.9", about: "work finishes in any order: carry the index, or ask PLINQ for AsOrdered" },
+    "amdahl": { name: "When it pays", lesson: "D2.9", about: "the part that cannot be split, and the cost of handing out, limit the speed-up" }
+  } });
+  lesson("D2.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "D2.1 split a list into equal parts by hand, one `Task.Run` for each. That works when all items cost the same. Often they do not."
+      ] },
+      run("problem", "eight photos, two workers, two ways to share them out", C`int[] seconds = { 9, 8, 7, 1, 1, 1, 1, 1 };       // the first three are large
+Console.WriteLine($"one worker:         {seconds.Sum()} s");
+Console.WriteLine($"half the list each: {Math.Max(seconds[..4].Sum(), seconds[4..].Sum())} s");
+
+int[] busyUntil = new int[2];
+foreach (int s in seconds)
+{
+    int free = busyUntil[0] <= busyUntil[1] ? 0 : 1;      // whoever is free first
+    busyUntil[free] += s;                                 // takes the next one
+}
+Console.WriteLine($"take the next one:  {busyUntil.Max()} s");`),
+      { ul: [
+        "With fixed halves the second worker is done after 5 seconds and then watches the first.",
+        "**Taking the next one** keeps both busy almost to the end. .NET has loops that share out work for you: `Parallel` and PLINQ.",
+        "They answer *how*. The harder question is **whether**: splitting has a cost, and some work gets slower."
+      ] },
+      page("Core idea"),
+      { callout: { t: "def", h: "Split, own totals, combine", body: ["Each worker works on its own items and keeps **its own** result. The results are joined once, at the end. While they work, the workers share nothing that anybody writes."] } },
+      run("core", "100,000 additions: into one shared total, or into four own ones", C`int[] steps = Enumerable.Range(1, 100_000).Select(i => i % 10).ToArray();
+int parts = 4;
+
+long shared = 0;
+long sharedWrites = 0;
+await Task.WhenAll(Enumerable.Range(0, parts).Select(p => Task.Run(() =>
+{
+    for (int i = steps.Length * p / parts; i < steps.Length * (p + 1) / parts; i++)
+    {
+        Interlocked.Add(ref shared, steps[i]);          // everybody, every time
+        Interlocked.Increment(ref sharedWrites);
+    }
+})));
+Console.WriteLine($"shared: {shared}, {sharedWrites} writes to one variable");
+
+long[] own = await Task.WhenAll(Enumerable.Range(0, parts).Select(p => Task.Run(() =>
+{
+    long mine = 0;
+    for (int i = steps.Length * p / parts; i < steps.Length * (p + 1) / parts; i++) mine += steps[i];
+    return mine;
+})));
+Console.WriteLine($"own:    {own.Sum()}, {own.Length} results joined");`),
+      { ul: [
+        "Both are right. But in the first the workers fight over one variable 100,000 times (D2.7).",
+        "In the second each has a local variable, and nobody waits for anybody."
+      ] },
+      { h: "The same with Parallel.For" },
+      { ul: [ "The C# in this app has no `Parallel` and no PLINQ, since it has only one thread. The blocks that use them were run on a computer." ] },
+      cs("a loop that shares itself out", C`int[] marks = [71, 64, 88, 59, 93, 47];
+int total = 0;
+Parallel.For(0, marks.Length,
+    () => 0,                                      // a new worker: its own total
+    (i, _, mine) => mine + marks[i],              // one item: the new own total
+    mine => Interlocked.Add(ref total, mine));    // a worker ends: join it in
+Console.WriteLine($"total {total}");`),
+      txt("its output", C`total 422`),
+      { ul: [
+        "`Parallel.For(from, to, body)` runs the body for each number, on several pool threads, and **returns when all are done**. It has no `await`: the thread that calls it works too.",
+        "The shorter form, `Parallel.For(0, n, i => …)`, fits a body that writes only to its own place, such as `result[i] = f(i)`."
+      ] },
+      page("Rules"),
+      { table: { head: ["Call", "For", "Worth knowing"], rows: [
+        ["`Parallel.For(a, b, i => …)`", "a range of numbers, work for the processor", "blocks until all are done; `b` is not included"],
+        ["`Parallel.ForEach(items, x => …)`", "a sequence, work for the processor", "the same"],
+        ["`await Parallel.ForEachAsync(items, async (x, token) => …)`", "items that need an `await`", "at most one for each core, unless you set a limit"],
+        ["`items.AsParallel()…`", "a LINQ query over much data", "PLINQ; the order is lost"]
+      ] } },
+      { ul: [
+        "**No order.** Item 5 may run before item 2, and twice the program runs in two orders.",
+        "**No sharing.** The body may read shared data, and write only to a place of its own.",
+        "`ParallelOptions` holds `MaxDegreeOfParallelism` (at most so many at once) and a `CancellationToken`.",
+        "If a body throws, no new items are started. `For`, `ForEach` and PLINQ then throw an **`AggregateException`**, with the real ones in `InnerExceptions`. An `await` on `ForEachAsync` throws the first real one."
+      ] },
+      cs("errors, and a stop half way", C`try { Parallel.For(0, 4, i => { if (i == 2) throw new InvalidOperationException($"tile {i}"); }); }
+catch (AggregateException e) { Console.WriteLine($"{e.GetType().Name}: {e.InnerException!.Message}"); }
+
+using var cts = new CancellationTokenSource();
+var options = new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cts.Token };
+int started = 0;
+try
+{
+    await Parallel.ForEachAsync(Enumerable.Range(1, 1000), options, async (page, token) =>
+    {
+        if (Interlocked.Increment(ref started) == 20) cts.Cancel();
+        await Task.Yield();
+    });
+}
+catch (OperationCanceledException) { Console.WriteLine($"stopped before the end: {started < 1000}"); }`),
+      txt("its output", C`AggregateException: tile 2
+stopped before the end: True`),
+      { h: "What may be split" },
+      run("rules", "joining works only if the grouping does not matter", C`int[] xs = { 40, 6, 3, 10, 2, 5 };
+Console.WriteLine($"sum:        {xs.Sum()} = {xs[..3].Sum() + xs[3..].Sum()}");
+Console.WriteLine($"largest:    {xs.Max()} = {Math.Max(xs[..3].Max(), xs[3..].Max())}");
+Console.WriteLine($"difference: {xs.Aggregate((a, b) => a - b)}, but {xs[..3].Aggregate((a, b) => a - b) - xs[3..].Aggregate((a, b) => a - b)}");`),
+      { ul: [
+        "Sums, counts, products, minimum, maximum, joining sets: any grouping gives the same answer.",
+        "Subtraction does not. Nor does anything where item 5 needs the result of item 4, such as a running balance."
+      ] },
+      page("Variations"),
+      { h: "Results that are more than a number" },
+      run("merge", "each part counts into a dictionary of its own", C`string[] lines = { "to be or not to be", "to do is to be", "be do be do" };
+
+Dictionary<string, int>[] parts = await Task.WhenAll(lines.Select(line => Task.Run(() =>
+{
+    var mine = new Dictionary<string, int>();
+    foreach (string w in line.Split(' ')) mine[w] = mine.GetValueOrDefault(w) + 1;
+    return mine;
+})));
+
+var all = new Dictionary<string, int>();
+foreach (var part in parts)
+    foreach (var (word, n) in part) all[word] = all.GetValueOrDefault(word) + n;
+Console.WriteLine(string.Join(", ", all.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Select(p => $"{p.Key} {p.Value}")));`),
+      { ul: [
+        "Plain dictionaries, no lock: each is touched by one task until it is finished.",
+        "This is **map and reduce**: work out a part result for each piece (map), then join them (reduce). Big data systems do the same over many computers."
+      ] },
+      { h: "Items that wait: at most N at once" },
+      cs("ForEachAsync with a limit", C`int inside = 0;
+bool tooMany = false;
+var options = new ParallelOptions { MaxDegreeOfParallelism = 3 };
+await Parallel.ForEachAsync(Enumerable.Range(1, 50), options, async (page, token) =>
+{
+    if (Interlocked.Increment(ref inside) > 3) tooMany = true;
+    await Task.Delay(1, token);                 // a download
+    Interlocked.Decrement(ref inside);
+});
+Console.WriteLine($"more than 3 at once: {tooMany}");`),
+      txt("its output", C`more than 3 at once: False`),
+      { ul: [
+        "Compare D2.7: `Task.WhenAll` with a semaphore starts all 50 tasks, and 47 of them wait. `ForEachAsync` has 3 workers, and each takes the next page when it is free. With a million items that matters.",
+        "Pass the `token` on: it is cancelled when another item fails."
+      ] },
+      run("pull", "how the workers take items, step by step", C`var pages = new Queue<int>([1, 2, 3, 4]);
+Run("ABAABABB", Worker(), Worker());
+
+IEnumerator<string> Worker()
+{
+    while (pages.TryDequeue(out int page))
+    {
+        yield return $"starts page {page}";
+        yield return $"finishes page {page}";
+    }
+}
+
+${RUN}`),
+      { h: "PLINQ: a query on all cores" },
+      cs("the same LINQ, with AsParallel in front", C`string[] words = ["pear", "fig", "banana", "plum", "kiwi", "apple"];
+Console.WriteLine(words.AsParallel().Count(w => w.Length == 4));
+
+var kept = words.AsParallel().AsOrdered().Where(w => w.Length > 3).Select(w => w.ToUpper());
+Console.WriteLine(string.Join(" ", kept));`),
+      txt("its output", C`3
+PEAR BANANA PLUM KIWI APPLE`),
+      { ul: [
+        "After `AsParallel()` the operators are parallel ones. Without `AsOrdered()` the second line could come out in any order.",
+        "Keeping the order costs something: finished results have to wait for earlier ones. Ask for it only if you need it.",
+        "PLINQ may decide that a query is not worth splitting, and run it on one thread."
+      ] },
+      { h: "Your own order" },
+      run("order", "three workers finish as they like; the index puts it right", C`string[] words = { "one", "two", "three" };
+var done = new List<(int At, string Text)>();
+Run("CAB", Shout(0), Shout(1), Shout(2));
+
+Console.WriteLine("as they finished: " + string.Join(" ", done.Select(d => d.Text)));
+Console.WriteLine("in order:         " + string.Join(" ", done.OrderBy(d => d.At).Select(d => d.Text)));
+
+IEnumerator<string> Shout(int at)
+{
+    done.Add((at, words[at].ToUpper()));
+    yield return $"finishes {words[at]}";
+}
+
+${RUN}`),
+      { ul: [ "Send the **index** along with each result and sort at the end. Or write to `results[i]`: an array has a place of its own for each item. `Task.WhenAll` keeps the order for you." ] },
+      page("Under the hood"),
+      { h: "The part that cannot be split" },
+      run("amdahl", "ten seconds of work; first 1 s, then 5 s of it cannot be split", C`foreach (double serial in new[] { 1.0, 5.0 })
+{
+    Console.Write($"{serial} s alone: ");
+    foreach (int cores in new[] { 1, 2, 4, 8, 1000 })
+    {
+        double time = serial + (10 - serial) / cores;
+        Console.Write($"  {cores} -> x{10 / time:F2}");
+    }
+    Console.WriteLine();
+}`),
+      { ul: [
+        "Reading the file, joining the results, a lock: while one worker does that, the others wait. That is the **serial** part.",
+        "**Amdahl's law:** with `cores` workers the time is `serial + rest / cores`. However many you have, it never gets below `serial`.",
+        "1 second in 10 is serial: never more than 10 times as fast. 5 in 10: never more than twice."
+      ] },
+      { h: "Handing out costs too" },
+      run("chunks", "10,000 items of 1 unit each; every hand-out costs 20 units; 4 workers", C`foreach (int chunk in new[] { 1, 10, 100, 1000, 5000 })
+{
+    int chunks = 10_000 / chunk;
+    int rounds = (chunks + 3) / 4;                 // 4 workers, rounded up
+    Console.WriteLine($"chunks of {chunk,4}: {rounds * (chunk + 20),6} units");
+}
+Console.WriteLine($"one worker, no hand-outs: {10_000} units");`),
+      { ul: [
+        "One item at a time: the workers mostly queue for work, and it takes five times as long as **not** splitting.",
+        "Pieces that are too large leave workers without any. The best size lies between.",
+        "`Parallel` and PLINQ hand out ranges or growing chunks, so you seldom choose. But if your body is tiny, no choice helps."
+      ] },
+      { h: "Measured" },
+      { table: { head: ["One busy laptop, 10 cores, five runs each", "Plain loop", "`Parallel.For`"], rows: [
+        ["count the primes below 3,000,000", "1.3 to 1.7 s", "0.13 to 0.25 s"],
+        ["fill an array of 1,000 numbers, 1,000 times over", "under 1 ms", "0.36 to 0.95 s"]
+      ] } },
+      { ul: [
+        "The first body does real work. The second does one multiplication, and the hand-outs cost hundreds of times more than the work.",
+        "The numbers vary from run to run and will be different on your machine. The two directions will not be."
+      ] },
+      page("Pitfalls"),
+      { h: "A ref cannot go into a lambda — CS1628" },
+      run("pit-ref", "a helper that wants to add to its caller's total", C`int total = 0;
+await AddAsync(ref total, new[] { 1, 2, 3 });
+Console.WriteLine(total);
+
+static Task AddAsync(ref int total, int[] part) => Task.Run(() => total += part.Sum());`),
+      "The lambda may run after the method has returned, when the caller's variable could be gone. So it may not hold a `ref`. **Return** the part's sum as a `Task<int>` and add the results up.",
+      { h: "More parts than items" },
+      run("pit-empty", "three marks for four workers", C`int[] marks = { 71, 64, 88 };
+int parts = 4;
+int[] best = await Task.WhenAll(Enumerable.Range(0, parts).Select(p =>
+    Task.Run(() => marks[(marks.Length * p / parts)..(marks.Length * (p + 1) / parts)].Max())));
+Console.WriteLine(best.Max());`),
+      "One part is empty, and `Max()` of nothing throws `InvalidOperationException`. Use `Math.Min(parts, marks.Length)` parts, or `DefaultIfEmpty(int.MinValue)`.",
+      { h: "The average of averages" },
+      run("pit-average", "one part has one item, the other three", C`double[] marks = { 100, 40, 40, 40 };
+double first = marks[..1].Average(), second = marks[1..].Average();
+Console.WriteLine($"average of the averages: {(first + second) / 2}");
+Console.WriteLine($"the real average:        {marks.Average()}");`),
+      "Let each part return what **can** be joined, a sum **and** a count, and divide once at the end.",
+      { h: "The last digits of a double" },
+      run("pit-double", "the same numbers, added up in 1, 2, 4 and 8 parts", C`double[] xs = Enumerable.Range(1, 1000).Select(i => 1.0 / i).ToArray();
+foreach (int parts in new[] { 1, 2, 4, 8 })
+{
+    double sum = 0;
+    for (int p = 0; p < parts; p++) sum += xs[(xs.Length * p / parts)..(xs.Length * (p + 1) / parts)].Sum();
+    Console.WriteLine($"{parts}: {sum:R}");
+}`),
+      "Every addition of doubles is rounded, so the **grouping** changes the last digits. A parallel sum can differ from run to run. Compare with a tolerance, or use `decimal` or whole numbers.",
+      { h: "An async lambda in Parallel.ForEach" },
+      cs("the loop is over, and nothing has been saved", C`int saved = 0;
+Parallel.ForEach(new[] { 1, 2, 3 }, async photo =>
+{
+    await Task.Delay(100);
+    Interlocked.Increment(ref saved);
+});
+Console.WriteLine($"saved: {saved}");`),
+      txt("its output", C`saved: 0`),
+      "`Parallel.ForEach` takes an `Action`, so the lambda becomes `async void` (11.8): the loop does not wait for it and never sees its errors. For work that awaits, use `Parallel.ForEachAsync`.",
+      { h: "Adding to a List from the body" },
+      "`List<T>.Add` is not safe with several threads (D2.3): items get lost, or it throws, on some runs only. Write to `results[i]`, or return the results from PLINQ.",
+      page("Choosing"),
+      { table: { head: ["The work", "Use"], rows: [
+        ["waits for the network, for many items", "`Parallel.ForEachAsync` with a limit"],
+        ["waits, for a handful of items", "`Task.WhenAll` (11.6)"],
+        ["keeps the processor busy, item by item", "`Parallel.For` or `ForEach`"],
+        ["a LINQ query over much data in memory", "`AsParallel()`, after measuring"],
+        ["keeps arriving while you work", "a channel and workers (D2.8)"],
+        ["is over in a few milliseconds", "a plain loop"],
+        ["each step needs the one before it", "a plain loop, or another algorithm"],
+        ["inside a web server's request", "a plain loop: the other cores are busy with other requests"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D2.1 parts and the pool; D2.7 why shared counters are slow; 9.5 `Aggregate`, a fold; 12.5 merge sort, whose halves can be sorted in parallel.",
+        "**Next:** D2.10 values that arrive one at a time; the project, which limits its workers and has a race for you to find.",
+        "**AQA:** 4.7.3.7 more cores help only if the work can be split; 4.11.1 Big Data is processed on many machines, and functions without side effects make that possible."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the plain loop first, and measure it. Often a better algorithm (12.1) gains more than ten cores.",
+        "Split the **outer** loop. The inner one is too small.",
+        "Measure in a Release build, several times, with data of a real size. Keep the parallel version only if it wins clearly.",
+        "Never touch the user interface from a parallel body: that belongs to its one thread (D2.2)."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Letters in parts*, *Is it worth it?* and *Your own ForEachAsync*." ] },
+      page("Quick reference"),
+      run("qr", "a sum and a count from each part, joined once", C`int[] ages = { 16, 17, 16, 18, 17, 40 };
+int parts = Math.Min(4, ages.Length);
+
+var results = await Task.WhenAll(Enumerable.Range(0, parts).Select(p => Task.Run(() =>
+{
+    int[] mine = ages[(ages.Length * p / parts)..(ages.Length * (p + 1) / parts)];
+    return (Sum: mine.Sum(), Count: mine.Length);
+})));
+Console.WriteLine($"average {(double)results.Sum(r => r.Sum) / results.Sum(r => r.Count):F2}");`),
+      { ul: [
+        "`Parallel.For(0, n, i => result[i] = f(i))`: work for the processor.",
+        "`await Parallel.ForEachAsync(items, options, async (x, token) => …)`: work that waits.",
+        "`items.AsParallel().AsOrdered()`: PLINQ that keeps the order.",
+        "Own totals, joined once. No shared list, no shared counter in the body.",
+        "Time = serial part + rest / cores + the cost of handing out."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1628", "a `ref` parameter inside a lambda", "Pitfalls"],
+        ["AggregateException", "one or more bodies threw; look in `InnerExceptions`", "Rules"],
+        ["InvalidOperationException", "`Max()` or `Average()` of an empty part", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int[] cost = { 6, 1, 1, 4, 2 };
+int[] busy = new int[2];
+foreach (int c in cost)
+{
+    int w = busy[0] <= busy[1] ? 0 : 1;
+    busy[w] += c;
+    Console.Write((char)('A' + w));
+}
+Console.WriteLine($" {busy.Max()}");`, why: "A takes the 6. B is free first after that and takes 1, 1 and 4: it is then at 6 too, so A takes the last one.", concepts: ["foreach-async"] },
+        { id: "p2", src: C`double serial = 2, split = 12;
+foreach (int cores in new[] { 1, 3, 6 }) Console.Write(serial + split / cores + " ");
+Console.WriteLine((serial + split) / serial);`, why: "2 + 12, 2 + 4, 2 + 2. With endless cores only the 2 would be left: 14 / 2 = 7 times as fast at the very most.", concepts: ["amdahl"] },
+        { id: "p3", src: C`var results = new List<(int At, char Letter)> { (2, 'G'), (0, 'D'), (1, 'O') };
+Console.Write(string.Concat(results.Select(r => r.Letter)) + " ");
+Console.WriteLine(string.Concat(results.OrderBy(r => r.At).Select(r => r.Letter)));`, why: "The list holds them as they finished. Sorted by the index they carry, they are back in order.", concepts: ["keep-order"] }
+      ],
+      fill: [
+        { id: "f1", q: "Three workers share a queue. Fill the gap so that each takes the next job until none is left.", src: C`using System.Collections.Concurrent;
+var jobs = new ConcurrentQueue<int>(Enumerable.Range(1, 10));
+int[] sums = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => WorkAsync()));
+Console.WriteLine(sums.Sum());
+
+async Task<int> WorkAsync()
+{
+    int sum = 0;
+    while (jobs.@@(out int job)) { await Task.Yield(); sum += job; }
+    return sum;
+}`, out: "55", answer: "TryDequeue", concepts: ["foreach-async"] },
+        { id: "f2", q: "Each part returns the shortest word it has. Fill the gap to join them.", src: C`string[][] parts = { new[] { "plum", "fig" }, new[] { "banana", "ox" }, new[] { "kiwi" } };
+string[] best = await Task.WhenAll(parts.Select(p => Task.Run(() => p.MinBy(w => w.Length)!)));
+Console.WriteLine(best.@@(w => w.Length));`, out: "ox", answer: "MinBy", concepts: ["parallel-split"] }
+      ],
+      bug: [
+        { id: "b1", q: "The average of the five marks is 60.", src: C`double[] marks = { 80, 70, 60, 50, 40 };
+double[] parts = await Task.WhenAll(
+    Task.Run(() => marks[..2].Average()),
+    Task.Run(() => marks[2..].Average()));
+Console.WriteLine($"{parts.Average():F1}");`, out: "60.0", fixedText: "prints 60.0", why: "The parts have different lengths, so their averages must not be averaged. Return each sum, add them and divide by marks.Length.", concepts: ["parallel-split"] },
+        { id: "b2", q: "The letters should come out in the order of the word, whoever finishes first.", src: C`string word = "cab";
+var done = new List<(int At, char Letter)>();
+Run("BCA", Work(0), Work(1), Work(2));
+Console.WriteLine(string.Concat(done.Select(d => d.Letter)));
+
+IEnumerator<string> Work(int at)
+{
+    done.Add((at, char.ToUpper(word[at])));
+    yield return "done";
+}
+
+${RUN}`, out: "B: done\nC: done\nA: done\nCAB", fixedText: "the last line is CAB", why: "The list is in finishing order. Each result carries its index: sort by d.At before you join them.", concepts: ["keep-order"] }
+      ]
+    },
+    flashcards: [
+      ["What are the three steps of a safe parallel loop?", "Split the items, let each worker keep its own result, and combine the results once at the end."],
+      ["Why keep an own total for each worker instead of one Interlocked counter?", "A counter that all cores change must travel between them at every step. Own totals touch nothing shared."],
+      ["Parallel.ForEach or Parallel.ForEachAsync for downloads?", "ForEachAsync: its workers wait without a thread. Parallel.ForEach would not wait for an async body at all."],
+      ["What limits how many items run at once in a Parallel loop?", "MaxDegreeOfParallelism in ParallelOptions."],
+      ["What does AsParallel() do to the order of a query's results?", "It is lost, unless you add AsOrdered(), which costs some time."],
+      ["State Amdahl's law in words.", "The time never gets below the part that cannot be split, however many cores you add."],
+      ["10% of a job cannot be split. What is the most you can gain?", "10 times as fast, even with endless cores."],
+      ["Why can a parallel loop be slower than a plain one?", "Handing out the items costs more than the work, when each item is tiny."],
+      ["Which exception leaves Parallel.For when a body throws?", "An AggregateException. The real ones are in its InnerExceptions."]
+    ],
+    quiz: [
+      { q: "The body of a `Parallel.For` does `list.Add(i * i)`. What is wrong?", opts: ["the squares are worked out twice", "List is not safe with several threads", "the loop needs an await in front", "i is shared by all the workers"], ans: 1, why: "Two threads can add at the same moment, and items get lost. Write to results[i] instead." },
+      { q: "A job takes 20 s, of which 4 s cannot be split. What is the shortest time with 8 cores?", opts: ["2.5 s", "4 s", "6 s", "8 s"], ans: 2, why: "4 s stay as they are, and the other 16 s divided by 8 take 2 s more." },
+      { q: "Which of these can safely be worked out in parts and joined?", opts: ["a running bank balance", "the average of the parts' averages", "each number minus all before it", "the largest number"], ans: 3, why: "The largest of the parts' largest is the largest of all, however the items are grouped." },
+      { q: "Two hundred web pages, at most six at a time. What is the plainest way?", opts: ["Parallel.ForEachAsync, limit 6", "Parallel.For with six threads", "200 tasks in one Task.WhenAll", "six threads that call .Result"], ans: 0, why: "It has workers that await, and starts the next page as soon as one is finished." },
+      { q: "Adding up a million doubles in parallel gives a slightly different last digit now and then. Why?", opts: ["an update was lost", "the parts were joined in another grouping", "two workers added one item twice", "PLINQ rounds to fewer digits"], ans: 1, why: "Each addition of doubles is rounded, so a different grouping rounds differently." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.9-letters": { lesson: "D2.9", title: "Letters in parts", tier: "core", minutes: 25, concepts: ["parallel-split"],
+      statement: ["Count the letters of a text in parts. Read lines until the end, and give each line to its own `Task.Run`. It returns a dictionary of its own with the count of every letter, in lower case. Skip everything that is not a letter.", "Join the dictionaries after all the tasks have finished. Use no lock, no `Interlocked` and no concurrent collection: nothing is shared while they work.", "Print the three commonest letters as `LETTER COUNT`, the commonest first. If two are equal, the earlier letter of the alphabet goes first."],
+      starter: C`var lines = new List<string>();
+while (Console.ReadLine() is string line) lines.Add(line);
+`,
+      examples: [{ stdin: "Banana bread\nand a bun", out: "a 6\nn 4\nb 3" }],
+      hidden: [{ stdin: "zzz\n\nyy x!", out: "z 3\ny 2\nx 1" }, { stdin: "C, c; B b - A a", out: "a 2\nb 2\nc 2" }],
+      rules: [uses(/Task\.Run\s*\(/, "Give each line to a Task.Run.", "run"), uses(/WhenAll\s*\(/, "Wait for all the parts with Task.WhenAll.", "whenall"), noUse(/\block\s*\(|Interlocked|Concurrent(Dictionary|Bag|Queue)/, "Nothing needs protecting here: let each task fill a dictionary of its own.", "shared")],
+      hints: ["var parts = await Task.WhenAll(lines.Select(l => Task.Run(() => Count(l)))); with static Dictionary<char, int> Count(string line).", "Join: foreach part, foreach (var (c, n) in part) all[c] = all.GetValueOrDefault(c) + n;", "all.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(3)"],
+      answer: C`var lines = new List<string>();
+while (Console.ReadLine() is string line) lines.Add(line);
+var parts = await Task.WhenAll(lines.Select(l => Task.Run(() => Count(l))));
+var all = new Dictionary<char, int>();
+foreach (var part in parts)
+    foreach (var (c, n) in part) all[c] = all.GetValueOrDefault(c) + n;
+foreach (var (c, n) in all.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(3))
+    Console.WriteLine($"{c} {n}");
+
+static Dictionary<char, int> Count(string line)
+{
+    var mine = new Dictionary<char, int>();
+    foreach (char c in line.ToLowerInvariant())
+        if (char.IsLetter(c)) mine[c] = mine.GetValueOrDefault(c) + 1;
+    return mine;
+}` },
+    "D2.9-worth": { lesson: "D2.9", title: "Is it worth it?", tier: "core", minutes: 20, concepts: ["amdahl"],
+      statement: ["One line holds four whole numbers: `SERIAL SPLIT COST CORES`. A job has `SERIAL` milliseconds that cannot be split, and `SPLIT` that can.", "With one core it takes `SERIAL + SPLIT`. With `n` cores, for `n` of 2 or more, it takes `SERIAL + SPLIT / n + COST * n`, since every worker has to be started and joined.", "Print `N: T ms` for each number of cores from 1 to `CORES`, with one decimal place. Then print `best: n = N, xS`, where `S` is how many times as fast that is as one core, with two decimal places. If two are equally fast, take fewer cores."],
+      starter: C`int[] w = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int serial = w[0], split = w[1], cost = w[2], cores = w[3];
+`,
+      examples: [{ stdin: "10 80 5 5", out: "1: 90.0 ms\n2: 60.0 ms\n3: 51.7 ms\n4: 50.0 ms\n5: 51.0 ms\nbest: n = 4, x1.80" }],
+      hidden: [{ stdin: "0 6 10 4", out: "1: 6.0 ms\n2: 23.0 ms\n3: 32.0 ms\n4: 41.5 ms\nbest: n = 1, x1.00" }, { stdin: "100 900 0 3", out: "1: 1000.0 ms\n2: 550.0 ms\n3: 400.0 ms\nbest: n = 3, x2.50" }, { stdin: "0 36 3 6", out: "1: 36.0 ms\n2: 24.0 ms\n3: 21.0 ms\n4: 21.0 ms\n5: 22.2 ms\n6: 24.0 ms\nbest: n = 3, x1.71" }],
+      rules: [],
+      hints: ["double Time(int n) => n == 1 ? serial + split : serial + (double)split / n + cost * n;", "Print with $\"{n}: {Time(n):F1} ms\" in a loop from 1 to cores.", "Keep best = 1 and change it only when Time(n) < Time(best): then fewer cores win a tie."],
+      answer: C`int[] w = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+int serial = w[0], split = w[1], cost = w[2], cores = w[3];
+int best = 1;
+for (int n = 1; n <= cores; n++)
+{
+    Console.WriteLine($"{n}: {Time(n):F1} ms");
+    if (Time(n) < Time(best)) best = n;
+}
+Console.WriteLine($"best: n = {best}, x{Time(1) / Time(best):F2}");
+
+double Time(int n) => n == 1 ? serial + split : serial + (double)split / n + cost * n;` },
+    "D2.9-each": { lesson: "D2.9", title: "Your own ForEachAsync", tier: "stretch", minutes: 35, concepts: ["foreach-async"],
+      statement: ["Write `ForEachAsync(items, most, body)`. It calls `body` once for every item, with at most `most` of them running at once, and its task finishes when all are done.", "Do **not** take an item before a worker is free for it: `items` may be endless or costly. So start `most` workers, each an async method you call directly, that share one enumerator. Only one worker at a time may move it.", "If a body throws, the exception must come out at the `await`, and no new items are taken after it. The input is the limit and then the items; the test holds every body back until you have returned your task."],
+      starter: C`int most = int.Parse(Console.ReadLine() ?? "1");
+string[] names = (Console.ReadLine() ?? "").Split(' ');
+int taken = 0, inside = 0, done = 0;
+var fire = new TaskCompletionSource();
+
+Task all = ForEachAsync(Take(), most, async name =>
+{
+    inside++;
+    await fire.Task;
+    inside--;
+    if (name == "bad") throw new InvalidOperationException(name);
+    done++;
+});
+Console.WriteLine($"taken {taken}, inside {inside}");
+fire.SetResult();
+try { await all; Console.WriteLine($"all {done} done"); }
+catch (InvalidOperationException e) { Console.WriteLine($"{e.Message} after {done}, taken {taken}"); }
+
+IEnumerable<string> Take()
+{
+    foreach (string name in names) { taken++; yield return name; }
+}
+
+static async Task ForEachAsync<T>(IEnumerable<T> items, int most, Func<T, Task> body)
+{
+    await Task.Yield();
+}
+`,
+      examples: [{ stdin: "2\na b c d e", out: "taken 2, inside 2\nall 5 done" }, { stdin: "1\na b bad c d", out: "taken 1, inside 1\nbad after 2, taken 3" }],
+      hidden: [{ stdin: "4\na b", out: "taken 2, inside 2\nall 2 done" }, { stdin: "3\na b c d e f g h i j", out: "taken 3, inside 3\nall 10 done" }, { stdin: "1\nbad x y z", out: "taken 1, inside 1\nbad after 0, taken 1" }],
+      rules: [uses(/GetEnumerator\s*\(/, "Share one enumerator: items.GetEnumerator().", "enumerator"), uses(/\block\s*\(/, "Let one worker at a time move the enumerator, inside a lock.", "lock"), uses(/WhenAll\s*\(/, "Wait for the workers with Task.WhenAll.", "whenall")],
+      hints: ["using var walk = items.GetEnumerator(); then await Task.WhenAll(Enumerable.Range(0, most).Select(_ => WorkAsync()));", "In WorkAsync: while (true) { T item; lock (gate) { if (failed || !walk.MoveNext()) return; item = walk.Current; } await body(item); }", "Put try { await body(item); } catch { failed = true; throw; } so that the other workers stop taking items."],
+      answer: C`int most = int.Parse(Console.ReadLine() ?? "1");
+string[] names = (Console.ReadLine() ?? "").Split(' ');
+int taken = 0, inside = 0, done = 0;
+var fire = new TaskCompletionSource();
+
+Task all = ForEachAsync(Take(), most, async name =>
+{
+    inside++;
+    await fire.Task;
+    inside--;
+    if (name == "bad") throw new InvalidOperationException(name);
+    done++;
+});
+Console.WriteLine($"taken {taken}, inside {inside}");
+fire.SetResult();
+try { await all; Console.WriteLine($"all {done} done"); }
+catch (InvalidOperationException e) { Console.WriteLine($"{e.Message} after {done}, taken {taken}"); }
+
+IEnumerable<string> Take()
+{
+    foreach (string name in names) { taken++; yield return name; }
+}
+
+static async Task ForEachAsync<T>(IEnumerable<T> items, int most, Func<T, Task> body)
+{
+    using var walk = items.GetEnumerator();
+    var gate = new Lock();
+    bool failed = false;
+    await Task.WhenAll(Enumerable.Range(0, most).Select(_ => WorkAsync()));
+
+    async Task WorkAsync()
+    {
+        while (true)
+        {
+            T item;
+            lock (gate)
+            {
+                if (failed || !walk.MoveNext()) return;
+                item = walk.Current;
+            }
+            try { await body(item); }
+            catch { lock (gate) failed = true; throw; }
+        }
+    }
+}` }
+  }, cards: {
+    "uD29-parts": { title: "Each part's own result", lesson: "D2.9", concepts: ["parallel-split"], kind: "predict",
+      vary: function (r, n) {
+        var xs = [], i, parts = 2 + r(2), op = pick(r, ["Sum", "Max", "Count"]);
+        for (i = 0; i < 7; i++) xs.push(1 + r(9));
+        var call = op === "Count" ? "Count(x => x > 4)" : op + "()", join = op === "Max" ? "Max()" : "Sum()";
+        return { prompt: "What does this print?", label: op + " in " + parts + " parts", params: [],
+          src: "int[] xs = { " + xs.join(", ") + " };\nint parts = " + parts + ";\nint[] own = await Task.WhenAll(Enumerable.Range(0, parts).Select(p => Task.Run(() =>\n    xs[(xs.Length * p / parts)..(xs.Length * (p + 1) / parts)]." + call + ")));\nConsole.WriteLine($\"{string.Join(\" \", own)} -> {own." + join + "}\");",
+          hint: "7 * p / parts is a whole-number division. Work out where each part begins; the end is not included." };
+      } },
+    "uD29-order": { title: "Finished, and in order", lesson: "D2.9", concepts: ["keep-order"], kind: "predict",
+      vary: function (r, n) {
+        var w = pick(r, [["ten", "six", "two"], ["sun", "moon", "star"], ["oak", "elm", "ash"]]), order = pick(r, ["CBA", "BCA", "CAB", "BAC"]), sorted = r(2) === 0;
+        return { prompt: "What does this print?", label: "finishing order " + order + (sorted ? ", sorted by index" : ", as it is"), params: [],
+          src: "string[] words = { \"" + w.join("\", \"") + "\" };\nvar done = new List<(int At, string Text)>();\nRun(\"" + order + "\", Work(0), Work(1), Work(2));\nConsole.WriteLine(string.Join(\" \", done" + (sorted ? ".OrderBy(d => d.At)" : "") + ".Select(d => d.Text)));\n\nIEnumerator<string> Work(int at)\n{\n    done.Add((at, words[at]));\n    yield return $\"finishes {at}\";\n}\n\n" + RUN,
+          hint: "The list grows in the order in which they finish. Only sorting by the index brings the words' own order back." };
+      } },
+    "uD29-next": { title: "Who takes the next one?", lesson: "D2.9", concepts: ["foreach-async"], kind: "predict",
+      vary: function (r, n) {
+        var c = [], i; for (i = 0; i < 6; i++) c.push(1 + r(i < 2 ? 8 : 4));
+        return { prompt: "What does this print?", label: "two workers, costs " + c.join(" "), params: [],
+          src: "int[] cost = { " + c.join(", ") + " };\nint[] busyUntil = new int[2];\nforeach (int c in cost)\n{\n    int free = busyUntil[0] <= busyUntil[1] ? 0 : 1;\n    busyUntil[free] += c;\n    Console.Write((char)('A' + free));\n}\nConsole.WriteLine($\" {busyUntil[0]} {busyUntil[1]}\");",
+          hint: "Keep two sums. The next item goes to the smaller one, and to A if they are equal." };
+      } },
+    "uD29-speed": { title: "How much faster?", lesson: "D2.9", concepts: ["amdahl"], kind: "predict",
+      vary: function (r, n) {
+        var cores = pick(r, [2, 4, 5]), serial = 1 + r(5), split = cores * (2 + r(6));
+        return { prompt: "What does this print?", label: serial + " s serial, " + split + " s split over " + cores, params: [],
+          src: "double serial = " + serial + ", split = " + split + ";\nint cores = " + cores + ";\ndouble one = serial + split;\ndouble many = serial + split / cores;\nConsole.WriteLine($\"{one} {many}\");\nConsole.WriteLine($\"{one / many:F1}\");\nConsole.WriteLine($\"{one / serial:F1}\");",
+          hint: "Only the split part is divided by the cores. The last line is the limit that no number of cores can pass." };
+      } },
+    "uD29-join": { title: "Return what can be joined", lesson: "D2.9", concepts: ["parallel-split"], kind: "write",
+      vary: function (r, n) {
+        var k = 40 + 10 * r(3);
+        var texts = ["80 60 40 20 100\n50\n70 30", "10", "55 65\n45 75 85 95"];
+        var f = pick(r, [["average of all the marks, with two decimal places", "(Sum: xs.Sum(), Count: xs.Length)", function (a) { return (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(2); }, "(double)parts.Sum(p => p.Sum) / parts.Sum(p => p.Count)", ":F2"],
+          ["percentage of marks that are " + k + " or more, with one decimal place", "(Sum: xs.Count(x => x >= " + k + "), Count: xs.Length)", function (a) { return (100 * a.filter(function (x) { return x >= k; }).length / a.length).toFixed(1); }, "100.0 * parts.Sum(p => p.Sum) / parts.Sum(p => p.Count)", ":F1"]]);
+        return { prompt: "Each line of input is one part: a list of whole-number marks. Work each line out in its own `Task.Run`, and print the " + f[0] + ". The lines are of different lengths, so let each part return a pair that can be joined.", label: "the " + f[0], params: [f[0]],
+          starter: "var lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\n",
+          cases: texts.map(function (t) { return { stdin: t, out: f[2](t.split(/\s/).map(Number)) }; }),
+          rules: [uses(/Task\.Run\s*\(/, "Give each line to a Task.Run.", "run"), uses(/WhenAll\s*\(/, "Wait for the parts with Task.WhenAll.", "whenall")],
+          hint: "Return a tuple (Sum, Count) from each task. After WhenAll add up the sums and the counts, and divide once.",
+          answer: "var lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\nvar parts = await Task.WhenAll(lines.Select(l => Task.Run(() =>\n{\n    int[] xs = l.Split(' ').Select(int.Parse).ToArray();\n    return " + f[1] + ";\n})));\nConsole.WriteLine($\"{" + f[3] + f[4] + "}\");" };
+      } }
+  } });
+
+  /* ================================================================
+     D2.10 Async streams
+     (LINQ over IAsyncEnumerable is in .NET 10 but not in the app's
+     runtime: shown in a {code} block; the programs write their own)
+     ================================================================ */
+  K.add({ concepts: {
+    "async-stream": { name: "Async streams", lesson: "D2.10", about: "async, IAsyncEnumerable and yield return: a value when the reader asks, with waits between" },
+    "stream-cancel": { name: "A token for a stream", lesson: "D2.10", about: "[EnumeratorCancellation] on the parameter, WithCancellation at the loop" },
+    "stream-cleanup": { name: "When the reader leaves early", lesson: "D2.10", about: "break, return or an exception runs the stream's finally before the loop is left" },
+    "stream-ops": { name: "Streams from streams", lesson: "D2.10", about: "filter, group or limit a stream with another async iterator, one item at a time" }
+  } });
+  lesson("D2.10", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A method can return **one** value later: `Task<T>` (11.5). It can return **many** values now, one at a time: `IEnumerable<T>` with `yield` (9.11, D1.1).",
+        "Often you need both: many values, and a wait before each. Pages from a server, lines from a slow disk, words from a language model.",
+        "Collecting them in a list first makes the reader wait for the last one before seeing the first."
+      ] },
+      run("problem", "all pages first, or each page as it comes", C`foreach (string page in await AllPagesAsync()) Console.WriteLine($"  show {page}");
+Console.WriteLine("---");
+await foreach (string page in PagesAsync()) Console.WriteLine($"  show {page}");
+
+static async Task<List<string>> AllPagesAsync()
+{
+    var pages = new List<string>();
+    for (int i = 1; i <= 3; i++) pages.Add(await LoadAsync(i));
+    return pages;
+}
+
+static async IAsyncEnumerable<string> PagesAsync()
+{
+    for (int i = 1; i <= 3; i++) yield return await LoadAsync(i);
+}
+
+static async Task<string> LoadAsync(int number)
+{
+    Console.WriteLine($"load {number}");
+    await Task.Yield();
+    return $"page {number}";
+}`),
+      page("Core idea"),
+      { callout: { t: "def", h: "Async stream", body: ["A sequence whose next item may have to be waited for: **`IAsyncEnumerable<T>`**. You write one with `async` and `yield return`, and read it with **`await foreach`**."] } },
+      run("core", "a countdown that waits between its numbers", C`await foreach (int n in CountDownAsync(3))
+    Console.WriteLine($"{n}…");
+Console.WriteLine("go");
+
+static async IAsyncEnumerable<int> CountDownAsync(int from)
+{
+    for (int n = from; n > 0; n--)
+    {
+        yield return n;
+        await Task.Delay(20);
+    }
+}`),
+      { ul: [
+        "`async` allows `await` in the body, `yield return` hands over one item. The return type is `IAsyncEnumerable<T>`, **not** wrapped in a `Task`.",
+        "`await foreach` asks for the next item, waits for it without blocking a thread, and runs the body. Then it asks again.",
+        "You have read such streams already: `ReadAllAsync()` of a channel (D2.8) returns one."
+      ] },
+      { table: { head: ["The method returns", "How many", "Waits", "Read with"], rows: [
+        ["`T`", "one", "no", "`=`"],
+        ["`Task<T>`", "one", "yes", "`await`"],
+        ["`IEnumerable<T>`", "many", "no", "`foreach`"],
+        ["`IAsyncEnumerable<T>`", "many", "yes", "`await foreach`"]
+      ] } },
+      page("Rules"),
+      { h: "Nothing runs until somebody asks" },
+      run("lazy", "the stream works only when its reader wants the next one", C`Console.WriteLine("call the method");
+IAsyncEnumerable<int> squares = SquaresAsync();
+Console.WriteLine("called; read it:");
+int seen = 0;
+await foreach (int s in squares)
+{
+    Console.WriteLine($"  got {s}");
+    if (++seen == 2) break;
+}
+Console.WriteLine("read it again:");
+await foreach (int s in squares) { Console.WriteLine($"  got {s}"); break; }
+
+static async IAsyncEnumerable<int> SquaresAsync()
+{
+    Console.WriteLine("  (starts)");
+    for (int i = 1; ; i++)
+    {
+        await Task.Yield();
+        Console.WriteLine($"  (works out {i})");
+        yield return i * i;
+    }
+}`),
+      { ul: [
+        "Calling the method runs none of its body, as with every iterator (D1.1).",
+        "The reader sets the pace. The stream makes item 2 only after the body for item 1 has finished. So an endless stream is no problem.",
+        "**One item at a time.** The stream and the loop body never run at the same moment: there is nothing to lock, and also nothing gained in parallel.",
+        "Each `await foreach` starts the method afresh: the pages are loaded again."
+      ] },
+      { h: "Leaving early" },
+      run("cleanup", "break, and the connection is still closed", C`await foreach (string row in RowsAsync())
+{
+    Console.WriteLine($"got {row}");
+    if (row == "Bo") break;
+}
+Console.WriteLine("after the loop");
+
+static async IAsyncEnumerable<string> RowsAsync()
+{
+    Console.WriteLine("open the connection");
+    try
+    {
+        foreach (string name in new[] { "Ann", "Bo", "Cy", "Dee" })
+        {
+            await Task.Yield();
+            yield return name;
+        }
+    }
+    finally
+    {
+        await Task.Yield();                      // clean-up may await too
+        Console.WriteLine("close the connection");
+    }
+}`),
+      { ul: [
+        "`break`, `return` or an exception in the loop: before it is left, the stream's `finally` runs, and the loop **waits** for it.",
+        "The same goes for a `using` in the stream. If the thing has a `DisposeAsync`, write `await using`.",
+        "`yield break;` ends a stream from the inside."
+      ] },
+      page("Variations"),
+      { h: "Pages from a server, items for you" },
+      run("pages", "the reader sees one long list; pages are loaded as they are needed", C`await foreach (string title in SearchAsync("cat"))
+{
+    Console.WriteLine(title);
+    if (title.EndsWith("4")) break;              // that is the one
+}
+
+static async IAsyncEnumerable<string> SearchAsync(string word)
+{
+    int? next = 1;
+    while (next is int page)
+    {
+        var (titles, after) = await GetPageAsync(word, page);
+        foreach (string title in titles) yield return title;
+        next = after;
+    }
+}
+
+static async Task<(string[] Titles, int? Next)> GetPageAsync(string word, int page)
+{
+    Console.WriteLine($"[request: page {page}]");
+    await Task.Yield();
+    string[] titles = Enumerable.Range(3 * page - 2, 3).Select(i => $"{word} {i}").ToArray();
+    return (titles, page < 10 ? page + 1 : null);
+}`),
+      { ul: [
+        "Ten pages exist, and two were asked for. Whoever reads need not know that there are pages.",
+        "Many web APIs work like this: each answer says where the next page is (T1D)."
+      ] },
+      { h: "A token for the stream" },
+      run("cancel", "the reader's token reaches the delay inside the stream", C`using System.Runtime.CompilerServices;
+
+using var cts = new CancellationTokenSource();
+try
+{
+    await foreach (int t in TicksAsync().WithCancellation(cts.Token))
+    {
+        Console.WriteLine($"tick {t}");
+        if (t == 2) cts.Cancel();
+    }
+}
+catch (OperationCanceledException) { Console.WriteLine("stopped"); }
+
+static async IAsyncEnumerable<int> TicksAsync([EnumeratorCancellation] CancellationToken token = default)
+{
+    for (int t = 1; ; t++)
+    {
+        await Task.Delay(10, token);
+        yield return t;
+    }
+}`),
+      { ul: [
+        "If you call the method yourself, pass the token as an argument. Nothing more is needed.",
+        "If you were only **handed** the stream, you cannot do that. Then `WithCancellation(token)` sends the token along with the loop.",
+        "`[EnumeratorCancellation]` says which parameter receives it. If both are given, either one cancels."
+      ] },
+      { h: "Your own operators" },
+      run("operators", "keep some, change them, take the first few", C`await foreach (string s in NumbersAsync().KeepAsync(n => n % 3 == 0).ChangeAsync(n => $"<{n}>").FirstAsync(3))
+    Console.WriteLine(s);
+
+static async IAsyncEnumerable<int> NumbersAsync()
+{
+    for (int n = 1; ; n++) { await Task.Yield(); yield return n; }
+}
+
+static class Streams
+{
+    public static async IAsyncEnumerable<T> KeepAsync<T>(this IAsyncEnumerable<T> source, Func<T, bool> test)
+    {
+        await foreach (T item in source)
+            if (test(item)) yield return item;
+    }
+
+    public static async IAsyncEnumerable<R> ChangeAsync<T, R>(this IAsyncEnumerable<T> source, Func<T, R> change)
+    {
+        await foreach (T item in source) yield return change(item);
+    }
+
+    public static async IAsyncEnumerable<T> FirstAsync<T>(this IAsyncEnumerable<T> source, int count)
+    {
+        if (count <= 0) yield break;
+        await foreach (T item in source)
+        {
+            yield return item;
+            if (--count == 0) yield break;
+        }
+    }
+}`),
+      { ul: [
+        "Each operator reads one stream and is another. No list is built anywhere.",
+        "`FirstAsync` leaves **right after** the last item. Checking at the top of the loop would first wait for one item more."
+      ] },
+      { h: "Ready-made in .NET 10" },
+      cs("LINQ works on async streams", C`var evens = NumbersAsync().Where(n => n % 2 == 0).Select(n => n * 10).Take(3);
+await foreach (int n in evens) Console.WriteLine(n);
+List<int> all = await NumbersAsync().Take(4).ToListAsync();
+Console.WriteLine($"{string.Join(" ", all)}, sum {await NumbersAsync().Take(4).SumAsync()}");
+
+static async IAsyncEnumerable<int> NumbersAsync()
+{
+    for (int n = 1; ; n++) { await Task.Yield(); yield return n; }
+}`),
+      txt("its output", C`20
+40
+60
+1 2 3 4, sum 10`),
+      { ul: [
+        "Before .NET 10 these came from the NuGet package `System.Linq.Async`. The C# in this app does not have them.",
+        "What gives one answer ends in `Async` and is awaited: `ToListAsync`, `SumAsync`, `FirstAsync`, `CountAsync`."
+      ] },
+      { h: "Groups of N" },
+      run("batch", "save rows three at a time", C`await foreach (int[] group in GroupsAsync(RowsAsync(), 3))
+    Console.WriteLine($"save {string.Join(", ", group)}");
+
+static async IAsyncEnumerable<int> RowsAsync()
+{
+    for (int i = 1; i <= 7; i++) { await Task.Yield(); yield return i; }
+}
+
+static async IAsyncEnumerable<int[]> GroupsAsync(IAsyncEnumerable<int> rows, int size)
+{
+    var group = new List<int>();
+    await foreach (int row in rows)
+    {
+        group.Add(row);
+        if (group.Count < size) continue;
+        yield return group.ToArray();
+        group.Clear();
+    }
+    if (group.Count > 0) yield return group.ToArray();      // the rest
+}`),
+      { h: "Tasks as they finish" },
+      run("wheneach", "Task.WhenEach is a stream of finished tasks", C`var north = new TaskCompletionSource<string>();
+var south = new TaskCompletionSource<string>();
+Task showing = ShowAsync(north.Task, south.Task);
+
+south.SetResult("south: sunny");           // the second one is quicker
+north.SetResult("north: rain");
+await showing;
+
+static async Task ShowAsync(params Task<string>[] reports)
+{
+    await foreach (Task<string> done in Task.WhenEach(reports))
+        Console.WriteLine(await done);
+}`),
+      { ul: [ "`WhenAll` gives you everything at the end, in order. `WhenEach` (.NET 9) gives you each task as soon as it has finished. `await done` then brings its result, or its exception." ] },
+      page("Under the hood"),
+      run("by-hand", "what await foreach is short for", C`IAsyncEnumerator<string> walk = LettersAsync().GetAsyncEnumerator();
+try
+{
+    while (await walk.MoveNextAsync())
+        Console.WriteLine(walk.Current);
+}
+finally { await walk.DisposeAsync(); }
+
+static async IAsyncEnumerable<string> LettersAsync()
+{
+    try { yield return "a"; await Task.Yield(); yield return "b"; }
+    finally { Console.WriteLine("tidy"); }
+}`),
+      { ul: [
+        "It is `foreach` (9.11) with two waits: `MoveNextAsync` and `DisposeAsync`.",
+        "The compiler joins two machines that you know: the iterator of D1.1, which stops at `yield`, and the async method of D2.2, which stops at `await`.",
+        "`MoveNextAsync` returns a **`ValueTask<bool>`**: a struct that needs no new object if the answer is there already. In a stream of a million items, most of which are ready, that counts.",
+        "The price of a `ValueTask`: `await` it **once**, at once, and do not keep it."
+      ] },
+      { h: "Pull and push" },
+      { ul: [
+        "An async stream is **pulled**: nothing is made until the reader asks. A slow reader slows the source down.",
+        "An event is **pushed**: it comes when it comes. To read pushed things as a stream you need a place to keep them: a channel (D2.8).",
+        "The task *Watch a sensor* builds that bridge."
+      ] },
+      page("Pitfalls"),
+      { h: "foreach without await — CS8414" },
+      run("pit-foreach", "an ordinary loop cannot wait", C`foreach (string page in PagesAsync()) Console.WriteLine(page);
+
+static async IAsyncEnumerable<string> PagesAsync()
+{
+    await Task.Yield();
+    yield return "page 1";
+}`),
+      "The compiler even asks: *Did you mean 'await foreach' rather than 'foreach'?* Forget `async` on the stream itself, and you get CS8403.",
+      { h: "A token that nobody gets" },
+      run("pit-token", "WithCancellation, but no [EnumeratorCancellation]", C`using var cts = new CancellationTokenSource();
+int ticks = 0;
+await foreach (int t in TicksAsync().WithCancellation(cts.Token))
+{
+    ticks++;
+    if (t == 1) cts.Cancel();
+}
+Console.WriteLine($"{ticks} ticks after all");
+
+static async IAsyncEnumerable<int> TicksAsync(CancellationToken token = default)
+{
+    for (int t = 1; t <= 3; t++)
+    {
+        await Task.Delay(5, token);
+        yield return t;
+    }
+}`),
+      "The compiler warns with CS8425: the token from the loop is *unconsumed*. Put `[EnumeratorCancellation]` in front of the parameter; it lives in `System.Runtime.CompilerServices`.",
+      { h: "The using has ended before you read" },
+      run("pit-using", "the reader is closed, and only then is the stream read", C`await foreach (string line in LinesAsync("one\ntwo")) Console.WriteLine(line);
+
+static IAsyncEnumerable<string> LinesAsync(string text)
+{
+    using var reader = new StringReader(text);
+    return ReadAsync(reader);
+}
+
+static async IAsyncEnumerable<string> ReadAsync(StringReader reader)
+{
+    while (await reader.ReadLineAsync() is string line) yield return line;
+}`),
+      "`LinesAsync` only makes the stream, and its `using` closes the reader on the way out. The reading comes later: `ObjectDisposedException`. Put the `using` **inside** the method that has the `yield`.",
+      { h: "yield inside a try with a catch — CS1626" },
+      run("pit-yield", "skip the pages that fail", C`await foreach (int page in PagesAsync()) Console.WriteLine(page);
+
+static async IAsyncEnumerable<int> PagesAsync()
+{
+    for (int i = 1; i <= 3; i++)
+    {
+        try { yield return await LoadAsync(i); }
+        catch (InvalidOperationException) { }
+    }
+}
+
+static async Task<int> LoadAsync(int i)
+{
+    await Task.Yield();
+    return i == 2 ? throw new InvalidOperationException() : i * 10;
+}`),
+      "`yield return` may not stand in a `try` that has a `catch`. Load into a variable inside the `try`, and `yield` after it. A `try` with only a `finally` is allowed.",
+      { h: "Reading it twice" },
+      "`await foreach` over the same stream twice asks the server twice. If you need the items again, keep them in a list the first time.",
+      { h: "Expecting speed" },
+      "Ten downloads in a stream still come one after another. A stream is for **not waiting to begin**, not for doing more at once. For that: `Parallel.ForEachAsync` (D2.9), or a channel that is filled ahead (D2.8).",
+      page("Choosing"),
+      { table: { head: ["You have…", "Return"], rows: [
+        ["a few items, all needed", "`Task<List<T>>`: simpler"],
+        ["many items, each with a wait, and the reader may stop early", "`IAsyncEnumerable<T>`"],
+        ["items that need no wait", "`IEnumerable<T>`"],
+        ["items made ahead, or by several tasks", "a channel's `ReadAllAsync()`"],
+        ["things that happen by themselves", "an event, or an event behind a channel"],
+        ["tasks that are running already", "`Task.WhenEach(tasks)`"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D1.1 iterators; D2.2 the async machine; D2.6 tokens; D2.8 `ReadAllAsync`; 11.1 streams of bytes, which are something else in spite of the name.",
+        "**Next:** T3.2 the answer of a language model, word by word; the project of this part, where files are found as a stream.",
+        "**AQA:** 4.12.3 a list seen as a head and a tail: here the tail is worked out only when somebody asks for it."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "End the name in `Async`, and take a token marked `[EnumeratorCancellation]`.",
+        "Open files and connections **inside** the stream, with `using`. Then they close when the reader leaves, whichever way that is.",
+        "Check arguments in an ordinary method that then returns the stream. In the stream itself the check runs only at the first item (D1.1).",
+        "Do not call `ToListAsync` at once. Then a `Task<List<T>>` would have been plainer."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Only the pages you need*, *Groups for the post* and *Watch a sensor*." ] },
+      page("Quick reference"),
+      run("qr", "write one, read it, stop it", C`using System.Runtime.CompilerServices;
+
+using var cts = new CancellationTokenSource();
+try
+{
+    await foreach (string line in LinesAsync("tea\nmilk\nsugar", cts.Token))
+    {
+        Console.WriteLine(line);
+        if (line == "milk") cts.Cancel();
+    }
+}
+catch (OperationCanceledException) { Console.WriteLine("stopped"); }
+
+static async IAsyncEnumerable<string> LinesAsync(string text, [EnumeratorCancellation] CancellationToken token = default)
+{
+    using var reader = new StringReader(text);
+    while (await reader.ReadLineAsync(token) is string line)
+    {
+        yield return line;
+        token.ThrowIfCancellationRequested();
+    }
+}`),
+      { ul: [
+        "`async IAsyncEnumerable<T>` + `yield return` writes one; `await foreach` reads one.",
+        "It runs only when asked, one item at a time, and afresh for each loop.",
+        "`break` runs the stream's `finally`.",
+        "`stream.WithCancellation(token)` needs `[EnumeratorCancellation]` on the parameter.",
+        "`Task.WhenEach(tasks)`: tasks as they finish."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS8414", "`foreach` over an async stream: write `await foreach`", "Pitfalls"],
+        ["CS8403", "a stream method without `async`", "Pitfalls"],
+        ["CS1626", "`yield return` in a `try` with a `catch`", "Pitfalls"],
+        ["CS8425 (warning)", "a token parameter without `[EnumeratorCancellation]`", "Pitfalls"],
+        ["ObjectDisposedException", "the `using` ended before the stream was read", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`await foreach (int n in MakeAsync(3)) Console.Write($"use{n} ");
+Console.WriteLine("end");
+
+static async IAsyncEnumerable<int> MakeAsync(int count)
+{
+    for (int n = 1; n <= count; n++)
+    {
+        Console.Write($"make{n} ");
+        await Task.Yield();
+        yield return n;
+    }
+    Console.Write("done ");
+}`, why: "The reader asks, one item is made and used, and only then the next. After the third the method runs to its end.", concepts: ["async-stream"] },
+        { id: "p2", src: C`try
+{
+    await foreach (int n in NumbersAsync())
+    {
+        Console.Write(n + " ");
+        if (n == 2) throw new InvalidOperationException("enough");
+    }
+}
+catch (InvalidOperationException e) { Console.WriteLine(e.Message); }
+
+static async IAsyncEnumerable<int> NumbersAsync()
+{
+    try { for (int n = 1; n <= 9; n++) { await Task.Yield(); yield return n; } }
+    finally { Console.Write("tidy "); }
+}`, why: "The exception leaves the loop. On the way out the stream's finally runs, and only then does the catch.", concepts: ["stream-cleanup"] },
+        { id: "p3", src: C`await foreach (string s in JoinAsync(WordsAsync())) Console.Write(s + " ");
+Console.WriteLine();
+
+static async IAsyncEnumerable<string> WordsAsync()
+{
+    foreach (string w in new[] { "a", "b", "c", "d", "e" }) { await Task.Yield(); yield return w; }
+}
+
+static async IAsyncEnumerable<string> JoinAsync(IAsyncEnumerable<string> source)
+{
+    string? held = null;
+    await foreach (string w in source)
+    {
+        if (held is null) { held = w; continue; }
+        yield return held + w;
+        held = null;
+    }
+    if (held is not null) yield return held;
+}`, why: "Every second word lets a pair go. The fifth has no partner and comes out alone after the loop.", concepts: ["stream-ops"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap with the attribute that lets the loop's token reach the parameter.", src: C`using System.Runtime.CompilerServices;
+using var cts = new CancellationTokenSource();
+cts.Cancel();
+try { await foreach (int x in WaitAsync().WithCancellation(cts.Token)) Console.WriteLine(x); }
+catch (OperationCanceledException) { Console.WriteLine("cancelled"); }
+
+static async IAsyncEnumerable<int> WaitAsync([@@] CancellationToken token = default)
+{
+    await Task.Delay(5, token);
+    yield return 1;
+}`, out: "cancelled", answer: "EnumeratorCancellation", concepts: ["stream-cancel"] },
+        { id: "f2", q: "Fill the gap with the return type of the stream.", src: C`await foreach (char c in SpellAsync("hey")) Console.Write(c + ".");
+Console.WriteLine();
+
+static async @@ SpellAsync(string word)
+{
+    foreach (char c in word) { await Task.Yield(); yield return c; }
+}`, out: "h.e.y.", answer: "IAsyncEnumerable<char>", concepts: ["async-stream"] }
+      ],
+      bug: [
+        { id: "b1", q: "Only two pages are wanted, so only two may be loaded.", src: C`int loaded = 0;
+int used = 0;
+await foreach (int page in PagesAsync())
+{
+    if (used == 2) break;
+    used++;
+}
+Console.WriteLine($"used {used}, loaded {loaded}");
+
+async IAsyncEnumerable<int> PagesAsync()
+{
+    while (true) { await Task.Yield(); loaded++; yield return loaded; }
+}`, out: "used 2, loaded 2", fixedText: "loads only 2", why: "The test stands at the top, so a third page is loaded before the loop notices. Use the page first, then: if (++used == 2) break;", concepts: ["stream-ops"] },
+        { id: "b2", q: "The cash box must be locked even when the reader stops early.", src: C`await foreach (int coin in CoinsAsync())
+    if (coin == 50) break;
+Console.WriteLine("shop closed");
+
+static async IAsyncEnumerable<int> CoinsAsync()
+{
+    foreach (int coin in new[] { 10, 50, 20 })
+    {
+        await Task.Yield();
+        yield return coin;
+    }
+    Console.WriteLine("box locked");
+}`, out: "box locked\nshop closed", fixedText: "prints box locked first", why: "After a break the rest of the method never runs, except a finally. Put the loop in a try and the line in its finally.", concepts: ["stream-cleanup"] }
+      ]
+    },
+    flashcards: [
+      ["What is an IAsyncEnumerable<T>?", "A sequence whose next item may have to be waited for. await foreach reads it."],
+      ["How do you write an async stream?", "A method with async, the return type IAsyncEnumerable<T>, and yield return in its body."],
+      ["When does the body of an async stream start to run?", "When a reader asks for the first item, not when the method is called."],
+      ["Do the stream and the loop body run at the same time?", "No. The next item is made only when the body for the last one has finished."],
+      ["What happens in the stream when its reader breaks out of the loop?", "Its finally blocks and usings run, and the loop waits for them."],
+      ["What does [EnumeratorCancellation] do?", "It marks the parameter that receives the token from WithCancellation."],
+      ["Why may a stream be better than a Task<List<T>>?", "The reader can start with the first item, and can stop before the rest is fetched."],
+      ["What does Task.WhenEach give you?", "A stream of the tasks in the order in which they finish."],
+      ["Why is there a channel between an event and a stream?", "Events come whether or not the reader is ready. The channel keeps them until the next one is asked for."]
+    ],
+    quiz: [
+      { q: "A search returns 50 pages as an async stream. The reader breaks after the first item of page 2. How many pages are loaded?", opts: ["1", "2", "3", "50"], ans: 1, why: "A page is loaded only when an item from it is asked for, and the reader never asks for more." },
+      { q: "Each item takes 2 s to fetch and 3 s to use. How long do 4 items take with a plain `await foreach`?", opts: ["8 s", "12 s", "14 s", "20 s"], ans: 3, why: "Fetching and using take turns: four times 5 seconds. A channel would let them overlap." },
+      { q: "You are handed an `IAsyncEnumerable<Row>` and have a token. How do you pass it on?", opts: ["rows.WithCancellation(token)", "await foreach (row, token)", "rows.Cancel(token)", "token.Register(rows)"], ans: 0, why: "It gives the token to the loop, which hands it to the parameter marked for it." },
+      { q: "Where should the `using` for a file stand, if its lines are to be streamed?", opts: ["in the code that has the await foreach", "around the call that makes the stream", "in the method that has the yield return", "in a static constructor of the class"], ans: 2, why: "There it stays open while the stream is read, and closes when the reader leaves." },
+      { q: "`await foreach` runs twice over one stream from `PagesAsync()`. What happens the second time?", opts: ["the loop ends at once", "it throws, since it was read", "the kept items come again", "the method runs from the start"], ans: 3, why: "Each loop asks for a new enumerator, so the pages are loaded a second time." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.10-pages": { lesson: "D2.10", title: "Only the pages you need", tier: "core", minutes: 25, concepts: ["async-stream"],
+      statement: ["`shop.GetPageAsync(cursor)` returns some products and the cursor of the next page, or `null` after the last. The first page has the cursor `\"start\"`. Each call prints a line, so you can see how often it is called.", "Write `ProductsAsync(shop)`, a stream of all the products of all the pages, in order. It must not ask for a page before one of its products is wanted.", "The input is a price limit, then one line of prices for each page. The loop that reads your stream stops at the first product that costs more than the limit."],
+      starter: C`int limit = int.Parse(Console.ReadLine() ?? "0");
+var pages = new List<int[]>();
+while (Console.ReadLine() is string line) pages.Add(line.Split(' ').Select(int.Parse).ToArray());
+
+int cheap = 0;
+await foreach (int price in ProductsAsync(new Shop(pages)))
+{
+    if (price > limit) { Console.WriteLine($"{price} is too much"); break; }
+    cheap++;
+}
+Console.WriteLine($"{cheap} within the limit");
+
+static async IAsyncEnumerable<int> ProductsAsync(Shop shop)
+{
+    await Task.Yield();
+    yield break;
+}
+
+class Shop(List<int[]> pages)
+{
+    public async Task<(int[] Prices, string? Next)> GetPageAsync(string cursor)
+    {
+        int page = cursor == "start" ? 0 : int.Parse(cursor[1..]);
+        Console.WriteLine($"[page {page + 1}]");
+        await Task.Yield();
+        return (pages[page], page + 1 < pages.Count ? $"p{page + 1}" : null);
+    }
+}
+`,
+      examples: [{ stdin: "10\n3 5\n7 12 4\n1 2", out: "[page 1]\n[page 2]\n12 is too much\n3 within the limit" }, { stdin: "50\n3 5\n7", out: "[page 1]\n[page 2]\n3 within the limit" }],
+      hidden: [{ stdin: "1\n2 1 1\n1", out: "[page 1]\n2 is too much\n0 within the limit" }, { stdin: "9\n1\n2\n3\n4", out: "[page 1]\n[page 2]\n[page 3]\n[page 4]\n4 within the limit" }],
+      rules: [uses(/yield\s+return/, "Hand over each product with yield return.", "yield"), uses(/await\s+shop\.GetPageAsync\s*\(/, "Await shop.GetPageAsync for each page.", "page")],
+      hints: ["Keep string? cursor = \"start\"; and loop while (cursor is not null).", "var (prices, next) = await shop.GetPageAsync(cursor); then a foreach with yield return.", "After the foreach: cursor = next; The next page is then asked for only when the reader comes back."],
+      answer: C`int limit = int.Parse(Console.ReadLine() ?? "0");
+var pages = new List<int[]>();
+while (Console.ReadLine() is string line) pages.Add(line.Split(' ').Select(int.Parse).ToArray());
+
+int cheap = 0;
+await foreach (int price in ProductsAsync(new Shop(pages)))
+{
+    if (price > limit) { Console.WriteLine($"{price} is too much"); break; }
+    cheap++;
+}
+Console.WriteLine($"{cheap} within the limit");
+
+static async IAsyncEnumerable<int> ProductsAsync(Shop shop)
+{
+    string? cursor = "start";
+    while (cursor is not null)
+    {
+        var (prices, next) = await shop.GetPageAsync(cursor);
+        foreach (int price in prices) yield return price;
+        cursor = next;
+    }
+}
+
+class Shop(List<int[]> pages)
+{
+    public async Task<(int[] Prices, string? Next)> GetPageAsync(string cursor)
+    {
+        int page = cursor == "start" ? 0 : int.Parse(cursor[1..]);
+        Console.WriteLine($"[page {page + 1}]");
+        await Task.Yield();
+        return (pages[page], page + 1 < pages.Count ? $"p{page + 1}" : null);
+    }
+}` },
+    "D2.10-post": { lesson: "D2.10", title: "Groups for the post", tier: "core", minutes: 25, concepts: ["stream-ops"],
+      statement: ["Parcels arrive as an async stream of weights. Write `VansAsync(parcels, most)`, a stream of arrays: each is the load of one van. A van takes parcels in their order while their weights add up to `most` or less.", "When the next parcel does not fit, the van leaves and the parcel goes into the next one. At the end a van with something in it leaves too.", "The input is `most` and then a line of weights, none larger than `most`. Print each load as it leaves: `van N: A + B = SUM`."],
+      starter: C`int most = int.Parse(Console.ReadLine() ?? "1");
+int[] weights = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+
+int van = 0;
+await foreach (int[] load in VansAsync(ArriveAsync(), most))
+    Console.WriteLine($"van {++van}: {string.Join(" + ", load)} = {load.Sum()}");
+Console.WriteLine($"{van} in all");
+
+async IAsyncEnumerable<int> ArriveAsync()
+{
+    foreach (int w in weights) { await Task.Yield(); yield return w; }
+}
+
+static async IAsyncEnumerable<int[]> VansAsync(IAsyncEnumerable<int> parcels, int most)
+{
+    await Task.Yield();
+    yield break;
+}
+`,
+      examples: [{ stdin: "10\n4 5 3 7 2", out: "van 1: 4 + 5 = 9\nvan 2: 3 + 7 = 10\nvan 3: 2 = 2\n3 in all" }],
+      hidden: [{ stdin: "5\n", out: "0 in all" }, { stdin: "5\n5 5 1 4 1", out: "van 1: 5 = 5\nvan 2: 5 = 5\nvan 3: 1 + 4 = 5\nvan 4: 1 = 1\n4 in all" }, { stdin: "100\n1 2 3", out: "van 1: 1 + 2 + 3 = 6\n1 in all" }],
+      rules: [uses(/await\s+foreach\s*\(\s*(int|var)\s+\w+\s+in\s+parcels/, "Read the parcels with await foreach, one at a time.", "read"), uses(/yield\s+return/, "Send each load off with yield return.", "yield")],
+      hints: ["Keep var load = new List<int>(); and look at each parcel w as it comes.", "If load.Sum() + w > most, first yield return load.ToArray(); and load.Clear(); Then add w in any case.", "After the loop: if (load.Count > 0) yield return load.ToArray();"],
+      answer: C`int most = int.Parse(Console.ReadLine() ?? "1");
+int[] weights = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+
+int van = 0;
+await foreach (int[] load in VansAsync(ArriveAsync(), most))
+    Console.WriteLine($"van {++van}: {string.Join(" + ", load)} = {load.Sum()}");
+Console.WriteLine($"{van} in all");
+
+async IAsyncEnumerable<int> ArriveAsync()
+{
+    foreach (int w in weights) { await Task.Yield(); yield return w; }
+}
+
+static async IAsyncEnumerable<int[]> VansAsync(IAsyncEnumerable<int> parcels, int most)
+{
+    var load = new List<int>();
+    await foreach (int w in parcels)
+    {
+        if (load.Sum() + w > most)
+        {
+            yield return load.ToArray();
+            load.Clear();
+        }
+        load.Add(w);
+    }
+    if (load.Count > 0) yield return load.ToArray();
+}` },
+    "D2.10-sensor": { lesson: "D2.10", title: "Watch a sensor", tier: "stretch", minutes: 40, concepts: ["stream-cancel", "stream-cleanup"],
+      statement: ["A `Sensor` has only an event, `Changed`. Write `WatchAsync(sensor, token)`, a stream of its readings. The handler writes each reading to a channel, and the stream reads from the channel.", "Whichever way the reader leaves, by `break`, an exception or a cancel, the handler must be taken off the event.", "The rest is written. Each line of input is a reading, or `stop`, which cancels the token. The reader leaves by itself after a reading above the limit in the first line."],
+      starter: C`using System.Runtime.CompilerServices;
+using System.Threading.Channels;
+
+int limit = int.Parse(Console.ReadLine() ?? "0");
+var sensor = new Sensor();
+using var cts = new CancellationTokenSource();
+using var seen = new SemaphoreSlim(0);
+bool left = false;
+
+Task reading = ReadAsync(WatchAsync(sensor));
+while (!left && Console.ReadLine() is string line)
+{
+    if (line == "stop") { cts.Cancel(); break; }
+    sensor.Report(int.Parse(line));
+    await Task.WhenAny(seen.WaitAsync(), reading);     // until the reader has dealt with it
+    if (reading.IsCompleted) break;
+}
+if (!left) cts.Cancel();
+await reading;
+Console.WriteLine($"{sensor.Handlers} still listening");
+
+async Task ReadAsync(IAsyncEnumerable<int> readings)
+{
+    try
+    {
+        await foreach (int t in readings.WithCancellation(cts.Token))
+        {
+            Console.WriteLine($"{t} degrees");
+            left = t > limit;
+            seen.Release();
+            if (left) break;
+        }
+        Console.WriteLine("too hot");
+    }
+    catch (OperationCanceledException) { Console.WriteLine("stopped"); }
+}
+
+static async IAsyncEnumerable<int> WatchAsync(Sensor sensor, [EnumeratorCancellation] CancellationToken token = default)
+{
+    await Task.Yield();
+    yield break;
+}
+
+class Sensor
+{
+    public event Action<int>? Changed;
+    public void Report(int value) => Changed?.Invoke(value);
+    public int Handlers => Changed?.GetInvocationList().Length ?? 0;
+}
+`,
+      examples: [{ stdin: "30\n18\n25\n31\n40", out: "18 degrees\n25 degrees\n31 degrees\ntoo hot\n0 still listening" }, { stdin: "30\n18\nstop\n99", out: "18 degrees\nstopped\n0 still listening" }],
+      hidden: [{ stdin: "5\nstop", out: "stopped\n0 still listening" }, { stdin: "0\n7", out: "7 degrees\ntoo hot\n0 still listening" }, { stdin: "9\n1\n2\n3", out: "1 degrees\n2 degrees\n3 degrees\nstopped\n0 still listening" }],
+      rules: [uses(/Channel\.Create(Un)?[Bb]ounded\s*</, "Keep the readings in a channel.", "channel"), uses(/finally/, "Take the handler off in a finally.", "finally"), uses(/Changed\s*-=/, "Take the handler off: sensor.Changed -= …", "off")],
+      hints: ["var box = Channel.CreateUnbounded<int>(); void OnChanged(int value) => box.Writer.TryWrite(value); then sensor.Changed += OnChanged;", "try { await foreach (int value in box.Reader.ReadAllAsync(token)) yield return value; }", "finally { sensor.Changed -= OnChanged; } runs for a break and for a cancel alike."],
+      answer: C`using System.Runtime.CompilerServices;
+using System.Threading.Channels;
+
+int limit = int.Parse(Console.ReadLine() ?? "0");
+var sensor = new Sensor();
+using var cts = new CancellationTokenSource();
+using var seen = new SemaphoreSlim(0);
+bool left = false;
+
+Task reading = ReadAsync(WatchAsync(sensor));
+while (!left && Console.ReadLine() is string line)
+{
+    if (line == "stop") { cts.Cancel(); break; }
+    sensor.Report(int.Parse(line));
+    await Task.WhenAny(seen.WaitAsync(), reading);     // until the reader has dealt with it
+    if (reading.IsCompleted) break;
+}
+if (!left) cts.Cancel();
+await reading;
+Console.WriteLine($"{sensor.Handlers} still listening");
+
+async Task ReadAsync(IAsyncEnumerable<int> readings)
+{
+    try
+    {
+        await foreach (int t in readings.WithCancellation(cts.Token))
+        {
+            Console.WriteLine($"{t} degrees");
+            left = t > limit;
+            seen.Release();
+            if (left) break;
+        }
+        Console.WriteLine("too hot");
+    }
+    catch (OperationCanceledException) { Console.WriteLine("stopped"); }
+}
+
+static async IAsyncEnumerable<int> WatchAsync(Sensor sensor, [EnumeratorCancellation] CancellationToken token = default)
+{
+    var box = Channel.CreateUnbounded<int>();
+    void OnChanged(int value) => box.Writer.TryWrite(value);
+    sensor.Changed += OnChanged;
+    try
+    {
+        await foreach (int value in box.Reader.ReadAllAsync(token)) yield return value;
+    }
+    finally { sensor.Changed -= OnChanged; }
+}
+
+class Sensor
+{
+    public event Action<int>? Changed;
+    public void Report(int value) => Changed?.Invoke(value);
+    public int Handlers => Changed?.GetInvocationList().Length ?? 0;
+}` }
+  }, cards: {
+    "uD210-turns": { title: "Who prints when?", lesson: "D2.10", concepts: ["async-stream"], kind: "predict",
+      vary: function (r, n) {
+        var count = 2 + r(2), v = pick(r, [["cook", "eat"], ["load", "show"], ["write", "read"]]), list = r(2) === 0;
+        return { prompt: "What does this print?", label: count + " items, " + (list ? "collected first" : "as a stream"), params: [],
+          src: (list ? "var all = new List<int>();\nawait foreach (int i in MakeAsync()) all.Add(i);\nforeach (int i in all) Console.Write($\"" + v[1] + "{i} \");\n" : "await foreach (int i in MakeAsync()) Console.Write($\"" + v[1] + "{i} \");\n") + "Console.WriteLine(\"end\");\n\nstatic async IAsyncEnumerable<int> MakeAsync()\n{\n    for (int i = 1; i <= " + count + "; i++)\n    {\n        Console.Write($\"" + v[0] + "{i} \");\n        await Task.Yield();\n        yield return i;\n    }\n}",
+          hint: "The stream and its reader take turns: one item is made, then used. A list has to be filled first." };
+      } },
+    "uD210-leave": { title: "Leaving early", lesson: "D2.10", concepts: ["stream-cleanup"], kind: "predict",
+      vary: function (r, n) {
+        var at = 1 + r(3), how = r(2) === 0, w = pick(r, ["close", "log out", "tidy"]);
+        return { prompt: "What does this print?", label: "a break at item " + at + ", the last line " + (how ? "in a finally" : "after the loop"), params: [],
+          src: "await foreach (int i in ItemsAsync())\n{\n    Console.Write($\"{i} \");\n    if (i == " + at + ") break;\n}\nConsole.WriteLine(\"end\");\n\nstatic async IAsyncEnumerable<int> ItemsAsync()\n{\n" + (how ? "    try\n    {\n        for (int i = 1; i <= 3; i++) { await Task.Yield(); yield return i; }\n    }\n    finally { Console.Write(\"" + w + " \"); }\n" : "    for (int i = 1; i <= 3; i++) { await Task.Yield(); yield return i; }\n    Console.Write(\"" + w + " \");\n") + "}",
+          hint: "After a break the stream does not go on. Only its finally blocks still run, before the line after the loop." };
+      } },
+    "uD210-token": { title: "How far does it get?", lesson: "D2.10", concepts: ["stream-cancel"], kind: "predict",
+      vary: function (r, n) {
+        var at = 1 + r(3), last = at + 1 + r(2), order = r(2) === 0;
+        return { prompt: "What does this print?", label: "a cancel at item " + at + ", the check " + (order ? "before" : "after") + " the yield", params: [],
+          src: "using System.Runtime.CompilerServices;\nusing var cts = new CancellationTokenSource();\ntry\n{\n    await foreach (int i in ItemsAsync().WithCancellation(cts.Token))\n    {\n        Console.Write($\"{i} \");\n        if (i == " + at + ") cts.Cancel();\n    }\n    Console.WriteLine(\"all\");\n}\ncatch (OperationCanceledException) { Console.WriteLine(\"stopped\"); }\n\nstatic async IAsyncEnumerable<int> ItemsAsync([EnumeratorCancellation] CancellationToken token = default)\n{\n    for (int i = 1; i <= " + last + "; i++)\n    {\n        await Task.Yield();\n        " + (order ? "token.ThrowIfCancellationRequested();\n        Console.Write(\"+\");\n        yield return i;" : "Console.Write(\"+\");\n        yield return i;\n        token.ThrowIfCancellationRequested();") + "\n    }\n}",
+          hint: "After the cancel the stream runs on to its next check. Is there a + before it?" };
+      } },
+    "uD210-op": { title: "One stream from another", lesson: "D2.10", concepts: ["stream-ops"], kind: "write",
+      vary: function (r, n) {
+        var k = 2 + r(3), f = pick(r, [["every item that differs from the one before it (the first always comes)", "int? last = null;\n    await foreach (int x in source)\n    {\n        if (x == last) continue;\n        yield return x;\n        last = x;\n    }", function (a) { return a.filter(function (x, i) { return i === 0 || x !== a[i - 1]; }); }],
+          ["every " + (k === 2 ? "second" : k === 3 ? "third" : "fourth") + " item, starting with the first", "int i = 0;\n    await foreach (int x in source)\n        if (i++ % " + k + " == 0) yield return x;", function (a) { return a.filter(function (x, i) { return i % k === 0; }); }],
+          ["the running total after each item", "int sum = 0;\n    await foreach (int x in source) yield return sum += x;", function (a) { var s = 0; return a.map(function (x) { return s += x; }); }]]);
+        var main = "int[] numbers = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\nawait foreach (int x in ChangeAsync(SourceAsync())) Console.Write(x + \" \");\nConsole.WriteLine(\"end\");\n\nasync IAsyncEnumerable<int> SourceAsync()\n{\n    foreach (int n in numbers) { await Task.Yield(); yield return n; }\n}\n\nstatic async IAsyncEnumerable<int> ChangeAsync(IAsyncEnumerable<int> source)\n{\n    ";
+        var cases = [[4, 4, 7, 7, 7, 4, 1], [5], [1, 2, 3, 4, 5, 6, 7, 8, 8]];
+        return { prompt: "Write `ChangeAsync(source)`, a stream that gives " + f[0] + ". Do not collect the items in a list.", label: f[0], params: [f[0]],
+          starter: main + "await Task.Yield();\n    yield break;\n}\n",
+          cases: cases.map(function (c) { return { stdin: c.join(" "), out: f[2](c).concat("end").join(" ") }; }),
+          rules: [uses(/await\s+foreach\s*\([^)]*\bin\s+source/, "Read the source with await foreach.", "read"), noUse(/new\s+List\s*<|ToList/, "One item at a time: no list.", "nolist")],
+          hint: "await foreach over source, with a variable outside the loop that remembers what you need, and yield return inside it.",
+          answer: main + f[1] + "\n}" };
       } }
   } });
 
