@@ -977,7 +977,7 @@
         "Learn the proof of $S_n$: the sum forwards, the sum backwards, add, divide by 2.",
         "Two facts give two equations in $a$ and $d$. Subtract to remove $a$.",
         "Three terms in a row in $k$: the two differences are equal, so $2 \\times \\text{middle} = \\text{first} + \\text{third}$.",
-        "$S_n$ is greatest at the last positive term, when $d$ is negative."],
+        "If $a > 0$ and $d < 0$, $S_n$ is greatest when $u_n$ is the last positive term."],
       traps: [{ text: "Using $nd$ in place of $(n - 1)d$. The 14th term has 13 differences in it." },
         { text: "Confusing the 15th term with the sum of 15 terms." },
         { text: "Checking the sum formula for a few values of $n$ when you are asked to prove it." }],
