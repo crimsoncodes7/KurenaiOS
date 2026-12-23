@@ -1227,9 +1227,8 @@
         variations: [
           { v: "A", t: "Scales in a lift", m: 5,
             q: "A person of mass 55 kg stands on scales on the floor of a lift. The scales show that the force of the person on the scales is 484 N. (a) Find the magnitude of the acceleration of the lift and state its direction. (3) (b) Describe the two possible motions of the lift at this moment. (2)",
-            fig: {w: 220, h: 210, items: [{poly: [[75, 78], [145, 78], [145, 130], [75, 130]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [110, 104], t: "55 kg", c: "text", size: 11.5, b: true}, {vec: [[110, 78], [110, 36]], c: "accent", w: 2.2}, {text: [110, 23], t: "484 N", c: "accent", size: 12.5, b: true}, {vec: [[110, 130], [110, 172]], c: "accent2", w: 2.2}, {text: [110, 185], t: "55g", c: "accent2", size: 12.5, b: true}]},
             steps: [
-              ["(a) $55g - 484 = 55a$", "M1 A1", "$55g = 539 > 484$, so the acceleration is downwards"],
+              ["(a) $55g - 484 = 55a$", "M1 A1", "$55g = 539 > 484$, so the acceleration is downwards", {w: 220, h: 210, items: [{poly: [[75, 78], [145, 78], [145, 130], [75, 130]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [110, 104], t: "55 kg", c: "text", size: 11.5, b: true}, {vec: [[110, 78], [110, 36]], c: "accent", w: 2.2}, {text: [110, 23], t: "484 N", c: "accent", size: 12.5, b: true}, {vec: [[110, 130], [110, 172]], c: "accent2", w: 2.2}, {text: [110, 185], t: "55g", c: "accent2", size: 12.5, b: true}]}],
               ["1.0 m s$^{-2}$ downwards", "A1", "Accept 1; direction needed"],
               ["(b) Moving down with increasing speed", "B1", ""],
               ["Moving up with decreasing speed", "B1", "Both have a downward acceleration"]] },
