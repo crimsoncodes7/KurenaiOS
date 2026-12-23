@@ -742,4 +742,245 @@
     ]
   };
 
+  /* ================= S3.1 Mutually exclusive and independent events ================= */
+  L["S3.1"] = {
+    archetypes: [{
+      id: "m.venn",
+      rules: ["Every region gets one probability, and all the regions, with the outside, add up to 1.",
+        "Fill from the middle outwards. \"$P(A)$\" is the whole circle, not the part marked \"$A$ only\".",
+        "Turn each fact into an equation: a total, an empty overlap (0) or a product for independence.",
+        "Say which probability you are finding, for example \"$P(B) = \\ldots$\", before you use it.",
+        "Check each value of an unknown: no region may be negative and the total may not be more than 1."],
+      traps: [{ text: "Putting $P(A)$ in the region for $A$ only." },
+        { text: "Forgetting the region outside all the circles when the probabilities are added to 1." },
+        { text: "Keeping both roots of a quadratic. One usually makes a region negative or the total more than 1." }],
+      variations: [
+        { v: "A", t: "Two events and \"neither\"", m: 4,
+          q: "At a holiday centre, 48% of the visitors go sailing ($S$), 35% go climbing ($C$) and 30% do neither. A visitor is chosen at random. (a) Find $P(S \\cap C)$. (2) (b) Draw a Venn diagram to show the probabilities. (2)",
+          steps: [["(a) $P(S \\cup C) = 1 - 0.3 = 0.7$, so $0.7 = 0.48 + 0.35 - P(S \\cap C)$", "M1", "The addition rule with the union found from \"neither\""],
+            ["$P(S \\cap C) = 0.13$", "A1", "cao"],
+            ["(b) $S$ only: $0.48 - 0.13 = 0.35$. $C$ only: $0.35 - 0.13 = 0.22$", "M1", "Subtracts the overlap from each circle"],
+            ["Two overlapping circles in a box with 0.35, 0.13, 0.22 inside and 0.3 outside.", "A1", "All four, adding to 1", venn([[140, 105, 70, "S", -52, -58], [235, 105, 70, "C", 52, -58]], [[110, 105, "0.35"], [187, 105, "0.13"], [265, 105, "0.22"], [345, 185, "0.3"]])]] },
+        { v: "B", t: "Unknown regions with independence", m: 6,
+          q: "The Venn diagram shows the probabilities of the events $A$, $B$ and $C$, where $p$ and $q$ are constants. The events $A$ and $B$ are independent. Find the value of $p$ and the value of $q$.",
+          fig: venn([[120, 105, 65, "A", -48, -54], [220, 105, 65, "B", 0, -78], [320, 105, 65, "C", 48, -54]], [[95, 105, "0.15"], [170, 105, "p"], [220, 105, "0.18"], [270, 105, "0.12"], [345, 105, "q"], [425, 190, "0.2"]], { w: 460 }),
+          steps: [["$P(A) = 0.15 + p$ and $P(B) = p + 0.18 + 0.12 = p + 0.3$", "M1", "Whole circles, in terms of $p$"],
+            ["Independent: $(0.15 + p)(0.3 + p) = p$", "M1", "$P(A)P(B) = P(A \\cap B)$"],
+            ["$p^2 - 0.55p + 0.045 = 0$", "A1", "A correct quadratic"],
+            ["$p = 0.1$ or $p = 0.45$", "A1", "Both roots, by any method"],
+            ["$p = 0.45$ makes the total more than 1 ($0.15 + 0.45 + 0.18 + 0.12 + 0.2 = 1.1$), so $p = 0.1$", "B1", "The root rejected with a reason"],
+            ["$q = 1 - (0.15 + 0.1 + 0.18 + 0.12 + 0.2) = 0.25$", "A1", "Total is 1"]] },
+        { v: "C", t: "Three circles from counts", m: 6,
+          q: "Of the 120 members of a sports centre, 60 swim, 55 play tennis and 42 use the weights room. 23 swim and play tennis, 19 play tennis and use the weights room, 15 swim and use the weights room, and 8 do all three. (a) Draw a Venn diagram to represent this information. (4) (b) Find the probability that a member chosen at random does exactly one of the three activities. (2)",
+          steps: [["(a) 8 in the centre; then $23 - 8 = 15$, $19 - 8 = 11$ and $15 - 8 = 7$ for exactly two.", "M1", "Middle first: \"swim and play tennis\" includes the 8"],
+            ["Swim only $60 - 15 - 7 - 8 = 30$; tennis only $55 - 15 - 11 - 8 = 21$; weights only $42 - 11 - 7 - 8 = 16$", "M1", "Circle total minus its other three regions"],
+            ["All seven regions correct.", "A1", "30, 21, 16, 15, 11, 7, 8"],
+            ["Outside: $120 - 108 = 12$", "B1", "Members who do none", venn([[150, 90, 65, "Swim", -40, -72], [240, 90, 65, "Tennis", 40, -72], [195, 165, 65, "Weights", 88, 44]], [[125, 75, "30"], [265, 75, "21"], [195, 195, "16"], [195, 68, "15"], [237, 135, "11"], [152, 135, "7"], [195, 112, "8"], [350, 235, "12"]], { h: 256 })],
+            ["(b) $\\frac{30 + 21 + 16}{120}$", "M1", "The three \"only\" regions"],
+            ["$= \\frac{67}{120}$", "A1", "Or awrt 0.558"]] },
+        { v: "D", t: "Read set notation", m: 4,
+          q: "The Venn diagram shows the probabilities of the events $A$, $B$ and $C$. (a) Write down two of these events that are mutually exclusive. (1) Find (b) $P(A \\cup B')$, (1) (c) $P(A' \\cap C')$, (1) (d) $P((A \\cup C) \\cap B)$. (1)",
+          fig: venn([[120, 105, 65, "A", -48, -54], [220, 105, 65, "B", 0, -78], [320, 105, 65, "C", 48, -54]], [[95, 105, "0.2"], [170, 105, "0.15"], [220, 105, "0.1"], [270, 105, "0.05"], [345, 105, "0.3"], [425, 190, "0.2"]], { w: 460 }),
+          steps: [["(a) $A$ and $C$: their circles do not overlap.", "B1", "Events, not probabilities"],
+            ["(b) Everything except the parts of $B$ outside $A$: $1 - (0.1 + 0.05) = 0.85$", "B1", "$\\cup$ means \"or\""],
+            ["(c) Neither $A$ nor $C$: $0.1 + 0.2 = 0.3$", "B1", "$B$ only, and the outside"],
+            ["(d) The parts of $B$ that are in $A$ or in $C$: $0.15 + 0.05 = 0.2$", "B1", "The bracket first"]] }
+      ]
+    }, {
+      id: "m.independence", title: "Mutually exclusive or independent: test it and use it", match: "mutually exclusive|independen",
+      rules: ["Mutually exclusive: $P(A \\cap B) = 0$, so $P(A \\cup B) = P(A) + P(B)$.",
+        "Independent: $P(A \\cap B) = P(A) \\times P(B)$. To test it, work out both sides as numbers, compare them, and write the conclusion.",
+        "$P(A \\mid B) = P(A)$ is an equally good test.",
+        "Two events with non-zero probabilities cannot be both.",
+        "If $A$ and $B$ are independent, so are $A'$ and $B$, and $A'$ and $B'$."],
+      traps: [{ text: "Using $P(A \\cap B) = P(A)P(B)$ when independence has not been given: that is what the test has to decide." },
+        { text: "Two equal numbers with no sentence. \"So $A$ and $B$ are independent\" is part of the mark." }],
+      variations: [
+        { v: "A", t: "Determine whether two events are independent", m: 4,
+          q: "In a survey, 60% of households recycle glass ($G$), 35% make compost ($K$) and 76% do at least one of these. (a) Determine whether the events $G$ and $K$ are independent. (3) (b) Explain what your answer means for these households. (1)",
+          steps: [["(a) $P(G \\cap K) = 0.6 + 0.35 - 0.76 = 0.19$", "M1", "The addition rule"],
+            ["$P(G) \\times P(K) = 0.6 \\times 0.35 = 0.21$", "M1", "The product, as a number"],
+            ["$0.19 \\ne 0.21$, so $G$ and $K$ are not independent.", "A1", "Compared, with the conclusion"],
+            ["(b) Households that recycle glass are slightly less likely than others to make compost: $\\frac{0.19}{0.6} = 0.317 < 0.35$", "B1", "Knowing one changes the probability of the other"]] },
+        { v: "B", t: "Use independence to find a probability", m: 5,
+          q: "The events $A$ and $B$ are independent, $P(B) = P(A) + 0.2$ and $P(A \\cup B) = 0.65$. Find $P(A)$, showing your working clearly.",
+          steps: [["Let $P(A) = x$, so $P(B) = x + 0.2$ and $P(A \\cap B) = x(x + 0.2)$", "M1", "Independence turned into algebra"],
+            ["$x + (x + 0.2) - x(x + 0.2) = 0.65$", "M1", "The addition rule"],
+            ["$x^2 - 1.8x + 0.45 = 0$", "A1", "Any correct three-term form"],
+            ["$x = 0.3$ or $x = 1.5$", "M1", "Solves their quadratic"],
+            ["A probability cannot be more than 1, so $P(A) = 0.3$", "A1", "The other root must be rejected"]],
+          methods: [{ name: "The addition rule", rec: true, when: "The usual route.", lines: [["$x + (x + 0.2) - x(x + 0.2) = 0.65$", "M1 M1"], ["$x^2 - 1.8x + 0.45 = 0$, so $x = 0.3$ (reject 1.5)", "A1 M1 A1"]] },
+            { name: "Neither happens", when: "Shorter: if $A$ and $B$ are independent, so are $A'$ and $B'$.", lines: [["$(1 - x)(0.8 - x) = 0.35$", "M1 M1"], ["$x^2 - 1.8x + 0.45 = 0$, so $x = 0.3$ (reject 1.5)", "A1 M1 A1"]], slip: "$1 - (x + 0.2)$ is $0.8 - x$, not $1.2 - x$." }] },
+        { v: "C", t: "Exclusive and independent together", m: 5,
+          q: "For the events $A$, $B$ and $C$, $P(A) = 0.3$, $P(B) = 0.45$ and $P(C) = 0.4$. $A$ and $B$ are mutually exclusive, $A$ and $C$ are independent, and $P(B \\cap C) = 0.1$. (a) Write down $P(A \\cup B)$. (1) (b) Find $P(A \\cap C)$. (1) (c) Find the probability that none of the three events happens. (2) (d) Explain why $A$ and $B$ are not independent. (1)",
+          steps: [["(a) $0.3 + 0.45 = 0.75$", "B1", "Exclusive: just add"],
+            ["(b) $0.3 \\times 0.4 = 0.12$", "B1", "Independent: multiply"],
+            ["(c) $C$ only: $0.4 - 0.12 - 0.1 = 0.18$", "M1", "No region is in all three, since $A$ and $B$ do not overlap"],
+            ["$1 - (0.75 + 0.18) = 0.07$", "A1", "cao"],
+            ["(d) $P(A \\cap B) = 0$ but $P(A) \\times P(B) = 0.135 \\ne 0$", "B1", "Numbers, not just the words"]] },
+        { v: "D", t: "Area under a curve as probability", m: 4,
+          q: "The curve shows the distribution of a continuous random variable $X$. It is symmetrical about $x = 40$. The area under the curve to the left of $x = 30$ is 0.2. Two independent observations of $X$ are made. Find (a) $P(30 < X < 50)$, (1) (b) the probability that both observations are greater than 50, (1) (c) the probability that one is less than 30 and the other is greater than 50. (2)",
+          fig: normal(40, 11.88, [[0, 30]], [[40, "40"]], { xt: [30, 40, 50], cap: "The shaded area is 0.2." }),
+          steps: [["(a) By symmetry the area to the right of 50 is also 0.2, so $1 - 0.2 - 0.2 = 0.6$", "B1", "The whole area is 1"],
+            ["(b) $0.2 \\times 0.2 = 0.04$", "B1", "Independent observations: multiply"],
+            ["(c) $2 \\times 0.2 \\times 0.2$", "M1", "Either order"],
+            ["$= 0.08$", "A1", "cao"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The events $X$ and $Y$ are independent, $P(X) = 0.4$ and $P(Y) = 0.35$.", [], { parts: [
+        [1, "Find $P(X \\cap Y)$.", ["B1: 0.14"]],
+        [2, "Find the probability that at least one of $X$ and $Y$ happens.", ["M1: $0.4 + 0.35 - 0.14$ (or $1 - 0.6 \\times 0.65$)", "A1: 0.61"]]
+      ], arch: "m.independence" }],
+      [1, 2, "The events $E$ and $F$ are mutually exclusive, with $P(E) = 0.2$ and $P(F) = 0.7$. Find $P(E \\cup F)$ and the probability that neither event happens.", ["B1: $P(E \\cup F) = 0.9$", "B1: $1 - 0.9 = 0.1$"], { arch: "m.independence" }],
+      [2, 7, "Of 90 customers in a café, 48 buy tea, 35 buy cake and 30 buy a sandwich. 18 buy tea and cake, 11 buy cake and a sandwich, 14 buy tea and a sandwich, and 5 buy all three.", [], { parts: [
+        [4, "Draw a Venn diagram to represent this information.", ["M1: 5 in the centre, then 13, 6 and 9 for exactly two", "M1: subtracts to find one of the regions for exactly one item", "A1: tea only 21, cake only 11, sandwich only 10", "B1: 15 outside"], { msFig: venn([[150, 90, 65, "Tea", -40, -72], [240, 90, 65, "Cake", 40, -72], [195, 165, 65, "Sandwich", 96, 44]], [[125, 75, "21"], [265, 75, "11"], [195, 195, "10"], [195, 68, "13"], [237, 135, "6"], [152, 135, "9"], [195, 112, "5"], [350, 235, "15"]], { h: 256 }) }],
+        [1, "Find the probability that a customer chosen at random buys exactly two of the three.", ["B1: $\\frac{28}{90} = \\frac{14}{45}$ (or awrt 0.311)"]],
+        [2, "Determine whether buying tea and buying a sandwich are independent.", ["M1: $\\frac{48}{90} \\times \\frac{30}{90} = \\frac{8}{45}$ (0.178) and $\\frac{14}{90}$ (0.156)", "A1: they are not equal, so not independent"]]
+      ], arch: "m.venn" }],
+      [2, 4, "A fair ten-sided die has faces numbered 1 to 10. $E$ is the event that the score is even, $T$ that it is a multiple of 3, and $H$ that it is more than 6.", [], { parts: [
+        [2, "Show that $E$ and $H$ are independent.", ["M1: $P(E) = 0.5$, $P(H) = 0.4$ and $P(E \\cap H) = 0.2$ (8 and 10)", "A1*: $0.5 \\times 0.4 = 0.2 = P(E \\cap H)$, so they are independent"]],
+        [2, "Determine whether $E$ and $T$ are independent.", ["M1: $P(T) = 0.3$, $P(E \\cap T) = 0.1$ (6 only) and $0.5 \\times 0.3 = 0.15$", "A1: $0.1 \\ne 0.15$, so not independent"]]
+      ], arch: "m.independence" }],
+      [2, 5, "The probabilities of the events $A$, $B$ and $C$ are shown on the Venn diagram, where $x$ and $y$ are constants. $P(B) = 0.5$.", [], { parts: [
+        [2, "Find the value of $x$ and the value of $y$.", ["B1: $x = 0.5 - 0.12 - 0.08 = 0.3$", "B1: $y = 1 - (0.25 + 0.12 + 0.3 + 0.08 + 0.1) = 0.15$"]],
+        [3, "Determine whether $B$ and $C$ are independent.", ["M1: $P(C) = 0.08 + 0.15 = 0.23$", "M1: $0.5 \\times 0.23 = 0.115$ and $P(B \\cap C) = 0.08$", "A1: $0.115 \\ne 0.08$, so not independent"]]
+      ], arch: "m.venn", fig: venn([[120, 105, 65, "A", -48, -54], [220, 105, 65, "B", 0, -78], [320, 105, 65, "C", 48, -54]], [[95, 105, "0.25"], [170, 105, "0.12"], [220, 105, "x"], [270, 105, "0.08"], [345, 105, "y"], [425, 190, "0.1"]], { w: 460 }) }],
+      [2, 4, "The time, $T$ minutes, that a delivery takes has a distribution that is symmetrical about 25, with $P(T < 18) = 0.15$. Deliveries are independent. Find the probability that, of two deliveries, exactly one takes between 18 and 32 minutes.", ["B1: $P(T > 32) = 0.15$ by symmetry", "M1: $P(18 < T < 32) = 1 - 0.15 - 0.15 = 0.7$", "M1: $2 \\times 0.7 \\times 0.3$", "A1: 0.42"], { arch: "m.independence" }],
+      [3, 8, "$P(A) = 0.3$, $P(B) = 0.45$ and $P(C) = 0.5$. The events $A$ and $B$ are mutually exclusive, $A$ and $C$ are independent, and $P(B \\cap C) = 0.2$.", [], { parts: [
+        [5, "Draw a Venn diagram to show the events, with the probability of each region.", ["B1: $A$ and $B$ drawn without an overlap, both meeting $C$", "M1: $P(A \\cap C) = 0.3 \\times 0.5 = 0.15$", "A1: $A$ only 0.15 and $B$ only 0.25", "A1: $C$ only $0.5 - 0.15 - 0.2 = 0.15$", "B1: 0.1 outside"], { msFig: venn([[120, 105, 65, "A", -48, -54], [220, 105, 65, "C", 0, -78], [320, 105, 65, "B", 48, -54]], [[95, 105, "0.15"], [170, 105, "0.15"], [220, 105, "0.15"], [270, 105, "0.2"], [345, 105, "0.25"], [425, 190, "0.1"]], { w: 460 }) }],
+        [1, "Find $P(A' \\cap C')$.", ["B1: $0.25 + 0.1 = 0.35$"]],
+        [2, "Show that $B$ and $C$ are not independent.", ["M1: $0.45 \\times 0.5 = 0.225$", "A1*: $0.225 \\ne 0.2 = P(B \\cap C)$, so they are not independent"]]
+      ], arch: "m.venn" }],
+      [3, 7, "Two independent events $R$ and $S$ have $P(R) = 2P(S)$. The probability that neither happens is 0.28.", [], { parts: [
+        [5, "Find $P(S)$, showing your working clearly.", ["M1: $P(S) = x$, $P(R) = 2x$, and $R'$ and $S'$ are independent", "M1: $(1 - 2x)(1 - x) = 0.28$", "A1: $2x^2 - 3x + 0.72 = 0$", "M1: solves: $x = 0.3$ or $x = 1.2$", "A1: $P(S) = 0.3$, as a probability cannot be more than 1"]],
+        [2, "Find the probability that exactly one of $R$ and $S$ happens.", ["M1: $0.6 \\times 0.7 + 0.4 \\times 0.3$", "A1: 0.54"]]
+      ], arch: "m.independence" }]
+    ]
+  };
+
+  /* ================= S3.2 Conditional probability ================= */
+  L["S3.2"] = {
+    archetypes: [{
+      id: "m.tree-diagrams",
+      rules: ["Multiply along the branches, add the paths. The branches from one point add to 1.",
+        "The second set of branches carries conditional probabilities: \"given what happened first\".",
+        "To turn a condition round: one path divided by the sum of all the paths that satisfy the condition.",
+        "\"At least one\" is quickest as $1 - P(\\text{none})$.",
+        "In a two-way table the condition picks the row or the column, and its total is the denominator."],
+      traps: [{ text: "Leaving the second probabilities unchanged when items are not replaced." },
+        { text: "Dividing by the wrong total: in $P(A \\mid F)$ the denominator is $P(F)$, the event after the bar." },
+        { text: "Counting only one order: \"one of each\" is two paths." }],
+      variations: [
+        { v: "A", t: "Three branches, then turn the condition round", m: 6,
+          q: "A garden centre buys 45% of its shrubs from grower P, 30% from Q and 25% from R. After one winter, 6% of the shrubs from P, 10% of those from Q and 4% of those from R have died. A shrub is chosen at random. (a) Draw a tree diagram and find the probability that it has died. (4) (b) Given that the shrub has died, find the probability that it came from Q. (2)",
+          steps: [["(a) First branches 0.45, 0.3 and 0.25.", "B1", "The growers"],
+            ["Second branches 0.06, 0.1 and 0.04 for died; 0.94, 0.9 and 0.96 for survived.", "B1", "All six", tree([["P", "0.45"], ["Q", "0.3"], ["R", "0.25"]], [[["died", "0.06"], ["alive", "0.94"]], [["died", "0.1"], ["alive", "0.9"]], [["died", "0.04"], ["alive", "0.96"]]])],
+            ["$0.45 \\times 0.06 + 0.3 \\times 0.1 + 0.25 \\times 0.04$", "M1", "Three products added"],
+            ["$= 0.027 + 0.03 + 0.01 = 0.067$", "A1", "cao"],
+            ["(b) $\\frac{0.3 \\times 0.1}{0.067}$", "M1", "The $Q$ path over their (a)"],
+            ["$= \\frac{30}{67} = 0.448$", "A1", "awrt 0.448"]] },
+        { v: "B", t: "Without replacement, with a condition", m: 6,
+          q: "A box contains 7 dark and 5 milk chocolates. Two are taken at random without replacement. (a) Find the probability that at least one is dark. (3) (b) Given that at least one is dark, find the probability that both are dark. (3)",
+          steps: [["(a) $P(\\text{both milk}) = \\frac{5}{12} \\times \\frac{4}{11}$", "M1", "Second probability has one fewer milk and one fewer in total"],
+            ["$P(\\text{at least one dark}) = 1 - \\frac{5}{33}$", "M1", "The complement"],
+            ["$= \\frac{28}{33}$", "A1", "Or awrt 0.848"],
+            ["(b) $P(\\text{both dark}) = \\frac{7}{12} \\times \\frac{6}{11} = \\frac{7}{22}$", "B1", "Both dark is part of \"at least one dark\""],
+            ["$\\frac{7}{22} \\div \\frac{28}{33}$", "M1", "Divides by their (a)"],
+            ["$= \\frac{3}{8}$", "A1", "Or 0.375"]] },
+        { v: "C", t: "Find a missing branch", m: 5,
+          q: "Each morning the probability that it is raining is 0.3. When it is raining, the probability that Nia's bus is late is 0.4. When it is not raining, the probability that the bus is late is $r$. Over a long period the bus is late on 19% of mornings. (a) Find the value of $r$. (3) (b) The bus is late one morning. Find the probability that it is raining. (2)",
+          fig: tree([["rain", "0.3"], ["dry", "0.7"]], [[["late", "0.4"], ["not late", "0.6"]], [["late", "r"], ["not late", "1 − r"]]]),
+          steps: [["(a) $0.3 \\times 0.4 + 0.7r$", "M1", "Two paths to \"late\""],
+            ["$0.12 + 0.7r = 0.19$", "M1", "Set equal to the overall probability"],
+            ["$r = 0.1$", "A1", "cao"],
+            ["(b) $\\frac{0.3 \\times 0.4}{0.19}$", "M1", "Rain and late, over late"],
+            ["$= \\frac{12}{19} = 0.632$", "A1", "awrt 0.632"]] },
+        { v: "D", t: "A two-way table", m: 5,
+          q: "The table shows whether the 240 members of a gym go to classes.\n\n| Age | Classes | No classes |\n|---|---|---|\n| Under 30 | 54 | 30 |\n| 30 to 50 | 36 | 48 |\n| Over 50 | 48 | 24 |\n\nA member is chosen at random. Find the probability that the member (a) goes to classes, (1) (b) is under 30, given that they go to classes, (2) (c) does not go to classes, given that they are over 50. (2)",
+          steps: [["(a) $\\frac{54 + 36 + 48}{240} = \\frac{138}{240} = 0.575$", "B1", "Column total over the grand total"],
+            ["(b) $\\frac{54}{138}$", "M1", "The \"Classes\" column is the condition"],
+            ["$= \\frac{9}{23} = 0.391$", "A1", "awrt 0.391"],
+            ["(c) $\\frac{24}{48 + 24}$", "M1", "The \"Over 50\" row is the condition"],
+            ["$= \\frac{1}{3}$", "A1", "cao"]] }
+      ]
+    }, {
+      id: "m.conditional", title: "Use the conditional probability formula", match: "conditional",
+      rules: ["$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$: the event after the bar goes underneath.",
+        "On a Venn diagram, shade $B$, then ask what fraction of it is also in $A$.",
+        "$P(A \\mid B')$ has everything outside $B$ underneath.",
+        "A conditional probability that is given is an equation: write it with the unknown, clear the fraction, solve.",
+        "Greatest and least values: work out how far the overlap can go, using $0 \\le$ every region and total 1."],
+      traps: [{ text: "Treating $P(A \\mid B)$ and $P(B \\mid A)$ as the same." },
+        { text: "Giving $P(A \\cap B)$ as the answer to \"given that\"." }],
+      variations: [
+        { v: "A", t: "All from three facts", m: 6,
+          q: "$P(A) = 0.45$, $P(B) = 0.6$ and $P(A \\mid B) = 0.3$. Find (a) $P(A \\cap B)$, (1) (b) $P(A \\cup B)$, (1) (c) $P(B \\mid A)$, (1) (d) $P(A \\mid B')$. (2) (e) State, with a reason, whether $A$ and $B$ are independent. (1)",
+          steps: [["(a) $0.6 \\times 0.3 = 0.18$", "B1", "Multiply by the probability of the condition"],
+            ["(b) $0.45 + 0.6 - 0.18 = 0.87$", "B1", "Addition rule"],
+            ["(c) $\\frac{0.18}{0.45} = 0.4$", "B1", "Now $A$ is underneath"],
+            ["(d) $\\frac{0.45 - 0.18}{1 - 0.6}$", "M1", "$A$ only, over everything outside $B$"],
+            ["$= 0.675$", "A1", "cao"],
+            ["(e) Not independent, as $P(A \\mid B) = 0.3$ but $P(A) = 0.45$", "B1", "Two numbers and the conclusion"]] },
+        { v: "B", t: "A conditional probability gives an equation", m: 5,
+          q: "On the Venn diagram, $x$ and $y$ are constants. Given that $P(A \\mid B) = 0.45$, (a) find the values of $x$ and $y$, (4) (b) find $P(A \\mid B')$. (1)",
+          fig: venn([[140, 105, 70, "A", -52, -58], [235, 105, 70, "B", 52, -58]], [[110, 105, "x"], [187, 105, "0.18"], [265, 105, "y"], [345, 185, "0.22"]]),
+          steps: [["(a) $\\frac{0.18}{0.18 + y} = 0.45$", "M1", "The overlap over all of $B$"],
+            ["$0.18 + y = \\frac{0.18}{0.45} = 0.4$, so $y = 0.22$", "A1", "Clears the fraction"],
+            ["$x = 1 - 0.22 - 0.4$", "M1", "Total is 1"],
+            ["$x = 0.38$", "A1", "cao"],
+            ["(b) $\\frac{0.38}{0.38 + 0.22} = \\frac{19}{30}$", "B1", "Or awrt 0.633"]] },
+        { v: "C", t: "Greatest and least values", m: 5,
+          q: "$P(A) = 0.7$ and $P(B) = 0.5$. (a) Find the greatest and the least possible values of $P(A \\cap B)$. (3) (b) Hence find the range of possible values of $P(A \\mid B)$. (2)",
+          steps: [["(a) The greatest is 0.5, when $B$ lies completely inside $A$.", "B1", "The overlap cannot be more than the smaller event"],
+            ["$P(A \\cup B) \\le 1$, so $0.7 + 0.5 - P(A \\cap B) \\le 1$", "M1", "The union cannot be more than 1"],
+            ["The least is 0.2.", "A1", "So the events must overlap"],
+            ["(b) $P(A \\mid B) = \\frac{P(A \\cap B)}{0.5}$", "M1", "Divides each end by 0.5"],
+            ["$0.4 \\le P(A \\mid B) \\le 1$", "A1", "Both ends"]] },
+        { v: "D", t: "Exactly one, given at least one", m: 4,
+          q: "Two smoke alarms work independently. In a test, the first sounds with probability 0.6 and the second with probability 0.3. Given that at least one of them sounds, find the probability that exactly one sounds.",
+          steps: [["$P(\\text{at least one}) = 1 - 0.4 \\times 0.7 = 0.72$", "B1", "The condition: the denominator"],
+            ["$P(\\text{exactly one}) = 0.6 \\times 0.7 + 0.4 \\times 0.3 = 0.54$", "M1", "Two paths"],
+            ["$\\frac{0.54}{0.72}$", "M1", "\"Exactly one\" is part of \"at least one\", so it is the numerator"],
+            ["$= 0.75$", "A1", "cao"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "$P(A) = 0.4$, $P(B) = 0.3$ and $P(A \\cap B) = 0.12$.", [], { parts: [
+        [1, "Find $P(A \\mid B)$.", ["B1: $\\frac{0.12}{0.3} = 0.4$"]],
+        [1, "State what this shows about $A$ and $B$.", ["B1: they are independent, as $P(A \\mid B) = P(A)$"]],
+        [1, "Find $P(B \\mid A')$.", ["B1: $\\frac{0.3 - 0.12}{0.6} = 0.3$"]]
+      ], arch: "m.conditional" }],
+      [1, 3, "A drawer contains 5 black socks and 4 grey socks. Two socks are taken at random without replacement. Find the probability that they are the same colour.", ["M1: $\\frac{5}{9} \\times \\frac{4}{8}$ or $\\frac{4}{9} \\times \\frac{3}{8}$", "M1: adds the two products", "A1: $\\frac{32}{72} = \\frac{4}{9}$"], { arch: "m.tree-diagrams" }],
+      [2, 5, "2% of the bolts made by a machine are cracked. A scanner rejects 95% of the cracked bolts, but it also rejects 8% of the bolts that are not cracked.", [], { parts: [
+        [2, "Find the probability that a bolt chosen at random is rejected.", ["M1: $0.02 \\times 0.95 + 0.98 \\times 0.08$", "A1: 0.0974"]],
+        [2, "Given that a bolt is rejected, find the probability that it is cracked.", ["M1: $\\frac{0.019}{0.0974}$", "A1: 0.195 (awrt)"]],
+        [1, "Comment on the usefulness of the scanner.", ["B1: about 80% of the bolts that it rejects are not cracked, so many good bolts would be wasted (or need a second check)"]]
+      ], arch: "m.tree-diagrams" }],
+      [2, 5, "The Venn diagram shows the probabilities of three events.", [], { parts: [
+        [1, "Find $P(A \\mid B)$.", ["B1: $\\frac{0.14}{0.4} = 0.35$"]],
+        [2, "Find $P(A \\mid B')$.", ["M1: $\\frac{0.22}{1 - 0.4}$", "A1: $\\frac{11}{30}$ (or awrt 0.367)"]],
+        [2, "Find $P(B \\mid A \\cup C)$.", ["M1: $\\frac{0.14 + 0.16}{0.22 + 0.14 + 0.16 + 0.08}$", "A1: 0.5"]]
+      ], arch: "m.conditional", fig: venn([[120, 105, 65, "A", -48, -54], [220, 105, 65, "B", 0, -78], [320, 105, 65, "C", 48, -54]], [[95, 105, "0.22"], [170, 105, "0.14"], [220, 105, "0.1"], [270, 105, "0.16"], [345, 105, "0.08"], [425, 190, "0.3"]], { w: 460 }) }],
+      [2, 5, "A bag contains $n$ sweets, of which 6 are lemon. Two sweets are taken at random without replacement. The probability that both are lemon is $\\frac{1}{3}$.", [], { parts: [
+        [3, "Show that $n^2 - n - 90 = 0$.", ["M1: $\\frac{6}{n} \\times \\frac{5}{n - 1}$", "M1: sets it equal to $\\frac{1}{3}$ and clears the fractions: $90 = n(n - 1)$", "A1*: $n^2 - n - 90 = 0$ (cso)"]],
+        [2, "Hence find the number of sweets in the bag, giving a reason for your choice.", ["M1: $(n - 10)(n + 9) = 0$", "A1: $n = 10$, as $n$ cannot be negative"]]
+      ], arch: "m.tree-diagrams" }],
+      [3, 8, "In a game, a player has a first shot at a target. If she misses, she has a second shot; if she hits, she stops. The probability that she hits with her first shot is 0.7. The probability that she hits the target in a game is 0.88.", [], { parts: [
+        [2, "Find the probability that she hits with her second shot, given that she misses with her first.", ["M1: $0.7 + 0.3p = 0.88$", "A1: $p = 0.6$"]],
+        [2, "Given that she hits the target in a game, find the probability that she needed only one shot.", ["M1: $\\frac{0.7}{0.88}$", "A1: $\\frac{35}{44}$ (or awrt 0.795)"]],
+        [4, "She plays two independent games. Given that she hits the target in at least one of them, find the probability that she hits it in both.", ["M1: $0.88^2$ ($= 0.7744$)", "M1: $1 - 0.12^2$ ($= 0.9856$)", "M1: divides the first by the second", "A1: $\\frac{11}{14}$ (or awrt 0.786)"]]
+      ], arch: "m.tree-diagrams" }],
+      [3, 7, "The Venn diagram shows two events $A$ and $B$, where $x$, $y$ and $z$ are constants. $P(A \\mid B) = 0.4$ and $P(B \\mid A') = 0.75$.", [], { parts: [
+        [5, "Find the values of $x$, $y$ and $z$.", ["M1: $\\frac{0.2}{0.2 + y} = 0.4$", "A1: $y = 0.3$", "M1: $\\frac{y}{y + z} = 0.75$ with their $y$", "A1: $z = 0.1$", "B1: $x = 1 - 0.2 - 0.3 - 0.1 = 0.4$"]],
+        [2, "Determine whether $A$ and $B$ are independent.", ["M1: $P(A) = 0.6$, compared with $P(A \\mid B) = 0.4$ (or $0.6 \\times 0.5 = 0.3$ with 0.2)", "A1: not equal, so not independent"]]
+      ], arch: "m.conditional", fig: venn([[140, 105, 70, "A", -52, -58], [235, 105, 70, "B", 52, -58]], [[110, 105, "x"], [187, 105, "0.2"], [265, 105, "y"], [345, 185, "z"]]) }],
+      [3, 6, "$P(C) = 0.35$, $P(D) = 0.6$ and $P(C \\cap D) = k$.", [], { parts: [
+        [2, "Find the range of possible values of $k$.", ["B1: $k \\le 0.35$ (the smaller event)", "B1: $k \\ge 0$, as $0.35 + 0.6 = 0.95 < 1$ sets no higher limit"]],
+        [2, "Find, in terms of $k$, an expression for $P(C \\mid D')$, and hence its greatest possible value.", ["M1: $\\frac{0.35 - k}{0.4}$", "A1: 0.875, when $k = 0$"]],
+        [2, "Find the value of $k$ for which $P(C \\mid D) = P(C \\mid D')$, and state what this means about $C$ and $D$.", ["M1: $\\frac{k}{0.6} = \\frac{0.35 - k}{0.4}$", "A1: $k = 0.21$: $C$ and $D$ are independent"]]
+      ], arch: "m.conditional" }]
+    ]
+  };
+
 })();
