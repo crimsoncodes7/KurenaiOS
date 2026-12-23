@@ -37,12 +37,12 @@
   var MIX_RE = /^mix-(\d{1,4})-((?:[0-9a-z]{4}){1,8})$/;
 
   /* ---------------- a shape's short code ---------------- */
-  function num(id) {
+  function hash32(id) {
     var h = 2166136261;
     for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
-  function code(id) { return ("000" + (num(id) % 1679616).toString(36)).slice(-4); }
+  function code(id) { return ("000" + (hash32(id) % 1679616).toString(36)).slice(-4); }
 
   /* ---------------- the subject's shapes ---------------- */
   /* the papers of a subject with a full Companion; two papers over one set
@@ -290,7 +290,7 @@
     for (var k = 1; k <= n; k++) {
       var best = 0, top = -1, again = !left.length && pool.length > 1 ? at : null;
       if (!left.length) left = pool.slice();
-      left.forEach(function (it, i) { var h = num(k + "|" + it.id); if (it !== again && h > top) { top = h; best = i; } });
+      left.forEach(function (it, i) { var h = hash32(k + "|" + it.id); if (it !== again && h > top) { top = h; best = i; } });
       at = left.splice(best, 1)[0];
     }
     return at;
@@ -299,7 +299,7 @@
      paper it rebuilds still asks the question that was answered. Made of the
      words asked and never of its id: most ids are places in a list, and new
      content can stand in the same place */
-  function mark(q) { return num(JSON.stringify([q.ctx || "", q.parts.map(function (p) { return [p.marks, p.q]; })])).toString(36); }
+  function mark(q) { return hash32(JSON.stringify([q.ctx || "", q.parts.map(function (p) { return [p.marks, p.q]; })])).toString(36); }
   /* one question of each coded shape, with its number in the set (a shape
      since taken out leaves the others' numbers as they were) */
   function itemsOf(a, seed) {
