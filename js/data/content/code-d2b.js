@@ -2456,7 +2456,7 @@ foreach (int s in seconds)
 }
 Console.WriteLine($"take the next one:  {busyUntil.Max()} s");`),
       { ul: [
-        "With fixed halves the second worker is done after 5 seconds and then watches the first.",
+        "With fixed halves the second worker is done after 4 seconds and then watches the first.",
         "**Taking the next one** keeps both busy almost to the end. .NET has loops that share out work for you: `Parallel` and PLINQ.",
         "They answer *how*. The harder question is **whether**: splitting has a cost, and some work gets slower."
       ] },
@@ -2513,7 +2513,7 @@ Console.WriteLine($"total {total}");`),
         "**No order.** Item 5 may run before item 2, and twice the program runs in two orders.",
         "**No sharing.** The body may read shared data, and write only to a place of its own.",
         "`ParallelOptions` holds `MaxDegreeOfParallelism` (at most so many at once) and a `CancellationToken`.",
-        "If a body throws, no new items are started. `For`, `ForEach` and PLINQ then throw an **`AggregateException`**, with the real ones in `InnerExceptions`. An `await` on `ForEachAsync` throws the first real one."
+        "If a body throws, the loop stops as soon as it can, but a few more items may still be started. Then `For`, `ForEach` and PLINQ throw an **`AggregateException`**, with the real ones in `InnerExceptions`. An `await` on `ForEachAsync` throws the first real one."
       ] },
       cs("errors, and a stop half way", C`try { Parallel.For(0, 4, i => { if (i == 2) throw new InvalidOperationException($"tile {i}"); }); }
 catch (AggregateException e) { Console.WriteLine($"{e.GetType().Name}: {e.InnerException!.Message}"); }
@@ -2654,7 +2654,7 @@ Console.WriteLine($"one worker, no hand-outs: {10_000} units");`),
         ["fill an array of 1,000 numbers, 1,000 times over", "under 1 ms", "0.36 to 0.95 s"]
       ] } },
       { ul: [
-        "The first body does real work. The second does one multiplication, and the hand-outs cost hundreds of times more than the work.",
+        "The first body does real work. The second does one multiplication, and the hand-outs cost far more than the work.",
         "The numbers vary from run to run and will be different on your machine. The two directions will not be."
       ] },
       page("Pitfalls"),
@@ -2823,7 +2823,7 @@ ${RUN}`, out: "B: done\nC: done\nA: done\nCAB", fixedText: "the last line is CAB
   });
   K.add({ tasks: {
     "D2.9-letters": { lesson: "D2.9", title: "Letters in parts", tier: "core", minutes: 25, concepts: ["parallel-split"],
-      statement: ["Count the letters of a text in parts. Read lines until the end, and give each line to its own `Task.Run`. It returns a dictionary of its own with the count of every letter, in lower case. Skip everything that is not a letter.", "Join the dictionaries after all the tasks have finished. Use no lock, no `Interlocked` and no concurrent collection: nothing is shared while they work.", "Print the three commonest letters as `LETTER COUNT`, the commonest first. If two are equal, the earlier letter of the alphabet goes first."],
+      statement: ["Count the letters of a text in parts. Read lines until the end, and give each line to its own `Task.Run`. It returns a dictionary of its own with the count of every letter, in lower case. Skip everything that is not a letter.", "Wait for all the tasks with `Task.WhenAll`, and only then join the dictionaries. Use no lock, no `Interlocked` and no concurrent collection: nothing is shared while they work.", "Print the three commonest letters as `LETTER COUNT`, the commonest first. If two are equal, the earlier letter of the alphabet goes first."],
       starter: C`var lines = new List<string>();
 while (Console.ReadLine() is string line) lines.Add(line);
 `,
@@ -2868,22 +2868,24 @@ Console.WriteLine($"best: n = {best}, x{Time(1) / Time(best):F2}");
 
 double Time(int n) => n == 1 ? serial + split : serial + (double)split / n + cost * n;` },
     "D2.9-each": { lesson: "D2.9", title: "Your own ForEachAsync", tier: "stretch", minutes: 35, concepts: ["foreach-async"],
-      statement: ["Write `ForEachAsync(items, most, body)`. It calls `body` once for every item, with at most `most` of them running at once, and its task finishes when all are done.", "Do **not** take an item before a worker is free for it: `items` may be endless or costly. So start `most` workers, each an async method you call directly, that share one enumerator. Only one worker at a time may move it.", "If a body throws, the exception must come out at the `await`, and no new items are taken after it. The input is the limit and then the items; the test holds every body back until you have returned your task."],
+      statement: ["Write `ForEachAsync(items, most, body)`. It calls `body` once for every item, with at most `most` of them running at once, and its task finishes when all are done.", "Do **not** take an item before a worker is free for it: `items` may be endless or costly. So start `most` workers, each an async method you call directly, that share one enumerator. Only one worker at a time may move it, inside a `lock`. Wait for the workers with `Task.WhenAll`.", "If a body throws, the exception must come out at the `await`, and no new items are taken after it. The input is the limit and then the items; the test holds every body back until you have returned your task, and an item called `slow` a little longer."],
       starter: C`int most = int.Parse(Console.ReadLine() ?? "1");
 string[] names = (Console.ReadLine() ?? "").Split(' ');
 int taken = 0, inside = 0, done = 0;
-var fire = new TaskCompletionSource();
+TaskCompletionSource fire = new(), later = new();
 
 Task all = ForEachAsync(Take(), most, async name =>
 {
-    inside++;
-    await fire.Task;
-    inside--;
+    Interlocked.Increment(ref inside);
+    await (name == "slow" ? later : fire).Task;
+    Interlocked.Decrement(ref inside);
     if (name == "bad") throw new InvalidOperationException(name);
-    done++;
+    Interlocked.Increment(ref done);
 });
 Console.WriteLine($"taken {taken}, inside {inside}");
 fire.SetResult();
+await Task.Delay(100);        // a body that fails has failed by now
+later.SetResult();
 try { await all; Console.WriteLine($"all {done} done"); }
 catch (InvalidOperationException e) { Console.WriteLine($"{e.Message} after {done}, taken {taken}"); }
 
@@ -2898,24 +2900,26 @@ static async Task ForEachAsync<T>(IEnumerable<T> items, int most, Func<T, Task> 
 }
 `,
       examples: [{ stdin: "2\na b c d e", out: "taken 2, inside 2\nall 5 done" }, { stdin: "1\na b bad c d", out: "taken 1, inside 1\nbad after 2, taken 3" }],
-      hidden: [{ stdin: "4\na b", out: "taken 2, inside 2\nall 2 done" }, { stdin: "3\na b c d e f g h i j", out: "taken 3, inside 3\nall 10 done" }, { stdin: "1\nbad x y z", out: "taken 1, inside 1\nbad after 0, taken 1" }],
+      hidden: [{ stdin: "4\na b", out: "taken 2, inside 2\nall 2 done" }, { stdin: "3\na b c d e f g h i j", out: "taken 3, inside 3\nall 10 done" }, { stdin: "1\nbad x y z", out: "taken 1, inside 1\nbad after 0, taken 1" }, { stdin: "2\nbad slow c d", out: "taken 2, inside 2\nbad after 1, taken 2" }],
       rules: [uses(/GetEnumerator\s*\(/, "Share one enumerator: items.GetEnumerator().", "enumerator"), uses(/\block\s*\(/, "Let one worker at a time move the enumerator, inside a lock.", "lock"), uses(/WhenAll\s*\(/, "Wait for the workers with Task.WhenAll.", "whenall")],
       hints: ["using var walk = items.GetEnumerator(); then await Task.WhenAll(Enumerable.Range(0, most).Select(_ => WorkAsync()));", "In WorkAsync: while (true) { T item; lock (gate) { if (failed || !walk.MoveNext()) return; item = walk.Current; } await body(item); }", "Put try { await body(item); } catch { failed = true; throw; } so that the other workers stop taking items."],
       answer: C`int most = int.Parse(Console.ReadLine() ?? "1");
 string[] names = (Console.ReadLine() ?? "").Split(' ');
 int taken = 0, inside = 0, done = 0;
-var fire = new TaskCompletionSource();
+TaskCompletionSource fire = new(), later = new();
 
 Task all = ForEachAsync(Take(), most, async name =>
 {
-    inside++;
-    await fire.Task;
-    inside--;
+    Interlocked.Increment(ref inside);
+    await (name == "slow" ? later : fire).Task;
+    Interlocked.Decrement(ref inside);
     if (name == "bad") throw new InvalidOperationException(name);
-    done++;
+    Interlocked.Increment(ref done);
 });
 Console.WriteLine($"taken {taken}, inside {inside}");
 fire.SetResult();
+await Task.Delay(100);        // a body that fails has failed by now
+later.SetResult();
 try { await all; Console.WriteLine($"all {done} done"); }
 catch (InvalidOperationException e) { Console.WriteLine($"{e.Message} after {done}, taken {taken}"); }
 
@@ -2983,7 +2987,7 @@ static async Task ForEachAsync<T>(IEnumerable<T> items, int most, Func<T, Task> 
         var texts = ["80 60 40 20 100\n50\n70 30", "10", "55 65\n45 75 85 95"];
         var f = pick(r, [["average of all the marks, with two decimal places", "(Sum: xs.Sum(), Count: xs.Length)", function (a) { return (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(2); }, "(double)parts.Sum(p => p.Sum) / parts.Sum(p => p.Count)", ":F2"],
           ["percentage of marks that are " + k + " or more, with one decimal place", "(Sum: xs.Count(x => x >= " + k + "), Count: xs.Length)", function (a) { return (100 * a.filter(function (x) { return x >= k; }).length / a.length).toFixed(1); }, "100.0 * parts.Sum(p => p.Sum) / parts.Sum(p => p.Count)", ":F1"]]);
-        return { prompt: "Each line of input is one part: a list of whole-number marks. Work each line out in its own `Task.Run`, and print the " + f[0] + ". The lines are of different lengths, so let each part return a pair that can be joined.", label: "the " + f[0], params: [f[0]],
+        return { prompt: "Each line of input is one part: a list of whole-number marks. Work each line out in its own `Task.Run`, and print the " + f[0] + ". The lines are of different lengths, so let each part return a pair that can be joined after `Task.WhenAll`.", label: "the " + f[0], params: [f[0]],
           starter: "var lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\n",
           cases: texts.map(function (t) { return { stdin: t, out: f[2](t.split(/\s/).map(Number)) }; }),
           rules: [uses(/Task\.Run\s*\(/, "Give each line to a Task.Run.", "run"), uses(/WhenAll\s*\(/, "Wait for the parts with Task.WhenAll.", "whenall")],
