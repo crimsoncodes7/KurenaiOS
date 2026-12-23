@@ -1738,8 +1738,8 @@
       [2, 9, "An open box is made from a card 20 cm by 14 cm by cutting a square of side $x$ cm from each corner and folding up the sides. The volume of the box is to be 300 cm$^3$.", [], { arch: "m.model-iterate", parts: [
         [3, "Show that $x = \\dfrac{75}{(10 - x)(7 - x)}$.", ["M1: volume $= x(20 - 2x)(14 - 2x)$", "A1: $4x(10 - x)(7 - x) = 300$", "A1*: divides by $4(10 - x)(7 - x)$"]],
         [2, "Use $x_{n + 1} = \\dfrac{75}{(10 - x_n)(7 - x_n)}$ with $x_1 = 1.5$ to find $x_2$ and $x_3$ to 3 decimal places.", ["M1: $x_2 = 1.604$", "A1: $x_3 = 1.656$"]],
-        [2, "Show that one possible value of $x$ is 1.71, correct to 2 decimal places.", ["M1: $f(x) = 4x(10 - x)(7 - x) - 300$ at 1.705 and 1.715: $-0.44\\ldots$ and $0.36\\ldots$", "A1: change of sign, continuous, conclusion"]],
-        [2, "Show that there is another suitable value of $x$ between 3.8 and 3.9.", ["M1: $f(3.8) = 1.58\\ldots$ and $f(3.9) = -5.00\\ldots$", "A1: change of sign and continuous; and $x < 7$, so the box can be made"]]] }],
+        [2, "Show that one possible value of $x$ is 1.71, correct to 2 decimal places.", ["M1: $f(x) = 4x(10 - x)(7 - x) - 300$ at 1.705 and 1.715: $-0.45\\ldots$ and $0.37\\ldots$", "A1: change of sign, continuous, conclusion"]],
+        [2, "Show that there is another suitable value of $x$ between 3.8 and 3.9.", ["M1: $f(3.8) = 1.56\\ldots$ and $f(3.9) = -5.00\\ldots$", "A1: change of sign and continuous; and $x < 7$, so the box can be made"]]] }],
       [3, 11, "A toy rocket's height above the ground $t$ seconds after launch is modelled by $h = 120\\left(1 - e^{-t/4}\\right) - 20t$ metres, until it lands.", [], { arch: "m.model-iterate", parts: [
         [4, "Find the greatest height, giving your answer in the form $a - b\\ln 1.5$, where $a$ and $b$ are integers.", ["M1: $\\frac{dh}{dt} = 30e^{-t/4} - 20 = 0$", "A1: $t = 4\\ln 1.5$", "M1: substitutes, with $e^{-t/4} = \\frac23$", "A1: $40 - 80\\ln 1.5$ (about 7.56 m)"]],
         [2, "Show that the time at which the rocket lands satisfies $t = 6\\left(1 - e^{-t/4}\\right)$.", ["M1: $h = 0$: $20t = 120(1 - e^{-t/4})$", "A1*: divides by 20"]],
