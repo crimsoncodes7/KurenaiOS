@@ -203,5 +203,102 @@
       good: "The typeface may be an ordinary one, and it may all feel too big. That is fine. Pass if the version you chose is the first thing you read, big or small. Ignore the tries you didn't choose, how good the picture is, and the smaller lines: those are the next lesson.",
       ignore: IGNORE } });
 
+  /* ================= D6.3 · Three distances ================= */
+  C["creatives:D6.3"] = {
+    pages: [
+      { t: "One page, three readers", blocks: [
+        { p: "A poster is read three times: from across the room, from a few steps away, and from right in front of it. Most people stop after the first." },
+        { list: ["Far, about 4 metres: what is it? The picture and the title.", "Middle, about 1.2 metres: is it for me? When and where.", "Near, about 40 centimetres: what do I do? The price, the rules, who to ask."] },
+        { p: "Each reader needs something different, and each comes closer only if the last answer was interesting." },
+        { pair: { before: "The title, the date and the small print are three sizes, but all fairly close together.", after: "The title works at 4 metres, the date at 1.2, and the small print only when you are there.", why: "In Design 1 the three sizes made an order. Here each size also has a distance." } },
+        { callout: { t: "This lesson's skill", body: "The title reads from far away, and every other line keeps its place behind it." } }
+      ] },
+      { t: "Walk away without getting up", blocks: [
+        { p: "A thing ten times as far away looks a tenth of the size. So you can see your poster from across the room without leaving your chair: make it smaller." },
+        { ex: { label: "The copies to make of a page 1080 wide", text: "Far, 4 metres: a tenth, 108 wide\nMiddle, 1.2 metres: a third, 360 wide\nNear, 40 centimetres: the page itself", note: "4 metres is ten times 40 centimetres, and 1.2 metres is three times. The copy a tenth of the size is the one you know from lesson 2." } },
+        { p: "Now the sizes. Printers measure type in points: 1 point (pt) is a 72nd of an inch. On an A3 poster, 297 mm wide, our sizes print like this:" },
+        { ex: { label: "The smallest size for each distance, on A3", text: "Size 160 prints at 125 pt. From 4 metres it looks like 12.5 pt.\nSize 48 prints at 37 pt. From 1.2 metres it looks like 12.5 pt.\nSize 16 prints at 12.5 pt. Close up, it is 12.5 pt.", note: "\"Looks like\" means compared with print held 40 centimetres away. 12 pt is the smallest size that UK guides to clear print allow, for readers whose sight isn't perfect." } },
+        { p: "So 160 for a title wasn't an accident. It is ordinary reading size, seen from across a room." },
+        { callout: { t: "Printed on A4?", body: "Everything is 71% as wide, so it works from 71% as far: about 2.8 metres and not 4." } }
+      ] },
+      { t: "Three sizes, three jobs", blocks: [
+        { p: "Choose one size for each distance and use no others. A good set for our page:" },
+        { list: ["Title: 160 or more.", "When and where: 48 to 64.", "Everything else: 28."] },
+        { p: "Why 28, if 16 would do close up? Because the same picture will also be sent to phones. At 390 wide, 28 is seen at about 10, and 16 at about 6." },
+        { ex: { label: "The set 176, 56 and 28 on the copies", text: "The page: 176, 56, 28\nA third: 59, 19, 9\nA tenth: 18, 6, 3", note: "On the third you can read two of them. On the tenth, only one. That is exactly what you want: one more answer at every step." } },
+        { pair: { before: "\"It's all important, so it's all size 56.\"", after: "\"The date is 56. Bring a jacket is 28.\"", why: "If a line is only useful to somebody who has already decided to come, it can wait until they are close." } },
+        { callout: { t: "Don't fill the gap between", body: "A line at 90 belongs to nobody: too small for far, too loud for near." } }
+      ] },
+      { t: "The parts of a front cover", blocks: [
+        { p: "A book has three distances too: a tiny picture in a list, the book in your hand, and your nose right up to it. But its parts are different. A light novel, a short illustrated novel first made popular in Japan, often has all of these:" },
+        { list: ["The title.", "The series line: which set of books it belongs to.", "The volume number.", "The writer, and the artist.", "The publisher's name or logo, very small."] },
+        { ex: { label: "The Snow Office, sorted by how loud each part is", text: "1. The Snow Office\n2. The number 1\n3. Hana Lindqvist, and pictures by Sol Perera\n4. A Weather Bureau story\n5. Small Lamp", note: "Title, number, people, series, publisher. The number is loud because somebody with volumes 1 to 6 at home needs to find 7." } },
+        { p: "If a writer is famous, publishers turn it round and make the name the biggest thing. Yours isn't famous yet, so let the title lead." },
+        { callout: { t: "Small on a book is smaller than small on a poster", body: "Our page is 1080 wide, but an A6 paperback is only 105 mm. Size 28 prints at under 8 pt there. On a book cover, use 40 or more: about 11 pt." } }
+      ] },
+      { t: "Keep the small parts in order", blocks: [
+        { p: "Four or five small parts can spread over a cover like crumbs. Three habits stop that." },
+        { steps: ["Group them. The series line and the number go with the title. The writer and the artist go together. The publisher goes alone.", "Give each group one place, on an edge you already use.", "Give them all one typeface, and two sizes at most."] },
+        { ex: { label: "Scattered", text: "█████▁▁▁▁▁  series line\n▁▁████████  title\n████▁▁▁▁▁▁  writer\n▁▁▁▁▁▁▁██▁  number\n▁▁▁██▁▁▁▁▁  publisher\n▁▁▁▁▁▁████  artist", note: "Six parts in six places. Nobody can tell what goes with what." } },
+        { ex: { label: "In three groups, on one left edge", text: "█████▁▁▁▁▁  series line\n█████████▁  title\n██▁▁▁▁▁▁▁▁  number\n▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁▁▁  the picture fills all this\n▁▁▁▁▁▁▁▁▁▁\n█████▁▁▁▁▁  writer\n████▁▁▁▁▁▁  artist\n▁▁▁▁▁▁▁▁██  publisher", note: "Three groups and one left edge. The publisher is alone in the corner, where people expect it." } },
+        { callout: { t: "It is a promise to volume two", body: "Next time the picture, the number and perhaps the colours change. The places don't. That is what makes a row of books look like a set." } }
+      ] },
+      { t: "The spine", blocks: [
+        { p: "The spine is the narrow side that faces out on a shelf. There, it is the whole cover." },
+        { p: "Its width comes from the paper. One big print service works it out as 0.0635 mm for every page on cream paper:" },
+        { ex: { label: "A book of 200 pages", text: "200 × 0.0635 = 12.7 mm\nOn our page 105 mm is 1080, so 12.7 mm is about 130.", note: "A strip 130 wide and 1528 high. The same service wants 1.6 mm clear on each side of the words, which is about 16. That leaves 98. It prints no words at all on the spine of a book shorter than 79 pages." } },
+        { list: ["Put the title first, as big as the width lets you.", "Then the number, then the writer. The publisher goes at the foot.", "Everything sits on one centre line.", "No more than a word or two of anything else."] },
+        { p: "The words run from top to bottom. That is what the international standard for spines (ISO 6357) asks for when the words run along the book, because then you can read them when it lies on a table with its front cover up." },
+        { callout: { t: "Design it lying down", body: "Draw the spine as a long flat strip and type normally, from left to right. When it is finished, turn the whole strip a quarter turn clockwise. The left end becomes the top." } }
+      ] },
+      { t: "Learn from a cover you own", blocks: [
+        { p: "Musicians learn by playing other people's songs. Designers copy layouts for the same reason: you notice things when you measure them that you never see when you look." },
+        { p: "Study b asks you to copy the TYPE of a real cover: how big the words are and where they sit. The picture becomes one flat box." },
+        { steps: ["Choose a cover whose title leads, on a book, a game or a manga that you own. Measure its width in millimetres.", "Divide 1080 by that width. That is how big one millimetre is on your page.", "Measure each line of words: how far from the left, how far from the top, and how tall its capital letters are. Multiply.", "Place them, in the nearest free typeface you can find."] },
+        { ex: { label: "A cover 105 mm wide", text: "1080 ÷ 105 = 10.3\nThe title starts 8 mm from the left: 8 × 10.3 = 82\nIts capitals are 9 mm tall: 9 × 10.3 = 93", note: "A type size isn't the height of a capital, as you saw in Design 5. Draw a box 93 high and change the type size until a capital fits it." } },
+        { callout: { t: "It's a study, so say so", body: "The layout belongs to the person who designed it. Write on the page that it is a study and which cover it copies. Don't share it as your own work, and don't hand it in for your project." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { ex: { label: "D6.3·a · Seven lines, three sizes", text: "Page: 1800 wide and 1656 high, pale grey, #F2F2F2. The poster is a white box, 1080 by 1528, at left 64, top 64. Its own margins are 64, so every line starts at left 128. Text in #1F1F1F, one plain typeface.\n\nFrom top to bottom. All seven lines are size 56 now:\nPaper Boat Race (on two lines: Paper Boat / Race)\nThe picture: a rectangle 952 wide and 560 high, #1F4E5F, with a white triangle on it, 320 wide and 240 high\nFold it. Float it. Lose gracefully.\nSunday, 2 pm\nThe mill pond\nFree. We bring the paper.\nOne sheet each. No glue, no tape, no sails from home.\nAsk about it at the Pond Street café.\n\nGive each line one of three sizes: 176, 56 or 28. Bold on the title, and on one more thing at most. Use gaps of 8 and 32 only.\n\nThen group the poster and put two copies beside it, both at top 64: one 360 wide and 509 high, at left 1208, and one 108 wide and 153 high, at left 1632.", note: "At 176, \"Paper Boat\" is 929 wide in Arial Bold, and there is room for 952. If your typeface is wider, go down a little. If the page won't fit, make the picture shorter." } },
+        { ex: { label: "D6.3·b · A cover you own", text: "Page: 1080 wide. For the height, multiply your cover's height by the same number as everything else, and add 100 at the bottom for a label.\n\nThe picture: one flat box, in its main colour.\nThe words: every line on the front, in the same place and the same size as on the real one.\nThe label, in the strip at the bottom: STUDY of (the title), front cover. Not my design.\nBeside or under it, a copy 108 wide.\n\nThen write one thing you noticed only because you measured it.", note: "Leave out logos: a plain box in the right place is enough. Being 5 or 10 out doesn't matter." } },
+        { ex: { label: "D6.3·c · The spine", text: "Page: 1656 wide and 1220 high, white. Three spines lying down, each 1528 wide and 130 high, #1B2A41, at left 64 and tops 64, 258 and 452.\n\nThe four parts, all white, on the centre line of the strip:\nThe Snow Office (size 72, bold, 564 wide in Arial Bold)\n1 (size 72, bold)\nHana Lindqvist (size 48)\nSmall Lamp (size 40)\n\nKeep 64 empty at each end. Remember that the left end will be the top.\nArrange the four parts in three different ways. Star the best.\n\nMake a copy of that one 509 wide and 43 high, turn it a quarter turn clockwise, and put it under the others at top 646.", note: "The copy is what you would see from 1.2 metres, on a shelf. Only the places change: the order of the parts and the gaps between them." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Seven lines, three sizes\". It passes this unit's check." },
+        { beginner: { text: "The title is 176 and bold. Sunday, 2 pm is 56 and bold. The mill pond is 56.\n\"Free. We bring the paper.\" is 56 too, because it's free!\nThe other three lines are 28.\nThere's a gap of 32 between every line, even Sunday and the mill pond.\nOn the copy 360 wide I can read down to \"Free\". On the one 108 wide I can only read the title.", note: "Sunday and the mill pond belong together, so 8 would suit them better, and \"Free\" is a bit loud. But each copy gives you one step of the answer, in the right order: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Far: what is it? Middle: is it for me? Near: what do I do?", "4 metres = a tenth. 1.2 metres = a third.", "Poster sizes: 160 or more, 48 to 64, and 28.", "An A6 cover: nothing under 40.", "Cover order: title, number, people, series, publisher.", "Three groups, one edge, one typeface.", "Next volume: same places.", "Spine: title, number, writer, publisher. It reads downwards.", "Copying a layout is a study. Label it."] }
+      ] }
+    ],
+    flashcards: [
+      ["What does a poster tell people from far away, from a few steps away, and from close up?", "What it is, then when and where, then the details."],
+      ["How can you see a poster from 4 metres away without leaving your chair?", "Make a copy a tenth of the size. From ten times as far away, everything looks a tenth as big."],
+      ["Which line of a poster may be the smallest?", "One that is useful only to somebody who has already decided to come."],
+      ["Which parts, besides the title, may a light novel's front cover have?", "A series line, a volume number, the writer, the artist and the publisher."],
+      ["How do you stop the small parts of a cover from looking scattered?", "Put them in two or three groups, on an edge you already use, in one typeface."],
+      ["What stays the same on volume two, so that the books look like a set?", "The places of the parts. The picture, the number and the colours may change."],
+      ["What goes on a spine, in order from the top?", "The title, the number, the writer, and the publisher at the foot."],
+      ["Which way do the words on a spine run, and why?", "From top to bottom, so that you can read them when the book lies with its front cover up."],
+      ["Why does small text on an A6 cover need a bigger size than on an A3 poster?", "The same page prints much smaller: size 28 is about 22 pt on A3 and under 8 pt on A6."]
+    ]
+  };
+  CR.lesson({ id: "D6.3", unit: "D6", title: "Three distances", min: 50, skill: "words that keep their order, from across the room to close up",
+    studies: [
+      { id: "a", t: "Seven lines, three sizes", min: 15, tool: "outside",
+        give: "The Paper Boat Race poster with its picture, its words and its order fixed, and every line the same size. It is all on the notes page \"Material for the studies\"", vary: "Which of three SIZES each line gets, in " + FREE + ": 176, 56 or 28. Put a copy a third and a tenth of the size beside it, save the page as a picture and add it here" },
+      { id: "b", t: "A cover you own", min: 18, tool: "outside",
+        give: "Any real cover you own, whose designer has already decided everything, and the way to measure it on the notes page \"Learn from a cover you own\"", vary: "Only the LAYOUT OF THE WORDS: copy their sizes and places in " + FREE + ", with one flat box for the picture. Label it as a study and not your own design, save it as a picture and add it here" },
+      { id: "c", t: "The spine", min: 14, tool: "outside",
+        give: "The spine of The Snow Office, three times, with its four parts and their sizes on the notes page \"Material for the studies\"", vary: "Only the PLACES of the four parts along it, in " + FREE + ": their order, and the gaps between them. Try three, star the best and turn a small copy of it upright. Save the page as a picture and add it here" }
+    ],
+    check: { skill: "The words keep their order at every distance", rows: ["On the smallest copy, are the title's words still the first thing you read?", "Up close, are the other words clearly quieter, and near the ones they belong with?"],
+      good: "It may look ordinary, and one line may still be a size too loud. That is fine. Pass if the title is the last thing left when the page gets small, and the other lines follow in an order you can explain. Ignore how good the picture is, and small slips in measuring.",
+      ignore: IGNORE } });
+
+  CR.unit("D6", { project: { t: "A poster or a cover, twice", after: "D6.3",
+    brief: "Choose one. Either a poster for an event you invent, or the front cover, in the style of a light novel, for a story of your own: the piece you finished in Writing 9 would fit well. Make it in " + FREE + ", 1080 by 1528. The picture is your own: flat shapes, a drawing or a photo you took. The title is 160 or more, and a poster's small lines are 28 or more, a cover's 40. Then make a second version that changes one big thing: what goes first, where the focal point is, or how the title breaks.",
+    milestones: ["One sentence, a list of what stays, and three thumbnails with the best one starred", "The page in greys: the title reads on the copy 108 wide, the other lines in order", "Version one, finished: your picture, a palette with jobs, every part in its place", "Version two, one big change. Both side by side, with copies a third and a tenth"] } });
+
   CR.spine();
 })();
