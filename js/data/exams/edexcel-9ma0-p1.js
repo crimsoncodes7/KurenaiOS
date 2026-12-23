@@ -212,4 +212,98 @@
     ]
   };
 
+  /* ================= 2.1 Laws of indices ================= */
+  L["2.1"] = {
+    archetypes: [{
+      id: "m.indices-surds",
+      rules: ["Write every number as a power of one prime: $4 = 2^2$, $\\frac{1}{16} = 2^{-4}$, $\\sqrt2 = 2^{\\frac12}$, $27\\sqrt3 = 3^{\\frac72}$.",
+        "Get one power on each side with the laws, then equate the indices. That line, with the bases gone, is the method mark.",
+        "Keep brackets round an index while you multiply or subtract it: $4^{x - 3} = 2^{2(x - 3)}$.",
+        "If the bases cannot be matched (3 and 7), take logs of both sides and leave the answer exact.",
+        "The question usually rules out calculator solutions, so every rewriting line has to be on the page."],
+      traps: [{ text: "Equating the indices before the bases are the same: $8^{2x - 1} = 2^{-\\frac72}$ does not give $2x - 1 = -\\frac72$." },
+        { text: "Multiplying only part of an index: $\\left(2^3\\right)^{2x - 1}$ is $2^{6x - 3}$, not $2^{6x - 1}$." },
+        { text: "Treating $\\dfrac{3^{a}}{3^{y - 1}}$ as $3^{a - y - 1}$. The whole index is subtracted: $3^{a - y + 1}$." }],
+      variations: [
+        { v: "A", t: "One unknown: match the bases", m: 3,
+          q: "**In this question you must show all stages of your working. Solutions relying on calculator technology are not acceptable.**\n\nSolve the equation $8^{2x - 1} = \\dfrac{\\sqrt2}{16}$",
+          steps: [["$8^{2x - 1} = 2^{3(2x - 1)} = 2^{6x - 3}$ and $\\dfrac{\\sqrt2}{16} = 2^{\\frac12 - 4} = 2^{-\\frac72}$", "B1", "Both sides as powers of 2; the right side needs the subtraction law"],
+            ["$6x - 3 = -\\dfrac72$", "M1", "Same base, so equate the indices"],
+            ["$6x = -\\dfrac12 \\Rightarrow x = -\\dfrac{1}{12}$", "A1", "An exact fraction"]],
+          trap: "$\\frac{\\sqrt2}{16}$ is $2^{\\frac12} \\div 2^4$. Multiplying the indices to get $2^{-2}$ is the common slip." },
+        { v: "B", t: "Two unknowns: express $y$ in terms of $x$", m: 3,
+          q: "Given that $\\dfrac{27^x}{9^y} = 3\\sqrt3$, express $y$ in terms of $x$, writing your answer in simplest form.",
+          steps: [["$\\dfrac{3^{3x}}{3^{2y}} = 3^1 \\times 3^{\\frac12}$", "M1", "Everything in base 3"],
+            ["$3x - 2y = \\dfrac32$", "A1", "Subtract on the left, add on the right"],
+            ["$y = \\dfrac32 x - \\dfrac34$", "A1", "Rearrange: $2y = 3x - \\frac32$"]] },
+        { v: "C", t: "Bases that cannot be matched", m: 2,
+          q: "Given that $4^{3p} = 5^q$, where $p$ and $q$ are non-zero constants, find the exact value of $\\dfrac{p}{q}$.",
+          steps: [["$3p\\ln 4 = q\\ln 5$", "M1", "Logs of both sides, in any base, and the power law"],
+            ["$\\dfrac{p}{q} = \\dfrac{\\ln 5}{3\\ln 4}$", "A1", "Accept $\\dfrac{\\ln 5}{\\ln 64}$ or $\\log_{64} 5$; a decimal does not score"]],
+          trap: "$\\frac{\\ln 5}{\\ln 4}$ is not $\\ln\\frac54$. Leave the quotient of logs alone." },
+        { v: "D", t: "The indices make a quadratic", m: 4,
+          q: "Using algebra, solve the equation $2^{x^2} = 8 \\times 4^x$",
+          steps: [["$2^{x^2} = 2^3 \\times 2^{2x} = 2^{2x + 3}$", "M1", "Multiplying powers adds the indices"],
+            ["$x^2 = 2x + 3$", "A1", "Equate the indices"],
+            ["$x^2 - 2x - 3 = 0 \\Rightarrow (x - 3)(x + 1) = 0$", "M1", "A three-term quadratic, solved"],
+            ["$x = 3$ or $x = -1$", "A1", "Both work: $2^9 = 8 \\times 4^3$ and $2^1 = 8 \\times 4^{-1}$"]] },
+        { v: "E", t: "The unknown is the base", m: 3,
+          q: "Find the positive value of $x$ for which $3x^{-\\frac23} = 48$, showing each step of your working.",
+          steps: [["$x^{-\\frac23} = 16$", "B1", "Divide by 3 first: the 3 is not raised to the power"],
+            ["$x = 16^{-\\frac32}$", "M1", "Raise both sides to the reciprocal power, $-\\frac32$"],
+            ["$= \\dfrac{1}{\\left(\\sqrt{16}\\right)^3} = \\dfrac{1}{64}$", "A1", "Root, then power, then reciprocal"]],
+          trap: "Raising to the power $+\\frac32$ gives $x^{-1} = 64$: correct so far, but it is not finished." },
+        { v: "F", t: "Two equations in the indices", m: 5,
+          q: "Given that\n\n$$3^x \\times 9^y = 27\\sqrt3 \\qquad \\text{and} \\qquad \\frac{25^x}{5^y} = \\frac{1}{125}$$\n\nuse algebra to find the value of $x$ and the value of $y$.",
+          steps: [["$3^{x + 2y} = 3^{\\frac72}$, so $x + 2y = \\dfrac72$", "M1 A1", "$27\\sqrt3 = 3^3 \\times 3^{\\frac12}$"],
+            ["$5^{2x - y} = 5^{-3}$, so $2x - y = -3$", "B1", "The second equation has base 5: a separate pair of indices"],
+            ["Double the second and add: $5x = -\\dfrac52$", "M1", "Eliminate $y$"],
+            ["$x = -\\dfrac12$, $y = 2$", "A1", "Check in the second: $-1 - 2 = -3$"]] }
+      ]
+    }, {
+      id: "m.index-form", title: "Evaluate or simplify powers; write an expression as powers of $x$", match: "index form|simplify.*ind(ex|ices)|evaluate.*power",
+      rules: ["$a^{-n} = \\dfrac{1}{a^n}$ and $a^{\\frac{m}{n}} = \\left(\\sqrt[n]{a}\\right)^m$: deal with the minus sign first, then the root, then the power.",
+        "A power outside a bracket goes to every factor inside it, the number included.",
+        "To split a fraction, divide every term of the numerator by the whole denominator.",
+        "\"Simplest form\" means one number and one power of $x$ in each term."],
+      traps: [{ text: "Leaving the number behind: $\\left(16x^8\\right)^{\\frac34}$ is $8x^6$, not $16x^6$." },
+        { text: "Reading a negative power as a negative number: $\\left(\\frac{27}{64}\\right)^{-\\frac23}$ is positive." },
+        { text: "Writing $\\dfrac{1}{2x}$ as $2x^{-1}$. The 2 is in the denominator, so it is $\\frac12 x^{-1}$." }],
+      variations: [
+        { v: "A", t: "Evaluate without a calculator", m: 2,
+          q: "Showing your working, find the exact value of $\\left(\\dfrac{27}{64}\\right)^{-\\frac23}$",
+          steps: [["$= \\left(\\dfrac{64}{27}\\right)^{\\frac23} = \\left(\\dfrac43\\right)^2$", "M1", "Turn the fraction over for the minus sign, then take cube roots"],
+            ["$= \\dfrac{16}{9}$", "A1", "Square top and bottom"]] },
+        { v: "B", t: "A power of a product", m: 2,
+          q: "Simplify fully $\\left(16x^8 y^{-4}\\right)^{\\frac34}$, where $x$ and $y$ are positive.",
+          steps: [["$16^{\\frac34} = 2^3 = 8$ and $\\left(x^8\\right)^{\\frac34} = x^6$", "M1", "The power reaches the number and each letter"],
+            ["$8x^6 y^{-3}$, that is $\\dfrac{8x^6}{y^3}$", "A1", "$-4 \\times \\frac34 = -3$"]] },
+        { v: "C", t: "Expand and divide", m: 3,
+          q: "Show that $\\dfrac{\\left(3 + \\sqrt x\\right)^2}{2x}$ can be written in the form $Ax^{-1} + Bx^{-\\frac12} + C$, where $A$, $B$ and $C$ are constants to be found.",
+          steps: [["$\\left(3 + \\sqrt x\\right)^2 = 9 + 6x^{\\frac12} + x$", "B1", "Three terms: the middle one is $2 \\times 3 \\times \\sqrt x$"],
+            ["$\\dfrac{9}{2x} + \\dfrac{6x^{\\frac12}}{2x} + \\dfrac{x}{2x}$", "M1", "Each term over $2x$; subtract the indices"],
+            ["$= \\dfrac92 x^{-1} + 3x^{-\\frac12} + \\dfrac12$, so $A = \\dfrac92$, $B = 3$, $C = \\dfrac12$", "A1", "$\\frac12 - 1 = -\\frac12$"]],
+          trap: "This is the first step of many differentiation and integration questions: no rule works until each term is $ax^n$." },
+        { v: "D", t: "Write one power in terms of another", m: 4,
+          q: "Given that $p = 2^x$, express in terms of $p$\n\n(a) $2^{x + 3}$ **(1)**\n\n(b) $4^{-x}$ **(1)**\n\n(c) $8^x \\sqrt{2^x}$, as a single power of $p$. **(2)**",
+          steps: [["$2^{x + 3} = 2^x \\times 2^3 = 8p$", "B1", "Adding in the index is multiplying outside it"],
+            ["$4^{-x} = \\left(2^x\\right)^{-2} = p^{-2}$", "B1", "Or $\\dfrac{1}{p^2}$"],
+            ["$8^x = \\left(2^x\\right)^3 = p^3$ and $\\sqrt{2^x} = p^{\\frac12}$", "M1", "Turn each factor into a power of $2^x$"],
+            ["$p^3 \\times p^{\\frac12} = p^{\\frac72}$", "A1", "Add the indices"]],
+          trap: "$2^{x + 3}$ is $8p$, not $p + 8$. This rewriting is what starts a hidden quadratic in $2^x$." }
+      ]
+    }],
+    practice: [
+      [1, 2, "Showing your working, find the exact value of $\\left(\\dfrac{25}{4}\\right)^{-\\frac32}$", ["M1: deals correctly with the reciprocal or with the square root, e.g. $\\left(\\frac{4}{25}\\right)^{\\frac32} = \\left(\\frac25\\right)^3$", "A1: $\\frac{8}{125}$ (accept 0.064 with working)"], { arch: "m.index-form" }],
+      [1, 3, "Solve the equation $9^{2x + 1} = \\dfrac{1}{27}$, showing each stage of your working.", ["B1: writes both sides as powers of 3: $3^{2(2x + 1)}$ and $3^{-3}$", "M1: equates the indices, $4x + 2 = -3$ (allow one slip in multiplying out)", "A1: $x = -\\frac54$ oe"], { arch: "m.indices-surds" }],
+      [1, 2, "Simplify fully $\\dfrac{\\left(2x^{\\frac32}\\right)^4}{8x}$", ["M1: $\\left(2x^{\\frac32}\\right)^4 = 16x^6$ (at least one of 16 and $x^6$ correct)", "A1: $2x^5$"], { arch: "m.index-form" }],
+      [2, 3, "Given that $\\dfrac{16^x}{2^{y - 1}} = 4\\sqrt[3]{2}$, find $y$ in terms of $x$, giving your answer in simplest form.", ["M1: writes each term as a power of 2: $2^{4x}$, $2^2 \\times 2^{\\frac13}$", "A1: $4x - (y - 1) = \\frac73$ oe", "A1: $y = 4x - \\frac43$ oe"], { arch: "m.indices-surds" }],
+      [2, 4, "Using algebra, find the exact solutions of the equation $2^{x^2 + 1} = \\dfrac{32}{4^x}$", ["M1: writes the right-hand side as $2^{5 - 2x}$", "A1: $x^2 + 1 = 5 - 2x$, i.e. $x^2 + 2x - 4 = 0$", "M1: solves their three-term quadratic by completing the square or the formula", "A1: $x = -1 \\pm \\sqrt5$"], { arch: "m.indices-surds" }],
+      [2, 6, "A curve has equation $y = \\dfrac{\\left(x^2 - 4\\right)^2}{2x^3}$, $x > 0$.", [], { parts: [[3, "Write $y$ in the form $Ax + Bx^{-1} + Cx^{-3}$, where $A$, $B$ and $C$ are constants to be found.", ["B1: $\\left(x^2 - 4\\right)^2 = x^4 - 8x^2 + 16$", "M1: divides each term by $2x^3$ (at least two powers correct)", "A1: $\\frac12 x - 4x^{-1} + 8x^{-3}$"]], [3, "Hence show that the curve has a stationary point where $x = 2$.", ["M1: differentiates their answer to (a), at least two powers reduced by 1", "A1: $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\frac12 + 4x^{-2} - 24x^{-4}$", "A1*: at $x = 2$, $\\frac12 + 1 - \\frac32 = 0$, so there is a stationary point where $x = 2$ (cso)"]]], arch: "m.index-form" }],
+      [3, 3, "Show that $\\dfrac{6^{n + 1} - 2 \\times 6^n}{2^{n + 2}}$ can be written as $k^n$, where $k$ is an integer to be found.", ["M1: takes out the factor $6^n$: $6^n(6 - 2) = 4 \\times 6^n$", "M1: $2^{n + 2} = 4 \\times 2^n$ and cancels to $\\dfrac{6^n}{2^n}$", "A1: $\\left(\\frac62\\right)^n = 3^n$, so $k = 3$"], { arch: "m.index-form" }],
+      [3, 4, "Use algebra to solve the equation $x^{\\frac13} + 6x^{-\\frac13} = 5$, $x > 0$.", ["M1: multiplies by $x^{\\frac13}$, or uses $u = x^{\\frac13}$, to form a quadratic", "A1: $u^2 - 5u + 6 = 0$ oe", "M1: solves for $u$ and cubes at least one value", "A1: $x = 8$ and $x = 27$"], { arch: "m.indices-surds" }],
+      [3, 7, "The positive numbers $a$ and $b$ satisfy\n\n$$\\frac{a^3}{b} = 16\\sqrt2 \\qquad \\text{and} \\qquad ab^2 = \\frac14$$", [], { parts: [[3, "Given that $a = 2^p$ and $b = 2^q$, show that $3p - q = \\dfrac92$ and find a second equation linking $p$ and $q$.", ["M1: substitutes to obtain $\\dfrac{2^{3p}}{2^q}$, i.e. $2^{3p - q}$", "A1*: $16\\sqrt2 = 2^{4 + \\frac12}$, so $3p - q = \\frac92$", "B1: $p + 2q = -2$"]], [4, "Hence find the value of $a$ and the exact value of $b$, giving $b$ in the form $k\\sqrt2$, where $k$ is a rational number.", ["M1: solves the two equations as far as one of $p$ and $q$", "A1: $p = 1$ and $q = -\\frac32$", "A1: $a = 2$", "A1: $b = 2^{-\\frac32} = \\frac{1}{2\\sqrt2} = \\frac14\\sqrt2$"]]], arch: "m.indices-surds" }]
+    ]
+  };
+
 })();
