@@ -42,7 +42,7 @@
     { id: "P5", header: "philosophy", title: "Society and power", units: [], later: true },
     { id: "X1", header: "crossings", title: "Free will", units: [u("X1", "Free will", 6)], gist: "Libet and its critics ↔ compatibilism", sides: ["Y1", "P2"] },
     { id: "X2", header: "crossings", title: "Morality", units: [u("X2", "Morality", 6)], gist: "moral psychology ↔ normative ethics", sides: ["Y2", "P1"] },
-    { id: "X3", header: "crossings", title: "Happiness", units: [u("X3", "Happiness", 6)], gist: "positive psychology ↔ eudaimonia", sides: ["Y4", "P1"] },
+    { id: "X3", header: "crossings", title: "Happiness", units: [u("X3", "Happiness", 6)], gist: "positive psychology ↔ eudaimonia", sides: ["Y1", "P1"] },
     { id: "X4", header: "crossings", title: "The self", units: [u("X4", "The self", 6)], gist: "reconstructed memory ↔ personal identity", sides: ["Y1", "P2"] },
     { id: "X5", header: "crossings", title: "Machine minds", units: [u("X5", "Machine minds", 6)], gist: "what language models do ↔ the Chinese room", sides: ["P2", "compsci"] },
     { id: "X6", header: "crossings", title: "Cooperation", units: [u("X6", "Cooperation", 6)], gist: "why cooperation evolves ↔ contract theory", sides: ["Y3", "P5"] }
