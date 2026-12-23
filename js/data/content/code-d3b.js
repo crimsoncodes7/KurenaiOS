@@ -1367,4 +1367,698 @@ int Find(int x)
           hint: "Cross out the links that stay on one side. Of the rest, the cheapest." };
       } }
   } });
+
+  /* ================================================================
+     D3.8 Greedy, and when it fails
+     ================================================================ */
+  /* the lesson's day of talks, one bar each; the names in `on` are taken */
+  var DAY = [["keynote", 9, 13], ["tests", 9, 10], ["maps", 10, 12], ["puzzles", 11, 14], ["games", 12, 13], ["design", 13, 16], ["music", 14, 15], ["robots", 15, 17]];
+  function day(on, cap) {
+    var items = [], X = function (h) { return 78 + (h - 9) * 48; };
+    for (var h = 9; h <= 17; h++) { items.push({ line: [[X(h), 16], [X(h), 24 + DAY.length * 20]], c: "muted", w: 0.5, dash: "2 4" }); items.push({ text: [X(h), 8], t: String(h), size: 11, c: "muted" }); }
+    DAY.forEach(function (t, i) {
+      var y = 32 + i * 20, taken = on.indexOf(t[0]) >= 0;
+      items.push({ line: [[X(t[1]) + 2, y], [X(t[2]) - 2, y]], w: taken ? 9 : 5, c: taken ? "good" : "muted" });
+      items.push({ text: [36, y], t: t[0], size: 12, c: taken ? "good" : "text" });
+    });
+    return { fig: { w: 490, h: 40 + DAY.length * 20, items: items, cap: cap } };
+  }
+  var TALKS = C`(string Name, int Start, int End)[] talks =
+[
+    ("keynote", 9, 13), ("tests", 9, 10), ("maps", 10, 12), ("puzzles", 11, 14),
+    ("games", 12, 13), ("design", 13, 16), ("music", 14, 15), ("robots", 15, 17)
+];
+`;
+  K.add({ concepts: {
+    "safe-choice": { name: "Take the best next step, and keep it", lesson: "D3.8", about: "one sort, one pass, and a rule that never needs undoing" },
+    "exchange-argument": { name: "The exchange argument", lesson: "D3.8", about: "put my choice into your best plan, and it gets no worse" },
+    "greedy-breaks": { name: "The case that breaks the rule", lesson: "D3.8", about: "one small counterexample, found by hand or by a slow check" },
+    "shortest-first": { name: "Shortest first", lesson: "D3.8", about: "the order that makes the total waiting least, and its near miss" },
+    "smallest-merge": { name: "Always join the two smallest", lesson: "D3.8", about: "a heap, Huffman's code, and what happens when only neighbours may join" }
+  } });
+  lesson("D3.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "One room, one day, and more talks than fit. Two talks clash if they overlap. **How many talks can you hear at most?**",
+        "Trying every set of talks is certain, and slow: n talks have 2ⁿ sets. Thirty talks have more than a thousand million.",
+        "It would be good to walk through the talks once, take or leave each one, and never look back. That is a **greedy** method: at each step it takes what looks best **now**.",
+        "But best by which rule? Here are three that sound right."
+      ] },
+      day([], "Eight talks between 9 and 17 o'clock."),
+      run("rules", "three rules on three small days", C`(string Rule, Func<(int Start, int End), int> Key)[] rules =
+[
+    ("starts first", t => t.Start), ("shortest", t => t.End - t.Start), ("ends first", t => t.End)
+];
+(int Start, int End)[][] days =
+[
+    [(9, 10), (10, 12), (12, 13)],
+    [(9, 17), (10, 11), (12, 13)],
+    [(9, 12), (11, 13), (12, 16)]
+];
+foreach (var (rule, key) in rules)
+{
+    Console.Write($"{rule,-12}");
+    foreach (var day in days)
+    {
+        var taken = new List<(int Start, int End)>();
+        foreach (var t in day.OrderBy(key))
+            if (taken.All(o => t.Start >= o.End || t.End <= o.Start)) taken.Add(t);
+        Console.Write($"  {taken.Count}");
+    }
+    Console.WriteLine();
+}`),
+      { ul: [
+        "On the first day all three rules hear 3 talks. On the second, one long early talk ruins *starts first*. On the third, a short talk in the middle ruins *shortest*.",
+        "Only *ends first* is never beaten here. Three days are not a proof, though. This lesson is about telling a rule that **is** right from one that only **looks** right."
+      ] },
+      page("Core idea"),
+      { ul: [
+        "Sort the talks by their **end**. Go through them once. Take a talk if it starts when the last one you took is over, or later.",
+        "Why the end? Hearing a talk costs you nothing but time. The one that ends first leaves the **most day** for all the others."
+      ] },
+      run("core", "one sort, one pass", TALKS + C`int free = 0;                                    // from when are we free?
+foreach (var (name, start, end) in talks.OrderBy(t => t.End))
+{
+    bool take = start >= free;
+    Console.WriteLine($"{name,-8} {start,2} to {end}  {(take ? "take" : "")}".TrimEnd());
+    if (take) free = end;
+}`),
+      day(["tests", "maps", "games", "music", "robots"], "Five talks, in green. No choice of talks holds six."),
+      { ul: [
+        "One number, `free`, is all it remembers. The talks already taken do not matter any more, only when the last of them ends.",
+        "The cost is the sort: O(n log n). The pass itself is O(n)."
+      ] },
+      page("Rules"),
+      { ul: [ "A greedy method is right when two things hold. Check both, every time." ] },
+      { table: { head: ["What must hold", "For the talks"], rows: [
+        ["**The first choice is safe:** some best plan contains it", "some best day begins with the talk that ends first"],
+        ["**What is left is the same problem, only smaller**", "the talks that start later, with the same question"]
+      ] } },
+      { h: "The exchange argument" },
+      { ol: [
+        "Take **any** best plan, made by somebody else. Look at the first place where it differs from yours.",
+        "**Exchange** its choice there for yours.",
+        "Show that the plan is still allowed.",
+        "Show that it is no worse. Then a best plan with your choice exists, so your choice was safe."
+      ] },
+      { ul: [
+        "**For the talks:** your friend's best day begins with some talk f. Yours begins with e, which ends first of all, so not later than f. Put e in the place of f. All your friend's other talks start after f ends, so after e ends too: nothing clashes. The number of talks is the same.",
+        "To show that a rule is **wrong**, no argument is needed. One case where it loses is enough: a **counterexample**."
+      ] },
+      { h: "Hunt for the counterexample" },
+      run("hunt", "four rules against every choice, on 400 small days made from a seed", C`(string Rule, Func<(int Start, int End), (int Start, int End)[], int> Key)[] rules =
+[
+    ("starts first", (t, all) => t.Start), ("shortest", (t, all) => t.End - t.Start),
+    ("fewest clashes", (t, all) => all.Count(o => o.Start < t.End && t.Start < o.End)), ("ends first", (t, all) => t.End)
+];
+var days = new List<(int Start, int End)[]>();
+for (int d = 0; d < 400; d++)
+{
+    int[] made = Made(16, 1000 + d, 1, 8);
+    days.Add(Enumerable.Range(0, 8).Select(i => (made[i], made[i] + 1 + made[8 + i] / 2)).ToArray());
+}
+foreach (var (rule, key) in rules)
+{
+    int beaten = 0;
+    foreach (var day in days)
+    {
+        var taken = new List<(int Start, int End)>();
+        foreach (var t in day.OrderBy(t => key(t, day)))
+            if (taken.All(o => t.Start >= o.End || t.End <= o.Start)) taken.Add(t);
+        if (taken.Count < Best(day.OrderBy(t => t.Start).ToArray(), 0, 0)) beaten++;
+    }
+    Console.WriteLine($"{rule,-14} is beaten on {beaten} of 400 days");
+}
+
+static int Best((int Start, int End)[] day, int i, int free)      // leave talk i, or take it if we can
+{
+    if (i == day.Length) return 0;
+    int leave = Best(day, i + 1, free);
+    return day[i].Start < free ? leave : Math.Max(leave, 1 + Best(day, i + 1, day[i].End));
+}
+` + GEN),
+      { ul: [
+        "This is D3.1's slow oracle. It throws out two rules at once, and leaves two that were never beaten. **One of those two is wrong.**"
+      ] },
+      run("eleven", "a day of eleven talks against the third rule", C`(int Start, int End)[] day =
+[
+    (0, 4), (5, 9), (10, 14), (15, 19),               // these four fit together
+    (3, 6), (3, 6), (3, 6), (13, 16), (13, 16), (13, 16), (8, 11)
+];
+var taken = new List<(int Start, int End)>();
+foreach (var t in day.OrderBy(t => day.Count(o => o.Start < t.End && t.Start < o.End)))
+    if (taken.All(o => t.Start >= o.End || t.End <= o.Start)) taken.Add(t);
+Console.WriteLine($"fewest clashes: {taken.Count}, first {taken[0]}");
+
+int free = 0, count = 0;
+foreach (var (start, end) in day.OrderBy(t => t.End))
+    if (start >= free) { free = end; count++; }
+Console.WriteLine($"ends first: {count}");`),
+      { ul: [
+        "The talk in the middle clashes with only two others, and those two belong to the best day.",
+        "Small random days hardly ever look like this. So 0 of 400 is a good sign and **not** a proof. *Ends first* is right because of its exchange argument, not because of its tests."
+      ] },
+      page("Variations"),
+      { h: "Shortest first: the least waiting" },
+      run("waiting", "four people at one till: the sum of all their waits", C`int[] minutes = { 9, 2, 6, 1 };
+Console.WriteLine($"as they came:   {Waiting(minutes)}");
+Console.WriteLine($"longest first:  {Waiting(minutes.OrderDescending())}");
+Console.WriteLine($"shortest first: {Waiting(minutes.Order())}");
+
+static int Waiting(IEnumerable<int> order)
+{
+    int clock = 0, sum = 0;
+    foreach (int m in order)
+    {
+        sum += clock;             // this one waited for everybody before
+        clock += m;
+    }
+    return sum;
+}`),
+      { ul: [
+        "**Exchange:** suppose that somewhere a longer one, L, stands right before a shorter one, S. Let the two change places. S now waits L minutes less, L waits S minutes more, and nobody else notices. That saves L − S.",
+        "So any order that is not shortest first can be made better. Only shortest first cannot."
+      ] },
+      { h: "Near miss: some people matter more" },
+      run("weights", "now each minute of a wait costs something, for some more than for others", C`(string Name, int Minutes, int Cost)[] queue = [("Ada", 3, 1), ("Ben", 4, 6), ("Cy", 10, 11)];
+Show("shortest first", queue.OrderBy(p => p.Minutes));
+Show("dearest first", queue.OrderByDescending(p => p.Cost));
+Show("by cost a minute", queue.OrderByDescending(p => (double)p.Cost / p.Minutes));
+
+static void Show(string rule, IEnumerable<(string Name, int Minutes, int Cost)> order)
+{
+    int clock = 0, sum = 0;
+    foreach (var (_, minutes, cost) in order) { sum += clock * cost; clock += minutes; }
+    Console.WriteLine($"{rule,-16} {string.Join(" ", order.Select(p => p.Name)),-10} costs {sum}");
+}`),
+      { ul: [
+        "The old rule breaks, and *dearest first* is not right either. Do the exchange again and it **tells you the new rule**. Swap neighbours A and B: B saves A's minutes × B's cost, and A loses B's minutes × A's cost. So B should come first when cost ÷ minutes is greater for B.",
+        "A changed problem needs a new argument. The old rule does not come along by itself."
+      ] },
+      { h: "As far as you can: the fewest stops" },
+      run("stops", "a full battery lasts 100 km", C`int[] chargers = { 40, 90, 130, 180, 230, 260 };
+int goal = 300, at = 0, stops = 0;
+while (at + 100 < goal)
+{
+    int next = chargers.Where(c => c > at && c <= at + 100).Max();   // the furthest one in reach
+    Console.Write($"{next} ");
+    at = next;
+    stops++;
+}
+Console.WriteLine($"→ {stops} stops");`),
+      { ul: [
+        "**Exchange:** your friend's best journey stops first at some other charger, nearer than yours. Move that stop forward to yours. From there the next stop is nearer than before, so it is still in reach. The number of stops is the same.",
+        "**Near miss:** let every stop have a price, and ask for the cheapest journey. Chargers at 30 (£1), 90 (£9) and 120 (£1), goal 200. The furthest first costs 9 + 1. Stopping at 30 and 120 costs 1 + 1. Moving the stop forward is still allowed, but it is no longer **no worse**. That needs a table (D3.11)."
+      ] },
+      { h: "Join the two smallest: Huffman's code" },
+      { ul: [
+        "A computer usually spends the same number of bits on every letter. A text gets shorter if **frequent** letters get short codes and rare ones long codes.",
+        "Put every letter in a heap with its count. Take the two smallest out, join them under a new node with the sum of the counts, and put that back. Repeat until one tree is left.",
+        "The way down to a letter is its code: 0 for left, 1 for right. No code is the beginning of another, because letters are only at the ends of branches. So no gaps between codes are needed."
+      ] },
+      run("huffman", "a code for abracadabra", C`string text = "abracadabra";
+var heap = new PriorityQueue<Node, (int, int)>();
+int number = 0;                                     // settles ties: the older node first
+foreach (var g in text.GroupBy(c => c).OrderBy(g => g.Key)) Add(new Node(g.Count(), g.Key, null, null));
+while (heap.Count > 1)
+{
+    Node small = heap.Dequeue(), next = heap.Dequeue();
+    Add(new Node(small.Count + next.Count, ' ', small, next));
+}
+int bits = 0;
+Walk(heap.Dequeue(), "");
+Console.WriteLine($"{bits} bits; with 3 bits a letter {3 * text.Length}");
+
+void Add(Node n) => heap.Enqueue(n, (n.Count, number++));
+void Walk(Node n, string code)
+{
+    if (n.Zero is null || n.One is null)
+    {
+        Console.WriteLine($"{n.Letter} {n.Count} times: {code}");
+        bits += n.Count * code.Length;
+        return;
+    }
+    Walk(n.Zero, code + "0");
+    Walk(n.One, code + "1");
+}
+
+record Node(int Count, char Letter, Node? Zero, Node? One);`),
+      { fig: { items: [{ tree: ["11", "a 5", ["6", ["2", "c 1", "d 1"], ["4", "b 2", "r 2"]]], at: [0, 0], dx: 60, dy: 56, r: 19, edges: "01" }], cap: "Huffman's tree for abracadabra. Left is 0 and right is 1, so c is 100 and r is 111. The numbers are the counts." } },
+      { ul: [
+        "**Exchange:** in any best tree, look at two letters at the very bottom, side by side. Let the two **rarest** letters change places with them. Rare letters go down and frequent ones come up, so the text gets no longer. So some best tree joins the two rarest first. Then treat that pair as one letter, and argue again.",
+        "The same loop joins sorted files at the least cost, if joining two costs their lengths together."
+      ] },
+      { h: "Near miss: only neighbours may be joined" },
+      run("piles", "four piles in a row: join the cheapest two neighbours, or do better", C`int[] piles = { 5, 4, 4, 5 };
+var row = piles.ToList();
+int greedy = 0;
+while (row.Count > 1)
+{
+    int i = Enumerable.Range(0, row.Count - 1).MinBy(i => row[i] + row[i + 1]);
+    row[i] += row[i + 1];
+    row.RemoveAt(i + 1);
+    greedy += row[i];
+}
+Console.WriteLine($"the smallest pair each time: {greedy}");
+Console.WriteLine($"the best of every order:     {Best(0, 3)}");
+
+int Best(int from, int to)                          // the least cost to make one pile of from … to
+{
+    if (from == to) return 0;
+    int sum = piles[from..(to + 1)].Sum();
+    return sum + Enumerable.Range(from, to - from).Min(cut => Best(from, cut) + Best(cut + 1, to));
+}`),
+      { ul: [ "4 + 4 looks best, and leaves two 5s with no partner but the big pile. 5 + 4 on each side costs a little more now and less later. The exchange fails: in a row you may **not** put any two piles side by side." ] },
+      page("Under the hood"),
+      { h: "Why one near miss breaks it" },
+      { ul: [
+        "Greedy works when a choice **uses up** nothing but what you compared. A talk uses time, and you compared its end.",
+        "In a near miss, a choice has a **second** effect that the rule does not see: an audience, a price, a place in a row.",
+        "So ask of every rule: *what does this choice take away from the later ones, and is it what I sort by?*"
+      ] },
+      run("audience", "the same talks, but now the number of listeners counts", C`(string Name, int Start, int End, int People)[] talks = [("tests", 9, 11, 20), ("keynote", 10, 14, 90), ("music", 13, 15, 30)];
+int free = 0, people = 0;
+foreach (var t in talks.OrderBy(t => t.End))
+    if (t.Start >= free) { free = t.End; people += t.People; }
+Console.WriteLine($"ends first: {people} listeners");
+Console.WriteLine($"best: {Best(0, 0)} listeners");
+
+int Best(int i, int free)
+{
+    if (i == talks.Length) return 0;
+    int leave = Best(i + 1, free);
+    return talks[i].Start < free ? leave : Math.Max(leave, talks[i].People + Best(i + 1, talks[i].End));
+}`),
+      { h: "The greedy methods you know already" },
+      { table: { head: ["Method", "It always takes", "It breaks when"], rows: [
+        ["Kruskal and Prim (D3.7)", "the cheapest link that crosses", "some places need not be joined"],
+        ["Dijkstra (12.13)", "the nearest place not yet settled", "an edge is negative"],
+        ["Fewest rooms (D3.2)", "the room that is free first", "rooms differ in size"],
+        ["Huffman", "the two smallest", "only neighbours may join"],
+        ["Largest coin first", "the largest coin that fits", "the coins are 1, 3, 4 and the sum is 6 (D3.13)"]
+      ] } },
+      page("Pitfalls"),
+      { h: "OrderBy does not give a list — CS0266" },
+      run("pit-list", "sorted, but still a sequence", C`var ends = new List<int> { 13, 10, 12 };
+List<int> sorted = ends.OrderBy(e => e);
+Console.WriteLine(sorted[0]);`),
+      "Add `.ToList()`, or use `foreach` on the sequence.",
+      { h: "Nothing fits any more — InvalidOperationException" },
+      run("pit-empty", "no charger in reach, and Max has nothing to choose from", C`int[] chargers = { 40, 90, 230 };
+int at = 90;
+int next = chargers.Where(c => c > at && c <= at + 100).Max();
+Console.WriteLine(next);`),
+      "Ask first with `Any()`, or use `DefaultIfEmpty(-1).Max()`. \"It cannot be done\" is an answer your program must be able to give.",
+      { h: "Sorting by the wrong end" },
+      run("pit-start", "the pass is right, the key is not", TALKS + C`int free = 0, count = 0;
+foreach (var t in talks.OrderBy(t => t.Start))
+    if (t.Start >= free) { free = t.End; count++; }
+Console.WriteLine($"{count} talks (5 are possible)");`),
+      { h: "Sorting once when the values change" },
+      run("pit-once", "a joined file must go back among the others", C`int[] files = { 1, 2, 3, 4, 5 };
+int once = 0, soFar = files[0];
+foreach (int f in files.Skip(1)) { soFar += f; once += soFar; }       // one growing file
+
+var heap = new PriorityQueue<int, int>(files.Select(f => (f, f)));
+int right = 0;
+while (heap.Count > 1)
+{
+    int joined = heap.Dequeue() + heap.Dequeue();
+    right += joined;
+    heap.Enqueue(joined, joined);
+}
+Console.WriteLine($"sorted once: {once}, with a heap: {right}");`),
+      "If a step makes new values, a sorted list is out of date. Use a heap.",
+      { h: "\"It passed my five tests\"" },
+      "The five tests came from the same head as the rule. Let a slow, certain method check a few hundred small random cases before you believe it, and then look for the exchange.",
+      page("Choosing"),
+      { table: { head: ["What you find", "Then"], rows: [
+        ["an exchange argument", "greedy: a sort or a heap, and one pass"],
+        ["a counterexample, and small limits", "a table (D3.11 to D3.13)"],
+        ["a counterexample, and no table fits", "backtracking (D3.9), or bits for n up to about 20 (D3.10)"],
+        ["neither, after ten minutes", "write the slow method and hunt"],
+        ["a good answer is enough, not the best", "greedy, and **say** that it is not always the best"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D3.1 the slow oracle; D3.2 the heap; D3.7 the same exchange, on a graph.",
+        "**Next:** D3.9 takes choices back; D3.13 the knapsack, where greedy by value a kilo is right for flour and wrong for whole things; D3.16 begins with a greedy timetable.",
+        "**In real life:** Huffman's code is part of ZIP, PNG and JPEG files."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the rule and its reason as a comment above the sort: `// ends first: leaves the most day (exchange)`.",
+        "Say what happens with ties. If the total is the same either way, any order will do. If you print the choice, fix one.",
+        "When the statement changes (\"now each talk has a price\"), do not mend the old rule. Begin again with the two questions.",
+        "Keep the slow method in the tests. It is the only one you are sure of."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A full day*, *Three rules for a queue*, *The fewest stops*, *Join the files* and *Homework and fines*." ] },
+      page("Quick reference"),
+      run("qr", "the most talks without a clash", C`(int Start, int End)[] talks = [(9, 13), (9, 10), (10, 12), (12, 13), (11, 14)];
+int free = 0, count = 0;
+foreach (var (start, end) in talks.OrderBy(t => t.End))
+    if (start >= free) { free = end; count++; }
+Console.WriteLine(count);`),
+      { ul: [
+        "Greedy: take the best next step and never undo it.",
+        "Right if some best plan contains the first choice, and the rest is the same problem.",
+        "Exchange: put my choice into your best plan; still allowed, and no worse.",
+        "Wrong: one counterexample. Hunt with a slow method on small cases.",
+        "Most talks: ends first. Least waiting: shortest first. Fewest stops: the furthest. Joining: the two smallest."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0266", "`OrderBy` gives a sequence, not a list", "Pitfalls"],
+        ["InvalidOperationException", "`Max` or `Min` of nothing: no choice fits", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`(char Name, int Start, int End)[] talks = [('a', 1, 5), ('b', 2, 3), ('c', 3, 4), ('d', 4, 8), ('e', 5, 7)];
+int free = 0;
+foreach (var (name, start, end) in talks.OrderBy(t => t.End))
+    if (start >= free) { Console.Write(name); free = end; }
+Console.WriteLine();`, why: "By their ends: b 3, c 4, a 5, e 7, d 8. b and c are taken. a starts at 1, too early. e starts at 5 and fits, and then d is too early.", concepts: ["safe-choice"] },
+        { id: "p2", src: C`var heap = new PriorityQueue<int, int>();
+foreach (int f in new[] { 6, 2, 3, 4 }) heap.Enqueue(f, f);
+int cost = 0;
+while (heap.Count > 1)
+{
+    int joined = heap.Dequeue() + heap.Dequeue();
+    cost += joined;
+    heap.Enqueue(joined, joined);
+}
+Console.WriteLine(cost);`, why: "2 + 3 = 5, then 4 + 5 = 9, then 6 + 9 = 15. Together 29.", concepts: ["smallest-merge"] },
+        { id: "p3", src: C`int[] coins = { 4, 3, 1 };
+int left = 6, used = 0;
+foreach (int coin in coins)
+    while (left >= coin) { left -= coin; used++; }
+Console.WriteLine($"{used}, but 3 + 3 = {3 + 3}");`, why: "The largest first takes 4, 1 and 1: three coins. Two coins of 3 do it: a counterexample to the rule.", concepts: ["greedy-breaks"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap with the key that makes the total waiting least.", src: C`(string Name, int Minutes)[] jobs = [("scan", 7), ("mail", 1), ("print", 4)];
+int clock = 0, waited = 0;
+foreach (var (name, minutes) in jobs.OrderBy(j => @@))
+{
+    waited += clock;
+    clock += minutes;
+}
+Console.WriteLine(waited);`, out: "6", answer: "j.Minutes", concepts: ["shortest-first"] },
+        { id: "f2", q: "Two neighbours in a queue: does it pay to let them change places? B would save A's minutes at B's cost, and A would lose B's minutes at A's cost. Fill the gap.", src: C`var a = (Minutes: 5, Cost: 2);
+var b = (Minutes: 3, Cost: 4);
+int saved = a.Minutes * b.Cost, lost = @@;
+Console.WriteLine(saved > lost ? $"swap, and save {saved - lost}" : "leave them");`, out: "swap, and save 14", answer: "b.Minutes * a.Cost", concepts: ["exchange-argument", "shortest-first"] }
+      ],
+      bug: [
+        { id: "b1", q: "Talks may follow each other without a break. Three fit: it should print 3.", src: C`(int Start, int End)[] talks = [(9, 10), (10, 11), (11, 12)];
+int free = 0, count = 0;
+foreach (var (start, end) in talks.OrderBy(t => t.End))
+    if (start > free) { free = end; count++; }
+Console.WriteLine(count);`, out: "3", fixedText: "prints 3", why: "A talk that starts at 10 fits after one that ends at 10. The test must be start >= free.", concepts: ["safe-choice"] },
+        { id: "b2", q: "A code for the counts 8, 1, 1, 1: the total should be 8 × 1 + 1 × 2 + 1 × 3 + 1 × 3 = 16 bits.", src: C`var counts = new List<int> { 8, 1, 1, 1 };
+int bits = 0;
+while (counts.Count > 1)
+{
+    int joined = counts[0] + counts[1];
+    counts.RemoveRange(0, 2);
+    counts.Add(joined);
+    bits += joined;
+}
+Console.WriteLine(bits);`, out: "16", fixedText: "prints 16", why: "It joins the first two in the list, not the two smallest. Sort the list before each step, or keep the counts in a heap.", concepts: ["smallest-merge"] }
+      ]
+    },
+    flashcards: [
+      ["What makes a method greedy?", "At each step it takes the choice that looks best now, and it never takes one back."],
+      ["What two things must hold for a greedy method to be right?", "Some best plan contains the first choice, and what is left is the same problem, only smaller."],
+      ["What are the steps of an exchange argument?", "Take any best plan, put your choice in place of its choice, and show that it is still allowed and no worse."],
+      ["Which rule gives the most talks without a clash?", "Take the one that ends first among those that still fit."],
+      ["Why does taking the talk that ends first work?", "It can replace the first talk of any best day: it ends no later, so nothing after it clashes."],
+      ["In which order should jobs run so that the total waiting is least?", "Shortest first. Swapping a longer job behind a shorter neighbour saves the difference."],
+      ["Waits have different costs a minute. Which job goes first?", "The one with the greatest cost ÷ minutes."],
+      ["What does Huffman's algorithm do at each step?", "Joins the two nodes with the smallest counts, and puts the joined node back with the sum."],
+      ["How do you prove that a greedy rule is wrong?", "With one counterexample: a case in which another choice does better."],
+      ["What is the largest-coin-first rule's smallest failure with coins 1, 3 and 4?", "The sum 6: it uses 4 + 1 + 1, while 3 + 3 needs two coins."]
+    ],
+    quiz: [
+      { q: "A rule passes 1,000 random small tests against a method that tries everything. What do you know?", opts: ["the rule is right for every input", "it is probably right, not certainly", "nothing at all about large inputs", "the rule is as fast as the other"], ans: 1, why: "A counterexample may need a rarer shape. Only an argument covers every input." },
+      { q: "In an exchange argument, whose plan do you change?", opts: ["your own, until it gets better", "the worst one you can find", "any best plan of somebody else", "a plan with no choices yet"], ans: 2, why: "If any best plan can take your choice and stay best, your choice is safe." },
+      { q: "Talks now have prizes, and you want the greatest total prize. Why does \"ends first\" break?", opts: ["the rule does not look at what a talk is worth", "sorting by the end takes longer with prizes", "two talks may end at the same time", "the first talk may start too late"], ans: 0, why: "An early talk with a tiny prize may block a great one. The exchange is allowed, but it can be worse." },
+      { q: "Letters occur 10, 3, 2 and 1 times. How many bits does Huffman's code use for the text?", opts: ["16", "32", "22", "25"], ans: 3, why: "1 + 2 = 3, then 3 + 3 = 6, then 6 + 10 = 16. The sum of the joins is 25." },
+      { q: "Which problem has a right greedy rule?", opts: ["fill a bag of 10 kg with whole things of the greatest value", "pay a sum with the fewest coins of any set", "one charge lasts 100 km: stop as rarely as possible", "visit ten towns and come home by the shortest way"], ans: 2, why: "Driving to the furthest charger in reach can replace anybody's first stop. The other three have small counterexamples." }
+    ]
+  });
+  K.add({ tasks: {
+    "D3.8-day": { lesson: "D3.8", title: "A full day", tier: "core", minutes: 20, concepts: ["safe-choice"],
+      statement: ["Each line is a talk, `name start end`, with times as `HH:mm`. A talk may start at the very minute in which another ends. Choose as many talks as possible without a clash, always taking the one that **ends first** among those that still fit. If two end together, take the one that comes first in the input.", "Print a line `HH:mm name` for each talk you hear, in the order of the day, and then `N of M talks`."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "maps 09:30 11:00\nkeynote 09:00 12:00\ntests 11:00 11:45\nmusic 11:30 12:30\ngames 11:45 13:00", out: "09:30 maps\n11:00 tests\n11:45 games\n3 of 5 talks" }],
+      hidden: [{ stdin: "a 10:00 12:00\nb 09:00 12:00\nc 12:00 12:30", out: "10:00 a\n12:00 c\n2 of 3 talks" }, { stdin: "one 08:00 20:00", out: "08:00 one\n1 of 1 talks" }, { stdin: "x 13:00 14:10\ny 14:09 15:00\nz 09:59 13:01\nw 08:00 09:59", out: "08:00 w\n09:59 z\n14:09 y\n3 of 4 talks" }],
+      rules: [],
+      hints: ["TimeOnly.Parse(p[1]) gives a time that can be compared. In this form the text itself sorts correctly too.", "OrderBy(t => t.End) keeps the input order among equal ends.", "free starts at midnight. Take a talk when start >= free, and then free = end."],
+      answer: C`var talks = new List<(string Name, TimeOnly Start, TimeOnly End)>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    talks.Add((p[0], TimeOnly.ParseExact(p[1], "HH:mm"), TimeOnly.ParseExact(p[2], "HH:mm")));
+}
+
+TimeOnly free = TimeOnly.MinValue;
+int heard = 0;
+foreach (var (name, start, end) in talks.OrderBy(t => t.End))      // ends first: leaves the most day
+{
+    if (start < free) continue;
+    Console.WriteLine($"{start:HH\\:mm} {name}");
+    free = end;
+    heard++;
+}
+Console.WriteLine($"{heard} of {talks.Count} talks");` },
+    "D3.8-rules": { lesson: "D3.8", title: "Three rules for a queue", tier: "core", minutes: 25, concepts: ["shortest-first", "greedy-breaks", "exchange-argument"],
+      statement: ["Each line is a queue at one till: the people as `minutes*cost`, separated by spaces. Somebody who waits w minutes before their turn costs w × cost. Work out the total cost of the queue in three orders: **shortest** first, **dearest** first (the greatest cost), and by **rate** (the greatest cost ÷ minutes first). Equal ones keep the order of the input.", "For each line print `shortest S, dearest D, rate R`. After the last line print `never beaten: ` and the rules that had the lowest of the three totals on **every** line, separated by spaces, or `never beaten: none`."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    var queue = line.Split(' ').Select(p => p.Split('*').Select(int.Parse).ToArray())
+        .Select(p => (Minutes: p[0], Cost: p[1])).ToArray();
+}
+`,
+      examples: [{ stdin: "3*1 4*6 10*11\n2*2 5*5", out: "shortest 95, dearest 74, rate 58\nshortest 10, dearest 10, rate 10\nnever beaten: rate" }],
+      hidden: [{ stdin: "5*1 2*1 9*1", out: "shortest 9, dearest 12, rate 9\nnever beaten: shortest rate" }, { stdin: "7*3", out: "shortest 0, dearest 0, rate 0\nnever beaten: shortest dearest rate" }, { stdin: "8*9 1*2\n1*1 6*12 3*2", out: "shortest 9, dearest 16, rate 9\nshortest 50, dearest 21, rate 20\nnever beaten: rate" }],
+      rules: [],
+      hints: ["One function does the sum: int Total(IEnumerable<(int Minutes, int Cost)> order), with a clock that starts at 0.", "Three calls: OrderBy(p => p.Minutes), OrderByDescending(p => p.Cost), OrderByDescending(p => (double)p.Cost / p.Minutes).", "Begin with a list of all three names. After each line, remove every rule whose total is above the smallest of the three."],
+      answer: C`var unbeaten = new List<string> { "shortest", "dearest", "rate" };
+while (Console.ReadLine() is string line && line != "")
+{
+    var queue = line.Split(' ').Select(p => p.Split('*').Select(int.Parse).ToArray())
+        .Select(p => (Minutes: p[0], Cost: p[1])).ToArray();
+    var totals = new Dictionary<string, int>
+    {
+        ["shortest"] = Total(queue.OrderBy(p => p.Minutes)),
+        ["dearest"] = Total(queue.OrderByDescending(p => p.Cost)),
+        ["rate"] = Total(queue.OrderByDescending(p => (double)p.Cost / p.Minutes))
+    };
+    Console.WriteLine($"shortest {totals["shortest"]}, dearest {totals["dearest"]}, rate {totals["rate"]}");
+    int best = totals.Values.Min();
+    unbeaten.RemoveAll(rule => totals[rule] > best);
+}
+Console.WriteLine($"never beaten: {(unbeaten.Count == 0 ? "none" : string.Join(" ", unbeaten))}");
+
+static int Total(IEnumerable<(int Minutes, int Cost)> order)
+{
+    int clock = 0, sum = 0;
+    foreach (var (minutes, cost) in order)
+    {
+        sum += clock * cost;
+        clock += minutes;
+    }
+    return sum;
+}` },
+    "D3.8-stops": { lesson: "D3.8", title: "The fewest stops", tier: "core", minutes: 25, concepts: ["safe-choice", "exchange-argument"],
+      statement: ["The first line is `range goal`: how far a full battery goes, and how far away the goal is. You start at 0 with a full battery. The second line gives the places of the chargers, in no special order. At every stop you charge fully.", "Print the stops of a journey with the fewest of them, always driving to the **furthest** charger you can reach, and then `N stops`. If you can reach the goal without one, print `0 stops` alone. If the journey cannot be made, print only `stuck at P`, where P is the furthest place you can get to that has a charger, or 0."],
+      starter: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+int range = int.Parse(first[0]), goal = int.Parse(first[1]);
+int[] chargers = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+`,
+      examples: [{ stdin: "100 300\n130 40 90 260 180 230", out: "90 180 260\n3 stops" }],
+      hidden: [{ stdin: "100 100\n50", out: "0 stops" }, { stdin: "100 101\n1 100", out: "100\n1 stops" }, { stdin: "50 300\n40 90 145 80", out: "stuck at 90" }, { stdin: "10 20\n", out: "stuck at 0" }, { stdin: "60 200\n60 120 180 119 61", out: "60 120 180\n3 stops" }, { stdin: "30 100\n25 200 55 85 86", out: "25 55 85\n3 stops" }],
+      rules: [],
+      hints: ["Sort the chargers. Keep at, the place where you stand, and a list of stops.", "While at + range < goal: find the furthest charger with at < c <= at + range. None? Then you are stuck at the place where you stand.", "For the whole pass one index into the sorted chargers is enough: move it on while the next charger is still in reach."],
+      answer: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+int range = int.Parse(first[0]), goal = int.Parse(first[1]);
+int[] chargers = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+
+Array.Sort(chargers);
+var stops = new List<int>();
+int at = 0, i = 0;
+while (at + range < goal)
+{
+    int next = at;
+    while (i < chargers.Length && chargers[i] <= at + range) next = Math.Max(next, chargers[i++]);
+    if (next == at) { Console.WriteLine($"stuck at {at}"); return; }
+    stops.Add(next);
+    at = next;
+}
+if (stops.Count > 0) Console.WriteLine(string.Join(" ", stops));
+Console.WriteLine($"{stops.Count} stops");` },
+    "D3.8-files": { lesson: "D3.8", title: "Join the files", tier: "core", minutes: 20, concepts: ["smallest-merge"],
+      statement: ["Two sorted files of a and b lines can be joined into one of a + b lines, and that takes a + b steps. Any two files may be joined, also files that were joined before. Set `least` to the fewest steps in which `files` become a single file, and `firstSix` to the sizes of the first six files that you make (or all, if there are fewer), in order.", "The hidden case has 30,000 files: sorting them again after every join cannot finish."],
+      starter: C`int[] files = Read();
+long least = 0;
+var firstSix = new List<int>();
+
+// your code here
+
+Console.WriteLine($"{least} steps: {string.Join(" ", firstSix)}".TrimEnd());
+
+/* the sizes on one line; or: made FILES SEED */
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    return p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), 1, 9000) : p.Select(int.Parse).ToArray();
+}
+` + GEN,
+      examples: [{ stdin: "4 1 5 2 3", out: "33 steps: 3 6 9 15" }],
+      hidden: [{ stdin: "12", out: "0 steps:" }, { stdin: "7 7", out: "14 steps: 14" }, { stdin: "1 1 1 1 1 1 1 1", out: "24 steps: 2 2 2 2 4 4" }, { stdin: "100 1 50 2 25 4 12", out: "361 steps: 3 7 19 44 94 194" }, { stdin: "made 30000 9", out: "1980565189 steps: 4 6 7 8 8 8" }],
+      rules: [uses(/PriorityQueue<|Queue</, "Keep the files in a heap: a PriorityQueue.")],
+      hints: ["The two smallest go together, always. The joined file goes back in with its new size.", "new PriorityQueue<int, int>(files.Select(f => (f, f))) puts them all in at once.", "While the heap holds more than one: take two out, add the sum to least, note it if firstSix has fewer than six, and put it back."],
+      answer: C`int[] files = Read();
+long least = 0;
+var firstSix = new List<int>();
+
+var heap = new PriorityQueue<int, int>(files.Select(f => (f, f)));
+while (heap.Count > 1)
+{
+    int joined = heap.Dequeue() + heap.Dequeue();
+    least += joined;
+    if (firstSix.Count < 6) firstSix.Add(joined);
+    heap.Enqueue(joined, joined);
+}
+
+Console.WriteLine($"{least} steps: {string.Join(" ", firstSix)}".TrimEnd());
+
+static int[] Read()
+{
+    string[] p = (Console.ReadLine() ?? "").Split(' ');
+    return p[0] == "made" ? Made(int.Parse(p[1]), int.Parse(p[2]), 1, 9000) : p.Select(int.Parse).ToArray();
+}
+` + GEN },
+    "D3.8-fines": { lesson: "D3.8", title: "Homework and fines", tier: "stretch", minutes: 40, concepts: ["exchange-argument", "safe-choice"],
+      statement: ["Each piece of homework takes one whole day, and you do one a day: day 1, day 2 and so on. A piece handed in after its last day costs its fine, whether it is a day late or a month. Set `fines` to the least you can be made to pay, and `inTime` to the number of pieces you hand in on time in a plan that pays the least. Every fine is above 0.", "The hidden case has 5,000 pieces with last days up to 4,000. Looking through the days one by one for each piece cannot finish: think of D3.2 or D3.4."],
+      starter: C`(int LastDay, int Fine)[] work = Read();
+long fines = 0;
+int inTime = 0;
+
+// your code here
+
+Console.WriteLine($"{fines} to pay, {inTime} in time");
+
+/* one piece a line, lastDay fine; or: made PIECES DAYS SEED */
+static (int LastDay, int Fine)[] Read()
+{
+    var list = new List<(int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        if (p[0] == "made")
+        {
+            int n = int.Parse(p[1]), seed = int.Parse(p[3]);
+            return Made(n, seed, int.Parse(p[2]) / 2, int.Parse(p[2])).Zip(Made(n, seed + 1, 1, 100000)).ToArray();
+        }
+        list.Add((int.Parse(p[0]), int.Parse(p[1])));
+    }
+    return list.ToArray();
+}
+` + GEN,
+      examples: [{ stdin: "2 10\n1 5\n2 20\n1 15\n4 1", out: "15 to pay, 3 in time" }],
+      hidden: [{ stdin: "1 7", out: "0 to pay, 1 in time" }, { stdin: "1 1\n1 9\n1 5", out: "6 to pay, 1 in time" }, { stdin: "3 4\n3 5\n3 6\n3 7\n9 1", out: "4 to pay, 4 in time" }, { stdin: "2 3\n3 8\n3 9\n1 2\n3 1", out: "3 to pay, 3 in time" }, { stdin: "made 5000 4000 13", out: "9286014 to pay, 4000 in time" }],
+      rules: [],
+      hints: ["Exchange: the dearest piece can always be done in time in some best plan. So take the pieces by their fine, the greatest first.", "Do each one as **late** as it may be: on the last free day up to its last day. That leaves the early days to pieces that need them. No free day left: pay.", "Union-find gives the free day at once: parent[d] = d while day d is free, and parent[d] = d - 1 once it is taken. Find(lastDay) is the last free day, and 0 means there is none. (Or: by last day, with a heap of the fines taken; when there are more pieces than days, drop the cheapest.)"],
+      answer: C`(int LastDay, int Fine)[] work = Read();
+long fines = 0;
+int inTime = 0;
+
+int[] parent = Enumerable.Range(0, work.Max(w => w.LastDay) + 1).ToArray();     // day 0 stands for "no day"
+foreach (var (lastDay, fine) in work.OrderByDescending(w => w.Fine))            // the dearest is safe to take first
+{
+    int day = Find(lastDay);                          // the last free day that is not too late
+    if (day == 0) { fines += fine; continue; }
+    parent[day] = day - 1;
+    inTime++;
+}
+
+Console.WriteLine($"{fines} to pay, {inTime} in time");
+
+int Find(int d)
+{
+    while (parent[d] != d) d = parent[d] = parent[parent[d]];
+    return d;
+}
+
+static (int LastDay, int Fine)[] Read()
+{
+    var list = new List<(int, int)>();
+    while (Console.ReadLine() is string line && line != "")
+    {
+        string[] p = line.Split(' ');
+        if (p[0] == "made")
+        {
+            int n = int.Parse(p[1]), seed = int.Parse(p[3]);
+            return Made(n, seed, int.Parse(p[2]) / 2, int.Parse(p[2])).Zip(Made(n, seed + 1, 1, 100000)).ToArray();
+        }
+        list.Add((int.Parse(p[0]), int.Parse(p[1])));
+    }
+    return list.ToArray();
+}
+` + GEN }
+  }, cards: {
+    "uD38-most": { title: "As many as fit", lesson: "D3.8", concepts: ["safe-choice"], kind: "write",
+      vary: function (r, n) {
+        var what = pick(r, [["films", "film"], ["matches", "match"], ["lessons", "lesson"], ["bookings", "booking"]]), gap = r(3);
+        var f = function (ts) { var free = -1e9, k = 0; ts.slice().sort(function (a, b) { return a[1] - b[1]; }).forEach(function (t) { if (t[0] >= free) { k++; free = t[1] + gap; } }); return String(k); };
+        var mk = function (ts) { return { stdin: ts.map(function (t) { return t.join(" "); }).join("\n"), out: f(ts) }; };
+        var ts = []; for (var i = 0; i < 9; i++) { var s = r(25); ts.push([s, s + 1 + r(7)]); }
+        var head = "var list = new List<(int Start, int End)>();\nwhile (Console.ReadLine() is string line && line != \"\")\n{\n    string[] p = line.Split(' ');\n    list.Add((int.Parse(p[0]), int.Parse(p[1])));\n}\n";
+        return { prompt: "Each line is one of the " + what[0] + ", `start end`, with whole numbers from 0. Print the greatest number of " + what[0] + " you can fit in without a clash. " + (gap ? "Between the end of one and the start of the next there must be **at least " + gap + "**." : "One may start at the very moment another ends."),
+          label: what[0] + (gap ? ", " + gap + " between" : ""), params: [what[0], gap],
+          starter: head,
+          cases: [mk(ts), mk([[0, 9], [1, 2], [2 + gap, 4 + gap], [4 + 2 * gap, 6 + 2 * gap]]), mk([[3, 7], [6 + gap, 8 + gap], [7 + gap, 12 + gap]])],
+          rules: [{ id: "order", test: function (s) { return /Order|Sort|MinBy|PriorityQueue/.test(s); }, msg: "Sort first, then pass over them once." }],
+          hint: "Which one leaves the most time for the rest?",
+          answer: head + "int free = 0, count = 0;\nforeach (var (start, end) in list.OrderBy(t => t.End))\n    if (start >= free) { count++; free = end" + (gap ? " + " + gap : "") + "; }\nConsole.WriteLine(count);" };
+      } },
+    "uD38-swap": { title: "Does the swap pay?", lesson: "D3.8", concepts: ["exchange-argument", "shortest-first"], kind: "predict",
+      vary: function (r, n) {
+        var xs = []; for (var i = 0; i < 4; i++) xs.push([1 + r(9), 1 + r(5)]);
+        var plain = n % 2 === 0;
+        var items = plain ? xs.map(function (x) { return "(" + x[0] + ", 1)"; }) : xs.map(function (x) { return "(" + x[0] + ", " + x[1] + ")"; });
+        return { prompt: "What does this print?", label: "neighbours change places: " + items.join(" "), params: [],
+          src: "(int Minutes, int Cost)[] q = [" + items.join(", ") + "];\nint saved = 0;\nfor (int i = 0; i + 1 < q.Length; i++)\n{\n    int gain = q[i].Minutes * q[i + 1].Cost - q[i + 1].Minutes * q[i].Cost;\n    if (gain <= 0) continue;\n    (q[i], q[i + 1]) = (q[i + 1], q[i]);\n    saved += gain;\n}\nConsole.WriteLine($\"{string.Join(\" \", q.Select(p => p.Minutes))}, saved {saved}\");",
+          hint: "The one behind saves the minutes in front of it, times its own cost. The one in front loses the other way round. Then look at the next two." };
+      } },
+    "uD38-join": { title: "The two smallest", lesson: "D3.8", concepts: ["smallest-merge"], kind: "write",
+      vary: function (r, n) {
+        var ask = pick(r, ["bits", "joins"]), what = pick(r, ["files", "piles", "ropes", "letters"]);
+        var f = function (xs) { var t = 0, big = 0; xs = xs.slice(); while (xs.length > 1) { xs.sort(function (a, b) { return a - b; }); var s = xs.shift() + xs.shift(); t += s; big = s; xs.push(s); } return ask === "bits" ? String(t) : (t + " " + Math.max(0, f.n - 1)); };
+        var mk = function (xs) { f.n = xs.length; return { stdin: xs.join(" "), out: f(xs) }; };
+        var xs = []; for (var i = 0; i < 6; i++) xs.push(1 + r(30));
+        var head = "int[] sizes = (Console.ReadLine() ?? \"\").Split(' ').Select(int.Parse).ToArray();\n";
+        return { prompt: (what === "letters" ? "The line gives how often each letter of a text occurs. Joining the two rarest again and again gives Huffman's tree, and the sum of all the joined counts is the length of the text in bits." : "The line gives the sizes of some " + what + ". Joining any two costs their sizes together, and makes one of that size.") + " Print the " + (what === "letters" ? "**length**" : "**least cost**") + (ask === "bits" ? "." : ", a space, and how many joins it took."),
+          label: what + ": " + (ask === "bits" ? "the total" : "total and joins"), params: [what, ask],
+          starter: head,
+          cases: [mk(xs), mk([5]), mk([1, 2, 3, 4, 5]), mk([4, 4, 4])],
+          rules: [{ id: "heap", test: function (s) { return /PriorityQueue|Sort|Order/.test(s); }, msg: "The joined one must go back among the others, in its place." }],
+          hint: "A heap: take two out, add them, put the sum back, until one is left.",
+          answer: head + "var heap = new PriorityQueue<int, int>(sizes.Select(s => (s, s)));\nint total = 0, joins = 0;\nwhile (heap.Count > 1)\n{\n    int sum = heap.Dequeue() + heap.Dequeue();\n    total += sum;\n    joins++;\n    heap.Enqueue(sum, sum);\n}\nConsole.WriteLine(" + (ask === "bits" ? "total" : "$\"{total} {joins}\"") + ");" };
+      } },
+    "uD38-breaks": { title: "Does the largest coin lose?", lesson: "D3.8", concepts: ["greedy-breaks"], kind: "predict",
+      vary: function (r, n) {
+        var sets = [[1, 3, 4], [1, 4, 6], [1, 5, 8], [1, 6, 10], [1, 4, 5], [1, 7, 10], [1, 5, 7], [1, 6, 9], [1, 3, 5], [1, 2, 5]], c = pick(r, sets), sum = 2 * c[1] + c[2] * r(3) + r(2);
+        return { prompt: "What does this print?", label: "coins " + c.join(", ") + " for " + sum, params: [],
+          src: "int[] coins = { " + c.slice().reverse().join(", ") + " };\nint left = " + sum + ";\nvar largestFirst = new List<int>();\nforeach (int coin in coins)\n    while (left >= coin) { left -= coin; largestFirst.Add(coin); }\nConsole.Write($\"{string.Join(\"+\", largestFirst)}: {largestFirst.Count} coins, \");\n\nint fewest = int.MaxValue;\nfor (int big = 0; big * coins[0] <= " + sum + "; big++)\n    for (int middle = 0; big * coins[0] + middle * coins[1] <= " + sum + "; middle++)\n        fewest = Math.Min(fewest, big + middle + " + sum + " - big * coins[0] - middle * coins[1]);\nConsole.WriteLine($\"the fewest is {fewest}\");",
+          hint: "First take the largest coin while it fits. Then try fewer of the largest coin, and more of the middle one." };
+      } }
+  } });
 })();
