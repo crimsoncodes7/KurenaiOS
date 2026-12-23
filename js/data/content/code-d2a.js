@@ -1328,4 +1328,658 @@ class OrderMachine(Task<int> count, Task<int> price)
           answer: "var source = new " + k[0] + "();\nTask<string> next = NextAsync(source);\nConsole.WriteLine(next.IsCompleted);\nwhile (Console.ReadLine() is string line) source." + k[2] + "(line);\nConsole.WriteLine(await next);\n\nstatic Task<string> NextAsync(" + k[0] + " source)\n{\n    var done = new TaskCompletionSource<string>();\n    source." + k[1] + " += text => done.TrySetResult(text);\n    return done.Task;\n}\n\nclass " + k[0] + "\n{\n    public event Action<string>? " + k[1] + ";\n    public void " + k[2] + "(string text) => " + k[1] + "?.Invoke(text);\n}" };
       } }
   } });
+
+  /* ================================================================
+     D2.3 Races, seen step by step
+     ================================================================ */
+  /* every order of a turns for A and b turns for B */
+  var ORDERS = C`static IEnumerable<string> Orders(int a, int b)
+{
+    if (a == 0 && b == 0) yield return "";
+    if (a > 0) foreach (string rest in Orders(a - 1, b)) yield return "A" + rest;
+    if (b > 0) foreach (string rest in Orders(a, b - 1)) yield return "B" + rest;
+}`;
+  K.add({ concepts: {
+    "lost-update": { name: "The lost update", lesson: "D2.3", about: "two threads read the same old value, and the second write wipes out the first" },
+    "every-order": { name: "Trying every order", lesson: "D2.3", about: "list all the interleavings and count the bad ones: proof, not luck" },
+    "check-then-act": { name: "Check, then act", lesson: "D2.3", about: "what was true at the check may be false at the act, with threads or with await" },
+    "torn-read": { name: "Half-changed data", lesson: "D2.3", about: "a reader in the middle of a change of several steps" }
+  } });
+  lesson("D2.3", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Two people press **Like** at the same moment. The counter was 10. It should be 12, and it is 11.",
+        "Nothing crashed and no line is wrong. Run the program again and it is right, a hundred times in a row. Then it goes wrong once, on somebody else's computer.",
+        "This is a **race**. You cannot find one by running the program and hoping. You find it by asking which **orders** are possible, and this lesson lets you try them one at a time."
+      ] },
+      page("Core idea"),
+      run("race", "the same two threads, in two orders", C`foreach (string order in new[] { "AABB", "ABAB" })
+{
+    int likes = 10;
+    Console.WriteLine($"order {order}");
+    Run(order, Like(), Like());
+    Console.WriteLine($"   likes: {likes}");
+
+    IEnumerator<string> Like()
+    {
+        int seen = likes;
+        yield return $"reads {seen}";
+        likes = seen + 1;
+        yield return $"writes {seen + 1}";
+    }
+}
+
+${RUN}`),
+      { ul: [
+        "`likes++` looks like one action. For the machine it is several: **read** the value, **add** one, **write** it back.",
+        "In the order `ABAB`, both threads read 10 before either has written. Both write 11. One like is gone: a **lost update**.",
+        "Neither thread did anything wrong on its own. The fault is in the **order**, and your code allowed it.",
+        "`Run` is D2.1's step scheduler: a letter is a turn, and each `yield return` ends one step."
+      ] },
+      { callout: { t: "def", h: "Data race", body: ["Two threads use the same data, **at least one of them writes**, and nothing in the program decides which comes first."] } },
+      txt("the bad order as a picture: time goes down", C`likes    A                  B
+ 10      reads 10
+ 10                         reads 10
+ 11      writes 11
+ 11                         writes 11   <- wipes out A's like`),
+      page("Rules"),
+      { h: "What is one step?" },
+      { table: { head: ["One step: nobody can see it half done", "Several steps"], rows: [
+        ["reading or writing a `bool`, `char` or `int`, and the smaller number types", "`n++`, `n += 5`, `n = n + 1`"],
+        ["reading or writing a `float`", "reading or writing a `decimal`, or a struct of several fields"],
+        ["reading or writing a reference", "`list.Add(x)`, `dictionary[key] = x`"],
+        ["", "`if (n > 0) n--;`"]
+      ] } },
+      { ul: [
+        "The left column is what C# promises. An action nobody can see half done is called **atomic**.",
+        "For `long` and `double`, C# makes no promise. On a 64-bit computer they are one step in practice.",
+        "A race needs **both** halves: shared, and written. Data that nobody changes is safe to read from any number of threads.",
+        "`List<T>`, `Dictionary<K, V>` and most other classes are **not** made for two threads when one of them writes. Not only the numbers go wrong: the collection itself may be damaged."
+      ] },
+      { h: "Which orders are possible?" },
+      { ul: [
+        "All of them that keep each thread's own steps in order. With 2 steps each there are 6; with 3 each, 20; with 10 each, 184,756.",
+        "So you do not have to guess. For a small piece of code you can try **every** order:"
+      ] },
+      run("every", "read, add and write as three steps: all 20 orders", C`int right = 0, lost = 0;
+foreach (string order in Orders(3, 3))
+{
+    int likes = 10;
+    var threads = new[] { Like(), Like() };
+    foreach (char who in order) threads[who - 'A'].MoveNext();
+    if (likes == 12) { right++; Console.WriteLine($"right: {order}"); }
+    else lost++;
+
+    IEnumerator<int> Like()
+    {
+        int register = likes;  yield return 1;     // read
+        register++;            yield return 2;     // add
+        likes = register;      yield return 3;     // write
+    }
+}
+Console.WriteLine($"{right + lost} orders: {right} right, {lost} lose a like");
+
+${ORDERS}`),
+      { ul: [
+        "Only the two orders where one thread **finishes before the other starts** are right.",
+        "`Orders` puts an A or a B in front, and lets recursion do the rest (12.6).",
+        "This counts orders. It does not say how likely each is. On a real machine most runs give a right order, and that is why races hide."
+      ] },
+      page("Variations"),
+      { h: "Check, then act" },
+      run("ticket", "one ticket left, and two buyers who both looked", C`int tickets = 1;
+Run("ABAB", Buy("Ann"), Buy("Bo"));
+Console.WriteLine($"tickets left: {tickets}");
+
+IEnumerator<string> Buy(string who)
+{
+    bool free = tickets > 0;
+    yield return $"{who} sees a free seat: {free}";
+    if (free)
+    {
+        tickets--;
+        yield return $"{who} buys it";
+    }
+}
+
+${RUN}`),
+      { ul: [
+        "The check was true when Bo made it. It was no longer true when he acted on it.",
+        "The same shape is everywhere: `if (!File.Exists(p)) File.Create(p)`, `if (!cache.ContainsKey(k)) cache.Add(k, …)`, `if (x is null) x = Make()`."
+      ] },
+      { h: "A reader in the middle of a change" },
+      run("torn", "the money is moved in two steps, and a report is made between them", C`int savings = 80, wallet = 20;
+Run("ABBA", Move(30), Report());
+
+IEnumerator<string> Move(int amount)
+{
+    savings -= amount;
+    yield return $"takes {amount} from savings";
+    wallet += amount;
+    yield return $"puts {amount} in the wallet";
+}
+
+IEnumerator<string> Report()
+{
+    int first = savings;
+    yield return $"reads savings: {first}";
+    yield return $"reads wallet: {wallet}, so the total is {first + wallet}";
+}
+
+${RUN}`),
+      { ul: [
+        "The report changes nothing, and it is still wrong: £70 of £100. **Readers need protection too.**",
+        "`savings + wallet == 100` is an **invariant**: a rule about the data that holds before and after each change, but not in the middle of one. Other threads must never see the middle."
+      ] },
+      { h: "A race with one thread" },
+      run("await", "no second thread anywhere, and the update is still lost", C`int balance = 100;
+var rentAnswer = new TaskCompletionSource();
+var foodAnswer = new TaskCompletionSource();
+
+Task rent = PayAsync("rent", 60, rentAnswer.Task);
+Task food = PayAsync("food", 25, foodAnswer.Task);
+rentAnswer.SetResult();
+foodAnswer.SetResult();
+await Task.WhenAll(rent, food);
+Console.WriteLine($"balance {balance}, should be 15");
+
+async Task PayAsync(string what, int amount, Task bank)
+{
+    int before = balance;
+    Console.WriteLine($"{what}: sees {before}");
+    await bank;
+    balance = before - amount;
+    Console.WriteLine($"{what}: writes {balance}");
+}`),
+      { ul: [
+        "An `await` is a gap (D2.2). While the method is away, others change `balance`, and `before` is out of date.",
+        "This happens in windows and web pages, where all your code runs on one thread. Between two `await`s nobody interrupts you there; **across** one, anybody may.",
+        "The cure here: read the balance **after** the `await`, `balance -= amount;`, with no gap between reading and writing."
+      ] },
+      { h: "Not sharing" },
+      run("own", "each thread counts for itself; the counts are added at the end", C`string[] votes = "yes no yes yes no yes no yes yes".Split(' ');
+var tasks = new List<Task<int>>();
+for (int p = 0; p < 3; p++)
+{
+    int from = votes.Length * p / 3, to = votes.Length * (p + 1) / 3;
+    tasks.Add(Task.Run(() =>
+    {
+        int mine = 0;                       // a local: nobody else has it
+        for (int i = from; i < to; i++)
+            if (votes[i] == "yes") mine++;
+        return mine;
+    }));
+}
+int[] counts = await Task.WhenAll(tasks);
+Console.WriteLine($"{string.Join(" + ", counts)} = {counts.Sum()} yes");`),
+      { ul: [ "No order of steps can hurt this program: while the tasks run, they share only an array that nobody writes to. The best cure for a race is to have nothing to race for." ] },
+      page("Under the hood"),
+      { h: "count++ in the compiled program" },
+      txt("what the compiler makes of N++, where N is a static int (read from the built program)", C`ldsfld   N       read N
+ldc.i4.1         the number 1
+add              add them
+stsfld   N       write N`),
+      { ul: [ "A thread can be stopped between any two of these, and on another core a second thread does not even have to wait for that." ] },
+      { h: "On a real computer" },
+      cs("two real threads, made to meet between the read and the write", C`int likes = 10;
+using var bothHaveRead = new Barrier(2);
+var a = new Thread(Like);
+var b = new Thread(Like);
+a.Start();
+b.Start();
+a.Join();
+b.Join();
+Console.WriteLine($"likes: {likes}");
+
+void Like()
+{
+    int seen = likes;
+    bothHaveRead.SignalAndWait();      // wait here until two threads have come
+    likes = seen + 1;
+}`),
+      txt("its output, every time", C`likes: 11`),
+      { ul: [
+        "A `Barrier(2)` holds every thread that arrives until there are two. So both have read before either writes. This is how you **prove** a race with real threads.",
+        "Without the barrier it is luck. Four threads that each did `n++` a million times gave 4,000,000 in one run on a laptop, and 2,370,290 in the next."
+      ] },
+      { h: "Order inside one thread, seen from another" },
+      { ul: [
+        "There is a second trap. The compiler and the processor may keep a value in a register, or swap steps, as long as the thread **itself** cannot tell. Another thread can."
+      ] },
+      cs("may never end: one thread waits for a plain bool", C`class Player
+{
+    private bool stop;                       // shared, and nothing protects it
+    public void Stop() => stop = true;       // called by one thread
+    public void Play() { while (!stop) { } } // run by another
+}`),
+      { ul: [
+        "Built for release on .NET 10, a loop like this one never saw the change: it had read `stop` once and kept the answer. In a debug build it ended at once.",
+        "So a race is not only about unlucky timing. Without protection you may not even assume that a write is **seen**.",
+        "Locks (D2.4), `Interlocked` (D2.7), `Join` and `await` all fix both things: the order, and that the writes are seen."
+      ] },
+      page("Pitfalls"),
+      { h: "volatile, as a cure for everything — CS0677" },
+      run("pit-volatile", "a volatile field must be a type that is read in one step", C`var stats = new Stats();
+Console.WriteLine(stats.Views);
+
+class Stats { public volatile long Views = 0; }`),
+      "A `volatile` field is read and written afresh each time, so the loop above would end. It is only for types with one-step reads: a `long` is refused. And it does **not** make `Views++` one step: with a `volatile int` the like is still lost. Use a lock or `Interlocked`.",
+      { h: "Changing a list that another thread is walking — InvalidOperationException" },
+      run("pit-walk", "A reads the guests out while B lets one more in", C`var guests = new List<string> { "Ann", "Bo", "Cy" };
+Run("ABA", ReadOut(), LetIn("Di"));
+
+IEnumerator<string> ReadOut()
+{
+    foreach (string g in guests) yield return $"reads out {g}";
+}
+
+IEnumerator<string> LetIn(string name)
+{
+    guests.Add(name);
+    yield return $"lets in {name}";
+}
+
+${RUN}`),
+      "*Collection was modified* is the lucky case: you are told. The list only **tries** to notice this. With real threads it may miss it, or fail in some other way.",
+      { h: "Two threads add the same key — ArgumentException" },
+      run("pit-cache", "both looked, neither found it, both add it", C`var cache = new Dictionary<string, int>();
+Run("ABAB", Load("logo"), Load("logo"));
+
+IEnumerator<string> Load(string key)
+{
+    bool there = cache.ContainsKey(key);
+    yield return $"is {key} there? {there}";
+    if (!there) cache.Add(key, key.Length);
+    yield return $"added {key}";
+}
+
+${RUN}`),
+      "Check, then act again. With `cache[key] = …` the exception goes away and the race stays. The dictionary needs a lock (D2.4), or must be a `ConcurrentDictionary` (D2.7).",
+      { h: "Curing it with a pause" },
+      run("pit-sleep", "a pause after the work moves the bad orders; it does not remove them", C`foreach (int pause in new[] { 0, 2, 6 })
+{
+    int bad = 0, all = 0;
+    foreach (string order in Orders(2, 2 + pause))
+    {
+        int likes = 0;
+        var threads = new[] { Like(0), Like(pause) };
+        foreach (char who in order) threads[who - 'A'].MoveNext();
+        all++;
+        if (likes != 2) bad++;
+
+        IEnumerator<int> Like(int wait)
+        {
+            for (int i = 0; i < wait; i++) yield return 0;
+            int seen = likes;
+            yield return 1;
+            likes = seen + 1;
+            yield return 2;
+        }
+    }
+    Console.WriteLine($"pause {pause}: {bad} bad orders of {all}");
+}
+
+${ORDERS}`),
+      "`Thread.Sleep` or `Task.Delay` before a step makes the bug **rarer**, and so harder to find. The bad orders are still allowed. Remove them, do not make them unlikely.",
+      page("Choosing"),
+      { table: { head: ["You see…", "Do"], rows: [
+        ["each thread could have its own copy", "give it one, and combine at the end. First choice"],
+        ["data that never changes after it is made", "share it freely: records, immutable collections (D1.5)"],
+        ["one number that everybody adds to", "`Interlocked` (D2.7)"],
+        ["several values that must change together, or check-then-act", "a lock (D2.4)"],
+        ["a dictionary or queue that everybody uses", "a concurrent collection (D2.7), a channel (D2.8)"],
+        ["a value from before an `await`", "read it again after the `await`, or change it before"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D2.1 what threads share; D2.2 the gap at an `await`; 9.11 iterators; 12.6 recursion.",
+        "**Next:** D2.4 removes the bad orders with a lock; D2.5 what locks do to each other; D2.7 one-step updates.",
+        "**AQA:** 4.10.5 concurrent access to a database: two users read a record, both write it back, and one update is lost. Record locks, serialisation, timestamp ordering and commitment ordering are the cures."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "For every field, ask: who writes it, and which threads read it? Write the answer beside the field.",
+        "Look for the three shapes: read–change–write, check–then–act, and several values that belong together.",
+        "Do not trust a test that passed. It shows that one order was right.",
+        "Keep shared, changing data in **one** class with few methods. Then there is one place to protect."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Follow the order*, *How many orders oversell?* and *Approved, but too late*." ] },
+      page("Quick reference"),
+      run("qr", "find the bad orders of a small piece of code", C`var bad = new List<string>();
+foreach (string order in Orders(2, 2))
+{
+    int stock = 1;
+    var threads = new[] { Take(), Take() };
+    foreach (char who in order) threads[who - 'A'].MoveNext();
+    if (stock < 0) bad.Add(order);
+
+    IEnumerator<int> Take()
+    {
+        bool some = stock > 0;  yield return 1;
+        if (some) stock--;      yield return 2;
+    }
+}
+Console.WriteLine($"oversold by: {string.Join(" ", bad)}");
+
+${ORDERS}`),
+      { ul: [
+        "Data race: shared, at least one writes, and no order between them.",
+        "One step: reading or writing an `int`, a `bool` or a reference. Not one step: `++`, `+=`, a check and then an act.",
+        "Between two steps, any other thread may do anything.",
+        "An `await` between reading and writing is the same gap, on one thread.",
+        "`volatile`, `Sleep` and \"it worked here\" are not cures."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0677", "a `volatile` field of a type that is not read in one step", "Pitfalls"],
+        ["InvalidOperationException", "the collection changed while it was being walked", "Pitfalls"],
+        ["ArgumentException", "the key was added by somebody else after your check", "Pitfalls"],
+        ["a wrong total, now and then", "a lost update", "Core idea"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int stock = 50;
+Run("ABBA", Change(-20), Change(5));
+Console.WriteLine($"stock {stock}");
+
+IEnumerator<string> Change(int by)
+{
+    int seen = stock;
+    yield return $"reads {seen}";
+    stock = seen + by;
+    yield return $"writes {stock}";
+}
+
+${RUN}`, why: "Both read 50. B writes 55, then A writes 30 from its old 50, so the delivery of 5 is lost.", concepts: ["lost-update"] },
+        { id: "p2", src: C`int bad = 0;
+foreach (string order in new[] { "AABB", "ABAB", "ABBA", "BAAB", "BABA", "BBAA" })
+{
+    int seats = 1;
+    var t = new[] { Book(), Book() };
+    foreach (char who in order) t[who - 'A'].MoveNext();
+    if (seats < 0) bad++;
+
+    IEnumerator<int> Book()
+    {
+        bool free = seats > 0;
+        yield return 1;
+        if (free) seats--;
+        yield return 2;
+    }
+}
+Console.WriteLine($"{bad} of 6");`, why: "Only AABB and BBAA let one thread finish before the other looks. In the other four both saw a free seat.", concepts: ["every-order", "check-then-act"] },
+        { id: "p3", src: C`(int Pounds, int Pence) price = (4, 99);
+Run("ABA", Change(), Read());
+
+IEnumerator<string> Change()
+{
+    price.Pounds = 5;
+    yield return "sets the pounds";
+    price.Pence = 20;
+    yield return "sets the pence";
+}
+
+IEnumerator<string> Read()
+{
+    yield return $"reads {price.Pounds}.{price.Pence}";
+}
+
+${RUN}`, why: "The reader comes between the two writes and sees a price that never existed: new pounds, old pence.", concepts: ["torn-read"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap with an order in which one of the two updates is lost. A does its first step first, and its last step last.", src: C`int n = 0;
+Run("@@", Add(), Add());
+Console.WriteLine(n);
+
+IEnumerator<string> Add()
+{
+    int seen = n;
+    yield return "reads";
+    n = seen + 1;
+    yield return "writes";
+}
+
+${RUN}`, out: "A: reads\nB: reads\nB: writes\nA: writes\n1", answer: "ABBA", concepts: ["lost-update"] },
+        { id: "f2", q: "Each worker must count in a variable of its own and hand it back. Fill the gap.", src: C`int[] xs = { 4, 9, 12, 7, 15, 3 };
+var low = Task.Run(() => Big(xs[..3]));
+var high = Task.Run(() => Big(xs[3..]));
+Console.WriteLine(await low + await high);
+
+static int Big(int[] part)
+{
+    int mine = 0;
+    foreach (int x in part) if (x > 8) mine++;
+    @@
+}`, out: "3", answer: "return mine;", concepts: ["lost-update"] }
+      ],
+      bug: [
+        { id: "b1", q: "Two payments of 30 and 20 from 100 leave 50. Each waits for its own signal.", src: C`int balance = 100;
+var first = new TaskCompletionSource();
+var second = new TaskCompletionSource();
+Task a = PayAsync(30, first.Task), b = PayAsync(20, second.Task);
+first.SetResult();
+second.SetResult();
+await Task.WhenAll(a, b);
+Console.WriteLine(balance == 50 ? "50 left" : "a payment is lost");
+
+async Task PayAsync(int amount, Task go)
+{
+    int left = balance - amount;
+    await go;
+    balance = left;
+}`, out: "50 left", fixedText: "prints 50 left", why: "`left` was worked out before the gap, so both start from 100. After the await, write balance -= amount; with nothing in between.", concepts: ["check-then-act", "lost-update"] },
+        { id: "b2", q: "The report should never show a total other than 100, whatever the order. Here the order is ABBA.", src: C`var money = new Pots(70, 30);
+Run("ABBA", Move(10), Report());
+
+IEnumerator<string> Move(int amount)
+{
+    money = money with { Savings = money.Savings - amount };
+    yield return "takes";
+    money = money with { Wallet = money.Wallet + amount };
+    yield return "puts";
+}
+
+IEnumerator<string> Report()
+{
+    Pots now = money;
+    yield return $"total {now.Savings + now.Wallet}";
+}
+
+${RUN}
+
+record Pots(int Savings, int Wallet);`, out: "A: takes and puts\nB: total 100", fixedText: "A: takes and puts, then B: total 100", why: "Make the change in one write: money = new Pots(money.Savings - amount, money.Wallet + amount); and one yield, \"takes and puts\". The reader takes one reference, so it sees the old pair or the new one.", concepts: ["torn-read"] }
+      ]
+    },
+    flashcards: [
+      ["What makes a data race?", "Two threads use the same data, at least one writes, and nothing decides which comes first."],
+      ["Which steps hide inside n++?", "Read n, add one, write n back. Another thread can come in between."],
+      ["What is a lost update?", "Two threads read the same old value. The second write is based on it, and wipes out the first."],
+      ["What does atomic mean?", "Nobody can see it half done. Reading or writing one int is atomic; n++ is not."],
+      ["What goes wrong in `if (stock > 0) stock--;`?", "Another thread can take the last item between the check and the act."],
+      ["Can a thread that only reads get a wrong answer?", "Yes. It may read in the middle of a change of several steps, when the data does not add up."],
+      ["How can one thread have a race with itself?", "Across an await: another method changes the value during the gap, and the old copy is written back."],
+      ["Why does Sleep not cure a race?", "The bad orders are still allowed. They only become rarer and harder to find."],
+      ["What does volatile not do?", "It does not make n++ one step. It only makes each read and each write fresh."]
+    ],
+    quiz: [
+      { q: "Two threads each run `total += 10;` once. total was 0. What may it be afterwards?", opts: ["20 only", "10 or 20", "0 or 20", "0, 10 or 20"], ans: 1, why: "Either one write is lost or none is. Each thread writes at least 10, so 0 is not possible at the end." },
+      { q: "Ten threads read the same `Dictionary`, and nobody has written to it since they started. Is that safe?", opts: ["no: every shared object needs a lock", "only if each thread reads another key", "yes: with no writer there is no race", "only when it has fewer than ten keys"], ans: 2, why: "A race needs at least one writer. Reading together is fine, provided it was filled before they started." },
+      { q: "A test with two threads passed 10,000 times. What does that show?", opts: ["that those runs had harmless orders", "that the code has no race in it", "that the machine has only one core", "that the threads ran one by one"], ans: 0, why: "A run tries one order. The bad one may need a timing that this machine rarely has." },
+      { q: "In a window app, one method does `var n = items.Count; await SaveAsync(); label.Text = $\"{n} items\";`. What can go wrong?", opts: ["n is lost, as locals die at an await", "the label is changed on a pool thread", "Count is read by two threads at once", "n may be out of date after the await"], ans: 3, why: "While the method is away, the user can add an item. All on one thread, and still a stale value." },
+      { q: "Three steps in A and three in B give 20 orders. Why are only two of them right for a counter?", opts: ["the scheduler favours those two", "one must finish before the other reads", "the others are against C#'s rules", "the others contain a pause"], ans: 1, why: "The second thread has to read what the first one wrote, so the first must have finished: AAABBB or BBBAAA." }
+    ]
+  });
+  K.add({ tasks: {
+    "D2.3-trace": { lesson: "D2.3", title: "Follow the order", tier: "core", minutes: 20, concepts: ["lost-update"],
+      statement: ["Several tills change one stock number. The first line is the stock. The second line holds the change each till makes, such as `-3 10 -1`; till A makes the first, B the second, and so on. The third line is the order of their steps.", "A till has **three** steps: it reads the stock, adds its change in a variable of its own, and writes the result. Write it as an iterator, and give the turns in the order asked. A turn for a till that has finished does nothing.", "Print only the writes, as `A writes 7`, and then `stock S, should be T`. T is the stock with every change made. If the two are equal print only `stock S`."],
+      starter: C`int stock = int.Parse(Console.ReadLine() ?? "0");
+int[] changes = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+string order = Console.ReadLine() ?? "";
+`,
+      examples: [{ stdin: "10\n-3 5\nABABAB", out: "A writes 7\nB writes 15\nstock 15, should be 12" }, { stdin: "10\n-3 5\nBBBAAA", out: "B writes 15\nA writes 12\nstock 12" }],
+      hidden: [{ stdin: "0\n1 1 1\nABCABCCBA", out: "C writes 1\nB writes 1\nA writes 1\nstock 1, should be 3" }, { stdin: "4\n6\nAAAAA", out: "A writes 10\nstock 10" }, { stdin: "5\n1 -1\nAABBAB", out: "A writes 6\nB writes 4\nstock 4, should be 5" }],
+      rules: [uses(/yield\s+return/, "Write a till as an iterator: one yield return for each step.", "yield"), uses(/MoveNext\s*\(/, "Give a till its turn with MoveNext().", "turn")],
+      hints: ["int stock is shared by all; IEnumerator<string> Till(int change) is a local function with its own int mine.", "Steps: int mine = stock; yield return \"\"; mine += change; yield return \"\"; stock = mine; yield return $\"writes {mine}\";", "int target = stock + changes.Sum(); before you start. In the loop, print only when MoveNext() is true and Current is not empty."],
+      answer: C`int stock = int.Parse(Console.ReadLine() ?? "0");
+int[] changes = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
+string order = Console.ReadLine() ?? "";
+int target = stock + changes.Sum();
+var tills = changes.Select(Till).ToArray();
+foreach (char who in order)
+{
+    var till = tills[who - 'A'];
+    if (till.MoveNext() && till.Current != "") Console.WriteLine($"{who} {till.Current}");
+}
+Console.WriteLine(stock == target ? $"stock {stock}" : $"stock {stock}, should be {target}");
+
+IEnumerator<string> Till(int change)
+{
+    int mine = stock;
+    yield return "";
+    mine += change;
+    yield return "";
+    stock = mine;
+    yield return $"writes {mine}";
+}` },
+    "D2.3-orders": { lesson: "D2.3", title: "How many orders oversell?", tier: "stretch", minutes: 35, concepts: ["every-order", "check-then-act"],
+      statement: ["A shop has T tickets and N buyers (N is at most 3), and no lock. A buyer has two steps: look whether `tickets > 0`, then, if it was so, take one.", "Read T and N on one line. Try **every** order of the buyers' steps, with a fresh shop for each. The letters are A, B, C, and every buyer has exactly two turns.", "Print how many orders there are, and how many of them oversell (the tickets go below 0). Then print the first bad order in alphabetical order, or `safe` if there is none."],
+      starter: C`string[] w = (Console.ReadLine() ?? "").Split(' ');
+int start = int.Parse(w[0]), buyers = int.Parse(w[1]);
+`,
+      examples: [{ stdin: "1 2", out: "6 orders, 4 oversell\nfirst: ABAB" }, { stdin: "2 2", out: "6 orders, 0 oversell\nsafe" }],
+      hidden: [{ stdin: "1 3", out: "90 orders, 72 oversell\nfirst: ABABCC" }, { stdin: "2 3", out: "90 orders, 72 oversell\nfirst: AABCBC" }, { stdin: "1 1", out: "1 orders, 0 oversell\nsafe" }],
+      rules: [uses(/yield\s+return/, "A buyer is an iterator with two steps.", "yield"), uses(/MoveNext\s*\(/, "Give the turns with MoveNext().", "turn")],
+      hints: ["Orders(int[] left): when every number is 0, yield \"\". Otherwise, for each i with left[i] > 0: left[i]--, then for each rest in Orders(left) yield (char)('A' + i) + rest, then left[i]++.", "For each order: int tickets = start; make the buyers' iterators; give the turns. Declare tickets and the buyer's local function inside the loop, so each order starts fresh.", "Orders built this way come out in alphabetical order, so the first bad one you meet is the one to print."],
+      answer: C`string[] w = (Console.ReadLine() ?? "").Split(' ');
+int start = int.Parse(w[0]), buyers = int.Parse(w[1]);
+int all = 0, bad = 0;
+string first = "";
+foreach (string order in Orders(Enumerable.Repeat(2, buyers).ToArray()))
+{
+    int tickets = start;
+    var walks = Enumerable.Range(0, buyers).Select(_ => Buy()).ToArray();
+    foreach (char who in order) walks[who - 'A'].MoveNext();
+    all++;
+    if (tickets < 0)
+    {
+        bad++;
+        if (first == "") first = order;
+    }
+
+    IEnumerator<int> Buy()
+    {
+        bool free = tickets > 0;
+        yield return 1;
+        if (free) tickets--;
+        yield return 2;
+    }
+}
+Console.WriteLine($"{all} orders, {bad} oversell");
+Console.WriteLine(bad == 0 ? "safe" : $"first: {first}");
+
+static IEnumerable<string> Orders(int[] left)
+{
+    if (left.All(n => n == 0)) { yield return ""; yield break; }
+    for (int i = 0; i < left.Length; i++)
+    {
+        if (left[i] == 0) continue;
+        left[i]--;
+        foreach (string rest in Orders(left)) yield return (char)('A' + i) + rest;
+        left[i]++;
+    }
+}` },
+    "D2.3-approve": { lesson: "D2.3", title: "Approved, but too late", tier: "core", minutes: 25, concepts: ["check-then-act"],
+      statement: ["The starter pays out from one budget. `PayAsync` checks the budget, then awaits the manager's yes or no, then takes the money. Two requests can both pass the check, and the budget goes below 0.", "Repair `PayAsync` so that there is no gap between the check and the taking: take the money **before** the `await`, and put it back if the answer is no. Change nothing else.", "Commands: `ask NAME AMOUNT`, `yes NAME`, `no NAME`. A request that does not fit is refused at once."],
+      starter: C`int budget = int.Parse(Console.ReadLine() ?? "0");
+var answers = new Dictionary<string, TaskCompletionSource<bool>>();
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    if (w[0] == "ask")
+    {
+        answers[w[1]] = new TaskCompletionSource<bool>();
+        _ = PayAsync(w[1], int.Parse(w[2]), answers[w[1]].Task);
+    }
+    else answers[w[1]].TrySetResult(w[0] == "yes");
+}
+Console.WriteLine($"budget {budget}");
+
+async Task PayAsync(string name, int amount, Task<bool> manager)
+{
+    if (amount > budget) { Console.WriteLine($"{name}: refused"); return; }
+    if (await manager)
+    {
+        budget -= amount;
+        Console.WriteLine($"{name}: paid {amount}");
+    }
+    else Console.WriteLine($"{name}: not approved");
+}
+`,
+      examples: [{ stdin: "100\nask Ann 70\nask Bo 60\nyes Ann\nyes Bo", out: "Bo: refused\nAnn: paid 70\nbudget 30" }],
+      hidden: [{ stdin: "100\nask Ann 70\nno Ann\nask Bo 60\nyes Bo", out: "Ann: not approved\nBo: paid 60\nbudget 40" }, { stdin: "50\nask A 20\nask B 30\nask C 1\nno A\nask D 20\nyes D\nyes B", out: "C: refused\nA: not approved\nD: paid 20\nB: paid 30\nbudget 0" }],
+      rules: [uses(/await\s+manager/, "Keep the await for the manager's answer.", "await"), noUse(/Task\.Delay|Task\.Run/, "No delays and no other threads.")],
+      hints: ["The gap is the await. Which line must move so that the check and the act stand next to each other?", "if (amount > budget) refuse; then budget -= amount; at once. The money is now reserved.", "After the await: yes, print paid. No, budget += amount; and print not approved."],
+      answer: C`int budget = int.Parse(Console.ReadLine() ?? "0");
+var answers = new Dictionary<string, TaskCompletionSource<bool>>();
+while (Console.ReadLine() is string line)
+{
+    string[] w = line.Split(' ');
+    if (w[0] == "ask")
+    {
+        answers[w[1]] = new TaskCompletionSource<bool>();
+        _ = PayAsync(w[1], int.Parse(w[2]), answers[w[1]].Task);
+    }
+    else answers[w[1]].TrySetResult(w[0] == "yes");
+}
+Console.WriteLine($"budget {budget}");
+
+async Task PayAsync(string name, int amount, Task<bool> manager)
+{
+    if (amount > budget) { Console.WriteLine($"{name}: refused"); return; }
+    budget -= amount;
+    if (await manager) Console.WriteLine($"{name}: paid {amount}");
+    else
+    {
+        budget += amount;
+        Console.WriteLine($"{name}: not approved");
+    }
+}` }
+  }, cards: {
+    "uD23-lost": { title: "Is an update lost?", lesson: "D2.3", concepts: ["lost-update"], kind: "predict",
+      vary: function (r, n) {
+        var s = 10 * (1 + r(5)), a = 1 + r(9), b = 1 + r(9), order = ["AABB", "ABAB", "ABBA", "BABA", "BBAA", "BAAB"][n % 6];
+        return { prompt: "What does this print?", label: "start " + s + ", order " + order, params: [],
+          src: "int score = " + s + ";\nRun(\"" + order + "\", Add(" + a + "), Add(" + b + "));\nConsole.WriteLine(score);\n\nIEnumerator<string> Add(int n)\n{\n    int seen = score;\n    yield return $\"reads {seen}\";\n    score = seen + n;\n    yield return $\"writes {score}\";\n}\n\n" + RUN,
+          hint: "The last write decides. What had that thread read?" };
+      } },
+    "uD23-check": { title: "Who gets the last one?", lesson: "D2.3", concepts: ["check-then-act"], kind: "predict",
+      vary: function (r, n) {
+        var left = 1 + r(2), three = n % 2 === 0, order = three ? pick(r, ["ABCABC", "AABCBC", "ABACBC", "ABBACC"]) : pick(r, ["AABB", "ABAB", "ABBA"]);
+        return { prompt: "What does this print?", label: left + " left, order " + order, params: [],
+          src: "int left = " + left + ";\nvar buyers = new[] { Buy()" + (three ? ", Buy(), Buy()" : ", Buy()") + " };\nforeach (char who in \"" + order + "\") buyers[who - 'A'].MoveNext();\nConsole.WriteLine(left);\n\nIEnumerator<int> Buy()\n{\n    bool some = left > 0;\n    yield return 1;\n    if (some) left--;\n    yield return 2;\n}",
+          hint: "A buyer's first turn only looks. Its second turn acts on what it saw then, not on what is true now." };
+      } },
+    "uD23-orders": { title: "Count the orders that fail", lesson: "D2.3", concepts: ["every-order"], kind: "write",
+      vary: function (r, n) {
+        var k = pick(r, [["doubles x", "x * 2", "seen * 2"], ["adds 3 to x", "x + 3", "seen + 3"], ["takes 1 from x", "x - 1", "seen - 1"]]);
+        var f = { "seen * 2": function (v) { return v * 2; }, "seen + 3": function (v) { return v + 3; }, "seen - 1": function (v) { return v - 1; } }[k[2]];
+        var starts = [1, 5, 8];
+        return { prompt: "Two threads each do one thing: it " + k[0] + ". A thread's first step reads x, its second writes the result. Read the start value of x. Try all the orders that `Orders(2, 2)` gives, with a fresh x each time, and print how many of them give the wrong end value, as `W wrong of N`.",
+          label: "each thread " + k[0], params: [k[0]],
+          starter: "int start = int.Parse(Console.ReadLine() ?? \"0\");\n\n" + ORDERS + "\n",
+          cases: starts.map(function (s) { var good = f(f(s)), once = f(s); return { stdin: String(s), out: (good === once ? 0 : 4) + " wrong of 6" }; }),
+          rules: [uses(/Orders\s*\(\s*2\s*,\s*2\s*\)[\s\S]*Orders|foreach[\s\S]*Orders\s*\(\s*2\s*,\s*2\s*\)/, "Loop over Orders(2, 2).", "orders"), uses(/MoveNext\s*\(/, "Give the turns with MoveNext().", "turn")],
+          hint: "Inside the loop: int x = start; two iterators; one MoveNext for each letter. The right end value is the one you get when a thread finishes before the other starts.",
+          answer: "int start = int.Parse(Console.ReadLine() ?? \"0\");\nint wrong = 0, all = 0, good = 0;\nforeach (string order in Orders(2, 2))\n{\n    int x = start;\n    var threads = new[] { Work(), Work() };\n    foreach (char who in order) threads[who - 'A'].MoveNext();\n    if (all++ == 0) good = x;\n    if (x != good) wrong++;\n\n    IEnumerator<int> Work()\n    {\n        int seen = x;\n        yield return 1;\n        x = " + k[2] + ";\n        yield return 2;\n    }\n}\nConsole.WriteLine($\"{wrong} wrong of {all}\");\n\n" + ORDERS };
+      } },
+    "uD23-torn": { title: "What does the reader see?", lesson: "D2.3", concepts: ["torn-read"], kind: "predict",
+      vary: function (r, n) {
+        var k = pick(r, [["home", "away"], ["width", "height"], ["left", "right"]]), a = 1 + r(5), b = 6 + r(4), order = ["ABA", "AAB", "BAA"][n % 3];
+        return { prompt: "What does this print?", label: k[0] + " and " + k[1] + ", order " + order, params: [],
+          src: "int " + k[0] + " = " + a + ", " + k[1] + " = " + b + ";\nRun(\"" + order + "\", Swap(), Read());\n\nIEnumerator<string> Swap()\n{\n    int old = " + k[0] + ";\n    " + k[0] + " = " + k[1] + ";\n    yield return \"sets " + k[0] + "\";\n    " + k[1] + " = old;\n    yield return \"sets " + k[1] + "\";\n}\n\nIEnumerator<string> Read()\n{\n    yield return $\"sees {" + k[0] + "} and {" + k[1] + "}\";\n}\n\n" + RUN,
+          hint: "Between the two writes, one variable has its new value and the other still has its old one." };
+      } }
+  } });
 })();
