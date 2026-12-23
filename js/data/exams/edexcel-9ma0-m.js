@@ -566,4 +566,163 @@
     ]
   };
 
+  /* ================= M7.4 Calculus in kinematics ================= */
+  L["M7.4"] = {
+    archetypes: [
+      { id: "m.calculus-1d",
+        rules: [
+          "Acceleration depends on $t$, so use calculus, not suvat: differentiate $s \\to v \\to a$, integrate $a \\to v \\to s$.",
+          "Every indefinite integral needs $+\\,c$, found from a given time and value. \"From rest at $O$\" gives two of them.",
+          "At rest: solve $v = 0$. Greatest or least velocity: solve $a = 0$.",
+          "Total distance: find the times when $v = 0$ inside the interval, integrate each piece separately, then add the sizes.",
+          "If the question says you must show all stages of your working, the integrated expression and the substituted limits must be on the page."],
+        traps: [
+          {text: "One integral straight across a turning point: that gives a displacement."},
+          {text: "Assuming that $v = 0$ always means a change of direction. The sign of $v$ must change too."},
+          {text: "Using $s = ut + \\frac{1}{2}at^2$ when $a$ contains $t$: M0."},
+          {text: "Working in degrees when $v$ contains $\\sin$ or $\\cos$: calculus needs radians."}],
+        variations: [
+          { v: "A", t: "At rest twice, then the total distance", m: 9,
+            q: "A particle $P$ moves along a straight line. At time $t$ seconds, $t \\ge 0$, its velocity is $v = 3t^2 - 21t + 30$ m s$^{-1}$. (a) Find the values of $t$ when $P$ is instantaneously at rest. (2) (b) Find the acceleration of $P$ at the later of these times. (2) (c) Find the total distance travelled by $P$ in the interval $0 \\le t \\le 5$. (5)",
+            steps: [
+              ["(a) $3(t - 2)(t - 5) = 0$", "M1", "Sets $v = 0$ and solves"],
+              ["$t = 2$ and $t = 5$", "A1", ""],
+              ["(b) $a = 6t - 21$", "M1", "Differentiates"],
+              ["$t = 5$: $a = 9$ m s$^{-2}$", "A1", ""],
+              ["(c) $s = t^3 - \\frac{21}{2}t^2 + 30t$", "M1 A1", "Integrates", {x: [0, 5.8], y: [-10, 36], w: 460, h: 210, axes: {x: "t (s)", y: "v (m s⁻¹)", xt: [2, 5], yt: [30]}, items: [{shade: {fn: "3*x^2-21*x+30", from: 0, to: 2}, c: "accent", alpha: 0.2}, {shade: {fn: "3*x^2-21*x+30", from: 2, to: 5}, c: "accent2", alpha: 0.25}, {fn: "3*x^2-21*x+30", from: 0, to: 5.2, c: "accent", w: 2.4}, {text: [0.55, 8], t: "26", c: "accent", b: true, size: 12}, {text: [3.5, -3.6], t: "13.5", c: "accent2", b: true, size: 12}], cap: "$P$ turns round at $t = 2$, so the two areas are added."}],
+              ["$0$ to $2$: $8 - 42 + 60 = 26$ m", "M1", "Splits at $t = 2$"],
+              ["$2$ to $5$: $12.5 - 26 = -13.5$ m", "A1", "$s = 12.5$ when $t = 5$"],
+              ["$26 + 13.5 = 39.5$ m", "A1", ""]],
+            trap: "12.5 m is only the displacement after 5 seconds." },
+          { v: "B", t: "From an acceleration: greatest speed and return", m: 8,
+            q: "A particle starts from rest at a point $O$ and moves along a straight line. At time $t$ seconds, $t \\ge 0$, its acceleration is $(8 - 2t)$ m s$^{-2}$. (a) Find the greatest velocity of the particle. (4) (b) Find the value of $t$, $t > 0$, when the particle returns to $O$. (4)",
+            steps: [
+              ["(a) $v = 8t - t^2 + c$, and $v = 0$ at $t = 0$ gives $c = 0$", "M1 A1", "The constant must be considered"],
+              ["Greatest when $8 - 2t = 0$, $t = 4$", "M1", "$a = 0$"],
+              ["$v = 32 - 16 = 16$ m s$^{-1}$", "A1", ""],
+              ["(b) $s = 4t^2 - \\frac{t^3}{3}$", "M1 A1ft", "Integrates their $v$; the constant is 0 at $O$"],
+              ["$t^2\\left(4 - \\frac{t}{3}\\right) = 0$", "M1", "$s = 0$, not $v = 0$"],
+              ["$t = 12$", "A1", ""]] },
+          { v: "C", t: "Square roots, exact, no calculator", m: 7,
+            q: "In this question you must show all stages of your working. Solutions relying entirely on calculator technology are not acceptable. A particle moves along a straight line. At time $t$ seconds, $0 \\le t \\le 36$, its velocity is $v = 6\\sqrt{t} - t$ m s$^{-1}$. (a) Find the greatest velocity of the particle. (4) (b) Find the exact distance travelled by the particle between $t = 1$ and $t = 4$. (3)",
+            steps: [
+              ["(a) $\\frac{\\mathrm{d}v}{\\mathrm{d}t} = 3t^{-\\frac{1}{2}} - 1$", "M1 A1", "Differentiates $6t^{\\frac{1}{2}}$"],
+              ["$3t^{-\\frac{1}{2}} = 1$, so $\\sqrt{t} = 3$ and $t = 9$", "M1", "Solves $a = 0$"],
+              ["$v = 18 - 9 = 9$ m s$^{-1}$", "A1", ""],
+              ["(b) $\\int_1^4 \\left(6t^{\\frac{1}{2}} - t\\right)\\mathrm{d}t = \\left[4t^{\\frac{3}{2}} - \\frac{t^2}{2}\\right]_1^4$", "M1 A1", "$v > 0$ here, so distance = displacement"],
+              ["$(32 - 8) - \\left(4 - \\frac{1}{2}\\right) = \\frac{41}{2}$ m", "A1", "20.5 with the limits seen"]] },
+          { v: "D", t: "A trigonometric velocity", m: 8,
+            q: "A small bead moves along a straight wire. It is at the point $O$ at time $t = 0$. At time $t$ seconds, $0 \\le t \\le \\pi$, its velocity is $v = 4\\sin 2t$ m s$^{-1}$. (a) Find the acceleration of the bead when $t = \\frac{\\pi}{3}$. (2) (b) Find an expression for the displacement of the bead from $O$ at time $t$. (3) (c) Find the total distance travelled by the bead for $0 \\le t \\le \\pi$. (3)",
+            steps: [
+              ["(a) $a = 8\\cos 2t$", "M1", "Chain rule"],
+              ["$8\\cos\\frac{2\\pi}{3} = -4$ m s$^{-2}$", "A1", "Radians"],
+              ["(b) $s = -2\\cos 2t + c$", "M1 A1", ""],
+              ["$t = 0$, $s = 0$: $c = 2$, so $s = 2 - 2\\cos 2t$", "A1", "$c$ is NOT 0 here"],
+              ["(c) $v = 0$ inside the interval at $t = \\frac{\\pi}{2}$", "M1", "The bead turns round"],
+              ["$s = 4$ when $t = \\frac{\\pi}{2}$ and $s = 0$ when $t = \\pi$", "A1", ""],
+              ["$4 + 4 = 8$ m", "A1", "The displacement is 0"]] },
+          { v: "E", t: "An exponential velocity", m: 8,
+            q: "A stone sinks from rest in deep oil. At time $t$ seconds, $t \\ge 0$, its velocity is modelled by $v = 12 - 12e^{-\\frac{t}{4}}$ m s$^{-1}$. (a) State the value that $v$ approaches as $t$ becomes large. (1) (b) Find the exact value of $t$ when the acceleration of the stone is 1 m s$^{-2}$. (4) (c) Find the exact distance the stone moves in the first 4 seconds. (3)",
+            steps: [
+              ["(a) 12", "B1", "$e^{-\\frac{t}{4}} \\to 0$"],
+              ["(b) $a = 3e^{-\\frac{t}{4}}$", "M1 A1", "$-12 \\times -\\frac{1}{4}$"],
+              ["$e^{-\\frac{t}{4}} = \\frac{1}{3}$, so $-\\frac{t}{4} = \\ln\\frac{1}{3}$", "M1", "Takes logs"],
+              ["$t = 4\\ln 3$", "A1", "Accept $\\ln 81$"],
+              ["(c) $\\int_0^4 \\left(12 - 12e^{-\\frac{t}{4}}\\right)\\mathrm{d}t = \\left[12t + 48e^{-\\frac{t}{4}}\\right]_0^4$", "M1 A1", ""],
+              ["$48 + 48e^{-1} - 48 = \\frac{48}{e}$ m", "A1", "17.7 m as a check only; exact is asked for"]] }
+        ] },
+      { id: "m.calculus-vector",
+        rules: [
+          "Differentiate or integrate the $\\mathbf{i}$ and $\\mathbf{j}$ components separately. The answer is a vector and must keep its $\\mathbf{i}$ and $\\mathbf{j}$.",
+          "The constant of integration is a VECTOR, $\\mathbf{c} = c_1\\mathbf{i} + c_2\\mathbf{j}$, found from a given position or velocity.",
+          "Speed is $|\\mathbf{v}|$; distance from $O$ is $|\\mathbf{r}|$; force is $\\mathbf{F} = m\\mathbf{a}$.",
+          "Parallel to $\\mathbf{i}$: the $\\mathbf{j}$-component is zero. In the direction of $p\\mathbf{i} + q\\mathbf{j}$: the components are in the ratio $p : q$, with the same signs as $p$ and $q$."],
+        traps: [
+          {text: "Putting $\\mathbf{c} = \\mathbf{0}$ because the time is small, when the given position is not at $t = 0$."},
+          {text: "Finding the distance between two times from $|\\mathbf{r}|$ at the later time only."},
+          {text: "Adding the components to find a speed. It is $\\sqrt{x^2 + y^2}$."}],
+        variations: [
+          { v: "A", t: "Differentiate twice", m: 9,
+            q: "At time $t$ seconds, $t \\ge 0$, a particle $P$ has position vector $\\mathbf{r} = (t^3 - 4t)\\mathbf{i} + (5t - 2t^2)\\mathbf{j}$ metres. Find (a) the speed of $P$ when $t = 2$, (4) (b) the value of $t$ when $P$ is moving parallel to $\\mathbf{i}$, (2) (c) the value of $t$ when the magnitude of the acceleration of $P$ is 5 m s$^{-2}$. (3)",
+            steps: [
+              ["(a) $\\mathbf{v} = (3t^2 - 4)\\mathbf{i} + (5 - 4t)\\mathbf{j}$", "M1 A1", "Differentiates each component"],
+              ["$t = 2$: $8\\mathbf{i} - 3\\mathbf{j}$, speed $\\sqrt{8^2 + 3^2}$", "M1", "Pythagoras on the velocity"],
+              ["$= 8.54$ m s$^{-1}$", "A1", "awrt 8.5, or $\\sqrt{73}$"],
+              ["(b) $5 - 4t = 0$", "M1", "$\\mathbf{j}$-component of $\\mathbf{v}$ is zero"],
+              ["$t = 1.25$", "A1", ""],
+              ["(c) $\\mathbf{a} = 6t\\mathbf{i} - 4\\mathbf{j}$", "B1ft", ""],
+              ["$(6t)^2 + 4^2 = 25$", "M1", ""],
+              ["$t = 0.5$", "A1", "Positive root only"]] },
+          { v: "B", t: "Integrate an acceleration", m: 9,
+            q: "A particle $P$ of mass 0.5 kg moves in a plane. At time $t$ seconds, $t \\ge 0$, its acceleration is $\\left((2t - 3)\\mathbf{i} + 3t^{\\frac{1}{2}}\\mathbf{j}\\right)$ m s$^{-2}$. When $t = 0$ its velocity is $(-4\\mathbf{i} + 2\\mathbf{j})$ m s$^{-1}$. (a) Find the velocity of $P$ at time $t$. (4) (b) Find the value of $t$ when $P$ is moving in a direction perpendicular to $\\mathbf{i}$. (2) (c) Find the magnitude of the resultant force on $P$ at this time. (3)",
+            steps: [
+              ["(a) $\\mathbf{v} = (t^2 - 3t)\\mathbf{i} + 2t^{\\frac{3}{2}}\\mathbf{j} + \\mathbf{c}$", "M1 A1", "Integrates both components"],
+              ["$\\mathbf{c} = -4\\mathbf{i} + 2\\mathbf{j}$", "M1", "Uses the velocity at $t = 0$"],
+              ["$\\mathbf{v} = (t^2 - 3t - 4)\\mathbf{i} + \\left(2t^{\\frac{3}{2}} + 2\\right)\\mathbf{j}$", "A1", ""],
+              ["(b) $t^2 - 3t - 4 = 0$", "M1", "$\\mathbf{i}$-component zero"],
+              ["$(t - 4)(t + 1) = 0$, so $t = 4$", "A1", "Rejects $t = -1$"],
+              ["(c) $\\mathbf{a} = 5\\mathbf{i} + 6\\mathbf{j}$", "B1", ""],
+              ["$|\\mathbf{F}| = 0.5\\sqrt{5^2 + 6^2}$", "M1", "$|\\mathbf{F}| = m|\\mathbf{a}|$"],
+              ["$= 3.91$ N", "A1", "awrt 3.9"]] },
+          { v: "C", t: "A position that is not at t = 0", m: 9,
+            q: "[In this question $\\mathbf{i}$ and $\\mathbf{j}$ are unit vectors due east and due north.] At time $t$ seconds, $t \\ge 0$, the velocity of a particle $P$ is $\\left((3t^2 - 2)\\mathbf{i} + (8 - 2t)\\mathbf{j}\\right)$ m s$^{-1}$. When $t = 1$ the position vector of $P$ relative to a fixed origin $O$ is $(2\\mathbf{i} + 3\\mathbf{j})$ m. (a) Find the position vector of $P$ at time $t$. (4) (b) Find the distance of $P$ from $O$ when $t = 2$. (2) (c) Find the bearing on which $P$ is moving when $t = 2$. (3)",
+            steps: [
+              ["(a) $\\mathbf{r} = (t^3 - 2t)\\mathbf{i} + (8t - t^2)\\mathbf{j} + \\mathbf{c}$", "M1 A1", ""],
+              ["$t = 1$: $-\\mathbf{i} + 7\\mathbf{j} + \\mathbf{c} = 2\\mathbf{i} + 3\\mathbf{j}$, so $\\mathbf{c} = 3\\mathbf{i} - 4\\mathbf{j}$", "M1", "$\\mathbf{c}$ is not the given position"],
+              ["$\\mathbf{r} = (t^3 - 2t + 3)\\mathbf{i} + (8t - t^2 - 4)\\mathbf{j}$", "A1", ""],
+              ["(b) $t = 2$: $7\\mathbf{i} + 8\\mathbf{j}$, distance $\\sqrt{7^2 + 8^2}$", "M1", ""],
+              ["$= 10.6$ m", "A1", "awrt 10.6, or $\\sqrt{113}$"],
+              ["(c) $\\mathbf{v} = 10\\mathbf{i} + 4\\mathbf{j}$", "B1", "Direction of motion comes from $\\mathbf{v}$"],
+              ["$\\tan^{-1}\\frac{10}{4}$", "M1", "Angle from north"],
+              ["$= 068°$", "A1", "awrt 068°"]],
+            trap: "$7\\mathbf{i} + 8\\mathbf{j}$ gives 041°, the bearing of $P$ from $O$, not its direction of motion." },
+          { v: "D", t: "A force that changes with time", m: 9,
+            q: "A particle $P$ of mass 0.5 kg starts from rest at the origin $O$. At time $t$ seconds, $t \\ge 0$, the only force acting on $P$ is $(1.25t\\mathbf{i} + 3\\mathbf{j})$ N. (a) Find the value of $t$ when the magnitude of the force is 5 N. (3) (b) Find the distance of $P$ from $O$ at this time. (6)",
+            steps: [
+              ["(a) $(1.25t)^2 + 3^2 = 5^2$", "M1 A1", ""],
+              ["$1.25t = 4$, so $t = 3.2$", "A1", ""],
+              ["(b) $\\mathbf{a} = \\frac{1}{0.5}\\mathbf{F} = 2.5t\\mathbf{i} + 6\\mathbf{j}$", "B1", "$\\mathbf{F} = m\\mathbf{a}$"],
+              ["$\\mathbf{v} = 1.25t^2\\mathbf{i} + 6t\\mathbf{j}$", "M1 A1", "From rest, so no constant"],
+              ["$\\mathbf{r} = \\frac{5t^3}{12}\\mathbf{i} + 3t^2\\mathbf{j}$", "M1", "Integrates again; at $O$ when $t = 0$"],
+              ["$t = 3.2$: $13.65\\ldots\\mathbf{i} + 30.72\\mathbf{j}$, so $\\sqrt{13.65\\ldots^2 + 30.72^2}$", "M1", ""],
+              ["$= 33.6$ m", "A1", "awrt 33.6"]] }
+        ] }
+    ],
+    practice: [
+      [1, 5, "A particle $P$ moves along a straight line. At time $t$ seconds, $t \\ge 0$, its displacement from a fixed point $O$ is $s = 2t^3 - 15t^2 + 24t$ metres.", [], { parts: [
+        [3, "Find the values of $t$ when $P$ is instantaneously at rest.", ["M1: $v = 6t^2 - 30t + 24$", "M1: $6(t - 1)(t - 4) = 0$", "A1: $t = 1$ and $t = 4$"]],
+        [2, "Find the acceleration of $P$ when $t = 4$.", ["M1: $a = 12t - 30$", "A1: 18 m s$^{-2}$"]]],
+        arch: "m.calculus-1d"}],
+      [1, 5, "At time $t$ seconds, $t \\ge 0$, a particle has position vector $\\mathbf{r} = (t^3 - 2t^2)\\mathbf{i} + (t^3 - 5)\\mathbf{j}$ metres.", [], { parts: [
+        [3, "Find the velocity of the particle when $t = 2$.", ["M1: differentiates both components", "A1: $(3t^2 - 4t)\\mathbf{i} + 3t^2\\mathbf{j}$", "A1: $(4\\mathbf{i} + 12\\mathbf{j})$ m s$^{-1}$"]],
+        [2, "Find the acceleration of the particle when $t = 2$.", ["M1: $(6t - 4)\\mathbf{i} + 6t\\mathbf{j}$", "A1: $(8\\mathbf{i} + 12\\mathbf{j})$ m s$^{-2}$"]]],
+        arch: "m.calculus-vector"}],
+      [2, 9, "A particle $P$ moves along a straight line. At time $t$ seconds, $t \\ge 0$, its velocity is $v = t^2 - 9t + 14$ m s$^{-1}$.", [], { parts: [
+        [3, "Find the least velocity of $P$.", ["M1: $2t - 9 = 0$, or completes the square", "A1: $t = 4.5$", "A1: $-6.25$ m s$^{-1}$"]],
+        [6, "Find the total distance travelled by $P$ in the interval $0 \\le t \\le 5$.", ["M1: $(t - 2)(t - 7) = 0$", "A1: $P$ turns round at $t = 2$ only, in this interval", "M1: $\\frac{t^3}{3} - \\frac{9t^2}{2} + 14t$", "A1: $\\frac{38}{3}$ for $0 \\le t \\le 2$", "M1: $\\frac{38}{3} + \\frac{27}{2}$, with the second part made positive", "A1: $\\frac{157}{6} = 26.2$ m (awrt 26.2)"]]],
+        arch: "m.calculus-1d"}],
+      [2, 8, "A car starts from rest at a set of traffic lights and moves along a straight road. For $0 \\le t \\le 18$ its acceleration at time $t$ seconds is $\\left(3 - \\frac{t}{6}\\right)$ m s$^{-2}$. After 18 seconds it moves at a constant speed.", [], { parts: [
+        [3, "Show that the constant speed of the car is 27 m s$^{-1}$.", ["M1: $v = 3t - \\frac{t^2}{12} + c$", "A1: $c = 0$ because the car starts from rest", "A1*: $54 - 27 = 27$"]],
+        [5, "Find the total time the car takes to travel 1 km from the lights.", ["M1: $s = \\frac{3t^2}{2} - \\frac{t^3}{36}$", "A1: 324 m in the first 18 s", "M1: $324 + 27T = 1000$", "A1: $T = 25.03\\ldots$", "A1: 43 s (awrt 43.0)"]]],
+        arch: "m.calculus-1d"}],
+      [2, 9, "[In this question $\\mathbf{i}$ and $\\mathbf{j}$ are unit vectors due east and due north.] At time $t$ seconds, $t \\ge 0$, the velocity of a particle $P$ is $\\left(3t^{\\frac{1}{2}}\\mathbf{i} + (4 - t)\\mathbf{j}\\right)$ m s$^{-1}$.", [], { parts: [
+        [3, "Find the exact speed of $P$ when $t = 1$, and the bearing on which it is then moving.", ["M1: $3\\mathbf{i} + 3\\mathbf{j}$ and $\\sqrt{3^2 + 3^2}$", "A1: $3\\sqrt{2}$ m s$^{-1}$", "B1: 045°"]],
+        [6, "When $t = 0$ the position vector of $P$ relative to a fixed origin $O$ is $(-8\\mathbf{i} + \\mathbf{j})$ m. Find the distance of $P$ from $O$ at the instant when $P$ is moving due east.", ["M1: $2t^{\\frac{3}{2}}\\mathbf{i} + \\left(4t - \\frac{t^2}{2}\\right)\\mathbf{j} + \\mathbf{c}$", "A1: correct integration", "A1: $\\mathbf{c} = -8\\mathbf{i} + \\mathbf{j}$", "B1: moving due east when $t = 4$", "M1: $\\mathbf{r} = 8\\mathbf{i} + 9\\mathbf{j}$ and Pythagoras", "A1: 12.0 m (awrt), or $\\sqrt{145}$"]]],
+        arch: "m.calculus-vector"}],
+      [3, 9, "A particle $P$ moves along the $x$-axis. At time $t$ seconds, $t \\ge 0$, its displacement from the origin is $x = t^4 - 8t^3 + 18t^2$ metres.", [], { parts: [
+        [3, "Find the times when $P$ is instantaneously at rest.", ["M1: $\\frac{\\mathrm{d}x}{\\mathrm{d}t} = 4t^3 - 24t^2 + 36t$", "M1: $4t(t - 3)^2 = 0$", "A1: $t = 0$ and $t = 3$"]],
+        [2, "Explain why $P$ never changes its direction of motion.", ["M1: $(t - 3)^2 \\ge 0$ and $t \\ge 0$", "A1: so $v \\ge 0$ for all $t \\ge 0$, and the sign of $v$ does not change at $t = 3$"]],
+        [4, "Find the greatest speed of $P$ in the interval $0 \\le t \\le 3$.", ["M1: $\\frac{\\mathrm{d}v}{\\mathrm{d}t} = 12t^2 - 48t + 36$", "M1: $12(t - 1)(t - 3) = 0$", "A1: $t = 1$ (at $t = 3$ the speed is 0)", "A1: 16 m s$^{-1}$"]]],
+        arch: "m.calculus-1d"}],
+      [3, 8, "At time $t$ seconds, $t \\ge 0$, the position vector of a particle $P$ relative to a fixed origin $O$ is $\\mathbf{r} = t^2\\mathbf{i} + \\left(\\frac{t^3}{3} - 4t\\right)\\mathbf{j}$ metres. When $t = T$, where $T > 0$, the acceleration of $P$ is perpendicular to its velocity.", [], { parts: [
+        [6, "Show that $T = \\sqrt{2}$.", ["M1: $\\mathbf{v} = 2t\\mathbf{i} + (t^2 - 4)\\mathbf{j}$", "A1: correct $\\mathbf{v}$", "A1: $\\mathbf{a} = 2\\mathbf{i} + 2t\\mathbf{j}$", "M1: perpendicular, so $2t \\times 2 + (t^2 - 4) \\times 2t = 0$ (oe with gradients)", "A1: $2t^3 - 4t = 0$", "A1*: $T > 0$, so $T^2 = 2$ and $T = \\sqrt{2}$"]],
+        [2, "Find the exact speed of $P$ when $t = T$.", ["M1: $\\sqrt{(2\\sqrt{2})^2 + (-2)^2}$", "A1: $2\\sqrt{3}$ m s$^{-1}$"]]],
+        arch: "m.calculus-vector"}],
+      [3, 8, "A particle $P$ of mass 3 kg moves under the action of a single force $(6t\\mathbf{i} - 12\\mathbf{j})$ N, where $t$ seconds is the time, $t \\ge 0$. When $t = 0$ the velocity of $P$ is $(\\mathbf{i} + 8\\mathbf{j})$ m s$^{-1}$.", [], { parts: [
+        [4, "Find the velocity of $P$ at time $t$.", ["M1: $\\mathbf{a} = 2t\\mathbf{i} - 4\\mathbf{j}$", "M1: integrates: $t^2\\mathbf{i} - 4t\\mathbf{j} + \\mathbf{c}$", "A1: correct integration", "A1: $(1 + t^2)\\mathbf{i} + (8 - 4t)\\mathbf{j}$"]],
+        [4, "Find the magnitude of the displacement of $P$ from its starting point at the instant when it is moving parallel to $\\mathbf{i}$.", ["B1: $t = 2$", "M1: $\\left(t + \\frac{t^3}{3}\\right)\\mathbf{i} + (8t - 2t^2)\\mathbf{j}$", "A1: $\\frac{14}{3}\\mathbf{i} + 8\\mathbf{j}$", "A1: 9.26 m (awrt 9.3)"]]],
+        arch: "m.calculus-vector"}]
+    ]
+  };
+
 })();
