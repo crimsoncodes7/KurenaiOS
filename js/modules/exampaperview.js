@@ -400,7 +400,7 @@
     var rec = KOS.attempts ? KOS.attempts.begin({ kind: "paper", aid: a.id, title: paper.title, board: bp.board || a.board, paper: a.preset,
       seed: paper.seed, started: now, allowedMs: Math.round(paper.allowed * 60000), budget: bp.perMark,
       parts: paper.questions.map(function (q) { return { id: String(q.n), label: "Q" + q.n, marks: q.marks, topic: (q.refs && q.refs[0]) || q.ref || "", command: "" }; }) }) : null;
-    if (rec) KOS.attempts.open(rec, "1", now);
+    if (rec) KOS.attempts.open(rec, String(paper.questions[0].n), now);
     saveSess({ aid: a.id, seed: paper.seed, started: now, paused: null, pausedMs: 0, breaks: 0, cur: 1, flags: {}, spent: {}, enteredAt: now, rec: rec });
     U().announce("Timed. " + hm(paper.allowed) + ". Question 1 of " + paper.questions.length + ".");
     KOS.rerender();
@@ -420,7 +420,9 @@
       if (s.loadedAt) setTimeout(function () { KOS.ui.toast("Still timed: the clock kept running while the page was away."); }, 0);
       s.loadedAt = Date.now(); saveSess(s);
     }
-    var q = paper.questions[Math.max(0, Math.min(paper.questions.length - 1, (s.cur || 1) - 1))];
+    /* s.cur is a place in the paper, which is not always the question's
+       number: a mixed set keeps its numbers when a type is taken out */
+    var qs = paper.questions, at = Math.max(1, Math.min(qs.length, s.cur || 1)), q = qs[at - 1];
     var A = KOS.attempts, rec = s.rec || null;
     if (A && rec && !A.isLive(rec)) A.resume(rec);
     var rest = !!E().prefs().restBreaks, extra = bp.extra || 0;
@@ -448,17 +450,17 @@
       var now = Date.now();
       if (!s.paused) s.spent[q.n] = (s.spent[q.n] || 0) + (now - (s.enteredAt || now));
       s.cur = n; s.enteredAt = now;
-      if (A && rec) A.open(rec, String(n), now);
+      var nq = qs[n - 1];
+      if (A && rec) A.open(rec, String(nq.n), now);
       saveSess(s);
-      var nq = paper.questions[n - 1];
-      u.announce("Question " + n + " of " + paper.questions.length + ", " + u.plural(nq.marks, "mark") + ", budget " + Math.round(bp.perMark * nq.marks) + " minutes.");
+      u.announce("Question " + (nq.n === n ? n : nq.n + ", " + n) + " of " + paper.questions.length + ", " + u.plural(nq.marks, "mark") + ", budget " + Math.round(bp.perMark * nq.marks) + " minutes.");
       KOS.rerender();
     }
     function flag() { if (s.flags[q.n]) delete s.flags[q.n]; else s.flags[q.n] = 1; if (A && rec) A.flag(rec, String(q.n), !!s.flags[q.n]); saveSess(s); KOS.rerender(); }
-    var nav = el("div", { class: "k-ex-tnav", role: "group", "aria-label": "Questions", "data-ui": "exams.tnav" }, paper.questions.map(function (x) {
+    var nav = el("div", { class: "k-ex-tnav", role: "group", "aria-label": "Questions", "data-ui": "exams.tnav" }, paper.questions.map(function (x, i) {
       var st = x.n === q.n ? "cur" : s.flags[x.n] ? "flag" : s.spent[x.n] ? "done" : null;
       var lab = paper.format === "aqa" ? ("0" + x.n).slice(-2) : String(x.n);
-      return el("button", { type: "button", class: "k-ex-tnav-b", "data-state": st, "aria-current": x.n === q.n ? "true" : null, "aria-label": "Question " + x.n + (s.flags[x.n] ? ", flagged" : ""), text: lab, onclick: function () { if (x.n !== q.n) go(x.n); } });
+      return el("button", { type: "button", class: "k-ex-tnav-b", "data-state": st, "aria-current": x.n === q.n ? "true" : null, "aria-label": "Question " + x.n + (s.flags[x.n] ? ", flagged" : ""), text: lab, onclick: function () { if (x.n !== q.n) go(i + 1); } });
     }));
     var pauseB = u.btn(s.paused ? "▶ Resume" : "Ⅱ Pause", "sm", function () {
       var now = Date.now();
@@ -496,8 +498,8 @@
         return el("div", { class: "k-ex-tq-part", "data-ui": "exams.tpart" }, [partLabel(paper, q, p, j), partBody(p, ocr(paper)), el("span", { class: "k-mono k-ex-muted k-ex-tq-mk", text: marksTag(paper, p.marks) }),
           answerPad(a, paper, q, p, j, s)]);
       })));
-      col.appendChild(el("div", { class: "k-ex-inline" }, [q.n > 1 ? u.btn("‹ Question " + (q.n - 1), "sm", function () { go(q.n - 1); }) : null, el("span", { class: "k-ex-grow" }),
-        q.n < paper.questions.length ? u.btn("Question " + (q.n + 1) + " ›", "primary sm", function () { go(q.n + 1); }, { "data-ui": "exams.tnext" }) : u.btn("Finish", "primary sm", function () { endB.click(); })].filter(Boolean)));
+      col.appendChild(el("div", { class: "k-ex-inline" }, [at > 1 ? u.btn("‹ Question " + qs[at - 2].n, "sm", function () { go(at - 1); }) : null, el("span", { class: "k-ex-grow" }),
+        at < qs.length ? u.btn("Question " + qs[at].n + " ›", "primary sm", function () { go(at + 1); }, { "data-ui": "exams.tnext" }) : u.btn("Finish", "primary sm", function () { endB.click(); })].filter(Boolean)));
       body.appendChild(col);
     }
     var seen = paper.questions.filter(function (x) { return s.spent[x.n] || x.n === q.n; }).length;

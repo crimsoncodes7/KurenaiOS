@@ -293,16 +293,20 @@ Read this file before editing or testing anything in its domain.
     under half, Secure at 80% over at least two tries, else Building; over
     60 days since the last is stale. "Costing you the most" is ordered by
     cost alone, whatever the state: what is lost, weighed by what the type
-    is worth in an average sitting, which is next to nothing for one never
-    asked by a paper the index holds whole. The long-answer type is listed
+    is worth in an average sitting (papers over one set of topics, Edexcel's
+    1 and 2, read together where the exam's own never asked it), which is
+    next to nothing for one never asked by papers the index holds whole. The long-answer type is listed
     and asked only on topics in the exam's scope. A MIXED SET
     (`mix-<n>-<codes>`, `KOS.examPaper.build`) asks one question of each of
     up to eight types: the weakest, one gone stale, and at least two not
     met yet; at most two types a topic and one long answer; shuffled. Its
     seed alone rebuilds it on any device (four characters a shape, unique in
     a subject, 40 in all because an attempt keeps no more), and set n + 1
-    asks other questions of the same types, every one before any comes back.
-    A question added to a type seldom changes an old set (`draw`), a type
-    taken out leaves the others' numbers, and Review shows a rebuilt
-    question only when its marks and type are the row's. Reading writes nothing; zero
+    asks other questions of the same types, every one before any comes back
+    and never one twice running. A question added to a type seldom changes an
+    early set (`draw`); a type taken out leaves the others' numbers, so a
+    set's numbers may have a gap and no reader takes a number for a place. A
+    row also keeps which question it was (`item`, a short mark of its id),
+    and Review and the feedback pack show a rebuilt question only when every
+    part's marks agree and it is that question. Reading writes nothing; zero
     Governor traffic (129).

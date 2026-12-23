@@ -90,7 +90,7 @@
   function number(picked) {
     var LET = "abcdefghij";
     return picked.map(function (it, i) {
-      return { n: it.n || i + 1, id: it.id, shape: it.arch || (it.key && KOS.examTypes ? KOS.examTypes.typeOfItem(it.key.split(":")[0], it.ref, it.qid, { item: { src: it.src } }) : null), key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, fig: it.fig, src: it.src, origin: it.origin || null, marks: it.marks,
+      return { n: it.n || i + 1, id: it.id, own: it.qid ? it.key + "#" + it.qid : it.id, shape: it.arch || (it.key && KOS.examTypes ? KOS.examTypes.typeOfItem(it.key.split(":")[0], it.ref, it.qid, { item: { src: it.src } }) : null), key: it.key, ref: it.ref, title: it.title, ctx: it.ctx, fig: it.fig, src: it.src, origin: it.origin || null, marks: it.marks,
         parts: it.parts.map(function (p, j) { return { label: it.parts.length > 1 ? "(" + LET.charAt(j) + ")" : "", q: p.q, code: p.code || null, fig: p.fig, msFig: p.msFig, marks: p.marks, ms: p.ms, chips: chips(p) }; }).map(levelled) };
     });
   }
@@ -356,6 +356,7 @@
         var got = marked ? partScore(p, t) : null;
         var row = { q: q.n + (p.label ? p.label : ""), max: p.marks, got: got, refs: [p.ref ? paper.subject + ":" + p.ref : q.key] };
         if (p.shape || q.shape) row.shape = p.shape || q.shape;   /* its question type (invariant 130c) */
+        if (q.own && KOS.examTypes) row.item = KOS.examTypes.mark(q.own);
         questions.push(row);
         if (got != null) total += got;
         max += p.marks;

@@ -343,6 +343,7 @@
       if (!m.leech && m.lapses >= leechThreshold(m)) m.leech = today;
     }
     else { m.reps++; m.due = addDays(today, m.ivl); }
+    if (m.cu === today) KOS.catchup.settle(today);      /* was that the last of the backlog? */
     store.save();
     if (KOS.reviewLog && KOS.reviewLog.available()) {
       KOS.reviewLog.add({ key: key, ts: Date.now(), day: today, g: rating + 1, el: p.el,

@@ -222,11 +222,17 @@ step("I · what the independent review found", () => {
   const log = (sid, questions, more) => K.tracker.add(Object.assign({ kind: "paper", subject: sid, paper: "x", questions, date: "2026-12-20" }, more || {}));
   const p1 = K.exams.add({ tier: "real_exam", preset: "edexcel-9ma0-1", date: "2027-06-01" }), get = (id) => T.table(p1).rows.filter((r) => r.id === id)[0];
   /* cost before state, and a type the papers have never asked last */
-  let e = log("maths", [row("1", "m.take-logs", 1, 4), row("2", "m.exp-model", 5, 10), row("3", "m.separable-partial", 1, 4), row("4", "m.limit-sum", 1, 4)]);
+  const never = T.table(p1).rows.filter((r) => ["1", "2"].every((n) => { const d = DD.data("edexcel-9ma0-" + n); return !DD.freq("edexcel-9ma0-" + n, DD.instances("edexcel-9ma0-" + n, d.byArch[r.id])).appear; }))[0].id;
+  let e = log("maths", [row("1", "m.take-logs", 1, 4), row("2", "m.exp-model", 5, 10), row("3", never, 1, 4), row("4", "m.limit-sum", 1, 4)]);
   const w = T.weakest(p1, 9).map((r) => r.id);
   eq([get("m.take-logs").state, get("m.exp-model").state, w[0]], ["weak", "building", "m.exp-model"], "the dearest first, whatever its state");
-  assert(w.indexOf("m.separable-partial") === w.length - 1, "never asked in eight sittings costs least: " + w);
+  assert(w.indexOf(never) === w.length - 1, "never asked in eight sittings costs least: " + w);
   K.tracker.remove(e.id);
+  /* Papers 1 and 2 share one set of topics: what either asks counts for the Pure mock, and for the other */
+  const pure = K.exams.add({ tier: "mock", preset: "edexcel-9ma0-pure-mock", date: "2027-01-20" }), p2p = K.exams.add({ tier: "real_exam", preset: "edexcel-9ma0-2", date: "2027-06-08" });
+  e = log("maths", [row("1", "m.param-diff", 0, 8), row("2", "m.exp-model", 9, 10)]);
+  eq([pure, p1, p2p].map((x) => T.weakest(x, 1)[0].id), ["m.param-diff", "m.param-diff", "m.param-diff"], "asked most years on Paper 2 only");
+  K.tracker.remove(e.id); K.exams.remove(pure.id); K.exams.remove(p2p.id);
   const cs1 = K.exams.add({ tier: "real_exam", preset: "aqa-7517-1", date: "2027-06-01" }), wp = T.table(cs1).rows.filter((r) => r.id === "cs.write-program")[0];
   assert(!wp || wp.worth > 0.3, "the index stops at Section A of CS Paper 1, so silence there is not evidence");
   /* the parts of one question are one try */
@@ -273,6 +279,31 @@ step("I · what the independent review found", () => {
   assert(kept >= all * 0.6, "a question added to every type changes few of an old set's: " + kept + " of " + all + " held");
   for (const id of pick8) { const len = real(DD.paperOfShape(p1, id), id).length, seen = {}; for (let n = 1; n <= len; n++) seen[P.build(p1, "mix-" + n + "-" + T.code(id)).questions[0].id] = 1; eq(Object.keys(seen).length, len, id + ": every question is asked before one comes back"); }
   assert(was.questions.length === 8, "whole");
+  /* and never the question just asked, however far the sets go */
+  const twice = [];
+  [p1, cs1, f201, ppe].forEach((x) => T.table(x).rows.forEach((r) => { let last = null, len = real(r.pid, r.id).length; for (let n = 1; n <= 2 * len + 2; n++) { const id = (T.itemsOf(x, "mix-" + n + "-" + T.code(r.id))[0] || {}).id; if (id === last && len > 1 && !r.extended) twice.push(r.id + " at " + n); last = id; } }));
+  eq(twice, [], "no question twice running");
+  /* Review: a question in parts is checked part by part, and by which question it was */
+  let hit = null; for (const r of T.table(p1).rows) { const s2 = "mix-1-" + T.code(r.id), p = P.build(p1, s2); if (p.questions[0].parts.length > 1) { hit = { s: s2, p }; break; } }
+  e = K.tracker.add(P.toAttempt(hit.p, ticksFor(hit.p, () => 1)));
+  assert(e.questions.every((q) => /^[0-9a-z]{1,7}$/.test(q.item)), "each row keeps which question it was");
+  eq(K.examReview.paperFor(p1, e).questions.length, 1, "the same question is shown");
+  const mock = (f) => { DD.itemsOfShape = (pid, id) => f(real(pid, id)); const n = K.examReview.paperFor(p1, e).questions.length; DD.itemsOfShape = real; return n; };
+  eq(mock((l) => l.filter((q) => q.id !== hit.p.questions[0].id)), 0, "another question is not");
+  eq(mock((l) => l.map((q) => Object.assign({}, q, { id: q.id + "x" }))), 0, "even one with the same marks and parts");
+  const back = JSON.parse(JSON.stringify(K.store.state.tracker)); assert(JSON.stringify(back).indexOf('"item":"') !== -1, "and it is kept");
+  K.tracker.remove(e.id);
+  /* a timed set with a number missing: every question in turn, one Finish, no error */
+  const M8 = T.mix(f201).seed.split("-")[2].match(/.{4}/g), root = W.document.getElementById("main"), before = app.errors.length;
+  for (const miss of [0, 1]) {
+    const c = M8.slice(); c[miss] = "0000"; const sd = "mix-1-" + c.join(""), want = P.build(f201, sd).questions.map((q) => String(q.n)), cur = () => root.querySelector(".k-ex-tq-n").textContent;
+    K.show("exams", { id: f201.id, tab: "paper", sub: sd }); root.querySelector('[data-ui~="exams.timed-start"]').click();
+    const path2 = [cur()]; for (let i = 0; i < 9; i++) { const nx = root.querySelector('[data-ui~="exams.tnext"]'); if (!nx) break; nx.click(); path2.push(cur()); }
+    eq(path2, want, "Next walks the set with question " + (miss + 1) + " gone");
+    want.forEach((n) => { [...root.querySelectorAll(".k-ex-tnav-b")].filter((x) => x.textContent === n)[0].click(); eq(cur(), n, "the navigator opens " + n); });
+    delete K.store.state.ui.examPaperSess;
+  }
+  eq(app.errors.slice(before), [], "no errors");
   /* a filter's list is typeset, not raw LaTeX */
   let set = 0; const ts = K.content.typeset; K.content.typeset = (n) => { set++; return n; };
   K.show("exams", { id: p1.id, tab: "types" }); const first = set; [...W.document.querySelectorAll('#main [data-ui="exams.types"] .k-tab, #main [data-ui="exams.types"] [role="tab"]')].pop().click();

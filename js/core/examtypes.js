@@ -194,13 +194,23 @@
     return WHOLE[pid].is;
   }
   var WHOLE = {};
-  /* what a type is worth: its marks in an average sitting; next to nothing
-     when a paper indexed whole has never asked it; with too few sittings to
-     say, the marks its own questions carry */
-  function worth(pid, x, practice) {
-    var f = DD().freq(pid, DD().instances(pid, x));
-    if (f.enough && f.lo != null) return (f.lo + f.hi) / 2 * f.appear / f.of;
-    if (f.enough && indexedWhole(pid)) return 0.5 / f.of;
+  /* a type's marks in an average sitting of one paper, 0 when it is indexed
+     whole and never asked it, null when there is too little to say */
+  function seen(pid, id) {
+    var x = DD().data(pid) && DD().data(pid).byArch[id], f = x && DD().freq(pid, DD().instances(pid, x));
+    if (!f || !f.enough) return null;
+    return f.lo != null ? (f.lo + f.hi) / 2 * f.appear / f.of : indexedWhole(pid) ? 0 : null;
+  }
+  /* what a type is worth to an exam: its marks in an average sitting. Papers
+     over one set of topics (Edexcel's 1 and 2) are read together: by an exam
+     that is neither of them, and by either for a type only the other has
+     asked. Asked by none, next to nothing; with too few sittings to say, the
+     marks its own questions carry */
+  function worth(pid, x, practice, own) {
+    var mine = own === pid ? seen(pid, x.id) : null;
+    if (mine) return mine;
+    var all = Object.keys(DP()).filter(function (p) { return p === pid || DP()[p].leaves === DP()[pid].leaves; }).map(function (p) { return seen(p, x.id); }).filter(function (v) { return v != null; });
+    if (all.length) return Math.max(0.05, all.reduce(function (s, v) { return s + v; }, 0) / all.length);
     var vs = practice.length ? practice : x.variations.map(function (v) { return { marks: v.m }; });
     return vs.length ? vs.reduce(function (s, p) { return s + p.marks; }, 0) / vs.length / 4 : 0.5;
   }
@@ -210,11 +220,12 @@
     if (!pids.length) return null;
     var ev = evidence(a.subject), on = {}, out = { papers: [], rows: [], placed: ev.placed, unplaced: ev.unplaced, count: { weak: 0, building: 0, secure: 0, "new": 0 } };
     E().leaves(a).forEach(function (k) { on[k] = true; });
+    var own = KOS.examCompanion.indexPaperOf(a);
     pids.forEach(function (pid) {
       var d = DD().data(pid), rows = [];
       function add(x, leaf) {
         var mine = leaf ? leaf.practice.filter(function (p) { return p.arch === x.id; }) : x.practice || [];
-        var r = Object.assign({ id: x.id, pid: pid, title: x.title, ref: leaf ? leaf.ref : null, leaf: leaf ? leaf.title : "Extended answers", unit: leaf ? leaf.unit : "extended", unitTitle: leaf ? leaf.unitTitle || leaf.unit : "Extended answers", extended: !leaf, worth: worth(pid, x, mine) }, measure(ev.by[x.id]));
+        var r = Object.assign({ id: x.id, pid: pid, title: x.title, ref: leaf ? leaf.ref : null, leaf: leaf ? leaf.title : "Extended answers", unit: leaf ? leaf.unit : "extended", unitTitle: leaf ? leaf.unitTitle || leaf.unit : "Extended answers", extended: !leaf, worth: worth(pid, x, mine, own) }, measure(ev.by[x.id]));
         /* the marks it is likely to cost: a single try counts for less */
         r.need = r.tries ? (1 - (r.got + 1) / (r.max + 2)) * r.worth : 0;
         rows.push(r); out.rows.push(r); out.count[r.state]++;
@@ -271,17 +282,22 @@
   }
   function isMix(seed) { return MIX_RE.test(String(seed || "")); }
   /* the question set n asks of a type: each has its own draw for every set,
-     the best not asked by the sets before it. So set n + 1 asks another, and
-     a question added to the type later seldom changes what an old set asked */
+     the best not asked since the last time round, and never the one just
+     asked. So set n + 1 asks another, and a question added to the type later
+     seldom changes what an early set asked */
   function draw(pool, n) {
-    var left = pool.slice(), at = null;
-    for (var k = (Math.ceil(n / pool.length) - 1) * pool.length + 1; k <= n; k++) {
-      var best = 0, top = -1;
-      left.forEach(function (it, i) { var h = num(k + "|" + it.id); if (h > top) { top = h; best = i; } });
+    var left = [], at = null;
+    for (var k = 1; k <= n; k++) {
+      var best = 0, top = -1, again = !left.length && pool.length > 1 ? at : null;
+      if (!left.length) left = pool.slice();
+      left.forEach(function (it, i) { var h = num(k + "|" + it.id); if (it !== again && h > top) { top = h; best = i; } });
       at = left.splice(best, 1)[0];
     }
     return at;
   }
+  /* a question's own mark, kept on its row, so Review can tell whether the
+     paper it rebuilds still asks the question that was answered */
+  function mark(id) { return num(String(id)).toString(36); }
   /* one question of each coded shape, with its number in the set (a shape
      since taken out leaves the others' numbers as they were) */
   function itemsOf(a, seed) {
@@ -307,7 +323,7 @@
   }
 
   KOS.examTypes = { place: place, evidence: evidence, measure: measure, table: table, weakest: weakest, fromSrc: fromSrc, typeOfItem: typeOfItem, mix: mix, isMix: isMix, itemsOf: itemsOf,
-    paper: function (a, seed) { return paper(a, seed); }, code: code, papersOf: papersOf, LAST: LAST, SIZE: SIZE, STALE_DAYS: STALE_DAYS,
+    paper: function (a, seed) { return paper(a, seed); }, code: code, mark: mark, papersOf: papersOf, LAST: LAST, SIZE: SIZE, STALE_DAYS: STALE_DAYS,
     _reset: function () { IXC = {}; BUILT = {}; WHOLE = {}; } };
   function paper(a, seed) { return KOS.examPaper.build(a, seed); }
 })();

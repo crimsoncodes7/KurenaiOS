@@ -93,6 +93,13 @@ step("C · the share", () => {
   eq([Math.max(...asked) <= 31, K.srs.dueCount()], [true, 0], "level to the last day, and done: " + asked); at(DAY);
   flow(120, 10, 14); C.start(14); K.srs.dueCards().forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
   at("2026-12-24"); eq([C.status(), C.todayCards().length, K.srs.dueCount()], [null, 10, 10], "the backlog gone, the next day asks for its whole queue"); at(DAY);
+  /* and goes on asking after the first of them is rated: the plan ended with the backlog */
+  flow(120, 10, 14); C.start(14); K.srs.dueCards().forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
+  K.srs.rate(K.srs.allCards().filter((c) => !st().srs[c.key])[0].key, 2);
+  eq([st().catchup, C.active()], [null, false], "the rating that clears the backlog ends the plan");
+  at("2026-12-24"); K.srs.rate(K.srs.dueCards()[0].key, 3); eq([C.status(), C.todayCards().length], [null, 9], "one rated, the other nine still asked for"); at(DAY);
+  /* a queue all due today ends when it is empty, not when it is merely short */
+  queue(K, 40); Object.values(st().srs).forEach((m) => { m.due = DAY; m.last = "2026-12-10"; }); C.start(3); C.status().cards.forEach((c) => K.srs.rate(c.key, 3)); assert(C.active(), "day 1's share done is not the end");
   queue(K, 120); C.start(5); C.status().cards.forEach((c) => { K.srs.rate(c.key, 3); st().srs[c.key].due = "2027-03-01"; });
   const p3 = C.preview(3).share; C.start(3); eq(C.status().share, p3, "changing it mid-day asks what the menu said");
   /* an exam in two days */
@@ -133,7 +140,11 @@ step("E · HP", () => {
   /* signed in, the first pull not landed: the queue here may be days old */
   fresh(); const cs = K.cloudsync.settled, cf = K.cloud.configured; K.cloudsync.settled = () => false; K.cloud.configured = () => true;
   eq(tick(DAY), 0, "the drain waits for the account's copy"); eq(g().lastBacklogDrain, null, "and is still to be asked");
-  K.cloudsync.settled = () => true; eq(tick(DAY), -10, "then it is asked"); K.cloudsync.settled = cs; K.cloud.configured = cf;
+  K.cloudsync.settled = () => true; eq(tick(DAY), -10, "then it is asked");
+  /* resumed after days asleep: the pull it has is from before */
+  const cu0 = K.cloud.userId, cl = K.cloudsync.lastSync; let last = W.Date.now() - 4 * 864e5; K.cloud.userId = () => "u"; K.cloudsync.lastSync = () => last;
+  fresh(); eq(tick(DAY), 0, "a pull four days old is not enough"); last = W.Date.now(); eq(tick(DAY), -10, "a new one is"); K.cloud.userId = cu0; K.cloudsync.lastSync = cl;
+  K.cloudsync.settled = cs; K.cloud.configured = cf;
 });
 step("F · two devices and a restore", async () => {
   at(DAY); queue(K, 120); const base = copy(st()), L = copy(base), R = copy(base), M = (l, r, b) => K.cloudmerge.merge(b || base, l, r).doc;
@@ -183,6 +194,8 @@ step("G · the page", async () => {
   assert(/24 cards/.test(q(".k-rv-runwhat")[0].textContent), "the run is the share: " + q(".k-rv-runwhat")[0].textContent);
   C.status().cards.forEach((c) => { K.srs.rate(c.key, 3); });
   K.show("review", { tab: "due", run: "catchup" });
+  { K.show("review", { tab: "due" }); q('.k-rv-catchup [data-ui="ui.menu-button"]')[0].click(); const it = [...W.document.querySelectorAll('[role="menuitem"]')].filter((x) => /^14 days/.test(x.textContent))[0]; const keep = Object.assign({}, st().catchup); it.click(); await app.settle();
+    eq(W.document.activeElement.getAttribute("data-ui"), "ui.menu-button", "changed with the share done: focus stays on the card"); st().catchup = keep; K.show("review", { tab: "due", run: "catchup" }); }
   assert(/share is done/.test(main.textContent) && /96 cards are still due/.test(main.textContent) && !/Nothing is due/.test(main.textContent), "the finished run says what is left");
   K.show("review", { tab: "due" });
   assert(/costing no HP/.test(q('[data-ui="review.catchup"]')[0].textContent), "now it is paused");

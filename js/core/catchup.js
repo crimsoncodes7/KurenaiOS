@@ -18,8 +18,8 @@
                      cards most likely still remembered (the ones a review
                      can still save), then the longest overdue.
 
-   It ends on its last day, when nothing overdue is left and the queue is back
-   under the line, or after two whole days with nothing reviewed. The
+   It ends on its last day, for good with the rating that leaves nothing
+   overdue and the queue back under the line, or after two whole days with nothing reviewed. The
    Governor's daily backlog drain waits (`pausing`, governor.js tick) only
    while cards of the queue are really being reviewed: starting or changing a
    plan pauses nothing by itself, so it is a way through the queue and not
@@ -89,12 +89,25 @@
     return Math.min(here, Math.max(even, Math.min(even * 2, need)));
   }
 
+  /* the backlog is through: nothing overdue is left and the day's whole
+     queue is back under the line. On the first day, when nothing is left at
+     all (a queue all due today has nothing overdue in it) */
+  function cleared(p, d, list, done) {
+    return d > p.start ? list.length + done <= limit() && !list.some(function (c) { return c.overdue > 0; }) : !list.length;
+  }
+  /* asked by a rating (srs.js): a plan whose work is done ends for good, so
+     tomorrow's ordinary cards are not made into a share of it */
+  function settle(t) {
+    var p = active(t) && record();
+    if (p && cleared(p, dayOf(p, t), S().dueCards(), scan(t).done)) KOS.store.state.catchup = null;
+  }
+
   /* the plan as it stands today, or null: none, over, or its work is done */
   function status(today, due) {
     var t = today || S().todayISO();
     if (!active(t)) return null;
     var p = record(), d = dayOf(p, t), list = due || S().dueCards(), seen = scan(t, p.end);
-    if (d > p.start && !seen.done && list.length <= limit() && !list.some(function (c) { return c.overdue > 0; })) return null;
+    if (cleared(p, d, list, seen.done)) return null;
     var o = ordered(list, t), n = list.length, daysLeft = S().daysBetween(d, p.end) + 1;
     var share = shareOf(n, seen, daysLeft, o.exams), left = Math.min(n, Math.max(0, share - seen.done));
     return { day: S().daysBetween(p.start, d) + 1, days: S().daysBetween(p.start, p.end) + 1, daysLeft: daysLeft, end: p.end, paused: pausing(t),
@@ -125,6 +138,6 @@
   }
   function stop(done) { KOS.store.transact(function () { KOS.store.state.catchup = null; }, done); }
 
-  KOS.catchup = { DAYS: DAYS, A_DAY: A_DAY, QUIET: QUIET, record: record, active: active, pausing: pausing, status: status, todayCards: todayCards,
+  KOS.catchup = { DAYS: DAYS, A_DAY: A_DAY, QUIET: QUIET, record: record, active: active, pausing: pausing, settle: settle, status: status, todayCards: todayCards,
     ordered: ordered, preview: preview, suggest: suggest, offer: offer, start: start, stop: stop };
 })();

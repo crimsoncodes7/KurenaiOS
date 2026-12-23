@@ -253,9 +253,9 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil((async function () {
-    var names = await caches.keys(), mine = names.indexOf(STATIC_CACHE), newer = !!self.registration.installing;
+    var names = await caches.keys(), mine = names.indexOf(STATIC_CACHE), newer = !!(self.registration.installing || self.registration.waiting);
     await Promise.all(names.map(function (n, i) {
-      /* made after this one while a worker installs: the next release, on its way in */
+      /* made after this one while another worker installs or waits: the next release's */
       if (newer && mine !== -1 && i > mine && n.indexOf("kos-static-") === 0) return null;
       if (n.indexOf("kos-") === 0 && n.indexOf("kos-csharp-") !== 0 && n.indexOf("kos-python-") !== 0 && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== PDF_CACHE && n !== SHARE_INBOX && n !== SQLITE_CACHE) return caches.delete(n);
       return null;

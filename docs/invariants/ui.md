@@ -157,8 +157,8 @@ Read this file before editing or testing anything in its domain.
     goes only when the new worker takes over. INSTALLED MEANS STORED: an
     install ends only once every file is found in its cache by name
     (`isWhole`; the handle it holds outlives a deleted cache) and starts
-    again if not, and a worker taking over while a newer one installs leaves
-    that one's cache alone (smoke255 I and J).
+    again if not, and a worker taking over while a newer one installs or waits
+    leaves that one's cache alone (smoke255 I and J).
 38. `skipWaiting()` runs only after the user confirms. Bump `sw.js` `VERSION` for
     every asset deployment; the app works without a service worker.
 39. Persistent storage is requested sparingly and never promised (once, by

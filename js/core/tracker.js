@@ -126,6 +126,7 @@
         note: String(q.note || "").slice(0, 300)
       };
       if (typeof q.shape === "string" && /^[a-z0-9][a-z0-9.-]{1,47}$/i.test(q.shape)) row.shape = q.shape;
+      if (typeof q.item === "string" && /^[0-9a-z]{1,7}$/.test(q.item)) row.item = q.item;      /* which question of that type it was */
       return row;
     }).filter(Boolean).filter(function (q, i, a) {
       return a.findIndex(function (o) { return o.q === q.q; }) === i;   // one row per question label

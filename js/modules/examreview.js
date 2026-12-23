@@ -222,11 +222,19 @@
     var m = /:(\d+|mix-.+)$/.exec(ref);
     if (!m || !KOS.examPaper) return null;
     try {
-      var p = KOS.examPaper.build(a, m[1]), row = {};
+      var p = KOS.examPaper.build(a, m[1]), row = {}, rows = e.questions || [];
       if (!p || !p.questions) return null;
-      (e.questions || []).forEach(function (q) { row[q.q] = q; });
-      /* only the question that was marked: the content may have moved on since */
-      return Object.assign({}, p, { questions: p.questions.filter(function (q) { var r = row[q.n]; return !r || (r.max === q.marks && (!r.shape || !q.shape || r.shape === q.shape)); }) });
+      if (!rows.length) return p;
+      rows.forEach(function (q) { row[q.q] = q; });
+      /* only the question that was marked, part by part: the content may have
+         moved on since */
+      return Object.assign({}, p, { questions: p.questions.filter(function (q) {
+        var mark = q.own ? KOS.examTypes.mark(q.own) : null;
+        return rows.filter(function (r) { return r.q === String(q.n) || r.q.indexOf(q.n + "(") === 0; }).length <= q.parts.length && q.parts.every(function (x) {
+          var r = row[q.n + (x.label || "")], shape = x.shape || q.shape;
+          return !!r && r.max === x.marks && (r.item && mark ? r.item === mark : !r.shape || !shape || r.shape === shape);
+        });
+      }) });
     } catch (x) { return null; }
   }
   function findRec(a, e, cb) {
@@ -512,5 +520,5 @@
     return out;
   }
 
-  KOS.examReview = { page: page, grade: grade, getFeedback: getFeedback, addFeedback: addFeedback };
+  KOS.examReview = { page: page, paperFor: paperFor, grade: grade, getFeedback: getFeedback, addFeedback: addFeedback };
 })();

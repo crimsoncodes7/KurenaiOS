@@ -46,12 +46,15 @@
      store transaction — under the write lock, after taking in what the
      other tabs wrote — and the second tab finds the day already ticked. */
   /* the queue's size, the plan and its reviews may all have moved on another
-     device: signed in, the backlog part waits for this load's first pull (the
-     HP it took would sync to the account), and is asked again until then */
-  var asks = 0;
+     device: signed in, the backlog part waits for this load's first pull, and
+     for a fresh one when the app has slept since (the HP it took would sync to
+     the account), and is asked again until then */
+  var asks = 0, FRESH = 45 * 60 * 1000;      /* three of the background cycles */
   function held() {
     var c = KOS.cloudsync;
-    if (!c || !c.settled || c.settled() || !(KOS.cloud && KOS.cloud.configured && KOS.cloud.configured())) return false;
+    if (!c || !c.settled || !(KOS.cloud && KOS.cloud.configured && KOS.cloud.configured())) return false;
+    var at = KOS.cloud.userId && KOS.cloud.userId() ? c.lastSync() : 0;      /* 0: signed out, nothing to be older than */
+    if (c.settled() && (at === 0 || (at && Date.now() - at < FRESH))) { asks = 0; return false; }
     if (asks++ < 24) setTimeout(tick, 5000);      /* two minutes; the half-hourly tick after that */
     return true;
   }

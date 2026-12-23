@@ -260,7 +260,8 @@ Read this file before editing or testing anything in its domain.
     both sides or with no ancestor, a plan beats none and the later one wins.
     Everything else is DERIVED: today's share is what is due, what today
     already cleared and what comes due by the last day, over the days left
-    (so the figure said at the start holds to the end), raised so an
+    (so the figure said at the start holds while cards are known; each one
+    missed on the way adds its return to the days after), raised so an
     exam's cards are asked for before its day but never past twice the even
     share; the order is the nearest upcoming assessment whose scope holds
     the card (a deadline shapes nothing), then the highest recall, then the
@@ -275,10 +276,12 @@ Read this file before editing or testing anything in its domain.
     the queue is really being reviewed from an active plan (`pausing`: a
     stamp in the last two days); starting or changing a plan pauses nothing.
     The plan ends after two whole days with no such rating, on its end date,
-    when nothing overdue is left and the queue is back under the line, or
-    with Stop: a way through the queue and never round it. Signed in, the
-    backlog drain waits for this load's first pull (`KOS.cloudsync.settled`),
-    since the queue here may be days old and the HP it took would sync.
+    with Stop, or for good with the rating that leaves nothing overdue and
+    the day's whole queue under the line (`settle`; on the first day, with
+    an empty queue), so later days ask for all their ordinary cards: a way through the queue and never round it. Signed in, the
+    backlog drain waits for this load's first pull (`KOS.cloudsync.settled`)
+    and, after a sleep, for one less than 45 minutes old, since the queue
+    here may be days old and the HP it took would sync.
     It pays nothing and logs nothing. Home, Todo, the Study badge and the
     closed app's outlook ask for `KOS.catchup.todayCards()` (the share under
     a plan, else the queue); anything that states how many cards are DUE

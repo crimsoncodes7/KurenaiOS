@@ -412,6 +412,7 @@
     if (KOS.refreshHUD) KOS.refreshHUD();
     KOS.rerender();
     var n = to && document.querySelector('#main [data-ui="' + to + '"]' + (to === "review.catchup-days" ? '[aria-checked="true"]' : ""));
+    n = n || (to && (document.querySelector('#main .k-rv-catchup [data-ui="ui.menu-button"]') || document.querySelector('#main [data-ui="review.start"]')));
     if (n) n.focus();
   }
   /* the queue is past the backlog line and no plan runs: the choice, with

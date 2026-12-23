@@ -242,6 +242,11 @@ step("I · accepting an update while a newer one installs", async () => {
   eq(await race(r9, "kos-t-9"), ["kos-static-kos-t-8", "kos-static-kos-t-9"], "the older worker clears what came before it, not what is arriving");
   server.hold.clear(); server.held.forEach((f) => f());
   eq([await ended(), await same("kos-t-9", r9), (await held("kos-t-9")).length > 40], ["installed", [], true], "and it ends whole");
+  /* or has just finished, and waits: the same handler, run with that state (the moment is too short to catch) */
+  const gone = [], on = {}, sb = vm.createContext({ URL, caches: { keys: async () => ["kos-static-kos-t-0", "OWN", "kos-static-kos-t-2"].map((n) => (n === "OWN" ? sb.STATIC_CACHE : n)), delete: async (n) => { gone.push(n); return true; } },
+    self: { location: new URL("https://x.test/sw.js"), addEventListener: (n, f) => { on[n] = f; }, registration: { installing: null, waiting: {} }, clients: { claim: async () => null } } });
+  vm.runInContext(SW, sb); let work; on.activate({ waitUntil: (p) => { work = p; } }); await work;
+  eq(gone, ["kos-static-kos-t-0"], "nor from one that has just finished installing");
   /* even with its cache gone: a browser clearing storage, or an older worker from before this rule */
   const r10 = next(r9, "ten", "kos-t-10", { "js/b.js": "(window.GOT = window.GOT || []).push('js/b.js ten');" });
   await swap(); server.live = r10; server.hold = new Set(["js/b.js"]); server.held = [];
