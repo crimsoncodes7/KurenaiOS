@@ -17,10 +17,18 @@
   var L = P.leaves;
 
   /* ---- figure helpers (the notes' own figure types) ---- */
+  /* a long name for the x axis, written so that it ends at the right-hand
+     edge (the axis's own label starts there and would run out of the figure) */
+  function named(f, name, at) {
+    if (String(name || "").length < 5) return f;
+    f.axes.x = "";
+    f.items.push({ text: [f.x[1], at == null ? f.y[0] + (f.y[1] - f.y[0]) * 15 / f.h : at], t: name, pos: "w", size: 11, c: "text2", i: true, off: 0 });
+    return f;
+  }
   /* a histogram: bars [[from, to, height]…]; hl = indexes to pick out */
   function hist(bars, o) {
-    return { x: o.x, y: o.y, w: o.w || 480, h: o.h || 260, axes: { x: o.xl || "x", y: o.yl == null ? "frequency density" : o.yl, xt: o.xt, yt: o.yt || [] },
-      items: bars.map(function (b, i) { var on = o.hl && o.hl.indexOf(i) >= 0; return { poly: [[b[0], 0], [b[1], 0], [b[1], b[2]], [b[0], b[2]]], fill: on ? "accent2" : "accent", alpha: on ? 0.42 : 0.22, c: on ? "accent2" : "accent", w: 1.4 }; }).concat(o.extra || []), cap: o.cap };
+    return named({ x: o.x, y: o.y, w: o.w || 480, h: o.h || 260, axes: { x: o.xl || "x", y: o.yl == null ? "frequency density" : o.yl, xt: o.xt, yt: o.yt || [] },
+      items: bars.map(function (b, i) { var on = o.hl && o.hl.indexOf(i) >= 0; return { poly: [[b[0], 0], [b[1], 0], [b[1], b[2]], [b[0], b[2]]], fill: on ? "accent2" : "accent", alpha: on ? 0.42 : 0.22, c: on ? "accent2" : "accent", w: 1.4 }; }).concat(o.extra || []), cap: o.cap }, o.xl, o.xy);
   }
   /* box plots on one scale: rows [{min, q1, med, q3, max, out, lab}] */
   function boxes(rows, o) {
@@ -30,7 +38,7 @@
       it.push({ boxplot: { min: r.min, q1: r.q1, med: r.med, q3: r.q3, max: r.max, out: r.out || [] }, y: y, h: 0.5, c: i ? "accent2" : "accent" });
       if (r.lab) it.push({ text: [o.x[0], y + 0.95], t: r.lab, pos: "e", size: 12, c: "text2", off: 2 });
     });
-    return { x: o.x, y: [0, n * 2 + 0.2], w: o.w || 480, h: o.h || 60 + n * 60, axes: { x: o.xl, y: "", xt: o.xt, yt: [] }, items: it, cap: o.cap };
+    return named({ x: o.x, y: [0, n * 2 + 0.2], w: o.w || 480, h: o.h || 60 + n * 60, axes: { x: o.xl, y: "", xt: o.xt, yt: [] }, items: it, cap: o.cap }, o.xl);
   }
   /* points joined by straight lines: a cumulative frequency graph or a polygon */
   function joined(sets, o) {
@@ -41,11 +49,11 @@
       s.pts.forEach(function (p) { it.push({ pt: p, r: 3, c: c }); });
       if (s.lab) it.push({ text: s.lab, t: s.name, size: 12, c: c, b: true });
     });
-    return { x: o.x, y: o.y, w: o.w || 480, h: o.h || 260, axes: { x: o.xl, y: o.yl, xt: o.xt, yt: o.yt }, items: it.concat(o.extra || []), cap: o.cap };
+    return named({ x: o.x, y: o.y, w: o.w || 480, h: o.h || 260, axes: { x: o.xl, y: o.yl, xt: o.xt, yt: o.yt }, items: it.concat(o.extra || []), cap: o.cap }, o.xl);
   }
   function scatter(pts, o) {
-    return { x: o.x, y: o.y, w: o.w || 440, h: o.h || 240, axes: { x: o.xl, y: o.yl, xt: o.xt, yt: o.yt },
-      items: pts.map(function (p) { return { pt: p, r: 3.4, c: "accent" }; }).concat(o.extra || []), cap: o.cap };
+    return named({ x: o.x, y: o.y, w: o.w || 440, h: o.h || 240, axes: { x: o.xl, y: o.yl, xt: o.xt, yt: o.yt },
+      items: pts.map(function (p) { return { pt: p, r: 3.4, c: "accent" }; }).concat(o.extra || []), cap: o.cap }, o.xl);
   }
   /* a Venn diagram in pixels: circles [[cx, cy, r, name, dx, dy]], labels [[x, y, text]] */
   function venn(circles, labels, o) {
@@ -79,9 +87,9 @@
   function normal(mu, sd, sh, vl, o) {
     o = o || {};
     var f = "exp(-((x-(" + mu + "))^2)/(2*" + sd + "^2))", lo = mu - 3.6 * sd, hi = mu + 3.6 * sd;
-    return { x: [lo, hi], y: [0, 1.15], w: o.w || 460, h: o.h || 190, axes: { x: o.xl || "x", y: "", xt: o.xt || [mu - 2 * sd, mu - sd, mu, mu + sd, mu + 2 * sd], yt: [] },
+    return named({ x: [lo, hi], y: [0, 1.15], w: o.w || 460, h: o.h || 190, axes: { x: o.xl || "x", y: "", xt: o.xt || [mu - 2 * sd, mu - sd, mu, mu + sd, mu + 2 * sd], yt: [] },
       items: (sh || []).map(function (s) { return { shade: { fn: f, from: Math.max(lo, s[0]), to: Math.min(hi, s[1]) }, c: "accent2", alpha: 0.4 }; })
-        .concat([{ fn: f, from: lo, to: hi, c: "accent", w: 2.2 }], (vl || []).map(function (v) { return { vline: v[0], label: v[1], c: "text2" }; })), cap: o.cap };
+        .concat([{ fn: f, from: lo, to: hi, c: "accent", w: 2.2 }], (vl || []).map(function (v) { return { vline: v[0], label: v[1], c: "text2" }; })), cap: o.cap }, o.xl, 0.3);
   }
 
   /* ================= S1.1 Populations, samples and sampling ================= */
@@ -241,7 +249,7 @@
             { name: "Frequency densities", when: "Quick when the densities are easy numbers.", lines: [["Densities $\\frac{24}{3} = 8$ and $\\frac{36}{5} = 7.2$; heights are in the same ratio, $\\frac{7.2}{8} \\times 6$", "M1"], ["$= 5.4$ cm", "A1"]], slip: "Using the ratio of the frequencies, $\\frac{36}{24}$, instead of the densities." }] },
         { v: "B", t: "A histogram with no vertical scale", m: 4,
           q: "The histogram shows the distances, $d$ metres, thrown by a group of students. The vertical scale is missing. Given that 28 students threw more than 30 m, (a) show that there are 68 students in the group, (2) (b) estimate the number of students who threw between 22 m and 32 m. (2)",
-          fig: hist([[10, 20, 2], [20, 25, 7], [25, 30, 9], [30, 40, 5], [40, 60, 1]], { x: [5, 64], y: [0, 10], xl: "distance d (m)", yl: "", xt: [10, 20, 25, 30, 40, 60], yt: [1, 2, 3, 4, 5, 6, 7, 8, 9], cap: "The vertical axis is marked in grid squares only: the frequency density scale is not given." }),
+          fig: hist([[10, 20, 2], [20, 25, 7], [25, 30, 9], [30, 40, 5], [40, 60, 1]], { x: [5, 64], y: [0, 10], xl: "distance d (m)", xy: 1.7, yl: "", xt: [10, 20, 25, 30, 40, 60], yt: [1, 2, 3, 4, 5, 6, 7, 8, 9], cap: "The vertical axis is marked in grid squares only: the frequency density scale is not given." }),
           steps: [["(a) In grid units, the area over 30 m is $10 \\times 5 + 20 \\times 1 = 70$, so one student is $\\frac{70}{28} = 2.5$ units.", "M1", "Known frequency matched to its area"],
             ["Total area $= 20 + 35 + 45 + 50 + 20 = 170$ and $\\frac{170}{2.5} = 68$ students.", "A1*", "All five areas shown, given answer reached"],
             ["(b) Area from 22 to 32 $= 3 \\times 7 + 5 \\times 9 + 2 \\times 5 = 76$", "M1", "Part bars at both ends, the whole bar between"],
