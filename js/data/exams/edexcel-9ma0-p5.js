@@ -848,4 +848,149 @@
     ]
   };
 
+  /* ================= 8.7 Separable differential equations ================= */
+  L["8.7"] = {
+    archetypes: [
+      { id: "m.separable-solve", title: "Separate the variables and find a particular solution", match: "separable|separate|particular solution",
+        rules: [
+          "First line: every $y$ with $dy$ on one side, every $x$ with $dx$ on the other, and an integral sign on each. Without it no later mark can be earned.",
+          "Factorise the right-hand side first if the variables are not yet a product.",
+          "Put $+\\,c$ in on the line where you integrate, before any rearranging.",
+          "Use the given point at once, while the equation is simple, then rearrange to the form asked for.",
+          "$\\ln|y| = \\ldots + c$ becomes $y = Ae^{\\ldots}$: the constant multiplies. It does not add."],
+        traps: [
+          { text: "Adding $c$ at the end: $y = e^{x^2} + c$ from $\\ln y = x^2$. The constant must be there before you take exponentials." },
+          { text: "Leaving $dy$ on the bottom: $\\int \\frac{1}{y^2}\\,\\frac{1}{dy}$. Multiply across so that $dx$ and $dy$ are on top." },
+          { text: "Separating a sum: from $4x - 2xy$, writing $\\int \\frac{1}{2y}\\,dy = \\int 4x\\,dx$. Take out $2x$ first." },
+          { text: "Choosing the wrong sign when the modulus or a square root goes. The starting point decides." }],
+        variations: [
+          { v: "A", t: "A power of y", m: 5,
+            q: "Given that $y = \\dfrac12$ when $x = 1$, solve the differential equation\n\n$$\\frac{dy}{dx} = (2x + 1)y^2, \\quad y > 0$$\n\ngiving your answer in the form $y = f(x)$.",
+            steps: [["$\\displaystyle\\int \\frac{1}{y^2}\\,dy = \\int (2x + 1)\\,dx$", "B1", "Separated, with both integral signs"],
+              ["$-\\dfrac1y = x^2 + x + c$", "M1 A1", "$y^{-2} \\to -y^{-1}$; $c$ on one side is enough"],
+              ["$x = 1$, $y = \\tfrac12$: $-2 = 2 + c$, so $c = -4$", "dM1", "Substitutes both values"],
+              ["$\\dfrac1y = 4 - x - x^2$, so $y = \\dfrac{1}{4 - x - x^2}$", "A1", "Take the reciprocal of the whole side"]],
+            trap: "$\\frac1y = 4 - x - x^2$ does not give $y = \\frac14 - \\frac1x - \\frac{1}{x^2}$." },
+          { v: "B", t: "An exponential of y", m: 5,
+            q: "Find the particular solution of\n\n$$e^{2y}\\,\\frac{dy}{dx} = \\cos x, \\quad 0 < x < \\pi$$\n\nfor which $y = 0$ at $x = \\dfrac{\\pi}{6}$. Give your answer in the form $y = f(x)$.",
+            steps: [["$\\displaystyle\\int e^{2y}\\,dy = \\int \\cos x\\,dx$", "B1", ""],
+              ["$\\tfrac12e^{2y} = \\sin x + c$", "M1 A1", ""],
+              ["$\\tfrac12 = \\tfrac12 + c$, so $c = 0$", "dM1", "$c = 0$ still has to be shown"],
+              ["$e^{2y} = 2\\sin x$, so $y = \\tfrac12\\ln(2\\sin x)$", "A1", "$\\ln\\sqrt{2\\sin x}$ oe"]] },
+          { v: "C", t: "Factorise before you separate", m: 6,
+            q: "Solve\n\n$$\\frac{dy}{dx} = 4x - 2xy, \\quad y < 2$$\n\ngiven that $y = -1$ when $x = 0$. Give $y$ in terms of $x$.",
+            steps: [["$\\dfrac{dy}{dx} = 2x(2 - y)$", "B1", "Now it is a product"],
+              ["$\\displaystyle\\int \\frac{1}{2 - y}\\,dy = \\int 2x\\,dx$", "M1", ""],
+              ["$-\\ln(2 - y) = x^2 + c$", "A1", "The minus comes from the $-y$; $2 - y > 0$, so no modulus is needed"],
+              ["$x = 0$, $y = -1$: $c = -\\ln 3$", "dM1", ""],
+              ["$\\ln(2 - y) = \\ln 3 - x^2 \\Rightarrow 2 - y = 3e^{-x^2}$", "M1", "$e^{\\ln 3 - x^2} = e^{\\ln 3} \\times e^{-x^2}$"],
+              ["$y = 2 - 3e^{-x^2}$", "A1", "Check: $x = 0$ gives $-1$"]] },
+          { v: "D", t: "The x side needs integration by parts", m: 6,
+            q: "Given that $y = e$ when $x = 1$, solve\n\n$$\\frac{dy}{dx} = y\\ln x, \\quad x > 0, \\; y > 0$$\n\ngiving your answer in the form $y = e^{g(x)}$.",
+            steps: [["$\\displaystyle\\int \\frac1y\\,dy = \\int \\ln x\\,dx$", "B1", ""],
+              ["$\\displaystyle\\int 1 \\times \\ln x\\,dx = x\\ln x - \\int x \\times \\frac1x\\,dx$", "M1", "By parts, with $u = \\ln x$"],
+              ["$\\ln y = x\\ln x - x + c$", "A1", "Both sides"],
+              ["$\\ln e = 0 - 1 + c$, so $c = 2$", "dM1", "$\\ln 1 = 0$"],
+              ["$\\ln y = x\\ln x - x + 2$", "A1", ""],
+              ["$y = e^{x\\ln x - x + 2}$", "A1", "The whole right-hand side is the power"]] }
+        ] },
+      { id: "m.separable-partial", title: "Separate, then use partial fractions", match: "partial",
+        rules: [
+          "Two factors under one variable means partial fractions. Do them on a separate line and keep the constants tidy.",
+          "Move a number such as $\\frac13$ to the easier side before you integrate.",
+          "Combine the logs into one: $\\ln\\left|\\frac{y}{6 - y}\\right| = \\ldots$. Then take exponentials.",
+          "To make $y$ the subject: multiply up, collect the $y$ terms, factorise. Show each step in a \"show that\"."],
+        traps: [
+          { text: "$\\int \\frac{1}{6 - y}\\,dy = \\ln|6 - y|$: the minus sign is missing." },
+          { text: "Taking exponentials term by term: $e^{\\ln a - \\ln b}$ is $\\frac ab$, not $a - b$." },
+          { text: "Using the given values after exponentials but forgetting that the constant now multiplies." }],
+        variations: [
+          { v: "A", t: "A population with an upper limit", m: 9,
+            q: "The number $N$, in thousands, of bees in a colony $t$ months after it is set up satisfies\n\n$$\\frac{dN}{dt} = \\frac{N(6 - N)}{3}, \\quad 0 < N < 6$$\n\nInitially there are 1000 bees.\n\n(a) Express $\\dfrac{3}{N(6 - N)}$ in partial fractions. (2)\n\n(b) Show that $N = \\dfrac{6}{1 + 5e^{-2t}}$. (7)",
+            steps: [["(a) $3 \\equiv A(6 - N) + BN$: $A = \\tfrac12$, $B = \\tfrac12$", "M1", ""],
+              ["$\\dfrac{1}{2N} + \\dfrac{1}{2(6 - N)}$", "A1", ""],
+              ["(b) $\\displaystyle\\int \\frac{3}{N(6 - N)}\\,dN = \\int 1\\,dt$", "B1", "The 3 goes with $N$, matching part (a)"],
+              ["$\\tfrac12\\ln N - \\tfrac12\\ln(6 - N) = t + c$", "M1 A1", "Minus on the second log"],
+              ["$t = 0$, $N = 1$: $c = -\\tfrac12\\ln 5$", "M1", "$N = 1$, not 1000: $N$ is in thousands"],
+              ["$\\ln\\dfrac{5N}{6 - N} = 2t$, so $\\dfrac{5N}{6 - N} = e^{2t}$", "dM1", "One log, then exponentials"],
+              ["$5N = 6e^{2t} - Ne^{2t} \\Rightarrow N(5 + e^{2t}) = 6e^{2t}$", "M1", "Collects $N$"],
+              ["$N = \\dfrac{6e^{2t}}{e^{2t} + 5} = \\dfrac{6}{1 + 5e^{-2t}}$", "A1*", "Divides top and bottom by $e^{2t}$"]] },
+          { v: "B", t: "Partial fractions on the x side", m: 8,
+            q: "Given that $y = 1$ when $x = 4$, solve\n\n$$\\frac{dy}{dx} = \\frac{5y^2}{(x + 1)(2x - 3)}, \\quad x > \\frac32$$\n\ngiving your answer in the form $y = f(x)$.",
+            steps: [["$\\displaystyle\\int \\frac{1}{y^2}\\,dy = \\int \\frac{5}{(x + 1)(2x - 3)}\\,dx$", "B1", ""],
+              ["$5 \\equiv A(2x - 3) + B(x + 1)$", "M1", ""],
+              ["$x = -1$: $A = -1$. $\\;x = \\tfrac32$: $5 = \\tfrac52B$, $B = 2$", "A1", ""],
+              ["$-\\dfrac1y = -\\ln(x + 1) + \\ln(2x - 3) + c$", "M1 A1ft", "$\\frac{2}{2x - 3} \\to \\ln(2x - 3)$ with coefficient 1"],
+              ["$x = 4$, $y = 1$: $-1 = -\\ln 5 + \\ln 5 + c$, so $c = -1$", "dM1", ""],
+              ["$\\dfrac1y = 1 - \\ln\\left(\\dfrac{2x - 3}{x + 1}\\right)$", "M1", "Combines the logs and changes signs"],
+              ["$y = \\dfrac{1}{1 - \\ln\\left(\\frac{2x - 3}{x + 1}\\right)}$", "A1", "oe"]] },
+          { v: "C", t: "Difference of two squares", m: 9,
+            q: "Given that $y = 6$ when $x = 1$, solve\n\n$$\\frac{dy}{dx} = \\frac{y^2 - 4}{4x}, \\quad 0 < x < 2, \\; y > 2$$\n\nand show that $y = \\dfrac{4 + 2x}{2 - x}$.",
+            steps: [["$\\displaystyle\\int \\frac{4}{y^2 - 4}\\,dy = \\int \\frac1x\\,dx$", "B1", "Keep the 4 with $y$: it makes the fractions neat"],
+              ["$\\dfrac{4}{(y - 2)(y + 2)} \\equiv \\dfrac{A}{y - 2} + \\dfrac{B}{y + 2}$", "M1", ""],
+              ["$A = 1$, $B = -1$", "A1", ""],
+              ["$\\ln(y - 2) - \\ln(y + 2) = \\ln x + c$", "M1 A1ft", ""],
+              ["$x = 1$, $y = 6$: $\\ln 4 - \\ln 8 = c$, so $c = -\\ln 2$", "dM1", ""],
+              ["$\\dfrac{y - 2}{y + 2} = \\dfrac x2$", "A1", "One log on each side"],
+              ["$2y - 4 = xy + 2x \\Rightarrow y(2 - x) = 4 + 2x$", "M1", "Multiplies up and collects $y$"],
+              ["$y = \\dfrac{4 + 2x}{2 - x}$", "A1*", ""]] }
+        ] },
+      { id: "m.solution-family", title: "The general solution as a family of curves", match: "family|general solution",
+        rules: [
+          "The general solution keeps its constant. Each value of the constant is one curve of the family.",
+          "Say what the family is: circles with the same centre, exponential curves with the same asymptote, one parabola moved up and down.",
+          "For one member, use the point or the condition given to find the constant.",
+          "In a sketch, draw at least two or three members, label each with its constant, and mark where they cross the axes."],
+        traps: [
+          { text: "Writing $x^2 + y^2 = c$ and calling $c$ the radius. The radius is $\\sqrt c$." },
+          { text: "Sketching only positive values of $A$ in $y = Ae^{-x/2}$. A negative $A$ gives curves below the axis." },
+          { text: "Sketching curves of one family that cross each other. Two members with different constants never meet, as only one gradient is possible at a point." }],
+        variations: [
+          { v: "A", t: "A family of circles", m: 5,
+            q: "(a) Show that the general solution of $\\dfrac{dy}{dx} = -\\dfrac xy$ can be written as $x^2 + y^2 = k$. (3)\n\n(b) Describe the family of curves, and give the member that passes through $(3, 4)$. (2)",
+            steps: [["(a) $\\displaystyle\\int y\\,dy = -\\int x\\,dx$", "B1", ""],
+              ["$\\tfrac12y^2 = -\\tfrac12x^2 + c$", "M1", ""],
+              ["$x^2 + y^2 = 2c = k$", "A1*", "$2c$ is just another constant"],
+              ["(b) Circles, all with centre the origin", "B1", "Centre must be given", { x: [-7, 7], y: [-6.5, 6.5], aspect: "equal", axes: { xt: [-5, 5], yt: [-5, 5] }, items: [{ param: { x: "2*cos(t)", y: "2*sin(t)" }, t: [0, 6.2832], c: "muted" }, { param: { x: "3.5*cos(t)", y: "3.5*sin(t)" }, t: [0, 6.2832], c: "muted" }, { param: { x: "5*cos(t)", y: "5*sin(t)" }, t: [0, 6.2832] }, { pt: [3, 4], label: "(3, 4)", pos: "ne" }], cap: "Three members of the family. The one through $(3, 4)$ has radius 5." }],
+              ["$k = 9 + 16 = 25$, so the member is $x^2 + y^2 = 25$", "B1", "Radius 5"]] },
+          { v: "B", t: "Sketch members of an exponential family", m: 6,
+            q: "(a) Find the general solution of $\\dfrac{dy}{dx} = -\\dfrac12y$, giving $y$ in terms of $x$. (3)\n\n(b) On one set of axes, sketch the members of the family that cross the $y$-axis at 2, at 1 and at $-1$. (3)",
+            steps: [["(a) $\\displaystyle\\int \\frac1y\\,dy = \\int -\\tfrac12\\,dx$", "M1", ""],
+              ["$\\ln|y| = -\\tfrac12x + c$", "A1", ""],
+              ["$y = Ae^{-x/2}$", "A1", "$A$ can be any constant, positive, negative or zero"],
+              ["(b) $x = 0$ gives $y = A$, so $A = 2$, $1$ and $-1$", "B1", ""],
+              ["Correct shape for $A > 0$: decreasing towards the $x$-axis, through $(0, 2)$ and $(0, 1)$", "B1", "", { x: [-2.4, 5], y: [-3, 5], axes: { xt: [2, 4], yt: [-1, 1, 2] }, items: [{ fn: "2*exp(-x/2)", from: -1.8, to: 5, label: "A = 2", at: -1, pos: "ne" }, { fn: "exp(-x/2)", from: -2.4, to: 5, c: "accent2", label: "A = 1", at: -1.9, pos: "sw" }, { fn: "-exp(-x/2)", from: -2.1, to: 5, c: "accent3", label: "A = −1", at: 0.6, pos: "se" }], cap: "Three members. The $x$-axis is an asymptote for every one of them." }],
+              ["For $A = -1$: a reflection in the $x$-axis, increasing towards it from below through $(0, -1)$", "B1", "No curves cross"]] },
+          { v: "C", t: "The member that touches a line", m: 5,
+            q: "The curves that satisfy $\\dfrac{dy}{dx} = 2x$ form a family.\n\n(a) Write down the general solution and describe how one member is related to another. (2)\n\n(b) One member touches the line $y = 4x - 1$. Find its equation. (3)",
+            steps: [["(a) $y = x^2 + c$", "B1", ""],
+              ["Each member is a translation of $y = x^2$ parallel to the $y$-axis.", "B1", "\"Moved up or down\" oe"],
+              ["(b) Where it touches, the gradients are equal: $2x = 4$, so $x = 2$", "M1", "Or a zero discriminant for $x^2 - 4x + c + 1 = 0$"],
+              ["$y = 4(2) - 1 = 7$", "A1", "The point is on the line"],
+              ["$7 = 4 + c$, so $y = x^2 + 3$", "A1", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 3, "Find the general solution of $\\dfrac{dy}{dx} = x^2y$, $y > 0$, giving $y$ in terms of $x$.", ["M1: separates: $\\displaystyle\\int \\frac1y\\,dy = \\int x^2\\,dx$", "A1: $\\ln y = \\frac13x^3 + c$", "A1: $y = Ae^{x^3/3}$ (accept $e^{x^3/3 + c}$)"], { arch: "m.separable-solve" }],
+      [1, 4, "Given that $y = 4$ when $x = 1$, solve $\\dfrac{dy}{dx} = \\dfrac{6x^2}{y}$, giving your answer in the form $y^2 = f(x)$.", ["B1: $\\displaystyle\\int y\\,dy = \\int 6x^2\\,dx$", "M1: $\\frac12y^2 = 2x^3 + c$ (powers raised on both sides)", "dM1: $8 = 2 + c$, so $c = 6$", "A1: $y^2 = 4x^3 + 12$"], { arch: "m.separable-solve" }],
+      [2, 5, "Given that $y = 0$ when $x = 0$, solve $\\dfrac{dy}{dx} = e^{x - 2y}$, giving your answer in the form $y = f(x)$.", ["B1: writes $e^{x - 2y} = e^x \\times e^{-2y}$ and separates: $\\displaystyle\\int e^{2y}\\,dy = \\int e^x\\,dx$", "M1: integrates both sides", "A1: $\\frac12e^{2y} = e^x + c$", "dM1: $\\frac12 = 1 + c$, so $c = -\\frac12$", "A1: $y = \\frac12\\ln(2e^x - 1)$"], { arch: "m.separable-solve" }],
+      [2, 7, "A curve satisfies $\\dfrac{dy}{dx} = (y - 5)\\cos x$, where $y > 5$, and passes through $(0, 8)$.", [], { arch: "m.separable-solve", parts: [
+        [5, "Show that $y = 5 + 3e^{\\sin x}$.", ["B1: $\\displaystyle\\int \\frac{1}{y - 5}\\,dy = \\int \\cos x\\,dx$", "M1: $\\ln(y - 5) = \\sin x + c$ (one side correct)", "A1: both sides correct", "dM1: $c = \\ln 3$", "A1*: $y - 5 = e^{\\sin x + \\ln 3} = 3e^{\\sin x}$ and the printed result"]],
+        [2, "Find the exact greatest value of $y$, and the smallest positive value of $x$ at which it occurs.", ["B1: $5 + 3e$, when $\\sin x = 1$", "B1: $x = \\frac{\\pi}{2}$"]]] }],
+      [2, 8, "Water drains from a rain barrel through a tap. After $t$ minutes the depth is $h$ metres and\n\n$$\\frac{dh}{dt} = -k\\sqrt h$$\n\nwhere $k$ is a positive constant. The depth is 2.25 m when the tap is opened and 1.44 m ten minutes later.", [], { arch: "m.separable-solve", parts: [
+        [6, "Show that $\\sqrt h = 1.5 - 0.03t$.", ["B1: $\\displaystyle\\int h^{-1/2}\\,dh = \\int -k\\,dt$", "M1: $2h^{1/2} = -kt + c$ (one side correct)", "A1: both sides correct", "M1: $t = 0$, $h = 2.25$: $c = 3$", "M1: $t = 10$, $h = 1.44$: $2.4 = 3 - 10k$, so $k = 0.06$", "A1*: $2\\sqrt h = 3 - 0.06t$, so $\\sqrt h = 1.5 - 0.03t$"]],
+        [2, "Find the time taken for the barrel to empty.", ["M1: sets $1.5 - 0.03t = 0$", "A1: 50 minutes (units needed)"]]] }],
+      [3, 11, "In a chemical reaction, $x$ grams of a product have formed after $t$ minutes, where\n\n$$\\frac{dx}{dt} = k(3 - x)(6 - x), \\quad 0 \\le x < 3$$\n\nand $k$ is a positive constant. At the start no product has formed. After 5 minutes 1 gram has formed.", [], { arch: "m.separable-partial", parts: [
+        [6, "Show that $\\ln\\left(\\dfrac{6 - x}{2(3 - x)}\\right) = 3kt$.", ["B1: $\\displaystyle\\int \\frac{1}{(3 - x)(6 - x)}\\,dx = \\int k\\,dt$", "M1: partial fractions of the correct form", "A1: $\\frac{1}{3(3 - x)} - \\frac{1}{3(6 - x)}$", "M1: $-\\frac13\\ln(3 - x) + \\frac13\\ln(6 - x) = kt + c$", "M1: $t = 0$, $x = 0$: $c = \\frac13\\ln 2$", "A1*: multiplies by 3 and combines the logs"]],
+        [2, "Find the exact value of $k$.", ["M1: $\\ln\\frac54 = 15k$", "A1: $k = \\frac{1}{15}\\ln\\frac54$"]],
+        [3, "Find the mass of product after 10 minutes.", ["M1: $\\frac{6 - x}{2(3 - x)} = e^{30k} = \\left(\\frac54\\right)^2$", "dM1: solves: $6 - x = \\frac{25}{8}(3 - x)$", "A1: $\\frac{27}{17}$ grams (awrt 1.59 g)"]]] }],
+      [3, 8, "Given that $y = 2$ when $x = 0$, the curve $C$ satisfies $e^xy\\,\\dfrac{dy}{dx} = x$, $y > 0$.", [], { arch: "m.separable-solve", parts: [
+        [6, "Show that $y^2 = 6 - 2(x + 1)e^{-x}$.", ["B1: $\\displaystyle\\int y\\,dy = \\int xe^{-x}\\,dx$", "M1: parts: $-xe^{-x} + \\int e^{-x}\\,dx$", "A1: $-xe^{-x} - e^{-x}$", "A1: $\\frac12y^2 = -xe^{-x} - e^{-x} + c$", "dM1: $2 = -1 + c$, so $c = 3$", "A1*: multiplies by 2 and factorises"]],
+        [2, "State what happens to $y$ as $x$ becomes very large.", ["M1: $(x + 1)e^{-x} \\to 0$", "A1: $y \\to \\sqrt6$ (from below)"]]] }],
+      [3, 8, "At every point $P(x, y)$ of a curve with $y > 0$, the normal to the curve passes through the fixed point $A(3, 0)$. The curve passes through $(6, 4)$.", [], { arch: "m.solution-family", parts: [
+        [3, "Show that $\\dfrac{dy}{dx} = \\dfrac{3 - x}{y}$.", ["M1: gradient of $AP = \\frac{y}{x - 3}$", "M1: the tangent is perpendicular to $AP$: negative reciprocal", "A1*: $\\frac{dy}{dx} = -\\frac{x - 3}{y} = \\frac{3 - x}{y}$"]],
+        [5, "Solve this differential equation, and describe the curve fully.", ["B1: $\\displaystyle\\int y\\,dy = \\int (3 - x)\\,dx$", "M1: $\\frac12y^2 = 3x - \\frac12x^2 + c$", "dM1: uses $(6, 4)$: $8 = 18 - 18 + c$, so $c = 8$", "A1: $(x - 3)^2 + y^2 = 25$", "A1: part of a circle, centre $(3, 0)$ and radius 5, above the $x$-axis"]]] }]
+    ]
+  };
+
 })();
