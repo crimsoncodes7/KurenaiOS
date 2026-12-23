@@ -372,7 +372,7 @@ domain file AND its line here, in the same commit.
 - **29** The VN CG gallery is a counter only, and content warnings are set manually.
 - **30** Vault hero choice lives in `hero.<module>` kv, not on the entry; a new upload needs the unlock and VN/Games add no network fallback.
 *PWA, responsive foundations and shared primitives*
-- **37** The service worker never caches APIs or non-GET requests, a navigation serves the `index.html` cached with its own version, and an install keeps only files whose fingerprint is its own release's.
+- **37** The service worker never caches APIs or non-GET requests, a navigation serves the `index.html` cached with its own version, and an install keeps only files whose fingerprint is its own release's; an install downloads only the files whose fingerprints no cache here already matches.
 - **38** `skipWaiting()` runs only after the user confirms; bump `sw.js` `VERSION` on every asset deployment.
 - **39** Persistent storage is requested sparingly and never promised; Background Sync is an enhancement, not the correctness path.
 - **40** Phone layout begins at 700px, and the 16px field rule lives in the last cascade layer, `floors`, so nothing reintroduces iOS zoom.

@@ -144,6 +144,16 @@ Read this file before editing or testing anything in its domain.
     what it already has. The cache's name carries `BUILD`, so two deploys
     under one `VERSION` never share a cache. A file fetched later is kept on
     the same terms, and never when it is a page in another file's place.
+    ONLY WHAT CHANGED IS DOWNLOADED (smoke255 G and H): before asking the
+    server, an install looks for each file in the `kos-static-*` caches
+    already on the device (`stored`) and copies the bytes whose fingerprint
+    is this release's. The match is by content, so a damaged or stale copy
+    is refused and an unstamped older cache serves too. Pictures and sound
+    kept as they were used, outside the shell, are carried across the same
+    way (`carry`) against `sw-assets.json`, written by the same tool and
+    itself checked against `ASSETS`; that step is best effort and can never
+    fail an install. The earlier cache goes only when the new worker takes
+    over.
 38. `skipWaiting()` runs only after the user confirms. Bump `sw.js` `VERSION` for
     every asset deployment; the app works without a service worker.
 39. Persistent storage is requested sparingly and never promised (once, by
