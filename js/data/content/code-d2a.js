@@ -94,6 +94,20 @@
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(s); }, msg: msg }; }
   function noUse(re, msg, id) { return { id: id || "avoid", test: function (s) { return !re.test(s); }, msg: msg }; }
 
+  /* true when some lock (gate) block, braces or one statement, holds what re finds */
+  function inGate(s, re) {
+    var g = /\block\s*\(\s*gate\s*\)/g, m;
+    while ((m = g.exec(s))) {
+      for (var i = g.lastIndex, deep = 0; i < s.length; i++) {
+        if (s[i] === "{") deep++;
+        else if (s[i] === "}") { if (--deep <= 0) break; }
+        else if (s[i] === ";" && deep === 0) break;
+      }
+      if (re.test(s.slice(g.lastIndex, i + 1))) return true;
+    }
+    return false;
+  }
+
   /* the step scheduler, as the header gives it */
   var RUN = C`static void Run(string order, params IEnumerator<string>[] threads)
 {
@@ -2081,6 +2095,7 @@ Console.WriteLine($"{all} orders, {wrong} wrong");
 ${ORDERS}`),
       { ul: [
         "A lock does not choose who comes first. It makes sure that **whoever comes first finishes** before the next one starts.",
+        "Those who wait are not promised a turn in the order they came.",
         "It works only if **everybody** who touches the data uses the **same** lock. That includes code that only reads: it could see half a change (D2.3).",
         "Taking a lock also makes everything visible that was written before the last thread gave it back.",
         "Nothing is guarded by itself. The link between `gate` and `count` is only in your head, so put them side by side and make both `private`."
@@ -2502,7 +2517,7 @@ ${RUN}`, out: "A: in, reads 0\nB: waits\nA: out\nB: in, reads 10\nB: out\n30", f
   });
   K.add({ tasks: {
     "D2.4-purse": { lesson: "D2.4", title: "A safe purse", tier: "core", minutes: 20, concepts: ["critical-section", "lock-choice"],
-      statement: ["Write a class `Purse` that many tasks may use at once. It starts with an amount of coins. `bool TrySpend(int coins)` takes them if there are enough, and otherwise changes nothing and answers false. `void Add(int coins)` puts coins in. `int Coins` reads the amount.", "Guard the field with one private lock, in every member. The starter sends in the tasks: first line the coins, then `spend N TIMES` or `add N TIMES`. It prints how many of each line's tasks succeeded."],
+      statement: ["Write a class `Purse` that many tasks may use at once. It starts with an amount of coins. `bool TrySpend(int coins)` takes them if there are enough, and otherwise changes nothing and answers false. `void Add(int coins)` puts coins in. `int Coins` reads the amount.", "Guard the field with one `private readonly` lock, in every member. The starter sends in the tasks: first line the coins, then `spend N TIMES` or `add N TIMES`. It prints how many of each line's tasks succeeded."],
       starter: C`var purse = new Purse(int.Parse(Console.ReadLine() ?? "0"));
 while (Console.ReadLine() is string line)
 {
@@ -2594,7 +2609,7 @@ class Auction
 `,
       examples: [{ stdin: "ann bo\nCy 10\nDi 8\nDi 12", out: "  ann: Cy bids 10 (lock held: False)\n  bo: Cy bids 10 (lock held: False)\nCy 10: best\nDi 8: too low\n  ann: Di bids 12 (lock held: False)\n  bo: Di bids 12 (lock held: False)\nDi 12: best" }],
       hidden: [{ stdin: "first ann\nX 5\nY 6", out: "  first: X bids 5 (lock held: False)\n  ann: X bids 5 (lock held: False)\nX 5: best\n  first: Y bids 6 (lock held: False)\n  ann: Y bids 6 (lock held: False)\n  late: Y bids 6 (lock held: False)\nY 6: best" }, { stdin: "ann\nX 5\nX 5", out: "  ann: X bids 5 (lock held: False)\nX 5: best\nX 5: too low" }],
-      rules: [uses(/lock\s*\(\s*gate\s*\)[\s\S]*\bbest\s*=\s*amount/, "Change best inside the lock.", "inside"), uses(/\.ToArray\s*\(\s*\)|\.ToList\s*\(\s*\)|\[\s*\.\.\s*watchers\s*\]/, "Copy the watchers inside the lock.", "copy")],
+      rules: [{ id: "inside", test: function (s) { return inGate(s, /\bbest\s*=\s*amount/); }, msg: "Change best inside the lock." }, { id: "copy", test: function (s) { return inGate(s, /\bwatchers\b[^;{}]*\.\s*To(Array|List|ImmutableArray|ImmutableList)\s*\(|\bwatchers\s*\.\s*(CopyTo|GetRange)\s*\(|\[\s*\.\.\s*watchers\s*\]|\bnew\b[^;(]*\(\s*watchers\s*\)|\.AddRange\s*\(\s*watchers\s*\)/); }, msg: "Copy the watchers inside the lock." }],
       hints: ["Declare string[] now; before the lock, and fill it inside, after best = amount;.", "return false; inside the lock is fine: it gives the lock back.", "After the block: foreach (string name in now) Tell(…); return true;"],
       answer: C`var auction = new Auction();
 foreach (string name in (Console.ReadLine() ?? "").Split(' ')) auction.Watch(name);
@@ -2632,7 +2647,7 @@ class Auction
     }
 }` },
     "D2.4-inside": { lesson: "D2.4", title: "A lock, from the inside", tier: "stretch", minutes: 30, concepts: ["lock-owner"],
-      statement: ["Write a class `ModelLock` that keeps the books of one lock: its **owner**, how many times the owner has entered, and a queue of those who wait. Nothing here blocks: the threads are names.", "Read commands until the end. `enter NAME`: if the lock is free, or NAME owns it, print `NAME is in (N)`, where N is how often he has entered. Otherwise he joins the queue: `NAME waits`. `exit NAME`: if NAME is not the owner print `NAME does not hold it`. Otherwise print `NAME is in (N)` if entries are left, or `NAME is out`; then the first in the queue gets the lock, with `NAME is in (1)`.", "At the end print `owner: NAME` or `owner: nobody`, and `waiting: ` with the queue, or `nobody`."],
+      statement: ["Write a class `ModelLock` that keeps the books of one lock: its **owner**, how many times the owner has entered, and a queue of those who wait. Nothing here blocks: the threads are names. (A real lock does not promise to serve the first in the queue; this one does.)", "Read commands until the end. `enter NAME`: if the lock is free, or NAME owns it, print `NAME is in (N)`, where N is how often he has entered. Otherwise he joins the queue: `NAME waits`. `exit NAME`: if NAME is not the owner print `NAME does not hold it`. Otherwise print `NAME is in (N)` if entries are left, or `NAME is out`; then the first in the queue gets the lock, with `NAME is in (1)`.", "At the end print `owner: NAME` or `owner: nobody`, and `waiting: ` with the names in the queue, separated by spaces, or `nobody`."],
       starter: C`while (Console.ReadLine() is string line)
 {
     string[] w = line.Split(' ');
