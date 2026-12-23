@@ -361,7 +361,7 @@ Console.WriteLine("still running");`),
       { ul: [
         "**Back:** 11.4 waiting without blocking; 11.6 `Task.WhenAll` and `Task.Run`; 9.11 iterators; 8.8 the stack and the heap; D1.7 where a captured variable lives.",
         "**Next:** D2.3 what goes wrong when threads share; D2.5 a pool with no free thread; D2.9 when splitting pays.",
-        "**AQA:** 4.6.1.4 the operating system schedules the processor; 4.7.3.6 several cores speed up a program only if its work can be split."
+        "**AQA:** 4.6.1.4 the operating system schedules the processor; 4.7.3.7 several cores speed up a program only if its work can be split."
       ] },
       page("Good practice"),
       { ul: [
@@ -522,7 +522,7 @@ while (ready.TryDequeue(out var job))
 Console.WriteLine(string.Join(" ", turns));
 foreach (string e in endings) Console.WriteLine(e);` },
     "D2.1-parts": { lesson: "D2.1", title: "Marks in parts", tier: "core", minutes: 20, concepts: ["start-then-join"],
-      statement: ["Read a number of parts, then a line of whole-number marks. Split the marks into that many parts, in order: part p runs from `length * p / parts` up to, not including, `length * (p + 1) / parts`.", "Give each part to its own `Task.Run`, which returns the part's sum and how many marks in it are 70 or more. Start them all, wait for them all, then combine.", "Print `part P: SUM` for each part, from 1. Then print `mean M`, with one decimal place, and `N passed`."],
+      statement: ["Read a number of parts, then a line of whole-number marks. Split the marks into that many parts, in order: part p runs from `length * p / parts` up to, not including, `length * (p + 1) / parts`.", "Give each part to its own `Task.Run`, which returns the part's sum and how many marks in it are 70 or more. Start them all, wait for them with `Task.WhenAll`, then combine.", "Print `part P: SUM` for each part, from 1. Then print `mean M`, with one decimal place, and `N passed`."],
       starter: C`int parts = int.Parse(Console.ReadLine() ?? "1");
 int[] marks = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
 `,
@@ -621,7 +621,7 @@ IEnumerator<int> Worker(int id)
           ["number of words with more than 3 letters", "Count(w => w.Length > 3)", function (l) { return l.split(" ").filter(function (w) { return w.length > 3; }).length; }]]);
         var best = r(2) === 0;
         var texts = ["red green blue\none two", "a bee ceased\nold song\nx", "sixteen\nten"];
-        return { prompt: "Read lines until the end. For each line start a `Task.Run` that returns its " + f[0] + ". Start them all before you wait. Then print the answers in the order of the lines, separated by spaces, and on the next line the " + (best ? "largest" : "sum") + " of them.",
+        return { prompt: "Read lines until the end. For each line start a `Task.Run` that returns its " + f[0] + ". Start them all before you wait, and wait for them with one call. Then print the answers in the order of the lines, separated by spaces, and on the next line the " + (best ? "largest" : "sum") + " of them.",
           label: f[0] + ", then the " + (best ? "largest" : "sum"), params: [f[0], best ? "largest" : "sum"],
           starter: "var lines = new List<string>();\nwhile (Console.ReadLine() is string line) lines.Add(line);\n",
           cases: texts.map(function (t) { var v = t.split("\n").map(f[2]); return { stdin: t, out: v.join(" ") + "\n" + (best ? Math.max.apply(null, v) : v.reduce(function (x, y) { return x + y; }, 0)) }; }),
