@@ -709,7 +709,7 @@
           { v: "D", t: "Check a chart against the code", m: 3,
             fig: LOAF_CHART,
             code: ["SUBROUTINE BakeLoaf()", "  MixDough()", "  Prove()", "  Bake()", "ENDSUBROUTINE", "", "SUBROUTINE MixDough()", "  Weigh(\"flour\")", "  Weigh(\"water\")", "  Knead()", "ENDSUBROUTINE", "", "SUBROUTINE Prove()", "  WHILE Height() < 12", "    Wait(5)", "  ENDWHILE", "ENDSUBROUTINE", "", "SUBROUTINE Bake()", "  SetOven(220)", "  Wait(35)", "ENDSUBROUTINE"],
-            q: "A student has drawn the hierarchy chart in the figure for this breadmaker program. Describe three mistakes in the chart.",
+            q: "The figure is a student's hierarchy chart for this breadmaker program. Describe three mistakes in the chart.",
             steps: [["`Weigh` has two boxes below `MixDough`. It should have one, although it is called twice.", "MP1", "A box is a subroutine, not a call"],
               ["`Knead` is below `Prove`. It should be below `MixDough`, which calls it.", "MP2", ""],
               ["`Wait` is missing below `Bake`. `Bake` calls it, as well as `Prove`.", "MP3", "Show it below each of its callers"]] }
