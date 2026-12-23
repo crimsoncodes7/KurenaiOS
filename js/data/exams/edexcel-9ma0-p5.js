@@ -142,7 +142,7 @@
           "Reverse chain rule: divide by the number multiplying $x$. $\\int e^{kx}dx = \\frac1k e^{kx}$ and $\\int \\frac{1}{ax + b}dx = \\frac1a\\ln|ax + b|$.",
           "\"Independent of $k$\": carry $k$ through until it cancels, then say in words that no $k$ is left.",
           "\"Inversely proportional to $k$\": finish at $\\frac{\\text{constant}}{k}$ and name the constant.",
-          "Use log laws and exact trig values. One decimal in a show-that loses the final A1*."],
+          "Use log laws and exact trig values. One rounded decimal in a show-that loses the final A1*."],
         traps: [
           { text: "$e^{2\\ln 5} = 5^2 = 25$, not 10. Move the 2 up as a power first." },
           { text: "Forgetting $\\frac12$ in $\\int \\sec^2 2x\\,dx = \\frac12\\tan 2x$. The booklet gives it for $kx$: read the $k$." },
