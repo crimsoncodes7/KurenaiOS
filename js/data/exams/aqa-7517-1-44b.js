@@ -627,7 +627,7 @@
               ["… so there are no transition rules that the Turing machine could be given, however much tape it has.", "MP3", "A Turing machine needs an algorithm too"]],
             trap: "Answering both parts with \"infinite memory\". It explains (i) and is irrelevant to (ii)." },
           { v: "D", t: "What it means for software tools", m: 2,
-            q: "A code editor turns a line grey if the line can never be reached when the program runs. The makers would like it to find every such line in every program. Explain why this is not possible. (Hint: think of a line that comes straight after a loop.)",
+            q: "A code editor turns a line grey if the line can never be reached when the program runs. The makers would like it to find every such line in every program. For example, a line that comes after a loop might never be reached. Explain why it is not possible to find them all.",
             steps: [["The line after a loop is reached only if the loop ends, so finding every such line would mean deciding, for any program, whether it halts.", "MP1", "Reduce it to the Halting problem"],
               ["That is non-computable, so no algorithm, and so no editor, can always do it.", "MP2", "It can still recognise simple cases, such as a line after a RETURN"]] }
         ] }
