@@ -1351,4 +1351,108 @@
     ]
   };
 
+  /* ================= S4.3 Choosing a distribution ================= */
+  L["S4.3"] = {
+    archetypes: [{
+      id: "m.choose-distribution", title: "Choose a model, or say why one does not fit", match: "suitab|appropriate|is normal",
+      rules: ["Count or measure? A count of successes in $n$ trials: binomial. A continuous measurement: Normal. Equally likely values: discrete uniform.",
+        "State the model with its parameters, then the reason in context.",
+        "Against a binomial: pick the condition that really fails, usually independence or constant probability.",
+        "Against a Normal: skew, two peaks, or a clear probability of impossible values such as negative times.",
+        "For a Normal approximation to a binomial, $n$ must be large AND $p$ close to 0.5."],
+      traps: [{ text: "Suggesting a Normal distribution for a count such as the number of oktas or the score on a die." },
+        { text: "Writing the conditions as a list with no context: \"independent, constant $p$\"." }],
+      variations: [
+        { v: "A", t: "Match three situations", m: 6,
+          q: "Suggest a suitable distribution for each variable, with its parameters where you can, and give a reason. (a) The number of left-handed people in a random sample of 30, when 11% of people are left-handed. (2) (b) The last digit of a number chosen at random from 1 to 1000. (2) (c) The mass of an adult badger, when the mean is 10.4 kg and the standard deviation is 1.3 kg. (2)",
+          steps: [["(a) $\\mathrm{B}(30, 0.11)$", "B1", "Both parameters"],
+            ["Each of the 30 people is left-handed or not, independently, with the same probability.", "B1", "Conditions in context"],
+            ["(b) Discrete uniform on 0, 1, …, 9, each with probability $\\frac{1}{10}$", "B1", "Name and values"],
+            ["Each last digit comes up exactly 100 times from 1 to 1000, so all are equally likely.", "B1", "The reason"],
+            ["(c) $\\mathrm{N}(10.4, 1.3^2)$", "B1", "Variance $1.69$ also accepted"],
+            ["Mass is continuous, and is likely to be symmetrical about the mean with few very light or very heavy animals.", "B1", "Continuous and symmetrical"]] },
+        { v: "B", t: "Use the mean and standard deviation as evidence", m: 4,
+          q: "The times, $T$ minutes, that 60 cars wait at a barrier have mean 6.2 and standard deviation 5.9. The median is 3.8 minutes. Raj models the times by $T \\sim \\mathrm{N}(6.2, 5.9^2)$. (a) Find $P(T < 0)$ for Raj's model. (1) (b) Give two reasons why the model is not suitable. (2) (c) Describe the shape of distribution that would be more suitable. (1)",
+          steps: [["(a) $0.147$", "B1", "awrt 0.147"],
+            ["(b) About 15% of the times would be negative, which is impossible.", "B1", "Uses (a)"],
+            ["The mean is much greater than the median, so the times are not symmetrical, as a Normal model requires.", "B1", "Compares the averages"],
+            ["(c) Positively skewed, starting at 0, with a long tail of long waits.", "B1", "Skew with its direction"]] },
+        { v: "C", t: "When may you approximate?", m: 5,
+          q: "$X \\sim \\mathrm{B}(100, p)$. (a) When $p = 0.02$, find $P(X = 0)$ exactly, and find the value given by a Normal approximation with a continuity correction. (3) (b) Explain why the approximation is poor here, but is very good when $p = 0.5$. (2)",
+          steps: [["(a) $0.98^{100} = 0.133$", "B1", "awrt 0.133"],
+            ["$\\mathrm{N}(2, 1.96)$ and $P(Y < 0.5)$", "M1", "Mean, variance and correction ($-0.5 < Y < 0.5$ also scores)"],
+            ["$= 0.142$", "A1", "awrt 0.142 (awrt 0.105 from the interval)"],
+            ["(b) With $p = 0.02$ the binomial is strongly skewed: most values are 0 to 4, right against the end of the scale.", "B1", "$p$ is not close to 0.5"],
+            ["With $p = 0.5$ it is symmetrical about 50, like a Normal curve.", "B1", "Symmetry is the point"]] },
+        { v: "D", t: "Improve a model", m: 4,
+          q: "On weekdays 30% of a doctor's patients miss their appointments; on Saturdays 10% do. There are 20 appointments on each day from Monday to Saturday. A student models the number missed in the week by $\\mathrm{B}(120, 0.27)$. (a) Show how the student may have found 0.27. (1) (b) Explain why this binomial model is not strictly correct. (1) (c) Suggest a better way to model the number missed in the week. (2)",
+          steps: [["(a) $\\frac{5 \\times 0.3 + 1 \\times 0.1}{6} = 0.267 \\approx 0.27$", "B1", "The mean over the six days"],
+            ["(b) The probability of missing an appointment is not constant: it is lower on Saturdays.", "B1", "The condition that fails"],
+            ["(c) Use $\\mathrm{B}(100, 0.3)$ for the weekdays", "B1", "Trials with the same probability kept together"],
+            ["and $\\mathrm{B}(20, 0.1)$ for Saturday, and add the two numbers.", "B1", "Two separate models"]] }
+      ]
+    }, {
+      id: "m.model-in-stages", title: "A Normal probability inside a binomial", match: "expected number|keeps working|normal approximation to find",
+      rules: ["Stage 1: use the Normal distribution to find the probability that ONE item is a success. Keep all its figures.",
+        "Stage 2: count the successes among $n$ items with $\\mathrm{B}(n, \\text{that probability})$.",
+        "Stage 3, if $n$ is large and the probability is near 0.5: approximate the count by a new Normal distribution, with a continuity correction.",
+        "Name each variable with its own letter. The measurement and the count are different variables."],
+      traps: [{ text: "Using the mean and standard deviation of the measurement in the approximation to the count." },
+        { text: "Putting a continuity correction into the first, continuous, stage." }],
+      variations: [
+        { v: "A", t: "Two stages", m: 5,
+          q: "The masses of the fish in a lake are modelled by a Normal distribution with mean 1.8 kg and standard deviation 0.35 kg. A fish may be kept only if its mass is more than 2 kg. An angler catches 15 fish. Find the probability that she may keep at least 6 of them.",
+          steps: [["$P(M > 2) = 0.2838\\ldots$", "B1", "awrt 0.284"],
+            ["$X$, the number she may keep, has $X \\sim \\mathrm{B}(15, 0.2838\\ldots)$", "M1", "A new letter for the count"],
+            ["$P(X \\ge 6) = 1 - P(X \\le 5)$", "M1", "Complement of 5 or fewer"],
+            ["$= 1 - 0.7675\\ldots$", "A1", "The cumulative probability"],
+            ["$= 0.232$", "A1", "awrt 0.232"]] },
+        { v: "B", t: "Three stages", m: 8,
+          q: "The breaking load of a type of cable is modelled by a Normal distribution with mean 82 kN and standard deviation 6 kN. A cable passes a test if its breaking load is more than 80 kN. (a) Find the probability that a cable passes. (1) (b) Six cables are tested. Find the probability that at least 5 pass. (2) (c) Use a suitable approximation to find the probability that more than 85 cables out of 120 pass. (5)",
+          steps: [["(a) $0.631$", "B1", "awrt 0.631"],
+            ["(b) $X \\sim \\mathrm{B}(6, 0.6305\\ldots)$, $1 - P(X \\le 4)$", "M1", "Model and complement"],
+            ["$= 0.284$", "A1", "awrt 0.284"],
+            ["(c) Mean $120 \\times 0.6305\\ldots = 75.7$", "B1", "awrt 75.7"],
+            ["Variance $75.67 \\times 0.3694\\ldots = 28.0$", "B1", "awrt 28.0"],
+            ["$P(Y > 85.5)$", "M1", "Continuity correction"],
+            ["$P\\left(Z > \\frac{85.5 - 75.67}{\\sqrt{27.95}}\\right)$", "M1", "Standardises with the count's standard deviation"],
+            ["$= 0.0315$", "A1", "awrt 0.031 or 0.032"]] },
+        { v: "C", t: "Backwards: from the group to one item", m: 5,
+          q: "A sign has 5 lamps and works only while all of them are working. The lifetimes of the lamps are independent and Normally distributed with mean 1000 hours and standard deviation 60 hours. Find, to 3 significant figures, the time for which the sign has a probability of 0.6 of working.",
+          steps: [["$P(\\text{one lamp lasts } t)^5 = 0.6$", "M1", "All five must last"],
+            ["$P(L > t) = 0.6^{\\frac{1}{5}} = 0.9029$", "A1", "awrt 0.903"],
+            ["$P(L < t) = 0.0971$, so $z = -1.298$", "M1", "Left-hand area for inverse Normal"],
+            ["$t = 1000 - 1.298 \\times 60$", "M1", "Standardising reversed"],
+            ["$= 922$ hours", "A1", "awrt 922"]] }
+      ]
+    }],
+    practice: [
+      [1, 2, "State, with a reason, whether a binomial distribution is suitable for the number of cards that must be turned over from a shuffled pack until the first ace appears.", ["B1: it is not suitable", "B1: the number of trials is not fixed (or the probability changes, as the cards are not replaced)"], { arch: "m.choose-distribution" }],
+      [1, 3, "The heights of the pupils in a primary school, aged 4 to 11, are measured. A teacher suggests a Normal model.", [], { parts: [
+        [1, "Give a reason why a Normal distribution might seem suitable.", ["B1: height is a continuous variable"]],
+        [2, "Explain why it may not be suitable for the whole school, and suggest a better way to use it.", ["B1: the pupils' ages differ, so the heights are a mixture of groups with different means and may not form one symmetrical peak", "B1: use a separate Normal model for each year group"]]
+      ], arch: "m.choose-distribution" }],
+      [2, 5, "The mass, $M$ grams, of a packet of crisps is modelled by $M \\sim \\mathrm{N}(48, 2.5^2)$. A packet with a mass of less than 45 grams is underweight.", [], { parts: [
+        [1, "Find the probability that a packet is underweight.", ["B1: 0.115 (awrt)"]],
+        [3, "Find the probability that a box of 24 packets contains at least 2 that are underweight.", ["M1: $X \\sim \\mathrm{B}(24, 0.1150\\ldots)$", "M1: $1 - P(X \\le 1)$", "A1: 0.781 (awrt)"]],
+        [1, "State an assumption that you have made about the packets in a box.", ["B1: their masses are independent of each other"]]
+      ], arch: "m.model-in-stages" }],
+      [2, 4, "It is suggested that the number of rainy days in a week at Camborne can be modelled by $\\mathrm{B}(7, 0.5)$, and that the number in the 184 days from May to October can then be found from a Normal approximation.", [], { parts: [
+        [2, "State the approximating distribution for the 184 days, and why such an approximation could be used.", ["B1: $\\mathrm{N}(92, 46)$", "B1: 184 is large and $p = 0.5$"]],
+        [2, "Give two reasons, in context, why the binomial model may not be suitable.", ["B1: rainy days come in spells, so the days are not independent", "B1: the probability of rain is not constant from May to October (e.g. it is higher in the autumn)"]]
+      ], arch: "m.choose-distribution" }],
+      [2, 5, "The daily number of visitors to a website has median $m$. Assume that the numbers on different days are independent, and that on each day the probability of more than $m$ visitors is 0.5. Use a suitable approximation to find the probability that there are more than $m$ visitors on at least 55 of the next 90 days.", ["B1: $\\mathrm{B}(90, 0.5)$, approximated by $\\mathrm{N}(45, 22.5)$", "B1: justified: $n$ is large and $p = 0.5$", "M1: $P(Y > 54.5)$", "M1: $P\\left(Z > \\frac{54.5 - 45}{\\sqrt{22.5}}\\right)$", "A1: 0.0226 (awrt)"], { arch: "m.model-in-stages" }],
+      [3, 8, "The time, $T$ minutes, of Olu's journey to work is modelled by $T \\sim \\mathrm{N}(26, 5^2)$. He allows 30 minutes.", [], { parts: [
+        [4, "Find the probability that he is late on more than 2 of his next 10 journeys.", ["B1: $P(T > 30) = 0.2119$ (awrt 0.212)", "M1: $X \\sim \\mathrm{B}(10, 0.2119)$", "M1: $1 - P(X \\le 2)$", "A1: 0.358 (awrt)"]],
+        [3, "Find, to the nearest minute, how long he should allow so that the probability of being late at least once in 5 journeys is 0.1.", ["M1: $1 - (1 - p)^5 = 0.1$", "A1: $1 - p = 0.9791$", "A1: $26 + 2.037 \\times 5 = 36$ minutes"]],
+        [1, "Give a reason why the binomial model may not be suitable for 5 journeys in one week.", ["B1: the journeys may not be independent, e.g. roadworks could delay him every day that week"]]
+      ], arch: "m.model-in-stages" }],
+      [3, 7, "A histogram of the ages of 500 people at a concert has two peaks, near 19 and near 52, with few people aged between 30 and 40. The mean age is 36.1 and the standard deviation is 17.2. A promoter uses the model $\\mathrm{N}(36.1, 17.2^2)$ to estimate the number of people aged between 30 and 40.", [], { parts: [
+        [3, "Find the promoter's estimate.", ["M1: $P(30 < A < 40)$", "A1: 0.228 (awrt)", "A1: 114 people (accept 113 to 115)"]],
+        [2, "Explain whether this estimate is likely to be too high or too low.", ["B1: too high", "B1: the Normal model has its greatest density near the mean of 36, where in fact there are few people"]],
+        [2, "Suggest a better model.", ["B1: treat the audience as two groups, one with a mean near 19 and one with a mean near 52", "B1: use a separate Normal distribution, with a smaller standard deviation, for each"]]
+      ], arch: "m.choose-distribution" }]
+    ]
+  };
+
 })();
