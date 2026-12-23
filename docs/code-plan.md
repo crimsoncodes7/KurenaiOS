@@ -128,6 +128,47 @@ zero or not zero, more or fewer, and warm-up before measuring. A source
 generator cannot run in the app: its code and output are `{code}` blocks from
 a real build. Speed is shown by counts, never by a clock.
 
+**D2, lesson by lesson (written 23 December 2026).** Two parts, then the
+module's project in Rider:
+
+- **D2A Threads and shared data** — D2.1 Processes, threads and the thread
+  pool · D2.2 What await really does · D2.3 Races, seen step by step · D2.4
+  Locks · D2.5 Deadlock and starvation.
+- **D2B Working in parallel** — D2.6 Cancellation, timeouts and time · D2.7
+  Interlocked, semaphores and concurrent collections · D2.8 Channels:
+  producers and consumers · D2.9 Parallel, PLINQ and what they cost · D2.10
+  Async streams. Project: A parallel file indexer (`rp-d2b-indexer`, folder
+  `file-indexer`).
+
+*How they are written.* The in-app runtime has one thread. A program that
+needs two is a `{code}` block from a real run, made so its output is the same
+every time (joined threads, gates, a barrier), or it is shown on a **step
+scheduler**: each "thread" is an iterator that yields between its machine
+steps, and the program chooses the interleaving, so a race or a deadlock
+happens on demand and the same way each time. `async`, channels,
+`Interlocked`, `lock` and the concurrent collections do run in the app; no
+output may depend on timing. No speed is claimed from a clock without saying
+the machine and that it varies.
+
+**D3, lesson by lesson (written 23 December 2026).** Three parts, all in the
+app, with counts of steps in place of timings:
+
+- **D3A Structures and searches** — D3.1 Attacking a problem · D3.2 Heaps and
+  priority queues · D3.3 Tries · D3.4 Union-find · D3.5 Two pointers and
+  sliding windows.
+- **D3B Graphs, greed and backtracking** — D3.6 Topological sort · D3.7
+  Minimum spanning trees · D3.8 Greedy, and when it fails · D3.9 Backtracking
+  · D3.10 Bit manipulation.
+- **D3C Dynamic programming and text** — D3.11 From recursion to a table ·
+  D3.12 Two sequences · D3.13 Knapsacks and counting · D3.14 Finding text
+  fast · D3.15 Practise: the interview ladder · D3.16 Project: a timetable
+  solver (in the app, as three tasks, like D1.14).
+
+The interview ladder is thirty graded problems in the katas bank
+(`js/data/content/code-katas-d3.js`, ten a part), which D3.15 introduces.
+A task that is about cost has a step budget the learner's own counter
+reports, and a hidden large case a slow method cannot finish.
+
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 
 Each track has its own capstone. Each states, lesson by lesson, **where it
@@ -276,6 +317,39 @@ backticks (smoke116, 138 and 221).
 | **T7 Cloud, DevOps and deployment**: containers, CI/CD with GitHub Actions, deploying ASP.NET Core, configuration and secrets in the cloud, monitoring, cost | 10 | E | External (Docker, a cloud account) |
 | **T8 Computer systems**: data representation, CPU and memory hierarchy, how C# runs (IL, JIT, GC), operating systems (processes, threads, scheduling, memory, file systems), low-level C# (`unsafe`, pointers, `stackalloc`) | 14 | S | Mostly in-app; low-level in Rider. Heavy cross-links to AQA Paper 2. |
 | **T9 Theory of computation**: discrete maths, automata and regular languages, grammars and parsing, **building an interpreter for a small language in C#**, computability and complexity (links to AQA 4.4) | 12 | S | In-app |
+
+**T5, lesson by lesson (written 23 December 2026).** Five parts:
+
+- **T5A Motion** (in the app) — T5.1 Bouncing ball (the taster) · T5.2 The
+  game loop and delta time · T5.3 Vectors in code · T5.4 Speed, acceleration
+  and gravity · T5.5 Input and movement.
+- **T5B Worlds and rules** (in the app) — T5.6 Do they touch? Boxes and
+  circles · T5.7 Bouncing and sliding · T5.8 Game states · T5.9 Spawning,
+  timers and lists that change · T5.10 Tile maps and cameras · T5.11 Odds,
+  seeds and pity. Project: the Gacha Lab's odds engine (`rp-t5b-gacha`,
+  folder `gacha-odds`).
+- **T5C MonoGame** (Rider) — T5.12 A window that draws · T5.13 Sprites and
+  text · T5.14 Keyboard, mouse and gamepad · T5.15 Sound and the content
+  pipeline · T5.16 Keeping the rules out of the engine. Project: Breakout in
+  MonoGame (`rp-t5c-breakout`, folder `breakout`).
+- **T5D Unity, first steps** (the Unity Editor) — T5.17 Scenes, GameObjects
+  and components · T5.18 MonoBehaviour and its messages · T5.19 Prefabs ·
+  T5.20 Physics · T5.21 Input actions.
+- **T5E Unity, a whole game** (the Unity Editor) — T5.22 Menus and a HUD ·
+  T5.23 Animation and feedback · T5.24 ScriptableObjects · T5.25 Your .NET
+  library inside Unity, and its tests · T5.26 Saving, builds and what to
+  finish. Capstone CT5: A small complete game (`rp-ct5-arena`, folder
+  `arena-rules`): the rules library is validated; the front end, in MonoGame
+  or Unity, is the learner's own and is described, not checked.
+
+*How they are written.* In-app programs print frames as text and positions as
+numbers, both the same on every machine. MonoGame code is compiled against
+`MonoGame.Framework.DesktopGL` before it is shown, and a game's rules are
+tested without a window. Unity is not on this computer: Unity code is checked
+against the current official manual and compiled against small stand-in types
+of the same shape, the page says which version it was checked against, and
+nothing claims it was run. Unity's own terms and licence are linked, never
+summarised as advice.
 
 ### 3.4 Size, honestly
 
