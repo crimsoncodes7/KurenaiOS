@@ -454,4 +454,91 @@
       [3, 4, "`Total` and `Count` are global variables in the program below. Rewrite the subroutine and the last two lines in pseudo-code so that no global variables are used, only parameters, local variables and a returned value.", ["The array is a parameter: `SUBROUTINE Mean(Marks)` (1)", "`Total` and `Count` are set to 0 inside the subroutine, so they are local (1)", "`RETURN Total / Count` after the loop (1)", "The main program uses the returned value: `OUTPUT Mean(Marks)` (1)"], { arch: "cs.side-effects", code: ["Total ← 0", "Count ← 0", "", "SUBROUTINE AddUp()", "  FOR EACH m IN Marks", "    Total ← Total + m", "    Count ← Count + 1", "  ENDFOR", "ENDSUBROUTINE", "", "AddUp()", "OUTPUT Total / Count"] }]
     ]
   };
+
+  /* ================= 4.1.1.15 The role of stack frames ================= */
+  L["4.1.1.15"] = {
+    archetypes: [
+      { id: "cs.call-stack", title: "Show the call stack while subroutines are running", match: "call stack",
+        rules: ["A call pushes one frame. A return pops one frame. Nothing else changes the number of frames.",
+          "Only ACTIVE calls have a frame: a subroutine that has returned has none.",
+          "The top frame belongs to the subroutine that is running now; the one under it is its caller, waiting.",
+          "Recursion: one frame for each call, each with its own value of the parameter. Write the values down as the calls go in, then the results as they come out.",
+          "Asked for the greatest number of frames? Find the longest chain of calls inside calls. Do not add up every call."],
+        traps: [{ text: "Leaving the frame of a finished subroutine on the stack. If A calls B, B returns, and A then calls C, the stack holds A and C; B has gone." }],
+        variations: [
+          { v: "A", t: "Which frames are on the stack?", m: 3,
+            code: ["SUBROUTINE Main()", "  PlanRoute(\"Leeds\")", "ENDSUBROUTINE", "", "SUBROUTINE PlanRoute(Town)", "  Km ← Distance(Town)", "  OUTPUT Km", "ENDSUBROUTINE", "", "SUBROUTINE Distance(Town)", "  Angle ← ToRadians(53.8)", "  RETURN Angle * 6371", "ENDSUBROUTINE", "", "SUBROUTINE ToRadians(Degrees)", "  RETURN Degrees * 0.01745", "ENDSUBROUTINE"],
+            q: "`Main` is called to start the program. List the frames on the call stack while the RETURN statement in `ToRadians` is being executed, starting with the top of the stack. State which frame is removed first and why.",
+            steps: [["`ToRadians` is at the top, with `Distance` below it.", "MP1", "The latest call is at the top"],
+              ["Then `PlanRoute`, with `Main` at the bottom.", "MP2", "Four active calls, four frames", stackFig([["ToRadians", "Degrees"], ["Distance", "Town, Angle"], ["PlanRoute", "Town, Km"], ["Main", ""]], "While ToRadians is running. Each frame also holds a return address.")],
+              ["The frame for `ToRadians`, because the most recently called subroutine is the first to finish (last in, first out).", "MP3", ""]] },
+          { v: "B", t: "The stack after every call and return", m: 4,
+            code: ["SUBROUTINE Main()", "  Code ← ReadBarcode()", "  OUTPUT FindPrice(Code)", "ENDSUBROUTINE", "", "SUBROUTINE FindPrice(Code)", "  RETURN ApplyOffer(Price[Code])", "ENDSUBROUTINE"],
+            q: "Neither `ReadBarcode` nor `ApplyOffer` calls another subroutine. Starting with only the frame for `Main` on the stack, state what the stack holds after each call and after each return, until control is back in `Main` for the last time.",
+            try: [{ "grid": { "cols": ["After", "Stack (bottom first)", "Frames"], "rows": [["ReadBarcode is called", "Main, ReadBarcode", "2"], ["ReadBarcode returns", "Main", "1"], ["FindPrice is called", "Main, FindPrice", "2"], ["ApplyOffer is called", "Main, FindPrice, ApplyOffer", "3"], ["ApplyOffer returns", "Main, FindPrice", "2"], ["FindPrice returns", "Main", "1"]], "given": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, 1]], "cap": "One push for each call, one pop for each return." } }],
+            steps: [["Call `ReadBarcode`: Main, ReadBarcode. It returns: Main.", "MP1", "Its frame is popped before the next call"],
+              ["Call `FindPrice`: Main, FindPrice.", "MP2", "R. a stack that still holds ReadBarcode"],
+              ["Call `ApplyOffer`: Main, FindPrice, ApplyOffer.", "MP3", "`FindPrice` has not finished: it is waiting for a value"],
+              ["`ApplyOffer` returns: Main, FindPrice. `FindPrice` returns: Main.", "MP4", "Popped in the reverse order of the calls"]] },
+          { v: "C", t: "A recursive call, frame by frame", m: 4,
+            code: ["SUBROUTINE DigitSum(n)", "  Last ← n MOD 10", "  IF n < 10 THEN", "    RETURN Last", "  ENDIF", "  RETURN DigitSum(n DIV 10) + Last", "ENDSUBROUTINE"],
+            q: "The main program calls `DigitSum(4728)`. State the values of `n` and `Last` in each frame for `DigitSum` when the stack is at its deepest, and the value returned as each of these frames is popped.",
+            steps: [["n is 4728, 472, 47 and 4, from the first frame pushed to the last.", "MP1", "Four calls, four frames"],
+              ["`Last` is 8, 2, 7 and 4 in the same order.", "MP2", "Each frame has its own `Last`", stackFig([["DigitSum", "n = 4, Last = 4"], ["DigitSum", "n = 47, Last = 7"], ["DigitSum", "n = 472, Last = 2"], ["DigitSum", "n = 4728, Last = 8"], ["Main program", ""]], "The deepest point of DigitSum(4728).")],
+              ["The first two frames popped return 4 and 4 + 7 = 11.", "MP3", "The base case is popped first"],
+              ["The next two return 11 + 2 = 13 and 13 + 8 = 21.", "MP4", "`Last` is still there when control comes back"]] },
+          { v: "D", t: "Frames pushed, and frames at once", m: 3,
+            code: ["SUBROUTINE Main()", "  Wall()", "  Tint()", "ENDSUBROUTINE", "", "SUBROUTINE Wall()", "  FOR c ← 1 TO 3", "    Tile(c)", "  ENDFOR", "ENDSUBROUTINE", "", "SUBROUTINE Tile(c)", "  Tint()", "  Tint()", "ENDSUBROUTINE"],
+            q: "`Tint` calls no other subroutine. Including the frame for `Main`, state the total number of frames that are pushed while the program runs and the greatest number that are on the stack at one time. Explain why the two numbers are different.",
+            steps: [["12 frames are pushed: `Main` 1, `Wall` 1, `Tile` 3, `Tint` 7.", "MP1", "Tint: 2 for each of 3 tiles, and 1 from Main"],
+              ["The greatest number at one time is 4: `Main`, `Wall`, `Tile`, `Tint`.", "MP2", "The longest chain of calls"],
+              ["Each frame is popped when its subroutine returns, so the memory is used again by the next call.", "MP3", "Repeated calls in a loop do not make the stack deeper"]] }
+        ] },
+      { id: "cs.frame-contents", title: "Say what this call's stack frame holds and what it is for", match: "components of a stack frame|contents of a stack frame",
+        rules: ["A frame holds the return address, the parameters and the local variables of one call (and saved register values).",
+          "Given a subroutine? Go to its heading for the parameters and to its body for the local variables, and NAME them.",
+          "Return address: the address of the instruction to be executed next in the CALLER when the subroutine ends.",
+          "Not in the frame: the subroutine's code, global variables, and the caller's own variables.",
+          "On a return: the frame is popped, and execution continues at the return address that was in it."],
+        traps: [{ sitting: "2022-06", q: "Q08.2", text: "Asked about the frame of one subroutine in the program, many gave only the general list. Name the parameters and the local variables of THAT subroutine." },
+          { text: "\"The return address is where the subroutine is stored.\" It is an address in the calling routine: where to carry on afterwards." }],
+        variations: [
+          { v: "A", t: "This subroutine's frame", m: 3,
+            code: ["static int CountInRange(int[] data, int low, int high)", "{", "    int count = 0;", "    for (int i = 0; i < data.Length; i++)", "    {", "        if (data[i] >= low && data[i] <= high) count++;", "    }", "    return count;", "}"],
+            q: "This C# function is called by the statement `int warm = CountInRange(temps, 10, 30);` in `Main`. State what is stored in the stack frame for this call.",
+            steps: [["The parameters `data` (a reference to the array), `low` (10) and `high` (30).", "MP1", "Named from the heading"],
+              ["The local variables `count` and `i`.", "MP2", "Named from the body"],
+              ["The return address: where to continue in `Main`, so that the returned value can be stored in `warm`.", "MP3", "A. register values. R. `warm` or `temps`: they belong to `Main`"]] },
+          { v: "B", t: "What belongs in the frame?", m: 4,
+            code: ["Rate ← 1.15             # global", "", "SUBROUTINE Quote(Hours)", "  Cost ← Hours * 30", "  RETURN Cost * Rate", "ENDSUBROUTINE", "", "Job ← 6", "OUTPUT Quote(Job)"],
+            q: "For each of `Rate`, `Hours`, `Cost` and the statements of `Quote`, state whether it is stored in the stack frame created by the call `Quote(Job)`, and give the reason.",
+            steps: [["`Rate`: no. It is a global variable, which exists for the whole run and belongs to no call.", "MP1", ""],
+              ["`Hours`: yes. It is a parameter (it holds 6, the value of `Job`).", "MP2", ""],
+              ["`Cost`: yes. It is a local variable of `Quote`.", "MP3", ""],
+              ["The statements: no. The code is stored once, elsewhere in memory; the frame holds the data of one call.", "MP4", ""]] },
+          { v: "C", t: "One subroutine, two return addresses", m: 3,
+            code: ["1  SUBROUTINE Log(Text)", "2    OUTPUT \"> \" + Text", "3  ENDSUBROUTINE", "4", "5  Log(\"start\")", "6  x ← 5 * 5", "7  Log(\"square done\")", "8  OUTPUT x"],
+            q: "Explain why the address to return to must be stored each time `Log` is called, rather than being fixed as part of the subroutine. Refer to line numbers.",
+            steps: [["`Log` is called from two places, so control must go back to a different place each time.", "MP1", ""],
+              ["After the call on line 5, execution continues at line 6.", "MP2", ""],
+              ["After the call on line 7, execution continues at line 8, so each call's frame holds its own return address.", "MP3", ""]] },
+          { v: "D", t: "Describe a call and a return", m: 4,
+            q: "While a subroutine `DrawMap` is running, it calls the subroutine `DrawRiver(Width)`, which has one local variable, `Bend`. Describe how the call stack is used when `DrawRiver` is called and when it ends.",
+            steps: [["A stack frame for `DrawRiver` is pushed onto the call stack, on top of the frame for `DrawMap`.", "MP1", "The caller's frame stays where it is"],
+              ["It holds the return address (the next instruction in `DrawMap`), the parameter `Width` and the local variable `Bend`.", "MP2", "Named for this subroutine"],
+              ["When `DrawRiver` ends, its frame is popped, so `Width` and `Bend` no longer exist.", "MP3", ""],
+              ["Execution continues at the return address, and the frame for `DrawMap` is at the top again, with its variables unchanged.", "MP4", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 1, "State what happens to the call stack when a subroutine ends.", ["Its stack frame is popped / removed from the top of the stack (1)"], { arch: "cs.frame-contents" }],
+      [1, 1, "State what is meant by the return address in a stack frame.", ["The address of the instruction at which execution will continue in the calling routine when the subroutine ends (1)"], { arch: "cs.frame-contents" }],
+      [2, 3, "State the contents of the stack frame for the call `Shade(4, \"red\")`.", ["The return address (the instruction in the calling routine after the call) (1)", "The parameters `Rows` (4) and `Colour` (\"red\") (1)", "The local variables `r` and `Line` (1)"], { arch: "cs.frame-contents", code: ["SUBROUTINE Shade(Rows, Colour)", "  FOR r ← 1 TO Rows", "    Line ← Colour + INT_TO_STRING(r)", "    OUTPUT Line", "  ENDFOR", "ENDSUBROUTINE"] }],
+      [2, 3, "The figure shows the call stack at one moment while a program is running. State which subroutine is being executed, which subroutine called it, and where execution will continue when the running subroutine ends.", ["`CheckSum` (1)", "`ReadPacket` (1)", "In `ReadPacket`, at the return address held in the frame for `CheckSum` (1)"], { arch: "cs.call-stack", fig: stackFig([["CheckSum", ""], ["ReadPacket", ""], ["Receive", ""], ["Main", ""]], "The call stack of a messaging program.") }],
+      [2, 2, "A subroutine is called 1,000 times by a loop in the main program, and the stack never holds more than two frames. A recursive subroutine that calls itself 1,000 times without returning needs 1,001. Explain the difference.", ["In the loop, each call returns and its frame is popped before the next call is made (1)", "In the recursion, no call has finished when the next one is made, so every frame stays on the stack (1)"], { arch: "cs.call-stack" }],
+      [2, 2, "When a parameter is passed by reference, its entry in the stack frame does not hold a copy of the argument's value. State what it holds instead, and explain why a change to the parameter is still there after the frame has been popped.", ["The address of the caller's variable (1)", "The change was made to the caller's variable, which is not part of the frame that is popped (1)"], { arch: "cs.frame-contents" }],
+      [3, 4, "The main program calls `Tiles(84, 30)`. State the values of `a` and `b` in each frame for `Tiles` when the stack is at its deepest, starting with the first frame pushed. State the value returned as each frame is popped.", ["84, 30 and then 30, 24 (1)", "24, 6 and then 6, 0 (1)", "The last frame pushed returns 6 and is popped first (1)", "Each of the other three frames also returns 6 (1)"], { arch: "cs.call-stack", code: ["SUBROUTINE Tiles(a, b)", "  IF b = 0 THEN", "    RETURN a", "  ENDIF", "  RETURN Tiles(b, a MOD b)", "ENDSUBROUTINE"] }],
+      [3, 3, "The designers of a very simple processor keep each subroutine's return address in one fixed memory location that belongs to that subroutine, instead of on a stack. Explain why this works when `A` calls `B`, but fails when a subroutine calls itself.", ["`A` and `B` have different locations, so both return addresses are kept (1)", "When a subroutine calls itself, the second call writes its return address over the first one in the same location (1)", "The address needed to return to the original caller is lost; a stack keeps one for each call and gives them back in reverse order (1)"], { arch: "cs.frame-contents" }]
+    ]
+  };
 })();
