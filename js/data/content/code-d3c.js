@@ -3318,9 +3318,9 @@ bool Place(int i)
       ] },
       page("Practise"),
       { ul: [
-        "**Task 1, *The order*:** which session when at the earliest, or the circle that makes it impossible.",
-        "**Task 2, *First come, first served*:** the greedy timetable, and who is left over.",
-        "**Task 3, *Until nothing clashes*:** the search, inside a budget of 20,000 tries.",
+        "**Task 1, The order:** which session when at the earliest, or the circle that makes it impossible.",
+        "**Task 2, First come, first served:** the greedy timetable, and who is left over.",
+        "**Task 3, Until nothing clashes:** the search, inside a budget of 20,000 tries.",
         "All three read the same kind of line: name, teacher, group, and what it needs."
       ] },
       page("Quick reference"),

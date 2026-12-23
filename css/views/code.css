@@ -824,8 +824,16 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-rp .k-cx-capmain > :last-child, .k-cx-rp .k-cx-capside > :last-child { flex: 1 1 auto; }
 /* the project hub's columns stretch and fill instead of riding along */
 .k-cx-rp .k-cx-capside { position: static; align-self: stretch; }
-.k-cx-rp-ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cx-cap-side-w)), 1fr)); gap: var(--sp-10); }
+/* 40%: two a row at most, so an odd last one can fill its own */
+.k-cx-rp-ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(40%, var(--cx-cap-side-w))), 1fr)); gap: var(--sp-10); }
 .k-cx-rp-ms > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* the Overview's cards run the full width: the facts as a strip, the
+   lessons as a flowing list */
+.k-cx-rp > [data-part~="facts"] .k-insp-list { display: flex; flex-wrap: wrap; gap: var(--sp-10) var(--sp-18); margin: 0; }
+.k-cx-rp > [data-part~="facts"] .k-insp-list li { flex: 1 1 var(--cx-rp-fact-w); flex-direction: column; gap: var(--sp-2); }
+.k-cx-rp > [data-part~="facts"] .k-insp-list strong { margin-inline-start: 0; }
+.k-cx-rp > [data-part~="lessons"] .k-cx-rp-lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cx-cap-side-w)), 1fr)); gap: var(--sp-6) var(--sp-18); }
+.k-cx-rp > [data-part~="lessons"] > .k-btn { align-self: flex-start; }
 .k-cx-rp-m { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s2); box-shadow: inset var(--rail-mark) 0 0 var(--line); }
 .k-cx-rp-m[data-state~="pass"] { box-shadow: inset var(--rail-mark) 0 0 var(--green); }
 .k-cx-rp-m[data-state~="fail"] { box-shadow: inset var(--rail-mark) 0 0 var(--alarm); }

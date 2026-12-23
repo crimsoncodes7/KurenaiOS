@@ -125,10 +125,11 @@
           }))
         ]);
       }));
-      body.appendChild(grid([
-        card("Brief", null, [el("div", { class: "k-prose", html: KOS.content.renderBlocks(p.brief) })]),
-        card("Milestones", v.done + " of " + v.total + " passed", [ms, el("p", { class: "k-cx-note", text: "Every check is Automated: the validation script decides. Each milestone keeps the evidence level of the report that passed it." })])
-      ], [facts(), lessons()]));
+      /* full width, one under the other: a brief beside the side cards left
+         whichever was shorter hollow (invariant 50d) */
+      [facts(), card("Brief", null, [el("div", { class: "k-prose", html: KOS.content.renderBlocks(p.brief) })]),
+        card("Milestones", v.done + " of " + v.total + " passed", [ms, el("p", { class: "k-cx-note", text: "Every check is Automated: the validation script decides. Each milestone keeps the evidence level of the report that passed it." })]),
+        lessons()].forEach(function (c, i) { c.setAttribute("data-part", ["facts", "brief", "milestones", "lessons"][i]); body.appendChild(c); });
     }
 
     /* ── Setup ── */

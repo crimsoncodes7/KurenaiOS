@@ -662,6 +662,7 @@ color-scheme: dark;
 --cx-rt-bar-h: 8px;          /* the full runtime's download bar (26g) */
 --cx-rt-ic: 44px;            /* its package mark */
 --cx-rp-n: 28px;             /* a Rider project's setup step number (26m) */
+--cx-rp-fact-w: 150px;      /* a Rider project's fact, one column of the strip */
 --cx-rp-drop-h: 168px;       /* the report drop zone (26n) */
 
 /* ---------- Productivity (frames 10a–10g) ---------- */
