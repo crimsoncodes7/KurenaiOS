@@ -150,7 +150,7 @@
             trap: "Test at the limit: seven people of 80 kg and then one of 70 kg make exactly 630 kg, so all eight get in." },
           { v: "B", t: "A loop inside a loop, with a validated input", m: 8,
             code: ["A oo oooo oo", "B oo oooo oo", "C oo oooo oo"],
-            q: "A small theatre has 8 seats in each row, with an aisle after seat 2 and another after seat 6. Write a program that asks for the number of rows, using the prompt `Rows (1-26): `, and asks again until the number is from 1 to 26. It should then output a plan with one line for each row: the row's letter, a space, and `o` for each seat with a space for each aisle. The output for 3 rows is shown above. Use nested iteration: do not type the seats of a row as one string.",
+            q: "A small theatre has 8 seats in each row, with an aisle after seat 2 and another after seat 6. Write a program that asks for the number of rows, using the prompt `Rows (1-26): `, and asks again until the number is from 1 to 26. It should then output a plan with one line for each row: the row's letter, a space, and `o` for each seat with a space for each aisle. The three lines printed before this question are the output for 3 rows. Use nested iteration: do not type the seats of a row as one string.",
             steps: [["Design: indefinite iteration to repeat the input until it is valid.", "MP1", ""],
               ["Design: nested definite iteration: one loop for the rows and, inside it, one for the seats.", "MP2", ""],
               ["Programming: prompt and integer input inside the validation loop.", "MP3", ""],
