@@ -32,7 +32,7 @@
   }
   /* one line stays a line; a text with a table, a listing or paragraphs of its
      own is drawn as blocks, never as raw marks */
-  function lines(t) { return /\n|```/.test(String(t || "")) ? "<div class=\"k-prose\">" + rich(t) + "</div>" : inline(t); }
+  function lines(t) { return KOS.content.lines(t); }
   function typeset(n) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(n); } catch (e) { /* no KaTeX */ } } return n; }
   function chip(t, tone) { return el("span", { class: "k-ex-mk", "data-tone": tone || null, text: t }); }
   function chips(marks) { return el("span", { class: "k-ex-mks" }, DD().tokens(marks).map(function (t) { return chip(t); })); }
@@ -197,7 +197,7 @@
       wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": "2" }, [row[0], row[2]]));
     } else wrap.appendChild(el("div", { class: "k-ex-deep-row", "data-n": String(row.length) }, row));
     typeset(wrap);
-    if (x.leaf) { fillSide(a, pid, x, left, side); rideSide(left, side); }
+    if (x.leaf) { fillSide(a, pid, x, left, side); typeset(side); rideSide(left, side); }
   }
   /* the side column ends with the left one: as many of the paper's shapes as
      there is room for, four at least, so neither column holds a hollow card.
@@ -230,7 +230,10 @@
     function h(n) { return n.getBoundingClientRect(); }
     if (!go || !card.getBoundingClientRect || !h(card).height || Math.abs(h(left).top - h(side).top) > 1) return;
     if (h(card).bottom - h(card.lastChild).bottom < 140) return;
+    var vars = go.nextSibling;
     side.insertBefore(go, card);
+    /* unless that only moves the gap to the left column */
+    if (vars && h(vars).bottom - h(vars.lastChild).bottom > 100) { left.insertBefore(go, vars); return; }
     if (h(card).bottom - h(card.lastChild).bottom > 60) side.setAttribute("data-sticky", "");
   }
 
@@ -376,7 +379,7 @@
   /* a question in parts: its stem, then each part with its own marks */
   function partsList(p) {
     return el("div", {}, [p.stem ? html("div", "k-prose", rich(p.stem)) : null].concat(p.parts.map(function (x) {
-      return html("div", "k-ex-pq-part", "<b>" + x.label + "</b> " + lines(x.q) + ' <span class="k-mono k-ex-muted">(' + x.marks + ")</span>");
+      return el("div", { class: "k-ex-qpart", "data-ui": "exams.deep-part" }, [el("b", { text: x.label }), html("div", "", lines(x.q)), el("span", { class: "k-mono k-ex-muted", text: "(" + x.marks + ")" })]);
     })).filter(Boolean));
   }
   function practiceCard(a, pid, x) {

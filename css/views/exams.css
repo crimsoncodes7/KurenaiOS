@@ -745,7 +745,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-ppage-f { margin-block-start: auto; padding-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--ex-paper-rule); }
 /* a figure on the paper paints in paper ink, black on white with darker
    hues, in every theme (invariants 89c, 127): its tokens re-pointed here */
-.k-ex-ppage :is(.k-ex-pfig, .k-ex-pq-ctx) { --s1: var(--ex-paper); --s2: var(--ex-paper-head); --line: var(--ex-paper-edge); --text: var(--ex-paper-ink); --text-2: var(--ex-paper-ink); --muted: var(--ex-paper-soft); --accent: var(--ex-paper-accent); --crimson: var(--ex-paper-accent); --amber: var(--ex-paper-amber); --green: var(--ex-paper-green); --red: var(--ex-paper-red); --cs: var(--ex-paper-cs); --maths: var(--ex-paper-maths); --it: var(--ex-paper-it); }
+.k-ex-ppage :is(.k-ex-pfig, .k-ex-pq-ctx, .k-ex-pnote, .k-prose) { --s1: var(--ex-paper); --s2: var(--ex-paper-head); --line: var(--ex-paper-edge); --text: var(--ex-paper-ink); --text-2: var(--ex-paper-ink); --muted: var(--ex-paper-soft); --accent: var(--ex-paper-accent); --crimson: var(--ex-paper-accent); --amber: var(--ex-paper-amber); --green: var(--ex-paper-green); --red: var(--ex-paper-red); --cs: var(--ex-paper-cs); --maths: var(--ex-paper-maths); --it: var(--ex-paper-it); --bg: var(--ex-paper); --s3: var(--ex-paper-head); }
 .k-ex-ms-figrow td { padding: var(--sp-8); }
 .k-ex-cover-top { display: flex; justify-content: space-between; gap: var(--sp-12); font: var(--fs-11) Arial, Helvetica, sans-serif; letter-spacing: 0.04em; }
 .k-ex-cover-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10); font: var(--fs-11) Arial, Helvetica, sans-serif; }
@@ -881,7 +881,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 /* audit U1: white paper, and each sheet exactly one A4 page (595 × 842 px
    scaled by 210 mm / 595 px; a hair under, so no sheet spills a blank page).
    The @page rule is set per print (examguide.printNow). */
-:root[data-printing="exams"], :root[data-printing="exams"] body { background: var(--ex-paper) !important; }
+:root[data-printing="exams"], :root[data-printing="exams"] body { background: var(--ex-paper) !important; color-scheme: light; }
+:root[data-printing="exams"] .k-ex-print .k-prose { max-inline-size: none; color: var(--ex-paper-ink); font: inherit; }
 :root[data-printing="exams"] .k-ex-ppage.k-ex-sheet { zoom: 1.333; inline-size: var(--ex-paper-w); block-size: var(--ex-paper-h); margin: 0; padding: var(--sp-48) var(--sp-48) var(--sp-28); box-shadow: none; break-after: page; break-inside: avoid; }
 :root[data-printing="exams"] .k-ex-ppage.k-ex-sheet:last-child { break-after: auto; }
 }
@@ -958,6 +959,8 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-deep-row[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-ex-deep-row[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
 .k-ex-sandbox { min-inline-size: 0; }
+/* a part of a practice question: its letter, its question, its marks */
+.k-ex-qpart { display: grid; grid-template-columns: minmax(var(--sp-26), max-content) minmax(0, 1fr) max-content; column-gap: var(--sp-6); margin-block-start: var(--sp-6); }
 .k-ex-pset { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .k-ex-pq-row { display: grid; grid-template-columns: var(--sp-24) minmax(0, 1fr) auto; gap: var(--sp-10); align-items: start; padding-block: var(--sp-10); border-block-end: var(--hairline) solid var(--line); font-size: var(--fs-13-5); line-height: 1.5; }
 .k-ex-pq-row > div { display: flex; flex-direction: column; gap: var(--sp-6); min-inline-size: 0; }

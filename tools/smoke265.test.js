@@ -124,7 +124,7 @@ step("E · on the page", async () => {
       K.show("exams", { id: real[p].id, tab: "deep", sub: a.id }); await app.settle();
       const m = app.window.document.getElementById("main"), st = m.querySelectorAll("[data-ui='exams.deep-step']").length;
       assert(st === a.variations[0].steps.length, a.id + ": its steps are drawn: " + st);
-      const want = DD.archetype(p, a.id).practice.filter((q) => q.parts).reduce((t, q) => t + q.parts.length, 0), got = m.querySelectorAll(".k-ex-pq-part").length;
+      const want = DD.archetype(p, a.id).practice.filter((q) => q.parts).reduce((t, q) => t + q.parts.length, 0), got = m.querySelectorAll("[data-ui='exams.deep-part']").length;
       eq(got, want, a.id + ": the parts of its practice questions");
       parts += got;
     }

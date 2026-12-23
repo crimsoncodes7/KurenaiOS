@@ -120,6 +120,15 @@
     return t.indexOf("\n") !== -1 ? para(t) : inline(t);
   }
 
+  /* lines(s): one line as inline(); more (a table, a listing, paragraphs) as
+     blocks of their own, for a question, a step or a mark scheme's line */
+  function lines(s) {
+    var t = String(s == null ? "" : s);
+    if (!/\n|```/.test(t)) return inline(t);
+    var h = rich(t);
+    return '<div class="k-prose">' + (/^\s*<(p|div|ul|ol|table|pre|h\d|blockquote|figure|section)\b/i.test(h) ? h : "<p>" + h + "</p>") + "</div>";
+  }
+
   /* ---------------- Markdown ----------------
      A small block-level Markdown for the {md} block and the editor: ATX
      headings, fenced code (through highlightCode), block quotes, bullet
@@ -718,7 +727,7 @@
     splitPages: splitPages,
     typeset: typeset,
     inline: inline,
-    rich: rich,
+    rich: rich, lines: lines,
     isBlockText: isBlockText,
     aqaWords: aqaWords,
     paperKey: paperKey,

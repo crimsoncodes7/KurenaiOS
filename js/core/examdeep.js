@@ -52,7 +52,7 @@
      `parts` its [marks, question, scheme, {msFig}] rows. Every surface that
      reads one string gets the parts joined; a paper gets them as parts. */
   function partsOf(list) { return list.map(function (p, j) { return { label: "(" + "abcdefghij".charAt(j) + ")", marks: p[0], q: p[1], ms: p[2] || [], msFig: (p[3] || {}).msFig }; }); }
-  function joinedQ(stem, ps) { return (stem ? [stem] : []).concat(ps.map(function (p) { return p.label + " " + p.q; })).join(" "); }
+  function joinedQ(stem, ps) { return (stem ? [stem] : []).concat(ps.map(function (p) { return p.label + " " + p.q; })).join(/\n/.test(stem || "") || ps.some(function (p) { return /\n/.test(p.q); }) ? "\n\n" : " "); }
   function joinedMs(ps) { return ps.reduce(function (o, p) { return o.concat(p.ms.map(function (t) { return p.label + " " + t; })); }, []); }
 
   var CACHE = {};

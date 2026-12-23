@@ -132,7 +132,7 @@
       if (it.ctx) body.appendChild(html("div", "k-prose", rich(it.ctx)));
       if (recog) body.appendChild(u.muted("Name the shape and your first move, then check.", "k-ex-small"));
       if (it.code) body.appendChild(el("pre", { class: "k-ex-pre", text: Array.isArray(it.code) ? it.code.join("\n") : typeof it.code === "object" ? String(it.code.src || "") : String(it.code) }));
-      body.appendChild(html("div", "k-ex-drill-q", inline(it.q) + (it.marks ? " <span class=\"k-mono k-ex-muted\">(" + it.marks + ")</span>" : "")));
+      body.appendChild(html("div", "k-ex-drill-q", KOS.content.lines(it.q) + (it.marks ? " <span class=\"k-mono k-ex-muted\">(" + it.marks + ")</span>" : "")));
       if (it.fig && KOS.figures) body.appendChild(html("div", "k-prose", KOS.figures.renderAll(it.fig)));
       body.appendChild(ans); body.appendChild(reveal); body.appendChild(marks);
       typeset(body);
@@ -303,22 +303,37 @@
     }));
     if (on.variations && pk.variations.length) page("Worked variations", pk.variations.map(function (x) {
       return el("div", { class: "k-ex-pnote" }, [el("h2", { text: (x.leaf ? x.leaf.ref + " · " : "") + x.a.title })].concat(x.a.variations.map(function (v) {
-        return el("div", {}, [html("p", "", "<b>" + v.v + " · " + KOS.ui.esc(v.t) + "</b> (" + v.m + ") " + (v.ctx ? "" : inline(v.q))), v.ctx ? html("div", "k-prose", rich(v.ctx) + "<p>" + inline(v.q) + "</p>") : null, v.code ? el("pre", { class: "k-ex-pre", text: v.code.join("\n") }) : null,
-          el("ol", {}, v.steps.map(function (st) { return html("li", "", inline(st.text) + (st.marks ? " <b>[" + KOS.ui.esc(st.marks) + "]</b>" : "")); }))].filter(Boolean));
+        return el("div", {}, [html("p", "", "<b>" + v.v + " · " + KOS.ui.esc(v.t) + "</b> (" + v.m + ") " + (v.ctx || /\n/.test(v.q) ? "" : inline(v.q))), v.ctx || /\n/.test(v.q) ? html("div", "", (v.ctx ? KOS.content.lines(v.ctx + "\n") : "") + KOS.content.lines(v.q)) : null, v.fig ? html("div", "k-prose", figs(v.fig)) : null, v.code ? el("pre", { class: "k-ex-pre", text: v.code.join("\n") }) : null,
+          el("ol", {}, v.steps.map(function (st) { return html("li", "", KOS.content.lines(st.text) + (st.marks ? " <b>[" + KOS.ui.esc(st.marks) + "]</b>" : "")); }))].filter(Boolean));
       })));
     }));
     if (on.packs && pk.packs.length) page("Subtopic packs", pk.packs.map(function (p) {
       return el("div", { class: "k-ex-pnote" }, [el("h2", { text: p.leaf.ref + " " + p.leaf.title + " · " + p.marks + " marks" }),
-        el("ol", {}, p.items.map(function (it) { return html("li", "", (it.ctx ? "<div class=\"k-prose\">" + rich(it.ctx) + "</div>" : "") + inline(it.parts[0].q) + " (" + it.marks + ")"); })),
+        el("ol", {}, p.items.map(function (it) { return html("li", "", packQ(it)); })),
         el("p", {}, [el("b", { text: "Mark scheme" })]),
-        el("ol", {}, p.items.map(function (it) { return html("li", "", it.parts[0].ms.map(inline).join("; ")); }))]);
+        el("ol", {}, p.items.map(function (it) { return html("li", "", packMs(it)); }))]);
     }));
     if (on.traps) page("Traps and conventions", g.commands.map(function (c) { return html("p", "", "<b>" + KOS.ui.esc(c.w) + "</b>: " + inline(c.asks) + " <i>Loses it:</i> " + inline(c.loses)); })
       .concat(g.traps.slice(0, 30).map(function (t) { return html("p", "", "✕ " + inline(t.text) + (t.cite ? " <i>(" + KOS.ui.esc(t.cite) + ")</i>" : "")); })));
     if (on.cards) page("Cram cards · fold on the line", [el("div", { class: "k-ex-pcards" }, pk.cards.map(function (c) { return el("div", { class: "k-ex-pcard" }, [html("div", "", inline(c.q)), html("div", "", inline(c.a))]); }))]);
-    if (on.drill) page("The 15-question drill", [el("ol", {}, pk.drill.items.map(function (x) { return html("li", "", inline(x.q)); })), el("h2", { text: "Answers" }),
+    if (on.drill) page("The 15-question drill", [el("ol", {}, pk.drill.items.map(function (x) { return html("li", "", KOS.content.lines(x.q)); })), el("h2", { text: "Answers" }),
       el("ol", {}, pk.drill.items.map(function (x) { return html("li", "", x.kind === "card" ? inline(x.a) : (x.ms || []).map(inline).join("; ")); }))]);
     printNow(root);
+  }
+
+  /* a pack's question on paper: its context, every part with its marks, its
+     drawings; and every part's mark points */
+  function figs(f) { return f && KOS.figures ? KOS.figures.renderAll(f) : ""; }
+  function packQ(it) {
+    var many = it.parts.length > 1, L = KOS.content.lines;
+    return (it.ctx ? L(it.ctx + "\n") : "") + figs(it.fig) + it.parts.map(function (p, j) {
+      var c = p.code ? '<pre class="k-ex-pre">' + KOS.ui.esc(Array.isArray(p.code) ? p.code.join("\n") : typeof p.code === "object" ? String(p.code.src || "") : String(p.code)) + "</pre>" : "";
+      return (many ? "<div><b>(" + "abcdefghij".charAt(j) + ")</b> " : "") + c + L(p.q) + figs(p.fig) + " (" + p.marks + ")" + (many ? "</div>" : "");
+    }).join("");
+  }
+  function packMs(it) {
+    var many = it.parts.length > 1;
+    return it.parts.map(function (p, j) { return (many ? "<b>(" + "abcdefghij".charAt(j) + ")</b> " : "") + p.ms.map(KOS.content.lines).join("; ") + figs(p.msFig); }).join(many ? "<br>" : "");
   }
 
   /* ================= Exams settings: accessibility (29ac) ================= */

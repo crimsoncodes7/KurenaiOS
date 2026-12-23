@@ -242,7 +242,11 @@ step("I · extra time, large print and rest breaks", () => {
   const small = C.pack(topic, { large: false }), big = C.pack(topic, { large: true });
   const pages = (pk) => pk.parts.filter((x) => x.available).reduce((s, x) => s + x.pages, 0);
   assert(pages(big) > pages(small), "large print takes more pages");
-  assert(!small.parts.find((x) => x.id === "variations").available, "worked variations wait for the full Companion");
+  const has = (pk) => pk.parts.find((x) => x.id === "variations").available;
+  assert(has(small), "Maths has its full Companion, so its pack can carry the worked variations");
+  const none = X.add({ tier: "topic_test", subject: "it", date: "2026-11-20", title: "No Companion", scope: { include: ["it:F202"] } }, { quiet: true });
+  assert(!has(C.pack(none, { large: false })), "worked variations wait for the full Companion");
+  X.remove(none.id);
   X.setPrefs({ extraTime: 0, largePrint: false, restBreaks: false });
 });
 
