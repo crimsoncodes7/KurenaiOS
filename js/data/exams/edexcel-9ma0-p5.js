@@ -993,4 +993,125 @@
     ]
   };
 
+  /* ================= 8.8 Interpreting the solution of a differential equation ================= */
+  L["8.8"] = {
+    archetypes: [
+      { id: "m.de-interpret", title: "Interpret, use and criticise the solution of a differential equation", match: "interpret|limitation|long term|model",
+        rules: [
+          "Answer in the words of the context, with units: \"the tea is at 85 °C when it is poured\", not \"$\\theta = 85$\".",
+          "Long term: let $t \\to \\infty$ and say which term goes to 0. The number left is the limiting value.",
+          "The differential equation often answers faster than its solution. The limiting value is where the rate is 0, and the sign of the rate says rising or falling.",
+          "A limitation must name something the model says that cannot be true, or something real that it leaves out.",
+          "Range of validity: find where the solution stops making sense (a depth below 0, a height that starts to rise again)."],
+        traps: [
+          { text: "\"The model is not accurate\" as a limitation. Say what goes wrong, and when." },
+          { text: "Giving a time as a decimal of an hour when hours and minutes are asked for: 0.64 h is 38 minutes." },
+          { text: "Reading the constant in front of the exponential as the starting value. Put $t = 0$ into the whole formula." },
+          { text: "Saying the quantity reaches its limit. It gets closer and closer but never equals it." }],
+        variations: [
+          { v: "A", t: "Cooling: read the constants", m: 7,
+            q: "The temperature $\\theta$ °C of a mug of tea $t$ minutes after it is poured is modelled by\n\n$$\\theta = 21 + 64e^{-0.08t}$$\n\n(a) State the temperature of the tea when it is poured. (1)\n\n(b) State the temperature of the room, giving a reason. (2)\n\n(c) Find, to the nearest tenth of a minute, when the tea is at 53 °C. (3)\n\n(d) State one limitation of the model. (1)",
+            steps: [["(a) $\\theta = 21 + 64 = 85$, so 85 °C", "B1", "$e^0 = 1$"],
+              ["(b) As $t \\to \\infty$, $64e^{-0.08t} \\to 0$, so $\\theta \\to 21$", "M1", "The long-term value"],
+              ["The tea cools towards the temperature of the room, so the room is at 21 °C.", "A1", ""],
+              ["(c) $64e^{-0.08t} = 32 \\Rightarrow e^{-0.08t} = \\tfrac12$", "M1", "Isolates the exponential"],
+              ["$-0.08t = \\ln\\tfrac12$", "dM1", "Takes logs"],
+              ["$t = 8.7$ minutes", "A1", "8.664…"],
+              ["(d) It assumes that the room stays at exactly 21 °C, or that the tea is not stirred, topped up or drunk.", "B1", "Any one specific point"]] },
+          { v: "B", t: "Logistic growth: the fastest rate", m: 8,
+            q: "The number of rabbits $P$ on an island $t$ years after a survey is modelled by\n\n$$\\frac{dP}{dt} = \\frac{P(480 - P)}{960}, \\qquad P = \\frac{480}{1 + 7e^{-0.5t}}$$\n\n(a) State the number of rabbits at the time of the survey and the number the model predicts in the long term. (2)\n\n(b) Show that the population grows fastest when $P = 240$, and find this greatest rate. (3)\n\n(c) Find when this happens, giving your answer in the form $a\\ln b$. (3)",
+            steps: [["(a) $t = 0$: $P = \\dfrac{480}{8} = 60$", "B1", ""],
+              ["As $t \\to \\infty$, $e^{-0.5t} \\to 0$ and $P \\to 480$", "B1", "The upper limit"],
+              ["(b) The rate $\\dfrac{480P - P^2}{960}$ is a quadratic in $P$: its derivative is $\\dfrac{480 - 2P}{960}$", "M1", "Or complete the square, or use the symmetry between 0 and 480"],
+              ["This is 0 when $P = 240$, and the coefficient of $P^2$ is negative, so it is a maximum.", "A1*", "Zero and the reason"],
+              ["Rate $= \\dfrac{240 \\times 240}{960} = 60$ rabbits per year", "B1", "Units"],
+              ["(c) $\\dfrac{480}{1 + 7e^{-0.5t}} = 240 \\Rightarrow 7e^{-0.5t} = 1$", "M1", ""],
+              ["$e^{0.5t} = 7$, so $0.5t = \\ln 7$", "dM1", ""],
+              ["$t = 2\\ln 7$ years", "A1", "About 3.9 years"]] },
+          { v: "C", t: "Where a model stops being valid", m: 6,
+            q: "Oil flows out of a tank. After $t$ minutes its depth is $h$ metres, where $\\dfrac{dh}{dt} = -0.2\\sqrt h$. The solution with $h = 9$ at $t = 0$ is $h = (3 - 0.1t)^2$.\n\n(a) Verify that this formula satisfies the differential equation while $3 - 0.1t \\ge 0$. (3)\n\n(b) Find the range of values of $t$ for which the model is valid, and explain what the formula would predict after that. (3)",
+            steps: [["(a) $\\dfrac{dh}{dt} = 2(3 - 0.1t) \\times (-0.1) = -0.2(3 - 0.1t)$", "M1 A1", "Chain rule"],
+              ["$3 - 0.1t \\ge 0$, so $\\sqrt h = 3 - 0.1t$ and $\\dfrac{dh}{dt} = -0.2\\sqrt h$", "A1", "Uses the condition"],
+              ["(b) $h = 0$ when $3 - 0.1t = 0$, at $t = 30$", "M1", ""],
+              ["Valid for $0 \\le t \\le 30$", "A1", ""],
+              ["After 30 minutes $(3 - 0.1t)^2$ increases, so the formula says the depth rises again. An empty tank cannot refill itself.", "B1", "Says what it predicts and why it is impossible"]] },
+          { v: "D", t: "Compare two models", m: 6,
+            q: "A drug is given to a patient through a drip. The mass $m$ mg in the blood after $t$ hours is modelled by\n\n$$\\frac{dm}{dt} = 6 - 0.15m, \\quad m = 0 \\text{ when } t = 0$$\n\n(a) Interpret the 6 and the $0.15m$ in this equation. (2)\n\n(b) Without solving the equation, find the greatest mass the model allows in the blood. (2)\n\n(c) The drip is now removed. Write down a new differential equation for $m$, and describe what it predicts in the long term. (2)",
+            steps: [["(a) 6: the drip supplies the drug at a constant 6 mg per hour.", "B1", "Rate and units"],
+              ["$0.15m$: the body removes the drug at a rate proportional to the mass present, 15% of it per hour.", "B1", ""],
+              ["(b) $m$ stops rising when $\\dfrac{dm}{dt} = 0$: $6 = 0.15m$", "M1", ""],
+              ["$m = 40$: the mass gets closer to 40 mg but never passes it.", "A1", ""],
+              ["(c) $\\dfrac{dm}{dt} = -0.15m$", "B1", "The supply term goes"],
+              ["The mass decays exponentially towards 0.", "B1", ""]] }
+        ] },
+      { id: "m.de-kinematics", title: "Motion from a differential equation: velocity, then distance", match: "kinematic|velocity|resistance",
+        rules: [
+          "Choose the right form of acceleration: $\\frac{dv}{dt}$ links $v$ and $t$. Velocity is $\\frac{dx}{dt}$, and integrating it gives displacement.",
+          "Each integration brings its own constant. Use the starting velocity for the first and the starting position for the second.",
+          "Terminal velocity: let $t \\to \\infty$ in $v$, or put the acceleration equal to 0.",
+          "Say what the answer means for the motion: speeding up, slowing down, stopping, or getting close to a limit."],
+        traps: [
+          { text: "Using $v = u + at$ when the acceleration depends on $v$. The suvat formulas need constant acceleration." },
+          { text: "Assuming $x = 0$ gives a zero constant. With an exponential the constant is not zero." },
+          { text: "Losing the minus sign when the force slows the particle down." }],
+        variations: [
+          { v: "A", t: "Resistance proportional to speed", m: 10,
+            q: "A ball bearing is released from rest in a tank of oil. After $t$ seconds its velocity is $v$ cm s$^{-1}$, where\n\n$$\\frac{dv}{dt} = 10 - 2v$$\n\n(a) Show that $v = 5(1 - e^{-2t})$. (5)\n\n(b) Write down its limiting velocity. (1)\n\n(c) Find the distance it falls in the first second, to 3 significant figures. (4)",
+            steps: [["(a) $\\displaystyle\\int \\frac{1}{10 - 2v}\\,dv = \\int 1\\,dt$", "B1", ""],
+              ["$-\\tfrac12\\ln(10 - 2v) = t + c$", "M1 A1", "Divide by $-2$"],
+              ["$t = 0$, $v = 0$: $c = -\\tfrac12\\ln 10$, so $\\ln\\left(\\dfrac{10 - 2v}{10}\\right) = -2t$", "dM1", "\"From rest\" gives $v = 0$"],
+              ["$10 - 2v = 10e^{-2t}$, so $v = 5(1 - e^{-2t})$", "A1*", ""],
+              ["(b) $5$ cm s$^{-1}$", "B1", "$e^{-2t} \\to 0$"],
+              ["(c) $x = \\displaystyle\\int 5(1 - e^{-2t})\\,dt = 5t + \\tfrac52e^{-2t} + d$", "M1 A1", "Integrates $v$"],
+              ["$x = 0$ at $t = 0$: $d = -\\tfrac52$", "M1", "Or limits 0 and 1"],
+              ["$x = 5 + \\tfrac52e^{-2} - \\tfrac52 = 2.84$ cm", "A1", "2.838…"]] },
+          { v: "B", t: "Resistance proportional to the square of the speed", m: 8,
+            q: "A boat is moving at 20 m s$^{-1}$ when its engine is switched off. After a further $t$ seconds its speed is $v$ m s$^{-1}$, where $\\dfrac{dv}{dt} = -0.05v^2$.\n\n(a) Show that $v = \\dfrac{20}{1 + t}$. (4)\n\n(b) Find the distance the boat travels in the first 4 seconds, to 3 significant figures. (3)\n\n(c) Explain why the model is unsuitable for large values of $t$. (1)",
+            steps: [["(a) $\\displaystyle\\int \\frac{1}{v^2}\\,dv = \\int -0.05\\,dt$", "B1", ""],
+              ["$-\\dfrac1v = -0.05t + c$", "M1", ""],
+              ["$t = 0$, $v = 20$: $c = -0.05$", "dM1", ""],
+              ["$\\dfrac1v = 0.05(t + 1)$, so $v = \\dfrac{20}{1 + t}$", "A1*", "$\\frac{1}{0.05} = 20$"],
+              ["(b) $\\displaystyle\\int_0^4 \\frac{20}{1 + t}\\,dt = \\Big[20\\ln(1 + t)\\Big]_0^4$", "M1 A1", "Distance is the integral of speed"],
+              ["$= 20\\ln 5 = 32.2$ m", "A1", "32.188…"],
+              ["(c) $v$ is never 0, and $20\\ln(1 + t)$ grows without limit, so the boat would never stop.", "B1", "Either fact, in context"]] },
+          { v: "C", t: "Velocity that depends on position", m: 7,
+            q: "A lift door moves along a straight track. After $t$ seconds it is $x$ cm from its closed position, and its velocity is given by\n\n$$\\frac{dx}{dt} = 0.5(12 - x)$$\n\nThe door starts from $x = 0$.\n\n(a) Show that $x = 12(1 - e^{-0.5t})$. (4)\n\n(b) Find the time at which the door is 9 cm from its closed position. (2)\n\n(c) Describe the motion of the door as $t$ increases. (1)",
+            steps: [["(a) $\\displaystyle\\int \\frac{1}{12 - x}\\,dx = \\int 0.5\\,dt$", "B1", ""],
+              ["$-\\ln(12 - x) = 0.5t + c$", "M1", ""],
+              ["$x = 0$ at $t = 0$: $c = -\\ln 12$", "dM1", ""],
+              ["$\\dfrac{12 - x}{12} = e^{-0.5t}$, so $x = 12(1 - e^{-0.5t})$", "A1*", ""],
+              ["(b) $1 - e^{-0.5t} = \\tfrac34 \\Rightarrow e^{-0.5t} = \\tfrac14$", "M1", ""],
+              ["$t = 2\\ln 4 = 2.77$ seconds", "A1", "awrt 2.77"],
+              ["(c) It keeps moving the same way, slowing down all the time, and gets closer to $x = 12$ without passing it.", "B1", "Slowing down, and the limit"]] }
+        ] }
+    ],
+    practice: [
+      [1, 4, "The temperature $\\theta$ °C of a cup of coffee $t$ minutes after it is made is modelled by $\\theta = 18 + 62e^{-0.05t}$.", [], { arch: "m.de-interpret", parts: [
+        [1, "State the temperature of the coffee when it is made.", ["B1: 80 °C"]],
+        [2, "Find the temperature after 20 minutes.", ["M1: substitutes $t = 20$", "A1: awrt 40.8 °C"]],
+        [1, "State the temperature that the coffee approaches in the long term.", ["B1: 18 °C"]]] }],
+      [1, 2, "The value of a rare stamp, £$V$, $t$ years after it is bought is modelled by $V = 50e^{0.2t}$, the solution of $\\dfrac{dV}{dt} = 0.2V$.\n\nGive one reason why the model may not be suitable for large values of $t$.", ["B1: states what the model predicts: the value grows without limit, faster and faster", "B1: says why this is unrealistic: e.g. no one would pay an unlimited price, or demand for the stamp may fall"], { arch: "m.de-interpret" }],
+      [2, 8, "A phone is put on charge when its battery is at 12%. After $t$ minutes the charge is $C$%, where\n\n$$\\frac{dC}{dt} = 0.04(100 - C)$$", [], { arch: "m.de-interpret", parts: [
+        [5, "Show that $C = 100 - 88e^{-0.04t}$.", ["B1: $\\displaystyle\\int \\frac{1}{100 - C}\\,dC = \\int 0.04\\,dt$", "M1: $-\\ln(100 - C) = 0.04t + c$ (one side correct)", "A1: both sides correct", "dM1: $t = 0$, $C = 12$: $c = -\\ln 88$", "A1*: $100 - C = 88e^{-0.04t}$ and the printed result"]],
+        [2, "Find how long it takes for the battery to reach 80%.", ["M1: $88e^{-0.04t} = 20$ and takes logs", "A1: awrt 37 minutes"]],
+        [1, "State what the model says about the phone ever being fully charged.", ["B1: $C < 100$ for all $t$, so it never quite reaches 100%"]]] }],
+      [2, 8, "A puck slides over rough ice. After $t$ seconds its speed is $v$ m s$^{-1}$, where $\\dfrac{dv}{dt} = -0.4\\sqrt v$. Its speed at $t = 0$ is 9 m s$^{-1}$.", [], { arch: "m.de-kinematics", parts: [
+        [4, "Show that, until the puck stops, $v = (3 - 0.2t)^2$.", ["B1: $\\displaystyle\\int v^{-1/2}\\,dv = \\int -0.4\\,dt$", "M1: $2v^{1/2} = -0.4t + c$", "dM1: $t = 0$, $v = 9$: $c = 6$", "A1*: $\\sqrt v = 3 - 0.2t$, then squares"]],
+        [1, "Find the time at which the puck stops.", ["B1: $t = 15$ seconds"]],
+        [3, "Find the distance it travels before it stops.", ["M1: $\\displaystyle\\int_0^{15} (3 - 0.2t)^2\\,dt$", "A1: $\\left[-\\frac53(3 - 0.2t)^3\\right]_0^{15}$ (or expanded and integrated)", "A1: 45 m"]]] }],
+      [2, 7, "A spherical hailstone melts so that after $t$ minutes its radius $r$ mm satisfies $\\dfrac{dr}{dt} = -\\dfrac{0.15}{r}$. Its radius is 6 mm at $t = 0$.", [], { arch: "m.de-interpret", parts: [
+        [4, "Show that $r^2 = 36 - 0.3t$.", ["B1: $\\displaystyle\\int r\\,dr = \\int -0.15\\,dt$", "M1: $\\frac12r^2 = -0.15t + c$", "dM1: $c = 18$", "A1*: multiplies by 2"]],
+        [2, "Find the time the hailstone takes to melt completely.", ["M1: sets $r = 0$", "A1: 120 minutes (or 2 hours)"]],
+        [1, "What does the differential equation say about the rate at which the radius decreases as the hailstone gets smaller?", ["B1: the radius decreases faster and faster, because $\\frac{0.15}{r}$ increases as $r$ decreases"]]] }],
+      [3, 12, "A lake is stocked with fish. After $t$ years there are $F$ thousand fish, where\n\n$$\\frac{dF}{dt} = \\frac{F(5 - F)}{20}, \\quad 0 < F < 5$$\n\nInitially there are 1000 fish.", [], { arch: "m.de-interpret", parts: [
+        [8, "Solve the differential equation to show that $F = \\dfrac{5}{1 + 4e^{-t/4}}$.", ["B1: $\\displaystyle\\int \\frac{20}{F(5 - F)}\\,dF = \\int 1\\,dt$ (oe)", "M1: partial fractions of the correct form", "A1: $\\frac4F + \\frac{4}{5 - F}$", "M1: $4\\ln F - 4\\ln(5 - F) = t + c$", "dM1: $t = 0$, $F = 1$: $c = -4\\ln 4$", "A1: $\\frac{4F}{5 - F} = e^{t/4}$", "M1: collects $F$: $F(4 + e^{t/4}) = 5e^{t/4}$", "A1*: divides top and bottom by $e^{t/4}$"]],
+        [2, "Find the time taken for the number of fish to reach 2500.", ["M1: $4e^{-t/4} = 1$", "A1: $4\\ln 4$, awrt 5.5 years"]],
+        [2, "The owner wants to keep 6000 fish in the lake. Use the model to advise the owner.", ["M1: as $t \\to \\infty$, $F \\to 5$", "A1: the model limits the lake to 5000 fish, so 6000 cannot be reached without changing the conditions"]]] }],
+      [3, 10, "A skydiver's vertical velocity $t$ seconds after leaving an aircraft is $v$ m s$^{-1}$. Her acceleration is modelled as $9.8 - 0.2v$, and $v = 0$ at $t = 0$.", [], { arch: "m.de-kinematics", parts: [
+        [4, "Form and solve a differential equation to show that $v = 49(1 - e^{-0.2t})$.", ["B1: $\\frac{dv}{dt} = 9.8 - 0.2v$ and separates", "M1: $-5\\ln(9.8 - 0.2v) = t + c$", "dM1: $c = -5\\ln 9.8$", "A1*: $9.8 - 0.2v = 9.8e^{-0.2t}$ and the printed result"]],
+        [2, "Find the time she takes to reach 90% of her limiting velocity.", ["M1: $1 - e^{-0.2t} = 0.9$", "A1: $5\\ln 10$, awrt 11.5 seconds"]],
+        [4, "Show that she falls $\\dfrac{245}{e}$ metres in the first 5 seconds.", ["M1: integrates $v$: $49t + ke^{-0.2t}$", "A1: $49(t + 5e^{-0.2t})$", "dM1: limits 5 and 0: $49(5 + 5e^{-1}) - 49(5)$", "A1*: $245e^{-1} = \\frac{245}{e}$"]]] }]
+    ]
+  };
+
 })();
