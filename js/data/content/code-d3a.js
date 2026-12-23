@@ -822,7 +822,7 @@ static int Pop(List<int> heap)
         ["put one in", "O(log n)", "at most one swap a level"],
         ["take the smallest", "O(log n)", "at most two comparisons a level"],
         ["build from n items", "O(n)", "heapify, in *Under the hood*"],
-        ["find any other item", "O(n)", "brothers are in no order, so nothing can be skipped"]
+        ["find any other item", "O(n)", "brothers are in no order, so the tree cannot say which way to go"]
       ] } },
       { h: "PriorityQueue, rule by rule" },
       run("queue", "the same idea, ready made: an element and its priority", C`var desk = new PriorityQueue<string, int>();
@@ -1043,7 +1043,7 @@ for (int i = 1; i < heap.Length; i++)
 }
 Console.WriteLine($"a heap: {isHeap}, sorted: {isSorted}");
 Console.WriteLine($"the second smallest is {Math.Min(heap[1], heap[2])}, not {heap[1]}");`),
-      "Only the root is certain. The second smallest is one of its children, and the third could be lower still.",
+      "Only the root is certain. The second smallest is one of its children, and the third could be a level further down.",
       { h: "Changing the variable, not the queue" },
       run("pit-change", "Enqueue copied the 5; changing p later does nothing", C`int p = 5;
 var desk = new PriorityQueue<string, int>();
@@ -1178,7 +1178,7 @@ Console.WriteLine(string.Join(" ", new[] { keep.Dequeue(), keep.Dequeue() }.Orde
   });
   K.add({ tasks: {
     "D3.2-heap": { lesson: "D3.2", title: "A heap of your own", tier: "core", minutes: 35, concepts: ["binary-heap"],
-      statement: ["Finish `MinHeap`: `Push` adds at the end and sifts up; `Pop` moves the last item to the root and sifts it down past the smaller child (the left one if they are equal). Swap only when it is **strictly** smaller, so the array comes out as the tests expect.", "The starter runs the commands. `push x`, `pop`, `show`, and `made N SEED` then `drain`, which pushes N made-up numbers and takes them all out again. **The budget:** add 1 to `Compared` for each comparison of two items. `drain` allows 40 for each item. A hidden case has 4,000 items, too many for a list searched from end to end."],
+      statement: ["Finish `MinHeap`: `Push` adds at the end and sifts up; `Pop` moves the last item to the root and sifts it down past the smaller child (the left one if they are equal). Swap only when it is **strictly** smaller, so the array comes out as the tests expect.", "The starter runs the commands. `push x`, `pop`, `show`, and `made N SEED` then `drain`, which pushes N made-up numbers and takes them all out again. **The budget:** add 1 to `Compared` for each comparison of two items. `drain` allows 40 for each item. A hidden case has 4,000 items, too many for a list searched from end to end. No ready-made queue and no sorting."],
       starter: C`var heap = new MinHeap();
 while (Console.ReadLine() is string line && line != "")
 {
@@ -1217,7 +1217,7 @@ class MinHeap
 }`,
       examples: [{ stdin: "push 7\npush 4\npush 9\npush 2\nshow\npop\nshow", out: "2 4 9 7\n2\n4 7 9" }, { stdin: "pop\nmade 20 3\ndrain", out: "empty\n20 items, in order, within budget" }],
       hidden: [{ stdin: "push 5\npush 5\npush 1\npush 5\nshow\npop\npop\nshow\npop\npop\npop", out: "1 5 5 5\n1\n5\n5 5\n5\n5\nempty" }, { stdin: "push 1\npush 4\npush 2\npush 7\npush 5\npush 9\npop\nshow", out: "1\n2 4 9 7 5" }, { stdin: "made 4000 17\ndrain", out: "4000 items, in order, within budget" }],
-      rules: [noUse(/PriorityQueue|SortedSet|SortedDictionary|SortedList|\.Sort\s*\(|\.Order(By)?\s*\(|\.Min\s*\(/, "Build the heap yourself: no ready-made queue, sort or Min.")],
+      rules: [noUse(/PriorityQueue|SortedSet|SortedDictionary|SortedList|\.Sort\s*\(|\.Order(By)?\s*\(|(Items|\w\))\.Min\s*\(/, "Build the heap yourself: no ready-made queue, sort or Min.")],
       hints: ["Push: Items.Add(x); int i = Items.Count - 1; while i > 0, compare Items[i] with Items[(i - 1) / 2]; if it is not smaller, break; otherwise swap and set i to the parent.", "Pop: keep Items[0]; copy Items[^1] into place 0; RemoveAt the last place; then sink from place 0.", "Sinking: while (2 * i + 1 < Items.Count): child is the left one; if there is a right one and it is smaller, child++; if Items[child] is not smaller than Items[i], break; swap; i = child."],
       answer: C`var heap = new MinHeap();
 while (Console.ReadLine() is string line && line != "")
@@ -1280,7 +1280,7 @@ class MinHeap
     private void Swap(int a, int b) => (Items[a], Items[b]) = (Items[b], Items[a]);
 }` },
     "D3.2-rooms": { lesson: "D3.2", title: "How many rooms?", tier: "core", minutes: 25, concepts: ["priority-queue"],
-      statement: ["Each line is one lesson: a start and an end, in minutes after midnight. Lessons that overlap need different rooms, and a room is free again at the very minute its lesson ends. Print `N rooms`, the fewest that will do.", "Then print, for each lesson in order of its start (then of its end), `START-END` and `reuse` or `new`: `new` when every room opened so far is still busy. No lessons: print only `0 rooms`."],
+      statement: ["Each line is one lesson: a start and an end, in minutes after midnight. Lessons that overlap need different rooms, and a room is free again at the very minute its lesson ends. Print `N rooms`, the fewest that will do.", "Then print, for each lesson in order of its start (then of its end), `START-END` and `reuse` or `new`: `new` when every room opened so far is still busy. No lessons: print only `0 rooms`. Keep the busy rooms in a `PriorityQueue`."],
       starter: C`var lessons = new List<(int Start, int End)>();
 while (Console.ReadLine() is string line && line != "")
 {
@@ -1313,7 +1313,7 @@ foreach (var (start, end) in lessons)
 Console.WriteLine($"{ends.Count} rooms");
 foreach (string r in report) Console.WriteLine(r);` },
     "D3.2-stream": { lesson: "D3.2", title: "The best of a long stream", tier: "core", minutes: 20, concepts: ["keep-best", "priority-queue"],
-      statement: ["The starter reads k and gives you a stream of scores to walk **once**. Print the k highest, highest first, on one line (all of them if there are fewer than k).", "**The budget is memory.** Keep `held` as the largest number of scores you were holding at any moment, and print `held N` last. It may not pass k. A hidden stream has 30,000 scores."],
+      statement: ["The starter reads k and gives you a stream of scores to walk **once**. Print the k highest, highest first, on one line (all of them if there are fewer than k).", "**The budget is memory.** Keep `held` as the largest number of scores you were holding at any moment, and print `held N` last. It may not pass k. A hidden stream has 30,000 scores. Use a `PriorityQueue`, and no sorting."],
       starter: C`int k = int.Parse(Console.ReadLine() ?? "1");
 int held = 0;
 foreach (int score in Scores(Console.ReadLine() ?? ""))
@@ -1354,7 +1354,7 @@ static IEnumerable<int> Scores(string line)
 }
 ` + GEN },
     "D3.2-middle": { lesson: "D3.2", title: "The middle of what has arrived", tier: "stretch", minutes: 35, concepts: ["priority-queue", "keep-best"],
-      statement: ["After each new number, the **middle** is the one with as many below it as above it once everything so far is sorted; with an even count, take the **lower** of the two in the middle. Put the middle after each arrival into `middles`.", "`Report` prints the first ten and the sum of them all. A hidden case has 15,000 numbers, where sorting again after each arrival takes too long. Use two queues: the lower half and the upper half."],
+      statement: ["After each new number, the **middle** is the one with as many below it as above it once everything so far is sorted; with an even count, take the **lower** of the two in the middle. Put the middle after each arrival into `middles`.", "`Report` prints the first ten and the sum of them all. A hidden case has 15,000 numbers, where sorting again after each arrival takes too long. Use two queues, the lower half and the upper half, and no sorting."],
       starter: C`int[] numbers = Read();
 var middles = new List<int>();
 
