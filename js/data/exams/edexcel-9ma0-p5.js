@@ -1114,4 +1114,104 @@
     ]
   };
 
+  /* ================= 9.1 Locating roots by a change of sign ================= */
+  L["9.1"] = {
+    archetypes: [
+      { id: "m.sign-change", title: "Show that a root lies in an interval, or is correct to a given accuracy", match: "sign change|change of sign|locat",
+        rules: [
+          "Rearrange to $f(x) = 0$ first and state what $f$ is.",
+          "Give both values, to at least 1 significant figure, and at least one of them must be correct for the M1.",
+          "The A1 needs three things: both values right, \"change of sign\" and \"$f$ is continuous\", and a conclusion about the root.",
+          "Correct to 3 decimal places: test the bounds. For 0.703 use 0.7025 and 0.7035.",
+          "Exactly one root needs more than a sign change: show $f$ is always increasing (or decreasing), or draw two graphs that cross once."],
+        traps: [
+          { text: "Working in degrees when the equation has $\\sin x$ or $\\cos x$. It is radians every time." },
+          { text: "Testing 0.702 and 0.704 for \"3 decimal places\". The interval is too wide to prove it." },
+          { text: "Giving the two values and writing only \"so there is a root\". The reason is missing." },
+          { text: "Leaving out \"continuous\". It is part of the reason and is often asked for by name." }],
+        variations: [
+          { v: "A", t: "The two-mark standard", m: 2,
+            q: "$$f(x) = x^3 + 2x - 7$$\n\nShow that the equation $f(x) = 0$ has a root in the interval $[1.5, 1.6]$.",
+            steps: [["$f(1.5) = -0.625$ and $f(1.6) = 0.296$", "M1", "Both attempted, one correct"],
+              ["There is a change of sign and $f$ is continuous on $[1.5, 1.6]$, so $f(x) = 0$ has a root in this interval.", "A1", "Both values, both reasons, conclusion"]] },
+          { v: "B", t: "Correct to 3 decimal places", m: 3,
+            q: "The equation $x^2 = e^{-x}$ has one real root, $\\alpha$.\n\nShow that $\\alpha = 0.703$, correct to 3 decimal places.",
+            steps: [["Let $f(x) = x^2 - e^{-x}$.", "B1", "Set equal to 0 and named"],
+              ["$f(0.7025) = -0.0018$ and $f(0.7035) = 0.00006$", "M1", "The bounds of 0.703. Give enough figures to show the sign"],
+              ["Change of sign, and $f$ is continuous, so $0.7025 < \\alpha < 0.7035$. Every number in between rounds to 0.703, so $\\alpha = 0.703$ to 3 d.p.", "A1", ""]],
+            trap: "$f(0.7035) = 0.000062$. Rounding it to 0.000 hides the sign you need." },
+          { v: "C", t: "Exactly one root, by calculus", m: 6,
+            q: "$$f(x) = 5\\cos x - x^2, \\quad 0 < x < \\frac{\\pi}{2}$$\n\n(a) Show that $f(x) = 0$ has a root in the interval $[1.2, 1.3]$. (2)\n\n(b) Prove that this is the only root of $f(x) = 0$. (4)",
+            steps: [["(a) $f(1.2) = 0.372$, $f(1.3) = -0.353$", "M1", "Radians"],
+              ["Change of sign and $f$ is continuous, so there is a root in $[1.2, 1.3]$.", "A1", ""],
+              ["(b) $f'(x) = -5\\sin x - 2x$", "M1 A1", ""],
+              ["For $0 < x < \\dfrac{\\pi}{2}$, $\\sin x > 0$ and $x > 0$, so $f'(x) < 0$.", "M1", "The sign of $f'$ with a reason"],
+              ["$f$ is decreasing throughout, so its graph can cross the $x$-axis at most once. With part (a), there is exactly one root.", "A1", "Uses both facts"]] },
+          { v: "D", t: "Two graphs, then two integers", m: 6,
+            q: "(a) By sketching two graphs on the same axes, show that the equation $\\ln x = 4 - x$ has exactly one real root. (3)\n\n(b) The root lies between the integers $n$ and $n + 1$. Find $n$, showing your working. (3)",
+            steps: [["(a) $y = \\ln x$: correct shape, through $(1, 0)$, with the $y$-axis as asymptote", "B1", ""],
+              ["$y = 4 - x$: a line through $(0, 4)$ and $(4, 0)$", "B1", "", { x: [-0.6, 6], y: [-2.2, 4.8], axes: { xt: [1, 2, 3, 4], yt: [4] }, items: [{ fn: "ln(x)", from: 0.12, to: 5.9, label: "y = ln x", at: 5.2, pos: "n" }, { fn: "4-x", from: -0.4, to: 5.6, c: "accent2", label: "y = 4 − x", at: 1.4, pos: "ne" }, { pt: [2.926, 1.074] }], cap: "One graph rises all the way and the other falls all the way, so they cross once." }],
+              ["The graphs cross once only, so $\\ln x = 4 - x$ has exactly one root.", "B1", "The sentence that links the graphs to the equation"],
+              ["(b) Let $f(x) = \\ln x + x - 4$.", "M1", "One side equal to 0"],
+              ["$f(2) = -1.31$ and $f(3) = 0.0986$", "A1", ""],
+              ["Change of sign and $f$ is continuous for $x > 0$, so the root is between 2 and 3: $n = 2$", "A1", ""]] }
+        ] },
+      { id: "m.sign-change-fails", title: "Explain why a change of sign does not settle it", match: "sign change.*fail|fails|asymptote",
+        rules: [
+          "A change of sign proves a root only if $f$ is continuous on the interval. An asymptote changes the sign with no root.",
+          "No change of sign does not prove there is no root: there may be two, or a repeated one where the curve only touches the axis.",
+          "Point to the feature: \"$f$ is not defined at $x = 3$, which is in the interval\".",
+          "Say what would fix it: a smaller interval, or the exact roots from factorising."],
+        traps: [
+          { text: "\"The method doesn't work here\" with no feature named. That earns nothing." },
+          { text: "Saying a sign change means exactly one root. It means an odd number, which could be 1 or 3." },
+          { text: "Checking only that $f$ is defined at the two ends. The trouble is in between." }],
+        variations: [
+          { v: "A", t: "An asymptote in the interval", m: 3,
+            q: "$$g(x) = \\frac{x + 1}{x - 3}$$\n\nA student finds $g(2) = -3$ and $g(4) = 5$ and says, \"There is a change of sign, so $g(x) = 0$ has a root between 2 and 4.\"\n\n(a) Explain the student's error. (2)\n\n(b) Find the only root of $g(x) = 0$. (1)",
+            steps: [["(a) $g(x)$ is not defined at $x = 3$: the graph has a vertical asymptote there.", "M1", "Names the value and what happens"],
+              ["$g$ is not continuous on $[2, 4]$, so a change of sign does not show that there is a root.", "A1", "Links it to the condition"],
+              ["(b) $x + 1 = 0$, so $x = -1$", "B1", "A fraction is 0 only when its top is 0"]] },
+          { v: "B", t: "Two roots hidden in one interval", m: 6,
+            q: "The figure shows part of the curve $y = f(x)$, where $f(x) = 50x^2 - 75x + 27$.\n\n(a) Find $f(0)$ and $f(1)$. (1)\n\n(b) A student says that, because there is no change of sign, $f(x) = 0$ has no root between 0 and 1. Use the figure to explain why the student is wrong. (2)\n\n(c) Solve $f(x) = 0$, and give an interval of width 0.2 that would show a change of sign for the smaller root. (3)",
+            fig: { x: [-0.12, 1.3], y: [-6, 31], axes: { xt: [0.5, 1], yt: [10, 20, 30] }, items: [{ fn: "50*x^2-75*x+27", from: -0.03, to: 1.26, label: "y = f(x)", at: 0.12, pos: "ne" }, { pt: [0, 27] }, { pt: [1, 2] }], cap: "Part of the curve $y = f(x)$." },
+            steps: [["(a) $f(0) = 27$ and $f(1) = 2$", "B1", ""],
+              ["(b) The curve goes below the $x$-axis and comes back above it between 0 and 1.", "M1", ""],
+              ["It crosses twice, so there are two roots and the signs at the two ends are the same.", "A1", "An even number of roots gives no sign change"],
+              ["(c) $(5x - 3)(10x - 9) = 0$", "M1", "Or the quadratic formula"],
+              ["$x = 0.6$ and $x = 0.9$", "A1", ""],
+              ["For example $[0.5, 0.7]$: $f(0.5) = 2 > 0$ and $f(0.7) = -1 < 0$", "B1", "Any interval of width 0.2 with 0.6 inside and 0.9 outside"]] },
+          { v: "C", t: "A repeated root", m: 5,
+            q: "$$h(x) = (2x - 5)^2(x + 1)$$\n\n(a) Show that $h(2)$ and $h(3)$ have the same sign. (1)\n\n(b) Explain why the change of sign method cannot locate the root of $h(x) = 0$ between 2 and 3, however small the interval. (2)\n\n(c) Describe what the graph of $y = h(x)$ does at this root and at the other root. (2)",
+            steps: [["(a) $h(2) = 1 \\times 3 = 3$ and $h(3) = 1 \\times 4 = 4$, both positive", "B1", ""],
+              ["(b) The root is $x = 2.5$. Near it $(2x - 5)^2 \\ge 0$ and $x + 1 > 0$", "M1", ""],
+              ["so $h(x) \\ge 0$ on both sides of the root and the sign never changes.", "A1", ""],
+              ["(c) At $x = 2.5$, a repeated root, the graph touches the $x$-axis.", "B1", "A minimum point on the axis"],
+              ["At $x = -1$, a single root, it crosses the $x$-axis.", "B1", "A sign change works there"]] }
+        ] }
+    ],
+    practice: [
+      [1, 2, "Show that the equation $x^3 + 3x - 5 = 0$ has a root in the interval $[1.1, 1.2]$.", ["M1: $f(1.1) = -0.369$ and $f(1.2) = 0.328$, at least one correct", "A1: both correct, change of sign, continuous, conclusion"], { arch: "m.sign-change" }],
+      [1, 3, "The equation $3\\sin x = x$, where $x$ is in radians, has exactly one positive root, $\\beta$.\n\nShow that $\\beta = 2.279$, correct to 3 decimal places.", ["B1: $f(x) = 3\\sin x - x$ (oe)", "M1: $f(2.2785) = 0.001\\ldots$ and $f(2.2795) = -0.0018\\ldots$", "A1: change of sign, continuous, so $2.2785 < \\beta < 2.2795$ and $\\beta = 2.279$ to 3 d.p."], { arch: "m.sign-change" }],
+      [2, 3, "$\\tan 1.5 \\approx 14.1$ and $\\tan 1.6 \\approx -34.2$, where the angles are in radians.\n\nExplain, with reference to the graph of $y = \\tan x$, why $\\tan x = 0$ has no root between 1.5 and 1.6 even though the sign changes.", ["B1: $y = \\tan x$ has a vertical asymptote at $x = \\frac{\\pi}{2}$", "B1: $\\frac{\\pi}{2} \\approx 1.571$ lies between 1.5 and 1.6", "B1: so $\\tan x$ is not continuous on the interval, and the sign change does not show a root"], { arch: "m.sign-change-fails" }],
+      [2, 6, "$$f(x) = \\frac{x^2 - 5}{2x - 3}, \\quad x \\ne \\frac32$$", [], { arch: "m.sign-change-fails", parts: [
+        [1, "Show that $f(x)$ changes sign between $x = 1$ and $x = 2$.", ["B1: $f(1) = 4$ and $f(2) = -1$"]],
+        [2, "Explain why this does not show that $f(x) = 0$ has a root between 1 and 2.", ["M1: $f$ is undefined at $x = 1.5$ (vertical asymptote)", "A1: so $f$ is not continuous on $[1, 2]$ and the test does not apply"]],
+        [3, "Show that $f(x) = 0$ does have a root between 2.2 and 2.3, and state its exact value.", ["M1: $f(2.2) = -0.114\\ldots$ and $f(2.3) = 0.181\\ldots$", "A1: change of sign and $f$ is continuous on $[2.2, 2.3]$, so there is a root", "B1: $\\sqrt5$"]]] }],
+      [2, 4, "$$f(x) = x^3 - 4x + 1$$\n\nA student finds that $f(0) = 1$ and $f(2) = 1$, and concludes that $f(x) = 0$ has no roots between 0 and 2.", [], { arch: "m.sign-change-fails", parts: [
+        [2, "By finding $f(1)$, show that the student is wrong.", ["M1: $f(1) = -2$", "A1: $f$ is continuous and changes sign between 0 and 1 and again between 1 and 2, so there are roots in both"]],
+        [2, "Hence state, with a reason, the number of real roots of $f(x) = 0$. You may use $f(-3) = -14$.", ["M1: sign change between $-3$ and 0, so a third root", "A1: exactly three, because a cubic has at most three real roots"]]] }],
+      [3, 7, "$$f(x) = x^3 - 6x^2 + 9x - 1$$", [], { arch: "m.sign-change", parts: [
+        [4, "Use calculus to find the coordinates of the stationary points of $y = f(x)$.", ["M1: $f'(x) = 3x^2 - 12x + 9$", "M1: sets $f'(x) = 0$ and solves", "A1: $x = 1$ and $x = 3$", "A1: $(1, 3)$ and $(3, -1)$"]],
+        [3, "Hence prove that $f(x) = 0$ has three real roots, all of them between 0 and 4.", ["M1: $f(0) = -1$ and $f(4) = 3$, with $f(1) = 3$ and $f(3) = -1$", "A1: sign changes in $[0, 1]$, $[1, 3]$ and $[3, 4]$, and $f$ is continuous", "A1: a cubic has at most three roots, so these are all of them"]]] }],
+      [3, 8, "$$f(x) = e^x - 4x$$", [], { arch: "m.sign-change", parts: [
+        [4, "Find the exact coordinates of the minimum point of $y = f(x)$, and show that its $y$-coordinate is negative.", ["M1: $f'(x) = e^x - 4 = 0$", "A1: $x = \\ln 4$", "A1: $y = 4 - 4\\ln 4$ (oe)", "A1: $\\ln 4 > 1$, because $4 > e$, so $4 - 4\\ln 4 < 0$"]],
+        [4, "Hence prove that $e^x = 4x$ has exactly two real roots, one between 0 and 1 and the other between 2 and 3.", ["M1: $f(0) = 1$, $f(1) = -1.28\\ldots$, $f(2) = -0.61\\ldots$, $f(3) = 8.08\\ldots$", "A1: changes of sign and $f$ continuous, so a root in each interval", "M1: $f$ is decreasing for $x < \\ln 4$ and increasing for $x > \\ln 4$", "A1: so there is at most one root on each side of $\\ln 4$, and exactly two in all"]]] }],
+      [3, 8, "The equation $x^4 - 3x - 2 = 0$ has exactly one positive root, $\\alpha$.", [], { arch: "m.sign-change", parts: [
+        [2, "Show that $\\alpha$ lies between 1.6 and 1.7.", ["M1: $f(1.6) = -0.246\\ldots$ and $f(1.7) = 1.252\\ldots$", "A1: change of sign, continuous, conclusion"]],
+        [2, "Show that $x^4 - 3x - 2 \\equiv (x^2 - x - 1)(x^2 + x + 2)$.", ["M1: expands to at least five correct terms", "A1*: collects to $x^4 - 3x - 2$ with every cancelled term shown"]],
+        [4, "Hence find the exact value of $\\alpha$, and explain why there are no other positive roots.", ["M1: solves $x^2 - x - 1 = 0$", "A1: $\\alpha = \\frac{1 + \\sqrt5}{2}$", "B1: the other root of this quadratic, $\\frac{1 - \\sqrt5}{2}$, is negative", "B1: $x^2 + x + 2 = 0$ has discriminant $1 - 8 = -7 < 0$, so it has no real roots"]]] }]
+    ]
+  };
+
 })();
