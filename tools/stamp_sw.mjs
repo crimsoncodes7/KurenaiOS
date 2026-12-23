@@ -41,5 +41,5 @@ const more = {};
 })("assets");
 const list = JSON.stringify(Object.fromEntries(Object.entries(more).sort(([a], [b]) => (a < b ? -1 : 1))));
 writeFileSync(path.join(dir, "sw-assets.json"), list);
-writeFileSync(at, fill(fill(fill(src, 'var ASSETS = "";', 'var ASSETS = "' + sha(list) + '";'), "var FILES = null;", "var FILES = " + json + ";"), 'var BUILD = "";', 'var BUILD = "' + sha(json).slice(0, 8) + '";'));
+writeFileSync(at, fill(fill(fill(src, 'var ASSETS = "";', 'var ASSETS = "' + sha(list) + '";'), "var FILES = null;", "var FILES = " + json + ";"), 'var BUILD = "";', 'var BUILD = "' + sha(json + list).slice(0, 8) + '";'));
 console.log("stamped: sw.js checks " + names.length + " files as it installs, and can carry " + Object.keys(more).length + " more across an update");

@@ -24,6 +24,13 @@
          stylesheet; it stops on a file that was not staged; the checkout's
          sw.js is never stamped, and the deploy stamps last.
 
+     G · an update asks the server only for what changed: an unchanged file is
+         copied from the version here, a damaged copy of one is not trusted,
+         a picture kept as it was used comes across when it is the same and
+         goes when it is not, and it all still works with no network.
+     H · no list, a wrong list or an older release's unstamped cache costs
+         only downloads, never the install.
+
    Run: node tools/smoke255.test.js */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), vm = require("vm");
@@ -166,6 +173,51 @@ step("E · a file fetched later is kept only when it is this release's", async (
   server.wrong.clear();
   await load("js/lazy.js"); await load("assets/later.png"); await sleep(100);
   eq([await inCache("js/lazy.js"), await inCache("assets/later.png"), await wrongIn("kos-t-3", "four")], [true, true, []], "the right ones are");
+});
+
+/* the release before with some files changed, and nothing else */
+function next(from, name, version, changes) {
+  const dir = path.join(TMP, name);
+  fs.cpSync(from, dir, { recursive: true });
+  Object.keys(changes).forEach((f) => fs.writeFileSync(path.join(dir, f), changes[f]));
+  fs.writeFileSync(path.join(dir, "sw.js"), SW.replace(/var VERSION = "[^"]+";/, 'var VERSION = "' + version + '";').replace(/var WAITS = \[[^\]]+\];/, "var WAITS = [150, 150, 300, 300, 300];"));
+  const r = stamp(dir); if (r.status) throw new Error(r.stderr);
+  return dir;
+}
+const same = (version, dir) => ev(`(async () => { const out = {}; for (const n of await caches.keys()) if (n.indexOf("kos-static-${version}") === 0) { const c = await caches.open(n); for (const q of await c.keys()) out[new URL(q.url).pathname.slice(1)] = await (await c.match(q)).text(); } return out; })()`)
+  .then((o) => Object.keys(o).filter((f) => o[f] !== fs.readFileSync(path.join(dir, f), "utf8")));
+let r5, r6;
+
+step("G · an update asks only for what changed", async () => {
+  r5 = next(r4, "five", "kos-t-5", { "js/a.js": "(window.GOT = window.GOT || []).push('js/a.js five');", "assets/gone.png": "gone" });
+  fs.writeFileSync(path.join(r4, "assets/gone.png"), "gone, as it was");
+  await ev(`(async () => { await fetch("assets/later.png"); await fetch("assets/gone.png"); for (const n of await caches.keys()) if (n.indexOf("kos-static-") === 0) await (await caches.open(n)).put("js/b.js", new Response("damaged")); })()`);
+  server.live = r5; server.hits = [];
+  await update();
+  eq(await ended(), "installed", "installed");
+  eq(server.hits.filter((f) => f !== "sw.js").sort(), ["js/a.js", "js/b.js", "sw-assets.json"], "the changed file, the damaged one and the list");
+  eq([(await held("kos-t-5")).sort(), await same("kos-t-5", r5)], [shell(["js/new.js", "assets/later.png"]).sort(), []], "whole, every byte this release's, with the picture that is the same and not the one that changed");
+  await swap();
+  eq(await ev("caches.keys().then((k) => k.filter((n) => n.indexOf('kos-static-') === 0).length)"), 1, "one release's files are kept");
+  server.off = true; await open();
+  const g = await got(); eq([g[1], await ev(`fetch("assets/later.png").then((r) => r.text())`)], ["js/a.js five", "later four"], "with no network");
+  server.off = false;
+});
+
+step("H · without a list it is only a longer download", async () => {
+  r6 = next(r5, "six", "kos-t-6", { "css/a.css": "body { --v: 'six' }" });
+  server.live = r6; server.wrong = new Map([["sw-assets.json", "home"]]); server.hits = [];
+  await update();
+  eq([await ended(), await same("kos-t-6", r6)], ["installed", []], "a list that is not this release's is left alone");
+  eq(server.hits.filter((f) => f !== "sw.js").sort(), ["css/a.css", "sw-assets.json"], "and the rest is unaffected");
+  assert((await held("kos-t-6")).indexOf("assets/later.png") === -1, "nothing is carried on a guess");
+  server.wrong.clear(); await swap();
+  /* the caches of a release from before fingerprints */
+  await ev(`(async () => { for (const n of await caches.keys()) if (n.indexOf("kos-static-") === 0) { const a = await caches.open(n), b = await caches.open("kos-static-kos-old"); for (const q of await a.keys()) await b.put(q, await a.match(q)); await caches.delete(n); } })()`);
+  const r7 = next(r6, "seven", "kos-t-7", { "js/a.js": "(window.GOT = window.GOT || []).push('js/a.js seven');" });
+  server.live = r7; server.hits = [];
+  await update();
+  eq([await ended(), server.hits.filter((f) => f !== "sw.js"), await same("kos-t-7", r7)], ["installed", ["js/a.js"], []], "its copies serve too");
 });
 
 step("F · the tool, and where it runs", async () => {
