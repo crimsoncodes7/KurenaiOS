@@ -3,7 +3,7 @@
    project, WHOLE in this one file (loaded on first use), laid out as cr-d4.js. The block types are
    cr-w1.js's (KOS.crTopic). Every studio, name, mark and line of copy is original to KurenaiOS.
    A drawing made of █ and ▁ is a mark on a 480 by 480 square, sampled by program: 16 characters
-   across, 10 rows down, █ where more than half of the cell is mark (the two characters are one
+   across, 10 rows down, empty edges trimmed, █ where more than half of the cell is mark (the two characters are one
    width in the notes' fallback font, and 16 by 10 of them come out close to square).
    480 is the drawing size on purpose: at 16 pixels one pixel is 30 of it, at 24 it is 20.
    Contrast ratios are the WCAG 2 formula, computed by program, as in cr-d4.js.
@@ -33,9 +33,9 @@
       ] },
       { t: "Fill it in", blocks: [
         { p: "A silhouette is a shape filled with solid black: the outside edge and nothing else. From far away, or very small, it is most of what people see." },
-        { p: "The angle you choose decides the silhouette. Here is one cup, seen twice:" },
-        { ex: { label: "From above", text: "▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁████▁▁▁▁▁▁\n▁▁▁▁████████▁▁▁▁\n▁▁▁██████████▁▁▁\n▁▁████████████▁▁\n▁▁████████████▁▁\n▁▁▁██████████▁▁▁\n▁▁▁▁████████▁▁▁▁\n▁▁▁▁▁▁████▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁", note: "A disc. It could be a coin, a plate or a full stop." } },
-        { ex: { label: "From the side", text: "▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁\n▁██████████▁▁▁▁▁\n▁████████████▁▁▁\n▁██████████▁███▁\n▁██████████▁▁██▁\n▁██████████▁▁██▁\n▁█████████████▁▁\n▁███████████▁▁▁▁\n▁██████████▁▁▁▁▁\n▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁", note: "A cup. The handle and the hole inside it do nearly all the work. (Thin stripes between the rows are only the way these notes draw pictures.)" } },
+        { p: "The angle you choose decides the silhouette. Here is one cup, seen twice. The solid part is the cup. The thin lines are empty page." },
+        { ex: { label: "From above", text: "▁▁▁▁████▁▁▁▁\n▁▁████████▁▁\n▁██████████▁\n████████████\n████████████\n▁██████████▁\n▁▁████████▁▁\n▁▁▁▁████▁▁▁▁", note: "A disc. It could be a coin, a plate or a full stop." } },
+        { ex: { label: "From the side", text: "██████████▁▁▁▁\n████████████▁▁\n██████████▁███\n██████████▁▁██\n██████████▁▁██\n█████████████▁\n███████████▁▁▁\n██████████▁▁▁▁", note: "A cup. The handle and the hole inside it do nearly all the work." } },
         { p: "So before you add detail, fill the drawing in. If you can't tell what it is, change the angle or the thing. Lines inside it won't rescue it." }
       ] },
       { t: "What 16 pixels does to a drawing", blocks: [
@@ -206,7 +206,7 @@
       ] },
       { t: "Black or white?", blocks: [
         { p: "Make the two versions once, then choose between them by contrast. A logo is a shape, so aim for the number that icons need in Design 4: 3 : 1 or more." },
-        { ex: { label: "A logo on four backgrounds", text: "On yellow: #000000 on #F2C84B is 13.14 : 1, #FFFFFF on #F2C84B is 1.60 : 1. Black.\nOn navy: #000000 on #1B4F9C is 2.65 : 1, #FFFFFF on #1B4F9C is 7.94 : 1. White.\nOn grey: #000000 on #777777 is 4.69 : 1, #FFFFFF on #777777 is 4.48 : 1. Either.\nOn near-black: #000000 on #1F1F1F is 1.27 : 1, #FFFFFF on #1F1F1F is 16.48 : 1. White.", note: "On every plain colour at least one of the two passes. You never need a third version just to be seen." } },
+        { ex: { label: "A logo on three backgrounds", text: "Yellow: use black\n#000000 on #F2C84B is 13.14 : 1\n#FFFFFF on #F2C84B is 1.60 : 1\n\nNavy: use white\n#000000 on #1B4F9C is 2.65 : 1\n#FFFFFF on #1B4F9C is 7.94 : 1\n\nMid grey: either will do\n#000000 on #777777 is 4.69 : 1\n#FFFFFF on #777777 is 4.48 : 1", note: "On every plain colour at least one of the two passes. You never need a third version just to be seen." } },
         { p: "WCAG, the guidelines from Design 4, lets logos off: they have no contrast rule to pass. That isn't a reason to skip it. A logo that can't be seen isn't signing anything." },
         { pair: { before: "A white logo on yellow, with a thin black outline to help it show.", after: "The black logo on yellow.", why: "The outline closes up the gaps and changes the shape. The right version needs no help." } }
       ] },
@@ -227,7 +227,7 @@
       { t: "Colour comes last", blocks: [
         { p: "Now the logo works without colour, one colour can make it feel like somebody's. One is enough for a first brand." },
         { p: "Design 4 warned you off the middle for backgrounds. For a mark, the middle is useful: a colour that is neither light nor dark can show on white AND on near-black." },
-        { ex: { label: "Four colours, each on white and on near-black", text: "#F28C28 on #FFFFFF is 2.45 : 1, and #F28C28 on #1F1F1F is 6.72 : 1. Lost on white.\n#1B4F9C on #FFFFFF is 7.94 : 1, and #1B4F9C on #1F1F1F is 2.08 : 1. Lost on dark.\n#2F8F5B on #FFFFFF is 4.04 : 1, and #2F8F5B on #1F1F1F is 4.08 : 1. Good on both.\n#8A6FC2 on #FFFFFF is 4.09 : 1, and #8A6FC2 on #1F1F1F is 4.03 : 1. Good on both.", note: "Aim for 3 : 1 on both. If a colour you love fails on one of them, make it lighter or darker and keep its hue." } },
+        { ex: { label: "Four colours, each on white and on near-black", text: "Orange, lost on white\n#F28C28 on #FFFFFF is 2.45 : 1\n#F28C28 on #1F1F1F is 6.72 : 1\n\nNavy, lost on near-black\n#1B4F9C on #FFFFFF is 7.94 : 1\n#1B4F9C on #1F1F1F is 2.08 : 1\n\nMid green, good on both\n#2F8F5B on #FFFFFF is 4.04 : 1\n#2F8F5B on #1F1F1F is 4.08 : 1\n\nMid violet, good on both\n#8A6FC2 on #FFFFFF is 4.09 : 1\n#8A6FC2 on #1F1F1F is 4.03 : 1", note: "Aim for 3 : 1 on both. If a colour you love fails on one of them, make it lighter or darker and keep its hue." } },
         { list: ["Colour the mark. Keep the name black on white, and white on dark.", "Choose the hue for the studio, as in Design 4: words for the mood first.", "Write down the code. \"Green\" isn't a colour until it has one."] },
         { callout: { t: "Keep the black and white versions", body: "The coloured one is for quiet backgrounds. On any other colour or on a photo, go back to plain black or white." } }
       ] },
@@ -268,7 +268,7 @@
       { id: "a", t: "Six backgrounds", min: 12, tool: "outside",
         give: "The Low Arch mark, one size, on six backgrounds with their contrasts worked out. The codes are on the notes page \"Material for the studies\"", vary: "Which VERSION goes on each background, in " + FREE + ": all black, all white, or black on a white plate. Save the page as a picture and add it here" },
       { id: "b", t: "How small?", min: 12, tool: "outside",
-        give: "The Low Arch lockup and its mark in black on white, with every size and position on the notes page \"Material for the studies\"", vary: "Only the SIZE, in " + FREE + ": keep shrinking until the name fails, then until the mark does. Write down the two limits, one step above each failure. Save the page as a picture and add it here" },
+        give: "The Low Arch lockup and its mark in black on white, with every size and position on the notes page \"Material for the studies\"", vary: "Only the SIZE, in " + FREE + ": find the last size where the name reads and the last where the mark does, and write down two limits, one step bigger than each. Save the page as a picture and add it here" },
       { id: "c", t: "Colour, last", min: 14, tool: "outside",
         give: "The stacked lockup on white and on near-black, finished except for its colour, and three briefs to choose from on the notes page \"Material for the studies\"", vary: "ONE colour code for the mark, in " + FREE + ", the same in both halves, 3 : 1 or more on each. Write the code and the two numbers under it, save the page as a picture and add it here" }
     ],
