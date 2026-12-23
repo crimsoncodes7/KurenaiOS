@@ -93,14 +93,14 @@ static int[] Read()
         "For each of the first five phones print `Phone P: socket S at M`, where M is the minute it starts.",
         "Print `Last phone: socket S at M` for the last phone in the queue.",
         "Print `All done at M`."
-      ] }, "The largest test has 20,000 phones and 3,000 sockets."],
+      ] }, "The largest test has 100,000 phones and 20,000 sockets."],
       starter: C`int sockets = int.Parse(Console.ReadLine() ?? "1");
 int[] minutes = Read();
 
 // your code here
 ` + read,
       examples: [{ stdin: "2\n30 10 25 5 40 10", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nPhone 3: socket 2 at 10\nPhone 4: socket 1 at 30\nPhone 5: socket 1 at 35\nLast phone: socket 2 at 35\nAll done at 75" }, { stdin: "1\n5 6 7", out: "Phone 1: socket 1 at 0\nPhone 2: socket 1 at 5\nPhone 3: socket 1 at 11\nLast phone: socket 1 at 11\nAll done at 18" }],
-      hidden: [{ stdin: "4\n9 8", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nLast phone: socket 2 at 0\nAll done at 9" }, { stdin: "3\n10 10 10 1 1 1", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nPhone 3: socket 3 at 0\nPhone 4: socket 1 at 10\nPhone 5: socket 2 at 10\nLast phone: socket 3 at 10\nAll done at 11" }, { stdin: "3000\nmade 20000 5", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nPhone 3: socket 3 at 0\nPhone 4: socket 4 at 0\nPhone 5: socket 5 at 0\nLast phone: socket 2865 at 374\nAll done at 493" }],
+      hidden: [{ stdin: "4\n9 8", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nLast phone: socket 2 at 0\nAll done at 9" }, { stdin: "3\n10 10 10 1 1 1", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nPhone 3: socket 3 at 0\nPhone 4: socket 1 at 10\nPhone 5: socket 2 at 10\nLast phone: socket 3 at 10\nAll done at 11" }, { stdin: "20000\nmade 100000 5", out: "Phone 1: socket 1 at 0\nPhone 2: socket 2 at 0\nPhone 3: socket 3 at 0\nPhone 4: socket 4 at 0\nPhone 5: socket 5 at 0\nLast phone: socket 9194 at 272\nAll done at 392" }],
       hints: ["For every phone you ask the same question: which socket is free first? Looking at all of them each time is phones × sockets steps.",
         "Something should always have that socket at hand, and take it back with a new time once the phone is plugged in.",
         "PriorityQueue<int, (long FreeAt, int Socket)>: the tuple settles equal times by the socket's number. The last phone to START need not be the last to finish."],
@@ -153,7 +153,7 @@ int[] west = Read(), east = Read();
 ` + read,
       examples: [{ stdin: "2\n3 5 20\n5 7 11", out: "Both: 2\nWest only: 1\nEast only: 1" }, { stdin: "1\n\n4 9", out: "Both: 0\nWest only: 0\nEast only: 2" }],
       hidden: [{ stdin: "0\n1 1 2 8\n1 2 2 8 9", out: "Both: 3\nWest only: 1\nEast only: 2" }, { stdin: "3\n10\n1 4 7 13", out: "Both: 1\nWest only: 0\nEast only: 3" }, { stdin: "5\n1 2 3\n20 30", out: "Both: 0\nWest only: 3\nEast only: 2" }, { stdin: "0\n\n", out: "Both: 0\nWest only: 0\nEast only: 0" }, { stdin: "1\nmade 100000 31\nmade 100000 77", out: "Both: 44810\nWest only: 55190\nEast only: 55190" }],
-      hints: ["Pairing each time with its NEAREST partner fails on the first example: 5 would take 5 and leave 3 with nobody.",
+      hints: ["Pairing the CLOSEST times first fails on the first example: 5 and 5 go together, and 3 is left with nobody.",
         "Look only at the earliest unused time of each hill. If they are too far apart, the earlier of the two can never be paired: every other time is later still.",
         "One place in each line. A pair moves both on; otherwise the earlier time moves on alone. Both places only go forward."],
       answer: C`// Pattern: two pointers, one in each sorted line. At each step one time
@@ -405,7 +405,7 @@ static (int[] Litres, List<string> Actions) Read()
       concepts: ["disjoint-sets", "spare-links"], requires: ["union-by-size", "array-loop", "split"],
       statement: ["A row of equal tanks, numbered from 0, holds water. Once a pipe joins two tanks, their water settles at one level; the same goes for every tank that pipes link to them, directly or through others. No water is lost. The starter reads the litres of each tank and a list of actions: `pipe A B` fits a pipe, `pour A L` pours L litres into tank A, and `look A` asks about tank A.", { ol: [
         "For each `look A` print `Tank A: L litres, tanks: N`: all the water in the tanks linked to it, itself included, and how many tanks that is.",
-        "At the end print `Groups: G, pipes to spare: P`. A pipe is to spare if its two tanks were already linked when it was fitted.",
+        "At the end print `Groups: G, pipes to spare: P`. A pipe is to spare if its two tanks were already linked when it was fitted, or if it only runs from a tank back to itself.",
         "Print `Highest: L litres, tanks: N` for the group whose water stands highest. If two stand equally high, take the one with more tanks."
       ] }, "The largest test has 30,000 tanks and as many pipes."],
       starter: C`var (litres, actions) = Read();
@@ -606,11 +606,11 @@ static int[] Read()
 ` + GEN;
     A["k-d3a-block"] = { unit: "D3A", lesson: "D3.5", kind: "algorithm", title: "The training block", tier: "stretch", minutes: 35,
       concepts: ["window-extremes", "running-totals"], requires: ["affordable-cost", "slow-oracle"],
-      statement: ["A coach gives every day of last year a score. A bad day scores below zero. She looks for the best **block**: days in a row, at least `low` and at most `high` of them, with the highest total. The first line holds `low` and `high`, the second the scores.", { ol: [
+      statement: ["A coach gives every day of training a score. A bad day scores below zero. She looks for the best **block**: days in a row, at least `low` and at most `high` of them, with the highest total. The first line holds `low` and `high`, the second the scores.", { ol: [
         "Print `Best: T`, the highest total a block can have. It may be negative.",
         "Print `Days A to B`, counted from 1. If several blocks have that total, take the one that ends first; if that still leaves several, the shortest.",
         "If there are fewer than `low` days, print only `Too few days`."
-      ] }, "The largest test has 100,000 days, and blocks of 500 to 5,000 days."],
+      ] }, "The largest test has 100,000 days, and blocks of 500 to 40,000 days."],
       starter: C`int[] limits = (Console.ReadLine() ?? "").Split(' ').Select(int.Parse).ToArray();
 int low = limits[0], high = limits[1];
 int[] scores = Read();
@@ -618,8 +618,8 @@ int[] scores = Read();
 // your code here
 ` + read,
       examples: [{ stdin: "2 3\n4 -1 3 5 -9 6", out: "Best: 8\nDays 3 to 4" }, { stdin: "3 5\n4 4", out: "Too few days" }],
-      hidden: [{ stdin: "1 1\n-3 -1 -2", out: "Best: -1\nDays 2 to 2" }, { stdin: "2 4\n-5 -4 -3 -2", out: "Best: -5\nDays 3 to 4" }, { stdin: "1 5\n0 0 7 0 0", out: "Best: 7\nDays 3 to 3" }, { stdin: "2 3\n10 -20 5 5 -1 6", out: "Best: 10\nDays 3 to 4" }, { stdin: "4 4\n1 2 3 4", out: "Best: 10\nDays 1 to 4" }, { stdin: "500 5000\nmade 100000 17", out: "Best: 7537\nDays 91982 to 94590" }],
-      hints: ["Any block's total is one subtraction: totals[end] - totals[start]. That leaves up to 4,501 starts for each end, which is still 450 million.",
+      hidden: [{ stdin: "1 1\n-3 -1 -2", out: "Best: -1\nDays 2 to 2" }, { stdin: "2 4\n-5 -4 -3 -2", out: "Best: -5\nDays 3 to 4" }, { stdin: "1 5\n0 0 7 0 0", out: "Best: 7\nDays 3 to 3" }, { stdin: "2 3\n10 -20 5 5 -1 6", out: "Best: 10\nDays 3 to 4" }, { stdin: "4 4\n1 2 3 4", out: "Best: 10\nDays 1 to 4" }, { stdin: "500 40000\nmade 100000 17", out: "Best: 9231\nDays 91982 to 98402" }],
+      hints: ["Any block's total is one subtraction: totals[end] - totals[start]. That leaves up to 39,501 starts for each end, which is still more than 3,000 million.",
         "For a fixed end you want the SMALLEST totals[start] among the starts from end - high to end - low. When the end moves on, that range moves on by one as well.",
         "Keep a line of starts whose totals rise. A new start throws out every one at the back whose total is not smaller; the front leaves when it is too old. The front is then the best start."],
       answer: C`// Pattern: running totals, and the smallest of them in a moving window: a
@@ -870,8 +870,8 @@ const int Mod = 1_000_000_007;
 
 // your code here
 ` + read,
-      examples: [{ stdin: "5\n0 3\n3 1\n0 4\n4 3\n2 3\n0 1", out: "Ways: 3\nLongest: 3" }, { stdin: "3\n0 2\n2 0", out: "No way down" }],
-      hidden: [{ stdin: "2\n0 1\n0 1", out: "Ways: 2\nLongest: 1" }, { stdin: "3\n0 2", out: "No way down" }, { stdin: "6\n5 1\n4 5\n4 5\n0 4\n0 5\n1 3\n2 4", out: "Ways: 3\nLongest: 3" }, { stdin: "8\n0 7\n0 7\n7 6\n7 6\n6 5\n6 5\n5 1\n5 1\n2 7\n3 2", out: "Ways: 16\nLongest: 4" }, { stdin: "made 5000 3", out: "Ways: 820429670\nLongest: 1685" }],
+      examples: [{ stdin: "5\n0 3\n3 1\n0 4\n4 3\n2 3\n0 1", out: "Ways: 3\nLongest: 3" }, { stdin: "4\n0 2\n3 1", out: "No way down" }],
+      hidden: [{ stdin: "2\n0 1\n0 1", out: "Ways: 2\nLongest: 1" }, { stdin: "3\n0 2", out: "No way down" }, { stdin: "6\n5 1\n4 5\n4 5\n0 4\n0 5\n0 3\n2 4", out: "Ways: 3\nLongest: 3" }, { stdin: "8\n0 7\n0 7\n7 6\n7 6\n6 5\n6 5\n5 1\n5 1\n2 7\n3 2", out: "Ways: 16\nLongest: 4" }, { stdin: "made 5000 3", out: "Ways: 820429670\nLongest: 1685" }],
       hints: ["The ways to a station are the ways to all the stations just above it, added up. But you can only add them once those are finished.",
         "So the stations must be taken in an order in which every piste runs forwards. A station is ready when all the pistes that arrive there have been counted.",
         "Count the pistes that arrive at each station, also those from stations you can never ski to: they start with 0 ways, and they must be taken off too. Keep the longest way as -1 for \"cannot be reached\"."],
@@ -920,9 +920,10 @@ static List<(int A, int B, int Height)> Read()
             continue;
         }
         int n = int.Parse(p[1]), seed = int.Parse(p[2]);
-        int[] to = Made(4 * n, seed, 0, n - 1), height = Made(5 * n, seed + 1, 200, 600);
-        for (int i = 0; i < 4 * n; i++) roads.Add((i % n, to[i], height[i]));
-        for (int i = 1; i < n; i++) roads.Add((i - 1, i, height[4 * n + i]));
+        int half = n / 2;
+        int[] to = Made(4 * n, seed, 0, half - 1), height = Made(5 * n, seed + 1, 200, 600);
+        for (int i = 0; i < 4 * n; i++) roads.Add((i % half, to[i], height[i]));
+        for (int i = n - 1; i > 0; i--) roads.Add((i - 1, i, height[4 * n + i]));
     }
     return roads;
 }
@@ -940,7 +941,7 @@ var roads = Read();
 // your code here
 ` + read,
       examples: [{ stdin: "4\n1 3\n0 1 250\n0 2 400\n2 1 380\n1 3 300", out: "Town 1: 380\nTown 3: 300\nEvery town: 300" }, { stdin: "3\n2 1\n0 1 310", out: "Town 2: no road\nTown 1: 310\nEvery town: no" }],
-      hidden: [{ stdin: "2\n1\n0 1 220\n1 0 260\n0 1 240", out: "Town 1: 260\nEvery town: 260" }, { stdin: "5\n4\n0 1 500\n1 2 500\n2 3 500\n3 4 500\n0 4 499", out: "Town 4: 500\nEvery town: 500" }, { stdin: "6\n5 4 3\n0 1 300\n1 2 450\n2 5 350\n0 3 280\n3 4 600\n4 5 290\n1 5 340", out: "Town 5: 300\nTown 4: 290\nTown 3: 290\nEvery town: 290" }, { stdin: "4000\n7 1999 3999\nmade 4000 5", out: "Town 7: 489\nTown 1999: 489\nTown 3999: 489\nEvery town: 335" }],
+      hidden: [{ stdin: "2\n1\n0 1 220\n1 0 260\n0 1 240", out: "Town 1: 260\nEvery town: 260" }, { stdin: "5\n4\n0 1 500\n1 2 500\n2 3 500\n3 4 500\n0 4 499", out: "Town 4: 500\nEvery town: 500" }, { stdin: "6\n5 4 3\n0 1 300\n1 2 450\n2 5 350\n0 3 280\n3 4 600\n4 5 290\n1 5 340", out: "Town 5: 300\nTown 4: 290\nTown 3: 290\nEvery town: 290" }, { stdin: "4000\n7 1500 2004 3999\nmade 4000 5", out: "Town 7: 573\nTown 1500: 546\nTown 2004: 254\nTown 3999: 200\nEvery town: 200" }],
       hints: ["A route is only as good as its lowest bridge. This is not a shortest way: adding heights up tells you nothing.",
         "Look at all the roads that lead out of the towns you have reached. The one with the highest bridge is safe to take. Why can no other route to that town be better?",
         "A priority queue with the highest bridge first. When you take a road into a new town, its answer is the lower of the bridge and the answer of the town you come from."],
@@ -1090,30 +1091,31 @@ static List<int[]> Read()
         }
         int n = int.Parse(p[1]), jobs = int.Parse(p[2]);
         int[] can = Made(n * jobs, int.Parse(p[3]), 0, 99);
-        for (int h = 0; h < n; h++) helpers.Add(Enumerable.Range(1, jobs).Where(j => can[h * jobs + j - 1] < 30 || j == h + 1).ToArray());
+        for (int h = 0; h < n; h++) helpers.Add(Enumerable.Range(1, jobs).Where(j => can[h * jobs + j - 1] < 12 || j == h + 1).ToArray());
     }
     return helpers;
 }
 ` + GEN;
-    B["k-d3b-helpers"] = { unit: "D3B", lesson: "D3.10", kind: "algorithm", title: "As few helpers as possible", tier: "core", minutes: 30,
+    B["k-d3b-helpers"] = { unit: "D3B", lesson: "D3.10", kind: "algorithm", title: "Nobody to spare", tier: "core", minutes: 30,
       concepts: ["every-subset", "walk-bits"], requires: ["bitwise", "bitmasks", "affordable-cost"],
-      statement: ["A school fair has jobs numbered from 1 to `jobs`, at most 30. At most 18 people offer to help, and each says which jobs they can do. A **team** is a choice of helpers that can do every job between them; a helper may do several jobs. The first line is `jobs`, then the starter reads the helpers.", { ol: [
-        "Print `Smallest team: N`, the fewest helpers that make a team, or `No team` if all of them together cannot do every job. In that case print nothing else.",
-        "Print `Teams of that size: T`.",
-        "Print `Needed: ` and the helpers, numbered from 1 in the order of the input, who are in **every** team of that size, with spaces between them, or `Needed: nobody`."
+      statement: ["A school fair has jobs numbered from 1 to `jobs`, at most 30. At most 18 people offer to help, and each says which jobs they can do. A group of them is **tight** if they can do every job between them, but no longer can when any one of them goes home. A helper may do several jobs. The first line is `jobs`, then the starter reads the helpers.", { ol: [
+        "Print `Tight groups: T`, the number of tight groups, or `No group` if all the helpers together cannot do every job. In that case print nothing else.",
+        "Print `Smallest: A, largest: B`, the number of helpers in the smallest and in the largest tight group.",
+        "Print `In none: ` and the helpers, numbered from 1 in the order of the input, who are in **no** tight group, with spaces between them, or `In none: nobody`."
       ] }, "The largest test has 18 helpers and 24 jobs."],
       starter: C`int jobs = int.Parse(Console.ReadLine() ?? "1");
 var helpers = Read();
 
 // your code here
 ` + read,
-      examples: [{ stdin: "4\n1 2\n3\n2 3 4\n1 4", out: "Smallest team: 2\nTeams of that size: 2\nNeeded: 3" }, { stdin: "3\n1\n1 2", out: "No team" }],
-      hidden: [{ stdin: "1\n1\n1\n1", out: "Smallest team: 1\nTeams of that size: 3\nNeeded: nobody" }, { stdin: "30\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n16 17 18 19 20 21 22 23 24 25 26 27 28 29 30\n30\n1 30", out: "Smallest team: 2\nTeams of that size: 1\nNeeded: 1 2" }, { stdin: "5\n1 2\n3 4\n5\n1 2 5\n2 3 4", out: "Smallest team: 2\nTeams of that size: 2\nNeeded: 4" }, { stdin: "3\n1 2 3\n1 2 3\n1 2", out: "Smallest team: 1\nTeams of that size: 2\nNeeded: nobody" }, { stdin: "24\nmade 18 24 2", out: "Smallest team: 5\nTeams of that size: 112\nNeeded: nobody" }],
+      examples: [{ stdin: "4\n1 2\n3\n2 3 4\n1 4", out: "Tight groups: 3\nSmallest: 2, largest: 3\nIn none: nobody" }, { stdin: "3\n1\n1 2", out: "No group" }],
+      hidden: [{ stdin: "1\n1\n1\n1", out: "Tight groups: 3\nSmallest: 1, largest: 1\nIn none: nobody" }, { stdin: "30\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n16 17 18 19 20 21 22 23 24 25 26 27 28 29 30\n30\n1 30", out: "Tight groups: 1\nSmallest: 2, largest: 2\nIn none: 3 4" }, { stdin: "5\n1 2\n3 4\n5\n1 2 5\n2 3 4", out: "Tight groups: 4\nSmallest: 2, largest: 3\nIn none: nobody" }, { stdin: "3\n1 2 3\n1 2\n3\n1 3\n2", out: "Tight groups: 4\nSmallest: 1, largest: 2\nIn none: nobody" }, { stdin: "4\n1 2 3 4\n1\n2\n3\n4\n1 2", out: "Tight groups: 3\nSmallest: 1, largest: 4\nIn none: nobody" }, { stdin: "24\nmade 18 24 4", out: "Tight groups: 53\nSmallest: 7, largest: 11\nIn none: 14" }],
       hints: ["18 helpers make 262,144 possible groups. You can afford to look at each of them once, but not to go through all the helpers of each one again.",
-        "A group is a number with one bit for each helper; what a group can do is a number with one bit for each job.",
-        "can[group] = can[group & (group - 1)] | does[the lowest helper in group]: the smaller group has been worked out before. For the last part, keep the & of all the teams of the smallest size."],
+        "A group is a number with one bit for each helper; what a group can do is a number with one bit for each job. can[group] = can[group & (group - 1)] | does[the lowest helper in group]: the smaller group has been worked out before.",
+        "A group without one of its helpers is a smaller number too, so the table already knows what it can do. Ask only about groups that can do everything, and stop at the first helper who could have stayed at home."],
       answer: C`// Pattern: every subset as a bitmask, each built from a smaller one in one step.
-// Cost: O(2^h) time and space for h helpers.
+// Cost: O(2^h × h) time at worst and O(2^h) space for h helpers. Most groups
+// are settled by one look, not by h.
 int jobs = int.Parse(Console.ReadLine() ?? "1");
 var helpers = Read();
 
@@ -1121,25 +1123,27 @@ int everything = (1 << jobs) - 1;
 int[] does = helpers.Select(list => list.Aggregate(0, (mask, job) => mask | 1 << (job - 1))).ToArray();
 
 int[] can = new int[1 << helpers.Count];
-int smallest = int.MaxValue, teams = 0, always = 0;
+int tight = 0, smallest = int.MaxValue, largest = 0, inSome = 0;
 for (int group = 1; group < can.Length; group++)
 {
     can[group] = can[group & (group - 1)] | does[System.Numerics.BitOperations.TrailingZeroCount(group)];
     if (can[group] != everything) continue;
+    int left = group;                           // the members nobody has asked about yet
+    while (left != 0 && can[group ^ (left & -left)] != everything) left &= left - 1;
+    if (left != 0) continue;                    // that one could have stayed at home
     int size = System.Numerics.BitOperations.PopCount((uint)group);
-    if (size < smallest) (smallest, teams, always) = (size, 0, group);
-    if (size > smallest) continue;
-    teams++;
-    always &= group;
+    tight++;
+    (smallest, largest) = (Math.Min(smallest, size), Math.Max(largest, size));
+    inSome |= group;
 }
 
-if (teams == 0) Console.WriteLine("No team");
+if (tight == 0) Console.WriteLine("No group");
 else
 {
-    var needed = Enumerable.Range(1, helpers.Count).Where(h => (always >> (h - 1) & 1) == 1);
-    Console.WriteLine($"Smallest team: {smallest}");
-    Console.WriteLine($"Teams of that size: {teams}");
-    Console.WriteLine("Needed: " + (always == 0 ? "nobody" : string.Join(" ", needed)));
+    var inNone = Enumerable.Range(1, helpers.Count).Where(h => (inSome >> (h - 1) & 1) == 0).ToList();
+    Console.WriteLine($"Tight groups: {tight}");
+    Console.WriteLine($"Smallest: {smallest}, largest: {largest}");
+    Console.WriteLine("In none: " + (inNone.Count == 0 ? "nobody" : string.Join(" ", inNone)));
 }
 ` + read };
   })();
@@ -1425,14 +1429,14 @@ static string Read()
       statement: ["A printer was stopped and started again, so the **end** of the left strip may show the same letters as the **start** of the right strip. You want to glue the two together and lay the shared letters over each other. The starter reads the left strip and then the right one.", { ol: [
         "Print `Shared: N`, the largest number of letters that the end of the left strip and the start of the right strip have in common. It may be 0, or a whole strip.",
         "Print `Glued: TEXT`, the text with the shared letters printed once. If it is longer than 40 letters, print `Glued: N letters` instead."
-      ] }, "The largest test has two strips of 100,000 letters."],
+      ] }, "The largest test has two strips of 250,000 letters."],
       starter: C`string left = Read(), right = Read();
 
 // your code here
 ` + read,
       examples: [{ stdin: "THE LAST TRAIN\nTRAIN LEAVES AT NINE", out: "Shared: 5\nGlued: THE LAST TRAIN LEAVES AT NINE" }, { stdin: "ABAB\nABABC", out: "Shared: 4\nGlued: ABABC" }],
-      hidden: [{ stdin: "CAT\nDOG", out: "Shared: 0\nGlued: CATDOG" }, { stdin: "AAA\nAA", out: "Shared: 2\nGlued: AAA" }, { stdin: "XABCABD\nABCABDY", out: "Shared: 6\nGlued: XABCABDY" }, { stdin: "ABABA\nBABAB", out: "Shared: 4\nGlued: ABABAB" }, { stdin: "BANANA\nNAN", out: "Shared: 2\nGlued: BANANAN" }, { stdin: "0123456789012345678901234567890\n12345678901234567890", out: "Shared: 20\nGlued: 0123456789012345678901234567890" }, { stdin: "made 100000 100000\nmade 100000 50000", out: "Shared: 50000\nGlued: 150000 letters" }],
-      hints: ["Trying 100,000 letters, then 99,999, and so on compares the same letters again and again. After a mismatch you already know a lot about the end of the left strip.",
+      hidden: [{ stdin: "CAT\nDOG", out: "Shared: 0\nGlued: CATDOG" }, { stdin: "AAA\nAA", out: "Shared: 2\nGlued: AAA" }, { stdin: "XABCABD\nABCABDY", out: "Shared: 6\nGlued: XABCABDY" }, { stdin: "ABABA\nBABAB", out: "Shared: 4\nGlued: ABABAB" }, { stdin: "BANANA\nNAN", out: "Shared: 2\nGlued: BANANAN" }, { stdin: "0123456789012345678901234567890\n12345678901234567890", out: "Shared: 20\nGlued: 0123456789012345678901234567890" }, { stdin: "made 250000 250000\nmade 250000 125000", out: "Shared: 125000\nGlued: 375000 letters" }],
+      hints: ["Trying 250,000 letters, then 249,999, and so on compares the same letters again and again. After a mismatch you already know a lot about the end of the left strip.",
         "Read the left strip once, from left to right, and always know how many letters of the right strip you have just matched. What is that number when the left strip ends?",
         "Build the prefix table of the right strip and run a KMP search through the left one. If the whole right strip has matched and the left one goes on, fall back to prefix[k - 1] first. The last k is the answer."],
       answer: C`// Pattern: a KMP search for the right strip in the left one; the match that
@@ -1531,7 +1535,7 @@ static string[] Read()
 ` + GEN;
     D["k-d3c-slips"] = { unit: "D3C", lesson: "D3.12", kind: "algorithm", title: "A slip of the finger", tier: "core", minutes: 30,
       concepts: ["edit-distance", "dp-one-row"], requires: ["string-methods", "affordable-cost"],
-      statement: ["A phone guesses which word you meant. A finger that lands one key to the left or right is a small slip; anything else is a larger one. The cost of turning the typed word into a known word is the least total of these steps: change a letter into its **neighbour in the same row of the keyboard**, 1; change it into any other letter, 3; put in a missing letter, 2; take out an extra letter, 2. The starter reads the typed word and the known words, all in small letters.", { ol: [
+      statement: ["A phone guesses which word you meant. A finger that lands one key to the left or right is a small slip; anything else is a larger one. The cost of turning the typed word into a known word is the least total of these steps: change a letter into its **neighbour in the same row of the keyboard**, 1; change it into any other letter, 3; put in a missing letter, 2; take out an extra letter, 2. No letter may be changed twice, so you cannot step from `a` to `d` by way of `s`: that costs 3. The starter reads the typed word and the known words, all in small letters.", { ol: [
         "Print `Meant: WORD, cost C` for the known word with the lowest cost. If several are equal, the first of them in the list.",
         "Print `Close: N`, the number of known words whose cost is at most C + 1, the best word included."
       ] }, "The largest test has 1,000 known words of 10 letters."],
