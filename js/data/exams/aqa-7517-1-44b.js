@@ -286,9 +286,9 @@
           { text: "\"There are fewer because some letters are the same length\" or \"the same type\". The point is that the same CHARACTER occurs more than once, so some orders give identical strings." }],
         variations: [
           { v: "A", t: "Orders of n different things", m: 3,
-            q: "A playlist holds 7 different songs. (i) Calculate how many different orders the songs can be played in, if each is played once. (ii) One more song is added. State how many times larger the number of orders becomes. (iii) State the number of orders for n different songs.",
+            q: "A playlist holds 7 different songs. (i) Calculate how many different orders the songs can be played in, if each is played once. (ii) One more song is added. The number of orders is multiplied by some number. State that number. (iii) State the number of orders for n different songs.",
             steps: [["(i) 7! = 7 × 6 × 5 × 4 × 3 × 2 × 1 = 5,040.", "MP1", "7 choices for the first song, 6 for the next, and so on. A. 7!"],
-              ["(ii) 8 times larger (40,320 orders).", "MP2", "8! = 8 × 7!"],
+              ["(ii) 8, which gives 40,320 orders.", "MP2", "8! = 8 × 7!"],
               ["(iii) n!", "MP3", "A. \"n factorial\" or 1 × 2 × … × n"]] },
           { v: "B", t: "When some of the objects are the same", m: 4,
             q: "(i) Calculate the number of different strings that can be made by rearranging all the letters of TOOT. (ii) List them. (iii) Explain why the answer is not 4!.",
