@@ -50,7 +50,7 @@
       { t: "What to leave out", blocks: [
         { p: "A poster gets stronger each time something leaves. Take each thing on your list and ask: if this were missing, would anyone fail to come?" },
         { list: ["Stays: what it is, when, where, and the price if there is one.", "Stays, small: one place to find out more.", "Goes: anything that repeats something else (\"Everybody welcome! Don't miss it!\").", "Goes: thanks, history, rules and the full timetable. They belong on the web page, or on a sheet at the door."] },
-        { pair: { before: "\"Join us for a fantastic afternoon of fun as we proudly present our annual Paper Boat Race!\"", after: "\"Paper Boat Race\"", why: "Sixteen words become three, so those three can be several times bigger." } },
+        { pair: { before: "\"Join us for a fantastic afternoon of fun as we proudly present our annual Paper Boat Race!\"", after: "\"Paper Boat Race\"", why: "Seventeen words become three, so those three can be several times bigger." } },
         { p: "Other people will want things put back. Ask them which of the first three they would make smaller to fit it in. The answer is usually none." },
         { callout: { t: "Count them", body: "Aim for seven things or fewer on a poster, counting the picture as one. A cover often needs only four." } }
       ] },
@@ -109,6 +109,98 @@
     ],
     check: { skill: "One thing comes first", rows: ["In the version you chose, is there ONE thing that clearly comes first?", "Is everything else smaller, quieter or left out?"],
       good: "It is only a plan, so it will look bare and a bit clumsy. That is fine. Pass if you can point at the thing that comes first without thinking, and nothing else is fighting it. In \"Who wins?\", judge the clearest of the three. Ignore how the letters look: that is the next lesson.",
+      ignore: IGNORE } });
+
+  /* ================= D6.2 · A title that leads ================= */
+  C["creatives:D6.2"] = {
+    pages: [
+      { t: "The first words anyone reads", blocks: [
+        { p: "Lesson 1 gave the page one focal point. If that is a picture, people LOOK at it first. But whatever they look at, the title has to be the first thing they READ." },
+        { p: "That sounds easy, and it goes wrong all the time:" },
+        { list: ["The title is a comfortable size on your screen, and tiny on a shelf.", "It lies across the busiest part of the picture.", "A line such as \"From the author of…\" sits above it and is just as big."] },
+        { pair: { before: "The picture is finished, and then a space is found for the title.", after: "A space is kept for the title, and then the picture is made round it.", why: "A title that arrives last gets whatever is left over. On your thumbnail the title already has a place. Keep it." } },
+        { callout: { t: "This lesson's skill", body: "A title that people read first, even on a tiny copy." } }
+      ] },
+      { t: "How big is big enough?", blocks: [
+        { p: "In this unit the page is 1080 wide and 1528 high. That is the shape of A3 and A4 paper, and very nearly the shape of a small Japanese paperback, which is A6." },
+        { p: "The test is a copy 108 wide: a tenth of the page, about as big as a cover in a list on a phone. On that copy every size is a tenth too." },
+        { ex: { label: "The same title, on the page and on the copy", text: "Size 60 on the page is 6 on the copy: a grey line\nSize 100 is 10: you can read it if you try\nSize 160 is 16: easy, the size of ordinary text on a web page\nSize 240 is 24: it leads", note: "So this unit's rule is 160 or more on the full page. That is about a seventh of the page's width." } },
+        { p: "It will feel far too big while you work, because you are sitting right in front of it. Trust the copy, not the feeling." },
+        { callout: { t: "Smaller pages", body: "The rule shrinks with the page. On a cover 540 wide it is 80. On a thumbnail 270 wide it is 40." } }
+      ] },
+      { t: "Short lines make big letters", blocks: [
+        { p: "A title is as big as its LONGEST line lets it be. Here is one title on a page 1080 wide, with margins of 60, so there are 960 to fill." },
+        { ex: { label: "A Short History of Puddles", text: "All on one line: the biggest size that fits is 75\n\nA Short History\nof Puddles\nThe biggest size is 130\n\nA Short\nHistory\nof Puddles\nThe biggest size is 187", note: "Measured in Arial Bold. The same words, two and a half times bigger, just by pressing Enter twice. Only the last one passes 160." } },
+        { p: "Nothing was cut and nothing was squeezed. A page is taller than it is wide, so let the title use the height." },
+        { p: "Bring the lines close together. The 1.5 leading from Design 2 is for paragraphs. A big title wants about 1.0 to 1.1, so that it reads as one block. Then check that no tail, as in g or y, hits a letter below." },
+        { callout: { t: "Never stretch it", body: "Pulling a title wider makes its letters look wrong. Change the breaks or change the typeface." } }
+      ] },
+      { t: "Break it where you'd breathe", blocks: [
+        { p: "Every break is a tiny pause. So break between groups of words that belong together. Say the title out loud and listen for the pauses." },
+        { pair: { before: "A Short / History of / Puddles", after: "A Short / History / of Puddles", why: "\"Of\" belongs to \"Puddles\". Left at the end of a line, it hangs there waiting for something." } },
+        { list: ["Keep small words (the, a, of, to, and) with the word AFTER them.", "Keep a name together: \"Pond / Street\" is two things, \"Pond Street\" is a place.", "If one word matters most, try giving it a line of its own.", "Three or four short lines are fine. A poster isn't a paragraph."] },
+        { p: "Sense and size will sometimes pull in different directions. The breaks that let you go biggest may leave a small word alone. Try both, look at the small copies, and choose the one that you understand sooner." },
+        { callout: { t: "A trick for small words", body: "\"The\", \"of\" and \"and\" can be set at half the size and tucked beside a big word. Do it once in a title. Twice looks like a puzzle." } }
+      ] },
+      { t: "Give it a calm place", blocks: [
+        { p: "Design 4 said that no single colour is safe all over a photo. So don't look for a magic colour. Look for a calm PLACE: a part of the picture that is one even tone, and big enough for the whole title." },
+        { list: ["A clear sky, a wall, water, a floor, a shadow, somebody's plain coat.", "Not leaves, crowds, windows or a pattern.", "Not half on and half off something. Either the title is clearly beside a shape, or clearly on it."] },
+        { p: "If you are making the picture yourself, build the place in. Move the horizon down and you have more sky." },
+        { ex: { label: "The words sit in the empty part", text: "█████████▁  title, on plain sky\n██████▁▁▁▁  title, second line\n▁▁▁▁▁▁▁▁▁▁  sky\n▁▁▁▁▁▁▁██▁  a small house\n██████████  a hill", note: "The house is on the right, so the title's second line is short and stops well before it. Neither has to move for the other." } },
+        { callout: { t: "Near the edge is fine. On the edge isn't", body: "Keep the title inside the page's margins, like everything else." } }
+      ] },
+      { t: "Check the worst spot", blocks: [
+        { p: "A picture is rarely one flat colour, even where it looks calm. So check the title's contrast at the spot where it is WORST, not where it is best." },
+        { ex: { label: "White letters on an evening sky", text: "At the top: #FFFFFF on #24406B is 10.39 : 1\nHalf way down: #FFFFFF on #7A6A8A is 4.93 : 1\nNear the horizon: #FFFFFF on #F2B27A is 1.84 : 1", note: "The first line of the title is perfect and the last one has gone. Move the title up. It is much simpler than fixing the colours." } },
+        { p: "A title this big only needs 3 : 1, by the numbers in Design 4. On a picture, aim for 4.5 anyway: there is always a spot you didn't check." },
+        { p: "No calm place at all? You can lay a black shape over the picture and turn its opacity down. Opacity is how solid a thing is: 0% is invisible and 100% is solid." },
+        { ex: { label: "White words over the brightest thing there is, pure white", text: "Under a black layer at 50%, white becomes #808080. #FFFFFF on #808080 is 3.95 : 1.\nAt 55% it becomes #737373. #FFFFFF on #737373 is 4.74 : 1.", note: "So from 55% up, white words pass on any picture at all. The price is a darker, duller picture, so cover only the part behind the title." } }
+      ] },
+      { t: "Lettering that belongs to the picture", blocks: [
+        { p: "Sometimes a title is readable and still looks stuck on, like a label on a jar. Give it one or two things in common with the picture:" },
+        { list: ["Weight: a picture made of big solid shapes wants thick letters. A fine pencil drawing can take thin ones, if they still pass the small copy.", "Colour: take the title's colour from something in the picture.", "An edge: line the title up with something you can see, such as the side of a house or the line of the horizon.", "Mood: choose the typeface with your three words, as in Design 2."] },
+        { pair: { before: "A soft drawing of a sleeping cat. The title is in red capitals with a white outline and a shadow.", after: "The same drawing. The title is in thick, round letters, in the dark brown of the cat's ears.", why: "The brown was already there, and round letters suit a curled-up cat. Now one person seems to have made both." } },
+        { p: "Outlines, shadows, glows and curved text are nearly always a rescue. If a title needs one, it is in the wrong place, or it is the wrong colour." },
+        { callout: { t: "One display face, one plain one", body: "The title may have personality. Everything else on the cover is in the plain face, or it competes." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "All three studies use one page: 1800 wide and 1080 high, white. It holds three covers, each 540 wide and 764 high, all at top 45, with their left sides at 45, 630 and 1215." },
+        { p: "When the covers are done, group each one and put a copy of it, 108 wide and 153 high, right below it at top 849. Everything on a cover, words too, has to shrink together: use your app's way of scaling a whole group. All the numbers below are measured from a cover's own top left corner." },
+        { ex: { label: "D6.2·a · Three sizes", text: "Each cover: background #1F3A56. Four yellow squares, #F2C84B, 70 by 70, for the lit windows: at 330 and 430 across, 520 and 620 down.\nThe title, on two lines, white, in one plain bold typeface, 30 across and 40 down:\nThe Snow\nOffice\nThe author, Hana Lindqvist: size 20, white, 30 across and 704 down\n\nCover 1: title size 40\nCover 2: title size 70\nCover 3: title size 100\nPut the lines as far apart as the type is big: leading 1.0.\n\nUnder the small copies, write which is the smallest title you can still read, and which one leads.", note: "On the copies the titles are 8, 14 and 20. At 100, \"The Snow\" is 472 wide in Arial Bold. If it is wider than 480 in your typeface, use the biggest size that fits." } },
+        { ex: { label: "D6.2·b · Three breaks", text: "Each cover: background #F4E9CD, and one title in #1F1F1F, in a plain bold typeface, 30 across and 40 down, leading 1.0:\nThe Fox Who Borrowed Tuesday\n\nBreak it in three different ways. Every line has to fit in 480. The biggest size, in Arial Bold, if the longest line is:\nThe Fox Who Borrowed: 42\nBorrowed Tuesday: 53\nWho Borrowed: 67\nThe Fox Who: 76\nBorrowed: 102\n\nMake each title as big as its longest line allows. Star the one that works best on the small copy and still sounds right.", note: "You choose only the breaks. The size follows from them, and all the words in one title are the same size." } },
+        { ex: { label: "D6.2·c · A calm place", text: "The same picture on each cover:\n1. The sky: the whole cover, #1B2A41\n2. The moon: a circle 200 wide, #F4E9CD, 290 across and 50 down\n3. The snow: a rectangle 540 wide and 184 high, #DCE6EE, 580 down\n4. The office: a rectangle 140 wide and 120 high, #5B7A94, 60 across and 460 down\n5. Its lit window: a square 40 wide, #F2C84B, 110 across and 500 down\n\nThe title, on two lines, plain and bold, size 80, leading 1.0, so it is 160 high:\nThe Snow\nOffice\n\nIt is white on the sky and #1F1F1F on the snow:\n#FFFFFF on #1B2A41 is 14.44 : 1\n#1F1F1F on #DCE6EE is 13.03 : 1\n#FFFFFF on #F4E9CD is 1.21 : 1\n#FFFFFF on #5B7A94 is 4.51 : 1\n\nTry the title in three different places. On purpose, let it cross the moon on one of them. Star the best.", note: "The picture, the words and the size stay the same. Try left, right, high and low before you settle." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"A calm place\". It passes this unit's check." },
+        { beginner: { text: "Cover 1: the title is at the top, across the moon. The last two letters of \"Snow\" have gone.\nCover 2: the title is in the sky between the moon and the office, on the left. White.\nCover 3: the title is down on the snow, in near-black. It only just fits.\nStar on cover 2.\nOn the small copies I can read 2 and 3.", note: "On cover 2 the title is a bit close to the roof, and it isn't lined up with anything. But all of it is on plain sky, it reads on the copy 108 wide, and it is the first thing you read: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["The title is the first thing anybody READS.", "The test: a copy 108 wide.", "160 or more on a 1080 page. 80 on 540, 40 on 270.", "Longest line too long? Break it. The size goes up.", "Small words stay with the word after them.", "Leading 1.0 to 1.1. Never stretch.", "A calm place first, then a colour.", "Check contrast at the worst spot.", "Share a weight, a colour or an edge with the picture.", "Outline or shadow? Move the title instead."] }
+      ] }
+    ],
+    flashcards: [
+      ["The picture is the focal point of a poster. What must still be true of the title?", "It is the first thing that people READ."],
+      ["How do you test whether a cover's title is big enough?", "Make a copy a tenth of the size, 108 wide, and try to read the title on it."],
+      ["What is this unit's smallest title size on a page 1080 wide, and why?", "160. On the copy a tenth of the size that is 16, which is easy to read."],
+      ["A long title comes out too small. How do you make it bigger without cutting any words?", "Break it into shorter lines. The longest line decides how big the type can be."],
+      ["Where should a small word such as \"of\" go when you break a title?", "On the same line as the word after it, so that it isn't left hanging."],
+      ["What leading suits a big title?", "About 1.0 to 1.1, so that the lines read as one block."],
+      ["A title lies on a sky that fades from dark to light. Where do you check its contrast?", "At the worst spot: wherever the sky's lightness is closest to the letters'."],
+      ["A title is readable but looks stuck on. What do you do?", "Give it something in common with the picture: a weight, a colour, an edge or a mood."],
+      ["What does an outline or a shadow on a title usually tell you?", "That the title is in the wrong place or the wrong colour. Move it to a calm part."]
+    ]
+  };
+  CR.lesson({ id: "D6.2", unit: "D6", title: "A title that leads", min: 50, skill: "a title that is read first, even on a tiny copy",
+    studies: [
+      { id: "a", t: "Three sizes", min: 14, tool: "outside",
+        give: "A cover for a novel called The Snow Office, drawn three times, with every colour and position on the notes page \"Material for the studies\"", vary: "Only the SIZE of the title, in " + FREE + ": 40, 70 and 100, each with a copy 108 wide below it. Write which is the smallest you can still read, and which one leads. Save the page as a picture and add it here" },
+      { id: "b", t: "Three breaks", min: 14, tool: "outside",
+        give: "A title of five words on a plain cover, and the biggest size that fits for each longest line. It is all on the notes page \"Material for the studies\"", vary: "Only WHERE THE LINES BREAK, in " + FREE + ": three different ways, each as big as its longest line allows, with a copy 108 wide below it. Star the best. Save the page as a picture and add it here" },
+      { id: "c", t: "A calm place", min: 16, tool: "outside",
+        give: "A night picture made of five flat shapes, a title, and its contrast on each part of the picture. The numbers are on the notes page \"Material for the studies\"", vary: "Only the PLACE of the title, in " + FREE + ": three tries, one of them across the moon on purpose, each with a copy 108 wide below it. Star the best. Save the page as a picture and add it here" }
+    ],
+    check: { skill: "The title is read first", rows: ["In the version you chose, can you read the whole title on the copy 108 wide?", "Is every letter of it on a calm part of the page that it stands out from?"],
+      good: "The typeface may be an ordinary one, and it may all feel too big. That is fine. Pass if the version you chose is the first thing you read, big or small. Ignore the tries you didn't choose, how good the picture is, and the smaller lines: those are the next lesson.",
       ignore: IGNORE } });
 
   CR.spine();
