@@ -159,7 +159,7 @@
     explain: { q: "Explain to a friend why somebody who can look up every word may still not understand a page." },
     apply: [{ q: "A strong reader who has never sailed and a weaker reader who sails every week both read a page about a boat race. Who is likely to follow the race better?", options: ["The strong reader, because reading is reading", "The sailor, who can picture it", "Neither: they have the same page in front of them"], a: 1,
       why: ["Reading skill helps a great deal. But the page will leave out what every sailor knows.", "Each sentence joins on to something the sailor has already seen. That can make up for weaker reading.", "The page is the same. What they bring to it isn't."] }] });
-  L({ id: "Y1.15", n: 6, unit: "Y1.U2", title: "Is it worth remembering what you can look up?", kind: "contested",
+  L({ id: "Y1.15", n: 6, unit: "Y1.U2", title: "Why remember what you can look up?", kind: "contested",
     can: "Say what looking things up can and can't do for you, and take a position on what is worth keeping in your head.",
     concepts: ["cognitive-offloading", "background-knowledge"], main: "background-knowledge", sittings: [2],
     prompt: { q: "Is it worth remembering what you can look up?", options: ["Yes: you can't think with what isn't in your head", "Only the basics: look up the rest", "Mostly no: learn to search and to judge instead", "It depends how often, and how fast, you need it"] },
