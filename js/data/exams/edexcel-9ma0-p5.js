@@ -856,7 +856,7 @@
     archetypes: [
       { id: "m.separable-solve", title: "Separate the variables and find a particular solution", match: "separable|separate|particular solution",
         rules: [
-          "First line: every $y$ with $dy$ on one side, every $x$ with $dx$ on the other, and an integral sign on each. Without it no later mark can be earned.",
+          "First line: every $y$ with $dy$ on one side, every $x$ with $dx$ on the other, and an integral sign on each. If the variables are not separated, the integration marks cannot be earned.",
           "Factorise the right-hand side first if the variables are not yet a product.",
           "Put $+\\,c$ in on the line where you integrate, before any rearranging.",
           "Use the given point at once, while the equation is simple, then rearrange to the form asked for.",
@@ -947,7 +947,7 @@
         traps: [
           { text: "Writing $x^2 + y^2 = c$ and calling $c$ the radius. The radius is $\\sqrt c$." },
           { text: "Sketching only positive values of $A$ in $y = Ae^{-x/2}$. A negative $A$ gives curves below the axis." },
-          { text: "Sketching curves of one family that cross each other. Two members with different constants never meet, as only one gradient is possible at a point." }],
+          { text: "Sketching members that cut through each other. The differential equation gives one gradient at each point, so two members cannot cross there." }],
         variations: [
           { v: "A", t: "A family of circles", m: 5,
             q: "(a) Show that the general solution of $\\dfrac{dy}{dx} = -\\dfrac xy$ can be written as $x^2 + y^2 = k$. (3)\n\n(b) Describe the family of curves, and give the member that passes through $(3, 4)$. (2)",
