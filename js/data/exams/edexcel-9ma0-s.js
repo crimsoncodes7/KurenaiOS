@@ -494,4 +494,252 @@
     ]
   };
 
+  /* ================= S2.3 Central tendency, variation and standard deviation ================= */
+  L["S2.3"] = {
+    archetypes: [{
+      id: "m.mean-sd",
+      rules: ["$\\bar{x} = \\frac{\\sum x}{n}$ and $\\sigma = \\sqrt{\\frac{\\sum x^2}{n} - \\bar{x}^2}$. Write the numbers in the formula first: that line is the method mark.",
+        "In a table use $\\sum fx$, $\\sum fx^2$ and $\\sum f$; for grouped data $x$ is the midpoint, so the answers are estimates.",
+        "Use the unrounded mean inside the square root.",
+        "To combine two groups, or to correct a value, go back to $\\sum x$ and $\\sum x^2$. Never average two standard deviations.",
+        "In a comparison: the mean says who is higher, the standard deviation says who is more consistent."],
+      traps: [{ text: "Stopping at the variance. Look for the square root before you write the answer." },
+        { text: "Confusing $\\sum x^2$ with $\\left(\\sum x\\right)^2$." },
+        { text: "Taking the average of the two means when the groups have different sizes." }],
+      variations: [
+        { v: "A", t: "From the sums, then compare", m: 5,
+          q: "The journey times, $x$ minutes, of 40 people who travel to work by train are summarised by $\\sum x = 1864$ and $\\sum x^2 = 90\\,212$. (a) Find the mean and the standard deviation of these times. (3) (b) The times of people who travel by car have mean 38.2 minutes and standard deviation 14.5 minutes. Compare the times of the two groups. (2)",
+          steps: [["(a) $\\bar{x} = \\frac{1864}{40} = 46.6$ minutes", "B1", "cao"],
+            ["$\\sigma = \\sqrt{\\frac{90\\,212}{40} - 46.6^2}$", "M1", "The full expression, with the root"],
+            ["$= 9.15$ minutes", "A1", "awrt 9.15 (or $s = 9.27$)"],
+            ["(b) $46.6 > 38.2$, so train journeys took longer on average.", "B1", "Means, in context"],
+            ["$9.15 < 14.5$, so train journey times were more consistent.", "B1", "Standard deviations, in context"]] },
+        { v: "B", t: "From a frequency table", m: 4,
+          q: "The numbers of goals, $x$, scored by a team in its last 50 matches are shown.\n\n| Goals $x$ | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|\n| Frequency | 7 | 12 | 15 | 9 | 5 | 2 |\n\n(a) Show that the mean is 1.98 goals. (1) (b) Find the standard deviation. (2) (c) The team scores 2 goals in its next match. State, with a reason, whether the standard deviation increases or decreases. (1)",
+          steps: [["(a) $\\sum fx = 0 + 12 + 30 + 27 + 20 + 10 = 99$ and $\\frac{99}{50} = 1.98$", "B1*", "The products or their sum must be seen"],
+            ["(b) $\\sum fx^2 = 0 + 12 + 60 + 81 + 80 + 50 = 283$, so $\\sigma = \\sqrt{\\frac{283}{50} - 1.98^2}$", "M1", "$f \\times x^2$, not $(fx)^2$"],
+            ["$= 1.32$ goals", "A1", "awrt 1.32 (or $s = 1.33$)"],
+            ["(c) It decreases, because 2 is much closer to the mean than one standard deviation.", "B1", "Distance from the mean decides it"]] },
+        { v: "C", t: "Combine two groups", m: 5,
+          q: "A botanist measures the heights of 30 plants grown in soil P and 20 plants grown in soil Q. For soil P the mean is 14.2 cm and the standard deviation 3.1 cm. For soil Q the mean is 16.8 cm and the standard deviation 2.4 cm. Find the mean and the standard deviation of the heights of all 50 plants.",
+          steps: [["$\\sum x = 30 \\times 14.2 + 20 \\times 16.8 = 426 + 336 = 762$", "M1", "Totals, not means, are added"],
+            ["Mean $= \\frac{762}{50} = 15.24$ cm", "A1", "cao"],
+            ["For each group $\\sum x^2 = n(\\sigma^2 + \\bar{x}^2)$: $30(3.1^2 + 14.2^2) = 6337.5$ and $20(2.4^2 + 16.8^2) = 5760$", "M1", "Rearranges the formula for at least one group"],
+            ["$\\sigma = \\sqrt{\\frac{12\\,097.5}{50} - 15.24^2}$", "dM1", "Their total and their combined mean"],
+            ["$= 3.11$ cm", "A1", "awrt 3.11"]],
+          trap: "The mean of 3.1 and 2.4 is not the standard deviation of the whole group." },
+        { v: "D", t: "What two new values do", m: 4,
+          q: "The times, in seconds, of 24 swimmers have mean 18.5 and standard deviation 3.2. Two more swimmers take 17 seconds and 20 seconds. Without calculating the new values, state, with a reason, the effect on (a) the mean, (2) (b) the standard deviation. (2)",
+          steps: [["(a) The new times have mean $\\frac{17 + 20}{2} = 18.5$", "M1", "Finds the mean of the new values"],
+            ["so the mean of all the times does not change.", "A1", "The effect"],
+            ["(b) Each new value is 1.5 from the mean, which is less than the standard deviation of 3.2", "M1", "Compares the distance with the standard deviation"],
+            ["so the standard deviation decreases.", "A1", "It becomes 3.10"]] }
+      ]
+    }, {
+      id: "m.coding",
+      rules: ["If $y = \\frac{x - a}{b}$ then $x = a + by$. Rearrange before you decode anything.",
+        "Mean, median, quartiles: use the whole of $x = a + by$.",
+        "Standard deviation, IQR, range: multiply by $b$ only. Adding a constant moves every value equally and changes no spread.",
+        "Variance is multiplied by $b^2$.",
+        "$\\sum(x - a)$ and $\\sum(x - a)^2$ are the sums of a coded variable: call it $y$."],
+      traps: [{ text: "Adding $a$ to the standard deviation." },
+        { text: "Dividing where you should multiply. Rearrange to $x = \\ldots$ first." }],
+      variations: [
+        { v: "A", t: "Sums of $(x - a)$", m: 4,
+          q: "The masses, $x$ grams, of 60 chocolate bars are summarised by $\\sum(x - 50) = -84$ and $\\sum(x - 50)^2 = 1518$. Find the mean and the standard deviation of the masses.",
+          steps: [["Let $y = x - 50$: $\\bar{y} = \\frac{-84}{60} = -1.4$", "M1", "Mean of the coded values"],
+            ["$\\bar{x} = 50 - 1.4 = 48.6$ grams", "A1", "Adds the 50 back"],
+            ["$\\sigma_x = \\sigma_y = \\sqrt{\\frac{1518}{60} - (-1.4)^2}$", "M1", "Subtracting 50 does not change the spread"],
+            ["$= 4.83$ grams", "A1", "awrt 4.83 (or $s = 4.87$)"]] },
+        { v: "B", t: "A shift and a scale", m: 5,
+          q: "The annual rents, £$x$, of 20 allotments are coded using $y = \\frac{x - 250}{4}$, giving $\\sum y = 64$ and $\\sum y^2 = 482.4$. Find the mean and the standard deviation of the rents.",
+          steps: [["$\\bar{y} = \\frac{64}{20} = 3.2$ and $x = 250 + 4y$", "M1", "Rearranges the code"],
+            ["$\\bar{x} = 250 + 4 \\times 3.2 = $ £262.80", "A1", "Accept 262.8"],
+            ["$\\sigma_y = \\sqrt{\\frac{482.4}{20} - 3.2^2} = 3.7255\\ldots$", "M1", "Coded standard deviation"],
+            ["$\\sigma_x = 4 \\times 3.7255\\ldots$", "M1", "Scales by 4 only"],
+            ["$=$ £14.90", "A1", "awrt 14.90"]] },
+        { v: "C", t: "A change of units", m: 4,
+          q: "The Daily Mean Temperature in °C for the 31 days of one month at Hurn has mean 18.5 and standard deviation 2.6. A visitor wants the temperatures in °F, where $F = 1.8C + 32$. (a) Find the mean and the standard deviation in °F. (3) (b) Explain why the 32 does not affect the standard deviation. (1)",
+          steps: [["(a) Mean $= 1.8 \\times 18.5 + 32 = 65.3$ °F", "B1", "The whole conversion"],
+            ["Standard deviation $= 1.8 \\times 2.6$", "M1", "The multiplier only"],
+            ["$= 4.68$ °F", "A1", "cao"],
+            ["(b) Adding 32 moves every value by the same amount, so the distances between the values do not change.", "B1", "Spread is about distances"]] }
+      ]
+    }, {
+      id: "m.interpolation", title: "Median, quartiles and percentiles", match: "interpolat|median|percentile|quartile",
+      rules: ["Grouped data: position $\\frac{n}{2}$, $\\frac{n}{4}$, $\\frac{3n}{4}$ or $\\frac{p}{100}n$, then $L + \\frac{\\text{position} - \\text{cf before}}{\\text{class frequency}} \\times \\text{width}$.",
+        "Write the interpolation line in full. It is worth the method mark even if the arithmetic slips.",
+        "Raw data: if the position is not whole, round up; if it is whole, average that value and the next.",
+        "Interpolation assumes that the values are evenly spread through the class.",
+        "Use the median and IQR when there are outliers or skew."],
+      traps: [{ text: "Using the class frequency as the width, or the width as the frequency." },
+        { text: "Using $\\frac{n + 1}{2}$ for grouped data. Edexcel uses $\\frac{n}{2}$." }],
+      variations: [
+        { v: "A", t: "Median and quartiles of a list", m: 4,
+          q: "The numbers of emails that 16 people received one day are given in order.\n\n3, 5, 6, 8, 9, 11, 12, 14, 17, 18, 20, 21, 24, 26, 31, 40\n\n(a) Find the median. (1) (b) Find the interquartile range. (3)",
+          steps: [["(a) $\\frac{16}{2} = 8$ is whole, so average the 8th and 9th: $\\frac{14 + 17}{2} = 15.5$", "B1", "cao"],
+            ["(b) $\\frac{16}{4} = 4$: $Q_1 = \\frac{8 + 9}{2} = 8.5$", "B1", "4th and 5th values"],
+            ["$\\frac{3 \\times 16}{4} = 12$: $Q_3 = \\frac{21 + 24}{2} = 22.5$", "B1", "12th and 13th values"],
+            ["IQR $= 22.5 - 8.5 = 14$ emails", "B1ft", "Follow through their quartiles"]] },
+        { v: "B", t: "Quartiles of grouped data", m: 4,
+          q: "The times, $t$ minutes, that 80 customers spent on a website are summarised below.\n\n| Time | $0 \\le t < 5$ | $5 \\le t < 10$ | $10 \\le t < 20$ | $20 \\le t < 30$ | $30 \\le t < 50$ |\n|---|---|---|---|---|---|\n| Frequency | 9 | 21 | 34 | 12 | 4 |\n\nUse linear interpolation to estimate the interquartile range of the times.",
+          steps: [["$Q_1$ is at 20: $5 + \\frac{20 - 9}{21} \\times 5$", "M1", "Or the same for $Q_3$"],
+            ["$= 7.62$ minutes", "A1", "awrt 7.6"],
+            ["$Q_3$ is at 60: $10 + \\frac{60 - 30}{34} \\times 10 = 18.82$ minutes", "A1", "awrt 18.8"],
+            ["IQR $= 18.82 - 7.62 = 11.2$ minutes", "A1", "awrt 11.2"]],
+          methods: [{ name: "The formula", rec: true, when: "Always: it shows the marker each number.", lines: [["$5 + \\frac{11}{21} \\times 5$ and $10 + \\frac{30}{34} \\times 10$", "M1 A1 A1"], ["$18.82 - 7.62 = 11.2$", "A1"]] },
+            { name: "Similar triangles on the cf line", when: "Good if you forget the formula: draw the class as a straight line.", lines: [["$\\frac{Q_1 - 5}{10 - 5} = \\frac{20 - 9}{30 - 9}$", "M1"], ["$Q_1 = 7.62$, then $Q_3 = 18.82$ in the same way", "A1 A1"], ["$11.2$", "A1"]], slip: "Mixing boundaries and cumulative frequencies in one ratio." }] },
+        { v: "C", t: "An interpercentile range, and which spread to quote", m: 5,
+          q: "For the 80 website times in the table below, the longest time was 49 minutes.\n\n| Time | $0 \\le t < 5$ | $5 \\le t < 10$ | $10 \\le t < 20$ | $20 \\le t < 30$ | $30 \\le t < 50$ |\n|---|---|---|---|---|---|\n| Frequency | 9 | 21 | 34 | 12 | 4 |\n\n(a) Estimate the 10% to 90% interpercentile range. (3) (b) Give one advantage of this measure over the range. (1) (c) State an assumption you have made. (1)",
+          steps: [["(a) $P_{10}$ is at 8: $0 + \\frac{8}{9} \\times 5 = 4.44$", "M1", "Either percentile by interpolation"],
+            ["$P_{90}$ is at 72: $20 + \\frac{72 - 64}{12} \\times 10 = 26.67$", "A1", "Both correct"],
+            ["$26.67 - 4.44 = 22.2$ minutes", "A1", "awrt 22.2"],
+            ["(b) It is not affected by the extreme values, such as 49.", "B1", "It ignores the lowest and highest 10%"],
+            ["(c) The times are evenly spread within each class.", "B1", "The interpolation assumption"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The heights, $x$ cm, of 25 tomato plants are summarised by $\\sum x = 1530$ and $\\sum x^2 = 96\\,850$. Find the mean and the standard deviation of the heights.", ["B1: $\\bar{x} = 61.2$ cm", "M1: $\\sqrt{\\frac{96\\,850}{25} - 61.2^2}$", "A1: 11.3 cm (awrt 11.3; or $s$ = awrt 11.6)"], { arch: "m.mean-sd" }],
+      [1, 2, "Values of $x$ have mean 72 and standard deviation 6. Each value is coded by $y = \\frac{x - 60}{3}$. Find the mean and the standard deviation of $y$.", ["B1: $\\bar{y} = \\frac{72 - 60}{3} = 4$", "B1: $\\sigma_y = \\frac{6}{3} = 2$"], { arch: "m.coding" }],
+      [2, 6, "The masses, $m$ kg, of the suitcases on a flight are summarised below.\n\n| Mass | $0 \\le m < 2$ | $2 \\le m < 4$ | $4 \\le m < 6$ | $6 \\le m < 10$ | $10 \\le m < 20$ |\n|---|---|---|---|---|---|\n| Frequency | 14 | 22 | 18 | 10 | 6 |", [], { parts: [
+        [4, "Estimate the mean and the standard deviation of the masses.", ["M1: midpoints 1, 3, 5, 8, 15 used in $\\sum fm = 340$", "A1: mean $= \\frac{340}{70} = 4.86$ kg", "M1: $\\sqrt{\\frac{2652}{70} - \\left(\\frac{340}{70}\\right)^2}$", "A1: 3.78 kg (awrt; or $s = 3.81$)"]],
+        [2, "Use linear interpolation to estimate the median mass.", ["M1: $2 + \\frac{35 - 14}{22} \\times 2$", "A1: 3.91 kg (awrt)"]]
+      ], arch: "m.mean-sd" }],
+      [2, 5, "The scores, $s$, of 80 players in a quiz are summarised below.\n\n| Score | $30 \\le s < 40$ | $40 \\le s < 45$ | $45 \\le s < 50$ | $50 \\le s < 55$ | $55 \\le s < 70$ |\n|---|---|---|---|---|---|\n| Frequency | 10 | 18 | 27 | 20 | 5 |", [], { parts: [
+        [2, "Use linear interpolation to estimate the median score.", ["M1: $45 + \\frac{40 - 28}{27} \\times 5$", "A1: 47.2 (awrt)"]],
+        [3, "The lowest 10% of players are asked to play again. Estimate the highest score that means a player must play again.", ["M1: the 10th percentile, at position 8", "M1: $30 + \\frac{8}{10} \\times 10$", "A1: 38"]]
+      ], arch: "m.interpolation" }],
+      [2, 5, "Daily Mean Pressure, $p$ hPa, is recorded for 80 days and coded with $y = \\frac{p - 1015}{5}$. The coded values give $\\sum y = -120$ and $\\sum y^2 = 860$.", [], { parts: [
+        [2, "Find the mean pressure.", ["M1: $\\bar{y} = -1.5$ and $p = 1015 + 5y$", "A1: 1007.5 hPa"]],
+        [3, "Find the standard deviation of the pressure.", ["M1: $\\sigma_y = \\sqrt{\\frac{860}{80} - (-1.5)^2}$ ($= 2.915\\ldots$)", "M1: multiplies by 5", "A1: 14.6 hPa (awrt)"]]
+      ], arch: "m.coding" }],
+      [3, 6, "The ages of 12 children at a party have mean 21 months and standard deviation 3.5 months. It is found that one age was recorded as 18 months when it should have been 28 months.", [], { parts: [
+        [2, "Find the correct mean.", ["M1: $12 \\times 21 - 18 + 28$ ($= 262$)", "A1: 21.8 months (awrt)"]],
+        [4, "Find the correct standard deviation.", ["M1: $\\sum x^2 = 12(3.5^2 + 21^2)$", "A1: 5439", "M1: $5439 - 18^2 + 28^2 = 5899$, and $\\sqrt{\\frac{5899}{12} - \\left(\\frac{262}{12}\\right)^2}$", "A1: 3.86 months (awrt)"]]
+      ], arch: "m.mean-sd" }],
+      [3, 6, "The table shows the numbers of parcels delivered to the houses in a road one week.\n\n| Parcels | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| Number of houses | 6 | 11 | $k$ | 8 | 3 |\n\nThe mean number of parcels is 1.8.", [], { parts: [
+        [3, "Find the value of $k$.", ["M1: $\\frac{47 + 2k}{28 + k} = 1.8$", "M1: $47 + 2k = 50.4 + 1.8k$", "A1: $k = 17$"]],
+        [3, "Find the standard deviation of the number of parcels.", ["B1: $\\sum fx^2 = 11 + 68 + 72 + 48 = 199$", "M1: $\\sqrt{\\frac{199}{45} - 1.8^2}$", "A1: 1.09 (awrt)"]]
+      ], arch: "m.mean-sd" }],
+      [3, 7, "The waiting times at a clinic have $Q_1 = 11$ minutes, median 14 minutes, $Q_3 = 31$ minutes, mean 23.4 minutes and standard deviation 19.7 minutes.", [], { parts: [
+        [2, "State, with a reason, whether the median and interquartile range or the mean and standard deviation give the better summary of these times.", ["B1: the data are skewed ($14 - 11 = 3$ is much less than $31 - 14 = 17$, or the mean is much greater than the median)", "B1: so the median and interquartile range, as they are not affected by the very long waits"]],
+        [2, "The clinic installs a check-in desk that adds 2 minutes to every waiting time. Write down the new median and the new standard deviation.", ["B1: median 16 minutes", "B1: standard deviation 19.7 minutes (no change)"]],
+        [3, "Instead, a new system cuts every waiting time by 20%. Find the new mean and the new interquartile range.", ["M1: multiplies by 0.8", "A1: mean 18.7 minutes (awrt)", "A1: interquartile range $0.8 \\times 20 = 16$ minutes"]]
+      ], arch: "m.coding" }]
+    ]
+  };
+
+  /* ================= S2.4 Outliers and cleaning data ================= */
+  L["S2.4"] = {
+    archetypes: [{
+      id: "m.outliers", title: "Outliers: apply the rule you are given", match: "outlier",
+      rules: ["The question gives the rule. Work out the limit as a number, compare, then conclude.",
+        "\"Outliers\" with no direction means both limits.",
+        "An outlier is removed only if it is an error or belongs to a different population. A real extreme value is kept.",
+        "Taking out a high outlier lowers the mean and the standard deviation; the median hardly moves."],
+      traps: [{ text: "Working out the limit and not comparing. The comparison is the accuracy mark." },
+        { text: "Using $Q_2 \\pm 1.5 \\times$ IQR. The limits start from the quartiles." }],
+      variations: [
+        { v: "A", t: "The quartile rule, both ends", m: 4,
+          q: "The numbers of press-ups done by a class have $Q_1 = 31$ and $Q_3 = 47$. The four lowest values are 4, 9, 12, 15 and the four highest are 63, 66, 70, 74. An outlier is a value more than $1.5 \\times$ IQR below $Q_1$ or above $Q_3$. Find all the outliers, and state where the whiskers of a box plot should end.",
+          steps: [["IQR $= 47 - 31 = 16$, so $1.5 \\times 16 = 24$", "M1", "The step from each quartile"],
+            ["Limits: $31 - 24 = 7$ and $47 + 24 = 71$", "A1", "Both"],
+            ["$4 < 7$ and $74 > 71$, so 4 and 74 are the outliers.", "A1", "Compared with the limits"],
+            ["The whiskers end at 9 and 70.", "B1", "The last values that are not outliers"]] },
+        { v: "B", t: "A standard deviation rule", m: 3,
+          q: "The masses of 50 eggs, in grams, have mean 61.4 and standard deviation 4.3. An outlier is a value more than 2 standard deviations from the mean. Determine whether each of the masses 52.9 grams and 69.8 grams is an outlier.",
+          steps: [["$61.4 - 2 \\times 4.3 = 52.8$ and $61.4 + 2 \\times 4.3 = 70.0$", "M1", "Either limit"],
+            ["$52.8 < 52.9$, so 52.9 grams is not an outlier.", "A1", "Close, so the comparison matters"],
+            ["$69.8 < 70.0$, so 69.8 grams is not an outlier.", "A1", "Both limits must be right"]] },
+        { v: "C", t: "Remove it or keep it?", m: 5,
+          q: "The weekly numbers of visitors, in hundreds, to a small museum in ten weeks were\n\n8, 9, 11, 12, 12, 13, 14, 15, 17, 33\n\nThe value 33 is an outlier. (a) Calculate the mean and the standard deviation of the ten values. (3) (b) In the week with 33 the museum held a free festival. Explain whether 33 should be removed. (1) (c) State the effect that removing 33 would have on the mean and on the standard deviation. (1)",
+          steps: [["(a) $\\bar{x} = \\frac{144}{10} = 14.4$", "B1", "cao"],
+            ["$\\sigma = \\sqrt{\\frac{2522}{10} - 14.4^2}$", "M1", "Full expression"],
+            ["$= 6.70$ (hundred visitors)", "A1", "awrt 6.70 (or $s = 7.06$)"],
+            ["(b) It is a true value with a known cause, not an error, so it should be kept (or left out only if a normal week is being described, and this must be stated).", "B1", "A decision with a reason from the context"],
+            ["(c) Both decrease.", "B1", "They become 12.3 and 2.67"]] }
+      ]
+    }, {
+      id: "m.clean-data", title: "Clean the data: missing, impossible and wrong values", match: "clean",
+      rules: ["Name the problem, then the action: tr → a number such as 0; n/a → leave out and reduce $n$; impossible → remove or correct.",
+        "Use the context to spot an impossible value: a bearing above 360, cloud cover above 8 oktas, a negative rainfall.",
+        "To correct a mean: subtract the wrong value from the total, add the right one, divide again.",
+        "For grouped data, a correction matters only if the value changes class."],
+      traps: [{ text: "Writing \"remove the anomalies\" without saying which values and why." },
+        { text: "Changing the total but still dividing by the old $n$ after a value has been removed." }],
+      variations: [
+        { v: "A", t: "Spot what is wrong", m: 4,
+          q: "A student copies four rows of data for Leeming in 1987 from the large data set.\n\n| Day | Rainfall (mm) | Cloud cover (oktas) | Wind direction (°) |\n|---|---|---|---|\n| 1 | 3.2 | 6 | 250 |\n| 2 | tr | 9 | 210 |\n| 3 | 0 | 2 | 430 |\n| 4 | 1.1 | 7 | n/a |\n\nIdentify the four entries that need attention, and state what should be done with each.",
+          steps: [["tr on day 2: a trace of rain. Replace it with a number from 0 to 0.05, such as 0.", "B1", "Not removed as an error"],
+            ["9 oktas on day 2: impossible, as the greatest value is 8. Check the original and correct it, or remove it.", "B1", "Cloud cover is in eighths of the sky"],
+            ["430° on day 3: impossible, as a bearing is from 0 to 360. Check and correct it, or remove it.", "B1", "Uses the range of the variable"],
+            ["n/a on day 4: no reading is available. Leave it out of any calculation on wind direction.", "B1", "Missing, so $n$ is one less"]] },
+        { v: "B", t: "Correct a mean and a standard deviation", m: 5,
+          q: "The masses, $x$ kg, of 30 parcels gave $\\sum x = 1950$ and $\\sum x^2 = 129\\,870$. One mass of 69 kg had been typed as 96 kg. (a) Find the correct mean. (2) (b) Find the correct standard deviation. (3)",
+          steps: [["(a) $\\sum x = 1950 - 96 + 69 = 1923$", "M1", "Out with the wrong, in with the right"],
+            ["$\\bar{x} = \\frac{1923}{30} = 64.1$ kg", "A1", "Still 30 parcels"],
+            ["(b) $\\sum x^2 = 129\\,870 - 96^2 + 69^2 = 125\\,415$", "M1", "Squares of the two values"],
+            ["$\\sigma = \\sqrt{\\frac{125\\,415}{30} - 64.1^2}$", "dM1", "Their corrected totals"],
+            ["$= 8.47$ kg", "A1", "awrt 8.47 (or $s = 8.61$)"]] },
+        { v: "C", t: "Does a correction change a grouped estimate?", m: 4,
+          q: "The lengths, $y$ cm, of 90 worms are grouped as $4 \\le y < 6$, $6 \\le y < 8$, $8 \\le y < 12$ and $12 \\le y < 20$. Estimates of the mean and the standard deviation are found from the table. It is then discovered that two lengths were recorded wrongly: 6.4 should have been 7.9, and 7.2 should have been 12.7. State, with reasons, the effect of each correction on the estimate of the mean.",
+          steps: [["6.4 and 7.9 are both in the class $6 \\le y < 8$", "M1", "Looks at the class, not the value"],
+            ["so the frequencies do not change, and the estimate is unchanged.", "A1", "The midpoint used is still 7"],
+            ["7.2 is in $6 \\le y < 8$ but 12.7 is in $12 \\le y < 20$", "M1", "A move to a higher class"],
+            ["so a midpoint of 7 is replaced by 16, and the estimate of the mean increases.", "A1", "By $\\frac{9}{90} = 0.1$ cm"]] }
+      ]
+    }, {
+      id: "m.choose-diagram", title: "Choose or criticise a diagram", match: "suitable diagram|presentation|critique",
+      rules: ["Decide the type of data first: qualitative, discrete or continuous.",
+        "Continuous with unequal classes: a histogram. Two groups to compare: box plots on one scale. Two variables on the same items: a scatter diagram.",
+        "A criticism names the feature, then says how it misleads.",
+        "Check the axes: do they start at zero, and are the classes equal?"],
+      traps: [{ text: "Suggesting a histogram for categories such as wind direction." },
+        { text: "Saying a diagram is \"unclear\". Say what cannot be read from it, or what it exaggerates." }],
+      variations: [
+        { v: "A", t: "Match a diagram to the data", m: 3,
+          q: "Suggest a suitable diagram, with a reason, for each of these from the large data set. (i) The Daily Mean Windspeed at Camborne in Beaufort descriptions (light, moderate, fresh). (ii) A comparison of the Daily Maximum Relative Humidity at Heathrow and at Leuchars. (iii) The relationship between Daily Total Sunshine and Daily Maximum Relative Humidity at Hurn.",
+          steps: [["(i) A bar chart, because the descriptions are categories.", "B1", "Or a pie chart"],
+            ["(ii) Two box plots on the same scale, because the medians and the spreads can be compared directly.", "B1", "Two frequency polygons also score"],
+            ["(iii) A scatter diagram, because there are two variables recorded on the same days.", "B1", "Bivariate data"]] },
+        { v: "B", t: "What is misleading?", m: 4,
+          q: "A company's bar chart shows its sales, in £ thousand, for four years: 204, 207, 211 and 215. The vertical axis starts at 200. The heading reads \"Sales have rocketed\". A second chart shows the ages of its customers in bars for 18–20, 21–30, 31–60 and over 60, with the number of customers as the height of each bar. Explain one way in which each chart is misleading, and how it should be put right.",
+          steps: [["First chart: the axis does not start at 0, so a small rise of about 5% looks as if sales have nearly quadrupled.", "B1", "Feature and effect"],
+            ["Start the axis at 0.", "B1", "The correction"],
+            ["Second chart: the classes have different widths, so the widest group, 31–60, looks more important than it is.", "B1", "Heights are frequencies here"],
+            ["Draw a histogram, with frequency density on the vertical axis (and a stated upper limit for the last class).", "B1", "Area for frequency"]] },
+        { v: "C", t: "What a box plot hides", m: 3,
+          q: "The lengths of the eruptions of a geyser are mostly close to 2 minutes or close to 4.5 minutes, with few in between. Rosa draws a box plot of 200 of the lengths. (a) Explain what is lost by using a box plot for these data. (2) (b) Suggest a better diagram. (1)",
+          steps: [["(a) A box plot shows only the quartiles, the median and the extremes,", "B1", "What it does show"],
+            ["so it does not show that there are two separate groups of lengths, and the median may lie where there are very few eruptions.", "B1", "The feature that is hidden"],
+            ["(b) A histogram.", "B1", "Or a frequency polygon: both show two peaks"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The daily numbers of customers at a stall have $Q_1 = 42$ and $Q_3 = 58$. An outlier is a value greater than $Q_3 + 1.5(Q_3 - Q_1)$. Show that 85 is an outlier, and state the largest whole number that is not an outlier.", ["M1: $58 + 1.5 \\times 16 = 82$", "A1: $85 > 82$, so 85 is an outlier", "B1: 82"], { arch: "m.outliers" }],
+      [1, 2, "A student finds the mean Daily Total Rainfall for a month at Leuchars. She replaces every tr and every n/a by 0. State which of these two replacements is wrong, and explain why.", ["B1: replacing n/a", "B1: it means that there is no reading, not that there was no rain, so the day should be left out"], { arch: "m.clean-data" }],
+      [2, 4, "A set of 60 reaction times has mean 0.38 seconds and standard deviation 0.07 seconds. An outlier is a value more than 3 standard deviations from the mean.", [], { parts: [
+        [2, "Determine whether a time of 0.61 seconds is an outlier.", ["M1: $0.38 + 3 \\times 0.07 = 0.59$", "A1: $0.61 > 0.59$, so it is an outlier"]],
+        [2, "The experimenter finds that this person was talking to a friend during the test. Explain what should be done with the value, and the effect on the standard deviation.", ["B1: remove it (or repeat the test), as it is not a fair measurement", "B1: the standard deviation will decrease"]]
+      ], arch: "m.outliers" }],
+      [2, 5, "The noon temperatures, in °C, on 12 days were typed as\n\n16.2, 17.8, 15.9, 187, 18.1, n/a, 16.6, 17.3, n/a, 15.5, 18.4, 16.0", [], { parts: [
+        [2, "State how each unusual entry should be dealt with.", ["B1: 187 is impossible: a decimal point is missing, so use 18.7 (or remove it)", "B1: the two n/a entries are missing values and should be left out"]],
+        [3, "Using 18.7 in place of 187, find the mean and the standard deviation of the temperatures.", ["B1: mean $= \\frac{170.5}{10} = 17.05$ °C", "M1: $\\sqrt{\\frac{2919.05}{10} - 17.05^2}$", "A1: 1.10 °C (awrt; or $s = 1.16$)"]]
+      ], arch: "m.clean-data" }],
+      [2, 3, "A council draws a histogram of the ages of the people who use its gym and another for its swimming pool, on separate pages with different scales. It wants to decide which has the older users. Suggest a better way to present the data, with two reasons.", ["B1: two box plots on the same scale (or two frequency polygons on the same axes)", "B1: the medians can be compared directly to see which group is older", "B1: the spreads can also be compared / the same scale avoids a misleading impression"], { arch: "m.choose-diagram" }],
+      [2, 3, "Two weights in a grouped frequency table with classes $50 \\le w < 55$, $55 \\le w < 60$ and $60 \\le w < 70$ were wrong. The value 57 should have been 59, and the value 62 should have been 54. State, with a reason, whether the estimate of the mean from the table increases, decreases or does not change.", ["B1: 57 and 59 are in the same class, so this correction has no effect", "M1: 62 moves from the class $60 \\le w < 70$ to the class $50 \\le w < 55$, a lower midpoint", "A1: so the estimate of the mean decreases"], { arch: "m.clean-data" }],
+      [3, 8, "For the masses, $m$ kg, of 70 suitcases, linear interpolation gives $Q_1 = 2.32$, median 3.91 and $Q_3 = 5.83$. The largest five masses are 10.6, 11.0, 11.4, 13.5 and 18.9. An outlier is a value more than $1.5 \\times$ IQR above $Q_3$ or below $Q_1$.", [], { parts: [
+        [3, "Find how many of the masses are outliers.", ["M1: $5.83 + 1.5 \\times (5.83 - 2.32)$", "A1: 11.1 (awrt)", "A1: three: 11.4, 13.5 and 18.9"]],
+        [1, "Explain why there are no outliers at the lower end.", ["B1: $2.32 - 1.5 \\times 3.51 = -2.9$, and a mass cannot be negative"]],
+        [2, "The airline's limit is 23 kg. A clerk says that the outliers should be removed before the mean is found. Comment on this.", ["B1: all three are possible masses, below the limit, so they are not errors", "B1: they should be kept, or the mean would underestimate the load"]],
+        [2, "State, with a reason, whether a box plot or a histogram shows more clearly how many suitcases are heavier than 10 kg.", ["B1: a histogram", "B1: the frequency is the area of the bars above 10, whereas a box plot shows only quarters of the data and single outliers"]]
+      ], arch: "m.outliers" }],
+      [3, 7, "Nine values of a variable $x$ have $\\sum x = 162$ and $\\sum x^2 = 3024$. An outlier is a value more than 2 standard deviations from the mean.", [], { parts: [
+        [3, "Find the mean and the standard deviation of the nine values.", ["B1: mean 18", "M1: $\\sqrt{\\frac{3024}{9} - 18^2}$", "A1: $\\sqrt{12} = 3.46$ (awrt)"]],
+        [2, "Find the range of values that are not outliers.", ["M1: $18 \\pm 2\\sqrt{12}$", "A1: 11.1 to 24.9 (awrt)"]],
+        [2, "A tenth value of 18 is added. Without further calculation, explain why a value of 24.8, which was not an outlier, might now be one.", ["B1: the mean does not change but the standard deviation decreases", "B1: so the upper limit falls, and could be below 24.8"]]
+      ], arch: "m.outliers" }]
+    ]
+  };
+
 })();
