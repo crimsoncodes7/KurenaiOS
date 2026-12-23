@@ -188,7 +188,7 @@
               ["(iv) Not valid: the function returns a `double`, which cannot be stored in a `string`.", "MP4", "The return type is part of the interface"]] },
           { v: "B", t: "Make a subroutine general", m: 3,
             code: ["static void DrawFence()", "{", "    for (int i = 0; i < 8; i++)", "        Console.Write(\"| \");", "    Console.WriteLine();", "}"],
-            q: "This procedure always draws a fence of eight posts. Rewrite its heading and the lines that must change so that the number of posts and the character for a post can be different each time, and write a call that draws five posts using `#`.",
+            q: "This procedure always outputs a fence of eight posts. Rewrite its heading and the lines that must change so that the number of posts and the character for a post can be different each time, and write a call that outputs five posts using `#`.",
             steps: [["`static void DrawFence(int posts, string post)`", "MP1", "A. `char post`, with a `char` in the call"],
               ["`for (int i = 0; i < posts; i++)` and `Console.Write(post + \" \");`", "MP2", "Both fixed values replaced by the parameters"],
               ["`DrawFence(5, \"#\");`", "MP3", "Arguments in the order of the parameters"]] },
