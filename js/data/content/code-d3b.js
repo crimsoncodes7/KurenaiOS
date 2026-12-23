@@ -266,7 +266,7 @@ void Visit(int v)
 }`),
       { ul: [
         "A different order from Kahn's, and just as right.",
-        "Three states are needed, not two. Meeting a **finished** job is normal: two roads lead to it. Meeting one that is **on the path now** is a circle.",
+        "Three states are needed, not two. Meeting a **finished** job is normal: another road led to it, or the search began there. Meeting one that is **on the path now** is a circle.",
         "A chain of 100,000 jobs is 100,000 calls deep, and may overflow the stack (12.6). Kahn's algorithm has no such limit."
       ] },
       page("Pitfalls"),
@@ -373,7 +373,7 @@ while (ready.TryDequeue(out int v))
     done++;
     foreach (int next in after[v]) if (--waits[next] == 0) ready.Enqueue(next);
 }
-Console.WriteLine($"{done} done, waits {string.Join(" ", waits)}");`, why: "0 takes 1 from two to one. 1 and 2 still wait for each other, so only 0 and 3 are done.", concepts: ["circle-check"] },
+Console.WriteLine($"{done} done, waits {string.Join(" ", waits)}");`, why: "0 lowers the count of 1 from two to one. 1 and 2 still wait for each other, so only 0 and 3 are done.", concepts: ["circle-check"] },
         { id: "p3", src: C`var after = new int[][] { [2], [2], [3], [] };
 var met = new bool[4];
 string written = "";
@@ -451,7 +451,7 @@ void Visit(int v)
       { q: "Kahn's algorithm on 10 jobs ends with 7 done. What is certain?", opts: ["the 3 left form one circle", "the queue was filled in a bad order", "at least one circle exists among the 3 left", "3 jobs had no needs at all"], ans: 2, why: "A circle exists, but one of the three may only be waiting for it from outside." },
       { q: "Which change makes the answer independent of the order in which the jobs were typed?", opts: ["a heap in place of the queue", "a stack in place of the queue", "a list in place of the queue", "a second queue for ties"], ans: 0, why: "The heap always gives the smallest job that is ready, by a rule of the job itself." },
       { q: "What must an arrow mean, so that doing a job tells you which counts to lower?", opts: ["it points from a job to what it needs", "it points from the later to the earlier", "it joins jobs that can share a day", "it points from a need to the job"], ans: 3, why: "Then the arrows out of a finished job lead to exactly those that waited for it." },
-      { q: "In a depth-first search you meet a vertex that is already finished. That means…", opts: ["there is a circle through it", "a second road leads to it", "the graph has no order", "the search began in the wrong place"], ans: 1, why: "Everything after it is done. Only a vertex on the current path would close a circle." }
+      { q: "In a depth-first search you meet a vertex that is already finished. That means…", opts: ["there is a circle through it", "it was explored earlier", "the graph has no order", "the search began in the wrong place"], ans: 1, why: "Everything after it is done. Only a vertex on the current path would close a circle." }
     ]
   });
   K.add({ tasks: {
