@@ -38,7 +38,8 @@ step("boot", async () => {
 
 step("A · every leaf a partial paper holds meets the contract", async () => {
   const bad = [], ids = [];
-  Object.keys(app.window.KOS_EXAMS.deep).forEach((p) => { const d = DD.data(p); d.archs.forEach((a) => ids.push(a.id)); if (d.extended) ids.push(d.extended.id); });
+  const read = [];   /* Maths Papers 1 and 2 are one set of leaves under two papers */
+  Object.keys(app.window.KOS_EXAMS.deep).forEach((p) => { const raw = app.window.KOS_EXAMS.deep[p].leaves, d = DD.data(p); if (read.indexOf(raw) >= 0) return; read.push(raw); d.archs.forEach((a) => ids.push(a.id)); if (d.extended) ids.push(d.extended.id); });
   eq(ids.length, new Set(ids).size, "shape ids are unique across every paper");
   PARTIAL.forEach((pid) => {
     const d = DD.data(pid);

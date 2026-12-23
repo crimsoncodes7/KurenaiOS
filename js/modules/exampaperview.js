@@ -169,7 +169,8 @@
     if (p.code) out.push(el("pre", { class: "k-ex-pre k-mono", text: codeText(p.code) }));
     /* a data table sits where the question says "the records above" */
     if (p.table && paras.length > 1) { out.push(html("p", "", inline(paras[0]))); out.push(tableEl(p.table, false, plain)); paras = paras.slice(1); }
-    paras.forEach(function (t) { out.push(html("p", "", inline(t).replace(/\n/g, "<br>"))); });
+    /* a paragraph that is a pipe table or a fenced listing is drawn as one */
+    paras.forEach(function (t) { out.push(/^\s*\|.*\n\s*\|[\s:|-]+(\n|$)|^\s*```/.test(t) ? html("div", "k-prose", rich(t)) : html("p", "", inline(t).replace(/\n/g, "<br>"))); });
     if (p.table && !out.some(function (n) { return n.classList && n.classList.contains("k-scroll-x"); })) out.push(tableEl(p.table, false, plain));
     if (p.fill) out.push(tableEl(p.fill, true, plain));
     var pf = figEl(p.fig);

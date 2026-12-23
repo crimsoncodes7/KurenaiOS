@@ -24,6 +24,7 @@ function step(name, fn) { steps.push([name, fn]); }
 function assert(c, m) { if (!c) throw new Error(m); }
 function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ": got " + JSON.stringify(a) + ", want " + JSON.stringify(b)); }
 
+const main = () => app.window.document.getElementById("main");
 let app, K, DD, P, d, real;
 step("boot", async () => {
   app = await boot({ clock: "2026-12-23T10:00:00" });
@@ -53,7 +54,7 @@ step("B · a whole paper, with its programs to write", () => {
   eq(bad, [], "9 to 12 marks, marked point by point, on real leaves");
 });
 
-step("C · the predicted paper asks for one program, last", () => {
+step("C · the predicted paper asks for one program, last", async () => {
   const seen = new Set(), ids = new Set(d.extended.practice.map((p) => p.id));
   for (let s = 1; s <= 8; s++) {
     const p = P.build(real, s), last = p.questions[p.questions.length - 1], n = p.questions.filter((q) => ids.has(q.id)).length;
@@ -64,9 +65,13 @@ step("C · the predicted paper asks for one program, last", () => {
     seen.add(last.id);
   }
   assert(seen.size >= 6, "the program changes with the paper: " + seen.size + " in eight");
+  K.show("exams", { id: real.id, tab: "paper", sub: "3" });
+  await app.settle();
+  const pages = [...main().querySelectorAll(".k-ex-pbody")], bad = pages.filter((x) => /\|---|```/.test(x.textContent)).map((x) => x.textContent.slice(0, 80));
+  assert(pages.length > 20, "the paper is laid out: " + pages.length + " parts");
+  eq(bad, [], "a table in a question is drawn on the sheet");
 });
 
-const main = () => app.window.document.getElementById("main");
 async function open(id, a) { K.show("exams", { id: (a || real).id, tab: "deep", sub: id }); await app.settle(); return main(); }
 step("D · tables and listings are drawn; a program's listing waits for its marks", async () => {
   const raw = [];
