@@ -176,7 +176,7 @@
   L["4.4.4.1"] = {
     archetypes: [
       { id: "cs.big-o",
-        rules: ["Learn the list cold: stack push or pop, array access O(1); binary search and balanced tree search O(log n); linear search and any tree traversal O(n); merge sort O(n log n); bubble sort O(n²).",
+        rules: ["Know this list by heart: stack push or pop, array access O(1); binary search and balanced tree search O(log n); linear search and any tree traversal O(n); merge sort O(n log n); bubble sort O(n²).",
           "The reason is a separate mark. Say how the work GROWS as n grows, not \"it is quick\".",
           "Halving the data at each step gives log n. Visiting every item gives n. A pass of n items, done n times, gives n².",
           "Big-O describes the worst case unless the question says best or average.",
@@ -247,7 +247,7 @@
               ["(ii) SumA performs n additions, so its time grows with n; SumB performs the same three operations for every n.", "MP3", "Compare the growth, not the number of lines"],
               ["(iii) 500500.", "MP4", "1000 × 1001 ÷ 2"]] },
           { v: "E", t: "Choose an algorithm for a device", m: 4,
-            q: "A weather sensor with very little RAM sorts its last 24 temperature readings each time a new one arrives. The other 23 are already in order. A designer must choose between a merge sort and a bubble sort that stops when a pass makes no swaps. Discuss which is the better choice.",
+            q: "A weather sensor with very little RAM sorts its last 24 temperature readings each time a new one arrives. The other 23 are already in order. A designer must choose between a merge sort and a bubble sort that stops when a pass makes no swaps. Compare the two algorithms for this device, and state which is the better choice.",
             steps: [["For large lists the merge sort is more time-efficient, O(n log n) against O(n²), but here n is only 24, so the difference in time is tiny.", "MP1", "The size of the problem decides"],
               ["The merge sort needs extra memory for the lists it merges; the bubble sort works in place.", "MP2", "The device has very little RAM"],
               ["The data is nearly sorted, so the bubble sort may stop after very few passes.", "MP3", "If the new reading is placed first and is moved up, one pass puts it right"],
@@ -263,7 +263,7 @@
       [2, 2, "A sorting algorithm with time complexity O(n²) takes 3 seconds to sort 500 records. Estimate how long it takes to sort 2,000 records. Show your working.", ["n is 4 times as big, so the time is 4² = 16 times as long (1)", "About 48 seconds (1)"], { arch: "cs.big-o" }],
       [2, 3, "Algorithm X takes 6n steps and algorithm Y takes n × log₂ n steps. Calculate the number of steps each takes for n = 16 and for n = 256, and state the value of n for which they take the same number.", ["n = 16: X takes 96, Y takes 64 (1)", "n = 256: X takes 1,536, Y takes 2,048 (1)", "They are equal when log₂ n = 6, so n = 64 (1)"], { arch: "cs.compare-algorithms" }],
       [2, 2, "Recursive and iterative versions of a routine that adds up a list of n numbers both have time complexity O(n). Explain why the recursive version is less space-efficient.", ["Each recursive call puts another stack frame on the call stack (1)", "So the memory it uses grows with n, while the iterative version uses the same few variables whatever n is (1)"], { arch: "cs.compare-algorithms" }],
-      [3, 4, "A phone app must find whether any two of 10,000 contacts have the same number. Plan A compares every pair of contacts. Plan B sorts the contacts by number with a merge sort, and then compares each contact with the next one. Compare the number of comparisons the plans need, and state which is better for this task. (log₂ 10,000 ≈ 13.3)", ["Plan A: 10,000 × 9,999 ÷ 2 = 49,995,000 comparisons, O(n²) (1)", "Plan B: about 10,000 × 13.3 = 133,000 comparisons to sort (1)", "plus 9,999 to compare neighbours, so it is O(n log n) overall (1)", "Plan B is better, although it needs extra memory for the merge sort (1)"], { arch: "cs.compare-algorithms" }],
+      [3, 4, "A phone app must find whether any two of 5,000 contacts have the same number. Plan A compares every pair of contacts. Plan B sorts the contacts by number with a merge sort, and then compares each contact with the next one. Compare the number of comparisons the plans need, and state which is better for this task. (log₂ 5,000 ≈ 12.3)", ["Plan A: 5,000 × 4,999 ÷ 2 = 12,497,500 comparisons (1)", "Plan B: about 5,000 × 12.3 = 61,500 comparisons to sort (1)", "and 4,999 more to compare neighbours, about 66,500 in total (1)", "Plan B is better, because it needs far fewer comparisons (1)"], { arch: "cs.compare-algorithms" }],
       [3, 3, "\"Algorithm S is O(n) and algorithm T is O(n²), so S is faster than T for every list.\" Explain why this statement is wrong, and what the two complexities do tell you.", ["Big-O leaves out constants, so S may do far more work for each item than T does (1)", "For a small n, T can therefore take fewer steps than S (1)", "They tell you how the time grows: once n is large enough S will always be faster (1)"], { arch: "cs.compare-algorithms" }]
     ]
   };
