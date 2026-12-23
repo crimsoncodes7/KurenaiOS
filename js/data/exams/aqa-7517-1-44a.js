@@ -590,7 +590,7 @@
               ["S1 with 1 goes to S0, S2 with 0 goes to S1, S2 with 1 goes to S2.\n\n| Current state | Input | New state |\n|---|---|---|\n| S0 | 0 | S0 |\n| S0 | 1 | S1 |\n| S1 | 0 | S2 |\n| S1 | 1 | S0 |\n| S2 | 0 | S1 |\n| S2 | 1 | S2 |", "MP2", "All six rows"],
               ["Not accepted: S0, S1, S2, S2, S2, S1 ends in S1, which is not an accepting state.", "MP3", "10110 is 22. The machine accepts the multiples of 3; 10101, which is 21, is accepted"]] },
           { v: "C", t: "What a state means", m: 3,
-            ctx: "The FSM checks a gym locker code, which must be one letter followed by two or three digits. Any symbol that is not shown on a transition from a state takes the machine to W5, which it never leaves. W5 is not drawn.",
+            ctx: "The FSM checks a gym locker code, which must be one letter followed by two or three digits. Any symbol that is not shown on a transition from a state takes the machine to W5, which it never leaves. The figure leaves W5 out.",
             fig: fsm(560, 130, [["W0", 70, 70, "s"], ["W1", 170, 70, ""], ["W2", 270, 70, ""], ["W3", 370, 70, "a"], ["W4", 480, 70, "a"]], [["W0", "W1", "letter"], ["W1", "W2", "digit"], ["W2", "W3", "digit"], ["W3", "W4", "digit"]]),
             q: "(a) State what it means if the FSM reaches W5. **[1 mark]**\n\n(b) State what it means if the input ends while the FSM is in W2. **[1 mark]**\n\n(c) The gym now also wants codes of one letter and four digits. State what must be added to the FSM. **[1 mark]**",
             steps: [["(a) The input is not a valid locker code: it has a wrong or an extra symbol, and nothing that follows can put it right.", "MP1", "\"An error\" alone is too vague: say it about the code"],
