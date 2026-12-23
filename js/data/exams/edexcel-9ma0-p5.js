@@ -1347,4 +1347,124 @@
     ]
   };
 
+  /* ================= 9.3 The Newton–Raphson method ================= */
+  L["9.3"] = {
+    archetypes: [
+      { id: "m.newton-raphson",
+        rules: [
+          "Write the equation as $f(x) = 0$, differentiate, and state $f'(x)$: that is a mark on its own.",
+          "Show the substitution once in full: $x_2 = 2 - \\frac{f(2)}{f'(2)}$ with numbers in. A slip on the calculator then still earns the M1.",
+          "\"Show that the formula can be written as …\": put $x_n$ over the common denominator $f'(x_n)$, then subtract the whole of $f(x_n)$ in brackets.",
+          "At a stationary point the equation to solve is $f'(x) = 0$, so the method needs $f'$ and $f''$.",
+          "Check the count: \"apply the method once\" means stop at $x_2$. Give the accuracy asked."],
+        traps: [
+          { text: "$x_n(3x_n^2 + 5) - (x_n^3 + 5x_n - 9)$: the 9 becomes $+9$. Leave out the bracket and it is $-9$." },
+          { text: "Using $f$ and $f'$ to find a turning point of $f$. That finds where the curve crosses the axis." },
+          { text: "Turning the fraction over: $x_n - \\frac{f'(x_n)}{f(x_n)}$." },
+          { text: "Degrees again. The derivative of $\\sin x$ is $\\cos x$ only in radians." }],
+        variations: [
+          { v: "A", t: "Show the formula, then use it", m: 7,
+            q: "The equation $x^3 + 5x - 9 = 0$ has exactly one real root, $\\alpha$.\n\n(a) Show that, for this equation, the Newton–Raphson formula can be written as\n\n$$x_{n + 1} = \\frac{2x_n^3 + 9}{3x_n^2 + 5}$$ (3)\n\n(b) Use this formula with $x_1 = 1$ to find $x_2$, and $x_3$ to 4 decimal places. (2)\n\n(c) Explain why the method cannot fail through division by zero for this equation. (2)",
+            steps: [["(a) $f(x) = x^3 + 5x - 9$, $f'(x) = 3x^2 + 5$", "B1", ""],
+              ["$x_{n + 1} = x_n - \\dfrac{x_n^3 + 5x_n - 9}{3x_n^2 + 5} = \\dfrac{x_n(3x_n^2 + 5) - (x_n^3 + 5x_n - 9)}{3x_n^2 + 5}$", "M1", "Substitutes and uses one denominator"],
+              ["$= \\dfrac{2x_n^3 + 9}{3x_n^2 + 5}$", "A1*", "The bracket is seen before it goes"],
+              ["(b) $x_2 = \\dfrac{2 + 9}{3 + 5} = \\dfrac{11}{8} = 1.375$", "M1", ""],
+              ["$x_3 = 1.3305$", "A1", "awrt 1.3305"],
+              ["(c) $3x^2 \\ge 0$ for every real $x$", "M1", ""],
+              ["so $f'(x) \\ge 5$ and the denominator is never 0.", "A1", "No tangent is horizontal"]] },
+          { v: "B", t: "An equation with a logarithm", m: 7,
+            q: "$$f(x) = x^2 + 3\\ln x - 8, \\quad x > 0$$\n\n(a) Show that $f(x) = 0$ has a root $\\alpha$ between 2 and 2.4. (2)\n\n(b) Taking $x_1 = 2$, apply the Newton–Raphson method twice to find an approximation to $\\alpha$, to 3 decimal places. (5)",
+            steps: [["(a) $f(2) = -1.92$ and $f(2.4) = 0.386$", "M1", ""],
+              ["Change of sign and $f$ is continuous for $x > 0$, so there is a root between 2 and 2.4.", "A1", ""],
+              ["(b) $f'(x) = 2x + \\dfrac3x$", "M1 A1", ""],
+              ["$x_2 = 2 - \\dfrac{-1.9205\\ldots}{5.5} = 2.3491\\ldots$", "M1", "Minus a negative: $x_2$ is bigger than 2"],
+              ["$x_3 = 2.3491\\ldots - \\dfrac{f(2.3491\\ldots)}{f'(2.3491\\ldots)}$", "dM1", "The full value of $x_2$ is used"],
+              ["$x_3 = 2.336$", "A1", "2.33565…"]] },
+          { v: "C", t: "A turning point: use f′ and f″", m: 8,
+            q: "The curve $y = x\\sin x$, $0 \\le x \\le \\pi$, has a maximum point at $x = \\beta$.\n\n(a) Show that $\\beta$ satisfies $\\sin x + x\\cos x = 0$. (2)\n\n(b) Taking 2 as a first approximation to $\\beta$, apply the Newton–Raphson method once to obtain a second approximation, to 3 decimal places. (4)\n\n(c) Show that your answer to part (b) is $\\beta$ correct to 3 decimal places. (2)",
+            steps: [["(a) $\\dfrac{dy}{dx} = \\sin x + x\\cos x$", "M1", "Product rule"],
+              ["At a maximum $\\dfrac{dy}{dx} = 0$, so $\\sin x + x\\cos x = 0$", "A1*", ""],
+              ["(b) Let $g(x) = \\sin x + x\\cos x$. Then $g'(x) = \\cos x + \\cos x - x\\sin x$", "M1", "Differentiates again"],
+              ["$g'(x) = 2\\cos x - x\\sin x$", "A1", ""],
+              ["$x_2 = 2 - \\dfrac{\\sin 2 + 2\\cos 2}{2\\cos 2 - 2\\sin 2} = 2 - \\dfrac{0.0770\\ldots}{-2.6508\\ldots}$", "M1", "Radians"],
+              ["$x_2 = 2.029$", "A1", ""],
+              ["(c) $g(2.0285) = 0.0007$ and $g(2.0295) = -0.0020$", "M1", "The bounds of 2.029"],
+              ["Change of sign and $g$ is continuous, so $\\beta = 2.029$ to 3 d.p.", "A1", ""]] },
+          { v: "D", t: "Where the formula comes from", m: 7,
+            q: "The figure shows part of the curve $C$ with equation $y = x^3 - 4x - 5$. The curve crosses the $x$-axis at $x = \\alpha$. The point $P$ on $C$ has $x$-coordinate 3.\n\n(a) Find an equation of the tangent to $C$ at $P$. (3)\n\n(b) The tangent meets the $x$-axis at $Q$. Find the exact $x$-coordinate of $Q$. (2)\n\n(c) Explain how this links with the Newton–Raphson method, and suggest how to find a better approximation to $\\alpha$. (2)",
+            fig: { x: [1.7, 3.5], y: [-6, 17], axes: { xt: [2, 2.5, 3], yt: [5, 10, 15] }, items: [{ fn: "x^3-4*x-5", from: 1.75, to: 3.24, label: "C", at: 3.2, pos: "e" }, { fn: "23*x-59", from: 2.38, to: 3.28, c: "accent2" }, { pt: [3, 10], label: "P", pos: "se" }, { pt: [2.5652, 0], label: "Q", pos: "se" }, { pt: [2.4567, 0], label: "α", pos: "nw", open: true }], cap: "The tangent at $P$ meets the $x$-axis at $Q$, close to $\\alpha$." },
+            steps: [["(a) $y = 27 - 12 - 5 = 10$ at $P$", "B1", ""],
+              ["$\\dfrac{dy}{dx} = 3x^2 - 4 = 23$ at $x = 3$", "M1", ""],
+              ["$y - 10 = 23(x - 3)$", "A1", "$y = 23x - 59$ oe"],
+              ["(b) $y = 0$: $-10 = 23(x - 3)$", "M1", ""],
+              ["$x = 3 - \\dfrac{10}{23} = \\dfrac{59}{23}$", "A1", "About 2.565"],
+              ["(c) $3 - \\dfrac{10}{23}$ is $x_1 - \\dfrac{f(x_1)}{f'(x_1)}$ with $x_1 = 3$, so $Q$ gives $x_2$.", "B1", ""],
+              ["Draw the tangent at the point where $x = \\dfrac{59}{23}$ and find where it meets the axis: that is $x_3$.", "B1", "Repeating gets closer to $\\alpha$"]] }
+        ] },
+      { id: "m.newton-fails", title: "Why Newton–Raphson fails from a starting value", match: "why.*(fail|cannot)|cannot be used|not suitable",
+        rules: [
+          "Work out $f'(x_1)$ first. If it is 0, say both things: the tangent is horizontal so never meets the $x$-axis, and the formula divides by zero.",
+          "If $f'(x_1)$ is small, the tangent is nearly flat and meets the axis a long way off. The next value may lead to a different root.",
+          "If $x_2$ is outside the domain (a negative number in $\\ln x$ or $\\sqrt x$) the method stops.",
+          "Give the numbers for this function. A general statement with no value of $f'$ may lose the mark."],
+        traps: [
+          { text: "\"$f(x_1) = 0$\" when you mean $f'(x_1) = 0$. If $f(x_1) = 0$ you have found the root." },
+          { text: "\"It doesn't converge\" with no reason from the gradient or the tangent." },
+          { text: "Assuming the method always goes to the nearest root. It goes where the tangent sends it." }],
+        variations: [
+          { v: "A", t: "A stationary point, and a start very close to it", m: 6,
+            q: "$$f(x) = x^3 - 12x + 5$$\n\nThe equation $f(x) = 0$ has three real roots, one of which, $\\alpha$, is close to 0.4.\n\n(a) Explain why the Newton–Raphson method cannot be used with $x_1 = 2$. (2)\n\n(b) Find $x_2$ to 2 decimal places when $x_1 = 1.9$. (2)\n\n(c) With reference to the tangent, explain why $x_1 = 1.9$ is not a good choice for finding $\\alpha$, and suggest a better one. (2)",
+            steps: [["(a) $f'(x) = 3x^2 - 12$, so $f'(2) = 0$", "M1", ""],
+              ["The tangent at $x = 2$ is horizontal and never meets the $x$-axis, so there is no $x_2$.", "A1", "Or: the formula divides by zero"],
+              ["(b) $x_2 = 1.9 - \\dfrac{-10.941}{-1.17}$", "M1", "$f'(1.9) = -1.17$"],
+              ["$x_2 = -7.45$", "A1", "", { x: [-8.8, 4.8], y: [-17, 27], axes: { xt: [-8, -4, 4], yt: [-10, 10, 20] }, items: [{ fn: "x^3-12*x+5", from: -4.35, to: 4.1, label: "y = f(x)", at: -1.2, pos: "ne" }, { line: [[-8.4, 1.11], [3.6, -12.93]], c: "accent2" }, { pt: [1.9, -10.94], label: "x₁ = 1.9", pos: "s" }, { pt: [-7.451, 0], label: "x₂", pos: "ne" }], cap: "The tangent at $x = 1.9$ is almost flat, so $x_2$ is a long way to the left." }],
+              ["(c) The tangent at 1.9 has a small gradient, so it meets the axis far from $\\alpha$, beyond a different root.", "B1", "The terms go on to $-3.66$"],
+              ["Start near $\\alpha$, where the curve is steep: for example $x_1 = 0$.", "B1", "$f'(0) = -12$; it gives 0.417, then 0.423"]] },
+          { v: "B", t: "A term outside the domain", m: 5,
+            q: "The equation $\\ln x - 1 = 0$, $x > 0$, is to be solved by the Newton–Raphson method.\n\n(a) Find the exact value of $x_2$ when $x_1 = 8$. (3)\n\n(b) Explain why the method cannot be continued. (1)\n\n(c) State the exact solution of the equation. (1)",
+            steps: [["(a) $f'(x) = \\dfrac1x$", "B1", ""],
+              ["$x_2 = 8 - \\dfrac{\\ln 8 - 1}{\\frac18} = 8 - 8(\\ln 8 - 1)$", "M1", "Dividing by $\\frac18$ is multiplying by 8"],
+              ["$x_2 = 16 - 8\\ln 8$", "A1", "About $-0.636$; $16 - 24\\ln 2$ oe"],
+              ["(b) $x_2 < 0$, and $\\ln x$ is not defined for negative values, so $f(x_2)$ does not exist.", "B1", ""],
+              ["(c) $x = e$", "B1", ""]] },
+          { v: "C", t: "Which starting values must fail?", m: 5,
+            q: "$$f(x) = x - 2 + 3\\cos 2x, \\quad 0 \\le x \\le \\frac{\\pi}{2}$$\n\nThe equation $f(x) = 0$ is to be solved by the Newton–Raphson method.\n\n(a) Find, to 3 decimal places, the two values of $x_1$ in the interval $0 \\le x \\le \\dfrac{\\pi}{2}$ for which the method fails at the first step. (4)\n\n(b) Explain, in terms of the graph of $y = f(x)$, why it fails. (1)",
+            steps: [["(a) $f'(x) = 1 - 6\\sin 2x$", "B1", "Chain rule"],
+              ["It fails when $f'(x) = 0$: $\\sin 2x = \\tfrac16$", "M1", "States the condition"],
+              ["$2x = 0.16744\\ldots$ or $2x = \\pi - 0.16744\\ldots$", "M1", "Both angles between 0 and $\\pi$"],
+              ["$x = 0.084$ and $x = 1.487$", "A1", ""],
+              ["(b) These are the stationary points of the curve. The tangents there are parallel to the $x$-axis and never meet it.", "B1", ""]] }
+        ] }
+    ],
+    practice: [
+      [1, 4, "$$f(x) = x^3 + x - 12$$\n\nTaking 2 as a first approximation to the root of $f(x) = 0$, apply the Newton–Raphson method once to find a second approximation. Give your answer to 3 decimal places.", ["B1: $f'(x) = 3x^2 + 1$", "B1: $f(2) = -2$ and $f'(2) = 13$", "M1: $2 - \\frac{-2}{13}$", "A1: awrt 2.154"], { arch: "m.newton-raphson" }],
+      [1, 2, "A student uses the Newton–Raphson method to solve $x^2 - 6x + 2 = 0$ and chooses $x_1 = 3$. Explain why the method fails.", ["M1: $f'(x) = 2x - 6$, so $f'(3) = 0$", "A1: the tangent at $x = 3$ is parallel to the $x$-axis and never meets it (or the formula divides by zero)"], { arch: "m.newton-fails" }],
+      [2, 6, "The Newton–Raphson method is used on $f(x) = x^3 - 20$ to estimate $\\sqrt[3]{20}$.", [], { arch: "m.newton-raphson", parts: [
+        [3, "Show that $x_{n + 1} = \\dfrac{2x_n^3 + 20}{3x_n^2}$.", ["B1: $f'(x) = 3x^2$", "M1: $x_n - \\frac{x_n^3 - 20}{3x_n^2}$ written over one denominator", "A1*: $\\frac{3x_n^3 - x_n^3 + 20}{3x_n^2}$ simplified"]],
+        [3, "Taking $x_1 = 3$, find the exact value of $x_2$ and the value of $x_3$ to 4 decimal places.", ["M1: $x_2 = \\frac{54 + 20}{27}$", "A1: $\\frac{74}{27}$", "A1: 2.7147"]]] }],
+      [2, 8, "$$f(x) = 4e^{-x} + x - 3$$\n\nThe equation $f(x) = 0$ has two roots.", [], { arch: "m.newton-fails", parts: [
+        [2, "Show that one of the roots, $\\alpha$, lies between 2.7 and 2.8.", ["M1: $f(2.7) = -0.031\\ldots$ and $f(2.8) = 0.043\\ldots$", "A1: change of sign, continuous, conclusion"]],
+        [4, "Taking $x_1 = 3$, apply the Newton–Raphson method twice to find $x_3$ to 3 decimal places.", ["B1: $f'(x) = 1 - 4e^{-x}$", "M1: $3 - \\frac{0.1991\\ldots}{0.8008\\ldots}$", "A1: $x_2 = 2.751\\ldots$", "A1: $x_3 = 2.742$"]],
+        [2, "Find the exact value of $x_1$ for which the method fails at the first step, giving a reason.", ["M1: $f'(x) = 0$, so $e^{-x} = \\frac14$", "A1: $x_1 = \\ln 4$, where the tangent is horizontal"]]] }],
+      [2, 7, "$$f(x) = e^{x/2} - 6\\sin x, \\quad 2 \\le x \\le 3$$", [], { arch: "m.newton-raphson", parts: [
+        [2, "Show that $f(x) = 0$ has a root, $\\alpha$, in the interval $[2.5, 2.6]$.", ["M1: $f(2.5) = -0.100\\ldots$ and $f(2.6) = 0.576\\ldots$", "A1: change of sign, continuous, conclusion"]],
+        [2, "Find $f'(x)$.", ["M1: $e^{x/2} \\to \\frac12e^{x/2}$ or $\\sin x \\to \\cos x$", "A1: $\\frac12e^{x/2} - 6\\cos x$"]],
+        [3, "Taking 2.5 as a first approximation, apply the Newton–Raphson method once to find a second approximation to $\\alpha$, to 3 decimal places.", ["M1: $2.5 - \\frac{f(2.5)}{f'(2.5)}$ with values seen", "A1: $f'(2.5) = 6.55\\ldots$", "A1: 2.515"]]] }],
+      [3, 9, "The curve $C$ has equation $y = \\dfrac{\\ln x}{x + 1}$, $x > 0$, and has one stationary point, $P$.", [], { arch: "m.newton-raphson", parts: [
+        [3, "Show that the $x$-coordinate of $P$ satisfies $1 + \\dfrac1x - \\ln x = 0$.", ["M1: quotient rule: $\\frac{\\frac1x(x + 1) - \\ln x}{(x + 1)^2}$", "A1: correct derivative", "A1*: sets the top equal to 0 and simplifies"]],
+        [4, "Taking $x_1 = 3.5$, apply the Newton–Raphson method once to this equation to find $x_2$ to 3 decimal places.", ["M1: differentiates $1 + \\frac1x - \\ln x$", "A1: $-\\frac{1}{x^2} - \\frac1x$", "M1: $3.5 - \\frac{0.0329\\ldots}{-0.3673\\ldots}$", "A1: 3.590"]],
+        [2, "Show that, at $P$, $y = \\dfrac1x$, and hence estimate the $y$-coordinate of $P$ to 2 decimal places.", ["M1: $\\ln x = 1 + \\frac1x = \\frac{x + 1}{x}$, so $y = \\frac{x + 1}{x(x + 1)} = \\frac1x$", "A1: awrt 0.28"]]] }],
+      [3, 8, "The figure shows the curve $y = f(x)$, where $f(x) = xe^{-x} - 0.2$, $x \\ge 0$. It crosses the $x$-axis at $x = \\alpha$ and at $x = \\beta$, where $\\alpha < \\beta$.", [], { arch: "m.newton-fails",
+        fig: { x: [-0.3, 5], y: [-0.26, 0.26], axes: { xt: [1, 2, 3, 4], yt: [-0.2, -0.1, 0.1, 0.2] }, items: [{ fn: "x*exp(-x)-0.2", from: 0, to: 4.9, label: "y = f(x)", at: 1.7, pos: "ne" }, { pt: [0.2592, 0], label: "α", pos: "nw" }, { pt: [2.5426, 0], label: "β", pos: "ne" }], cap: "The curve $y = xe^{-x} - 0.2$." },
+        parts: [
+          [3, "Use calculus to find the value of $x_1$ for which the Newton–Raphson method fails at the first step.", ["M1: product rule: $e^{-x} - xe^{-x}$", "M1: sets $f'(x) = 0$", "A1: $x_1 = 1$"]],
+          [3, "Taking $x_1 = 2$, find $x_2$ to 3 decimal places, and state which root the method is approaching.", ["M1: $2 - \\frac{2e^{-2} - 0.2}{-e^{-2}}$", "A1: 2.522", "B1: $\\beta$"]],
+          [2, "Taking $x_1 = 1.1$ gives $x_2 = 6.09$. Explain, with reference to the curve, why this is so far from both roots.", ["B1: $x_1 = 1.1$ is just to the right of the maximum, so the gradient is small and negative", "B1: the tangent is nearly horizontal and meets the $x$-axis a long way to the right"]]] }],
+      [3, 8, "The Newton–Raphson method is used to solve $x^2 - a = 0$, where $a > 0$.", [], { arch: "m.newton-raphson", parts: [
+        [3, "Show that $x_{n + 1} = \\dfrac12\\left(x_n + \\dfrac{a}{x_n}\\right)$.", ["B1: $f'(x) = 2x$", "M1: $x_n - \\frac{x_n^2 - a}{2x_n}$", "A1*: $x_n - \\frac12x_n + \\frac{a}{2x_n}$ and factorises"]],
+        [3, "Taking $a = 7$ and $x_1 = 3$, find $x_2$ and $x_3$ as exact fractions.", ["M1: $x_2 = \\frac12\\left(3 + \\frac73\\right)$", "A1: $\\frac83$", "A1: $\\frac{127}{48}$"]],
+        [2, "By squaring $x_3$, show that it is slightly greater than $\\sqrt7$.", ["M1: $\\frac{16129}{2304}$ compared with 7", "A1: $\\frac{16129}{2304} = 7 + \\frac{1}{2304} > 7$, and both numbers are positive, so $x_3 > \\sqrt7$"]]] }]
+    ]
+  };
+
 })();
