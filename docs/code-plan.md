@@ -169,6 +169,9 @@ The interview ladder is thirty graded problems in the katas bank
 A task that is about cost has a step budget the learner's own counter
 reports, and a hidden large case a slow method cannot finish.
 
+**D1, D2 and D3 are written** (D1 released 22 December 2026 as `kos-code-25`;
+D2 and D3 on 23 December 2026). D4–D6 are not.
+
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 
 Each track has its own capstone. Each states, lesson by lesson, **where it
@@ -318,7 +321,8 @@ backticks (smoke116, 138 and 221).
 | **T8 Computer systems**: data representation, CPU and memory hierarchy, how C# runs (IL, JIT, GC), operating systems (processes, threads, scheduling, memory, file systems), low-level C# (`unsafe`, pointers, `stackalloc`) | 14 | S | Mostly in-app; low-level in Rider. Heavy cross-links to AQA Paper 2. |
 | **T9 Theory of computation**: discrete maths, automata and regular languages, grammars and parsing, **building an interpreter for a small language in C#**, computability and complexity (links to AQA 4.4) | 12 | S | In-app |
 
-**T5, lesson by lesson (written 23 December 2026).** Five parts:
+**T5, lesson by lesson (a proposal of 23 December 2026: nothing is written, and
+it is to be talked through with the user first).** Five parts:
 
 - **T5A Motion** (in the app) — T5.1 Bouncing ball (the taster) · T5.2 The
   game loop and delta time · T5.3 Vectors in code · T5.4 Speed, acceleration
