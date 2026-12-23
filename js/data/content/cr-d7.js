@@ -207,5 +207,112 @@
       good: "Your choices may not be the best ones on the lists, and the screen may look stiff. That is fine. Pass if you could name every number and colour, and the same kind of part never appears in two styles by accident. Ignore whether the look is exciting, and what happens with very long words or an empty list: that is the next lesson.",
       ignore: IGNORE } });
 
+  /* ================= D7.3 · Every state ================= */
+  C["creatives:D7.3"] = {
+    pages: [
+      { t: "The screens nobody draws", blocks: [
+        { p: "You have drawn a list with three neat loans in it. That is a good day. Real lists have other days:" },
+        { list: ["Empty: there is nothing in it yet.", "Loading: it is still on its way.", "Broken: something went wrong.", "Too much: forty loans, or one with a very long name."] },
+        { p: "These are called states: the same screen at different moments. If you don't design them, the app shows something anyway, and it is usually a blank page." },
+        { pair: { before: "\"The design is finished: here is the list with three loans.\"", after: "\"Here is the list, and here is what it looks like empty, loading and broken.\"", why: "A new member sees the empty one FIRST. For them, it is the app." } },
+        { p: "The job sentence from lesson 1 still leads. Somebody came to see what has to go back. Each state has to answer them as well as it can." },
+        { callout: { t: "This lesson's skill", body: "On any day, it is clear what is going on and what to do next, and nothing gets cut off by accident." } }
+      ] },
+      { t: "Empty", blocks: [
+        { p: "An empty screen has three things to say: what goes here, why there is nothing yet, and how to begin." },
+        { ex: { label: "The list of loans, empty", text: "Your loans\n\nNothing borrowed yet\nTools you borrow show up here, with the day they go back.\n█ Find a tool █", note: "A short title, one line and the main action. No sad face, and no \"Oops\"." } },
+        { p: "But there are three kinds of empty, and they need different words. These three are from KurenaiOS:" },
+        { ex: { label: "Three kinds of empty", text: "Never used\n\"Add your first exam\"\n\nNothing found\n\"Nothing matches. Try another filter.\"\n\nAll done\n\"Nothing due right now. Reviews come back on their own schedule.\"", note: "The first invites you, the second helps you out, and the third tells you that you may stop. \"No data\" would fit all three, and help nobody." } },
+        { callout: { t: "Keep it small", body: "On KurenaiOS's Home, an empty part stays compact. A giant picture where a list should be pushes everything else away." } }
+      ] },
+      { t: "Loading", blocks: [
+        { p: "Waiting is easier when you know that something is happening. How much to show depends on how long it takes:" },
+        { list: ["Under 1 second: nothing special. A flash of \"Loading\" only distracts.", "1 to 10 seconds: show that it is working.", "Over 10 seconds: show how far it has got, and give people a way to stop it."] },
+        { p: "Those limits come from research on how long people keep their attention on a task." },
+        { ex: { label: "The list of loans, loading", text: "Your loans\n\n▁▁▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁\n\n▁▁▁▁▁▁▁▁▁▁▁▁\n▁▁▁▁▁▁▁▁\n\nGetting your loans…", note: "The title is already real. Pale shapes stand where the cards will be, at the same size, so nothing jumps when they arrive." } },
+        { p: "A button can load too. When you save a drawing in KurenaiOS's sketchbook, the button says \"Saving…\" and can't be pressed a second time." },
+        { pair: { before: "A spinning circle in the middle of a white page.", after: "The title, pale card shapes, and \"Getting your loans…\"", why: "The first could be any app. The second tells you that you are in the right place." } }
+      ] },
+      { t: "Broken", blocks: [
+        { p: "A good error message answers two questions: what happened, and what now?" },
+        { pair: { before: "\"Error 503. Request failed.\"", after: "\"We can't reach the shed. Check your connection, then try again.\"", why: "The number is for whoever repairs the app. The person holding the phone needs a sentence and a next step." } },
+        { list: ["Say it in words, near the thing that went wrong. A red outline alone isn't enough: WCAG asks for the mistake to be described in text.", "Don't blame. \"That date has already passed\", not \"You entered an invalid date\".", "Say what is safe: \"What you wrote is still here.\"", "Give one button that helps: Try again."] },
+        { p: "Two from KurenaiOS: \"Couldn't rename that file. Try again.\" and \"That assessment is gone. It may have been deleted on another device.\" The first can be tried again. The second can't, so it explains instead." },
+        { callout: { t: "Broken doesn't have to mean blank", body: "If the app remembers an older list, show it and say how old it is: \"From this morning, 8.10\". An old answer often beats none." } }
+      ] },
+      { t: "The states of one part", blocks: [
+        { p: "Parts have states as well. A button or a tab may be:" },
+        { list: ["Ready: its normal look.", "Pressed: it changes at once, so your finger knows.", "Selected: this is the one you are on.", "Off: it can't be pressed now.", "In focus: chosen with the keyboard's Tab key."] },
+        { ex: { label: "How KurenaiOS shows three of them", text: "Selected tab: near-white behind it, with dark bold words\n#0D0E12 on #EDEEF2 is 16.64 : 1\n\nOff: the whole button at half strength\n\nIn focus: a line 2 pixels thick, 2 pixels away from the button", note: "The selected tab changes its fill AND its weight. In black and white you can still find it, as Design 4 asked." } },
+        { p: "WCAG lets a button that is off have low contrast. So a pale button passes the rule, and can still puzzle everybody. Say why it is off, or leave it on and explain when it is pressed:" },
+        { pair: { before: "A pale button that says \"Keep it another week\", and nothing else.", after: "The same pale button, and under it: \"Somebody is waiting for it, so it has to go back.\"", why: "People press a dead button again and again, because they think they missed." } }
+      ] },
+      { t: "Fingers are big", blocks: [
+        { p: "A mouse points at one pixel. A fingertip covers a whole patch of the screen, and hides what is under it." },
+        { list: ["WCAG, level AA: at least 24 by 24 for anything you press.", "WCAG, the stricter level AAA: at least 44 by 44.", "Apple, for iPhone and iPad: 44 by 44 as a general rule.", "Google, for Android: at least 48 by 48."] },
+        { p: "KurenaiOS makes a button at least 32 high for a mouse. On a touch screen the same button grows to 44." },
+        { p: "Drawing and target aren't the same thing. In KurenaiOS an icon is drawn 20 wide, in the middle of a round button 38 wide, or 44 on a touch screen. The drawing can be delicate. The target can't." },
+        { pair: { before: "A small ✕ in the corner of a card, 16 by 16.", after: "The same ✕, 16 wide, in the middle of an empty square 44 by 44.", why: "It looks the same, and it is much easier to hit." } },
+        { callout: { t: "Leave a gap too", body: "Two targets side by side need space between them. Google suggests 8 or more. Otherwise a slightly wrong tap does the wrong thing." } }
+      ] },
+      { t: "Words you didn't choose", blocks: [
+        { p: "You design with \"Saw\". Then somebody adds \"Cordless hedge trimmer with the long blade\". Try every part with the shortest and the longest words it could get." },
+        { p: "There are three ways to cope. Choose one for each slot, and use it everywhere:" },
+        { list: ["Let it run on to a second line, and let the card grow.", "Cut it at the end with … if the start is enough and the rest is one tap away.", "Move something: put the button under the words, not beside them."] },
+        { ex: { label: "One name, three ways", text: "Second line:\nCordless hedge trimmer\nwith the long blade\n\nCut:\nCordless hedge trimm…\n\nCut too early:\nCordless…", note: "The third could be a drill, a trimmer or a lamp. A cut has to leave enough to tell things apart." } },
+        { p: "KurenaiOS cuts titles with … in lists where you can open the thing. Don't cut a price, a date or a warning. Those have to be read in full." },
+        { callout: { t: "Never shrink the text to make it fit", body: "Then the longest name has the smallest letters, and the cards stop matching." } }
+      ] },
+      { t: "More screen isn't just bigger", blocks: [
+        { p: "Your phone page is 390 wide. An 11-inch tablet held upright is 820. If you stretch the phone screen to fit, you get buttons as wide as a ruler and lines too long to read." },
+        { p: "Use the extra width for something else:" },
+        { list: ["Two columns: the list on the left, and the thing you chose on the right.", "Keep lines of text at 45 to 75 characters, as in Design 2.", "Keep the text sizes and the 48 high buttons. The tablet is held in the same hands.", "Show which item in the list is open, and not by colour alone."] },
+        { ex: { label: "The Lending Shed, on twelve columns", text: "On a phone, two screens\n████████████  the list\n████████████  the step ladder\n\nOn a tablet, one\n█████▁▁▁▁▁▁▁  the list\n▁▁▁▁▁███████  the step ladder", note: "The parts are the same. The columns decide where they stand, as in Design 3." } },
+        { p: "KurenaiOS does this with its menu. On an iPad it stands down the left side. Once a screen is 700 pixels wide or less, it becomes a row of tabs along the bottom." },
+        { callout: { t: "One part leads on both", body: "The main action is the same on the phone and on the tablet. Only its place may change." } }
+      ] },
+      { t: "Material for the studies", blocks: [
+        { p: "Use the short lists from lesson 2, and its light colours: page #F4F2EE, cards #FFFFFF, text #1F1F1F, quiet text #595959, outline #767676, accent #1F4E5F with #FFFFFF words on it. For alarm, #A8432F: it is 5.98 : 1 on a card and 5.35 : 1 on the page." },
+        { ex: { label: "D7.3·a · Three bad days", text: "Page: 1234 wide and 844 high, #D9D9D9. On it, three phone pages side by side, each 390 by 844 in the page colour, with their left sides at 0, 422 and 844.\n\nThe same on all three, measured from each phone page's own left side:\nYour loans (28, bold): left 16, top 56, 40 high\nFind a tool (16, quiet): in an outlined box, left 16, top 112, 358 wide, 48 high\n\nOn a normal day, white cards come below that, from top 176, each 358 wide and 80 high.\n\nPhone 1, empty: somebody joined this morning and has never borrowed anything.\nPhone 2, loading: the list is on its way. It takes about four seconds.\nPhone 3, broken: there is no connection. The app still has the list from 8.10 this morning. On it is one loan: Step ladder, due back tomorrow.\n\nFill each phone from top 176 down: a few words, shapes if you need them, and a button if there is something to press.", note: "Nothing above 176 changes. Write the words first, then lay them out." } },
+        { ex: { label: "D7.3·b · The longest name", text: "One phone page. Three white cards, corners 16, 358 wide, at left 16, with 16 between them. The first is at top 56.\n\nInside each card: 16 of space all round, a title (18, bold), a quiet line (14) and an outlined button, 150 wide and 48 high, that says Keep it longer. For now the cards are 80 high and the button is on the right, so the words have 160 of width.\n\nCard 1: Hand drill. Due back in 9 days\nCard 2: Cordless hedge trimmer with the long blade. Due back tomorrow, before the shed closes at 12\nCard 3: Saw. Due back today\n\nType the words in first and see what breaks. Then choose ONE rule for long words. You may use a second line, a cut with …, a taller card, or the button under the words.", note: "The rule is for all three cards, even the one that says Saw. Write it at the bottom in one sentence." } },
+        { ex: { label: "D7.3·c · From phone to tablet", text: "A tablet page, 820 by 1180, in the page colour. Margins 32, so there is 756 for everything. Leave the top 56 empty.\n\nThe parts, at the sizes they had on the phone:\nYour loans (28, bold), 40 high\nFind a tool, in its outlined box, 48 high\nThree white cards, 80 high, corners 16: Step ladder, Hand drill and Saw. Step ladder is open, so its card has a bar 4 wide in the accent down its left side, and OPEN in its quiet line\nThe step ladder itself: its name (28, bold), a flat picture box #D9D9D9, How to carry it (18, bold), and this text (16): Fold it flat first. It weighs nine kilos, so take a friend. Open the feet before the steps, and check that both red clips are closed before you climb.\nKeep it another week, a filled button 48 high\n\nWidths that fill 756 with a gap of 32:\n250 and 474\n300 and 424\n362 and 362", note: "Text sizes, heights and words stay as they are. You choose the columns, and which part goes where." } }
+      ] },
+      { t: "Expected beginner output", blocks: [
+        { p: "A usual first go at \"Three bad days\". It passes this unit's check." },
+        { beginner: { text: "Phone 1: \"Nothing here yet. When you borrow a tool, you'll see it here.\" Then a filled button: Find a tool.\nPhone 2: three pale boxes where the cards go, and \"Loading your loans…\"\nPhone 3: \"No connection. This is your list from 8.10.\" Under it the step ladder's card, and an outlined button: Try again.\nThe words are in the middle on phone 1 and on the left on the other two.", note: "The three phones don't line their words up the same way, and Find a tool is there twice on the first one. But on each phone you know what has happened and what to do, and the buttons are all 48 high: a pass for this unit." } }
+      ] },
+      { t: "Quick reference", blocks: [
+        { list: ["Draw the bad days: empty, loading, broken, too much.", "Empty: what goes here, why not yet, how to begin.", "Loading: under 1 second nothing, then a sign, over 10 how far.", "Broken: what happened, what now. No blame.", "Selected and off need more than a colour. Off needs a reason.", "Anything you press: 44 by 44 or more.", "Try the shortest and the longest words. Wrap, cut or move.", "Never cut a date, a price or a warning.", "Tablet: a second column, not a stretched phone."] }
+      ] }
+    ],
+    flashcards: [
+      ["In screen design, what is a state?", "The same screen or part at a different moment: empty, loading, broken, selected or off."],
+      ["What three things should an empty screen tell people?", "What goes here, why there is nothing yet, and how to begin."],
+      ["Something takes about five seconds to load. What should the screen do?", "Show that it is working, for example with pale shapes where the content will be."],
+      ["Something takes longer than ten seconds. What should the screen add?", "How far it has got, and a way to stop it."],
+      ["What two questions does a good error message answer?", "What happened, and what can I do now?"],
+      ["How big should a button's target be on a phone, as a safe rule?", "At least 44 by 44, even if the drawing inside it is smaller."],
+      ["A button is switched off and looks pale. What should the screen also show?", "Why it is off, in words, or people will keep pressing it."],
+      ["Which kinds of text should never be cut off with …?", "Anything that has to be read in full, such as a date, a price or a warning."],
+      ["You move a phone screen to a tablet. What do you do with the extra width?", "Add a second column, such as the list beside the open item. Don't stretch the lines and buttons."]
+    ]
+  };
+  CR.lesson({ id: "D7.3", unit: "D7", title: "Every state", min: 55, skill: "a screen that stays clear on its bad days, and at another size",
+    studies: [
+      { id: "a", t: "Three bad days", min: 18, tool: "outside",
+        give: "Three phones with the top of the loans screen finished, and three situations: empty, loading and broken. It is all on the notes page \"Material for the studies\"", vary: "Only the STATE: what fills each phone under the search box, in " + FREE + ". Save all three in one picture and add it here" },
+      { id: "b", t: "The longest name", min: 12, tool: "outside",
+        give: "A loan card that works for a short name, and three sets of words for it, one of them far too long. They are on the notes page \"Material for the studies\"", vary: "Only the RULE for long words, in " + FREE + ": a second line, a cut, or the button moved, the same on all three cards. Save the page as a picture and add it here" },
+      { id: "c", t: "From phone to tablet", min: 16, tool: "outside",
+        give: "Every part of two phone screens, with the size of the tablet page and three ways to split its width, on the notes page \"Material for the studies\"", vary: "Only the ARRANGEMENT, in " + FREE + ": which column each part stands in, and where. Save the page as a picture and add it here" }
+    ],
+    check: { skill: "Clear on every day, at every size", rows: ["In everything you made, is it clear what is going on and what you can do next?", "Does everything fit: no words lost by accident, and everything you press at least 44 by 44?"],
+      good: "Your messages may be a bit long, and one screen may have a hole in it. That is fine. Pass if somebody who has never seen the app would know what has happened, could read every date, and could hit every button with a thumb. Ignore how things would move from one state to the next, and whether the pictures are nice.",
+      ignore: IGNORE } });
+
+  CR.unit("D7", { project: { t: "One screen, redesigned", after: "D7.3",
+    brief: "Choose one screen of an app you use, or one page of KurenaiOS, and design it again in " + FREE + ", as a still picture. Give it one job, one main action and a small system of its own. Make it for a phone, 390 by 844, and for a tablet, 820 by 1180, and show it on a bad day too. It is practice, so use made-up words instead of anybody's real messages or names, and don't redraw the app's logo.",
+    milestones: ["The screen as it is now: its job in one sentence, and three things that get in the way", "The phone page in greys: the right order, and one filled button", "Your system in a box: the short lists, and the colours with their contrasts. Then the page made from it", "The tablet page, and two bad days for the phone: empty or loading, and broken"] } });
+
   CR.spine();
 })();
