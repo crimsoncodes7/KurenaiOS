@@ -1785,7 +1785,7 @@ async Task PayAsync(int amount, Task go)
     await go;
     balance = left;
 }`, out: "50 left", fixedText: "prints 50 left", why: "`left` was worked out before the gap, so both start from 100. After the await, write balance -= amount; with nothing in between.", concepts: ["check-then-act", "lost-update"] },
-        { id: "b2", q: "The report should never show a total other than 100, whatever the order. Here the order is ABBA.", src: C`var money = new Pots(70, 30);
+        { id: "b2", q: "The report should never show a total other than 100, whatever the order. Make A do its work in one step that says takes and puts. Here the order is ABBA.", src: C`var money = new Pots(70, 30);
 Run("ABBA", Move(10), Report());
 
 IEnumerator<string> Move(int amount)
@@ -3013,7 +3013,8 @@ after the desk did its work: page`),
 ${RUNALL}`),
       { ul: [
         "With two workers, both hold a report and wait. The charts are ready to be made, and nobody is free to make them.",
-        "This is `Task.Run(() => MakeChart()).Result` inside another `Task.Run`: a job on the pool that **blocks** for another job on the pool.",
+        "This is `MakeChartAsync().Result` inside a `Task.Run`. The job **blocks** its pool thread, and the rest of `MakeChartAsync`, after its `await`, needs a pool thread too.",
+        "`Task.Run(MakeChart).Result` often gets away with it: if nobody has started the chart yet, the waiting thread may take it back and make it itself. Do not count on that.",
         "A third worker saves the day here. With three reports it would not."
       ] },
       run("await", "with await, one worker is enough", C`var queue = new Queue<string>(["report 1", "report 2"]);
@@ -3033,8 +3034,8 @@ ${RUNALL}`),
       { ul: [ "At its `await` the report **leaves** the worker. When its chart is done, the rest of the report goes into the queue as a new job. Nobody ever stands and waits." ] },
       page("Under the hood"),
       { ul: [
-        "The real pool does notice that it is stuck, and adds threads beyond its minimum. It does so slowly, on purpose: more threads are usually the wrong answer.",
-        "So a starved server does not stop. It becomes **slow**, with an idle processor. On a laptop with 10 cores, 40 jobs that each blocked a thread for one second took 4 seconds. The same 40 with `await Task.Delay(1000)` took one.",
+        "The real pool does notice that it is stuck, and adds threads beyond its minimum. After the first few it does so slowly, on purpose: more threads are usually the wrong answer.",
+        "So a starved server does not stop. It becomes **slow**, with an idle processor. On a laptop with 10 cores, 40 jobs that each slept on a thread for one second took 4 seconds. The same 40 with `await Task.Delay(1000)` took one.",
         "`ThreadPool.SetMinThreads` hides the problem until there are more users. Find the blocking call and `await` it."
       ] },
       { h: "Finding one in a program that hangs" },
@@ -3053,7 +3054,7 @@ static async Task<string> LoadAsync()
     await Task.Delay(10);
     return "page";
 }`),
-      "*Cannot implicitly convert type 'Task<string>' to 'string'*. Adding `.Result` makes the error go away and builds the circle of the last page. The right cure is `await LoadAsync()`, and `async` on the method around it, all the way up.",
+      "*Cannot implicitly convert type 'Task<string>' to 'string'*. Adding `.Result` makes the error go away, and in a window it builds the circle you saw under Variations. The right cure is `await LoadAsync()`, and `async` on the method around it, all the way up.",
       { h: "Waiting with no limit — TimeoutException" },
       run("pit-timeout", "WaitAsync turns a silent hang into an error you can see", C`var answer = new TaskCompletionSource<string>();   // nobody will ever finish it
 string text = await answer.Task.WaitAsync(TimeSpan.FromMilliseconds(100));
@@ -3088,7 +3089,7 @@ async Task SaveAsync(string name)
     if (name.Contains(':')) throw new ArgumentException("name");
     gate.Release();
 }`),
-      "A `lock` opens itself when an exception leaves it. A semaphore does not: put `Release()` in a `finally`. The second save waits for a thread that is long gone.",
+      "A `lock` opens itself when an exception leaves it. A semaphore does not: put `Release()` in a `finally`. The second save waits for a place that nobody will ever give back.",
       { h: "Calling out while holding a lock" },
       "An event raised inside a `lock` runs code you have not seen. If that code takes a lock of its own, you hold two, in an order nobody chose. Copy, leave, then call (D2.4). It is the commonest hidden circle in real programs.",
       page("Choosing"),
@@ -3267,7 +3268,7 @@ ${RUNALL}`, out: "A: outer starts\nA: inner done\nA: outer done", fixedText: "ou
     quiz: [
       { q: "Thread A locks x then y. Thread B locks y then x. Which change is enough to rule out a deadlock?", opts: ["B waits a moment before it starts", "B also locks x first, then y", "both of them use Monitor.Enter", "x and y become static fields"], ans: 1, why: "With one order, nobody holds y while waiting for x, so no circle can form." },
       { q: "A click handler in a window runs `var t = LoadAsync().Result;` and the window freezes. What is LoadAsync waiting for?", opts: ["the network, which has lost the answer", "a pool thread, as all of them are busy", "a lock that the window took earlier", "the UI thread, to run its last part"], ans: 3, why: "The continuation was posted to the window's queue, and the thread that empties it is blocked in .Result." },
-      { q: "All eight pool threads run `Task.Run(Part).Result`. What happens to the eight Part jobs?", opts: ["they wait until the pool adds threads", "they run first, as they are shorter", "they run on the threads that wait", "they are thrown away after a second"], ans: 0, why: "Nobody is free to take them. The pool slowly adds threads, so the program crawls and may not stop." },
+      { q: "All eight pool threads stand in `LoadPartAsync().Result`. The downloads arrive. What happens to the lines after the `await` in LoadPartAsync?", opts: ["they wait until the pool adds threads", "they run first, as they are so short", "they run on the threads that wait", "they are thrown away after a second"], ans: 0, why: "They need a pool thread, and every one is blocked. The pool adds threads bit by bit, so the program crawls rather than stops." },
       { q: "Accounts are locked in order of their **balance**, lowest first. Why is that no good?", opts: ["sorting takes too long inside a lock", "balances are often equal to the penny", "the balance changes, and so the order", "a lock needs a reference, not a number"], ans: 2, why: "Two threads can see two different orders, and then a circle is possible. Order by something fixed." },
       { q: "Which of these can deadlock even though the program has only one lock in it?", opts: ["a method that locks it and calls itself", "a SemaphoreSlim(1) waited for twice in a row", "two threads that lock it one after another", "a thread that locks it and throws"], ans: 1, why: "A semaphore has no owner, so the second wait stands behind the first, which will never be released." }
     ]
@@ -3341,7 +3342,7 @@ class Account(int id, int pounds)
     public readonly Lock Gate = new();
 }` },
     "D2.5-allway": { lesson: "D2.5", title: "Async all the way", tier: "core", minutes: 20, concepts: ["blocked-context"],
-      statement: ["The starter compiles, and it blocks a thread in three places: `.Result` twice, and `.Wait()` once. On a computer it works in a console and freezes in a window; in this app a blocked thread is refused at once.", "Make it `async` all the way up, with no `.Result` and no `.Wait()`. Keep the methods and what they print. Give an async method's name the ending `Async`."],
+      statement: ["The starter compiles, and it blocks a thread in three places: `.Result` twice, and `.Wait()` once. On a computer it works in a console and freezes in a window; in this app a blocked thread is refused at once.", "Make it `async` all the way up, with no `.Result`, no `.Wait()` and no `GetAwaiter()`. Keep the methods and what they print. Give the name of each method you make async the ending `Async`."],
       starter: C`while (Console.ReadLine() is string town) Show(town);
 Save();
 
@@ -3378,7 +3379,7 @@ static async Task<string> SkyAsync(int degrees)
 `,
       examples: [{ stdin: "Leeds\nYork", out: "Leeds: 15 degrees, sun\nYork: 12 degrees, cloud\nsaved" }],
       hidden: [{ stdin: "Bath", out: "Bath: 12 degrees, cloud\nsaved" }, { stdin: "", out: "saved" }],
-      rules: [noUse(/\.Result\b|\.Wait\s*\(|GetAwaiter/, "No .Result, no .Wait() and no GetAwaiter(): await.", "noblock"), noUse(/async\s+void/, "Return Task, not void: a caller must be able to await it.", "novoid"), uses(/ShowAsync[\s\S]*ReportAsync[\s\S]*SaveAsync|ReportAsync[\s\S]*ShowAsync[\s\S]*SaveAsync/, "Rename the methods you change: ShowAsync, ReportAsync, SaveAsync.", "names")],
+      rules: [noUse(/\.Result\b|\.Wait\s*\(|GetAwaiter/, "No .Result, no .Wait() and no GetAwaiter(): await.", "noblock"), noUse(/async\s+void/, "Return Task, not void: a caller must be able to await it.", "novoid"), uses(/^(?=[\s\S]*\bShowAsync\b)(?=[\s\S]*\bReportAsync\b)(?=[\s\S]*\bSaveAsync\b)/, "Rename the methods you change: ShowAsync, ReportAsync, SaveAsync.", "names")],
       hints: ["Start at the bottom: Report becomes async Task<string> ReportAsync, and its two .Result become awaits.", "Its caller Show must then await it, so Show becomes async Task ShowAsync. The same for Save.", "The top-level program may use await: await ShowAsync(town); and await SaveAsync();"],
       answer: C`while (Console.ReadLine() is string town) await ShowAsync(town);
 await SaveAsync();
