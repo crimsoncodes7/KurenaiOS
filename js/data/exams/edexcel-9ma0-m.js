@@ -765,7 +765,7 @@
               ["$\\sqrt{15^2 + 28^2}$", "M1", ""],
               ["$= 32$ m s$^{-1}$", "A1", "32 or 31.8"],
               ["(d) $\\tan^{-1}\\frac{28}{15} = 62°$", "B1ft", "awrt 62°"]],
-            trap: "$v^2 = 15^2 + 2 \\times 9.8 \\times 40$ gives the right number here, but it mixes two directions. Show the components." },
+            trap: "$v^2 = 15^2 + 2 \\times 9.8 \\times 40$ is not $v^2 = u^2 + 2as$ for one direction: it uses the horizontal 15 and the vertical fall in one equation. Find $v_y$ first, then use Pythagoras." },
           { v: "C", t: "Does it clear the wall?", m: 8,
             q: "A ball is kicked from a point $O$ on horizontal ground with speed 21 m s$^{-1}$ at 35° above the horizontal. A vertical wall 3 m high stands 30 m from $O$, and the path of the ball is in a vertical plane perpendicular to the wall. The ball is modelled as a particle moving freely under gravity. (a) Show that the ball passes over the wall. (5) (b) Determine whether the ball is rising or falling as it passes over the wall. (2) (c) State one limitation of the model. (1)",
             fig: {x: [-2, 46], y: [0, 9.5], w: 480, h: 220, axes: {x: "x (m)", y: "y (m)", xt: [{v: 30, label: "30"}], yt: [{v: 3, label: "3"}]}, items: [{param: {x: "17.2*t", y: "12.05*t-4.9*t^2"}, t: [0, 2.459], c: "accent", w: 2.4}, {pt: [0, 0], label: "", pos: "nw", i: false}, {line: [[-2, 0], [46, 0]], c: "muted", w: 2}, {line: [[30, 0], [30, 3]], c: "text2", w: 5}, {vec: [[0, 0], [7, 4.9]], label: "21", lpos: 0.8, loff: -12}]},
@@ -786,7 +786,7 @@
               ["$U = \\frac{6}{1.129\\ldots \\cos 50°} = 8.3$", "A1", "8.3 or 8.26"],
               ["(b) $0 = (8.26\\ldots\\sin 50°)^2 - 2 \\times 9.8s$", "M1", "Vertical velocity zero"],
               ["$s = 2.04\\ldots$", "A1ft", ""],
-              ["$2.1 + 2.04\\ldots = 4.1$ m", "A1", "4.1 or 4.14"]] }
+              ["$2.1 + 2.04\\ldots = 4.1$ m", "A1", "4.1 or 4.15 (4.14 from a rounded $U$ is accepted)"]] }
         ] },
       { id: "m.projectile-proof", title: "Show that: the range, the path, or an equation in $\\tan\\alpha$", match: "show|trajectory",
         rules: [
@@ -819,7 +819,7 @@
               ["$10 = 30\\tan\\alpha - 10(1 + \\tan^2\\alpha)$", "M1", "Uses $\\sec^2\\alpha = 1 + \\tan^2\\alpha$"],
               ["$10\\tan^2\\alpha - 30\\tan\\alpha + 20 = 0$, then divide by 10", "A1*", ""],
               ["(b) $(\\tan\\alpha - 1)(\\tan\\alpha - 2) = 0$", "M1", "\"Hence\": from the printed equation"],
-              ["$\\alpha = 45°$ or $63°$", "A1", "awrt 63.4°"],
+              ["$\\alpha = 45°$ or $63.4°$", "A1", "Accept 63°"],
               ["(c) $t$ is least when $\\cos\\alpha$ is greatest, so $\\alpha = 45°$", "M1", "The smaller angle has the greater horizontal speed"],
               ["$t = \\frac{10}{7\\cos 45°}$", "M1", ""],
               ["$= 2.0$ s", "A1", "2.0 or 2.02"]] },
@@ -830,7 +830,7 @@
               ["$R = U\\cos\\alpha \\times \\frac{2U\\sin\\alpha}{g} = \\frac{2U^2\\sin\\alpha\\cos\\alpha}{g}$", "M1 A1", "Time of flight from $0 = (U\\sin\\alpha)t - \\frac{1}{2}gt^2$"],
               ["$\\frac{4H}{R} = \\frac{2U^2\\sin^2\\alpha}{g} \\times \\frac{g}{2U^2\\sin\\alpha\\cos\\alpha} = \\frac{\\sin\\alpha}{\\cos\\alpha} = \\tan\\alpha$", "A1*", ""],
               ["(b) $\\tan\\alpha = \\frac{48}{60}$", "M1", ""],
-              ["$\\alpha = 39°$", "A1", "awrt 38.7°"]] },
+              ["$\\alpha = 38.7°$", "A1", "Accept 39°"]] },
           { v: "D", t: "The path from a vector velocity", m: 9,
             q: "A particle $P$ is projected from an origin $O$ on horizontal ground with velocity $(14\\mathbf{i} + 21\\mathbf{j})$ m s$^{-1}$, where $\\mathbf{i}$ is horizontal and $\\mathbf{j}$ is vertically upwards. It moves freely under gravity. At time $t$ seconds the position vector of $P$ is $(x\\mathbf{i} + y\\mathbf{j})$ m. (a) Show that $y = \\frac{3x}{2} - \\frac{x^2}{40}$. (4) (b) Hence find the horizontal distance that $P$ travels while it is more than 20 m above the ground. (3) (c) Use the equation of the path to find the greatest height of $P$. (2)",
             steps: [
