@@ -475,7 +475,7 @@
             ["$y = 2x - 5$", "A1*", ""],
             ["$t^3 + 3t - 5 = 2\\left(t^2 + t\\right) - 5$", "M1", "Put the curve into the line"],
             ["$t^3 - 2t^2 + t = 0 \\Rightarrow t(t - 1)^2 = 0$", "M1", "The factor $(t - 1)^2$ is the tangent at $P$. If it is missing, look for a slip"],
-            ["$t = 0$, so $Q$ is $(0, -5)$", "A1", "", g([-1.2, 5], [-14, 6], { xt: [], yt: [] }, [{ param: { x: "t^2+t", y: "t^3+3*t-5" }, t: [-1.55, 1.68], label: "C" }, { fn: "2*x-5", from: -1, to: 4.6, c: "accent2" }, { pt: [2, -1], label: "P", pos: "se" }, { pt: [0, -5], label: "Q", pos: "nw" }], "The line touches $C$ at $P$ and cuts it at $Q$.")],
+            ["$t = 0$, so $Q$ is $(0, -5)$", "A1", ""],
             ["$PQ = \\sqrt{(2 - 0)^2 + (-1 + 5)^2} = \\sqrt{20}$", "M1", ""],
             ["$= 2\\sqrt5$", "A1", ""]] },
         { v: "D", t: "Tangents parallel to the axes", m: 9,
