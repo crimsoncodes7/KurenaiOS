@@ -741,7 +741,7 @@
   L["5.7"] = {
     archetypes: [{
       id: "m.trig-solve",
-      rules: ["Give the bracket a name: $u = 3x - 40°$. Write the interval for $u$ straight away, before any angle.",
+      rules: ["Give the bracket a name, such as $u = 2x + 35°$. Write the interval for $u$ straight away, before any angle.",
         "One value from the calculator, the partner from the symmetry ($180° - u$ for sine, $-u$ for cosine), then whole periods. Tangent has only the period, $180°$ or $\\pi$.",
         "List every $u$ in its interval, then change them all back to $x$. Rounding comes last.",
         "A common factor is a solution, not a nuisance: take everything to one side and factorise.",
@@ -786,7 +786,7 @@
     }, {
       id: "m.trig-errors",
       rules: ["Check each line against the one before. The first line that does not follow is the error.",
-        "Say what was done wrong and what should have been done: \"divided by $\\sin x$, which loses the solutions where $\\sin x = 0$\".",
+        "Say what was done wrong and what should have been done: \"divided by $\\cos x$, which loses the solutions where $\\cos x = 0$\".",
         "The usual three: dividing by a function that can be zero, missing the second angle or square root, using the wrong interval.",
         "Squaring both sides is allowed but can create false solutions: test every answer in the original equation."],
       traps: [{ text: "\"The answer is wrong\" or \"they should have got more solutions\" does not identify an error. Name the step." },
@@ -827,10 +827,10 @@
         { text: "Giving the time $8.4$ hours as 8:40. It is 8 hours 24 minutes." }],
       variations: [
         { v: "A", t: "Hours of daylight", m: 8,
-          q: "The number of hours of daylight, $H$, in a town on day $d$ of a year is modelled by $$H = 12.2 + 4.4\\sin\\left(\\dfrac{2\\pi(d - 80)}{365}\\right), \\quad 1 \\le d \\le 365$$\n\n(a) State the greatest number of hours of daylight predicted by the model. **(1)**\n\n(b) Find the first day on which this greatest value is nearly reached, giving $d$ to the nearest whole number. **(2)**\n\n(c) Find the number of days in the year on which the model predicts more than 15 hours of daylight. **(5)**",
+          q: "The number of hours of daylight, $H$, in a town on day $d$ of a year is modelled by $$H = 12.2 + 4.4\\sin\\left(\\dfrac{2\\pi(d - 80)}{365}\\right), \\quad 1 \\le d \\le 365$$\n\n(a) State the greatest number of hours of daylight predicted by the model. **(1)**\n\n(b) Find the value of $d$, to the nearest whole number, for which the number of hours of daylight is greatest. **(2)**\n\n(c) Find the number of days in the year on which the model predicts more than 15 hours of daylight. **(5)**",
           steps: [["(a) $12.2 + 4.4 = 16.6$ hours", "B1", "Sine at its greatest"],
             ["(b) $\\dfrac{2\\pi(d - 80)}{365} = \\dfrac{\\pi}{2}$", "M1", ""],
-            ["(b) $d = 80 + 91.25 = 171$", "A1", "$171.25$, late June"],
+            ["(b) $d = 80 + 91.25 = 171$", "A1", "$171.25$: about 20 June"],
             ["(c) $\\sin\\left(\\dfrac{2\\pi(d - 80)}{365}\\right) = \\dfrac{2.8}{4.4}$", "M1", "$H = 15$"],
             ["(c) Bracket $= 0.6897\\ldots$ or $\\pi - 0.6897\\ldots$", "M1", "Two values: rising and falling"],
             ["(c) $d = 120.07\\ldots$", "A1", ""],
