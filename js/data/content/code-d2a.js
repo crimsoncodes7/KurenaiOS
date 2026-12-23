@@ -1557,7 +1557,7 @@ void Like()
       { ul: [
         "Built for release on .NET 10, a loop like this one never saw the change: it had read `stop` once and kept the answer. In a debug build it ended at once.",
         "So a race is not only about unlucky timing. Without protection you may not even assume that a write is **seen**.",
-        "Locks (D2.4), `Interlocked` (D2.7), `Join` and `await` all fix both things: the order, and that the writes are seen."
+        "Locks (D2.4), `Interlocked` (D2.7), `Join`, and an `await` on the other thread's task all settle this second trap: what one thread wrote before that point, the other sees after it."
       ] },
       page("Pitfalls"),
       { h: "volatile, as a cure for everything — CS0677" },
@@ -1845,7 +1845,7 @@ IEnumerator<string> Till(int change)
     yield return $"writes {mine}";
 }` },
     "D2.3-orders": { lesson: "D2.3", title: "How many orders oversell?", tier: "stretch", minutes: 35, concepts: ["every-order", "check-then-act"],
-      statement: ["A shop has T tickets and N buyers (N is at most 3), and no lock. A buyer has two steps: look whether `tickets > 0`, then, if it was so, take one.", "Read T and N on one line. Try **every** order of the buyers' steps, with a fresh shop for each. The letters are A, B, C, and every buyer has exactly two turns.", "Print how many orders there are, and how many of them oversell (the tickets go below 0). Then print the first bad order in alphabetical order, or `safe` if there is none."],
+      statement: ["A shop has T tickets and N buyers (N is at most 3), and no lock. A buyer has two steps: look whether `tickets > 0`, then, if it was so, take one.", "Read T and N on one line. Try **every** order of the buyers' steps, with a fresh shop for each. The letters are A, B, C, and every buyer has exactly two turns. Write a buyer as an iterator, one `yield return` for each step.", "Print how many orders there are, and how many of them oversell (the tickets go below 0). Then print the first bad order in alphabetical order, or `safe` if there is none."],
       starter: C`string[] w = (Console.ReadLine() ?? "").Split(' ');
 int start = int.Parse(w[0]), buyers = int.Parse(w[1]);
 `,
