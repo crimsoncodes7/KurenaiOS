@@ -84,7 +84,14 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-subnav { display: flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-13-5); max-inline-size: 100%; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
 .k-subnav > .k-seg { flex: none; max-inline-size: none; overflow-x: visible; }
 .k-subnav > .k-seg-sep { block-size: var(--sp-22); margin: 0 var(--sp-8); }
-.k-subnav > .k-seg-item { padding: var(--sp-7) var(--sp-14); }
+/* an item is never narrower than its words: the bar scrolls instead */
+.k-subnav > .k-seg-item { flex: none; padding: var(--sp-7) var(--sp-14); }
+/* an upright iPad: the whole bar fits on one row */
+@media (max-width: 860px) {
+  .k-subnav { gap: var(--sp-2); }
+  .k-subnav > .k-seg-sep { margin: 0 var(--sp-4); }
+  .k-subnav > .k-seg-item, .k-subnav > .k-seg > .k-seg-item { padding-inline: var(--sp-7); }
+}
 /* the quiet switcher: a lifted pill rather than an inverted one */
 .k-seg--quiet { font-size: var(--fs-13); }
 .k-seg--quiet .k-seg-item { padding: var(--sp-6) var(--sp-14); }

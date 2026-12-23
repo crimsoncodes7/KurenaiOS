@@ -80,6 +80,9 @@ const tick = ms => new Promise(r => setTimeout(r, ms || 0));
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 /* promisified chat helpers — resolve {err, res} so error paths assert cleanly */
+/* a step counts its own request only: when the suite runs while a Daily Review
+   is due, the review asks for its words in the background (invariant 146) */
+const mine = (body, text) => ((body.messages || []).slice(-1)[0] || {}).content === text;
 function pchatWith(provider, model, req) {
   return new Promise(res => KOS.ai.chatWith(provider, model, req, (e, r) => res({ err: e, res: r })));
 }
@@ -273,7 +276,7 @@ step("signed in: ai-chat body shape + normalized passthrough", async () => {
 
 step("edge 429 → rate kind, not retried", async () => {
   let calls = 0;
-  KOS.ai._config({ invoke: (body, cb) => { calls++; cb(new Error("Daily limit reached"), { kind: "rate" }, 429); } });
+  KOS.ai._config({ invoke: (body, cb) => { if (mine(body, "x")) calls++; cb(new Error("Daily limit reached"), { kind: "rate" }, 429); } });
   const { err } = await pchatWith("gemini", "m", { messages: [{ role: "user", content: "x" }] });
   assert(err && err.kind === "rate", "expected rate kind, got " + (err && err.kind));
   assert(calls === 1, "rate errors must not retry");
@@ -286,7 +289,7 @@ console.log("== routing + no-silent-fallback ==");
    retry; a second busy answer surfaces (12 October 2026, 3.8 Flash) */
 step("a busy provider (503) is retried once, then surfaces", async () => {
   let calls = 0;
-  KOS.ai._config({ invoke: (body, cb) => { calls++; cb(new Error("gemini returned HTTP 503: The model is overloaded."), { kind: "provider", error: "gemini returned HTTP 503: The model is overloaded." }, 502); } });
+  KOS.ai._config({ invoke: (body, cb) => { if (mine(body, "hi")) calls++; cb(new Error("gemini returned HTTP 503: The model is overloaded."), { kind: "provider", error: "gemini returned HTTP 503: The model is overloaded." }, 502); } });
   const t0 = Date.now();
   const r = await pchatWith("gemini", "gemini-3.6-flash", { messages: [{ role: "user", content: "hi" }] });
   assert(r.err && calls === 2, "busy must retry exactly once, calls=" + calls);
@@ -317,7 +320,7 @@ step("chat() honours per-category routing", async () => {
 step("no fallback configured → local failure surfaces, edge untouched", async () => {
   let edgeCalls = 0;
   KOS.ai._config({
-    invoke: (body, cb) => { edgeCalls++; cb(null, { text: "e" }, 200); },
+    invoke: (body, cb) => { if (mine(body, "x")) edgeCalls++; cb(null, { text: "e" }, 200); },
     fetch: () => Promise.reject(new TypeError("refused"))
   });
   const { err } = await pchat("crud", { messages: [{ role: "user", content: "x" }] });

@@ -122,7 +122,7 @@
         by[r.ref].rows.push(r);
       });
     }
-    var host = el("div", { class: "k-ex-deep-units", "data-by": one ? "leaf" : null, "data-ui": "exams.deep-units" });
+    var host = el("div", { class: "k-ex-deep-units", "data-ui": "exams.deep-units" });
     groups.forEach(function (un) {
       host.appendChild(u.card([u.chead(un.unit + " " + un.title, u.plural(un.rows.length, "shape")), el("div", { class: "k-ex-arows" }, un.rows.map(function (r) {
         return el("button", { type: "button", class: "k-ex-arow" + (anyFreq ? "" : " k-ex-arow--sm"), "data-ui": "exams.deep-shape", onclick: function () { KOS.show("exams", { id: a.id, tab: "deep", sub: r.id }); } }, [
