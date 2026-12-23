@@ -186,7 +186,7 @@
     }],
     practice: [
       [1, 2, "A firm makes fireworks. It wants to know how long its fireworks burn. State one advantage of a census in general, and explain why the firm should take a sample.", ["B1: a census is completely accurate / every member of the population is included", "B1: testing a firework destroys it, so a census would leave none to sell"], { arch: "m.census-sample" }],
-      [1, 3, "", [], { parts: [
+      [1, 3, "A raffle is drawn at a school fair.", [], { parts: [
         [1, "Tickets numbered 1 to 500 are put in a drum, mixed, and 20 are drawn without looking. Name this sampling method.", ["B1: simple random sampling"]],
         [2, "The 500 tickets are instead laid out in order, one of the first 25 is chosen at random, and every 25th ticket after it is taken. Name this method and give one advantage it has over the first.", ["B1: systematic sampling", "B1: quick to use / spreads the sample evenly through the list / no need to generate 20 random numbers"]]
       ], arch: "m.sampling" }],
@@ -216,6 +216,281 @@
         [2, "His friend counts both tr and n/a as 0 and uses all 31 days. Find her mean, and explain which of the two is the better value.", ["B1: $\\frac{63.8}{31} = 2.06$ mm", "B1: Owen's: n/a means that no reading is available, not that no rain fell, so those days should not be counted"]],
         [2, "Owen takes the 1st, 8th, 15th, 22nd and 29th of August as a sample to estimate the mean. Give two criticisms of this sample.", ["B1: 5 days is a very small sample, so the estimate could be far from the true mean", "B1: the start was not chosen at random, so it is not a random sample (or all five days fall on the same day of the week)"]]
       ], arch: "m.large-data-set" }]
+    ]
+  };
+
+  /* ================= S2.1 Single-variable data and histograms ================= */
+  L["S2.1"] = {
+    archetypes: [{
+      id: "m.histograms",
+      rules: ["Area represents frequency, never height. Frequency density $= \\frac{\\text{frequency}}{\\text{class width}}$.",
+        "With no scale, or a scale in centimetres, use one bar whose frequency you know: find the frequency for one unit of area, then use it for every other bar.",
+        "For part of a bar take the same fraction of its frequency. This assumes the values are evenly spread through the class.",
+        "A curve fitted to frequency densities has total area equal to the total frequency, so integrate and set the answer equal to $n$.",
+        "Show the area or the fraction you use: that line is the method mark."],
+      traps: [{ text: "Comparing or adding heights when the classes have different widths." },
+        { text: "Reading the width of a bar as its upper boundary. A bar from 30 to 45 has width 15." },
+        { text: "Dividing by the wrong total when a probability is asked for: add up every bar's frequency first." }],
+      variations: [
+        { v: "A", t: "Width and height of a bar in centimetres", m: 3,
+          q: "The times, $t$ minutes, taken by 120 people to finish a fun run are summarised below.\n\n| Time | $20 \\le t < 25$ | $25 \\le t < 28$ | $28 \\le t < 30$ | $30 \\le t < 35$ | $35 \\le t < 45$ |\n|---|---|---|---|---|---|\n| Frequency | 18 | 24 | 30 | 36 | 12 |\n\nA histogram is drawn. The bar for $25 \\le t < 28$ is 1.5 cm wide and 6 cm high. Find the width and the height of the bar for $30 \\le t < 35$.",
+          steps: [["3 minutes is 1.5 cm, so 5 minutes is $5 \\times 0.5 = 2.5$ cm wide.", "B1", "The horizontal scale: 0.5 cm a minute"],
+            ["Known bar: area $1.5 \\times 6 = 9$ cm² for 24 people, so one person is $\\frac{9}{24} = 0.375$ cm². The new bar has area $36 \\times 0.375 = 13.5$ cm².", "M1", "Area in proportion to frequency"],
+            ["Height $= \\frac{13.5}{2.5} = 5.4$ cm", "A1", "Area divided by THEIR width"]],
+          methods: [{ name: "Area per person", rec: true, when: "Always works, and it is the clearest to mark.", lines: [["$24$ people $\\to 9$ cm², so $36 \\to 13.5$ cm²", "M1"], ["$13.5 \\div 2.5 = 5.4$ cm", "A1"]] },
+            { name: "Frequency densities", when: "Quick when the densities are easy numbers.", lines: [["Densities $\\frac{24}{3} = 8$ and $\\frac{36}{5} = 7.2$; heights are in the same ratio, $\\frac{7.2}{8} \\times 6$", "M1"], ["$= 5.4$ cm", "A1"]], slip: "Using the ratio of the frequencies, $\\frac{36}{24}$, instead of the densities." }] },
+        { v: "B", t: "A histogram with no vertical scale", m: 4,
+          q: "The histogram shows the distances, $d$ metres, thrown by a group of students. The vertical scale is missing. Given that 28 students threw more than 30 m, (a) show that there are 68 students in the group, (2) (b) estimate the number of students who threw between 22 m and 32 m. (2)",
+          fig: hist([[10, 20, 2], [20, 25, 7], [25, 30, 9], [30, 40, 5], [40, 60, 1]], { x: [5, 64], y: [0, 10], xl: "distance d (m)", yl: "", xt: [10, 20, 25, 30, 40, 60], yt: [1, 2, 3, 4, 5, 6, 7, 8, 9], cap: "The vertical axis is marked in grid squares only: the frequency density scale is not given." }),
+          steps: [["(a) In grid units, the area over 30 m is $10 \\times 5 + 20 \\times 1 = 70$, so one student is $\\frac{70}{28} = 2.5$ units.", "M1", "Known frequency matched to its area"],
+            ["Total area $= 20 + 35 + 45 + 50 + 20 = 170$ and $\\frac{170}{2.5} = 68$ students.", "A1*", "All five areas shown, given answer reached"],
+            ["(b) Area from 22 to 32 $= 3 \\times 7 + 5 \\times 9 + 2 \\times 5 = 76$", "M1", "Part bars at both ends, the whole bar between"],
+            ["$\\frac{76}{2.5} = 30.4$, so about 30 students.", "A1", "Accept 30 or 30.4"]] },
+        { v: "C", t: "A probability, then a comment on a Normal model", m: 4,
+          q: "The waiting times, $T$ minutes, of 100 customers at a garage are shown on a histogram with these frequency densities.\n\n| Time (min) | 0–5 | 5–10 | 10–20 | 20–30 | 30–60 |\n|---|---|---|---|---|---|\n| Frequency density | 1.6 | 4.2 | 3.8 | 2.4 | 0.3 |\n\n(a) Use the histogram to estimate $P(8 < T < 25)$. (2) (b) The manager suggests that $T$ is Normally distributed. Comment on this suggestion. (2)",
+          steps: [["(a) Frequency $= 2 \\times 4.2 + 10 \\times 3.8 + 5 \\times 2.4 = 8.4 + 38 + 12 = 58.4$", "M1", "Width used $\\times$ density for each part"],
+            ["$P(8 < T < 25) \\approx \\frac{58.4}{100} = 0.584$", "A1", "Divided by the total of 100"],
+            ["(b) The histogram has its peak near 5 to 10 minutes and a long tail to the right, so it is not symmetrical.", "B1", "Shape, read from the histogram"],
+            ["A Normal distribution is symmetrical, so it is not a suitable model.", "B1", "The verdict, tied to that reason"]] },
+        { v: "D", t: "A curve for the frequency density", m: 5,
+          q: "A histogram shows the lengths, $x$ cm, of 216 leaves. The frequency density is modelled by the curve $y = kx^2(6 - x)$ for $0 \\le x \\le 6$. (a) Show that $k = 2$. (3) (b) Use the model to estimate the number of leaves shorter than 3 cm. (2)",
+          steps: [["(a) The total area is the total frequency: $\\int_0^6 kx^2(6 - x)\\,dx = 216$", "M1", "Sets the area equal to $n$"],
+            ["$k\\left[2x^3 - \\frac{x^4}{4}\\right]_0^6 = k(432 - 324) = 108k$", "M1", "Expands, integrates and uses both limits"],
+            ["$108k = 216 \\Rightarrow k = 2$", "A1*", "Given answer, no errors seen"],
+            ["(b) $2\\int_0^3 (6x^2 - x^3)\\,dx = 2\\left(54 - \\frac{81}{4}\\right)$", "M1", "The same integral, limits 0 and 3"],
+            ["$= 67.5$, so about 68 leaves.", "A1", "Accept 67 or 68"]],
+          trap: "Setting the area equal to 1. That is for probabilities; here it is frequency density." }
+      ]
+    }, {
+      id: "m.box-plots",
+      rules: ["A box plot shows five values: the ends of the whiskers, $Q_1$, the median and $Q_3$. Each of the four sections holds 25% of the data.",
+        "Range uses the extreme values, outliers included. Interquartile range $= Q_3 - Q_1$.",
+        "A whisker stops at the last value that is NOT an outlier; each outlier is a separate cross.",
+        "To compare, give one statement about the medians and one about the IQRs (or ranges), both in context.",
+        "Skew: compare $Q_2 - Q_1$ with $Q_3 - Q_2$. A longer right side is positive skew."],
+      traps: [{ text: "Quoting two medians without saying what they mean for the people or things measured." },
+        { text: "Taking the range from whisker to whisker when there is an outlier beyond it." }],
+      variations: [
+        { v: "A", t: "Read a box plot", m: 3,
+          q: "The box plot shows the lengths, in minutes, of the calls made to a helpline one day. The cross marks an outlier. Find (a) the range, (b) the interquartile range, (c) the percentage of calls that lasted between 23 and 31 minutes.",
+          fig: boxes([{ min: 12, q1: 19, med: 23, q3: 31, max: 45, out: [58] }], { x: [5, 62], xl: "length of call (minutes)", xt: [12, 19, 23, 31, 45, 58], h: 140 }),
+          steps: [["(a) Range $= 58 - 12 = 46$ minutes", "B1", "The outlier is still a data value"],
+            ["(b) IQR $= 31 - 19 = 12$ minutes", "B1", "$Q_3 - Q_1$"],
+            ["(c) 23 is the median and 31 is $Q_3$, so 25%.", "B1", "One quarter lies in each section"]] },
+        { v: "B", t: "Draw a box plot from facts", m: 5,
+          q: "The masses, in kg, of the dogs at a show have lowest value 34, range 52, lower quartile 48, interquartile range 15 and a median that is 5 less than the upper quartile. The two highest values are 79 and the maximum. An outlier is a value more than $1.5 \\times$ IQR above $Q_3$ or below $Q_1$. Draw a box plot for these data.",
+          steps: [["$Q_3 = 48 + 15 = 63$ and the median is $63 - 5 = 58$.", "B1", "Both values"],
+            ["The maximum is $34 + 52 = 86$.", "B1", "Lowest value plus range"],
+            ["Fences: $63 + 1.5 \\times 15 = 85.5$ and $48 - 22.5 = 25.5$", "M1", "At least the upper fence worked out"],
+            ["$86 > 85.5$, so 86 is an outlier. 34 is not. The right whisker ends at 79.", "A1", "Compared, and a decision made"],
+            ["Box 48 to 63 with a line at 58, whiskers to 34 and 79, a cross at 86.", "A1", "All of it, on a labelled scale", boxes([{ min: 34, q1: 48, med: 58, q3: 63, max: 79, out: [86] }], { x: [28, 92], xl: "mass (kg)", xt: [34, 48, 58, 63, 79, 86], h: 140 })]] },
+        { v: "C", t: "Compare two box plots", m: 3,
+          q: "The box plots show the numbers of steps, in thousands, that a group of nurses and a group of office workers took on one day. (a) Compare the two distributions. (2) (b) A target is set at 7 thousand steps. State the percentage of each group that reached it. (1)",
+          fig: boxes([{ min: 6, q1: 10, med: 13, q3: 15, max: 19, lab: "Nurses" }, { min: 2, q1: 3, med: 5, q3: 7, max: 14, lab: "Office workers" }], { x: [0, 20], xl: "steps (thousands)", xt: [2, 3, 5, 7, 10, 13, 15, 19] }),
+          steps: [["(a) The nurses' median (13) is higher than the office workers' (5), so nurses typically took more steps.", "B1", "Location, in context"],
+            ["The nurses' IQR is 5 and the office workers' is 4, so the nurses' numbers of steps were slightly more varied.", "B1", "Spread, in context"],
+            ["(b) Office workers: 25%, since 7 is $Q_3$. Nurses: more than 75%, since $Q_1$ is 10.", "B1", "Both, with the second as an inequality"]] },
+        { v: "D", t: "Skew from the quartiles", m: 3,
+          q: "The ages of the visitors to a gallery have $Q_1 = 24$, $Q_2 = 29$, $Q_3 = 47$, mean 36.2 and standard deviation 15.8. (a) Describe the skewness of the data, giving a reason. (2) (b) State, with a reason, which average best describes a typical visitor. (1)",
+          steps: [["(a) $Q_2 - Q_1 = 5$ and $Q_3 - Q_2 = 18$", "M1", "Or compares the mean 36.2 with the median 29"],
+            ["$5 < 18$, so the skew is positive.", "A1", "Direction, with the comparison"],
+            ["(b) The median, because the mean is pulled up by the few much older visitors.", "B1", "Not affected by the tail"]] }
+      ]
+    }, {
+      id: "m.cumulative-frequency", title: "Cumulative frequency graphs and frequency polygons", match: "cumulative|polygon",
+      rules: ["Plot cumulative frequency at the UPPER boundary of each class; plot a frequency polygon at the midpoints.",
+        "Median at $\\frac{n}{2}$, quartiles at $\\frac{n}{4}$ and $\\frac{3n}{4}$, the $p$th percentile at $\\frac{p}{100}n$.",
+        "\"More than $x$\" is $n$ minus the reading at $x$.",
+        "Two polygons on one grid compare two distributions: the further right, the larger the values; the wider, the more spread out."],
+      traps: [{ text: "Plotting or reading cumulative frequency at midpoints." },
+        { text: "Giving the position (40th value) as the median instead of reading across to the axis." }],
+      variations: [
+        { v: "A", t: "Read a cumulative frequency graph", m: 5,
+          q: "The graph shows the battery life, $x$ hours, of 80 phones. Points have been joined with straight lines. Use the graph to estimate (a) the median, (1) (b) the interquartile range, (2) (c) the number of phones that lasted longer than 35 hours. (2)",
+          fig: joined([{ pts: [[0, 0], [10, 8], [20, 24], [30, 52], [40, 70], [50, 80]] }], { x: [0, 54], y: [0, 88], xl: "battery life x (hours)", yl: "cumulative frequency", xt: [10, 20, 30, 40, 50], yt: [8, 24, 40, 52, 60, 70, 80] }),
+          steps: [["(a) At 40 the graph gives about 26 hours.", "B1", "Between 25 and 27"],
+            ["(b) $Q_1$ at 20 is about 17.5 and $Q_3$ at 60 is about 34.5", "M1", "Reads at $\\frac{n}{4}$ and $\\frac{3n}{4}$"],
+            ["IQR $\\approx 34.5 - 17.5 = 17$ hours", "A1", "Allow 16 to 18"],
+            ["(c) At 35 hours the cumulative frequency is 61", "M1", "Halfway between 52 and 70"],
+            ["$80 - 61 = 19$ phones", "A1", "Subtracts from the total"]] },
+        { v: "B", t: "Compare two frequency polygons", m: 3,
+          q: "The frequency polygons show the marks of 60 students in Paper 1 and in Paper 2 of a test. (a) State, with a reason, which paper the students found harder. (2) (b) State why polygons are more useful here than two histograms. (1)",
+          fig: joined([{ pts: [[5, 4], [15, 14], [25, 22], [35, 15], [45, 5]], name: "Paper 1", lab: [14, 20] }, { pts: [[5, 1], [15, 5], [25, 12], [35, 24], [45, 18]], name: "Paper 2", lab: [43, 24] }], { x: [0, 52], y: [0, 28], xl: "mark", yl: "frequency", xt: [5, 15, 25, 35, 45], yt: [5, 10, 15, 20, 25] }),
+          steps: [["(a) Paper 1's polygon lies further to the left, with its peak at 25 against 35 for Paper 2.", "M1", "A comparison of position"],
+            ["So marks were typically lower on Paper 1: it was harder.", "A1", "The conclusion in context"],
+            ["(b) Two polygons can be drawn on the same axes and still be read; two histograms would overlap.", "B1", "Comparison is what a polygon is for"]] },
+        { v: "C", t: "Percentiles from a cumulative table", m: 4,
+          q: "The heights, $h$ cm, of 200 sunflowers are summarised in the table.\n\n| Height | $h < 120$ | $h < 140$ | $h < 150$ | $h < 160$ | $h < 180$ |\n|---|---|---|---|---|---|\n| Cumulative frequency | 10 | 45 | 110 | 160 | 200 |\n\n(a) Find the number of sunflowers with $140 \\le h < 160$. (1) (b) Use linear interpolation to estimate the 90th percentile, and explain what it tells you. (3)",
+          steps: [["(a) $160 - 45 = 115$", "B1", "Difference of two cumulative frequencies"],
+            ["(b) Position $0.9 \\times 200 = 180$, in the class 160 to 180: $160 + \\frac{180 - 160}{40} \\times 20$", "M1", "The fraction of the class"],
+            ["$= 170$ cm", "A1", "cao"],
+            ["About 10% of the sunflowers are taller than 170 cm.", "B1", "Or 90% are shorter than 170 cm"]] }
+      ]
+    }],
+    practice: [
+      [1, 3, "The times, $t$ seconds, for which 105 people can balance on one leg are grouped as $0 \\le t < 2$ (6 people), $2 \\le t < 5$ (27), $5 \\le t < 8$ (36), $8 \\le t < 12$ (24) and $12 \\le t < 20$ (12). Calculate the five frequency densities and state the modal class.", ["M1: frequency divided by class width for at least two classes", "A1: 3, 9, 12, 6 and 1.5", "B1: $5 \\le t < 8$ (the greatest frequency density)"], { arch: "m.histograms" }],
+      [1, 2, "State two pieces of information that a box plot shows but a frequency polygon does not show directly.", ["B1: the median", "B1: the quartiles (or interquartile range), or any outliers"], { arch: "m.box-plots" }],
+      [2, 5, "A histogram is drawn for the masses, $m$ grams, of some potatoes. The class $40 \\le m < 45$ contains 14 potatoes and is represented by a bar 2 cm wide and 3.5 cm high.", [], { parts: [
+        [3, "The class $45 \\le m < 60$ contains 33 potatoes. Find the width and height of its bar.", ["B1: width $= 6$ cm", "M1: 1 potato is $\\frac{7}{14} = 0.5$ cm², so area $= 33 \\times 0.5 = 16.5$ cm²", "A1: height $= 2.75$ cm"]],
+        [2, "The bar for $60 \\le m < 70$ is 4.5 cm high. Find the number of potatoes in this class.", ["M1: area $= 4 \\times 4.5 = 18$ cm², divided by 0.5", "A1: 36"]]
+      ], arch: "m.histograms" }],
+      [2, 5, "The box plots show the times, in minutes, that a bus was late on weekdays and at weekends.", [], { parts: [
+        [2, "Compare the two distributions.", ["B1: the weekday median (6) is greater than the weekend median (3), so the bus is typically later on weekdays", "B1: the weekday IQR (7) is greater than the weekend IQR (3), so weekday lateness is more variable"]],
+        [2, "Describe the skewness for weekdays, giving a reason.", ["M1: compares $6 - 4 = 2$ with $11 - 6 = 5$", "A1: positive skew"]],
+        [1, "Write down the percentage of weekdays on which the bus was more than 11 minutes late.", ["B1: 25%"]]
+      ], arch: "m.box-plots", fig: boxes([{ min: 0, q1: 4, med: 6, q3: 11, max: 20, lab: "Weekdays" }, { min: 0, q1: 2, med: 3, q3: 5, max: 8, lab: "Weekends" }], { x: [-1, 21], xl: "minutes late", xt: [0, 2, 4, 6, 8, 11, 20] }) }],
+      [2, 4, "The cumulative frequency graph shows the ages, $x$ years, of the 80 members of a choir.", [], { parts: [
+        [2, "Estimate the interquartile range of the ages.", ["M1: reads the graph at 20 and at 60", "A1: about $60 - 36 = 24$ years (allow 22 to 26)"]],
+        [2, "Estimate the percentage of members aged over 65.", ["M1: reads about 66 at $x = 65$ and finds $80 - 66 = 14$", "A1: $\\frac{14}{80} = 17.5\\%$ (allow 16% to 19%)"]]
+      ], arch: "m.cumulative-frequency", fig: joined([{ pts: [[20, 0], [30, 14], [40, 24], [50, 42], [60, 60], [70, 72], [80, 80]] }], { x: [15, 85], y: [0, 88], xl: "age x (years)", yl: "cumulative frequency", xt: [20, 30, 40, 50, 60, 70, 80], yt: [10, 20, 30, 40, 50, 60, 70, 80] }) }],
+      [2, 3, "For a set of 48 marks, a student plots cumulative frequency against the midpoint of each class and joins the points. Explain what is wrong, and describe the effect this has on the estimate of the median.", ["B1: cumulative frequency must be plotted at the upper class boundary (it counts the values BELOW that boundary)", "M1: every point is too far to the left", "A1: so the median read from the graph is too small"], { arch: "m.cumulative-frequency" }],
+      [3, 8, "A histogram of the daily profits, $x$ hundred pounds, of a café over 128 days is modelled by the frequency density curve $y = k(x - 1)(9 - x)$, $1 \\le x \\le 9$.", [], { parts: [
+        [4, "Use algebraic integration to show that $k = \\frac{3}{2}$. Solutions relying entirely on calculator technology are not acceptable.", ["M1: expands to $-x^2 + 10x - 9$ and sets $k\\int_1^9 (-x^2 + 10x - 9)\\,dx = 128$", "M1: integrates to $-\\frac{x^3}{3} + 5x^2 - 9x$ (at least two terms correct)", "A1: $81 - \\left(-\\frac{13}{3}\\right) = \\frac{256}{3}$", "A1*: $k = 128 \\times \\frac{3}{256} = \\frac{3}{2}$ (cso)"]],
+        [1, "Write down the median daily profit according to the model, giving a reason.", ["B1: £500, as the curve is symmetrical about $x = 5$"]],
+        [2, "Estimate the number of days on which the profit was more than £700.", ["M1: $\\frac{3}{2}\\int_7^9 (-x^2 + 10x - 9)\\,dx$", "A1: 20"]],
+        [1, "Give one limitation of the model.", ["B1: it gives no chance of a profit below £100 or above £900 (or of a loss)"]]
+      ], arch: "m.histograms" }],
+      [3, 8, "The histogram for the times, $T$ minutes, that visitors spent in a shop has these frequency densities, where $p$ is a constant.\n\n| Time | 0–10 | 10–20 | 20–25 | 25–40 | 40–60 |\n|---|---|---|---|---|---|\n| Frequency density | 0.8 | 2.6 | $p$ | 1.2 | 0.4 |\n\nThe probability that a visitor chosen at random spent less than 20 minutes in the shop is 0.4.", [], { parts: [
+        [3, "Find the value of $p$.", ["M1: the frequencies are 8, 26, $5p$, 18 and 8, a total of $60 + 5p$", "M1: $\\frac{34}{60 + 5p} = 0.4$", "A1: $p = 5$"]],
+        [3, "Estimate the probability that a visitor spent between 15 and 30 minutes in the shop.", ["M1: $5 \\times 2.6 + 25 + 5 \\times 1.2$", "M1: divides their 44 by their 85", "A1: 0.518 (awrt)"]],
+        [2, "Use linear interpolation to estimate the median time.", ["M1: $20 + \\frac{42.5 - 34}{25} \\times 5$", "A1: 21.7 minutes"]]
+      ], arch: "m.histograms" }]
+    ]
+  };
+
+  /* ================= S2.2 Scatter diagrams, regression and correlation ================= */
+  L["S2.2"] = {
+    archetypes: [{
+      id: "m.correlation",
+      rules: ["\"Describe\" wants the type: positive, negative or none, with strong or weak if asked. \"Interpret\" wants a sentence in context: as … increases, … tends to …",
+        "The explanatory variable is the one that is controlled or that influences the other. It goes on the horizontal axis.",
+        "Correlation does not show causation: both variables may depend on a third.",
+        "$r$ measures how close the points lie to a STRAIGHT line. $r = \\pm 1$ means exactly on one.",
+        "If the points form separate groups, say so: one line for all of them is not suitable."],
+      traps: [{ text: "Writing \"negative skew\" for negative correlation." },
+        { text: "Interpreting correlation as \"$x$ causes $y$ to rise\". Say \"tends to\"." },
+        { text: "Swapping the variables. The response is what you want to predict." }],
+      variations: [
+        { v: "A", t: "Describe and interpret", m: 3,
+          q: "The scatter diagram shows the age, $a$ years, and the resale price, £$p$ thousand, of nine second-hand cars of the same model. (a) Describe the correlation. (1) (b) Interpret the correlation in context. (1) (c) State, with a reason, which is the explanatory variable. (1)",
+          fig: scatter([[3, 19], [5, 18], [6, 15.5], [8, 16], [10, 13], [12, 12.5], [13, 10], [15, 10.5], [18, 7]], { x: [0, 20], y: [0, 22], xl: "age a (years)", yl: "price p (£ thousand)", xt: [5, 10, 15], yt: [5, 10, 15, 20] }),
+          steps: [["(a) Strong negative correlation.", "B1", "Negative is the mark"],
+            ["(b) As the age of a car increases, its resale price tends to fall.", "B1", "Both variables, in words"],
+            ["(c) Age, because the price depends on the age and not the other way round.", "B1", "Variable and reason together"]] },
+        { v: "B", t: "Correlation without causation", m: 3,
+          q: "For 60 towns, a journalist finds a product moment correlation coefficient of 0.87 between the number of dentists and the number of car accidents in a year. She writes, \"More dentists lead to more accidents.\" (a) Explain what the value 0.87 shows. (1) (b) Comment on the journalist's claim, suggesting a better explanation. (2)",
+          steps: [["(a) There is strong positive (linear) correlation: towns with more dentists tend to have more accidents.", "B1", "Strength and direction, or the context sentence"],
+            ["(b) The claim is not justified: correlation does not imply causation.", "B1", "A clear verdict"],
+            ["Both numbers depend on the population of the town. A larger town has more dentists and more cars.", "B1", "A sensible third variable"]] },
+        { v: "C", t: "Two groups on one diagram", m: 4,
+          q: "The scatter diagram shows the length, $x$ cm, and the mass, $y$ grams, of 12 fish caught in a lake. The fish are of two species. (a) Describe the correlation shown by all 12 points taken together. (1) (b) Explain why one regression line for all 12 points would not be suitable. (2) (c) Suggest how the data should be analysed. (1)",
+          fig: scatter([[2, 31], [3, 34], [4, 36], [5, 37], [6, 41], [7, 42], [9, 12], [10, 14], [11, 15], [12, 19], [13, 20], [14, 23]], { x: [0, 16], y: [0, 48], xl: "length x (cm)", yl: "mass y (g)", xt: [2, 4, 6, 8, 10, 12, 14], yt: [10, 20, 30, 40] }),
+          steps: [["(a) Negative correlation.", "B1", "The overall pattern only"],
+            ["(b) The points form two separate groups,", "B1", "What the diagram shows"],
+            ["and within each group the mass INCREASES with length, which a single falling line would hide.", "B1", "Why it matters"],
+            ["(c) Separate the two species and find a regression line for each.", "B1", "Treat the sections as different populations"]] },
+        { v: "D", t: "Is a straight line suitable?", m: 3,
+          q: "A cyclist's power, $W$ watts, was recorded at speeds, $v$ m s⁻¹, from 2 to 14. The scatter diagram rises slowly at first and then more and more steeply. The product moment correlation coefficient is 0.94. (a) A student says that because 0.94 is close to 1 a linear model must be the best one. Explain why he is wrong. (2) (b) State how you could test whether a model of the form $W = av^n$ fits the data. (1)",
+          steps: [["(a) The scatter diagram shows a curve: the points bend away from a straight line in a regular way.", "B1", "Uses the diagram"],
+            ["A high value of $r$ shows that a line is a fairly good fit, but a non-linear model could fit better.", "B1", "What $r$ does not tell you"],
+            ["(b) Plot $\\log W$ against $\\log v$ and see whether the points lie close to a straight line.", "B1", "Or find the correlation coefficient of the logs"]] }
+      ]
+    }, {
+      id: "m.regression-line", title: "Interpret and use a regression line", match: "regression",
+      rules: ["Gradient: \"for each extra 1 [unit of $x$], [$y$] increases or decreases by [number] [units], on average\".",
+        "Intercept: the value of $y$ when $x = 0$. Say whether $x = 0$ is inside the data.",
+        "Units of a gradient: units of $y$ per unit of $x$.",
+        "A prediction inside the range of the data (interpolation) is reliable if the correlation is strong. Outside it (extrapolation) it is not.",
+        "A line of $y$ on $x$ predicts $y$ from $x$, never $x$ from $y$."],
+      traps: [{ text: "Interpreting a gradient with no number. The value has to appear in the sentence." },
+        { text: "Writing \"extrapolation\" with no range. Say which values the data covered." }],
+      variations: [
+        { v: "A", t: "Interpret the gradient and the intercept", m: 3,
+          q: "A café records the number of hot drinks sold, $d$, and the midday temperature, $t$ °C, on 40 days when $4 \\le t \\le 26$. The regression line is $d = 412 - 9.6t$. (a) Interpret the value 9.6 in this context. (1) (b) Interpret the value 412 in this context, and comment on its reliability. (2)",
+          steps: [["(a) For each 1 °C rise in the midday temperature, about 9.6 fewer hot drinks are sold, on average.", "B1", "Number, direction and context"],
+            ["(b) 412 is the number of hot drinks the line predicts for a day when the midday temperature is 0 °C.", "B1", "$t = 0$ in words"],
+            ["0 °C is below the lowest temperature in the data (4 °C), so this is extrapolation and may not be reliable.", "B1", "Verdict with the range"]] },
+        { v: "B", t: "Predictions you can trust and those you cannot", m: 5,
+          q: "For the café with regression line $d = 412 - 9.6t$, based on days with $4 \\le t \\le 26$: (a) estimate the number of hot drinks sold when the midday temperature is 15 °C, and comment on the reliability of your estimate. (2) (b) Explain what is wrong with using the line for a day at 45 °C. (2) (c) The owner wants to estimate the temperature on a day when 250 hot drinks were sold. Explain why she should not use this line. (1)",
+          steps: [["(a) $d = 412 - 9.6 \\times 15 = 268$", "B1", "cao"],
+            ["15 is within $4 \\le t \\le 26$, so this is interpolation and should be reliable.", "B1", "Reason and verdict"],
+            ["(b) 45 °C is outside the range of the data, so this is extrapolation.", "B1", "Names the problem"],
+            ["The line gives $412 - 9.6 \\times 45 = -20$, and a negative number of drinks is impossible.", "B1", "Shows the model fails there"],
+            ["(c) It is the regression line of $d$ on $t$, so it should be used only to predict $d$ from $t$.", "B1", "The direction of the prediction"]] },
+        { v: "C", t: "Change over an interval, with units", m: 3,
+          q: "The mass, $m$ grams, of a seedling after four weeks and the amount of feed it was given, $f$ mg, are modelled by $m = 18.5 + 0.64f$ for $10 \\le f \\le 50$. (a) State the units of the gradient. (1) (b) One seedling is given 15 mg more feed than another. Use the model to estimate the difference in their masses. (2)",
+          steps: [["(a) Grams per milligram (g mg⁻¹).", "B1", "$y$-units per $x$-unit"],
+            ["(b) $0.64 \\times 15$", "M1", "The gradient times the change: the 18.5 cancels"],
+            ["$= 9.6$ grams", "A1", "The one given more feed is heavier"]],
+          trap: "$18.5 + 0.64 \\times 15 = 28.1$ is a mass, not a difference in mass." },
+        { v: "D", t: "Build the line from facts", m: 4,
+          q: "The temperature, $T$ °C, of the water in a lake is modelled by $T = a + bd$, where $d$ metres is the depth and $0 \\le d \\le 30$. On average the temperature falls by 1.8 °C for each extra 4 m of depth, and at a depth of 10 m it is 13.5 °C. (a) Find the values of $a$ and $b$. (3) (b) Interpret the value of $a$. (1)",
+          steps: [["(a) $b = -\\frac{1.8}{4} = -0.45$", "B1", "Negative: the temperature falls"],
+            ["$13.5 = a - 0.45 \\times 10$", "M1", "Uses the known point with their $b$"],
+            ["$a = 18$", "A1", "So $T = 18 - 0.45d$"],
+            ["(b) The model gives 18 °C as the temperature at the surface of the lake.", "B1", "$d = 0$ is in the range, so this makes sense"]] }
+      ]
+    }, {
+      id: "m.log-model", title: "A line between logarithms: find the curve", match: "log coding|change of variable|logarithm",
+      rules: ["$y = ax^n$ gives $\\log y = \\log a + n\\log x$: plot $\\log y$ against $\\log x$. The gradient is $n$, the intercept is $\\log a$.",
+        "$y = kb^x$ gives $\\log y = \\log k + x\\log b$: plot $\\log y$ against $x$. The gradient is $\\log b$, the intercept is $\\log k$.",
+        "To undo $\\log_{10}$, raise 10 to the power. $10^{p + q} = 10^p \\times 10^q$, so the constant multiplies.",
+        "Keep the unrounded constants for a prediction, and quote $a$, $b$ or $k$ to 3 significant figures."],
+      traps: [{ text: "Writing $10^{c + mx}$ as $10^c + 10^{mx}$." },
+        { text: "Giving the intercept itself as $a$ instead of $10^{\\text{intercept}}$." }],
+      variations: [
+        { v: "A", t: "A power law, $y = ax^n$", m: 4,
+          q: "The power output, $P$ kilowatts, of a wind turbine and the wind speed, $v$ m s⁻¹, are coded with $x = \\log_{10} v$ and $y = \\log_{10} P$. The regression line is $y = 0.35 + 2.9x$. (a) Show that $P = av^n$, stating the values of $a$ and $n$. (3) (b) Estimate the power output when $v = 8$. (1)",
+          steps: [["(a) $\\log_{10} P = 0.35 + 2.9\\log_{10} v = 0.35 + \\log_{10} v^{2.9}$", "M1", "Substitutes the coding and uses the power law"],
+            ["$P = 10^{0.35} \\times v^{2.9}$", "M1", "Raises 10 to both sides, the terms becoming a product"],
+            ["$a = 2.24$ (3 s.f.), $n = 2.9$", "A1", "Both values"],
+            ["(b) $P = 10^{0.35} \\times 8^{2.9} = 931$ kilowatts", "B1", "awrt 930 (2.24 gives 932)"]] },
+        { v: "B", t: "Exponential decay, $y = kb^x$", m: 5,
+          q: "The value, £$V$, of a machine $t$ months after it was bought is coded by $y = \\log_{10} V$. For $0 \\le t \\le 24$ the regression line of $y$ on $t$ is $y = 4.26 - 0.052t$. (a) Find $V$ in terms of $t$, in the form $V = kb^t$. (3) (b) Interpret your values of $k$ and $b$. (2)",
+          steps: [["(a) $V = 10^{4.26 - 0.052t}$", "M1", "Undoes the logarithm"],
+            ["$= 10^{4.26} \\times \\left(10^{-0.052}\\right)^t$", "M1", "Splits into a constant and a base to the power $t$"],
+            ["$V = 18\\,200 \\times 0.887^t$", "A1", "Both to 3 s.f."],
+            ["(b) $k$: the model gives a value of about £18 200 when the machine was new.", "B1", "$t = 0$"],
+            ["$b$: each month the machine keeps 88.7% of its value, so it loses about 11.3% a month.", "B1", "A multiplier, not £0.887"]] },
+        { v: "C", t: "From two points on the line", m: 6,
+          q: "The mass, $m$ grams, and the length, $L$ cm, of a type of fish are related by $m = aL^n$. The graph of $\\log_{10} m$ against $\\log_{10} L$ is a straight line through $(0.6, 0.11)$ and $(1.4, 2.51)$. (a) Find the values of $n$ and $a$. (4) (b) Estimate the mass of a fish of length 12 cm. (1) (c) Comment on the reliability of your estimate, given that the fish measured were between 5 cm and 20 cm long. (1)",
+          steps: [["(a) $n = \\frac{2.51 - 0.11}{1.4 - 0.6}$", "M1", "The gradient is $n$"],
+            ["$n = 3$", "A1", "cao"],
+            ["$0.11 = \\log_{10} a + 3 \\times 0.6 \\Rightarrow \\log_{10} a = -1.69$", "M1", "Uses a point to find the intercept"],
+            ["$a = 10^{-1.69} = 0.0204$", "A1", "awrt 0.0204"],
+            ["(b) $m = 10^{-1.69} \\times 12^3 = 35.3$ grams", "B1", "awrt 35.3"],
+            ["(c) 12 cm is within the range of lengths measured, so the estimate should be reliable.", "B1", "Interpolation"]] }
+      ]
+    }],
+    practice: [
+      [1, 2, "For 15 weather stations the product moment correlation coefficient between height above sea level and mean annual temperature is $-0.82$. Describe the correlation, and interpret it in context.", ["B1: (strong) negative correlation", "B1: stations that are higher above sea level tend to have lower mean annual temperatures"], { arch: "m.correlation" }],
+      [1, 3, "A printer charges for leaflets. For orders of 100 to 1000 leaflets, the regression line of the cost, £$C$, on the number of leaflets, $n$, is $C = 14.2 + 0.085n$.", [], { parts: [
+        [1, "Interpret the gradient.", ["B1: each extra leaflet costs £0.085 (8.5p) more, on average"]],
+        [1, "Interpret the intercept.", ["B1: a fixed charge of £14.20, before any leaflets are printed"]],
+        [1, "Estimate the cost of 300 leaflets.", ["B1: £39.70"]]
+      ], arch: "m.regression-line" }],
+      [2, 5, "A teacher records the number of hours, $h$, that each of 12 students slept and the number of errors, $e$, they made in a typing test the next morning. The hours of sleep ranged from 4 to 9. The regression line of $e$ on $h$ is $e = 31.5 - 2.7h$.", [], { parts: [
+        [1, "State, with a reason, which variable is the response variable.", ["B1: the number of errors, because it is thought to depend on the hours of sleep"]],
+        [2, "Estimate the number of errors for a student who slept 7 hours, and comment on the reliability of the estimate.", ["B1: $31.5 - 18.9 = 12.6$, so about 13 errors", "B1: 7 is within the data (4 to 9), so it is interpolation and should be reliable"]],
+        [2, "Explain why the model cannot be correct for a student who slept 12 hours.", ["B1: 12 is outside the range of the data, so this is extrapolation", "B1: it gives $31.5 - 32.4 = -0.9$, a negative number of errors"]]
+      ], arch: "m.regression-line" }],
+      [2, 3, "The diagram shows the engine size and the fuel consumption of nine vehicles: six cars and three motorcycles, which are the three points on the left. A student finds a correlation coefficient of $-0.42$ for all nine points and concludes that engine size has little to do with fuel consumption. Comment on this conclusion.", ["B1: the points form two distinct groups, the motorcycles and the cars", "B1: for the cars alone there is strong negative correlation", "B1: so the conclusion is not justified; the two types of vehicle should be considered separately"], { arch: "m.correlation", fig: scatter([[0.4, 24], [0.6, 22], [0.8, 19], [1.2, 27], [1.5, 24.5], [1.8, 22.5], [2.2, 18.5], [2.6, 16], [3, 12]], { x: [0, 3.4], y: [0, 32], xl: "engine size (litres)", yl: "fuel consumption (km per litre)", xt: [0.5, 1, 1.5, 2, 2.5, 3], yt: [10, 20, 30] }) }],
+      [2, 5, "The number of members, $N$, of an online group $t$ days after it started is modelled by $N = kb^t$. A plot of $\\log_{10} N$ against $t$ for $0 \\le t \\le 30$ gives the regression line $\\log_{10} N = 1.35 + 0.018t$.", [], { parts: [
+        [3, "Find the values of $k$ and $b$ to 3 significant figures.", ["M1: $N = 10^{1.35 + 0.018t}$", "M1: $N = 10^{1.35} \\times \\left(10^{0.018}\\right)^t$", "A1: $k = 22.4$ and $b = 1.04$"]],
+        [2, "Find the number of days the model predicts for the group to reach 100 members, and state whether this prediction is reliable.", ["B1: $2 = 1.35 + 0.018t \\Rightarrow t = 36.1$, so about 36 or 37 days", "B1: not reliable, as this is outside $0 \\le t \\le 30$"]]
+      ], arch: "m.log-model" }],
+      [2, 3, "A newspaper reports that children who own more books score higher marks in reading tests, and says that every child should be given ten books \"to raise their marks\". Comment on this, using the idea of correlation.", ["B1: the report shows a (positive) correlation between the number of books and the marks", "B1: correlation does not imply causation, so giving books need not raise marks", "B1: a sensible third factor, e.g. children with more books may have parents who read with them more often"], { arch: "m.correlation" }],
+      [3, 7, "A shop records the price, £$x$, of a game and the number, $y$, sold each week, for prices from £10 to £60. The data are coded with $X = \\log_{10} x$ and $Y = \\log_{10} y$. The product moment correlation coefficient between $x$ and $y$ is $-0.81$ and between $X$ and $Y$ it is $-0.99$. The regression line is $Y = 2.88 - 0.41X$.", [], { parts: [
+        [1, "Explain what the two correlation coefficients suggest about the relationship between $x$ and $y$.", ["B1: the logs lie much closer to a straight line, so a power law $y = ax^n$ is a better model than a linear one"]],
+        [3, "Find $y$ in the form $y = ax^n$.", ["M1: $\\log_{10} y = 2.88 + \\log_{10} x^{-0.41}$", "M1: $y = 10^{2.88} \\times x^{-0.41}$", "A1: $y = 759x^{-0.41}$ (awrt 759)"]],
+        [2, "The price of a game is doubled. Find the percentage decrease in the number sold, according to the model.", ["M1: multiplies by $2^{-0.41}$ ($= 0.7526\\ldots$)", "A1: a 24.7% decrease (awrt 25%)"]],
+        [1, "The manager uses the model to predict the sales of a game priced at £2. Comment on this.", ["B1: £2 is outside the range £10 to £60, so this is extrapolation and may be unreliable"]]
+      ], arch: "m.log-model" }],
+      [3, 7, "Two taxi firms operate in a town. For journeys from 2 km to 15 km, the regression line of the fare, £$F$, on the distance, $s$ km, is $F = 3.20 + 1.45s$ for firm A and $F = 5.00 + 1.20s$ for firm B.", [], { parts: [
+        [2, "Interpret the two gradients to compare the firms.", ["B1: firm A charges £1.45 and firm B £1.20 for each extra kilometre, on average", "B1: so firm A's fares rise more quickly with distance"]],
+        [3, "Find the distance for which the two models give the same fare, and state which firm is cheaper for longer journeys.", ["M1: $3.20 + 1.45s = 5.00 + 1.20s$", "A1: $s = 7.2$ km", "A1: firm B is cheaper for journeys longer than 7.2 km"]],
+        [2, "Amir says that the models show how much an 80 km journey to the airport costs with each firm. Give two reasons why he may be wrong.", ["B1: 80 km is far outside the range 2 km to 15 km, so it is extrapolation", "B1: a regression line gives an average, so a particular fare may differ / there may be a fixed fare to the airport"]]
+      ], arch: "m.regression-line" }]
     ]
   };
 
