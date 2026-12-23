@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**23 Dec 2026 (newest): kos-companions-1 RELEASED** (main 174095b1 + docs, tag kos-companions-1, immutable https://51fa5047.kurenai-os.pages.dev, gate 246, boot JS 5,209,537 B). Every exam's full Companion, Mind Y1, Code D2 + D3, Japanese lessons lazy. New suites from 267. The user then put T5 (to discuss first), Mind P1/X3 and Japanese F3–F6 on the backlog. feat/phase-6 still waits for the user's W10 checklist. smoke75 takes ~700 s alone.
+**23 Dec 2026 (newest): kos-companions-1 RELEASED** (main 174095b1 + docs, tag kos-companions-1, immutable https://51fa5047.kurenai-os.pages.dev, gate 246, boot JS 5,209,537 B). Every exam's full Companion, Mind Y1, Code D2 + D3, Japanese lessons lazy. New suites from 267. The user then put T5 on hold (no storage for Unity) and Mind P1/X3 and Japanese F3–F6 on the backlog. feat/phase-6 still waits for the user's W10 checklist. smoke75 takes ~700 s alone.
 
 **22 Dec 2026 (earlier): kos-inksync-1 RELEASED** (main c699ed93 + docs, tag kos-inksync-1, immutable https://c06a26f3.kurenai-os.pages.dev, gate 240). Handwriting sync looped: Postgres jsonb reorders keys, so never compare a cloud record as JSON text. New suites from 261. A new worktree needs js/env.local.js and assets/code/runtime + python copied in (smoke75/76, deploy). Open: a doc's `logged`/`item`/`marks` do not sync. Baseline to check the fix on the live account: kos_ink upserts 125,609 calls at 22 Dec 22:39 (Supabase > Query Performance); should barely rise once every device has updated.
 

@@ -4,7 +4,7 @@
 - [IT units sitting](it-units-sitting.md) — still to do F201 and F206 (NEA); done F200/F202/F204 (F204 by 2026-10-28); never F203/F205
 - [CS Paper 2 depth](cs-paper2-depth.md) — worktree feat/cs-p2-depth; all 88 Paper 2 leaves; released with Paper 1 (87ee60c); per-section pipeline
 - [CS Paper 1 + NEA](cs-paper1-nea.md) — branch feat/cs-p1-nea; NEA companion done (a06b106); Paper 1 + NEA + Paper 2 RELEASED 2026-10-02 (87ee60c, kos-cs-depth-1)
-- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D3 all RELEASED (D2/D3 in kos-companions-1); next T5, to DISCUSS with the user first
+- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D3 all RELEASED (D2/D3 in kos-companions-1); T5 ON HOLD (no storage for Unity); D4–D6 next in the order
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 on the backlog
 - [Branch and release state](project-branch-and-release-state.md) — prod kos-companions-1 (23 Dec); Phase 6 built on feat/phase-6, waiting for the user's device check (no deploy)

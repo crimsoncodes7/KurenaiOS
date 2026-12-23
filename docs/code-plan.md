@@ -322,7 +322,7 @@ backticks (smoke116, 138 and 221).
 | **T9 Theory of computation**: discrete maths, automata and regular languages, grammars and parsing, **building an interpreter for a small language in C#**, computability and complexity (links to AQA 4.4) | 12 | S | In-app |
 
 **T5, lesson by lesson (a proposal of 23 December 2026: nothing is written, and
-it is to be talked through with the user first).** Five parts:
+the user put it on hold that day: no storage for Unity).** Five parts:
 
 - **T5A Motion** (in the app) — T5.1 Bouncing ball (the taster) · T5.2 The
   game loop and delta time · T5.3 Vectors in code · T5.4 Speed, acceleration
