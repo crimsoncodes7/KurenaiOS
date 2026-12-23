@@ -2371,7 +2371,8 @@ Console.WriteLine($"the second smallest: {queue.Dequeue()}             a heap");
       ] },
       page("Core idea"),
       { ul: [
-        "D3.1 gave you five moves. Say them **aloud**, or write them down, in this order:",
+        "D3.1 gave you five moves. Here they are again, with the pattern first. Say them **aloud**, or write them down, in this order." ] },
+      { ol: [
         "**Pattern.** Which words are clues? Name a method before you type anything.",
         "**Slow answer.** The most obvious thing that is right. **Cost.** Count it.",
         "**Waste.** What is worked out twice, or looked at for nothing?",
