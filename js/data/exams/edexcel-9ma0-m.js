@@ -1607,4 +1607,140 @@
     ]
   };
 
+  /* ================= M8.6 Friction ================= */
+  L["M8.6"] = {
+    archetypes: [
+      { id: "m.inclined-plane",
+        rules: [
+          "Resolve along the plane and at right angles to it. Weight: $mg\\sin\\alpha$ down the plane, $mg\\cos\\alpha$ into it.",
+          "At right angles to the plane there is no acceleration, so this equation gives $R$. Include every force that is not along the plane.",
+          "Moving: friction is $\\mu R$ and acts AGAINST the direction of motion: down the plane on the way up, up the plane on the way down.",
+          "Along the plane: $F = ma$. If the particle turns round, friction changes direction, so find a new $a$.",
+          "With $\\tan\\alpha = \\frac{3}{4}$ use $\\sin\\alpha = \\frac{3}{5}$, $\\cos\\alpha = \\frac{4}{5}$. For a particle sliding under its weight alone, the mass cancels."],
+        traps: [
+          {text: "Writing $R = mg$, or $R = mg\\cos\\alpha$ when another force has a part at right angles to the plane."},
+          {text: "Using the same acceleration going up and coming down a rough plane."},
+          {text: "Assuming that a particle slides back down. It only does so if $mg\\sin\\alpha > \\mu mg\\cos\\alpha$, that is, $\\tan\\alpha > \\mu$."}],
+        variations: [
+          { v: "A", t: "Released from rest, slides down", m: 8,
+            q: "A box is released from rest on a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{7}{24}$. The coefficient of friction between the box and the plane is $\\frac{1}{8}$. The box is modelled as a particle and slides down a line of greatest slope. Find (a) the acceleration of the box, (6) (b) the distance the box slides in the first 2.5 seconds. (2)",
+            steps: [
+              ["(a) $R = mg\\cos\\alpha$", "B1", "At right angles to the plane", {w: 440, h: 215, items: [{poly: [[40, 190], [400, 190], [400, 85]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 190, 36, 0, 16.3], label: "α", c: "accent3"}, {poly: [[203.2, 142.4], [251.2, 128.4], [242.2, 97.7], [194.2, 111.7]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[218.2, 104.7], [204.8, 58.6]], c: "text2", w: 2.2}, {text: [200.6, 46.1], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[227.2, 135.4], [227.2, 187.4]], c: "accent2", w: 2.2}, {text: [227.2, 200.4], t: "mg", c: "accent2", size: 12.5, b: true}, {vec: [[246.7, 113], [292.8, 99.6]], c: "danger", w: 2.2}, {text: [307.2, 96], t: "F", c: "danger", size: 12.5, b: true}, {vec: [[177.6, 108.2], [139.2, 119.4]], c: "muted", w: 1.6}, {text: [162, 101.3], t: "a", c: "muted", size: 12, i: true}], cap: "Moving down, so friction acts up the plane."}],
+              ["$F = \\frac{1}{8}mg\\cos\\alpha$", "M1", "Sliding, so $F = \\mu R$"],
+              ["$mg\\sin\\alpha - \\frac{1}{8}mg\\cos\\alpha = ma$", "M1 A1", "Down the plane positive"],
+              ["$a = g\\left(\\frac{7}{25} - \\frac{1}{8} \\times \\frac{24}{25}\\right)$", "M1", "7, 24, 25 triangle"],
+              ["$= 1.6$ m s$^{-2}$", "A1", "1.6 or 1.57"],
+              ["(b) $s = \\frac{1}{2} \\times 1.568 \\times 2.5^2$", "M1", ""],
+              ["$= 4.9$ m", "A1", ""]] },
+          { v: "B", t: "Projected up, then slides back", m: 11,
+            q: "A particle is projected with speed 7 m s$^{-1}$ up a line of greatest slope of a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\sin\\alpha = \\frac{3}{5}$. The coefficient of friction between the particle and the plane is $\\frac{1}{2}$. (a) Find the distance the particle moves up the plane before it comes to rest. (5) (b) Show that the particle then slides back down the plane. (2) (c) Find its speed when it returns to its starting point. (4)",
+            steps: [
+              ["(a) $R = \\frac{4}{5}mg$ and $F = \\frac{1}{2}R = \\frac{2}{5}mg$", "B1", "", {w: 380, h: 245, items: [{poly: [[40, 225], [310, 225], [310, 22.5]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 225, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[155, 138.8], [195, 108.8], [175.8, 83.2], [135.8, 113.2]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[155.8, 98.2], [127, 59.8]], c: "text2", w: 2.2}, {text: [118, 49.3], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[175, 123.8], [175, 178.8]], c: "accent2", w: 2.2}, {text: [175, 191.8], t: "mg", c: "accent2", size: 12.5, b: true}, {vec: [[145.4, 126], [107, 154.8]], c: "danger", w: 2.2}, {text: [95, 162.6], t: "F", c: "danger", size: 12.5, b: true}], cap: "Moving up: friction acts down the plane."}],
+              ["Up the plane: $-\\frac{3}{5}mg - \\frac{2}{5}mg = ma$", "M1 A1", "Both forces act down the plane"],
+              ["$a = -g$", "A1", "$-9.8$"],
+              ["$0 = 7^2 - 2 \\times 9.8s$, $s = 2.5$ m", "A1", ""],
+              ["(b) At rest: part of the weight down the plane $\\frac{3}{5}mg$; greatest friction $\\frac{2}{5}mg$", "M1", "Compare the two"],
+              ["$\\frac{3}{5}mg > \\frac{2}{5}mg$, so it slides down", "A1", ""],
+              ["(c) Down the plane: $\\frac{3}{5}mg - \\frac{2}{5}mg = ma$", "M1", "Friction now acts up the plane"],
+              ["$a = \\frac{g}{5} = 1.96$", "A1", ""],
+              ["$v^2 = 2 \\times 1.96 \\times 2.5$", "M1", ""],
+              ["$v = 3.1$ m s$^{-1}$", "A1", "3.1 or 3.13"]],
+            trap: "Using $a = -9.8$ for the way down gives 7 m s$^{-1}$, as if friction had not changed direction." },
+          { v: "C", t: "Pulled up by a rope at an angle to the plane", m: 8,
+            q: "The figure shows a crate of mass 8 kg being pulled up a line of greatest slope of a rough plane inclined at 15° to the horizontal, at a constant speed. The rope is light and makes an angle of 20° with the plane. The coefficient of friction between the crate and the plane is 0.3. Find (a) the tension in the rope, (7) (b) the magnitude of the normal reaction. (1)",
+            fig: {w: 450, h: 200, items: [{poly: [[40, 185], [410, 185], [410, 85.9]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 185, 60, 0, 15], label: "15°", c: "accent3"}, {poly: [[182.4, 146.9], [230.6, 133.9], [222.4, 103], [174.1, 115.9]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [202.4, 124.9], t: "8 kg", c: "text", size: 11.5, b: true}, {vec: [[226.5, 118.5], [292, 72.6]], c: "accent", w: 2.2}, {text: [304.3, 65.1], t: "T", c: "accent", size: 12.5, b: true}, {line: [[226.5, 118.5], [308.6, 96.5]], c: "muted", w: 1, dash: true}, {arc: [226.5, 118.5, 54, 15, 35], label: "20°", c: "accent3"}]},
+            steps: [
+              ["(a) At right angles to the plane: $R + T\\sin 20° = 8g\\cos 15°$", "M1 A1", "The rope lifts a little", {w: 450, h: 215, items: [{poly: [[40, 185], [410, 185], [410, 85.9]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 185, 60, 0, 15], label: "15°", c: "accent3"}, {poly: [[182.4, 146.9], [230.6, 133.9], [222.4, 103], [174.1, 115.9]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[226.5, 118.5], [292, 72.6]], c: "accent", w: 2.2}, {text: [304.3, 65.1], t: "T", c: "accent", size: 12.5, b: true}, {line: [[226.5, 118.5], [308.6, 96.5]], c: "muted", w: 1, dash: true}, {arc: [226.5, 118.5, 54, 15, 35], label: "20°", c: "accent3"}, {vec: [[198.2, 109.5], [185.8, 63.1]], c: "text2", w: 2.2}, {text: [181.9, 50.6], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[206.5, 140.4], [206.5, 190.4]], c: "accent2", w: 2.2}, {text: [206.5, 203.4], t: "8g", c: "accent2", size: 12.5, b: true}, {vec: [[178.2, 131.4], [134.7, 143]], c: "danger", w: 2.2}, {text: [120.3, 146.4], t: "F", c: "danger", size: 12.5, b: true}], cap: "$T$ has a part $T\\sin 20°$ away from the plane, so $R$ is smaller."}],
+              ["Along the plane: $T\\cos 20° = 8g\\sin 15° + F$", "M1 A1", "Constant speed: no resultant force"],
+              ["$F = 0.3R$", "B1", ""],
+              ["$T\\cos 20° = 8g\\sin 15° + 0.3(8g\\cos 15° - T\\sin 20°)$", "dM1", "Removes $R$; depends on both M marks"],
+              ["$T = 41$ N", "A1", "41 or 41.3"],
+              ["(b) $R = 8g\\cos 15° - 41.2\\ldots\\sin 20° = 62$ N", "B1ft", "62 or 61.6"]] },
+          { v: "D", t: "A horizontal force on a slope", m: 8,
+            q: "The figure shows a parcel of mass 4 kg on a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{3}{4}$. A horizontal force of magnitude $P$ newtons acts on the parcel. The coefficient of friction between the parcel and the plane is $\\frac{1}{4}$. The parcel is in equilibrium and on the point of moving UP the plane. Find the value of $P$.",
+            fig: {w: 380, h: 240, items: [{poly: [[80, 220], [320, 220], [320, 40]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [80, 220, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[180, 145], [220, 115], [200.8, 89.4], [160.8, 119.4]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [190.4, 117.2], t: "4 kg", c: "text", size: 11.5, b: true}, {vec: [[105.4, 132.2], [170.4, 132.2]], c: "accent", w: 2.2}, {text: [90.4, 132.2], t: "P", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["At right angles to the plane: $R = 4g\\cos\\alpha + P\\sin\\alpha$", "M1 A1", "$P$ presses the parcel into the plane", {w: 380, h: 240, items: [{poly: [[80, 220], [320, 220], [320, 40]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [80, 220, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[180, 145], [220, 115], [200.8, 89.4], [160.8, 119.4]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[105.4, 132.2], [170.4, 132.2]], c: "accent", w: 2.2}, {text: [90.4, 132.2], t: "P", c: "accent", size: 12.5, b: true}, {vec: [[180.8, 104.4], [149.6, 62.8]], c: "text2", w: 2.2}, {text: [140.6, 52.4], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[200, 130], [200, 182]], c: "accent2", w: 2.2}, {text: [200, 195], t: "4g", c: "accent2", size: 12.5, b: true}, {vec: [[175.2, 138.6], [139.2, 165.6]], c: "danger", w: 2.2}, {text: [128.8, 172.2], t: "F", c: "danger", size: 12.5, b: true}]}],
+              ["Along the plane: $P\\cos\\alpha = 4g\\sin\\alpha + F$", "M1 A1", "About to move up, so friction acts down"],
+              ["$F = \\frac{1}{4}R$", "B1", "Limiting"],
+              ["$\\frac{4}{5}P = \\frac{12g}{5} + \\frac{1}{4}\\left(\\frac{16g}{5} + \\frac{3}{5}P\\right)$", "dM1", ""],
+              ["$0.65P = 3.2g$", "A1", ""],
+              ["$P = 48$", "A1", "48 or 48.2"]],
+            methods: [
+              {name: "Along and at right angles to the plane", when: "Usual choice: friction and $R$ each appear in one equation", lines: [["$R = 4g\\cos\\alpha + P\\sin\\alpha$", "M1 A1"], ["$P\\cos\\alpha = 4g\\sin\\alpha + \\frac{1}{4}R$", "M1 A1 B1"], ["$P = 48.2$", "dM1 A1 A1"]], rec: true},
+              {name: "Horizontal and vertical", when: "Neat here, because $P$ and the weight are horizontal and vertical", lines: [["$R\\cos\\alpha - F\\sin\\alpha = 4g$, so $0.65R = 4g$", "M1 A1 B1"], ["$P = R\\sin\\alpha + F\\cos\\alpha = 0.8R$", "M1 A1 dM1"], ["$P = 48.2$", "A1 A1"]]}] }
+        ] },
+      { id: "m.friction-statics", title: "Will it slip? Friction at rest on a slope", match: "point of sliding|limiting|held by horizontal force",
+        rules: [
+          "At rest: find the friction NEEDED from equilibrium, then compare it with the greatest possible, $\\mu R$. It stays at rest if $F \\le \\mu R$.",
+          "Just about to slip: $F = \\mu R$, against the way it is about to move.",
+          "A range of forces: the least force stops it sliding DOWN (friction up the plane); the greatest is just before it moves UP (friction down the plane).",
+          "Only its own weight: on the point of sliding means $\\mu = \\tan\\alpha$. The mass does not matter."],
+        traps: [
+          {text: "Writing $F = \\mu R$ for every particle at rest."},
+          {text: "Using the same direction of friction for the least and the greatest force."},
+          {text: "Finishing with \"it does not move\" and no comparison of two numbers."}],
+        variations: [
+          { v: "A", t: "The least and the greatest force", m: 9,
+            q: "The figure shows a block of mass 10 kg on a rough plane inclined at 30° to the horizontal. The coefficient of friction between the block and the plane is 0.2. A force of magnitude $P$ newtons, acting up the plane along a line of greatest slope, holds the block in equilibrium. Find the range of possible values of $P$.",
+            fig: {w: 400, h: 230, items: [{poly: [[40, 215], [340, 215], [340, 41.8]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 215, 36, 0, 30], label: "30°", c: "accent3"}, {poly: [[168.3, 140.9], [211.7, 115.9], [195.7, 88.2], [152.3, 113.2]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [182, 114.5], t: "10 kg", c: "text", size: 11.5, b: true}, {vec: [[203.7, 102], [255.6, 72]], c: "accent", w: 2.2}, {text: [268.6, 65.5], t: "P", c: "accent", size: 12.5, b: true}]},
+            steps: [
+              ["$R = 10g\\cos 30°$", "B1", "$P$ is along the plane, so it is not in $R$", {w: 550, h: 210, items: [{poly: [[20, 175], [250, 175], [250, 42.2]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [20, 175, 30, 0, 30], label: "30°", c: "accent3"}, {poly: [[117.7, 118.6], [152.3, 98.6], [139.3, 76.1], [104.7, 96.1]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[122, 86.1], [105, 56.6]], c: "text2", w: 2.2}, {text: [97.5, 45.4], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[135, 108.6], [135, 148.6]], c: "accent2", w: 2.2}, {text: [135, 161.6], t: "10g", c: "accent2", size: 12.5, b: true}, {vec: [[144.3, 84.7], [182.4, 62.7]], c: "accent", w: 2.2}, {text: [193.7, 57.2], t: "P", c: "accent", size: 12.5, b: true}, {vec: [[149.3, 93.4], [171.8, 80.4]], c: "danger", w: 2.2}, {text: [172.9, 98.3], t: "F", c: "danger", size: 12, b: true}, {poly: [[290, 175], [520, 175], [520, 42.2]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [290, 175, 30, 0, 30], label: "30°", c: "accent3"}, {poly: [[387.7, 118.6], [422.3, 98.6], [409.3, 76.1], [374.7, 96.1]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {vec: [[392, 86.1], [375, 56.6]], c: "text2", w: 2.2}, {text: [367.5, 45.4], t: "R", c: "text2", size: 12.5, b: true}, {vec: [[405, 108.6], [405, 148.6]], c: "accent2", w: 2.2}, {text: [405, 161.6], t: "10g", c: "accent2", size: 12.5, b: true}, {vec: [[414.3, 84.7], [452.4, 62.7]], c: "accent", w: 2.2}, {text: [463.7, 57.2], t: "P", c: "accent", size: 12.5, b: true}, {vec: [[381.2, 107.3], [353.5, 123.3]], c: "danger", w: 2.2}, {text: [340.5, 129.8], t: "F", c: "danger", size: 12.5, b: true}, {text: [130, 195], t: "least P", c: "text2", size: 11}, {text: [400, 195], t: "greatest P", c: "text2", size: 11}], cap: "Friction changes direction: up the plane for the least $P$, down it for the greatest."}],
+              ["$F_{\\max} = 0.2 \\times 10g\\cos 30° = 16.9\\ldots$", "M1 A1", ""],
+              ["Least $P$ (about to slide down): $P + F_{\\max} = 10g\\sin 30°$", "M1 A1", "Friction acts up the plane"],
+              ["$P = 32.0$", "A1", "Accept 32"],
+              ["Greatest $P$ (about to slide up): $P = 10g\\sin 30° + F_{\\max}$", "M1", "Friction acts down the plane"],
+              ["$P = 66.0$", "A1", "Accept 66"],
+              ["$32 \\le P \\le 66$", "A1", "awrt; both ends"]] },
+          { v: "B", t: "Does it stay at rest?", m: 6,
+            q: "A toolbox of mass 2.4 kg is placed on a roof inclined at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{5}{12}$. The coefficient of friction between the toolbox and the roof is 0.6. The toolbox is modelled as a particle. (a) Determine whether the toolbox stays at rest. (4) (b) Find the magnitude of the friction force on it. (1) (c) State how your answer to (a) would change for a toolbox of twice the mass. (1)",
+            steps: [
+              ["(a) Friction needed: $2.4g\\sin\\alpha = 9.04\\ldots$", "M1 A1", "5, 12, 13 triangle"],
+              ["Greatest friction: $0.6 \\times 2.4g\\cos\\alpha = 13.0\\ldots$", "M1", ""],
+              ["$9.04\\ldots < 13.0\\ldots$, so it stays at rest", "A1", "Comparison and conclusion"],
+              ["(b) 9.0 N", "B1ft", "9.0 or 9.05: the friction needed, not $\\mu R$"],
+              ["(c) No change: both forces are proportional to the mass", "B1", "Or: $\\tan\\alpha < \\mu$ does not contain the mass"]],
+            trap: "The friction force is not 13.0 N: that is only the greatest value it could have." },
+          { v: "C", t: "Measure the coefficient of friction", m: 8,
+            q: "In an experiment a wooden block is placed on a plank and one end of the plank is slowly raised. The block is on the point of sliding when the plank is at 22° to the horizontal. (a) Show that the coefficient of friction between the block and the plank is $\\tan 22°$. (4) (b) The plank is then fixed at 35° to the horizontal and the block is released from rest. Find its acceleration. (4)",
+            steps: [
+              ["(a) $R = mg\\cos 22°$", "B1", ""],
+              ["$F = mg\\sin 22°$", "M1", "Equilibrium along the plank"],
+              ["On the point of sliding: $mg\\sin 22° = \\mu mg\\cos 22°$", "M1", "$F = \\mu R$"],
+              ["$\\mu = \\frac{\\sin 22°}{\\cos 22°} = \\tan 22°$", "A1*", ""],
+              ["(b) $mg\\sin 35° - \\tan 22° \\times mg\\cos 35° = ma$", "M1 A1 A1", "New angle, same $\\mu$"],
+              ["$a = 2.4$ m s$^{-2}$", "A1", "2.4 or 2.38"]] }
+        ] }
+    ],
+    practice: [
+      [1, 4, "A brick is at rest on a rough plane inclined at 18° to the horizontal and is on the point of sliding down. Find the coefficient of friction between the brick and the plane.",
+        ["M1: $F = mg\\sin 18°$", "M1: $R = mg\\cos 18°$", "M1: $F = \\mu R$", "A1: 0.32 (0.32 or 0.325)"], {arch: "m.friction-statics"}],
+      [1, 4, "A box of mass 3 kg is at rest on a rough horizontal floor. The coefficient of friction between the box and the floor is 0.45. A horizontal force of 10 N is applied to the box. Determine whether the box moves, and state the magnitude of the friction force on it.",
+        ["M1: $0.45 \\times 3g$", "A1: 13.2 N (13 or 13.2)", "A1: $10 < 13.2$, so the box does not move", "B1: friction is 10 N"], {arch: "m.friction-statics"}],
+      [2, 8, "A parcel slides down a chute inclined at 10° to the horizontal. At the top of the chute its speed is 6 m s$^{-1}$. The coefficient of friction between the parcel and the chute is 0.25. The parcel is modelled as a particle.", [], { parts: [
+        [4, "Find the deceleration of the parcel.", ["B1: $R = mg\\cos 10°$", "M1: $mg\\sin 10° - 0.25mg\\cos 10° = ma$", "A1: correct equation", "A1: 0.71 m s$^{-2}$ (0.71 or 0.711)"]],
+        [2, "Find the distance it moves before it stops, given that the chute is long enough.", ["M1: $0 = 6^2 - 2 \\times 0.711s$", "A1: 25 m (25 or 25.3)"]],
+        [2, "Explain why the parcel stays at rest after it stops.", ["M1: compares $mg\\sin 10°$ with $0.25mg\\cos 10°$, or $\\tan 10° = 0.176$ with 0.25", "A1: the greatest friction is more than the part of the weight down the chute, so friction can balance it"]]],
+        arch: "m.inclined-plane"}],
+      [2, 7, "A particle slides down a line of greatest slope of a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{8}{15}$. The coefficient of friction between the particle and the plane is $\\mu$.", [], { parts: [
+        [5, "Show that the acceleration of the particle is $\\frac{g}{17}(8 - 15\\mu)$.", ["B1: $R = \\frac{15}{17}mg$", "M1: $F = \\mu R$", "M1: $mg\\sin\\alpha - F = ma$", "A1: $\\frac{8}{17}mg - \\frac{15}{17}\\mu mg = ma$", "A1*: divides by $m$ to reach the printed answer"]],
+        [2, "Given that the acceleration is $\\frac{g}{5}$, find the exact value of $\\mu$.", ["M1: $8 - 15\\mu = \\frac{17}{5}$", "A1: $\\mu = \\frac{23}{75}$"]]],
+        arch: "m.inclined-plane"}],
+      [2, 10, "The figure shows a sack of mass 12 kg on a rough plane inclined at an angle $\\alpha$ to the horizontal, where $\\tan\\alpha = \\frac{3}{4}$. The coefficient of friction between the sack and the plane is $\\frac{1}{3}$. The sack is pulled from rest up a line of greatest slope by a force of 130 N parallel to the plane.", [], { parts: [
+        [5, "Find the acceleration of the sack.", ["B1: $R = 12g\\cos\\alpha = 94.08$", "M1: $F = \\frac{1}{3}R = 31.36$", "M1: $130 - 12g\\sin\\alpha - F = 12a$", "A1: correct equation", "A1: 2.3 m s$^{-2}$ (2.3 or 2.34)"]],
+        [5, "After 2 seconds the force is removed. Find how much further up the plane the sack moves.", ["B1ft: speed $2.34 \\times 2 = 4.68$", "M1: $-12g\\sin\\alpha - F = 12a'$", "A1: $a' = -8.49\\ldots$", "M1: $0 = 4.68^2 - 2 \\times 8.49\\ldots s$", "A1: 1.3 m (1.3 or 1.29)"]]],
+        arch: "m.inclined-plane", fig: {w: 400, h: 240, items: [{poly: [[40, 225], [310, 225], [310, 22.5]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [40, 225, 36, 0, 36.9], label: "α", c: "accent3"}, {poly: [[128, 159], [168, 129], [148.8, 103.4], [108.8, 133.4]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [138.4, 131.2], t: "12 kg", c: "text", size: 11.5, b: true}, {vec: [[158.4, 116.2], [206.4, 80.2]], c: "accent", w: 2.2}, {text: [224.4, 72.4], t: "130 N", c: "accent", size: 12.5, b: true}]}}],
+      [3, 10, "A particle is projected with speed $u$ up a line of greatest slope of a rough plane inclined at an angle $\\alpha$ to the horizontal. The coefficient of friction between the particle and the plane is $\\mu$, where $\\mu < \\tan\\alpha$. The particle comes to rest and then slides back to its starting point, arriving with speed $v$.", [], { parts: [
+        [7, "Show that $v^2 = \\frac{u^2(\\tan\\alpha - \\mu)}{\\tan\\alpha + \\mu}$.", ["M1: up: deceleration from $mg\\sin\\alpha + \\mu mg\\cos\\alpha = ma_1$", "A1: $a_1 = g(\\sin\\alpha + \\mu\\cos\\alpha)$", "M1: down: $mg\\sin\\alpha - \\mu mg\\cos\\alpha = ma_2$", "A1: $a_2 = g(\\sin\\alpha - \\mu\\cos\\alpha)$", "M1: $s = \\frac{u^2}{2a_1}$ and $v^2 = 2a_2s$", "A1: $v^2 = \\frac{u^2(\\sin\\alpha - \\mu\\cos\\alpha)}{\\sin\\alpha + \\mu\\cos\\alpha}$", "A1*: divides top and bottom by $\\cos\\alpha$"]],
+        [3, "Given that $\\tan\\alpha = \\frac{3}{4}$ and $v = \\frac{1}{2}u$, find the value of $\\mu$.", ["M1: $\\frac{1}{4} = \\frac{0.75 - \\mu}{0.75 + \\mu}$", "A1: $0.75 + \\mu = 3 - 4\\mu$", "A1: $\\mu = 0.45$"]]],
+        arch: "m.inclined-plane"}],
+      [3, 9, "The figure shows a particle of mass 5 kg on a rough plane inclined at 20° to the horizontal. The coefficient of friction between the particle and the plane is 0.3. A horizontal force of magnitude $P$ newtons, acting in the vertical plane that contains a line of greatest slope, holds the particle in equilibrium. Find the range of possible values of $P$.",
+        ["M1: $R = 5g\\cos 20° + P\\sin 20°$", "A1: correct equation", "M1: least $P$: $P\\cos 20° + 0.3R = 5g\\sin 20°$", "A1: correct equation, with friction up the plane", "A1: $P = 2.8$ (2.8 or 2.83)", "M1: greatest $P$: $P\\cos 20° = 5g\\sin 20° + 0.3R$", "A1: correct equation, with friction down the plane", "A1: $P = 37$ (37 or 36.5)", "A1: $2.8 \\le P \\le 37$ (awrt)"], {arch: "m.friction-statics", fig: {w: 440, h: 210, items: [{poly: [[100, 190], [400, 190], [400, 80.8]], fill: "muted", alpha: 0.12, c: "text2", w: 1.6}, {arc: [100, 190, 50, 0, 20], label: "20°", c: "accent3"}, {poly: [[211.5, 149.4], [258.5, 132.3], [247.5, 102.2], [200.6, 119.3]], fill: "accent", alpha: 0.25, c: "accent", w: 1.6}, {text: [229.5, 125.8], t: "5 kg", c: "text", size: 11.5, b: true}, {vec: [[141, 134.4], [206, 134.4]], c: "accent", w: 2.2}, {text: [126, 134.4], t: "P", c: "accent", size: 12.5, b: true}]}}],
+      [3, 8, "After an accident on a straight horizontal road, the police measure a skid mark 24 m long. The car skidded with its wheels locked until it stopped. The coefficient of friction between the tyres and the road was 0.7. The speed limit on the road is 50 km h$^{-1}$. The car is modelled as a particle.", [], { parts: [
+        [6, "Determine whether the car was moving faster than the speed limit when the skid began.", ["M1: $F = 0.7mg$", "M1: $-0.7mg = ma$", "A1: $a = -6.86$", "M1: $0 = u^2 - 2 \\times 6.86 \\times 24$", "A1: $u = 18.1\\ldots$ m s$^{-1}$", "A1: 65 km h$^{-1}$, which is more than 50, so yes"]],
+        [2, "The road in fact sloped gently downwards in the direction of motion. State, with a reason, how using this fact would change the estimate of the speed.", ["B1: a lower estimate of the speed", "B1: part of the weight acts down the slope, and $R$ is smaller, so the deceleration is less and a smaller speed gives the same skid length"]]],
+        arch: "m.inclined-plane"}]
+    ]
+  };
+
 })();
