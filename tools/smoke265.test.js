@@ -135,6 +135,8 @@ step("E · on the page", async () => {
   assert(parts > 40, "questions in parts: " + parts);
   /* a worked question's parts start on lines of their own, as a paper sets them */
   PIDS.forEach((p) => DD.data(p).archs.forEach((s) => s.variations.forEach((v) => assert(!/\(\d+\)\*{0,2} \([b-h]\) /.test(v.q), s.id + " " + v.v + ": parts run together"))));
+  /* every shape's section holds that shape: Pure's units are P1 to P10, its leaves 1.1 to 10.5 */
+  PIDS.forEach((p) => DD.data(p).archs.forEach((s) => { const x = DD.archetype(p, s.id); assert(x.siblings.indexOf(x.a) >= 0 && x.siblings.every((o) => o.ref.split(".")[0] === s.ref.split(".")[0]), p + " " + s.id + ": its section's shapes: " + x.siblings.length); }));
   /* the shapes list: a formula stays inside its title; the header names the paper's sections */
   K.show("exams", { id: real["edexcel-9ma0-3"].id, tab: "deep", sub: "m.newton-line" }); await app.settle();
   const main = app.window.document.getElementById("main"), titles = [...main.querySelectorAll("[data-ui='exams.deep-sib'] .k-ex-arow-t")];

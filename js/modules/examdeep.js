@@ -210,6 +210,7 @@
       typeset(card);
     }
     function room() { return h(card).bottom - h(card.lastChild).bottom - 24; }
+    if (!MIN) return;
     put(MIN);
     var was = h(side).height, rows = card.querySelectorAll(".k-ex-arow");
     var one = (h(rows[rows.length - 1]).bottom - h(rows[0]).top) / rows.length;

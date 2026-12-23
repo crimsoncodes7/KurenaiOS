@@ -206,7 +206,9 @@
     var node = KOS.spec.node(d.sid, parent);
     return { ref: parent, title: node ? node.title : parent };
   }
-  function groupLeaves(d, leaf) { var g = group(d, leaf); return d.leaves.filter(function (l) { return l.ref.indexOf(g.ref + ".") === 0; }); }
+  /* a leaf is in a section by its unit, or by its reference: Maths Pure's
+     units are P1 to P10 and their leaves 1.1 to 10.5 */
+  function groupLeaves(d, leaf) { var g = group(d, leaf); return d.leaves.filter(function (l) { return l.unit === g.ref || l.ref.indexOf(g.ref + ".") === 0; }); }
 
   /* ---------------- the scope's index (for the Companion) ---------------- */
   function index(a) {
