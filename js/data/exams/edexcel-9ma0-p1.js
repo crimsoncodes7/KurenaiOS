@@ -1410,7 +1410,7 @@
         "\"Hence\" means use the split form: it is the form you can differentiate, integrate or expand.",
         "Check with one easy value, such as $x = 0$, in both forms."],
       traps: [{ text: "Integrating $\\dfrac{2}{2x + 3}$ to $2\\ln|2x + 3|$. Divide by the 2 in front of $x$: it is $\\ln|2x + 3|$." },
-        { text: "Losing a minus sign when a factor is written backwards: $\\dfrac{2}{3 - x}$ is not $\\dfrac{2}{x - 3}$." },
+        { text: "Losing a minus sign when a factor is written backwards: $\\dfrac{7}{5 - x}$ is $-\\dfrac{7}{x - 5}$." },
         { text: "Stopping at $A = 4$ and $B = 3$ when the question asks for the expression in partial fractions. Write the final line." }],
       variations: [
         { v: "A", t: "Two linear factors", m: 3,
