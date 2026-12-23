@@ -228,10 +228,10 @@
             steps: [["8.", "MP1", "The rises are 3, −4, 8, −5"],
               ["To find the largest increase in price from one day to the next.", "MP2", "R. \"finds the largest price\" // \"finds the difference between prices\""]] },
           { v: "B", t: "Purpose, and why it must stop", m: 2,
-            code: ["Total ← 0", "WHILE A > 0", "  IF A MOD 2 = 1 THEN", "    Total ← Total + B", "  ENDIF", "  A ← A DIV 2", "  B ← B * 2", "ENDWHILE", "OUTPUT Total"],
-            q: "`A` and `B` are positive integers. When `A` = 13 and `B` = 6 the output is 78. State the purpose of the algorithm and explain why the loop always ends.",
-            steps: [["It multiplies `A` by `B`.", "MP1", "13 × 6 = 78"],
-              ["`A` is replaced by `A` DIV 2 on every pass, which is always smaller than `A`, so it must reach 0 and the condition becomes false.", "MP2", "The value in the condition always moves towards ending the loop"]] },
+            code: ["C ← 0", "WHILE N > 0", "  C ← C + 1", "  N ← N DIV 10", "ENDWHILE", "OUTPUT C"],
+            q: "`N` is a positive integer. When `N` is 40752 the output is 5. State the purpose of the algorithm and explain why the loop always ends.",
+            steps: [["It counts the digits in `N`.", "MP1", "40752 has five digits. R. \"counts how many times the loop runs\""],
+              ["`N` is replaced by `N` DIV 10 on every pass, which is always smaller than `N`, so it must reach 0 and the condition becomes false.", "MP2", "The value in the condition always moves towards ending the loop"]] },
           { v: "C", t: "Find the wasted work and remove it", m: 3,
             code: ["Found ← False", "FOR i ← 0 TO LEN(IDs) - 1", "  IF IDs[i] = Wanted THEN", "    Found ← True", "  ENDIF", "ENDFOR", "OUTPUT Found"],
             q: "`IDs` holds 4, 9, 15, 18, 26, 31, 37, 42, in ascending order. `Wanted` is 23.\n\n(a) State how many elements the algorithm examines. **[1 mark]**\n\n(b) Describe a change that uses the order of the list, and state how many elements are then examined for the same search. **[2 marks]**",
@@ -319,7 +319,7 @@
             q: "`A` holds the integers 7, 4, 9, 2, and `/` in the pseudo-code is real division. State the output of the pseudo-code and the output of the C#, and describe how to correct the two errors in the C#.",
             steps: [["The pseudo-code outputs 5.5 and the C# outputs 5.", "MP1", "22 ÷ 4, but 20 / 4"],
               ["The loop misses the last element: use `i < a.Length` (or `i <= a.Length - 1`).", "MP2", "`<` with − 1 stops one early"],
-              ["`/` between two integers drops the fraction: use `(double)total / a.Length`.", "MP3", "Cast one side before dividing"]] }
+              ["`/` between two integers drops the fraction: use `(double)total / a.Length`.", "MP3", "A. `total` declared as a `double`. Without one of these, 22 / 4 gives 5"]] }
         ] }
     ],
     practice: [
