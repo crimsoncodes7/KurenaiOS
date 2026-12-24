@@ -601,4 +601,682 @@ class InOrder(IReadOnlyList<IComparer<Row>> rules) : IComparer<Row>
           hint: "A comparison written with b before a runs the order backwards. A tie goes to the next line." };
       } }
   } });
+
+  /* ================================================================
+     D4.2 Factories: one place that builds things
+     ================================================================ */
+  K.add({ concepts: {
+    "factory": { name: "One place that chooses the class", lesson: "D4.2", about: "a method that decides what to build and gives back the interface" },
+    "factory-named": { name: "Named ways to build", lesson: "D4.2", about: "static methods such as FromMinutes, with the constructor private" },
+    "factory-func": { name: "Handing over a maker", lesson: "D4.2", about: "a Func<T> for code that needs many objects, or needs one later" },
+    "factory-family": { name: "Parts that belong together", lesson: "D4.2", about: "one object that builds a whole matching set" }
+  } });
+  lesson("D4.2", {
+    aqa: "4.1.2.3",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "`new Comma()` names a class. A line that names a class is tied to it.",
+        "One such line is fine. The trouble starts when the line also **chooses** (\"if the user said csv, build this, otherwise that\") and the choice is written out in several places."
+      ] },
+      run("copies", "the same choice, twice; the second copy is out of date", C`string[] row = { "Ada", "91" };
+foreach (string kind in new[] { "csv", "bars" })
+{
+    Console.WriteLine($"on screen: {Preview(kind, row)}");
+    Console.WriteLine($"in the file: {Save(kind, row)}");
+}
+
+static string Preview(string kind, string[] row)
+{
+    IRowStyle style = kind == "csv" ? new Joined(",") : kind == "bars" ? new Joined(" | ") : new Joined(" ");
+    return style.Write(row);
+}
+
+static string Save(string kind, string[] row)
+{
+    IRowStyle style = kind == "csv" ? new Joined(",") : new Joined(" ");
+    return style.Write(row);
+}
+
+interface IRowStyle { string Write(string[] cells); }
+class Joined(string between) : IRowStyle { public string Write(string[] cells) => string.Join(between, cells); }`),
+      { ul: [
+        "The screen shows bars and the file does not. `Save` is right for every kind it knows; it never heard of the new one.",
+        "D4.1 took the rule out of the `if`. The `if` that **picks** the rule is still there, and it wants one home too."
+      ] },
+      page("Core idea"),
+      run("home", "every caller asks the same method", C`string[] row = { "Ada", "91" };
+foreach (string kind in new[] { "csv", "bars", "wide" })
+    Console.WriteLine($"{kind}: {RowStyles.For(kind).Write(row)}");
+
+static class RowStyles
+{
+    public static IRowStyle For(string kind) => kind switch
+    {
+        "csv" => new Joined(","),
+        "bars" => new Joined(" | "),
+        "wide" => new Padded(8),
+        _ => throw new ArgumentException($"no row style called {kind}", nameof(kind))
+    };
+}
+
+interface IRowStyle { string Write(string[] cells); }
+class Joined(string between) : IRowStyle { public string Write(string[] cells) => string.Join(between, cells); }
+class Padded(int width) : IRowStyle { public string Write(string[] cells) => string.Concat(cells.Select(c => c.PadRight(width))).TrimEnd(); }`),
+      { callout: { t: "def", h: "Factory", body: ["A method or an object whose job is to **build** other objects. The caller says what it needs, and gets back an interface. It does not learn which class it was given, or what that class needed."] } },
+      { ul: [
+        "`RowStyles.For` is the only place that names `Joined` and `Padded`. A new style is one new line there.",
+        "The return type is `IRowStyle`, so a caller **cannot** depend on the class by accident.",
+        "An unknown kind is refused in the same place, with one message."
+      ] },
+      page("Rules"),
+      { ul: [
+        "Return the interface (or the base class) that callers need, and nothing narrower.",
+        "Decide what happens when the request makes no sense: throw, or offer a `Try…` form as `int.TryParse` does. Never build something else quietly.",
+        "Say in the name whether each call gives a **new** object. In .NET `Create` and `From…` build one; `Get…` may hand you one that is shared.",
+        "A factory builds, and stops there. It does not print, save or start anything."
+      ] },
+      { table: { head: ["Name", "What it is"], rows: [
+        ["static factory method", "a static method on the type itself: `TimeSpan.FromMinutes(90)`"],
+        ["simple factory", "one method that picks a class: `RowStyles.For(kind)`"],
+        ["a maker", "a `Func<T>` passed to code that will need objects later"],
+        ["factory method", "a virtual method that a derived class overrides to choose the part"],
+        ["abstract factory", "an interface that builds a **set** of parts that match"]
+      ] } },
+      page("Variations"),
+      { h: "Named ways to build one type" },
+      run("named", "two doubles cannot be two constructors, but they can be two names", C`Console.WriteLine(Angle.FromDegrees(180));
+Console.WriteLine(Angle.FromTurns(0.25));
+Console.WriteLine(TimeSpan.FromMinutes(90) == TimeSpan.FromHours(1.5));
+
+class Angle
+{
+    private readonly double degrees;
+    private Angle(double degrees) => this.degrees = degrees;
+
+    public static Angle FromDegrees(double d) => new Angle(d);
+    public static Angle FromTurns(double t) => new Angle(t * 360);
+
+    public override string ToString() => $"{degrees} degrees";
+}`),
+      { ul: [
+        "`new Angle(0.25)` would leave the reader guessing: a quarter of what?",
+        "The constructor is private, so these are the only ways in. 7.4 used the same trick for `Parse`."
+      ] },
+      { h: "Hand over a maker" },
+      run("maker", "the wave needs many enemies, and must not know which kind", C`var wave = new Wave(() => new Bat());
+wave.Start(3);
+wave.Hit(0);
+Console.WriteLine(wave);
+
+interface IEnemy { int Health { get; } void Hurt(); }
+class Bat : IEnemy
+{
+    public int Health { get; private set; } = 2;
+    public void Hurt() => Health--;
+}
+
+class Wave(Func<IEnemy> make)
+{
+    private readonly List<IEnemy> all = new();
+    public void Start(int count) { for (int i = 0; i < count; i++) all.Add(make()); }
+    public void Hit(int i) => all[i].Hurt();
+    public override string ToString() => string.Join(" ", all.Select(e => e.Health));
+}`),
+      { ul: [
+        "`Func<IEnemy>` means \"call me and you get an enemy\". `Wave` decides **when** and **how many**; the caller decides **what**.",
+        "Pass an object when one is enough. Pass a maker when the code needs several, or may need none."
+      ] },
+      { h: "A factory with a memory" },
+      run("numbers", "one object gives every invoice its number", C`var invoices = new InvoiceFactory("INV", 41);
+Console.WriteLine(invoices.For("Ada", 1200));
+Console.WriteLine(invoices.For("Kai", 450));
+
+record Invoice(string Number, string Customer, int Pence);
+
+class InvoiceFactory(string prefix, int last)
+{
+    public Invoice For(string customer, int pence) => new($"{prefix}-{++last}", customer, pence);
+}`),
+      { ul: [ "The customer's code gives what it knows. The factory adds what it should not have to know: here, the next number." ] },
+      { h: "A set of parts that match" },
+      run("family", "choose the kit once and every part agrees", C`foreach (IKit kit in new IKit[] { new PlainKit(), new FancyKit() })
+{
+    Console.WriteLine(kit.Title("Marks"));
+    Console.WriteLine(kit.Line("Ada", 91));
+}
+
+interface IKit { string Title(string text); string Line(string name, int mark); }
+
+class PlainKit : IKit
+{
+    public string Title(string text) => text.ToUpper();
+    public string Line(string name, int mark) => $"{name}: {mark}";
+}
+class FancyKit : IKit
+{
+    public string Title(string text) => $"~ {text} ~";
+    public string Line(string name, int mark) => $"~ {name} got {mark} ~";
+}`),
+      { ul: [
+        "This is an **abstract factory**: several `make` methods behind one interface. Its parts are strings here; in a window they would be buttons and menus.",
+        "You cannot end up with a plain title over fancy lines, because nobody chooses the parts one by one."
+      ] },
+      { h: "A derived class chooses the part" },
+      run("method", "the base class writes the steps and leaves one new to its children", C`Console.WriteLine(new DayReport().Text(3));
+Console.WriteLine(new WeekReport().Text(3));
+
+abstract class Report
+{
+    protected abstract IUnit MakeUnit();
+    public string Text(int n) => $"last {n * MakeUnit().Days} days";
+}
+class DayReport : Report { protected override IUnit MakeUnit() => new Day(); }
+class WeekReport : Report { protected override IUnit MakeUnit() => new Week(); }
+
+interface IUnit { int Days { get; } }
+class Day : IUnit { public int Days => 1; }
+class Week : IUnit { public int Days => 7; }`),
+      { ul: [ "This one is the **factory method** pattern. It needs inheritance, so reach for it only when the class hierarchy is there already. Otherwise hand over a maker." ] },
+      { h: "Building that has to wait" },
+      run("async", "a constructor cannot be async, but a static method can", C`Settings s = await Settings.LoadAsync("night");
+Console.WriteLine(s.Theme);
+
+class Settings
+{
+    public string Theme { get; }
+    private Settings(string theme) => Theme = theme;
+
+    public static async Task<Settings> LoadAsync(string profile)
+    {
+        string theme = await ReadAsync(profile);
+        return new Settings(theme);
+    }
+
+    private static async Task<string> ReadAsync(string profile)
+    {
+        await Task.Delay(1);
+        return profile == "night" ? "dark" : "light";
+    }
+}`),
+      { ul: [ "Nobody can hold a `Settings` that is only half loaded: the object is made after the waiting is over (11.5)." ] },
+      page("Under the hood"),
+      { h: "The .NET types that already are it" },
+      run("dotnet", "GetEnumerator makes a walker; Lazy and GetOrAdd call your maker", C`using System.Collections.Concurrent;
+
+IEnumerable<int> numbers = new[] { 7, 8, 9 };
+using var one = numbers.GetEnumerator();
+using var two = numbers.GetEnumerator();
+one.MoveNext(); one.MoveNext(); two.MoveNext();
+Console.WriteLine($"{one.Current} {two.Current}");
+
+var list = new Lazy<string>(() => { Console.WriteLine("(building)"); return "the word list"; });
+Console.WriteLine("nothing built yet");
+Console.WriteLine(list.Value);
+Console.WriteLine(list.Value);
+
+var sizes = new ConcurrentDictionary<string, int>();
+Console.WriteLine(sizes.GetOrAdd("apple", word => word.Length));
+Console.WriteLine(sizes.GetOrAdd("apple", word => -1));`),
+      { ul: [
+        "`IEnumerable<T>.GetEnumerator()` is a factory method: a list, an array and a tree each build their own kind of walker, and `foreach` does not care which.",
+        "`Lazy<T>` takes a maker and calls it the first time `Value` is read. After that it hands back the same object.",
+        "`GetOrAdd` calls the maker only for a key it lacks. With several threads it may call it more than once and keep one answer, so the maker should do nothing but build.",
+        "`Task.FromResult`, `Encoding.GetEncoding` and `StringComparer.FromComparison` are static factory methods."
+      ] },
+      page("Pitfalls"),
+      { h: "Building the interface itself — CS0144" },
+      run("pit-new", "somebody has to name a class; let it be the factory", C`IRowStyle style = new IRowStyle();
+
+interface IRowStyle { string Write(string[] cells); }`),
+      { h: "Going round the factory — CS0122" },
+      run("pit-private", "the private constructor sends everybody to the named methods", C`var a = new Angle(90);
+
+class Angle
+{
+    private Angle(double degrees) { }
+    public static Angle FromDegrees(double d) => new Angle(d);
+}`),
+      { h: "A maker that hands out the same object" },
+      run("pit-same", "one light was switched on, and all three are on", C`var lamp = new Lamp();
+Func<Lamp> make = () => lamp;
+
+Lamp[] street = { make(), make(), make() };
+street[0].On = true;
+Console.WriteLine(string.Join(" ", street.Select(l => l.On)));
+
+class Lamp { public bool On; }`),
+      "The lambda captured one lamp. The `new` belongs **inside** it: `() => new Lamp()`.",
+      { h: "A default that hides a typing mistake" },
+      run("pit-default", "cvs is not csv, and nobody is told", C`Console.WriteLine(Separator("cvs"));
+
+static string Separator(string kind) => kind switch
+{
+    "csv" => "comma",
+    "tsv" => "tab",
+    _ => "space"
+};`),
+      "Throw, or answer false from a `Try…` method. A wrong object found three screens later costs far more than an exception here.",
+      { h: "Casting the answer back — InvalidCastException" },
+      run("pit-cast", "the caller guessed the class, and guessed wrong", C`IPet pet = Pets.For("fish");
+Console.WriteLine(((Dog)pet).Walk());
+
+interface IPet { string Name { get; } }
+class Dog : IPet { public string Name => "dog"; public string Walk() => "out we go"; }
+class Fish : IPet { public string Name => "fish"; }
+static class Pets { public static IPet For(string kind) => kind == "dog" ? new Dog() : new Fish(); }`),
+      "If callers cast what a factory returns, the interface is missing something they need. Fix the interface.",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["plain `new`", "there is one class, and the code that needs it knows what it needs"],
+        ["a static factory method", "there are several ways to build one type, or building can fail or must wait"],
+        ["one choosing method", "a name, a setting or a line of a file decides the class"],
+        ["a `Func<T>`", "the code needs objects later, or an unknown number of them"],
+        ["an abstract factory", "several parts must come from the same set"]
+      ] } },
+      run("plain", "nothing varies here, so nothing is gained by hiding new", C`var basket = new List<string> { "tea", "milk" };
+var total = new Money(350);
+Console.WriteLine($"{basket.Count} things, {total.Pence}p");
+
+record Money(int Pence);`),
+      { ul: [
+        "**What it costs:** one more stop on the way to the code. \"Go to definition\" lands on an interface and a method, not on the class that runs.",
+        "A `CustomerFactory` whose one method is `new Customer(name)` hides nothing and helps nobody. Delete it."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 7.4 `Parse` and `TryParse`, the first factories you wrote; 9.4 closures; D4.1 the rules that get built here.",
+        "**Next:** D4.4 a factory is where decorators are stacked; D4.11 the container is one large factory, filled in once.",
+        "**Elsewhere:** 11.6 `Task.FromResult`. T1's `IHttpClientFactory` is a factory that decides when connections are used again.",
+        "**AQA:** 4.1.2.3 *program to interfaces, not implementation*: a factory is what lets the caller do it."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Keep the choice next to the edge where the name comes in: a menu, a setting, a file.",
+        "Test the factory with one line per kind, and one for a kind that does not exist.",
+        "Do not let a factory grow settings that only one of its products needs.",
+        "Prefer `Func<IEnemy>` to an `IEnemyFactory` with one method. It says the same with one type fewer."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Questions from lines*, *A maker for every monster* and *Three writing kits*." ] },
+      page("Quick reference"),
+      run("qr", "a name, a choice and a maker", C`Console.WriteLine(Shapes.For("square", 3).Area);
+Func<IShape> make = () => Shapes.For("circle", 1);
+Console.WriteLine(make().Area.ToString("F2"));
+
+interface IShape { double Area { get; } }
+record Square(double Side) : IShape { public double Area => Side * Side; }
+record Circle(double Radius) : IShape { public double Area => Math.PI * Radius * Radius; }
+
+static class Shapes
+{
+    public static IShape For(string kind, double size) => kind switch
+    {
+        "square" => new Square(size),
+        "circle" => new Circle(size),
+        _ => throw new ArgumentException($"no shape called {kind}")
+    };
+}`),
+      { ul: [
+        "Return the interface; refuse what you do not know.",
+        "`From…` methods and a private constructor: named ways to build.",
+        "`Func<T>`: a maker for \"later\" or \"many\". Put `new` inside the lambda.",
+        "Already in .NET: `GetEnumerator`, `Lazy<T>`, `TimeSpan.FromMinutes`, `GetOrAdd`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0144", "an interface or abstract class cannot be built with new", "Pitfalls"],
+        ["CS0122", "the constructor is private: use the factory method", "Pitfalls"],
+        ["InvalidCastException", "the caller guessed which class it had", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int made = 0;
+Func<string> tag = () => $"T{++made}";
+string first = tag();
+string second = tag();
+Console.WriteLine($"{first} {second} {first} {tag()}");`, why: "Each call runs the maker again; the variables keep the strings they were given.", concepts: ["factory-func"] },
+        { id: "p2", src: C`Console.WriteLine($"{Length.FromMetres(2)} {Length.FromCentimetres(250)}");
+
+class Length
+{
+    private readonly double m;
+    private Length(double m) => this.m = m;
+    public static Length FromMetres(double x) => new(x);
+    public static Length FromCentimetres(double x) => new(x / 100);
+    public override string ToString() => $"{m}m";
+}`, why: "Both methods store metres, so 250 centimetres become 2.5m.", concepts: ["factory-named"] },
+        { id: "p3", src: C`IKit kit = Kits.For(night: true);
+Console.WriteLine($"{kit.Paper()} {kit.Ink()}");
+
+interface IKit { string Paper(); string Ink(); }
+class DayKit : IKit { public string Paper() => "white"; public string Ink() => "black"; }
+class NightKit : IKit { public string Paper() => "navy"; public string Ink() => "cream"; }
+static class Kits { public static IKit For(bool night) => night ? new NightKit() : new DayKit(); }`, why: "The kit is chosen once, and both parts come from it.", concepts: ["factory-family"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap with the type of a maker of doors.", src: C`Console.WriteLine(Build(() => new Door("oak"), 2));
+
+static string Build(@@ make, int n)
+{
+    var doors = new List<Door>();
+    for (int i = 0; i < n; i++) doors.Add(make());
+    return string.Join(" ", doors.Select(d => d.Wood));
+}
+
+record Door(string Wood);`, out: "oak oak", answer: "Func<Door>", concepts: ["factory-func"] },
+        { id: "f2", q: "Fill the gap so nobody can build a Token except through Fresh.", src: C`Console.WriteLine(Token.Fresh().Id);
+
+class Token
+{
+    private static int last = 100;
+    public int Id { get; }
+    @@ Token(int id) => Id = id;
+    public static Token Fresh() => new Token(++last);
+}`, out: "101", answer: "private", concepts: ["factory-named"] }
+      ],
+      bug: [
+        { id: "b1", q: "A kind that is not known must be refused. It should print: tea, then no drink called juice.", src: C`foreach (string kind in new[] { "tea", "juice" })
+{
+    try { Console.WriteLine(Drinks.For(kind).Name); }
+    catch (ArgumentException e) { Console.WriteLine(e.Message); }
+}
+
+interface IDrink { string Name { get; } }
+class Tea : IDrink { public string Name => "tea"; }
+class Coffee : IDrink { public string Name => "coffee"; }
+static class Drinks
+{
+    public static IDrink For(string kind) => kind switch { "coffee" => new Coffee(), _ => new Tea() };
+}`, out: "tea\nno drink called juice", fixedText: "refuses juice", why: "The discard arm answers every unknown name with tea. Give tea its own arm, and let _ throw new ArgumentException($\"no drink called {kind}\").", concepts: ["factory"] },
+        { id: "b2", q: "Each player has a bag of their own. It should print: 1 0.", src: C`var players = Join(2, new List<string>());
+players[0].Add("map");
+Console.WriteLine($"{players[0].Count} {players[1].Count}");
+
+static List<List<string>> Join(int n, List<string> bag)
+{
+    var all = new List<List<string>>();
+    for (int i = 0; i < n; i++) all.Add(bag);
+    return all;
+}`, out: "1 0", fixedText: "prints 1 0", why: "Join was handed one bag and gave it to everybody. Hand it a maker, Func<List<string>>, and call it once for each player.", concepts: ["factory-func"] }
+      ]
+    },
+    flashcards: [
+      ["What is a factory?", "A method or object whose job is to build other objects and hand them back behind an interface."],
+      ["Which problem does one choosing method solve?", "The same choice of class written in several places, where one copy goes out of date."],
+      ["What should a factory return: the class or the interface?", "The interface callers need, so they cannot depend on the class by accident."],
+      ["What should a factory do with a kind it does not know?", "Throw, or answer false from a Try method. Never quietly build something else."],
+      ["Why use static methods such as FromMinutes instead of constructors?", "They have names, so two ways to build from the same types can exist, and each says what its number means."],
+      ["When do you pass Func<T> instead of a T?", "When the code needs several objects, or may need one later, or perhaps none."],
+      ["What is an abstract factory?", "An interface with several build methods whose parts belong to one matching set."],
+      ["What is the factory method pattern?", "A base class calls a virtual method to get a part, and derived classes override it to choose the part."],
+      ["How do you build an object that must await something first?", "A static async method that waits, then calls a private constructor. A constructor cannot be async."],
+      ["When does Lazy<T> call its maker?", "The first time Value is read. After that it gives back the same object."],
+      ["When is a factory a waste?", "When there is one class and no choice: plain new says it better."]
+    ],
+    quiz: [
+      { q: "Three methods each contain the same `switch` that builds an exporter from a name. What is the first thing to do?", opts: ["give every exporter a public name property", "move the switch into one method that returns the interface", "replace the exporters with one class full of flags", "make the three methods static so they can share"], ans: 1, why: "The repeated choice is the problem, and one method gives it one home." },
+      { q: "`new Temperature(20)` could mean Celsius or Fahrenheit. Which design removes the doubt?", opts: ["a second constructor that also takes a double", "a comment above the constructor of the class", "a public setter for the scale, called afterwards", "static methods FromCelsius and FromFahrenheit"], ans: 3, why: "Two constructors with one double cannot both exist, while two method names can." },
+      { q: "A game level takes a `Func<IMonster>`. What can it do that it could not do with an `IMonster`?", opts: ["make as many separate monsters as it needs", "find out which class the monsters belong to", "change the interface while the game runs", "stop the caller from choosing the monster"], ans: 0, why: "One object is one monster; a maker can be called again for each new one." },
+      { q: "`var x = new Lazy<Report>(Build);` and `Value` is never read. How often did `Build` run?", opts: ["once, when the Lazy was made", "once, at the end of the program", "never", "it depends on the garbage collector"], ans: 2, why: "Lazy keeps the maker and calls it only when Value is first read." },
+      { q: "Which is the best reason to delete a factory class?", opts: ["it returns an interface instead of a class", "its only method calls one constructor, and always has", "it throws an exception for an unknown name", "it is called from more than one place"], ans: 1, why: "With no choice, no name and no wait to hide, it is only an extra stop for the reader." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.2-questions": { lesson: "D4.2", title: "Questions from lines", tier: "core", minutes: 30, concepts: ["factory"],
+      statement: ["A quiz file holds one question a line, its parts separated by `|`. Three kinds: `choice|Which is a gas?|iron,neon,salt|neon`, `truth|A byte is 8 bits.|true` and `number|Pi to one place?|3.1|0.05`, where the last part is how far off an answer may be.", "Write `Questions.From(string line)`, which returns the right `IQuestion` and throws `ArgumentException` for a kind it does not know. It is the only place that names your question classes. `Ask` gives the text; a choice adds its options as ` (iron, neon, salt)` and a truth adds ` (true or false)`. `Check` ignores capitals, and a number answer that is not a number is wrong.", "Read lines in pairs, a question and then an answer, until the input ends. Print the question, then `right` or `wrong`. When the kind is not known, print `cannot read: <kind>` instead of both. Every question that is known is well formed."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string answer = Console.ReadLine() ?? "";
+}
+
+interface IQuestion
+{
+    string Ask();
+    bool Check(string answer);
+}
+`,
+      examples: [{ stdin: "choice|Which is a gas?|iron,neon,salt|neon\nNeon\ntruth|A byte is 8 bits.|true\nfalse\nnumber|Pi to one place?|3.1|0.05\n3.14\nmatch|a|b\nb", out: "Which is a gas? (iron, neon, salt)\nright\nA byte is 8 bits. (true or false)\nwrong\nPi to one place?\nright\ncannot read: match" }],
+      hidden: [{ stdin: "number|How many?|12|0\ntwelve\nnumber|How many?|12|0\n12", out: "How many?\nwrong\nHow many?\nright" }, { stdin: "truth|0 is even.|true\nTRUE\nchoice|First?|a,b|a\nb", out: "0 is even. (true or false)\nright\nFirst? (a, b)\nwrong" }, { stdin: "essay|Why?\nbecause\nnumber|Half?|0.5|0.1\n0.7", out: "cannot read: essay\nHalf?\nwrong" }],
+      rules: [uses(/IQuestion\s+From\s*\(\s*string/, "Write IQuestion From(string line) in a class called Questions.", "from"), uses(/Questions\s*\.\s*From\s*\(/, "Call Questions.From from the loop.", "call"), uses(/ArgumentException/, "Refuse an unknown kind with ArgumentException.", "throw"), noUse(/\bis\s+(not\s+)?[A-Z]\w*Question\b|\(\s*\w*(Choice|Truth|Number)\w*\s*\)\s*\w/, "The loop must not ask which class it was given.")],
+      hints: ["string[] p = line.Split('|'); return p[0] switch { \"choice\" => new Choice(p[1], p[2].Split(','), p[3]), … };", "In the loop: try { IQuestion q = Questions.From(line); … } catch (ArgumentException e) { Console.WriteLine(e.Message); }", "Numbers: double.TryParse(answer, CultureInfo.InvariantCulture, out double x) && Math.Abs(x - value) <= within."],
+      answer: C`using System.Globalization;
+
+while (Console.ReadLine() is string line && line != "")
+{
+    string answer = Console.ReadLine() ?? "";
+    try
+    {
+        IQuestion question = Questions.From(line);
+        Console.WriteLine(question.Ask());
+        Console.WriteLine(question.Check(answer) ? "right" : "wrong");
+    }
+    catch (ArgumentException e) { Console.WriteLine(e.Message); }
+}
+
+static class Questions
+{
+    public static IQuestion From(string line)
+    {
+        string[] p = line.Split('|');
+        return p[0] switch
+        {
+            "choice" => new Choice(p[1], p[2].Split(','), p[3]),
+            "truth" => new Truth(p[1], p[2]),
+            "number" => new Number(p[1], Read(p[2]), Read(p[3])),
+            _ => throw new ArgumentException($"cannot read: {p[0]}")
+        };
+    }
+
+    private static double Read(string text) => double.Parse(text, CultureInfo.InvariantCulture);
+}
+
+interface IQuestion
+{
+    string Ask();
+    bool Check(string answer);
+}
+
+class Choice(string text, string[] options, string right) : IQuestion
+{
+    public string Ask() => $"{text} ({string.Join(", ", options)})";
+    public bool Check(string answer) => answer.Equals(right, StringComparison.OrdinalIgnoreCase);
+}
+
+class Truth(string text, string right) : IQuestion
+{
+    public string Ask() => $"{text} (true or false)";
+    public bool Check(string answer) => answer.Equals(right, StringComparison.OrdinalIgnoreCase);
+}
+
+class Number(string text, double value, double within) : IQuestion
+{
+    public string Ask() => text;
+    public bool Check(string answer) =>
+        double.TryParse(answer, CultureInfo.InvariantCulture, out double x) && Math.Abs(x - value) <= within;
+}` },
+    "D4.2-monsters": { lesson: "D4.2", title: "A maker for every monster", tier: "core", minutes: 25, concepts: ["factory-func", "factory"],
+      statement: ["The starter's `Level` is finished: it takes a **maker**, builds as many monsters as it is told, and lets you hit one of them. It must not be changed.", "Write `Makers.For(string kind)`, which returns a `Func<IMonster>`. A `slime` starts with 10 health and loses exactly the damage. A `golem` starts with 30 and its armour takes 5 off every hit, never below 0. Health never goes below 0. For any other kind `For` itself throws `ArgumentException`.", "The first line is a kind and a number of monsters. Then come lines of a monster's index and the damage. After the last, print every monster's health on one line. An unknown kind prints only `no monster called <kind>`."],
+      starter: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+int count = int.Parse(first[1]);
+
+class Level
+{
+    private readonly List<IMonster> monsters = new();
+    public Level(Func<IMonster> make, int count)
+    {
+        for (int i = 0; i < count; i++) monsters.Add(make());
+    }
+    public void Hit(int index, int damage) => monsters[index].Hurt(damage);
+    public override string ToString() => string.Join(" ", monsters.Select(m => m.Health));
+}
+
+interface IMonster
+{
+    int Health { get; }
+    void Hurt(int damage);
+}
+`,
+      examples: [{ stdin: "slime 3\n0 4\n2 12", out: "6 10 0" }, { stdin: "ghost 2\n0 1", out: "no monster called ghost" }],
+      hidden: [{ stdin: "golem 2\n0 4\n0 12\n1 40", out: "23 0" }, { stdin: "slime 2", out: "10 10" }, { stdin: "golem 1\n0 5\n0 6", out: "29" }],
+      rules: [uses(/Func<\s*IMonster\s*>\s+For\s*\(/, "Makers.For returns a Func<IMonster>.", "maker"), uses(/monsters\.Add\s*\(\s*make\s*\(\s*\)\s*\)/, "Leave Level as it was.", "level")],
+      hints: ["public static Func<IMonster> For(string kind) => kind switch { \"slime\" => () => new Slime(), … };", "Both monsters can share one class: Monster(int health, int armour), whose Hurt takes off Math.Max(0, damage - armour).", "Call Makers.For inside a try before you build the Level; the catch prints the message and returns."],
+      answer: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+int count = int.Parse(first[1]);
+Func<IMonster> maker;
+try { maker = Makers.For(first[0]); }
+catch (ArgumentException e)
+{
+    Console.WriteLine(e.Message);
+    return;
+}
+
+var level = new Level(maker, count);
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    level.Hit(int.Parse(p[0]), int.Parse(p[1]));
+}
+Console.WriteLine(level);
+
+static class Makers
+{
+    public static Func<IMonster> For(string kind) => kind switch
+    {
+        "slime" => () => new Monster(10, 0),
+        "golem" => () => new Monster(30, 5),
+        _ => throw new ArgumentException($"no monster called {kind}")
+    };
+}
+
+class Monster(int health, int armour) : IMonster
+{
+    public int Health { get; private set; } = health;
+    public void Hurt(int damage) => Health = Math.Max(0, Health - Math.Max(0, damage - armour));
+}
+
+class Level
+{
+    private readonly List<IMonster> monsters = new();
+    public Level(Func<IMonster> make, int count)
+    {
+        for (int i = 0; i < count; i++) monsters.Add(make());
+    }
+    public void Hit(int index, int damage) => monsters[index].Hurt(damage);
+    public override string ToString() => string.Join(" ", monsters.Select(m => m.Health));
+}
+
+interface IMonster
+{
+    int Health { get; }
+    void Hurt(int damage);
+}` },
+    "D4.2-kits": { lesson: "D4.2", title: "Three writing kits", tier: "stretch", minutes: 30, concepts: ["factory-family", "factory"],
+      statement: ["A page is written with a **kit**: a title, a list item and a closing line that belong together. `markdown` writes `# Marks`, `- Ada` and `---`. `wiki` writes `== Marks ==`, `* Ada` and `----`. `loud` writes `MARKS`, `> Ada` and as many `=` as the last title it wrote had characters.", "Read lines until the input ends. `use wiki` changes the kit; `title Marks` and `item Ada` write a part; `end` writes the closing line. The page starts with `markdown`. An unknown kit prints `no kit called <name>` and the old kit stays. The loop that reads the lines must not contain the name of any kit except the first."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ', 2);
+}
+`,
+      examples: [{ stdin: "title Marks\nitem Ada\nend\nuse loud\ntitle Late\nitem Kai\nend", out: "# Marks\n- Ada\n---\nLATE\n> Kai\n====" }],
+      hidden: [{ stdin: "use wiki\ntitle My week\nitem Mon\nuse paper\nitem Tue\nend", out: "== My week ==\n* Mon\nno kit called paper\n* Tue\n----" }, { stdin: "use loud\ntitle A bc\ntitle Hello\nend\nuse markdown\nitem x", out: "A BC\nHELLO\n=====\n- x" }],
+      rules: [uses(/interface\s+\w+/, "Put the three parts behind one interface.", "interface"), noUse(/"(wiki|loud)"[\s\S]*"\1"/, "Name each kit in one place only.")],
+      hints: ["interface IKit { string Title(string text); string Item(string text); string End(); } and one class for each kit.", "loud remembers: its Title keeps text.Length in a field, and End gives new string('=', length). So use must build a new kit, or start again from 0 letters.", "One method: static IKit? Find(string name) => name switch { \"markdown\" => new Markdown(), …, _ => null }; the loop keeps the old kit when the answer is null."],
+      answer: C`IKit kit = Kits.Find("markdown")!;
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ', 2);
+    if (p[0] == "title") Console.WriteLine(kit.Title(p[1]));
+    else if (p[0] == "item") Console.WriteLine(kit.Item(p[1]));
+    else if (p[0] == "end") Console.WriteLine(kit.End());
+    else if (Kits.Find(p[1]) is IKit found) kit = found;
+    else Console.WriteLine($"no kit called {p[1]}");
+}
+
+static class Kits
+{
+    public static IKit? Find(string name) => name switch
+    {
+        "markdown" => new Markdown(),
+        "wiki" => new Wiki(),
+        "loud" => new Loud(),
+        _ => null
+    };
+}
+
+interface IKit
+{
+    string Title(string text);
+    string Item(string text);
+    string End();
+}
+
+class Markdown : IKit
+{
+    public string Title(string text) => $"# {text}";
+    public string Item(string text) => $"- {text}";
+    public string End() => "---";
+}
+
+class Wiki : IKit
+{
+    public string Title(string text) => $"== {text} ==";
+    public string Item(string text) => $"* {text}";
+    public string End() => "----";
+}
+
+class Loud : IKit
+{
+    private int letters;
+    public string Title(string text)
+    {
+        letters = text.Length;
+        return text.ToUpper();
+    }
+    public string Item(string text) => $"> {text}";
+    public string End() => new string('=', letters);
+}` }
+  }, cards: {
+    "uD42-choice": { title: "One method that chooses", lesson: "D4.2", concepts: ["factory"], kind: "write",
+      vary: function (r, n) {
+        var sets = [["Animals", "IAnimal", "Sound", "Cow", "moo", "Duck", "quack"], ["Greetings", "IGreeting", "Text", "Formal", "Good day", "Short", "Hi"], ["Signals", "ISignal", "Shape", "Stop", "octagon", "Yield", "triangle"]];
+        var s = sets[n % 3], a = s[3].toLowerCase(), b = s[5].toLowerCase(), bad = pick(r, ["other", "none", "extra"]);
+        if (r(2)) { var t = a; a = b; b = t; }
+        var top = "try { Console.WriteLine(" + s[0] + ".For(Console.ReadLine() ?? \"\")." + s[2] + "); }\ncatch (ArgumentException) { Console.WriteLine(\"refused\"); }\n\ninterface " + s[1] + " { string " + s[2] + " { get; } }\nclass " + s[3] + " : " + s[1] + " { public string " + s[2] + " => \"" + s[4] + "\"; }\nclass " + s[5] + " : " + s[1] + " { public string " + s[2] + " => \"" + s[6] + "\"; }\n";
+        var of = function (k) { return k === s[3].toLowerCase() ? s[4] : s[6]; };
+        return { prompt: "Write the static class `" + s[0] + "` with one method `For`. It returns the `" + s[1] + "` for `" + a + "` or `" + b + "`, and throws `ArgumentException` for anything else.",
+          label: s[0] + ".For", params: [s[0], a, b], starter: top,
+          cases: [{ stdin: a, out: of(a) }, { stdin: b, out: of(b) }, { stdin: bad, out: "refused" }],
+          hint: "public static " + s[1] + " For(string kind) => kind switch { … }; the _ arm throws.",
+          answer: top + "\nstatic class " + s[0] + "\n{\n    public static " + s[1] + " For(string kind) => kind switch\n    {\n        \"" + s[3].toLowerCase() + "\" => new " + s[3] + "(),\n        \"" + s[5].toLowerCase() + "\" => new " + s[5] + "(),\n        _ => throw new ArgumentException(kind)\n    };\n}" };
+      } },
+    "uD42-named": { title: "Add a named way to build", lesson: "D4.2", concepts: ["factory-named"], kind: "write",
+      vary: function (r, n) {
+        var sets = [["Weight", "FromKilos", "FromGrams", "grams", 1000, "kg"], ["Distance", "FromKilometres", "FromMetres", "metres", 1000, "km"], ["Span", "FromMinutes", "FromSeconds", "seconds", 60, "min"]];
+        var s = sets[n % 3], k = 2 + r(8), j = 1 + r(4);
+        var body = "    public int Value { get; }\n    private " + s[0] + "(int value) => Value = value;\n    public static " + s[0] + " " + s[2] + "(int n) => new " + s[0] + "(n);\n";
+        var top = "int n = int.Parse(Console.ReadLine() ?? \"0\");\nConsole.WriteLine(" + s[0] + "." + s[1] + "(n).Value);\n\n";
+        return { prompt: "`" + s[0] + "` keeps its value in " + s[3] + ". Add the static method `" + s[1] + "(int n)`, so that the first line works. The constructor stays private.",
+          label: s[0] + "." + s[1], params: [s[0], s[1]], starter: top + "class " + s[0] + "\n{\n" + body + "}",
+          cases: [{ stdin: String(k), out: String(k * s[4]) }, { stdin: String(j), out: String(j * s[4]) }, { stdin: "0", out: "0" }],
+          rules: [{ id: "private", test: function (t) { return /private\s+(Weight|Distance|Span)\s*\(/.test(t); }, msg: "Keep the constructor private." }],
+          hint: "It is static, returns the type itself, and does the conversion before it calls the constructor.",
+          answer: top + "class " + s[0] + "\n{\n" + body + "    public static " + s[0] + " " + s[1] + "(int n) => new " + s[0] + "(n * " + s[4] + ");\n}" };
+      } },
+    "uD42-maker": { title: "New each time, or the same one?", lesson: "D4.2", concepts: ["factory-func"], kind: "predict",
+      vary: function (r, n) {
+        var a = 2 + r(5), b = 1 + r(5), c = 2 + r(2), same = n % 2 === 0;
+        return { prompt: "What does this print?", label: same ? "the new stands outside the lambda" : "the new stands inside the lambda", params: [],
+          src: (same ? "var jar = new Jar();\nFunc<Jar> make = () => jar;\n" : "Func<Jar> make = () => new Jar();\n") + "var shelf = new List<Jar>();\nfor (int i = 0; i < " + c + "; i++) shelf.Add(make());\nshelf[0].Coins += " + a + ";\nshelf[1].Coins += " + b + ";\nConsole.WriteLine(string.Join(\" \", shelf.Select(j => j.Coins)));\n\nclass Jar { public int Coins; }",
+          hint: "Ask how many jars were ever built. Count the times new runs." };
+      } },
+    "uD42-family": { title: "Which kit did it come from?", lesson: "D4.2", concepts: ["factory-family"], kind: "predict",
+      vary: function (r, n) {
+        var sets = [["Winter", "coat", "boots", "Summer", "shirt", "sandals"], ["Wood", "oak table", "oak chair", "Metal", "steel table", "steel chair"], ["Sea", "blue roof", "white wall", "Forest", "green roof", "brown wall"]];
+        var s = pick(r, sets), first = r(2), swap = n % 2 === 0;
+        return { prompt: "What does this print?", label: swap ? "the kit is changed halfway" : "one kit, two parts", params: [],
+          src: "IKit kit = Pick(" + (first ? "true" : "false") + ");\nConsole.Write(kit.Top() + \", \");\n" + (swap ? "kit = Pick(" + (first ? "false" : "true") + ");\n" : "") + "Console.WriteLine(kit.Bottom());\n\nstatic IKit Pick(bool " + s[0].toLowerCase() + ") => " + s[0].toLowerCase() + " ? new " + s[0] + "Kit() : new " + s[3] + "Kit();\n\ninterface IKit { string Top(); string Bottom(); }\nclass " + s[0] + "Kit : IKit { public string Top() => \"" + s[1] + "\"; public string Bottom() => \"" + s[2] + "\"; }\nclass " + s[3] + "Kit : IKit { public string Top() => \"" + s[4] + "\"; public string Bottom() => \"" + s[5] + "\"; }",
+          hint: "Each call goes to the kit the variable holds at that moment." };
+      } }
+  } });
 })();
