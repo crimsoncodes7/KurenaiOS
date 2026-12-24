@@ -1149,9 +1149,9 @@ static class Sequences
     "k-u11-ring": { unit: "U11", lesson: "11.1", kind: "algorithm", title: "A log that never fills up", tier: "stretch", minutes: 35,
       concepts: ["binary-files", "streams"], requires: ["modulo", "using-dispose"],
       statement: ["A weather station on a hill has room for only a small file, so once the file holds N readings each new one is written over the oldest. The first line is N (1 or more). Then comes one reading a line until the end, a whole number that may be below zero:", { ol: [
-        "Make the binary file `log.bin`. It starts with an `int`, the number of readings EVER logged, and after it come the slots, one `int` each. The first reading goes into slot 0, the next into slot 1, and after slot N - 1 comes slot 0 again.",
+        "Make the binary file `log.bin` with a `BinaryWriter`. It starts with an `int`, the number of readings EVER logged, and after it come the slots, one `int` each. The first reading goes into slot 0, the next into slot 1, and after slot N - 1 comes slot 0 again.",
         "Log the readings one at a time: move to the reading's slot and write it, then move to the start and write the new count. Do not write the whole file again.",
-        "Then read the file back. Print `kept K of T: …`, the readings still in the file from the oldest to the newest, separated by spaces. T is the number ever logged.",
+        "Then read the file back with a `BinaryReader`. Print `kept K of T: …`, the readings still in the file from the oldest to the newest, separated by spaces. T is the number ever logged.",
         "Print `slots: …`, the same readings in the order they lie in the file, and `file B bytes`. When nothing was logged, both lists are the word `none`, and the file holds only its count."
       ] }],
       starter: `int size = int.Parse(Console.ReadLine() ?? "1");
