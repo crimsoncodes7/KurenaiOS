@@ -28,9 +28,9 @@
   C({ id: "moral-disagreement", name: "Moral disagreement", lesson: "P1.1", gist: "People differ about right and wrong: over the facts, over the words, or over what matters most.",
     keyPoints: ["Some moral quarrels are really about the facts", "Some are about what a word such as \"fair\" means", "Some are about which of two good things matters more", "That people disagree doesn't show, by itself, that nobody is right"],
     cards: [["Two people disagree about what is right. Which three things might they really be disagreeing about?", "The facts of the case, the meaning of a word such as \"fair\", or which of two good things matters more."],
-      ["Does disagreement about a moral question prove that it has no answer?", "Not by itself. People disagree about history and medicine too. It is a reason to be less sure, and to look at the arguments."],
+      ["Does disagreement about a moral question prove that it has no answer?", "Not by itself. People disagree about history and medicine too. It may be a reason to be less sure, and to look at the arguments."],
       ["You and a friend agree on every fact and every word, and still disagree about what to do. What is left?", "What each of you thinks matters more. Now you have to give reasons for that."]],
-    links: [{ to: "ethics-question", type: "is about" }, { to: "charity", type: "calls for" }, { to: "credence", type: "should lower" }] });
+    links: [{ to: "ethics-question", type: "is about" }, { to: "charity", type: "calls for" }, { to: "credence", type: "can lower" }] });
   R("ethics-question", {
     explain: { q: "Explain to a friend why \"it's legal\" and \"everyone does it\" don't settle whether something is right." } });
   R("moral-disagreement", {
@@ -65,7 +65,7 @@
         { list: ["Clear up the first two and many quarrels are over.", "The third kind is where ethics really starts work."] },
         { h: "How much do people disagree?" },
         { evidence: { tag: "debated", t: "Some things are praised very widely", body: "Researchers searched the written records of 60 societies for seven kinds of behaviour, such as helping family, returning favours and being brave. Where the records judged one of them, it was called good in 961 of 962 passages. But outsiders wrote many of those records, most societies' records mention only some of the seven, and praising bravery doesn't tell you how much it should count.", src: "Curry, Mullins & Whitehouse 2019" } },
-        { evidence: { tag: "debated", t: "But people weigh things differently", body: "322 people in ten societies judged short stories about harm and theft. In some places, doing it by accident made the act much less bad. In a few, it made little or no difference. Nearly everywhere it counted for something. It is one study, and the stories were made up.", src: "Barrett and colleagues 2016" } }
+        { evidence: { tag: "debated", t: "But people weigh things differently", body: "322 people in ten societies judged short stories about harm and theft. In some places, doing it by accident made the act much less bad. In two, it made little or no difference overall. Reasons such as self-defence counted everywhere. It is one study, and the stories were made up.", src: "Barrett and colleagues 2016" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"It's all just opinion\"" },
