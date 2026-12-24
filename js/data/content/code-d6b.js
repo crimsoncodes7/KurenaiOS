@@ -671,7 +671,7 @@ Console.WriteLine($"{wrong} lines to mend, exit code {(wrong == 0 ? 0 : 2)}");`,
         "`name: value` is a pair. **Indent** says what belongs to what: `branches` belongs to `push`, `push` belongs to `on`.",
         "`- ` begins an item of a list. `steps` is a list of six.",
         "Spaces only. A tab is an error. Two spaces a level is the custom.",
-        "The folder must be `.github/workflows`, with the dot. The file's name is up to you."
+        "The folder must be `.github/workflows`, with the dot. The file's name is up to you, with `.yml` or `.yaml` at the end."
       ] },
       { h: "What each part says" },
       { table: { head: ["Key", "Says"], rows: [
@@ -691,7 +691,7 @@ Console.WriteLine($"{wrong} lines to mend, exit code {(wrong == 0 ? 0 : 2)}");`,
       { h: "Yes or no: the exit code" },
       { ul: [
         "Every command ends with a number. **0 is good; anything else is bad.** `dotnet build` and `dotnet test` end with 1 when something failed, `dotnet format --verify-no-changes` with 2.",
-        "The first bad number ends the job, and the steps after it are skipped. That is the entire rule:"
+        "After the first bad number the job is red, and the steps below it are skipped. (A step can ask to run all the same, with `if: always()`: Variations.) That is the entire rule:"
       ] },
       run("d6b-steps", "A job, in C#", C`List<(string step, int exitCode)> steps =
 [
@@ -719,7 +719,7 @@ Console.WriteLine(failed ? "job: red" : "job: green");`),
         "`--no-restore` and `--no-build` say: the step before did that already."
       ] },
       { h: "What a pull request tests" },
-      "Not your branch alone. GitHub makes a trial merge of your branch and `main`, and checks **that**. So it finds the clean merge that does not work (D6.2).",
+      "Not your branch alone. GitHub makes a trial merge of your branch and `main`, and checks **that**. So it finds the clean merge that does not work (D6.2). With a **conflict** there is no trial merge, and no run until you have solved it.",
       page("Variations"),
       { h: "Read a red run" },
       { ol: [
@@ -739,7 +739,7 @@ Console.WriteLine(failed ? "job: red" : "job: green");`),
       ] },
       { h: "Other moments to start" },
       yml("by hand, and every Monday at six in the morning (UTC)", "on:\n  workflow_dispatch:\n  schedule:\n    - cron: \"0 6 * * 1\""),
-      "`workflow_dispatch` puts a **Run workflow** button on the Actions page. A weekly run tells you when the world has changed though your code has not: a new SDK, a package with a hole in it.",
+      "`workflow_dispatch` puts a **Run workflow** button on the Actions page. Both work only once the file is on `main`. A weekly run tells you when the world has changed though your code has not: a new SDK, a package with a hole in it.",
       { h: "Keep something from the run" },
       yml("the test results, even when the tests failed", "      - run: dotnet test --no-build -c Release --logger trx --results-directory results\n      - uses: actions/upload-artifact@v7\n        if: always()\n        with:\n          name: test-results\n          path: results"),
       "The machine is wiped, so ask for what you want to keep. It appears at the bottom of the run's page as a download. D6.9 will keep a package this way.",
@@ -765,7 +765,7 @@ Console.WriteLine(failed ? "job: red" : "job: green");`),
       txt("the date on the poster: passes at home, fails on the machine", "Expected: \"Quiz night, 24/12/2026\"\nActual:   \"Quiz night, 12/24/2026\""),
       "`ToShortDateString` follows the country the computer is set to. Say the format yourself: `date.ToString(\"yyyy-MM-dd\")` (5.9). To see it at home, on a Mac or Linux: `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 dotnet test`.",
       { h: "Tested before it was built" },
-      "`dotnet test --no-build` looks in `bin/Debug`, for it was not told otherwise. If you built with `-c Release`, every later step needs `-c Release` too.",
+      "`dotnet test --no-build` looks in `bin/Debug`, for it was not told otherwise. Nothing is there, and all it says is that *the argument* `…/QuizScoring.Tests.dll` *is invalid*. At home it is worse: an old Debug build may lie there, and be tested. If you built with `-c Release`, every later step needs `-c Release` too.",
       { h: "The file is not a workflow" },
       txt("what a YAML reader says to three small slips", "a tab:            found character that cannot start any token\none space more:   did not find expected '-' indicator while parsing a block collection\na colon in text:  mapping values are not allowed in this context"),
       { ul: [
@@ -773,7 +773,7 @@ Console.WriteLine(failed ? "job: red" : "job: green");`),
         "Quote a text with a colon and a space in it: `- run: 'echo \"Done: all\"'`. Quote versions such as `\"1.10\"`: without quotes that is a number, and becomes 1.1."
       ] },
       { h: "Nothing runs" },
-      "Look at `on` first: this file says `push` to `main` only. A push to another branch starts nothing until there is a pull request. And check the folder's name, dot and all.",
+      "Look at `on` first: this file says `push` to `main` only. A push to another branch starts nothing until there is a pull request, and a pull request with a conflict starts nothing either. And check the folder's name, dot and all.",
       { h: "A password in the file" },
       { ul: [
         "The file is as public as the repository. Put a key under **Settings → Secrets and variables → Actions**, and write `${{ secrets.NUGET_KEY }}`.",
@@ -879,7 +879,7 @@ foreach (string file in needed)
       { q: "The job has the steps restore, build, format, test. Format ends with exit code 2. What happens to test?", opts: ["it is skipped, and the job is red", "it runs, and the job is red", "it runs, and decides the colour", "it waits for you to press a button"], ans: 0, why: "The first exit code that is not 0 ends the job, and later steps are skipped." },
       { q: "You push to the branch `ties`, and no run starts. The file says `push: branches: [main]` and `pull_request:`. What now?", opts: ["rename the file to `ties.yml`", "push the same commit once more", "open a pull request for `ties`", "add `ties` to `permissions`"], ans: 2, why: "A push starts a run for main only; other branches are checked once there is a pull request." },
       { q: "A stranger's pull request from a fork needs your `secrets.NUGET_KEY` to pass. It is empty there. Why?", opts: ["the key has run out", "GitHub had to blank it in the log", "the workflow has a slip in the name", "forks get no secrets, so none can be stolen"], ans: 3, why: "Anybody can change the workflow in a fork, so a secret there would be a secret for everyone." },
-      { q: "`dotnet build -c Release` is followed by `dotnet test --no-build`. The test step fails: a file is missing. Why?", opts: ["the test step looks for a Debug build", "tests cannot run on a Release build", "`--no-build` also deletes the last build", "the restore step was left out"], ans: 0, why: "Without -c the command means Debug, and nobody built that. Give every step the same configuration." }
+      { q: "`dotnet build -c Release` is followed by `dotnet test --no-build`. The test step says that `QuizScoring.Tests.dll` is invalid. Why?", opts: ["the test step looks for a Debug build", "tests cannot run on a Release build", "`--no-build` also deletes the last build", "the restore step was left out"], ans: 0, why: "Without -c the command means Debug, and nobody built that. Give every step the same configuration." }
     ]
   });
 
@@ -888,9 +888,9 @@ foreach (string file in needed)
       vary: function (r) {
         var os = pick(r, [["Linux", "ubuntu"], ["Windows", "windows"], ["macOS", "macos"]]), n = pick(r, ["NUGET_KEY", "MAIL_KEY", "API_KEY"]);
         var q = pick(r, [
-          ["Write the workflow line that picks GitHub's newest " + os[0] + " machine for a job.", "runs-on: " + os[1] + "-latest", ["^runs-on: ?\\[?" + os[1] + "-latest\\]?$"]],
-          ["Write the step that puts your repository's code on the machine. (Version 7 of the action.)", "- uses: actions/checkout@v7", ["^(- )?uses: ?[\"']?actions/checkout@v7[\"']?$"]],
-          ["Write the step that runs the tests of a Release build that an earlier step has made.", "- run: dotnet test --no-build -c Release", ["^(- )?run: ?dotnet test --no-build (-c|--configuration) Release$", "^(- )?run: ?dotnet test (-c|--configuration) Release --no-build$"]],
+          ["Write the workflow line that picks GitHub's newest " + os[0] + " machine for a job.", "runs-on: " + os[1] + "-latest", ["^runs-on: \\[?" + os[1] + "-latest\\]?$"]],
+          ["Write the step that puts your repository's code on the machine. (Version 7 of the action.)", "- uses: actions/checkout@v7", ["^(- )?uses: [\"']?actions/checkout@v7[\"']?$"]],
+          ["Write the step that runs the tests of a Release build that an earlier step has made.", "- run: dotnet test --no-build -c Release", ["^(- )?run: dotnet test --no-build (-c|--configuration) Release$", "^(- )?run: dotnet test (-c|--configuration) Release --no-build$"]],
           ["In which folder of the repository do workflow files live?", ".github/workflows", ["^/?\\.github/workflows/?$"]],
           ["Write the expression that stands for the secret " + n + " in a workflow.", "${{ secrets." + n + " }}", ["^\\$\\{\\{ ?secrets\\." + n + " ?\\}\\}$"]]
         ]);
@@ -900,7 +900,7 @@ foreach (string file in needed)
       vary: function (r) {
         var d = pick(r, ["../fresh", "../check", "../again"]), f = pick(r, ["Ties.cs", "Joker.cs", "Board.cs"]);
         var q = pick(r, [
-          ["See what a clean machine sees: copy the committed state of this repository into the folder " + d + ". Type the command.", "git clone . " + d, ["^git clone \\.?/?\\.? ?" + d.replace(/\./g, "\\.") + "/?$"]],
+          ["See what a clean machine sees: copy the committed state of this repository into the folder " + d + ". Type the command.", "git clone . " + d, ["^git clone \\./? " + d.replace(/\./g, "\\.") + "/?$"]],
           ["The run says that a class is unknown, and the class is in " + f + ". Type the command that adds the forgotten file.", "git add " + f, ["^git add (\\./)?" + f.replace(".", "\\.") + "$"]],
           ["In which exit code does a command end when all went well?", "0", ["^(0|zero)$"]],
           ["The format step is red, with exit code 2. Type the command that mends the files at home.", "dotnet format", ["^dotnet format$"]],
