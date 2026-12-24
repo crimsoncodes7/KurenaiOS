@@ -8,8 +8,8 @@
      B · Creatives' pages (modules/creatives.js, page-creatives): the nav's
          page list is at boot, the desk and every page wait and then draw
          whole, a piece opens from Search or a report
-     C · the Daily Review sheet (dayreview.js, page-dayreview): the chip is
-         in the header from the first paint; the sheet loads on the first
+     C · the Daily Review sheet (dayreview.js, page-dayreview): the chip needs
+         no bundle; the sheet loads on the first
          press, once, at the step asked for; Later puts it back in the chip
      D · the auto-open asks again after the load: a dialog or a task page
          that began meanwhile keeps the review in its chip
