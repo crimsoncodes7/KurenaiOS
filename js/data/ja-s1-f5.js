@@ -297,6 +297,79 @@
     })
   ]);
 
+  /* ================= 5.5 My family ================= */
+  var L55 = [
+    word("家族", "かぞく", ["family"], { ruby: "{家族|かぞく}" }),
+    word("父", "ちち", ["my father", "father", "dad", "my dad"], { ruby: "{父|ちち}", note: "when you tell someone outside the family about him" }),
+    word("母", "はは", ["my mother", "mother", "mum", "my mum", "mom", "my mom"], { ruby: "{母|はは}", note: "when you tell someone outside the family about her" }),
+    word("お父さん", "おとうさん", ["someone's father", "father", "dad", "your father"], { ruby: "お{父|とう}さん", note: "someone else's; also what you call your own to his face" }),
+    word("お母さん", "おかあさん", ["someone's mother", "mother", "mum", "your mother", "mom"], { ruby: "お{母|かあ}さん", note: "someone else's; also what you call your own to her face" }),
+    word("兄", "あに", ["my older brother", "older brother", "big brother", "elder brother", "brother", "my big brother", "my brother", "my elder brother"], { ruby: "{兄|あに}", note: "your own" }),
+    word("姉", "あね", ["my older sister", "older sister", "big sister", "elder sister", "sister", "my big sister", "my sister", "my elder sister"], { ruby: "{姉|あね}", note: "your own" }),
+    word("弟", "おとうと", ["younger brother", "little brother", "brother", "my younger brother", "my little brother"], { ruby: "{弟|おとうと}" }),
+    word("妹", "いもうと", ["younger sister", "little sister", "sister", "my younger sister", "my little sister"], { ruby: "{妹|いもうと}" }),
+    word("一人", "ひとり", ["one person", "one", "1 person"], { ruby: "{一人|ひとり}", note: "counting people" }),
+    word("二人", "ふたり", ["two people", "two", "2 people"], { ruby: "{二人|ふたり}", note: "counting people" }),
+    word("子ども", "こども", ["child", "children", "kid", "kids"], { ruby: "{子|こ}ども" }),
+    kanji("父", "ちち", "w:父", ["father"], "Two crossed axes: the one who cut the wood for the family."),
+    kanji("母", "はは", "w:母", ["mother"], "A woman holding her baby close: the two dots are the milk."),
+    kanji("子", "こ", "w:子ども", ["child"], "A baby with a big head and open arms, its legs still wrapped up."),
+    kanji("族", "ぞく", "w:家族", ["family", "tribe"], "A flag 方 with an arrow 矢 beneath it: the people who gather under one banner."),
+    gram("kazoku", "父 ／ お父さん", "my father, your father", {
+      note: "Japanese has two sets: a plain one for your own family, 父, 母, 兄, 姉, and a polite one with お and さん for everyone else's. 弟 and 妹 are plain; politely they are 弟さん and 妹さん.",
+      says: [my(s("{父|ちち}は{先生|せんせい}です。", "ちちはせんせいです", "My father is a teacher.")),
+        s("お{父|とう}さんは{先生|せんせい}ですか。", "おとうさんはせんせいですか", "Is your father a teacher?"),
+        my(s("{母|はは}は{料理|りょうり}が{上手|じょうず}です。", "はははりょうりがじょうずです", "My mother is good at cooking."), ["はははりょうりはじょうずです"]),
+        also(s("あかりさんのお{母|かあ}さんはお{元気|げんき}ですか。", "あかりさんのおかあさんはおげんきですか", "Is Akari's mother well?"), ["あかりさんのおかあさんはげんきですか"]),
+        my(s("{妹|いもうと}は{高校生|こうこうせい}です。", "いもうとはこうこうせいです", "My little sister is a high-school student."))],
+      particles: [
+        { before: "あかりさん", after: "お{母|かあ}さんはお{元気|げんき}ですか。", en: "Is Akari's mother well?", target: "の", options: ["の", "と", "を", "に"],
+          wrong: { "と": "Grammatical, but it asks after two people: Akari, and her mother or yours.", "を": "を marks what a verb acts on; here one noun says whose mother.", "に": "に marks a time or a place; “Akari's” is あかりさんの." } }],
+      builds: [build("Is Akari's mother well?", ["あかりさんの", "お{母|かあ}さんは", "お{元気|げんき}", "ですか"], { lastWhy: "です and its か come last.", before: [["a", "b", "あかりさんの says whose mother, so it comes before お母さん."], ["b", "c", "The topic (お母さんは) comes before what you ask about her."]] }),
+        build("My mother is good at cooking.", ["{母|はは}は", "{料理|りょうり}が", "{上手|じょうず}", "です"], { before: [["a", "b", "The topic (母は) comes first."], ["b", "c", "The skill (料理が) comes before 上手."]] })]
+    }),
+    gram("nin", "一人・二人・三人", "one, two, three people", {
+      note: "People are counted with 人: ひとり and ふたり are special, and from three on it is さんにん, よにん, ごにん. Four is よにん, never よんにん; seven is しちにん or ななにん. Ask with 何人 (なんにん); read なんじん, it would ask someone's nationality.",
+      says: [me(s("{兄|あに}が{二人|ふたり}います。", "あにがふたりいます", "I have two older brothers."), ["あにはふたりいます"]),
+        also(s("{公園|こうえん}に{子|こ}どもが{三人|さんにん}います。", "こうえんにこどもがさんにんいます", "There are three children in the park."), ["こどもがこうえんにさんにんいます", "こうえんにさんにんこどもがいます", "こうえんにはこどもがさんにんいます", "こどもがさんにんこうえんにいます"]),
+        also(s("ともだちが{四人|よにん}{来|き}ました。", "ともだちがよにんきました", "Four friends came."), ["よにんともだちがきました"]),
+        also(s("{学生|がくせい}は{何人|なんにん}いますか。", "がくせいはなんにんいますか", "How many students are there?"), ["がくせいがなんにんいますか", "なんにんがくせいがいますか"]),
+        me(s("{妹|いもうと}が{一人|ひとり}います。", "いもうとがひとりいます", "I have one younger sister."), ["いもうとはひとりいます"])],
+      particles: [
+        { before: "{兄|あに}", after: "{二人|ふたり}います。", en: "I have two older brothers.", target: "が", options: ["が", "は", "の", "を"],
+          accept: { "は": "Also right: は sets older brothers against the rest: older brothers, I have two of those. Plainly, use が." },
+          wrong: { "の": "The number stands on its own, just before the verb: 兄が二人.", "を": "を marks what a verb acts on; います acts on nothing." } },
+        { before: "{公園|こうえん}", after: "{子|こ}どもが{三人|さんにん}います。", en: "There are three children in the park.", target: "に", options: ["に", "で", "を", "が"],
+          wrong: { "で": "で marks where something is done. Where someone simply is takes に.", "を": "を marks what a verb acts on; います acts on nothing.", "が": "が marks who is there, the children; the park is where." } }],
+      builds: [build("I have two older brothers.", ["わたしは", "{兄|あに}が", "{二人|ふたり}", "います"], { lastWhy: "The verb, います, comes last.", before: [["a", "b", "The topic (わたしは) comes first."], ["b", "c", "Who it is (兄が) comes first, then how many."]] }),
+        build("Four friends came.", ["ともだちが", "{四人|よにん}", "{来|き}ました"], { lastWhy: "The verb, 来ました, comes last." })]
+    }),
+    gram("nin-kazoku", "〜人家族です", "a family of …", {
+      note: "Put the number of people straight before 家族: 四人家族です, there are four of us. Count yourself in. To ask: 何人家族ですか (なんにんかぞく).",
+      says: [me(s("{四人|よにん}{家族|かぞく}です。", "よにんかぞくです", "There are four of us in my family."), ["かぞくはよにんです", "わたしのかぞくはよにんです", "わたしのかぞくはよにんかぞくです"]),
+        also(s("{何人|なんにん}{家族|かぞく}ですか。", "なんにんかぞくですか", "How many people are there in your family?"), ["かぞくはなんにんですか", "ごかぞくはなんにんですか", "かぞくはなんにんいますか", "ごかぞくはなんにんいますか"]),
+        my(s("{家族|かぞく}は{父|ちち}と{母|はは}とわたしです。", "かぞくはちちとははとわたしです", "My family is my father, my mother and me."), ["かぞくはははとちちとわたしです"]),
+        also(s("ようたさんは{六人|ろくにん}{家族|かぞく}です。", "ようたさんはろくにんかぞくです", "Yōta comes from a family of six."), ["ようたさんのかぞくはろくにんです", "ようたさんのかぞくはろくにんかぞくです"])],
+      particles: [
+        { before: "{父|ちち}", after: "{母|はは}とわたしです。", en: "It's my father, my mother and me.", target: "と", options: ["と", "の", "が", "に"],
+          wrong: { "の": "Grammatical, but 父の母 is your father's mother, one person.", "が": "と joins the people in a list; が would leave your father without a verb.", "に": "に marks a time or a place; a list is joined with と." } }],
+      builds: [build("My family is my father, my mother and me.", ["{家族|かぞく}は", "{父|ちち}と", "{母|はは}と", "わたしです"], { lastWhy: "わたし, with です, closes the list.", before: [["a", "b", "The topic (家族は) comes first."], ["a", "c", "The topic (家族は) comes first."]] }),
+        build("Yōta comes from a family of six.", ["ようたさんは", "{六人|ろくにん}", "{家族|かぞく}", "です"], { before: [["a", "b", "The topic (ようたさんは) comes first."], ["b", "c", "The number comes straight before 家族."]] })]
+    }),
+    gram("hon", "一本・二本・三本", "one, two, three (long, thin things)", {
+      note: "本 is also the counter for long, thin things: pens, umbrellas, bottles, flowers, trees, even trains and films. Its h changes: いっぽん, さんぼん, ろっぽん, はっぽん, じゅっぽん, なんぼん. The others are plain ほん.",
+      says: [also(s("ペンが{二本|にほん}あります。", "ぺんがにほんあります", "There are two pens."), ["ぺんはにほんあります", "にほんぺんがあります"]),
+        me(s("{水|みず}を{三本|さんぼん}{買|か}いました。", "みずをさんぼんかいました", "I bought three bottles of water."), ["さんぼんみずをかいました"]),
+        also(s("この{花|はな}を{六本|ろっぽん}ください。", "このはなをろっぽんください", "Six of these flowers, please."), ["このはなろっぽんください"]),
+        also(s("かさは{何本|なんぼん}ありますか。", "かさはなんぼんありますか", "How many umbrellas are there?"), ["かさがなんぼんありますか", "なんぼんかさがありますか"])],
+      particles: [
+        { before: "{水|みず}", after: "{三本|さんぼん}{買|か}いました。", en: "I bought three bottles of water.", target: "を", options: ["を", "が", "の", "に"],
+          wrong: { "が": "が would make the water do the buying; what you buy takes を.", "の": "The number stands on its own, just before the verb: 水を三本.", "に": "に marks a time or a place; the water is what you bought." } }],
+      builds: [build("I bought three bottles of water.", ["{水|みず}を", "{三本|さんぼん}", "{買|か}いました"], { lastWhy: "The verb, 買いました, comes last." }),
+        build("How many umbrellas are there?", ["かさは", "{何本|なんぼん}", "ありますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (かさは) comes before the question word."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F5 = [
     lesson("5.1", "It was good", "Say what something was like, and what it wasn't, with い-adjectives: 楽しかったです, 楽しくなかったです and よかったです.",
@@ -306,7 +379,9 @@
     lesson("5.3", "I like it", "Say what you like and dislike and what someone is good at, with が, and how much with とても, すこし and あまり.",
       L53, ["w:好き", "w:上手", "w:とても", "w:あまり", "w:絵", "w:日本語"]),
     lesson("5.4", "Three, please", "Count things from one to ten with つ, small things with 個 and flat things with 枚, and ask how many, and how much altogether.",
-      L54, ["w:一つ", "w:二つ", "w:三つ", "w:いくつ", "w:りんご", "w:全部で"])
+      L54, ["w:一つ", "w:二つ", "w:三つ", "w:いくつ", "w:りんご", "w:全部で"]),
+    lesson("5.5", "My family", "Talk about your own family and someone else's, count people with 人, and long, thin things with 本.",
+      L55, ["w:家族", "w:父", "w:母", "w:兄", "w:一人", "w:二人"])
   ];
   J.addUnit("s1", { id: "F5", name: "Describing", lessons: F5, checkpoint: "cp-F5",
     can: { R: "Read what a day out, a family or a dish was like, and which of several is the best.", L: "Catch what someone thought of something, how many they want, and what they like best.",

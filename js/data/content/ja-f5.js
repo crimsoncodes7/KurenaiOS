@@ -267,4 +267,65 @@
     shadow: [L(Y, "たこやきを{三|みっ}つください。", "Three takoyaki, please."), L(A, "きっぷを{二枚|にまい}ください。", "Two tickets, please."), L(M, "{全部|ぜんぶ}で{六百円|ろっぴゃくえん}です。", "That's 600 yen altogether.")],
     go: "words, three kanji, three counters and いくつ · about 19 minutes"
   });
+
+  /* ================= 5.5 ================= */
+  page("5.5", {
+    media: { panel: {
+      img: "ja.panel.family.1", w: 1800, h: 1344,
+      alt: "Manga panel at a café table: on the right, Yōta proudly holds up a large family photo of six people, father, mother, three sons and a small daughter, all with exactly the same wild hair and the same wide grin; on the left, Akari leans in, looking from one face to the next, quite lost.",
+      bubbles: [
+        { who: Y, ja: "わたしの\n{家族|かぞく}\nです！", en: "This is my family!", x: 86, y: 17, rx: 9, ry: 14, tail: [78, 37], size: 2.7 },
+        { who: A, ja: "…どの{人|ひと}が\nようたさん\nですか。", en: "…Which one is you?", x: 14, y: 18, rx: 10, ry: 15, tail: [24, 38], size: 2.6 }
+      ] } },
+    hook: [{ p: "Six people, six heads of the same hair. In Japanese you will need two words for each of them: one when the family is yours, another when it is someone else's." }],
+    core: [
+      { p: "Your own family gets a plain, modest word. Someone else's gets a polite one, with さん:" },
+      { table: { head: ["", "mine", "yours, or someone else's"], rows: [
+        ["father", "{父|ちち}", "お{父|とう}さん"], ["mother", "{母|はは}", "お{母|かあ}さん"], ["older brother", "{兄|あに}", "お{兄|にい}さん"], ["older sister", "{姉|あね}", "お{姉|ねえ}さん"],
+        ["younger brother", "{弟|おとうと}", "{弟|おとうと}さん"], ["younger sister", "{妹|いもうと}", "{妹|いもうと}さん"], ["family", "{家族|かぞく}", "ご{家族|かぞく}"]] } },
+      { p: "At home the polite words come back: children call out お{母|かあ}さん! and お{兄|にい}さん! to their own. Younger ones are called by name." },
+      { p: "People have their own counter. The first two are special, and four is よにん:" },
+      { table: { head: ["", "{人|にん}: people", "{本|ほん}: long, thin things"], rows: [
+        ["1", "{一人|ひとり}", "いっぽん"], ["2", "{二人|ふたり}", "にほん"], ["3", "さんにん", "さんぼん"], ["4", "よにん", "よんほん"], ["5", "ごにん", "ごほん"], ["6", "ろくにん", "ろっぽん"],
+        ["7", "しちにん, ななにん", "ななほん"], ["8", "はちにん", "はっぽん"], ["9", "きゅうにん", "きゅうほん"], ["10", "じゅうにん", "じゅっぽん"], ["?", "なんにん", "なんぼん"]] } },
+      { p: "Both go where {三|みっ}つ goes, just before the verb: {兄|あに}が{二人|ふたり}います." }
+    ],
+    patterns: [
+      pt("Ａは　{父|ちち}です。／　お{父|とう}さんです。", "A is my father. / A is someone else's father.", "お{父|とう}さんは{先生|せんせい}ですか。", "Is your father a teacher?"),
+      pt("Ｘが　{二人|ふたり}　います。", "There are two X, or I have two X (people).", "{兄|あに}が{二人|ふたり}います。", "I have two older brothers."),
+      pt("Ｎ{人|にん}{家族|かぞく}です。", "There are N of us in my family.", "{四人|よにん}{家族|かぞく}です。", "There are four of us in my family."),
+      pt("Ｘを　{三本|さんぼん}　ください。", "Three X, please: X is long and thin.", "{水|みず}を{三本|さんぼん}ください。", "Three bottles of water, please.")
+    ],
+    listen: "Listen for お and さん: with them it is somebody else's mother, without them it is the speaker's.",
+    lines: [
+      L(Y, "{父|ちち}と{母|はは}と{兄|あに}{二人|ふたり}と{妹|いもうと}です。わたしはここです。", "That's my father, my mother, my two older brothers and my little sister. I'm here."),
+      L(A, "{妹|いもうと}さんは{何|なん}さいですか。", "How old is your little sister?"),
+      L(Y, "{九|きゅう}さいです。サッカーがとても{上手|じょうず}ですよ。", "She's nine. She's very good at football."),
+      L(M, "わたしは{弟|おとうと}が{一人|ひとり}います。", "I have one younger brother."),
+      L(Y, "まことさんは{子|こ}どもがいますか。", "Do you have any children, Makoto?"),
+      L(M, "いいえ。でも、コーヒーは{家族|かぞく}です。", "No. But Coffee is family."),
+      L(N, "カフェに{人|ひと}が{四人|よにん}います。", "There are four people in the café."),
+      L(A, "すみません、{水|みず}を{二本|にほん}ください。", "Excuse me, two bottles of water, please."),
+      L(N, "{駅|えき}にかさが{十本|じゅっぽん}ありました。", "There were ten umbrellas at the station.")
+    ],
+    pitfalls: [
+      ["父 and お父さん", "わたしのお{父|とう}さん to a teacher or a stranger sounds childish. Say {父|ちち}. Among friends you will hear うちのお{父|とう}さん all the same."],
+      ["お元気ですか, not わたしはお元気です", "The お is respect for the other person. About yourself or your own family, say {元気|げんき}です."],
+      ["よにん", "Four people is よにん: not よんにん, and not しにん, which means a dead person."],
+      ["No “have”", "Japanese says that they exist: {妹|いもうと}がいます. Living things take います, so not {妹|いもうと}があります."],
+      ["Sisters come in two sizes", "There is no everyday word for just “a sister” or “a brother”. You have to say older or younger. For all of them together, say {兄弟|きょうだい}, “brothers and sisters”."],
+      ["本, and a book", "{本|ほん} the counter never counts books. Books take {冊|さつ}; pens and bottles take {本|ほん}."]
+    ],
+    culture: [
+      ["How to ask", "ご{家族|かぞく}は{何人|なんにん}ですか and {何人家族|なんにんかぞく}ですか are ordinary small talk once you know someone a little. People usually answer with the number and then the list, themselves last."],
+      ["The youngest names the rest", "In many homes everyone is called what the youngest child calls them. So a mother may call her own husband お{父|とう}さん, and her eldest son お{兄|にい}ちゃん."]
+    ],
+    passage: { title: "Akari's family", lines: [
+      L(M, "あかりさんは{何人|なんにん}{家族|かぞく}ですか。", "How many are there in your family, Akari?"), L(A, "{四人|よにん}{家族|かぞく}です。{父|ちち}と{母|はは}と{姉|あね}とわたしです。", "There are four of us: my father, my mother, my older sister and me."),
+      L(M, "お{姉|ねえ}さんは{学生|がくせい}ですか。", "Is your sister a student?"), L(A, "はい。{今|いま}、イギリスにいます。{歌|うた}がとても{上手|じょうず}ですよ。", "Yes. She's in Britain now. She's a very good singer, you know."),
+      L(M, "お{父|とう}さんも{絵|え}が{好|す}きですか。", "Does your father like drawing too?"), L(A, "いいえ、{父|ちち}はしゃしんが{好|す}きです。{絵|え}は{母|はは}がとても{上手|じょうず}です。", "No, my father likes photography. My mother is the one who draws very well.")
+    ], q: { q: "Who is good at drawing?", options: ["Akari's father", "Akari's mother", "Akari's older sister", "Makoto"], a: 1, why: "{絵|え}は{母|はは}がとても{上手|じょうず}です. Her father likes photography, and her sister is good at singing." } },
+    shadow: [L(A, "{四人|よにん}{家族|かぞく}です。", "There are four of us in my family."), L(Y, "{兄|あに}が{二人|ふたり}います。", "I have two older brothers."), L(M, "お{母|かあ}さんはお{元気|げんき}ですか。", "Is your mother well?")],
+    go: "words, four kanji, two counters and four patterns · about 18 minutes"
+  });
 })();
