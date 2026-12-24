@@ -170,7 +170,7 @@
         { list: ["In all three, both people wish each other well, and both know it. Liking somebody from a distance isn't friendship yet.", "Use and pleasure aren't bad reasons. They are only easy to lose.", "The third kind is useful and pleasant as well. That isn't what holds it up."] },
         { h: "What the third kind is like" },
         { callout: { t: "Aristotle, Nicomachean Ethics VIII.3, trans. W. D. Ross", body: "\"Now those who wish well to their friends for their sake are most truly friends…\"" } },
-        { list: ["You want things to go well for them, even when you gain nothing.", "You can trust each other, because you have seen each other tested.", "It is slow: \"a wish for friendship may arise quickly, but friendship does not\" (VIII.3).", "It is rare. It takes time, and it takes two people worth it."] },
+        { list: ["You want things to go well for them, even when you gain nothing. He calls such a friend \"another self\" (IX.4).", "You can trust each other, because you have seen each other tested.", "It is slow: \"a wish for friendship may arise quickly, but friendship does not\" (VIII.3).", "It is rare. It takes time, and it takes two people worth it."] },
         { note: "Aristotle's word, philia, is wider than ours. It covers family, business partners and fellow citizens, so \"a friend for use\" sounded less odd in Greek." },
         { concepts: ["friendship-of-virtue"] }
       ] },
@@ -184,7 +184,7 @@
         { callout: { t: "Nicomachean Ethics IX.3, trans. W. D. Ross", body: "\"…most differences arise between friends when they are not friends in the spirit in which they think they are.\"" } },
         { list: ["If I like you for your notes and let you think it is for yourself, you have a real complaint.", "If a good friend starts to go wrong, help first, he says. You may let go if they can't be helped.", "Even then, remember what you were to each other."] },
         { h: "Is it true that it takes time?" },
-        { evidence: { tag: "debated", t: "Hours, not days", body: "Jeffrey Hall asked 355 adults who had just moved home about somebody new they had met, and followed 112 first-year students for some weeks. By his estimate, it took about 50 hours together to become casual friends, and more than 200 to become close ones. Hours spent working together counted for less. It is one researcher's estimate, and it rests on people's own guesses at the hours.", src: "Hall 2019, two studies" } }
+        { evidence: { tag: "debated", t: "Hours, not days", body: "Jeffrey Hall asked 355 adults who had moved home in the last six months about somebody new they had met, and followed 112 first-year students for some weeks. By his estimate, it took about 50 hours together to become casual friends, and more than 200 to become close ones. Hours spent working together counted for less. It is one researcher's estimate, and it rests on people's own guesses at the hours.", src: "Hall 2019, two studies" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "Would anybody just as good do?" },
@@ -195,7 +195,7 @@
         { h: "The best case that only the third is" },
         { list: ["Ask who would tell you a hard truth, and stay afterwards.", "If somebody goes when the fun goes, then it was the fun they liked, and not you.", "Calling all three \"real\" hides the one difference you will most need to know."] },
         { h: "And is it always good to be a good friend?" },
-        { p: "Dean Cocking and Jeanette Kennett (2000) think not. You can be a perfectly good friend to someone while helping them to do something wrong. If so, being a good friend and being a good person can come apart, and Aristotle's best kind isn't what makes a friendship close." },
+        { p: "Dean Cocking and Jeanette Kennett (2000) think not. You can be a perfectly good friend to someone while helping them to do something wrong. If so, being a good friend and being a good person can come apart, and Aristotle's best kind isn't what makes a friendship close. A defender answers that a friend who cares how your life goes would try to stop you." },
         { callout: { t: "Where they really disagree", body: "Everyone here can agree that Sana is a good friend to have. The question is what makes her one: her character, the years, or how much the two of them want it. Decide that, and you have your position." } }
       ] },
       { t: "Check", kind: "check" },
