@@ -155,12 +155,94 @@
     })
   ];
 
+  /* ================= 5.3 I like it ================= */
+  var SUKI = na("好き", "すき"), KIRAI = na("きらい"), JOUZU = na("上手", "じょうず"), HETA = na("下手", "へた");
+  var L53 = [
+    word("好き", "すき", ["like", "liked", "fond of", "favourite", "favorite"], { ruby: "{好|す}き", note: "a な-adjective in Japanese, not a verb" }),
+    word("きらい", "きらい", ["dislike", "hate", "don't like"], { note: "a な-adjective, and a strong word; often written 嫌い" }),
+    word("上手", "じょうず", ["good at", "skilful", "skillful", "good (at something)"], { ruby: "{上手|じょうず}", note: "a な-adjective, of other people" }),
+    word("下手", "へた", ["bad at", "poor at", "not good at", "unskilful", "clumsy"], { ruby: "{下手|へた}", note: "a な-adjective; mostly said of yourself" }),
+    word("とても", "とても", ["very", "really"]),
+    word("あまり", "あまり", ["not very", "not much", "not really", "not very much", "not often"], { note: "always with a negative" }),
+    word("すこし", "すこし", ["a little", "a bit", "slightly", "a few"], { note: "often written 少し" }),
+    word("スポーツ", "すぽーつ", ["sport", "sports"]),
+    word("サッカー", "さっかー", ["football", "soccer"]),
+    word("絵", "え", ["picture", "drawing", "painting"], { ruby: "{絵|え}" }),
+    word("料理", "りょうり", ["cooking", "dish", "food", "cuisine"], { ruby: "{料理|りょうり}" }),
+    word("日本語", "にほんご", ["japanese (the language)", "japanese", "japanese language"], { ruby: "{日|に}{本|ほん}{語|ご}" }),
+    word("歌手", "かしゅ", ["singer"], { ruby: "{歌手|かしゅ}" }),
+    kanji("好", "す", "w:好き", ["like", "fond"], "A woman 女 holding her child 子: what she likes best in the world."),
+    kanji("手", "しゅ", "w:歌手", ["hand"], "An open hand: the wrist below, the fingers spread on each side. A singer is a “song hand”, someone who works at songs. On its own it reads て."),
+    kanji("絵", "え", "w:絵", ["picture"], "Threads 糸 of many colours meeting 会 on one cloth: a picture."),
+    kanji("語", "ご", "w:日本語", ["language", "word"], "Words 言 on the left; five 五 mouths 口 on the right, all talking: a language."),
+    gram("suki", "〜が好きです・きらいです", "like …, dislike …", {
+      note: "好き is an adjective, so what you like takes が, not を. For “I don't like it”, 好きじゃないです is softer than きらいです.",
+      says: [me(s("サッカーが{好|す}きです。", "さっかーがすきです", "I like football."), ["さっかーはすきです"]),
+        also(s("あかりさんは{料理|りょうり}が{好|す}きです。", "あかりさんはりょうりがすきです", "Akari likes cooking."), ["あかりさんがりょうりがすきです"]),
+        s("{何|なに}が{好|す}きですか。", "なにがすきですか", "What do you like?"),
+        me(s("{魚|さかな}がきらいです。", "さかながきらいです", "I hate fish."), ["さかなはきらいです"]),
+        me(s("{冬|ふゆ}は{好|す}きじゃないです。", "ふゆはすきじゃないです", "I don't like winter."), ["ふゆがすきじゃないです", "ふゆはきらいです", "ふゆがきらいです"])],
+      particles: [
+        { before: "サッカー", after: "{好|す}きです。", en: "I like football.", target: "が", options: ["が", "は", "を", "に"],
+          accept: { "は": "Also right: は sets football against something else — football, yes, I like that. Plainly, use が." },
+          wrong: { "を": "English “likes football”, but 好き is an adjective, not a verb: what you like takes が.", "に": "に marks a time or a place; football is what you like." } },
+        { before: "あかりさん", after: "{料理|りょうり}が{好|す}きです。", en: "Akari likes cooking.", target: "は", options: ["は", "と", "を", "に"],
+          wrong: { "と": "Grammatical, but it says “I like Akari and cooking”.", "を": "を marks what a verb acts on; Akari is the one who likes something.", "に": "に marks a time or a place; Akari is the one you are talking about." } }],
+      conj: [form(SUKI, "neg", "I don't like it", "{好|す}き"), form(SUKI, "past", "I liked it", "{好|す}き"), form(SUKI, "pastneg", "I didn't like it", "{好|す}き"),
+        form(KIRAI, "neg", "I don't dislike it"), form(KIRAI, "past", "I hated it"), form(JOUZU, "neg", "she isn't good at it", "{上手|じょうず}")],
+      builds: [build("Akari likes cooking.", ["あかりさんは", "{料理|りょうり}が", "{好|す}き", "です"], { before: [["a", "b", "The topic (あかりさんは) comes first."], ["b", "c", "What she likes (料理が) comes before 好き."]] }),
+        build("I don't like winter.", ["{冬|ふゆ}は", "{好|す}き", "じゃないです"], { lastWhy: "じゃないです takes the place of です at the end.", before: [["a", "b", "The topic (冬は) comes before what you say about it."]] })]
+    }),
+    gram("suki-na", "好きな 〜", "favourite …, a … I like", {
+      note: "Before a noun, 好き takes な like its fellow adjectives: 好きなスポーツ, a sport you like. It is the everyday way to say “favourite”.",
+      says: [also(s("{好|す}きなスポーツは{何|なん}ですか。", "すきなすぽーつはなんですか", "What's your favourite sport?"), ["いちばんすきなすぽーつはなんですか"]),
+        also(s("{好|す}きなまんががありますか。", "すきなまんががありますか", "Do you have a favourite manga?"), ["すきなまんがはありますか"]),
+        also(s("{好|す}きな{歌手|かしゅ}はだれですか。", "すきなかしゅはだれですか", "Who's your favourite singer?"), ["いちばんすきなかしゅはだれですか"]),
+        also(s("どんなおんがくが{好|す}きですか。", "どんなおんがくがすきですか", "What kind of music do you like?"), ["おんがくはどんなおんがくがすきですか"]),
+        also(s("これはわたしの{好|す}きな{絵|え}です。", "これはわたしのすきなえです", "This is a picture I like."), ["これはすきなえです", "これはわたしがすきなえです"])],
+      particles: [
+        { before: "{好|す}き", after: "スポーツは{何|なん}ですか。", en: "What's your favourite sport?", target: "な", options: ["な", "の", "が", "に"],
+          wrong: { "の": "の joins two nouns. A な-adjective joins its noun with な.", "が": "が comes before 好き, not after it: サッカーが好きです.", "に": "に goes with a verb; a noun follows here, so な." } }],
+      conj: [form(SUKI, "attr", "a favourite (song)", "{好|す}き"), form(KIRAI, "attr", "a (dish) I hate"), form(JOUZU, "attr", "a skilful (drawing)", "{上手|じょうず}"), form(HETA, "attr", "a clumsy (drawing)", "{下手|へた}")],
+      builds: [build("What's your favourite sport?", ["{好|す}きな", "スポーツは", "{何|なん}", "ですか"], { lastWhy: "です and its か come last.", before: [["a", "b", "好きな comes straight before the noun it describes."], ["b", "c", "The topic (好きなスポーツは) comes before the question word."]] }),
+        build("This is a picture I like.", ["これは", "わたしの", "{好|す}きな", "{絵|え}です"], { lastWhy: "The noun, with です, comes last.", before: [["a", "b", "The topic (これは) comes first."], ["b", "c", "わたしの goes with 好きな here: it says who likes it. The other way round, the picture itself would be yours."]] })]
+    }),
+    gram("jouzu", "〜が上手です・下手です", "good at …, bad at …", {
+      note: "The skill takes が. 上手 is praise, so say it of other people, not of yourself. 下手 is the opposite, and mostly said of yourself.",
+      says: [also(s("あかりさんは{絵|え}が{上手|じょうず}です。", "あかりさんはえがじょうずです", "Akari is good at drawing."), ["あかりさんはえはじょうずです"]),
+        also(s("{日|に}{本|ほん}{語|ご}が{上手|じょうず}ですね。", "にほんごがじょうずですね", "Your Japanese is good! (praising someone, with ね)"), ["にほんごじょうずですね", "にほんごがおじょうずですね"]),
+        me(s("{歌|うた}が{下手|へた}です。", "うたがへたです", "I'm bad at singing."), ["うたはへたです"]),
+        also(s("ようたさんは{歌|うた}が{上手|じょうず}じゃないです。", "ようたさんはうたがじょうずじゃないです", "Yōta isn't good at singing."), ["ようたさんはうたはじょうずじゃないです", "ようたさんはうたがへたです"]),
+        s("{先生|せんせい}はサッカーが{上手|じょうず}ですか。", "せんせいはさっかーがじょうずですか", "Is the teacher good at football?")],
+      particles: [
+        { before: "あかりさんは{絵|え}", after: "{上手|じょうず}です。", en: "Akari is good at drawing.", target: "が", options: ["が", "は", "を", "の"],
+          accept: { "は": "Also grammatical, but it hints at the rest: at DRAWING she is good. Plainly, use が." },
+          wrong: { "を": "を marks what a verb acts on; 上手 is an adjective.", "の": "の links two nouns; 上手です is what you say about the drawing." } },
+        { before: "わたしは{歌|うた}", after: "{下手|へた}です。", en: "I'm bad at singing.", target: "が", options: ["が", "を", "に", "と"],
+          wrong: { "を": "を marks what a verb acts on; 下手 is an adjective.", "に": "English says “bad AT”, but in Japanese the skill takes が.", "と": "と is “and”, or “with”; the skill takes が." } }],
+      builds: [build("Akari is good at drawing.", ["あかりさんは", "{絵|え}が", "{上手|じょうず}", "です"], { before: [["a", "b", "The topic (あかりさんは) comes first."], ["b", "c", "The skill (絵が) comes before 上手."]] }),
+        build("Is the teacher good at football?", ["{先生|せんせい}は", "サッカーが", "{上手|じょうず}", "ですか"], { lastWhy: "です and its か come last.", before: [["a", "b", "The topic (先生は) comes first."], ["b", "c", "The skill (サッカーが) comes before 上手."]] })]
+    }),
+    gram("totemo", "とても・すこし・あまり", "very, a little, not very", {
+      note: "They go before the adjective. とても and すこし take a positive; あまり always takes a negative: あまり高くないです.",
+      says: [also(s("この{絵|え}はとてもきれいです。", "このえはとてもきれいです", "This picture is very beautiful."), ["とてもきれいなえです", "これはとてもきれいなえです"]),
+        also(s("{今日|きょう}はすこし{寒|さむ}いです。", "きょうはすこしさむいです", "It's a little cold today."), ["きょうはちょっとさむいです", "きょうすこしさむいです", "きょうちょっとさむいです"]),
+        s("この{本|ほん}はあまりおもしろくないです。", "このほんはあまりおもしろくないです", "This book isn't very interesting."),
+        me(s("{料理|りょうり}はあまり{上手|じょうず}じゃないです。", "りょうりはあまりじょうずじゃないです", "I'm not very good at cooking."), ["りょうりがあまりじょうずじゃないです", "あまりりょうりがじょうずじゃないです"]),
+        me(s("この{歌|うた}がとても{好|す}きです。", "このうたがとてもすきです", "I like this song very much."), ["このうたはとてもすきです", "とてもこのうたがすきです", "このうたがだいすきです"])],
+      builds: [build("This book isn't very interesting.", ["この{本|ほん}は", "あまり", "おもしろく", "ないです"], { lastWhy: "ないです closes the sentence.", before: [["a", "b", "The topic (この本は) comes first."], ["b", "c", "あまり comes before the adjective."]] }),
+        build("It's a little cold today.", ["{今日|きょう}は", "すこし", "{寒|さむ}い", "です"], { before: [["a", "b", "The topic (今日は) comes first."], ["b", "c", "すこし comes before the adjective."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F5 = [
     lesson("5.1", "It was good", "Say what something was like, and what it wasn't, with い-adjectives: 楽しかったです, 楽しくなかったです and よかったです.",
       L51, ["w:楽しい", "w:おもしろい", "w:おいしい", "w:暑い", "w:寒い", "w:天気"]),
     lesson("5.2", "It was lively", "Say what something was and wasn't like with な-adjectives and nouns, and ask how it was with どうでしたか.",
-      L52, ["w:まつり", "w:たいへん", "w:かんたん", "w:去年", "w:今年", "w:夏"])
+      L52, ["w:まつり", "w:たいへん", "w:かんたん", "w:去年", "w:今年", "w:夏"]),
+    lesson("5.3", "I like it", "Say what you like and dislike and what someone is good at, with が, and how much with とても, すこし and あまり.",
+      L53, ["w:好き", "w:上手", "w:とても", "w:あまり", "w:絵", "w:日本語"])
   ];
   J.addUnit("s1", { id: "F5", name: "Describing", lessons: F5, checkpoint: "cp-F5",
     can: { R: "Read what a day out, a family or a dish was like, and which of several is the best.", L: "Catch what someone thought of something, how many they want, and what they like best.",

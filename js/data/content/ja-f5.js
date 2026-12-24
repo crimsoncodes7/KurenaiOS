@@ -137,4 +137,71 @@
     shadow: [L(M, "まつりはどうでしたか。", "How was the festival?"), L(A, "{花火|はなび}はきれいでした。", "The fireworks were beautiful."), L(Y, "かんたんじゃなかったです。", "It wasn't simple.")],
     go: "words, three kanji, どうでしたか and the past of な-adjectives · about 16 minutes"
   });
+
+  /* ================= 5.3 ================= */
+  page("5.3", {
+    media: { scene: { title: "A portrait of Coffee", bg: "ja.bg.festival", left: Y, right: A, alt: "The second evening of the summer festival: a street of food stalls under strings of plain paper lanterns, just after sunset.", lines: [
+      F(Y, "あかりさん、これ、わたしの{絵|え}です！", "Akari, look: this is my picture!", "happy"),
+      L(A, "{絵|え}が{好|す}きですか。", "Do you like drawing?"),
+      F(Y, "はい、とても{好|す}きです！", "Yes, very much!", "happy"),
+      F(A, "いい{色|いろ}ですね。…いぬですか。", "Lovely colours. …Is it a dog?", "thinking"),
+      F(Y, "ねこです！コーヒーです！", "It's a cat! It's Coffee!", "surprised", { akari: "surprised" }),
+      F(A, "あ…ごめんなさい。", "Oh… I'm sorry.", "troubled"),
+      F(Y, "{絵|え}はあまり{上手|じょうず}じゃないです。でも、{好|す}きです！", "I'm not very good at drawing. But I like it!", "happy", { akari: "happy" })
+    ] } },
+    hook: [{ p: "At the festival you can paint your own paper lantern. Yōta has painted a cat, more or less. What you like and what you are good at both take が. Press the text box to move through the scene." }],
+    core: [
+      { p: "“Like” is a verb in English. In Japanese it is a な-adjective, so there is nothing for を to mark. What you like takes が: サッカーが{好|す}きです." },
+      { p: "Four words work this way. All four are な-adjectives, きらい included:" },
+      { table: { head: ["Word", "Means", "Example"], rows: [
+        ["{好|す}き", "like", "おんがくが{好|す}きです。"],
+        ["きらい", "dislike, hate", "{冬|ふゆ}がきらいです。"],
+        ["{上手|じょうず}", "good at", "{料理|りょうり}が{上手|じょうず}です。"],
+        ["{下手|へた}", "bad at", "{歌|うた}が{下手|へた}です。"]] } },
+      { p: "The person is the topic: あかりさんは{絵|え}が{好|す}きです. は for who, が for what. You used the same pair in 5.1: きのうは{天気|てんき}がよかったです." },
+      { p: "Say how much, just before the adjective:" },
+      { table: { head: ["Word", "How much", "Example"], rows: [
+        ["とても", "very", "とても{好|す}きです。"],
+        ["すこし", "a little", "すこし{寒|さむ}いです。"],
+        ["あまり", "not very", "あまり{好|す}きじゃないです。"],
+        ["ぜんぜん", "not at all", "ぜんぜん{好|す}きじゃないです。"]] } }
+    ],
+    patterns: [
+      pt("Ａは　Ｘが　{好|す}きです。", "A likes X.", "あかりさんは{料理|りょうり}が{好|す}きです。", "Akari likes cooking."),
+      pt("{好|す}きな　Ｘは　{何|なん}ですか。", "What's your favourite X?", "{好|す}きなスポーツは{何|なん}ですか。", "What's your favourite sport?"),
+      pt("Ａは　Ｘが　{上手|じょうず}です。", "A is good at X.", "あかりさんは{絵|え}が{上手|じょうず}です。", "Akari is good at drawing."),
+      pt("あまり　〜ないです。", "It isn't very …", "この{本|ほん}はあまりおもしろくないです。", "This book isn't very interesting.")
+    ],
+    listen: "Listen for あまり: like ぜんぜん, it warns you that a “not” is on its way.",
+    lines: [
+      L(Y, "どんなスポーツが{好|す}きですか。", "What kind of sport do you like?"),
+      L(A, "スポーツはあまり{好|す}きじゃないです。", "I'm not very keen on sport."),
+      L(Y, "わたしはサッカーがとても{好|す}きです。", "I like football very much."),
+      L(M, "{好|す}きな{歌手|かしゅ}はだれですか。", "Who's your favourite singer?"),
+      L(Y, "わたしです！…でも、{歌|うた}は{下手|へた}です。", "Me! …But I'm bad at singing."),
+      L(M, "わたしは{夏|なつ}がきらいです。カフェの{中|なか}はとても{暑|あつ}いです。", "I hate the summer. It's very hot inside the café."),
+      L(N, "{先生|せんせい}は{日|に}{本|ほん}{語|ご}がとても{上手|じょうず}です。", "The teacher's Japanese is very good."),
+      L(A, "このまんがはすこし{古|ふる}いですが、おもしろいですよ。", "This manga is a little old, but it's interesting."),
+      L(Y, "あかりさんもまんがが{好|す}きですか！？", "You like manga too, Akari!?")
+    ],
+    pitfalls: [
+      ["が, not を", "サッカーを{好|す}きです is the English showing through. Think of {好|す}き as “likeable”: the football is likeable, to you."],
+      ["Don't call yourself 上手", "わたしは{絵|え}が{上手|じょうず}です sounds like boasting. For yourself, {絵|え}が{好|す}きです says enough."],
+      ["きらい is strong", "It is nearer “hate” than “don't like”. For food someone offers you, あまり{好|す}きじゃないです or ちょっと… is much kinder. And it is きらいじゃないです, never きらくないです."],
+      ["とても and あまり don't swap", "とても{高|たか}くないです is not how you say “not very expensive”. That is あまり{高|たか}くないです."],
+      ["Two special readings", "{上手|じょうず} and {下手|へた} are read as whole words. The kanji say “upper hand” and “lower hand”, but not one by one."]
+    ],
+    culture: [
+      ["日本語が上手ですね", "You may hear this after one sentence of Japanese. It is friendly encouragement rather than an exam mark. ありがとうございます is a good answer, and so is まだまだです, “I still have a long way to go”."],
+      ["好きです, on its own", "Said to a person, face to face, {好|す}きです is how someone in a manga confesses their love, and people really do say it. About a song or a dish it is only “I like it”."]
+    ],
+    passage: { title: "Yōta asks the questions", lines: [
+      L(Y, "あかりさん、{好|す}きな{料理|りょうり}は{何|なん}ですか。", "What's your favourite food, Akari?"), L(A, "{魚|さかな}の{料理|りょうり}が{好|す}きです。{肉|にく}はあまり{食|た}べません。", "I like fish dishes. I don't eat much meat."),
+      L(Y, "{料理|りょうり}は{上手|じょうず}ですか。", "Are you good at cooking?"), L(A, "ときどき{作|つく}りますが、あまり{上手|じょうず}じゃないです。", "I cook sometimes, but I'm not very good at it."),
+      L(Y, "まんがは{好|す}きですか。", "Do you like manga?"), L(A, "…とても{好|す}きです。", "…Very much."),
+      L(Y, "え！？こんど、いっしょに{読|よ}みましょう！", "What!? Let's read some together sometime!")
+    ], q: { q: "What does Akari say about meat?", options: ["She likes it very much.", "She doesn't eat much of it.", "She never eats it.", "She is good at cooking it."], a: 1, why: "{肉|にく}はあまり{食|た}べません — she doesn't eat much of it. “Never” would be ぜんぜん{食|た}べません." } },
+    shadow: [L(Y, "サッカーがとても{好|す}きです。", "I like football very much."), L(A, "{好|す}きなスポーツは{何|なん}ですか。", "What's your favourite sport?"), L(M, "{日|に}{本|ほん}{語|ご}が{上手|じょうず}ですね。", "Your Japanese is good!")],
+    go: "words, four kanji and four patterns · about 18 minutes"
+  });
 })();
