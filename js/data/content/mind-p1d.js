@@ -89,10 +89,10 @@
       { t: "Close", kind: "close" }
     ],
     check: [
-      { q: "What does Kant mean by your \"maxim\"?", options: ["The rule that you are really acting on", "A law that everybody in the country has to obey", "The result that you are hoping to bring about"], a: 0,
-        why: ["What you will do, when, and what for. The honest version, not the one that sounds best.", "That is a law of the land. Your maxim is your own. The test asks whether it could be a law for everybody.", "What you are hoping for is part of the rule. The maxim is the whole plan: do this, then, to get that."] },
-      { q: "Why does a false promise fail Kant's first test?", options: ["Because a broken promise makes people so unhappy", "As everybody's rule, it would stop working", "Because the truth is bound to come out in the end"], a: 1,
-        why: ["That is about results. Kant thinks that it would be wrong even if nobody minded.", "If everyone promised falsely, nobody would believe a promise, and yours would get you nothing.", "It might never come out. For Kant, that makes no difference."] },
+      { q: "What does Kant mean by your \"maxim\"?", options: ["A law that everybody in the country has to obey", "The rule that you are really acting on", "The result that you are hoping to bring about"], a: 1,
+        why: ["That is a law of the land. Your maxim is your own. The test asks whether it could be a law for everybody.", "What you will do, when, and what for. The honest version, not the one that sounds best.", "What you are hoping for is part of the rule. The maxim is the whole plan: do this, then, to get that."] },
+      { q: "Why does a false promise fail Kant's first test?", options: ["As everybody's rule, it would stop working", "Because a broken promise makes people so unhappy", "Because the truth is bound to come out in the end"], a: 0,
+        why: ["If everyone promised falsely, nobody would believe a promise, and yours would get you nothing.", "That is about results. Kant thinks that it would be wrong even if nobody minded.", "It might never come out. For Kant, that makes no difference."] },
       { q: "Apply · Which of these uses somebody only as a means?", options: ["Paying a stranger to carry your heavy sofa up the stairs", "Asking a friend to test you, as he is good at it", "Saying it's a party, so a friend will carry it"], a: 2, apply: true, concept: "humanity-formula",
         why: ["He knows what the job is, and has agreed to it for the money. He is a means here, but not only a means.", "You are using his skill, and he can say no. That is what friends do.", "She has agreed to a party. She never had the chance to say yes or no to the sofa."] },
       { q: "Apply · Sana rides the bus without paying. \"It runs anyway,\" she says, \"because everyone else pays.\" What would Kant say is wrong with her plan?", options: ["It needs others to keep the rule she breaks", "The bus company will lose a lot of money through it", "She is sure to be caught by an inspector one day"], a: 0, apply: true, concept: "universal-law",
@@ -185,10 +185,10 @@
     check: [
       { q: "What makes a duty absolute?", options: ["Nearly everybody agrees that you should keep it", "There is a heavy punishment for breaking it", "It holds, whatever keeping it may cost"], a: 2,
         why: ["Many duties are agreed on by everyone and still have exceptions. Agreement isn't the point.", "Punishment is what others do about it. A duty can be absolute even if nobody would ever know.", "No case is let off, and no result makes an exception."] },
-      { q: "How did Constant answer the idea that you must always tell the truth?", options: ["You owe it only to those with a right to it", "You owe it only when a lie would be found out", "You owe it only to your friends and your family"], a: 0,
-        why: ["And nobody, he said, has a right to a truth that harms others. Kant answered that truth is owed to everyone.", "That would make it a matter of not being caught. His point is about who may claim the truth.", "He didn't draw the line at people you know. A stranger can have a right to the truth."] },
-      { q: "Kant says that the lie at the door does the murderer himself no wrong. Whom does it wrong, then?", options: ["Your friend upstairs, who never asked you to lie", "Everybody, as it weakens trust in people's words", "Nobody at all, although it still breaks a rule"], a: 1,
-        why: ["He doesn't say that. She may well be glad of it.", "He calls it a wrong done to mankind, since agreements of every kind rest on people's word.", "For him it isn't a rule for its own sake. Somebody is wronged: all of us are."] },
+      { q: "How did Constant answer the idea that you must always tell the truth?", options: ["You owe it only when a lie would be found out", "You owe it only to those with a right to it", "You owe it only to your friends and your family"], a: 1,
+        why: ["That would make it a matter of not being caught. His point is about who may claim the truth.", "And nobody, he said, has a right to a truth that harms others. Kant answered that truth is owed to everyone.", "He didn't draw the line at people you know. A stranger can have a right to the truth."] },
+      { q: "Kant says that the lie at the door does the murderer himself no wrong. Whom does it wrong, then?", options: ["Everybody, as it weakens trust in people's words", "Your friend upstairs, who never asked you to lie", "Nobody at all, although it still breaks a rule"], a: 0,
+        why: ["He calls it a wrong done to mankind, since agreements of every kind rest on people's word.", "He doesn't say that. She may well be glad of it.", "For him it isn't a rule for its own sake. Somebody is wronged: all of us are."] },
       { q: "Apply · Your aunt has knitted you a jumper. You don't like it. \"Do you love it?\" she asks. Which reply keeps strictly to Kant's rule against lying?", options: ["\"I love it!\", since the lie is such a small one", "\"I love it!\", since the truth would only hurt her", "\"You must have spent weeks on this!\""], a: 2, apply: true, concept: "absolute-duty",
         why: ["An absolute duty makes no exception for size.", "It makes no exception for kindness either. That is just what is hard about it.", "It is true, and it isn't a lie. Whether it is quite open with her is another good question."] },
       { q: "Apply · Nadia thinks that keeping a promise is an absolute duty, and the only one. She promised to be at the match by two. On the way she sees an old man fall, and nobody else is about. What does her view tell her, taken strictly?", options: ["Go on to the match, sorry as she may be", "Stop, because his need is so much greater", "Stop, if her team would forgive her for it"], a: 0, apply: true, concept: "absolute-duty",
@@ -299,10 +299,10 @@
     check: [
       { q: "On a social contract view, what makes a rule right?", options: ["Somebody is strong enough to make people obey it", "People could agree to live by it together", "Our ancestors signed up to it a long time ago"], a: 1,
         why: ["Hobbes thinks that you need somebody to keep the rules. But force alone doesn't make a rule right.", "Each gives something up, on condition that the others do. That is the deal.", "Nobody signed anything. The contract is a test that you can put to any rule today."] },
-      { q: "Which of these does the veil of ignorance hide from you?", options: ["How people behave when money is short", "That a good income is a useful thing to have", "Whether you will turn out rich or poor"], a: 2,
-        why: ["You keep general facts like that. Without them, you couldn't choose sensibly.", "You know that freedom, chances and income help with almost any life that you might want.", "It hides your own place, so you can't shape the rules to suit it."] },
-      { q: "Why does Rawls want you not to know who you'll be?", options: ["So that you can't tilt the rules your way", "So that you will have to pick a rule at random", "So that everyone will end up with the same amount"], a: 0,
-        why: ["It works like \"you cut, I choose\". Not knowing makes looking after yourself the same as being fair.", "You still think hard, and with reasons. You just can't use the reason \"because it suits me\".", "He allows gaps, if they make the worst-off better off."] },
+      { q: "Which of these does the veil of ignorance hide from you?", options: ["Whether you will turn out rich or poor", "That a good income is a useful thing to have", "How people behave when money is short"], a: 0,
+        why: ["It hides your own place, so you can't shape the rules to suit it.", "You know that freedom, chances and income help with almost any life that you might want.", "You keep general facts like that. Without them, you couldn't choose sensibly."] },
+      { q: "Why does Rawls want you not to know who you'll be?", options: ["So that everyone will end up with the same amount", "So that you will have to pick a rule at random", "So that you can't tilt the rules your way"], a: 2,
+        why: ["He allows gaps, if they make the worst-off better off.", "You still think hard, and with reasons. You just can't use the reason \"because it suits me\".", "It works like \"you cut, I choose\". Not knowing makes looking after yourself the same as being fair."] },
       { q: "Apply · Four flatmates agree that whoever cooks doesn't wash up. A week later Bo says, \"It's a fine rule. You three keep to it, and I'll skip my turn.\" What would a social contract thinker tell him?", options: ["That he may skip it, as nothing was ever written down", "That the deal binds each if the others keep it", "That a rule is no use once somebody dislikes it"], a: 1, apply: true, concept: "social-contract",
         why: ["Writing it down was never the point. He is taking what the rule gives him.", "He wants their half of the bargain without his own. None of the others could agree to that.", "Everybody dislikes a rule on some days. The question is whether they could agree to live by it."] },
       { q: "Apply · Six pupils are planning a new playground. All six love football. How could they use Rawls's idea?", options: ["By finding out which plan would please the most pupils", "By letting whoever knows most about playgrounds decide", "By planning as if they might turn out to be any pupil"], a: 2, apply: true, concept: "veil-of-ignorance",
@@ -335,5 +335,73 @@
         e3: end("ren", "pleased", "That's what most of the groups in the laboratory wanted. Now the argument starts: how high is the floor?")
       } }
   });
+
+  /* ================= P1.17 Checkpoint: one case, three theories ================= */
+  L({ id: "P1.17", n: 8, unit: "P1.U2", title: "Checkpoint: one case, three theories", kind: "checkpoint",
+    can: "Judge one case by its results, by Kant's tests and by what people could agree to, and say where you stand.",
+    concepts: [], main: null,
+    pages: [
+      { t: "\"Has the college rung?\"", blocks: [
+        { h: "Friday, backstage" },
+        { story: "\"Tell me the minute they ring,\" says Sol on Monday. \"Promise?\" \"Promise,\" says Mika. The music college rings on Friday at five. It is a no. At seven, Sol is in costume, with three hundred people in their seats. \"Has the college rung?\" Mika looks straight at him. \"Not yet,\" she says." },
+        { h: "What happened next" },
+        { list: [
+          "Sol had never sung so well. The hall stood up for him.",
+          "Mika is the director. At ten she found him and told him everything. Nobody made her. She went because she thought that she owed it to him. She was as gentle as she could be, and he was furious.",
+          "The drama society is going to write a rule for next year's shows."] },
+        { h: "What people say about it" },
+        { table: { head: ["Who", "What they say"], rows: [
+          ["Mika", "\"He'd have fallen to pieces. Three hundred people had a wonderful evening, and he got the same news three hours later.\""],
+          ["Sol", "\"It was my news. You looked at me and lied.\""],
+          ["Bea, stage manager", "\"Mika asked me to say 'Not yet' as well. I said no. I don't lie, for a show or for anything else.\""],
+          ["Jun, on the door", "\"I knew, and I kept quiet. She'd promised me a place at the party.\""],
+          ["Sol's mother", "\"You never lie. I'd have told him at once.\""]] } },
+        { p: "Nobody here is a villain. You have to say what each theory sees in those two words, \"Not yet\", and whether it sees enough." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "P1.U2", title: "Consequences and duties checkpoint · \"Has the college rung?\"",
+    concepts: ["consequentialism", "hedonic-calculus", "higher-pleasures", "rule-utilitarianism", "rights-as-limits", "integrity-objection", "good-will", "duty-and-inclination", "universal-law", "humanity-formula", "absolute-duty", "social-contract", "veil-of-ignorance"],
+    cards: ["consequentialism:0", "hedonic-calculus:0", "higher-pleasures:1", "rule-utilitarianism:0", "rights-as-limits:0", "integrity-objection:0", "good-will:0", "duty-and-inclination:0", "universal-law:1", "humanity-formula:0", "absolute-duty:0", "social-contract:0", "veil-of-ignorance:0"],
+    apply: [
+      { q: "A consequentialist wants to judge Mika's \"Not yet\". What does she most need to know?", options: ["How things went, against how else they could have gone", "Whether Mika had given Sol her word on the Monday before", "Whether Mika said it to be kind, or to save her show"], a: 0, concept: "consequentialism",
+        why: ["Results, compared with what else she could have done. A calm word at seven belongs in the comparison too.", "The promise counts for her only through what breaking it leads to.", "Motives matter for her only through their results. The same lie from a selfish director would get the same verdict."] },
+      { q: "\"Three hundred people were happy, and one was sad,\" says Mika, working out the sum. What has she left off Bentham's list?", options: ["How many people there were to enjoy the evening", "How the lie may hurt Sol's trust in her later on", "How strong everybody's enjoyment of the evening was"], a: 1, concept: "hedonic-calculus",
+        why: ["She counted that. It is nearly the whole of her argument.", "Bentham asks what will follow, and how long it will last. A pleasure with pain behind it isn't a pure one.", "\"A wonderful evening\" is about strength. She has that in the sum."] },
+      { q: "\"A comedian would have given them more laughs for less trouble,\" says Jun. Which reply is Mill's?", options: ["\"Then the comedian would have made the better evening.\"", "\"Laughing isn't a real pleasure, so it doesn't count.\"", "\"Ask the people who know and love both kinds.\""], a: 2, concept: "higher-pleasures",
+        why: ["That is Bentham's reply, if the laughs really were the greater pleasure.", "Mill never says that. A lower pleasure is still a pleasure, and it counts.", "If they wouldn't give up the one for any amount of the other, it is the higher pleasure."] },
+      { q: "\"This one lie did more good than harm,\" says Mika. What would a rule utilitarian ask her?", options: ["\"What if we all hid bad news when it suited us?\"", "\"Are you quite sure that it did more good than harm?\"", "\"Did you feel bad about it while you were saying it?\""], a: 0, concept: "rule-utilitarianism",
+        why: ["The rule is what gets tested. If people lived by it, nobody could trust a \"Not yet\" again.", "That is the act utilitarian's question. It stays with this one lie.", "How she felt isn't a test of the act or of the rule."] },
+      { q: "\"It was my news,\" says Sol. Take his words as a claim about a right that limits what others may do. What is he saying?", options: ["That his hurt was greater than everyone's pleasure", "That the show wasn't half as good as Mika thinks", "That no pleasure in the hall made it hers to keep"], a: 2, concept: "rights-as-limits",
+        why: ["That would be one more entry in the sum. He is saying that the sum doesn't settle it.", "He may think that it was a triumph. His complaint would be the same.", "A right in this sense isn't weighed against the total. It says what may not be done, whatever the total."] },
+      { q: "Mika told Bea that saying \"Not yet\" would be best for everyone. Bea still refused. How would Williams defend her?", options: ["Sol would probably have seen that she was lying", "Honesty is part of who she is, not one more score", "Her refusal made the evening better for everybody"], a: 1, concept: "integrity-objection",
+        why: ["That says that the lie would have failed. Suppose it would have worked: she still has an objection.", "To ask her to drop it whenever the total tips is to cut her off from what she stands for.", "That defends her by results. His point is that she shouldn't have to win on those terms."] },
+      { q: "At ten, Mika went to tell Sol. She tried hard, and it went badly. What would Kant say about that act?", options: ["Its worth isn't lost because it went badly", "It would have had worth if he had forgiven her", "It had none, since she had lied to him earlier"], a: 0, concept: "good-will",
+        why: ["She went because she owed it to him, and did all she could. Its worth never came from how he took it.", "That makes its worth hang on the result, which Kant won't do.", "The lie is a different act. One wrong at seven doesn't empty what she did at ten."] },
+      { q: "Suppose for a moment that keeping quiet was the right thing to do. Jun kept quiet, for a place at the party. What would Kant say?", options: ["He acted from duty, as it was the right thing to do", "He acted in line with duty, but not from duty", "He acted against duty, as he got something for it"], a: 1, concept: "duty-and-inclination",
+        why: ["Being right isn't enough. It depends on why he did it, and he did it for the party.", "It was the right act for another reason. Take away the party, and he might have told.", "Getting something out of it doesn't make a right act wrong. It only means there is no moral credit."] },
+      { q: "Put Mika's rule honestly: \"When the truth would spoil something, I'll say that there's no news.\" How does it do on Kant's first test?", options: ["It passes, as long as the truth really would spoil it", "It fails, because so many people would be made sad", "It fails, because \"no news\" would mean nothing"], a: 2, concept: "universal-law",
+        why: ["The test isn't whether her reason was a good one. It is whether everybody could act on the rule.", "That counts results, which isn't what the test asks.", "If everybody had that rule, nobody would be calmed by \"Not yet\". Her plan needs a world that doesn't follow it."] },
+      { q: "Which of these, at seven o'clock, would treat Sol as an end, and not only as the star of the show?", options: ["\"Not yet,\" said as kindly and gently as she could", "\"Not yet,\" and a big party for him when it was over", "\"They've rung. Do you want it now, or after?\""], a: 2, concept: "humanity-formula",
+        why: ["A gentle lie still goes round him. He can't agree to what he doesn't know about.", "A present afterwards doesn't give him back the choice.", "It gives him the choice. He may well guess the answer, but what to do about it is his to decide."] },
+      { q: "\"You never lie,\" says Sol's mother. What would show that she holds it as an absolute duty?", options: ["She'd say so even if a lie had saved the show", "She thinks that this lie did more harm than good", "She knows that most of the parents agree with her"], a: 0, concept: "absolute-duty",
+        why: ["No good result, however large, makes an exception. That is what the word means.", "Then she is weighing results. A lie that did more good would pass.", "Agreement isn't the point. She could be the only one, and hold it all the same."] },
+      { q: "The society suggests a rule: \"In the hour before a show, no news unless you've asked for it.\" On a social contract view, what would make it a right rule?", options: ["It would have given this year's show a better evening", "Everyone in the society could agree to live by it", "The director wrote it, and the director is in charge"], a: 1, concept: "social-contract",
+        why: ["That is a reason about results, and about one evening.", "Each of them gives something up, and each gets something back. That is the test.", "Being in charge lets you announce a rule. It doesn't make it one that people could agree to."] },
+      { q: "How should they choose next year's rule, if they use Rawls's idea?", options: ["As if they might turn out to be Sol, or Mika, or Jun", "As if all of them were sure to be next year's director", "As if there would never be any bad news to pass on again"], a: 0, concept: "veil-of-ignorance",
+        why: ["Not knowing whose place you will have, you look at the rule from every one of them.", "Then they would choose the rule that suits a director. That is what the veil is there to stop.", "The veil hides who you are. It doesn't hide the fact that bad news comes."] }
+    ],
+    map: { claims: ["Mika shouldn't have said \"Not yet\".", "It was his news, and she took the choice away from him.", "He couldn't agree to a lie that he didn't know about.", "Three hundred people had a wonderful evening.", "A right isn't overruled by adding up pleasure.", "If everyone hid bad news, nobody could trust \"Not yet\"."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 5, j: "because", d: 1 }, { t: 3, j: "but", d: 1 }, { t: 4, j: "but", d: 2 }] },
+    synthesis: { q: "Was Mika right to say \"Not yet\"? Answer in a few bullets. What would somebody who judges by results say, once everything is counted? What do Kant's two tests say? What rule could the whole society agree to, if none of them knew whose place they would have? Say what one of these theories misses. Finish with where you stand, and what would change your mind.",
+      rubric: [
+        { t: "Judges the lie by its results, and counts more than the happy audience", concept: "consequentialism", rung: "Explain" },
+        { t: "Puts Mika's rule, or her treatment of Sol, through one of Kant's tests, and says why it passes or fails", concept: "universal-law", rung: "Explain" },
+        { t: "Suggests a rule for next year, and says why people could agree to it without knowing whose place they would have", concept: "veil-of-ignorance", rung: "Explain" },
+        { t: "Weighs Sol's claim that it was his news against the good evening, and gives a reason", concept: "rights-as-limits", rung: "Evaluate" },
+        { t: "Says something that one of the three theories misses or gets wrong here, and how its defender might reply", concept: "consequentialism", rung: "Evaluate" },
+        { t: "Says where you stand, whichever side that is, and names something that would change your mind", concept: "absolute-duty", rung: "Evaluate" }] }
+  });
+
   M.spine();
 })();
