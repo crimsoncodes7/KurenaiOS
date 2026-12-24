@@ -15,7 +15,26 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-practice-1` (24 December 2026, main 3f1a19a7; immutable
+- Latest release: sw `kos-ethics-1` (24 December 2026, main MAINSHA; immutable
+  IMMUTABLE). Branch `feat/code-d4-d6-and-mind`; no new suite, gate 248:
+  **Code's deepening modules complete, and Mind's Ethics.** Every part was
+  written by one agent and checked by another. Code D4, Software design and
+  architecture (12 lessons), D5, Testing in depth (10), and D6, Tooling, Git and
+  collaboration (10), with three Rider projects: The Revision Planner,
+  re-architected; Test the Lending Library's API (18 planted bugs, a Stryker.NET
+  score, a benchmark); Publish a NuGet package. 2,197 of 2,197 programs agree
+  with .NET, and `validator_check` passes for every project. Mind P1: 24
+  lessons, 36 concepts, 21 dialogues and three checkpoints. Mended on the way:
+  the EF Core and web-testing `dotnet add package` commands in T1C and T1F name
+  a .NET 10 version (the newest, 11, stops with NU1202); a module in two parts
+  fills its row; on Mind's Path the "Opens after" note no longer prints over a
+  unit's name.
+  KNOWN LIMITS: (1) Not tried on a real iPad. (2) The Testcontainers listing
+  was compiled, never run (no Docker here), and its page says so. (3) The GitHub
+  Actions workflows, a push to nuget.org and Rider's menu names were checked
+  against documentation, not tried; the projects ran on macOS only. (4) Mind X3,
+  Happiness, is written on `feat/mind-x3` but not checked, so it is not in.
+- Previous release: sw `kos-practice-1` (24 December 2026, main 3f1a19a7; immutable
   https://be2b71c8.kurenai-os.pages.dev). Branch `feat/exam-features-and-creatives`;
   smoke267–268, gate 248, invariants 37, 111d and 130c:
   **question-type mastery, a catch-up plan, updates that download only what

@@ -10,6 +10,13 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-ethics-1"], d: "2026-12-24", t: "How to live, and how professionals build software", p: [
+    "Mind has a new path, Ethics: 24 lessons on Aristotle, on results and duties, and on real cases such as animals, giving and machines that choose.",
+    "Code has Module D4, Software design and architecture: 12 lessons, and your Revision Planner rebuilt in layers in Rider.",
+    "Module D5, Testing in depth: 10 lessons, and an API whose planted bugs your tests have to catch.",
+    "Module D6, Tooling, Git and collaboration: 10 lessons, and a NuGet package of your own. Publishing it is optional.",
+    "The commands that add Entity Framework Core and the web-testing package name a version that works with .NET 10 again.",
+    "On Mind's Path, what opens a unit is written under its name and no longer over it."], open: ["Open Mind", "subject", "mind"] },
   { v: ["kos-practice-1"], d: "2026-12-24", t: "Your weakest questions, a way to catch up, and smaller updates", p: [
     "Each exam with a Companion has a Question types page. It reads the marks you have logged, shows which kinds of question cost you the most, and makes a mixed set to practise them.",
     "A long review queue can be spread over several days, with cards for your nearest exam first. While you keep to the plan, the backlog takes no HP.",

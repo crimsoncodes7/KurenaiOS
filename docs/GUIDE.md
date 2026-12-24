@@ -466,6 +466,6 @@ dark setting. Every screen is built to be read with a keyboard and a screen read
 
 - More units for **Japanese** (the next is "Things and places"), **Mind** and
   **Creatives**, and a reader for learning Japanese from real media.
-- Further **Code tracks**, with games and graphics likely next.
+- Further **Code tracks**: web, security, cloud, systems and theory.
 
 The detailed plan lives in `docs/ROADMAP.md`.

@@ -128,7 +128,7 @@
       ["Feeling happy and eudaimonia: what is the difference?", "Feeling happy is a state of mind that comes and goes. Eudaimonia is how well you are living, over a whole life.", "distinction"],
       ["Why does Aristotle say that one swallow doesn't make a summer?", "One good day doesn't make a good life. Eudaimonia has to be judged over a complete life."],
       ["Does Aristotle think that being good is all you need for eudaimonia?", "No. You also need some things that luck can take away, such as friends, health and enough to live on."]],
-    links: [{ to: "final-end", type: "is Aristotle's" }, { to: "virtue", type: "is lived through" }, { to: "life-satisfaction", type: "is not the same as" }] });
+    links: [{ to: "final-end", type: "is Aristotle's" }, { to: "virtue", type: "is lived through" }] });
   C({ id: "final-end", name: "Final end", lesson: "P1.2", gist: "What you want for itself, and never only as a way to something else.",
     keyPoints: ["Most things are wanted for the sake of something else", "If every want pointed to another, wanting would have no point", "A final end is wanted for itself, and never as a way to more", "Aristotle says that only eudaimonia fits"],
     cards: [["What is a final end?", "Something wanted for itself, and never for the sake of anything further."],

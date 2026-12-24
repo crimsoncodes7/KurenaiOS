@@ -81,7 +81,8 @@ fonts.
 - A study space for learning C#: a core path of twelve units plus the Rider
   workflow and four capstones; optional Tracks (T1 databases, HTTP and APIs;
   T2 desktop apps with Avalonia; T3 AI in .NET apps); deepening modules (D1
-  advanced C#, D2 concurrency, D3 algorithms); and a Python path. Tasks are proven by a runner and paid
+  advanced C#, D2 concurrency, D3 algorithms, D4 design, D5 testing, D6 Git and
+  tooling); and a Python path. Tasks are proven by a runner and paid
   once; katas, a Daily 20 and skill map are computed from evidence.
 - Learner code runs only on the device: an in-app interpreter (units 1–6), an
   optional offline download of Roslyn and .NET in WebAssembly (units 7+), and

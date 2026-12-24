@@ -232,9 +232,9 @@ publishing it to nuget.org is the learner's choice, never required. A workflow
 file is checked for its shape, not run by the app.
 
 **D1, D2 and D3 are written** (D1 released 22 December 2026 as `kos-code-25`;
-D2 and D3 on 23 December 2026 as `kos-companions-1`). **D4, D5 and D6 were
-written on 24 December 2026** on `feat/code-d4-d6-and-mind`, not yet released:
-the deepening path is then complete.
+D2 and D3 on 23 December 2026 as `kos-companions-1`). **D4, D5 and D6**
+were released on 24 December 2026 as `kos-ethics-1`: the deepening modules are
+complete.
 
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 
