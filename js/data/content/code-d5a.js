@@ -169,7 +169,7 @@ Check("two customers", "Ada: 2400p|Tom: 3500p|", screen.ToString().ReplaceLineEn
 foreach (var b in samples)
     Check($"[{b.Name}] x{b.Tickets}", b, Ledger.Load(Ledger.Save(b)));` + CHECK + DESK.replace(/\n\nstatic class Desk[\s\S]*$/, "")),
       { ul: [
-        "One test covers both pieces, and it does not care what the line looks like.",
+        "One test covers both pieces, and it does not care what the line looks like. So it cannot see a mistake that both pieces share.",
         "Choose samples that strain the format: an empty name, the separator inside a name, a number with two digits.",
         "It compares with `==`'s idea of equal, which a **record** gives you (8.7)."
       ] },
