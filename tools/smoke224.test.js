@@ -57,7 +57,8 @@ step("boot", fresh);
 step("A · one project per unit 1–6 and Bridge B, well-formed, skills from its unit or earlier", () => {
   const W = K.code.weekendList(), KC = app.window.KOS_CODE;
   const order = K.code.lessons().map((l) => l.ref);
-  eq(["U1", "U2", "U3", "U4", "U5", "U6", "B"].map((u) => W.filter((w) => w.unit === u).length >= 1), [true, true, true, true, true, true, true], "a project for each");
+  ["U1", "U2", "U3", "U4", "U5", "U6", "B", "U7", "U8", "U9", "U11", "U12"].forEach((u) => assert(W.some((w) => w.unit === u), "a project for " + u));
+  assert(W.length >= 30, "the core bank's thirty projects (docs/code-plan.md §6): " + W.length);
   const ids = new Set();
   W.forEach((w) => {
     const last = order.indexOf(w.lesson);

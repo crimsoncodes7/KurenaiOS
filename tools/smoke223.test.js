@@ -1,7 +1,8 @@
 /* Kurenai OS — smoke223.test.js
    Code · the katas bank (11 December 2026, branch code/katas).
 
-     A · THE BANK. Every kata of units 1–6 and Bridge B is a task of the
+     A · THE BANK. Every kata of the core units (1–6, Bridge B and, since
+         24 December 2026, 7–9, 11 and 12: at least four each) is a task of the
          "kata" bank: kind algorithm or refactor, its unit, at least two
          concepts and its requires all known, its lesson the latest any of
          those skills comes from, two to four numbered parts in the
@@ -41,7 +42,7 @@ function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
 let app, K, doc;
 const q = (s, r) => (r || doc).querySelector(s);
 const qa = (s, r) => Array.from((r || doc).querySelectorAll(s));
-const UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B"], LADDER = ["D3A", "D3B", "D3C"];
+const UNITS = ["U1", "U2", "U3", "U4", "U5", "U6", "B"], LATER = ["U7", "U8", "U9", "U11", "U12"], LADDER = ["D3A", "D3B", "D3C"];
 const unitOf = (id) => { const m = /^k-(u\d+|b|d3[abc])-/.exec(id); return m ? m[1].toUpperCase() : null; };
 
 step("boot", async () => {
@@ -51,18 +52,18 @@ step("boot", async () => {
   eq(app.errors, [], "boot errors");
 });
 
-step("A · every kata of U1–U6 and Bridge B is well formed", () => {
+step("A · every kata of the core units and the ladder is well formed", () => {
   const KC = window_KOS_CODE();
   const katas = K.code.bankTasks("kata");
-  assert(katas.length >= 45, "about 45 katas: " + katas.length);
+  assert(katas.length >= 100, "the core bank's hundred katas (docs/code-plan.md §6): " + katas.length);
   const order = {};
   K.code.lessons().forEach((l, i) => { order[l.ref] = i; });
   const per = {};
   katas.forEach((t) => {
     const at = t.id + ": ";
-    assert(/^k-(u[1-6]|b|d3[abc])-[a-z0-9-]+$/.test(t.id), at + "id shape");
+    assert(/^k-(u([1-9]|11|12)|b|d3[abc])-[a-z0-9-]+$/.test(t.id), at + "id shape");
     const ladder = LADDER.includes(t.unit);
-    assert((ladder || UNITS.includes(t.unit)) && unitOf(t.id) === t.unit, at + "unit " + t.unit);
+    assert((ladder || UNITS.includes(t.unit) || LATER.includes(t.unit)) && unitOf(t.id) === t.unit, at + "unit " + t.unit);
     per[t.unit] = (per[t.unit] || 0) + 1;
     assert(t.kind === "algorithm" || t.kind === "refactor", at + "kind");
     assert(t.tier === "core" || t.tier === "stretch" || (ladder && t.tier === "warm-up"), at + "tier");
@@ -84,6 +85,7 @@ step("A · every kata of U1–U6 and Bridge B is well formed", () => {
     assert(!K.code.tasksOf(t.lesson).some((x) => x.id === t.id), at + "not one of its lesson's tasks");
   });
   UNITS.forEach((u) => assert((per[u] || 0) >= 5, u + " has at least five katas: " + (per[u] || 0)));
+  LATER.forEach((u) => assert((per[u] || 0) >= 4, u + " has at least four katas: " + (per[u] || 0)));
   LADDER.forEach((u) => {
     const mine = katas.filter((t) => t.unit === u), n = (tier) => mine.filter((t) => t.tier === tier).length;
     if (mine.length) eq([n("warm-up"), n("core"), n("stretch")], [3, 5, 2], u + "'s ladder: three warm-ups, five middling, two hard");
@@ -91,6 +93,22 @@ step("A · every kata of U1–U6 and Bridge B is well formed", () => {
   });
   const dupes = (KC.DUPES || []).filter((d) => /k-/.test(d));
   eq(dupes, [], "no kata id registered twice");
+});
+
+/* the error decoder (24 December 2026): checked against .NET by
+   tools/cs_errors_check.mjs; here, that every entry says both things and
+   that the slips the in-app runner reports most are all explained */
+step("A · the error decoder explains the everyday slips", () => {
+  const E = window_KOS_CODE().ERRORS, ids = Object.keys(E);
+  assert(ids.length >= 150, "about 150 entries: " + ids.length);
+  ids.forEach((id) => {
+    assert(E[id].plain && /[.;)>]$/.test(E[id].plain), id + ": plain words, a whole sentence");
+    assert(E[id].usually, id + ": what usually causes it");
+  });
+  ["CS1513", "CS1026", "CS1003", "CS1012", "CS0664", "CS0177", "CS0201"].forEach((c) => {
+    const x = K.codeRun.explain({ kind: "compile", code: c, line: 1, msg: "raw" });
+    assert(x.plain && x.usually, c + " is explained on the error card");
+  });
 });
 function window_KOS_CODE() { return app.window.KOS_CODE; }
 
