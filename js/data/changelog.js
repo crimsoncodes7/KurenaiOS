@@ -10,6 +10,8 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-happiness-1"], d: "2026-12-24", t: "What happiness is, measured and lived", p: [
+    "Mind has its first crossing, Happiness: six lessons that put psychology and Aristotle side by side. What the word means, whether we get used to everything, whether money buys it, and what helps."], open: ["Open Mind", "subject", "mind"] },
   { v: ["kos-ethics-1"], d: "2026-12-24", t: "How to live, and how professionals build software", p: [
     "Mind has a new path, Ethics: 24 lessons on Aristotle, on results and duties, and on real cases such as animals, giving and machines that choose.",
     "Code has Module D4, Software design and architecture: 12 lessons, and your Revision Planner rebuilt in layers in Rider.",

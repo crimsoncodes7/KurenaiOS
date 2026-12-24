@@ -15,7 +15,14 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-ethics-1` (24 December 2026, main 2dee73e0; immutable
+- Latest release: sw `kos-happiness-1` (24 December 2026, main MAINSHA; immutable
+  IMMUTABLE). Branch `feat/mind-x3`; no new suite, gate 248:
+  **Mind X3, Happiness**, the first crossing, written by one agent and checked by
+  another: six lessons, nine concepts and a checkpoint on what happiness is, how
+  it is measured, getting used to things, the experience machine, money, and what
+  helps, with Aristotle beside the psychology. The agreed first paths (F, Y1,
+  P1, X3) are complete. KNOWN LIMIT: not tried on a real iPad.
+- Previous release: sw `kos-ethics-1` (24 December 2026, main 2dee73e0; immutable
   https://187d4f1a.kurenai-os.pages.dev). Branch `feat/code-d4-d6-and-mind`; no new suite, gate 248:
   **Code's deepening modules complete, and Mind's Ethics.** Every part was
   written by one agent and checked by another. Code D4, Software design and

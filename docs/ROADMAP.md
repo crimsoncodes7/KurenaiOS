@@ -39,8 +39,8 @@ record of what was asked for and decided. **What is left:**
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
 2. **Content, a unit or a paper at a time** (the user put these on the backlog on
    23 December 2026): Code's T4 and T6 to T9 (T5, Games and
-   graphics, is ON HOLD at the user's word, 23 December 2026: no storage for Unity); Mind X3
-   Happiness (5.9; all six lessons are written on `feat/mind-x3` and wait for an independent check); Japanese F3 to F6 (5.5); Creatives' Art 4 to 13 and Editing (5.7; Writing and
+   graphics, is ON HOLD at the user's word, 23 December 2026: no storage for Unity); Mind's next
+   unit, the user's choice (5.9: the agreed first paths F, Y1, P1 and X3 are all released); Japanese F3 to F6 (5.5); Creatives' Art 4 to 13 and Editing (5.7; Writing and
    Graphic design are complete). The full Companions (5.8) are
    all built: F201, CS Papers 1 and 2, Maths Papers 1 to 3.
    Released on 24 December 2026 (`kos-practice-1`): question-type mastery (invariant 130c), the catch-up plan
@@ -1338,8 +1338,10 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
 > tried on yourself (`#/mind/memory`, smoke262, smoke263).
 > **RELEASED 24 December 2026** (`kos-ethics-1`): path P1, Ethics: U1 Living
 > well: Aristotle (nine lessons), U2 Consequences and duties (eight) and U3
-> Applied cases (seven), thirty-six concepts and three checkpoints. Next: X3,
-> written on `feat/mind-x3`, not yet checked. The
+> Applied cases (seven), thirty-six concepts and three checkpoints. 
+> **RELEASED 24 December 2026** (`kos-happiness-1`): X3, Happiness, the first
+> crossing (psychology and Aristotle): six lessons, nine concepts, a checkpoint.
+> The agreed first paths are complete; the next unit is the user's choice. The
 > Atlas, the Theatre, the labs and the Field Guide come with later units.
 
 - **What:** one non-exam subject, "Mind", with Foundation, Psychology,

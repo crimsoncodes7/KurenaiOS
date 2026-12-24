@@ -59,7 +59,7 @@
 /* eslint-env serviceworker */
 "use strict";
 
-var VERSION = "kos-ethics-1";
+var VERSION = "kos-happiness-1";
 /* both stamped at the deploy (tools/stamp_sw.mjs), never here: {"js/core/store.js":
    the first 16 hex digits of its SHA-256, …}, and one fingerprint of them all */
 var FILES = null;
