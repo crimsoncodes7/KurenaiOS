@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-ethics-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-happiness-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**24 Dec 2026 (newest): kos-ethics-1 RELEASED** (main 2dee73e0 + docs, tag kos-ethics-1, immutable https://187d4f1a.kurenai-os.pages.dev, gate 248, boot JS 5,306,571 B, about 40 KB under the cap: a new content batch adds about 25-40 KB through lazy-index.js, so the next one may need room made first). Code D4-D6 and Mind P1. **Mind X3 is written on `feat/mind-x3` (cut at 1ff733e1) but NOT independently checked**: check it, bring over js/data/content/mind-x3.js and its index.html tag, and give the concept eudaimonia (mind-p1a.js) back its link { to: "life-satisfaction", type: "is not the same as" }. Rule found by the gate: a Code flashcard's prompt never holds a compiler error number (smoke202 F); run smoke202 after writing cards.
+**24 Dec 2026 (newest): kos-happiness-1 RELEASED** (main 68dc1093 + docs, tag kos-happiness-1, immutable https://10b3da5c.kurenai-os.pages.dev, gate 248, boot JS 5,312,736 B, about 34 KB under the cap). Mind X3 Happiness, independently checked.
+
+**24 Dec 2026: kos-ethics-1 RELEASED** (main 2dee73e0 + docs, tag kos-ethics-1, immutable https://187d4f1a.kurenai-os.pages.dev, gate 248, boot JS 5,306,571 B, about 40 KB under the cap: a new content batch adds about 25-40 KB through lazy-index.js, so the next one may need room made first). Code D4-D6 and Mind P1. Rule found by the gate: a Code flashcard's prompt never holds a compiler error number (smoke202 F); run smoke202 after writing cards.
 
 **24 Dec 2026: kos-practice-1 RELEASED** (main 3f1a19a7 + docs, tag kos-practice-1, immutable https://be2b71c8.kurenai-os.pages.dev, gate 248, boot JS 5,237,072 B). Question-type mastery, the catch-up plan, delta updates (2.6 MB from the last version), Writing 9 and Design 5–8. New suites from 269. For some seconds after a deploy the main address can serve old and new files mixed to a first visit: check again before worrying.
 

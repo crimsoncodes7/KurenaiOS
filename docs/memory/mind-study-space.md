@@ -37,4 +37,4 @@ BUILT 2026-12-23 on `feat/f201-and-mind-y1` (not merged or released; needs the u
 
 Y1 RELEASED 2026-12-23 (kos-companions-1). P1 and X3 are on the backlog by the user's choice.
 
-P1 Ethics RELEASED 2026-12-24 (kos-ethics-1): 24 lessons, 36 concepts, three checkpoints, all independently checked. X3 Happiness (six lessons) is written on `feat/mind-x3` and not checked: the user stopped the run at P1 because the weekly limit was nearly used.
+P1 Ethics RELEASED 2026-12-24 (kos-ethics-1): 24 lessons, 36 concepts, three checkpoints, all independently checked. X3 Happiness RELEASED the same day (kos-happiness-1), six lessons, independently checked. The agreed first paths (F, Y1, P1, X3) are complete: ask the user which unit is next (the plan suggests Y3.U2).
