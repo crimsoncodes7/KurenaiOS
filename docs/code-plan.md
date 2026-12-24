@@ -169,6 +169,68 @@ The interview ladder is thirty graded problems in the katas bank
 A task that is about cost has a step budget the learner's own counter
 reports, and a hidden large case a slow method cannot finish.
 
+**D4, lesson by lesson (written 24 December 2026).** Three parts, then the
+module's project in Rider:
+
+- **D4A Patterns that earn their place** (in the app) — D4.1 Strategy:
+  swapping a rule · D4.2 Factories: one place that builds things · D4.3
+  Adapter and facade · D4.4 Decorator · D4.5 Observer · D4.6 Command, and
+  undo.
+- **D4B The shape of an application** (in the app) — D4.7 Modelling the
+  domain · D4.8 Repositories: where data lives · D4.9 Exceptions or results ·
+  D4.10 Layers and clean architecture.
+- **D4C Wiring it together** (Rider) — D4.11 The dependency injection
+  container · D4.12 Logging, options and writing it down. Project: The
+  Revision Planner, re-architected (`rp-d4c-architect`, folder
+  `planner-layers`).
+
+*How they are written.* A pattern starts from the code that hurts without it,
+ends with what it costs, and names a case where plain code is better. Each
+shows the .NET type that already is that pattern (`IComparer<T>`, `Stream`'s
+wrappers, events). SOLID (10.8, 10.9), test doubles (10.5) and D1 are linked,
+not repeated. The in-app runtime has no `Microsoft.Extensions` packages: D4B
+wires by hand, and D4C uses the real ones, compiled and run on this machine.
+
+**D5, lesson by lesson (written 24 December 2026).** Two parts, then the
+project:
+
+- **D5A Tests that find bugs** (in the app) — D5.1 Which test for which risk ·
+  D5.2 Property-based testing · D5.3 Coverage, and what it misses · D5.4
+  Mutation testing.
+- **D5B Testing the real thing** (Rider) — D5.5 Mocking with NSubstitute ·
+  D5.6 Integration tests with `WebApplicationFactory` · D5.7 Real databases in
+  tests: SQLite and Testcontainers · D5.8 Interface tests, and tests that
+  flake · D5.9 Debugging a hard bug · D5.10 Measuring with BenchmarkDotNet and
+  a profiler. Project: Test the Lending Library's API (`rp-d5b-library-api`,
+  folder `library-api`).
+
+*How they are written.* D5A builds the idea in plain C#: a generator with a
+shrinker, a line counter, mutants made by hand, so a learner sees what the
+tools do. D5B uses the tools themselves. No timing is stated without its
+machine, and Testcontainers needs Docker, which this machine does not have:
+its code is compiled only, and the page says so. T1.28 and T2.11 are linked
+and gone beyond, not repeated.
+
+**D6, lesson by lesson (written 24 December 2026).** Two parts, then the
+project. It needs Bridge B only, so its C# stays inside units 1 to 7:
+
+- **D6A Git with other people** (Rider and a terminal) — D6.1 History is a
+  graph · D6.2 Merges and conflicts · D6.3 Rebase, and tidy commits · D6.4
+  Undoing, rescuing and finding the bad commit · D6.5 GitHub flow: issues,
+  pull requests and reviews.
+- **D6B The project around the code** (Rider) — D6.6 Build settings shared by
+  every project · D6.7 Analyzers, `.editorconfig` and `dotnet format` · D6.8
+  Checks on every push: GitHub Actions · D6.9 Packages and version numbers ·
+  D6.10 Licences and open source. Project: Publish a NuGet package
+  (`rp-d6b-package`, folder `duration-text`).
+
+*How they are written.* Every Git command is run in a scratch repository with
+fixed names and dates, and its output pasted. The package is a small library
+that reads and writes durations such as `1h 25m` (T5's odds engine is on
+hold); it is packed and used from a folder on the learner's own machine, and
+publishing it to nuget.org is the learner's choice, never required. A workflow
+file is checked for its shape, not run by the app.
+
 **D1, D2 and D3 are written** (D1 released 22 December 2026 as `kos-code-25`;
 D2 and D3 on 23 December 2026 as `kos-companions-1`). D4–D6 are not.
 

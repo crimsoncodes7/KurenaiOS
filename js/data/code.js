@@ -335,6 +335,52 @@
       ["D3.15", "Practise: the interview ladder", "Climb from warm-ups to hard problems, naming the pattern before you code."],
       ["D3.16", "Project: a timetable solver", "Order the lessons, place them greedily, then backtrack until every clash is gone."]
     ] },
+    { ref: "D4A", track: "D4", title: "Patterns that earn their place", strands: ["E"], where: "sandbox", lessons: [
+      ["D4.1", "Strategy: swapping a rule", "Pull a rule out of an if chain, pass it in, and know when a lambda is enough."],
+      ["D4.2", "Factories: one place that builds things", "Put the choice of what to build in one place, so nothing else needs to know."],
+      ["D4.3", "Adapter and facade", "Make a class you cannot change fit your code, and hide a messy one behind a small door."],
+      ["D4.4", "Decorator", "Add a behaviour around an object without touching it, and stack several in the right order."],
+      ["D4.5", "Observer", "Let many parts hear about a change without the source knowing them, and let them leave."],
+      ["D4.6", "Command, and undo", "Turn an action into an object you can keep, repeat and take back."]
+    ] },
+    { ref: "D4B", track: "D4", title: "The shape of an application", strands: ["E"], where: "sandbox", lessons: [
+      ["D4.7", "Modelling the domain", "Give the ideas in a problem their own types, so a wrong state cannot be built."],
+      ["D4.8", "Repositories: where data lives", "Hide storage behind an interface the rest of the program understands."],
+      ["D4.9", "Exceptions or results", "Decide what is a bug, what is an ordinary no, and how each one travels."],
+      ["D4.10", "Layers and clean architecture", "Point every dependency inwards, and see which change now touches one place."]
+    ] },
+    { ref: "D4C", track: "D4", title: "Wiring it together", strands: ["E"], where: "rider", lessons: [
+      ["D4.11", "The dependency injection container", "Register services, choose their lifetimes, and find the one that lives too long."],
+      ["D4.12", "Logging, options and writing it down", "Log what helps, bind settings to a type, and record why you chose a design."]
+    ] },
+    { ref: "D5A", track: "D5", title: "Tests that find bugs", strands: ["E"], where: "sandbox", lessons: [
+      ["D5.1", "Which test for which risk", "Choose between a unit, an integration and an end-to-end test by what could go wrong."],
+      ["D5.2", "Property-based testing", "State a rule that is always true, let the computer try to break it, and shrink what it finds."],
+      ["D5.3", "Coverage, and what it misses", "Read a coverage figure, and show a bug that hides under one hundred per cent."],
+      ["D5.4", "Mutation testing", "Break the code on purpose, and see which of your tests notice."]
+    ] },
+    { ref: "D5B", track: "D5", title: "Testing the real thing", strands: ["E"], where: "rider", lessons: [
+      ["D5.5", "Mocking with NSubstitute", "Stand in for a dependency in one line, and check only the calls that matter."],
+      ["D5.6", "Integration tests with WebApplicationFactory", "Run your whole API in a test, with one part swapped."],
+      ["D5.7", "Real databases in tests", "Pick SQLite or a container, and give every test clean data."],
+      ["D5.8", "Interface tests, and tests that flake", "Drive a window without a screen, and find why a test fails one time in ten."],
+      ["D5.9", "Debugging a hard bug", "Narrow a bug down by halves, with breakpoints that do the waiting."],
+      ["D5.10", "Measuring with BenchmarkDotNet and a profiler", "Find the slow part before you change it, and prove the change helped."]
+    ] },
+    { ref: "D6A", track: "D6", title: "Git with other people", strands: ["E"], where: "rider", lessons: [
+      ["D6.1", "History is a graph", "See commits, branches and HEAD for what they are, and read any log."],
+      ["D6.2", "Merges and conflicts", "Know why a conflict happens, and settle one without losing either side's work."],
+      ["D6.3", "Rebase, and tidy commits", "Replay your work on a newer main, clean it up, and know when never to."],
+      ["D6.4", "Undoing, rescuing and finding the bad commit", "Take back a change safely, recover lost work, and halve your way to a bug."],
+      ["D6.5", "GitHub flow: issues, pull requests and reviews", "Take a change from an issue to main, and give a review that helps."]
+    ] },
+    { ref: "D6B", track: "D6", title: "The project around the code", strands: ["E"], where: "rider", lessons: [
+      ["D6.6", "Build settings shared by every project", "Tell Debug from Release, and set a rule once for the whole solution."],
+      ["D6.7", "Analyzers, .editorconfig and dotnet format", "Let the tools catch slips and settle style, so reviews need not."],
+      ["D6.8", "Checks on every push: GitHub Actions", "Build and test each push on a clean machine, and read a failed run."],
+      ["D6.9", "Packages and version numbers", "Pack a library, use it elsewhere, and choose the next version honestly."],
+      ["D6.10", "Licences and open source", "Say what others may do with your code, check what you may do with theirs, and make a first contribution."]
+    ] },
     /* the Python path (docs/code-plan.md §3.6, docs/python-plan.md) */
     { ref: "PY1", track: "PY", title: "Python from C#", strands: ["E"], where: "python", lessons: [
       ["PY1.1", "From Program.cs to main.py", "Run a Python file, print and read text, and let indentation do the work of braces."],
