@@ -274,5 +274,119 @@
       } }
   });
 
+  /* ================= X3.3 Would you plug in? ================= */
+  C({ id: "experience-machine", name: "The experience machine", lesson: "X3.3", gist: "A thought experiment: would you swap your life for perfect experiences that aren't real?",
+    keyPoints: ["The machine gives you any experiences you like, and you can't tell that they aren't real", "If only how life feels mattered, you would have no reason to refuse", "Many people do refuse, so Robert Nozick says that something else matters too", "Some may refuse only because they prefer the life they know", "It tests hedonism, the view that a good life is one that feels good"],
+    cards: [["What is the experience machine?", "Robert Nozick's thought experiment (1974). A machine could give you any experiences you like, and you couldn't tell that they weren't real. Would you plug in for life?"],
+      ["What did Nozick think the experience machine shows?", "That something matters to us besides how our lives feel from the inside, such as really doing things."],
+      ["How can \"I prefer the life I know\" weaken Nozick's argument?", "People may refuse because they don't want a change, and not because they value what is real. Then their refusal doesn't show that reality matters."]],
+    links: [{ to: "eudaimonia", type: "sides with" }, { to: "higher-pleasures", type: "is a test for" }, { to: "subjective-wellbeing", type: "asks if it is enough" }] });
+  R("experience-machine", {
+    explain: { q: "Explain to a friend what the experience machine is, and what it is meant to show." } });
+  L({ id: "X3.3", n: 3, unit: "X3", title: "Would you plug in?", kind: "contested",
+    can: "Say what the experience machine is meant to prove, use what surveys found, and take a position of your own.",
+    concepts: ["experience-machine"], main: "experience-machine", sittings: [2],
+    prompt: { q: "Would you plug in to the experience machine for life?", options: ["Yes: how life feels from the inside is what counts", "No: what is real matters, however life feels", "No, but only because I prefer the life I know", "For a while perhaps, but not for good"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "\"Suppose there were a machine,\" says Kurenai. \"You lie down in it. You finish your comic, and people love it. Your friends are all there. You forget that you ever lay down, so every minute of it feels real. It lasts for the rest of your life.\" Ren thinks about this. \"Is there toast?\" \"The best you've ever tasted,\" she says. \"There isn't any toast.\"" },
+        { vote: { q: "Would you lie down in it, for life?", options: ["Yes", "No", "Only for a while", "I can't decide"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "What the machine is for" },
+        { p: "Robert Nozick described it in 1974. It isn't a prediction. It is a thought experiment, built to test one idea: that a good life is just one that feels good. That idea is called hedonism." },
+        { std: { premises: ["If how life feels from the inside were all that mattered, you would have no reason to refuse.", "But you do have a reason to refuse."], conclusion: "So something matters besides how life feels from the inside." } },
+        { list: ["The argument is valid. If you want to reject the conclusion, you must reject a premise.", "The second premise is where the fight is."] },
+        { h: "Play by its rules" },
+        { list: ["It never breaks, and nobody misuses it.", "Inside, you can't tell. You never miss the real world.", "Anyone you love can have a machine too, so nobody needs you outside."] },
+        { h: "What would you lose?" },
+        { table: { head: ["If a good life is…", "Then in the machine…"], rows: [
+          ["feeling good", "you lose nothing"],
+          ["getting what you want", "you wanted to make a comic, and no comic gets made"],
+          ["having real friends, knowing real things", "you have only pictures of them"],
+          ["living and acting well (Aristotle)", "you do nothing at all. You lie there"]] } },
+        { callout: { t: "Aristotle got close to it: Nicomachean Ethics X.3, trans. W. D. Ross", body: "\"And no one would choose to live with the intellect of a child throughout his life, however much he were to be pleased at the things that children are pleased at…\"" } },
+        { p: "So he thinks that pleasure is a good thing, and that nobody would take it at any price. He adds that we would still care about seeing, remembering and knowing, \"even if they brought no pleasure\"." },
+        { concepts: ["experience-machine"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "So researchers asked people" },
+        { evidence: { tag: "debated", t: "Would you plug in?", body: "Given a version close to Nozick's own, 84% of one group of students preferred real life. That sounds like a win for him. But when some explained why, they had broken the rules. They worried that it would go wrong, or thought of people left behind.", src: "Weijers 2014" } },
+        { h: "Now turn it round" },
+        { p: "Felipe De Brigard told 72 students that they were already in the machine. Would they like to unplug? Each group heard something different about their real life." },
+        { table: { head: ["Your real life is…", "Chose to unplug"], rows: [
+          ["(they were told nothing)", "54%"],
+          ["a prisoner's, in a top security prison", "13%"],
+          ["a very rich artist's, in Monaco", "50%"]] } },
+        { list: ["If only feeling good mattered, everyone should stay in. They were happy there.", "If being real mattered most, nearly everyone should leave. About half did, and far fewer when real life was a prison.", "His reading: many people simply prefer the life they are used to."] },
+        { evidence: { tag: "debated", t: "Already plugged in", body: "The groups were small, and critics say that the questions left too much for people to guess. Take it as a good reason for doubt, and not as proof.", src: "De Brigard 2010, 72 students" } },
+        { h: "Make it less strange" },
+        { evidence: { tag: "debated", t: "A machine, or a pill?", body: "In another study 29% would use the machine. When it was a pill that gave the same kind of experiences, 53% would take it. When a pill made them better at doing things in the real world, 89% said yes.", src: "Hindriks & Douven 2018" } },
+        { p: "So some of the \"no\" is about tanks and wires. And look at the last number. Most people would gladly change how they live, if the living is still theirs." }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case for plugging in" },
+        { list: ["Name what you would miss. You can't, because inside you won't miss it.", "Our love of real things may be a habit. Real food feeds you and real friends help you, so we learned to want what is real. In the machine that reason is gone.", "If you would plug in somebody who is always in pain, you agree that feeling matters. The question is only how much."] },
+        { h: "The best case for refusing" },
+        { list: ["You want to be a good friend, and not only to feel like one.", "Think of finding out, at eighty, that everyone had only pretended to love you. You would say that you had lost something all along, and not just that day.", "Aristotle: living is something you do. The machine gives you the feeling of having lived."] },
+        { h: "A fairer test" },
+        { p: "Eden Lin (2016) says that we shouldn't ask \"Would you plug in?\" That mixes up too many things. Ask this instead. Two strangers have lives that feel just the same from the inside. One life is real, and the other is in the machine. Is one of them better?" },
+        { list: ["Nobody has to leave the life they know, so habit can't decide it.", "In one study like this, more than 90% picked the real life (Rowland 2017). But they weren't offered \"they are equally good\" as an answer, and that matters."] },
+        { h: "Can a survey settle it?" },
+        { p: "No. A survey tells you what people would choose. Whether they are right to choose it is another question. You met that gap with David Hume: an \"is\" on its own never gives you an \"ought\"." },
+        { list: ["What a survey can do is test an argument that begins \"Everyone would refuse\".", "Then it is up to you to say what your own reason is."] },
+        { note: "An evening with a game isn't the machine. You know that it is a game, you really are playing it, and you come back." },
+        { callout: { t: "Where the two sides really part", body: "Both agree that feeling good is good. One says that it is the whole of a good life, and the other says that it is a part. Your position turns on what you would say is left when the feelings are the same." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is the experience machine meant to show?", options: ["That more than how life feels matters to us", "That machines will one day be better than life", "That people are wrong to enjoy made-up worlds"], a: 0,
+        why: ["If feeling were all, there would be no reason to refuse. Many of us think that we have one.", "It isn't about what machines will do. It is a test of what we care about.", "Nothing in it says that stories or games are bad. You can enjoy them and still live a real life."] },
+      { q: "Apply · \"I wouldn't plug in,\" says Leo. \"It would be sure to break down.\" Why does that miss the point?", options: ["He ought to have more trust in the people who built it", "It would still feel good until the day it broke down", "The case says that it can't ever break down"], a: 2, apply: true, concept: "experience-machine",
+        why: ["Nobody has built it. How much we trust engineers isn't what is being tested.", "That argues with him about the breakdown. The case has already ruled that out.", "He has changed the case. To test his values, he must take the machine as it is described."] },
+      { q: "Apply · Rosa's friends only pretend to like her, and she will never know. She feels just as happy as if it were true. \"Then nothing is missing from her life,\" says Kit. Which view is Kit taking?", options: ["That a good life needs friends who mean it", "That only how life feels from the inside counts", "That getting what you really want is what counts"], a: 1, apply: true, concept: "experience-machine",
+        why: ["Then something would be missing, since they don't mean it. Kit says that nothing is.", "If the feeling is the same, hedonism says that the life is just as good. Rosa is in a small experience machine.", "Rosa wants to be liked, and she isn't. On that view she lacks something, even if she never finds out."] },
+      { q: "Apply · People are told that they are already in the machine, and many choose to stay. What does that suggest about the people who refuse to plug in?", options: ["They have shown that hedonism must be false after all", "They were lying about what they would really do", "Some may just prefer the life that they know"], a: 2, apply: true, concept: "experience-machine",
+        why: ["If anything, it makes their refusal weaker evidence. Another reason for it has turned up.", "Nothing suggests that. They may be quite sincere, and still be wrong about their reason.", "Staying put explains both results. If so, refusing doesn't prove that they value what is real."] },
+      { q: "Apply · You want to know if people value what is real. You don't want their liking for the life they know to get in the way. What should you ask them about?", options: ["Two strangers' lives that feel the same, one of them real", "Plugging in for one weekend, and then deciding about the rest", "A machine that has been tested for years and is perfectly safe"], a: 0, apply: true, concept: "experience-machine",
+        why: ["Neither life is theirs, so nobody has to give anything up. If they still prefer one, habit isn't why.", "They would still be leaving their own life, if only for a weekend. The habit is still in the way.", "That deals with fear of accidents. They would still have to swap the life they know."] }
+    ],
+    stories: "Offer your hero a perfect false world, and make it kind. A cruel one is easy to refuse. Then let the reader see one small thing that is missing, and never let the hero notice. The reader will be the one who has to decide.",
+    ref: "Nozick's machine gives you any experience you like, and you can't tell that it isn't real. If feeling good were all that mattered, you'd have no reason to refuse. Many people do refuse. But surveys show that part of it is liking the life we know. Compare two strangers' lives for a fairer test.",
+    dialogue: { id: "X3.3", title: "There isn't any toast", start: "a",
+      nodes: {
+        a: q("ren", "amused", "I finish the comic, everyone loves it, and there's perfect toast. Why would I say no?", [
+          c("Because you wouldn't have made anything.", ["made", "anything"], "b1", "You told Ren that he wouldn't have made anything."),
+          c("You wouldn't. It sounds wonderful.", ["wonderful", "sounds"], "b2", "You saw no reason to refuse."),
+          c("Because of the people you'd leave.", ["people", "leave"], "b3", "You thought of the people he'd leave behind.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("ren", "sceptical", "But I'd remember making it. Every page. I'd have the sore hand and everything. What's the difference?", [
+          c("There'd be no comic for anyone to read.", ["comic", "read", "no comic"], "c", "You said that there would be no comic to read."),
+          c("You'd be wrong about your own life.", ["wrong", "own life"], "c", "You said that he'd be wrong about his own life."),
+          c("To you, none at all.", ["none", "to you"], "c", "You granted that Ren couldn't feel any difference.")],
+          c("", [], "c", "You said what the difference would be.")),
+        b2: q("kurenai", "curious", "Then would you put Ren in tonight, without telling him? He'd wake up delighted.", [
+          c("No. He has to choose it himself.", ["choose", "himself"], "c", "You said that Ren must choose for himself."),
+          c("Yes. He'd thank me, if he knew.", ["yes", "thank"], "c", "You would have plugged Ren in tonight."),
+          c("No. I'd miss the real one.", ["miss", "real one"], "c", "You said that you'd miss the real Ren.")],
+          c("", [], "c", "You decided whether to plug Ren in.")),
+        b3: q("kurenai", "thinking", "The rules say that they can all have one too. Nobody is left outside, waiting for you.", [
+          c("Then we'd each be alone in there.", ["alone", "each"], "c", "You noticed that everyone would be alone inside."),
+          c("Then I've no reason left.", ["no reason", "left"], "c", "You found that your reason had gone."),
+          c("I still wouldn't. I like it here.", ["here", "still"], "c", "You stayed because you like it here.")],
+          c("", [], "c", "You looked at your reason again.")),
+        c: q("kurenai", "curious", "Turn it round. A letter says that this is the machine, and always has been. Your real life is a quieter one. Do you unplug?", [
+          c("Yes. I'd want the true one.", ["yes", "true"], "e1", "You would unplug, to have the true life."),
+          c("No. My life is here now.", ["no", "here now"], "e2", "You would stay with the life that you know."),
+          c("First tell me about the quieter one.", ["tell", "first", "quieter"], "e3", "You asked about the other life first.")],
+          c("", [], "e1", "You answered Kurenai in your own words.")),
+        e1: end("kurenai", "pleased", "Then what is real counts with you, even when it costs you something. Put that in your position, and say how much it may cost."),
+        e2: end("ren", "thinking", "Me too, I think. So was I saying no to the machine, or only to moving house? I'd better work that out first."),
+        e3: end("kurenai", "thinking", "Then you're weighing one life against another, and being real is one weight among several. Say so. It is a position, and an honest one.")
+      } }
+  });
+
   M.spine();
 })();
