@@ -396,14 +396,14 @@ class Sailing(int capacity)
 }`, why: "4 fits and leaves 2. 3 does not fit and changes nothing. 2 fits exactly, and then there is no room for 1.", concepts: ["rule-owner"] }
       ],
       fill: [
-        { id: "f1", q: "Fill the gap so that Percent can be made only through Read.", src: C`Console.WriteLine($"{Percent.Read("40")?.Value} {Percent.Read("140") is null}");
+        { id: "f1", q: "Fill the gap so that Percent can be made only through Read.", src: C`Console.WriteLine($"{Percent.Read("40")?.Value} {Percent.Read("140") is null}, {typeof(Percent).GetConstructors().Length} public constructors");
 
 sealed record Percent
 {
     public int Value { get; }
     @@ Percent(int value) => Value = value;
     public static Percent? Read(string s) => int.TryParse(s, out int n) && n is >= 0 and <= 100 ? new(n) : null;
-}`, out: "40 True", answer: "private", concepts: ["checked-creation"] },
+}`, out: "40 True, 0 public constructors", answer: "private", concepts: ["checked-creation"] },
         { id: "f2", q: "Only a booking that has been paid for can be refunded. Fill the gap with the type the method asks for.", src: C`Console.WriteLine(Refund(new Held("K7").Pay(1700)));
 
 static string Refund(@@ booking) => $"{booking.Ref}: {booking.Pence} pence back";
@@ -678,7 +678,7 @@ class Sailing(int capacity)
 
     public bool Hold(int places)
     {
-        if (places > Free) return false;
+        if (places < 1 || places > Free) return false;
         parties.Add(places);
         return true;
     }
@@ -830,7 +830,7 @@ record Row(string Code, int Capacity, int[] Parties)
 
 ${SAILING}`),
       { ul: [
-        "`Row` has no behaviour. When the file's format must change, `Row` and its two methods change, and `Sailing` does not.",
+        "`Row` is only the shape of the file, and the way there and back. When the file's format must change, `Row` and its two methods change, and `Sailing` does not.",
         "Files get edited by hand and written by older versions. A stored row that breaks a rule is **damaged data**: say which row, and stop."
       ] },
       page("Variations"),
@@ -1159,11 +1159,12 @@ record Row(string Code, int Capacity, int Taken)
 }`, why: "The parties 3 and 1 add up to 4. An empty last part has no entries, and their sum is 0.", concepts: ["store-mapping"] }
       ],
       fill: [
-        { id: "f1", q: "Fill the gap so that Desk works with any store.", src: C`Console.WriteLine(new Desk(new OneFerry()).Room("N0915"));
+        { id: "f1", q: "Fill the gap so that Desk works with any store.", src: C`Console.WriteLine($"{new Desk(new OneFerry()).Room("N0915")} {new Desk(new Closed()).Room("N0915")}");
 
 class Desk(@@ sailings) { public string Room(string code) => sailings.Free(code)?.ToString() ?? "unknown"; }
 interface ISailings { int? Free(string code); }
-class OneFerry : ISailings { public int? Free(string code) => code == "N0915" ? 4 : null; }`, out: "4", answer: "ISailings", concepts: ["store-interface"] },
+class OneFerry : ISailings { public int? Free(string code) => code == "N0915" ? 4 : null; }
+class Closed : ISailings { public int? Free(string code) => null; }`, out: "4 unknown", answer: "ISailings", concepts: ["store-interface"] },
         { id: "f2", q: "Fill the gap so that a save made from an old copy is refused.", src: C`var store = new Store();
 var mine = store.Now;
 Console.Write(store.Save(new("first", mine.Version)));
@@ -1225,7 +1226,7 @@ static (string, int) Read(string line)
   });
   K.add({ tasks: {
     "D4.8-log": { lesson: "D4.8", title: "A store for the ferry's log book", tier: "core", minutes: 30, concepts: ["store-interface", "store-mapping"],
-      statement: ["Write `LogStore`, an `ITrips` over the text in the starter's `book` list. Each row is `CODE;CREW;N,N,N`: a trip, its crew and the size of each party. A trip may have no parties.", "`Find` gives a `Trip` or null. `Save` replaces the row of a trip that is there, in its place, or adds a new row at the end. A row that does not have three parts, or whose crew is less than 1, is damaged: `Find` throws `InvalidDataException` with the message `row N is damaged`, N counting from 1, but only when it has to read that row. It reads from the top and stops when it finds the code.", "The starter has the rows, up to `--`, and then the commands `add CODE N` (add a party and save) and `new CODE CREW`. It prints the outcomes and then the book."],
+      statement: ["Write `LogStore`, an `ITrips` over the text in the starter's `book` list. Each row is `CODE;CREW;N,N,N`: a trip, its crew and the size of each party. A trip may have no parties.", "`Find` gives a `Trip` or null. `Save` replaces the row of a trip that is there, in its place, or adds a new row at the end. A row that does not have three parts, or whose crew is less than 1, is damaged: `Find` throws `InvalidDataException` with the message `row N is damaged`, N counting from 1, but only when it has to read that row. It reads from the top and stops when it finds the code. `Save` never complains about a damaged row.", "The starter has the rows, up to `--`, and then the commands `add CODE N` (add a party and save) and `new CODE CREW`. It prints the outcomes and then the book."],
       starter: C`var book = new List<string>();
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "--") book.Add(line);
@@ -1257,7 +1258,7 @@ class LogStore(List<string> rows) : ITrips
 }
 `,
       examples: [{ stdin: "N0915;3;4,2\nS1830;2;\n--\nadd N0915 5\nadd S1830 1\nadd N0800 1\nnew N1200 2", out: "11 people\n1 people\nno such trip\nsaved\nN0915;3;4,2,5\nS1830;2;1\nN1200;2;" }],
-      hidden: [{ stdin: "A;1;2\nB;0;3\nC;2;4\n--\nadd A 1\nadd B 1\nadd C 1", out: "3 people\nrow 2 is damaged\nrow 2 is damaged\nA;1;2,1\nB;0;3\nC;2;4" }, { stdin: "A;1\n--\nadd A 1", out: "row 1 is damaged\nA;1" }, { stdin: "--\nnew Q 1\nadd Q 9\nnew Q 4", out: "saved\n9 people\nsaved\nQ;4;" }],
+      hidden: [{ stdin: "A;1;2\nB;0;3\nC;2;4\n--\nadd A 1\nadd B 1\nadd C 1", out: "3 people\nrow 2 is damaged\nrow 2 is damaged\nA;1;2,1\nB;0;3\nC;2;4" }, { stdin: "A;1\n--\nadd A 1", out: "row 1 is damaged\nA;1" }, { stdin: "--\nnew Q 1\nadd Q 9\nnew Q 4", out: "saved\n9 people\nsaved\nQ;4;" }, { stdin: "A;1;2\nB;0;3\n--\nnew D 2\nadd D 1\nnew B 4\nadd D 1", out: "saved\nrow 2 is damaged\nsaved\n1 people\nA;1;2\nB;4;\nD;2;1" }],
       rules: [uses(/class\s+LogStore[^{]*:\s*ITrips/, "LogStore is an ITrips."), uses(/InvalidDataException\s*\(/, "Throw InvalidDataException for a damaged row.", "damaged")],
       hints: ["Two private translators: Trip Read(int i), which checks row i and throws, and string Write(Trip t) => $\"{t.Code};{t.Crew};{string.Join(\",\", t.Parties)}\".", "Read with a list pattern: rows[i].Split(';') is [var code, var crew, var parties] && int.TryParse(crew, out int n) && n >= 1. Split the parties with RemoveEmptyEntries.", "Save must not trip over a damaged row that is not its own: find its place by the first part of the row only, rows.FindIndex(r => r.Split(';')[0] == trip.Code)."],
       answer: C`var book = new List<string>();
@@ -1432,7 +1433,7 @@ class Sailing(string code, int capacity)
     public int Free => Capacity - Held.Values.Sum();
 }` },
     "D4.8-clerks": { lesson: "D4.8", title: "Two clerks at one desk", tier: "stretch", minutes: 30, concepts: ["save-conflicts"],
-      statement: ["Several clerks work on one sailing at once. Each has a copy of it on a screen. Write `Store` and `Clerk` so that no booking is ever lost and the ferry is never oversold.", "The first line is the capacity. `look A` gives clerk A a fresh copy and prints `A sees F free`. `hold A N` saves N places from the copy A is looking at. It prints `saved, F free`, or `full` when they do not fit on that copy. When someone else has saved since A looked, print `clash`, take a fresh copy, and try once more on that, printing `saved, F free` or `full` for the second try. After a save or a `full` that came from a fresh copy, A's screen shows the store's latest state.", "`hold` by a clerk who has never looked prints `look first`. End with `taken T, version V`; the version starts at 1 and each save adds 1."],
+      statement: ["Several clerks work on one sailing at once. Each has a copy of it on a screen. Finish `Store` and the loop so that no booking is ever lost and the ferry is never oversold.", "The first line is the capacity. `look A` gives clerk A a fresh copy and prints `A sees F free`. `hold A N` saves N places from the copy A is looking at. It prints `saved, F free`, or `full` when they do not fit on that copy. When someone else has saved since A looked, print `clash`, take a fresh copy, and try once more on that, printing `saved, F free` or `full` for the second try. After a save or a `full` that came from a fresh copy, A's screen shows the store's latest state.", "`hold` by a clerk who has never looked prints `look first`. End with `taken T, version V`; the version starts at 1 and each save adds 1."],
       starter: C`int capacity = int.Parse(Console.ReadLine() ?? "0");
 var store = new Store(new Sailing(capacity, 0, 1));
 var screens = new Dictionary<string, Sailing>();
@@ -1457,7 +1458,7 @@ class Store(Sailing kept)
 `,
       examples: [{ stdin: "10\nlook A\nlook B\nhold A 6\nhold B 3\nhold A 2\nhold C 1", out: "A sees 10 free\nB sees 10 free\nsaved, 4 free\nclash\nsaved, 1 free\nclash\nfull\nlook first\ntaken 9, version 3" }],
       hidden: [{ stdin: "4\nlook A\nhold A 5\nhold A 4\nhold A 1", out: "A sees 4 free\nfull\nsaved, 0 free\nfull\ntaken 4, version 2" }, { stdin: "8\nlook A\nlook B\nhold A 8\nhold B 1\nhold B 1\nlook B", out: "A sees 8 free\nB sees 8 free\nsaved, 0 free\nclash\nfull\nfull\nB sees 0 free\ntaken 8, version 2" }, { stdin: "6\nlook A\nlook B\nhold A 5\nhold B 7\nhold B 1", out: "A sees 6 free\nB sees 6 free\nsaved, 1 free\nfull\nclash\nsaved, 0 free\ntaken 6, version 3" }],
-      rules: [uses(/Version\s*(!=|==)\s*\w+/, "Compare versions in Save."), uses(/bool\s+Save\s*\(/, "Save says whether it saved.", "save")],
+      rules: [uses(/Version\s*(!=|==|<|>)|(!=|==|<|>)\s*[\w.]*Version\b/, "Compare versions in Save."), uses(/bool\s+Save\s*\(/, "Save says whether it saved.", "save")],
       hints: ["Store.Save: if (changed.Version != kept.Version) return false; kept = changed with { Version = kept.Version + 1 }; return true;", "One try, as a local function that returns the text or null for a clash: if (n > s.Free) return \"full\"; return store.Save(s with { Taken = s.Taken + n }) ? $\"saved, {store.Find().Free} free\" : null;", "Hold: string? said = Try(screens[id], n); if (said is null) { print clash; screens[id] = store.Find(); said = Try(screens[id], n); } Print it, and after a save put store.Find() on the screen."],
       answer: C`int capacity = int.Parse(Console.ReadLine() ?? "0");
 var store = new Store(new Sailing(capacity, 0, 1));
