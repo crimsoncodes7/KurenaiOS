@@ -12,7 +12,9 @@
    Avalonia.Headless.XUnit 12.2.2 (xunit.v3 3.2.2), BenchmarkDotNet 0.15.8.
    Testcontainers 4.17.0 needs Docker, so its listing is compiled only, and
    D5.7 says so. Every other listing was run in a scratch project, and every
-   output and message is pasted from that run.                              */
+   output and message is pasted from that run. The part's project, "Test the
+   Lending Library's API" (rp-d5b-library-api), is at the end; its files are
+   in tools/code-projects/library-api/.                                     */
 (function () {
   "use strict";
   var K = window.KOS_CODE;
@@ -2318,5 +2320,86 @@ public class Joining
         return { prompt: q[0], label: short(q[0].replace(/\d+/g, "n").replace(", a benchmark or a profiler", "")), params: [p, t], answer: q[1], accept: q[2], ci: true, hint: "1 ÷ (1 − share) · total less self · half of a confidence interval · where, before how much · not the one you debug." };
       } }
   } });
+
+  /* ---------------- the part's project, built in Rider ----------------
+     The bugs the validator plants, one at a time, in a throw-away copy. Each
+     is one line, compiles, and breaks a sentence of the project's README.   */
+  var API_BUGS = [
+    { id: "given-back-still-listed", find: ".Where(l => l.Member == member && l.Returned == null)", replace: ".Where(l => l.Member == member)" },
+    { id: "last-due-first", find: ".OrderBy(l => l.Due).ThenBy(l => l.Id)", replace: ".OrderByDescending(l => l.Due).ThenBy(l => l.Id)" },
+    { id: "a-sixth-loan", find: "if (now >= MostLoans)", replace: "if (now > MostLoans)" },
+    { id: "wrong-address", find: "Results.Created($\"/loans/{loan.Id}\"", replace: "Results.Created($\"/loan/{loan.Id}\"" },
+    { id: "renewal-not-saved", find: "await db.SaveChangesAsync(stop);                      // the new date", replace: "" },
+    { id: "refusal-is-a-500", find: "statusCode: StatusCodes.Status409Conflict", replace: "statusCode: StatusCodes.Status500InternalServerError" },
+    { id: "bad-night-file-is-a-500", find: "catch (FormatException e)", replace: "catch (ArithmeticException e)" },
+    { id: "the-real-clock", find: "DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)", replace: "DateOnly.FromDateTime(DateTime.UtcNow)" }
+  ];
+  var REMINDER_BUGS = [
+    { id: "due-today-is-late", find: "l.Due < today", replace: "l.Due <= today" },
+    { id: "given-back-is-late", find: "l.Returned is null && ", replace: "" },
+    { id: "last-due-first", find: "late.OrderBy(l => l.Due)", replace: "late.OrderByDescending(l => l.Due)" },
+    { id: "counts-titles", find: "sent++;", replace: "sent += late.Count();" },
+    { id: "one-failure-stops-all", find: "catch (IOException)", replace: "catch (TimeoutException)" }
+  ];
+  var NIGHT_BUGS = [
+    { id: "hill-road", find: "text.Replace(\"\\\\\", \"\\\\\\\\\").", replace: "text." },
+    { id: "harbour", find: ".Replace(\";\", \"\\\\;\")", replace: "" },
+    { id: "mill-lane", find: "fields.Add(field.ToString());", replace: "fields.Add(field.ToString().Trim());" },
+    { id: "station", find: "text.Split('\\n')", replace: "text.Split('\\n', StringSplitOptions.RemoveEmptyEntries)" },
+    { id: "old-town", find: "loan.Due.ToString(\"yyyy-MM-dd\", CultureInfo.InvariantCulture)", replace: "loan.Due.ToString(\"yyyy-MM-dd\")" }
+  ];
+  /* nothing in a test may sleep, wait a guessed time or read the real clock */
+  var NO_LUCK = ["Thread\\.Sleep", "Task\\.Delay", "DateTime(Offset)?\\.(Now|UtcNow|Today)"];
+  K.project("rp-d5b-library-api", {
+    unit: "D5B", title: "Test the Lending Library's API", folder: "library-api", solution: "LibraryApi.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "The Lending Library has a web API that works and has no tests. Write them: the whole app in a test, a substitute, a property, a mutation score and a benchmark. Then see which planted bugs they catch. Built in Rider.",
+    brief: [
+      "`src/Library` holds the rules and `src/Library.Api` the API. Both work, and `README.md` says exactly what they promise. **You write the tests**: of the rules in `tests/Library.Tests`, of the whole app in `tests/Library.ApiTests`, and a benchmark in `bench/Library.Bench`.",
+      { ul: [
+        "For milestones 1 to 3 the validator plants **18 bugs**, one at a time, in a throw-away copy, and runs your tests on each. It names the ones you missed. This takes a few minutes.",
+        "Leave `src` as it is, except `Popular.cs` in milestone 5. A bug can only be planted in a line that is still there.",
+        "Stryker.NET and BenchmarkDotNet run on your computer. You copy their two reports into `reports/`, and the validator reads them there.",
+        "`Directory.Build.props`, `.config/dotnet-tools.json`, `tests/Library.Tests/stryker-config.json`, `tests/Library.Acceptance/` and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "The whole app in a test", lessons: ["D5.6", "D5.7"], about: "Start the real app in at least six tests, each with its own SQLite database and a clock you set. They catch seven of eight bugs planted in LoanEndpoints.cs.",
+        checks: [
+          { type: "owntests", prefix: "Library.ApiTests.", min: 6 },
+          { type: "source", path: "tests/Library.ApiTests", contains: ["WebApplicationFactory<Program>"], forbids: ["UseInMemoryDatabase"] },
+          { type: "mutants", file: "src/Library.Api/LoanEndpoints.cs", tests: "tests/Library.ApiTests/Library.ApiTests.csproj", min: 7, mutants: API_BUGS }
+        ] },
+      { id: "m2", title: "One substitute", lessons: ["D5.5"], about: "Test Reminders with a substitute for INotifier: who was sent what, and who was sent nothing. Four of five planted bugs.",
+        checks: [
+          { type: "source", path: "tests/Library.Tests", contains: ["Substitute\\.For<INotifier>", "\\.Received(WithAnyArgs)?\\(", "\\.DidNotReceive(WithAnyArgs)?\\("] },
+          { type: "mutants", file: "src/Library/Reminders.cs", tests: "tests/Library.Tests/Library.Tests.csproj", min: 4, mutants: REMINDER_BUGS }
+        ] },
+      { id: "m3", title: "A rule for every night file", lessons: ["D5.2", "D5.9"], about: "Five messages about old versions, and no code. Work out what was wrong, and catch four of the five with a CsCheck property and an example or two.",
+        checks: [
+          { type: "source", path: "tests/Library.Tests", contains: ["\\.Sample\\("] },
+          { type: "mutants", file: "src/Library/NightFile.cs", tests: "tests/Library.Tests/Library.Tests.csproj", min: 4, mutants: NIGHT_BUGS }
+        ] },
+      { id: "m4", title: "The mutation score", lessons: ["D5.4"], about: "Run Stryker.NET on src/Library, read the survivors and write the missing tests, until reports/mutation.md says 80% or more.",
+        checks: [
+          { type: "source", path: "reports/mutation.md", contains: ["final mutation score is (100|[89]\\d)([.,]\\d+)? ?%", "LateFees\\.cs", "Loan\\.cs", "NightFile\\.cs", "Popular\\.cs", "Reminders\\.cs"] },
+          { type: "owntests", prefix: "Library.Tests.", min: 8 }
+        ] },
+      { id: "m5", title: "Measure, then mend", lessons: ["D5.10"], about: "Benchmark Popular.Top as it was against a quicker one, at two sizes or more, with the memory column. The answers stay the same.",
+        checks: [
+          { type: "source", path: "bench/Library.Bench", contains: ["Baseline\\s*=\\s*true", "MemoryDiagnoser", "\\[Params\\([^)]*,"] },
+          { type: "source", path: "reports/benchmark.md", contains: ["BenchmarkDotNet v", "\\| *Method", "\\| *Ratio", "\\| *Allocated"] },
+          { type: "tests", class: "Milestone5" }
+        ] },
+      { id: "m6", title: "Steady, clean and committed", lessons: ["D5.8"], about: "No test sleeps, waits a guessed time or asks the real clock; no warnings; the reports and your work committed with Git.",
+        checks: [
+          { type: "source", path: "tests/Library.Tests", forbids: NO_LUCK },
+          { type: "source", path: "tests/Library.ApiTests", forbids: NO_LUCK },
+          { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", ".config/dotnet-tools.json", "tests/Library.Tests/stryker-config.json", "tests/Library.Acceptance/Library.Acceptance.csproj", "tests/Library.Acceptance/Milestone5.cs", ".kurenai/validate.cs"],
+    reward: { xp: 150, gold: 40, hp: 8 }
+  });
 
 })();

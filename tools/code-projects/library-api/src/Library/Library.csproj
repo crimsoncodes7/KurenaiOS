@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rules of the library: no web, no database. -->
+</Project>
