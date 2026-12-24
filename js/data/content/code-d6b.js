@@ -8,7 +8,8 @@
    (smoke75); COMMAND cards. The C# stays inside units 1 to 6.
 
    Every command was run with the .NET SDK 10.0.302 on 24 December 2026, and
-   its output pasted; paths are shortened, times and repeated lines cut. The
+   its output pasted; paths are shortened, long lines folded, times and
+   repeated lines cut. The
    workflows were parsed, not run.                                          */
 (function () {
   "use strict";
@@ -16,7 +17,19 @@
   var C = String.raw;
   function sh(cap, src) { return { code: { lang: "shell", src: src, cap: cap } }; }
   function cs(cap, src) { return { code: { lang: "csharp", src: src, cap: cap } }; }
-  function txt(cap, src) { return { code: { lang: "text", src: src, cap: cap } }; }
+  /* a pasted line that is too long for the page goes on in the next, set in */
+  function fold(src) {
+    return src.split("\n").map(function (line) {
+      var out = [], pad = "";
+      while (line.length > 90) {
+        var at = line.lastIndexOf(" ", 90);
+        if (at < 30) break;
+        out.push(line.slice(0, at)); pad = "    "; line = pad + line.slice(at + 1);
+      }
+      out.push(line); return out.join("\n");
+    }).join("\n");
+  }
+  function txt(cap, src) { return { code: { lang: "text", src: fold(src), cap: cap } }; }
   function run(id, cap, src) { return { run: { id: id, cap: cap, src: src, stdin: "" } }; }
   function page(t) { return { page: t }; }
   function lesson(ref, o) { K.lesson(ref, o); }
@@ -96,17 +109,19 @@
       txt("two questions to the build", "$ dotnet msbuild src/QuizScoring -getProperty:TreatWarningsAsErrors\ntrue\n\n$ dotnet msbuild src/QuizNight -p:Configuration=Release -getProperty:Optimize -getProperty:OutputPath\n{\n  \"Properties\": {\n    \"Optimize\": \"true\",\n    \"OutputPath\": \"bin\\\\Release/net10.0/\"\n  }\n}"),
       { h: "The rule in C#" },
       "Each file is a dictionary of names and values, written over the one before:",
-      run("d6b-layers", "What a property comes to be", C`Dictionary<string, string> shared = new() { ["Nullable"] = "enable", ["TreatWarningsAsErrors"] = "true" };
+      run("d6b-layers", "What a property comes to be", C`Dictionary<string, string> shared = new() { ["Nullable"] = "enable" };
+shared["TreatWarningsAsErrors"] = "true";
 Dictionary<string, string> library = new();
 Dictionary<string, string> oldTool = new() { ["TreatWarningsAsErrors"] = "false" };
 
 Show("QuizScoring", shared, library);
 Show("OldTool", shared, oldTool);
 
-void Show(string project, Dictionary<string, string> first, Dictionary<string, string> second)
+void Show(string project, Dictionary<string, string> first,
+          Dictionary<string, string> second)
 {
     Dictionary<string, string> result = new(first);
-    foreach (var (name, value) in second) result[name] = value;      // the later file wins
+    foreach (var (name, value) in second) result[name] = value;   // the later file wins
 
     Console.WriteLine(project);
     foreach (var (name, value) in result) Console.WriteLine($"  {name} = {value}");
@@ -371,7 +386,7 @@ public static class Board
 }`),
       { h: "Taste goes into a file" },
       "The other half is not right or wrong. It is a choice, and a team should make it **once**. The file `.editorconfig`, beside the solution, holds it, and three programs read it:",
-      flow(560, 210, [["e", 100, 105, 130, ".editorconfig", "accent"], ["r", 330, 45, 120, "Rider", "good"], ["b", 330, 105, 120, "dotnet build", "accent2"], ["f", 330, 165, 120, "dotnet format", "accent3"]],
+      flow(560, 210, [["e", 100, 105, 130, ".editorconfig", "accent"], ["r", 330, 45, 120, "Rider", "good"], ["b", 330, 105, 120, "dotnet build", "accent2"], ["f", 330, 165, 120, "dotnet format", "text2"]],
         [["e", "r", "text2"], ["e", "b", "text2"], ["e", "f", "text2"]],
         [["marks it as you type", 470, 45], ["warns, or stops", 470, 105], ["changes the file", 470, 165]],
         "One file of choices, three readers. So the editor, the build and the formatter can never disagree, and neither can two people."),
@@ -462,7 +477,7 @@ for (int i = 0; i < code.Count; i++)
     if (line.Contains('=') || line.StartsWith("return")) continue;     // the result is used
     foreach (string method in methods)
         if (line.Contains($".{method}("))
-            Console.WriteLine($"Names.cs({i + 1}): warning MY001: the new string from {method} is thrown away");
+            Console.WriteLine($"Names.cs({i + 1}): warning MY001: {method}'s new string is lost");
 }`),
       { ul: [
         "`dotnet format` uses the same rules. Some of them carry a **fix**, a piece of code that rewrites the tree; the formatter runs those and saves the file.",
@@ -926,8 +941,8 @@ Console.WriteLine(Scores.Total([10, 7, 9]));      // 26`),
       ] },
       page("Rules"),
       { h: "Three numbers" },
-      flow(560, 170, [["a", 110, 60, 80, "2", "bad"], ["b", 280, 60, 80, "4", "accent"], ["c", 450, 60, 80, "1", "good"]], [],
-        [["MAJOR", 110, 28, "bad"], ["MINOR", 280, 28, "accent"], ["PATCH", 450, 28, "good"], ["your code may", 110, 100], ["have to change", 110, 118], ["something new;", 280, 100], ["the old still works", 280, 118], ["only mends;", 450, 100], ["nothing to learn", 450, 118], [".", 195, 66], [".", 365, 66]],
+      flow(560, 170, [["a", 110, 60, 80, "2", "danger"], ["b", 280, 60, 80, "4", "accent2"], ["c", 450, 60, 80, "1", "good"]], [],
+        [["MAJOR", 110, 28, "danger"], ["MINOR", 280, 28, "accent2"], ["PATCH", 450, 28, "good"], ["your code may", 110, 100], ["have to change", 110, 118], ["something new;", 280, 100], ["the old still works", 280, 118], ["only mends;", 450, 100], ["nothing to learn", 450, 118], [".", 195, 66], [".", 365, 66]],
         "Version 2.4.1. When one number goes up, the ones to its right go back to 0: after 2.4.1 comes 2.4.2, 2.5.0 or 3.0.0."),
       { ul: [
         "This is **semantic versioning**, SemVer for short. The rules are on semver.org, and nuget.org expects them.",
@@ -962,9 +977,9 @@ bool IsNewer(string a, string b)
     for (int i = 0; i < 3; i++)
     {
         int difference = int.Parse(left[i]) - int.Parse(right[i]);
-        if (difference != 0) return difference > 0;     // the first difference decides
+        if (difference != 0) return difference > 0;   // the first difference decides
     }
-    return !a.Contains('-') && b.Contains('-');         // the same numbers: a pre-release is older
+    return !a.Contains('-') && b.Contains('-');   // same numbers: a pre-release is older
 }`),
       "1.10.0 comes after 1.9.0, as chapter 10 comes after chapter 9. Sorted as text it would come before.",
       page("Variations"),
@@ -1192,9 +1207,9 @@ Console.WriteLine(change);`, answer: "!now.Contains(method)", out: "major", why:
       call("info", "Education, not legal advice", ["The facts here come from choosealicense.com and spdx.org, in December 2026. They are enough for a project of your own. If money or a contract hangs on it, ask somebody whose job it is."]),
       page("Core idea"),
       "You never write a licence yourself. You pick a known one, by its short name, and put its text into a file called `LICENSE`. They come in two families:",
-      flow(560, 200, [["n", 70, 50, 110, "no licence", "bad"], ["p", 215, 50, 120, "permissive", "good"], ["w", 355, 50, 120, "weak copyleft", "accent"], ["c", 495, 50, 110, "copyleft", "accent3"]],
+      flow(560, 200, [["n", 70, 50, 110, "no licence", "danger"], ["p", 215, 50, 120, "permissive", "good"], ["w", 355, 50, 120, "weak copyleft", "accent2"], ["c", 495, 50, 110, "copyleft", "text2"]],
         [],
-        [["nobody may", 70, 92], ["use it", 70, 110], ["use it, close it,", 215, 92], ["sell it; keep", 215, 110], ["my name on it", 215, 128], ["show what you", 355, 92], ["changed in MY part", 355, 110], ["pass it on, and all", 495, 92], ["of it is open too", 495, 110], ["MIT, Apache-2.0", 215, 160, "good"], ["MPL-2.0, LGPL-3.0", 355, 160, "accent"], ["GPL-3.0, AGPL-3.0", 495, 160, "accent3"]],
+        [["nobody may", 70, 92], ["use it", 70, 110], ["use it, close it,", 215, 92], ["sell it; keep", 215, 110], ["my name on it", 215, 128], ["show what you", 355, 92], ["changed in MY part", 355, 110], ["pass it on, and all", 495, 92], ["of it is open too", 495, 110], ["MIT, Apache-2.0", 215, 160, "good"], ["MPL-2.0, LGPL-3.0", 355, 160, "accent2"], ["GPL-3.0, AGPL-3.0", 495, 160, "text2"]],
         "From left to right in what they ask. All but the first let anyone use, change and sell the code. They differ in what a user has to give back."),
       { ul: [
         "**Permissive**: do what you like, also in a program whose code you keep to yourself. Keep the author's notice with it.",
@@ -1259,7 +1274,11 @@ bool weKeepOurCodeClosed = true;
 
 foreach (var (package, licence) in packages)
 {
-    if (!asks.ContainsKey(licence)) { Console.WriteLine($"{package}: STOP, no licence we know"); continue; }
+    if (!asks.ContainsKey(licence))
+    {
+        Console.WriteLine($"{package}: STOP, no licence we know");
+        continue;
+    }
     bool clash = weKeepOurCodeClosed && asks[licence] == "open the whole program";
     Console.WriteLine($"{package}: {(clash ? "STOP, " : "fine, ")}{asks[licence]}");
 }`),
@@ -1271,7 +1290,7 @@ foreach (var (package, licence) in packages)
       ] },
       { h: "Your first contribution" },
       "Open source is not only taking. A project you use has a slip in its readme, and you can mend it. You may not push to a stranger's repository, so there are **three** places:",
-      flow(560, 210, [["u", 130, 45, 170, "cleo/word-stats", "accent3"], ["f", 430, 45, 170, "aya/word-stats", "accent"], ["m", 280, 165, 150, "your machine", "good"]],
+      flow(560, 210, [["u", 130, 45, 170, "cleo/word-stats", "accent2"], ["f", 430, 45, 170, "aya/word-stats", "accent"], ["m", 280, 165, 150, "your machine", "good"]],
         [["u", "f", "text2"], ["f", "m", "text2"], ["m", "f", "good"], ["u", "m", "text2"]],
         [["upstream: the original", 130, 16], ["origin: your fork", 430, 16], ["1 fork", 280, 34], ["2 clone, 4 push", 430, 112], ["3 fetch upstream", 125, 112], ["5 pull request, from your fork to the original, on GitHub", 280, 200]],
         "A fork is your own copy on GitHub. You push to it, and ask the owner to take the change from there."),
