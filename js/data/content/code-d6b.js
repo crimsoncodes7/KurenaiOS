@@ -892,5 +892,282 @@ foreach (string file in needed)
         return { prompt: q[0], label: short(q[0].split(d).join("a new one").split(f).join("a file")), params: [d, f], answer: q[1], accept: q[2], hint: "clone . somewhere · git add · git mv · dotnet format; good is a number too." };
       } }
   } });
+  /* ================================================================
+     D6.9 Packages and version numbers
+     ================================================================ */
+  K.add({ concepts: {
+    "nuget-packing": { name: "Packing a library", lesson: "D6.9", about: "PackageId, readme and XML docs, dotnet pack, a folder as a source, nuget.config, the cache, push and unlist" },
+    "semantic-versions": { name: "Semantic versions", lesson: "D6.9", about: "major, minor, patch, pre-release, what breaks a user's code, package validation, a tag for each release" }
+  } });
+
+  lesson("D6.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Ben runs a second quiz, with a program of his own. He wants Aya's `QuizScoring`: the adding up, the ties, all of it.",
+        "He copies `Scores.cs`. Two weeks later Aya mends a bug in hers. Ben's copy still has it, and nobody remembers that there is a copy.",
+        "In B.3 you **used** packages. Now you make one: a file with the library, its name, and a **version number**."
+      ] },
+      "And that number is a promise. Ben sees 1.1.0 after 1.0.0 and asks one thing: *can I take it without changing my program?* This lesson is half about packing and half about answering that honestly.",
+      page("Core idea"),
+      { h: "Say who it is" },
+      xml("src/QuizScoring/QuizScoring.csproj: what a package needs to say", "<PropertyGroup>\n  <PackageId>AyaSato.QuizScoring</PackageId>\n  <Version>1.0.0</Version>\n  <Authors>Aya Sato</Authors>\n  <Description>Adds up a pub quiz and names the winners, ties included.</Description>\n  <PackageTags>quiz;scores</PackageTags>\n  <PackageLicenseExpression>MIT</PackageLicenseExpression>\n  <PackageReadmeFile>README.md</PackageReadmeFile>\n  <RepositoryUrl>https://github.com/aya/quiz-night</RepositoryUrl>\n  <GenerateDocumentationFile>true</GenerateDocumentationFile>\n</PropertyGroup>\n\n<ItemGroup>\n  <None Include=\"README.md\" Pack=\"true\" PackagePath=\"/\" />\n</ItemGroup>"),
+      { h: "Pack it" },
+      txt("dotnet pack src/QuizScoring -o ../feed", "  QuizScoring -> src/QuizScoring/bin/Release/net10.0/QuizScoring.dll\n  Successfully created package '../feed/AyaSato.QuizScoring.1.0.0.nupkg'."),
+      { h: "Use it" },
+      "A **source** is a place that has packages. nuget.org is one, and a plain **folder** is another. Ben makes a project and tells it about both:",
+      txt("in Ben's project (long output cut)", "$ dotnet new nugetconfig\n$ dotnet nuget add source ../feed --name local --configfile nuget.config\nPackage source with Name: local added successfully.\n\n$ dotnet add package AyaSato.QuizScoring\ninfo : Installed AyaSato.QuizScoring 1.0.0 from ../feed"),
+      cs("Program.cs, in Ben's project", C`using QuizScoring;
+
+Console.WriteLine(Scores.Total([10, 7, 9]));      // 26`),
+      { ul: [
+        "No account, no internet, nobody else sees it. A shared folder is enough for a small team.",
+        "`nuget.config` lies beside the project and belongs in Git, so that a colleague's machine knows the folder too."
+      ] },
+      page("Rules"),
+      { h: "Three numbers" },
+      flow(560, 170, [["a", 110, 60, 80, "2", "bad"], ["b", 280, 60, 80, "4", "accent"], ["c", 450, 60, 80, "1", "good"]], [],
+        [["MAJOR", 110, 28, "bad"], ["MINOR", 280, 28, "accent"], ["PATCH", 450, 28, "good"], ["your code may", 110, 100], ["have to change", 110, 118], ["something new;", 280, 100], ["the old still works", 280, 118], ["only mends;", 450, 100], ["nothing to learn", 450, 118], [".", 195, 66], [".", 365, 66]],
+        "Version 2.4.1. When one number goes up, the ones to its right go back to 0: after 2.4.1 comes 2.4.2, 2.5.0 or 3.0.0."),
+      { ul: [
+        "This is **semantic versioning**, SemVer for short. The rules are on semver.org, and nuget.org expects them.",
+        "`0.4.0`: before 1.0.0, anything may change at any time. 1.0.0 says: *you can rely on this now*.",
+        "`2.0.0-beta.1` is a **pre-release**: older than 2.0.0, and only offered to those who ask for it.",
+        "A version that is out **never changes**. A mistake is mended in the next one."
+      ] },
+      { h: "What does your change do to others?" },
+      "Think of a program that uses the old version, and only see what is **public**:",
+      { table: { head: ["You did this", "1.4.2 becomes", "Because"], rows: [
+        ["mended a wrong sum", "1.4.3", "they get what the page promised all along"],
+        ["made private code faster", "1.4.3", "nobody can tell"],
+        ["added a method", "1.5.0", "the old calls still work"],
+        ["renamed or removed a public method", "2.0.0", "their build breaks"],
+        ["`Winners` now gives the names sorted", "2.0.0", "it builds, and does something else"],
+        ["gave `Total` one more parameter, with a default", "2.0.0", "looks harmless and is not (Pitfalls)"],
+        ["need .NET 11 instead of 10", "2.0.0", "a .NET 10 program cannot take it"]
+      ] } },
+      { h: "Numbers, not text" },
+      run("d6b-order", "Which one is newer?", C`List<string> versions = ["1.10.0", "1.9.0", "2.0.0-beta.1", "2.0.0"];
+
+string newest = versions[0];
+foreach (string v in versions)
+    if (IsNewer(v, newest)) newest = v;
+Console.WriteLine(newest);
+Console.WriteLine(IsNewer("1.10.0", "1.9.0"));
+Console.WriteLine(IsNewer("2.0.0-beta.1", "2.0.0"));
+
+bool IsNewer(string a, string b)
+{
+    string[] left = a.Split('-')[0].Split('.'), right = b.Split('-')[0].Split('.');
+    for (int i = 0; i < 3; i++)
+    {
+        int difference = int.Parse(left[i]) - int.Parse(right[i]);
+        if (difference != 0) return difference > 0;     // the first difference decides
+    }
+    return !a.Contains('-') && b.Contains('-');         // the same numbers: a pre-release is older
+}`),
+      "1.10.0 comes after 1.9.0, as chapter 10 comes after chapter 9. Sorted as text it would come before.",
+      page("Variations"),
+      { h: "Help inside the editor" },
+      "Your user cannot see your code. What they see is the box that opens while they type. You write it with `///`:",
+      cs("src/QuizScoring/Scores.cs", C`/// <summary>Names every team with the highest total.</summary>
+/// <param name="totals">Each team and its points.</param>
+/// <returns>One name, or several after a tie. Empty if there are no teams.</returns>
+public static List<string> Winners(Dictionary<string, int> totals)`),
+      { ul: [
+        "Type `///` above a method and Rider writes the frame. `GenerateDocumentationFile` puts the text into the package.",
+        "With it on, the compiler counts what is missing: `CS1591: Missing XML comment for publicly visible type or member`. Good: do it, or make the thing `internal`, so that only your own project sees it.",
+        "Say what the name cannot: what happens with an empty list, with a tie, with `null`."
+      ] },
+      { h: "Let a tool check your promise" },
+      "Name the last version that is out, and `dotnet pack` compares the two:",
+      xml("in the .csproj", "<EnablePackageValidation>true</EnablePackageValidation>\n<PackageValidationBaselineVersion>1.0.0</PackageValidationBaselineVersion>"),
+      txt("dotnet pack -p:Version=1.2.0, after Winners became Leaders", "error CP0002: Member 'System.Collections.Generic.List<string> QuizScoring.Scores.Winners(System.Collections.Generic.Dictionary<string, int>)' exists on [Baseline] lib/net10.0/QuizScoring.dll but not on lib/net10.0/QuizScoring.dll"),
+      { ul: [
+        "It needs a source where it can find 1.0.0: here the folder, so the library gets the `nuget.config` too.",
+        "It sees names and parameters. It cannot see that a method now does something else. That is your part, and your tests'."
+      ] },
+      { h: "A kinder way to change" },
+      { ol: [
+        "In 1.2.0 **add** `Leaders`, and let `Winners` call it.",
+        "Mark the old one: `[Obsolete(\"Use Leaders instead.\")]`. Users get a warning, with your words in it, and time.",
+        "Remove `Winners` in 2.0.0, and say so in the notes."
+      ] },
+      { h: "Tag every release" },
+      sh("which commit was 1.1.0? The tag knows", "git tag -a v1.1.0 -m \"A bonus for the best team name\"\ngit push origin v1.1.0\ngit describe          # v1.1.0, or v1.1.0-1-g3f2a… one commit later"),
+      { ul: [
+        "On GitHub, **Releases → Draft a new release** makes a page for the tag, with your notes.",
+        "Keep a `CHANGELOG.md` as well: for each version what was added, changed, mended. Write it for users, not from the commits."
+      ] },
+      { h: "Pack in the workflow (D6.8)" },
+      yml("a second file, .github/workflows/release.yml: it starts when you push a tag", "name: release\non:\n  push:\n    tags: [\"v*\"]\npermissions:\n  contents: read\njobs:\n  pack:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-dotnet@v6\n        with:\n          dotnet-version: 10.0.x\n      - run: dotnet test -c Release\n      - run: dotnet pack src/QuizScoring -o out -p:Version=${GITHUB_REF_NAME#v}\n      - uses: actions/upload-artifact@v7\n        with:\n          name: package\n          path: out"),
+      "`GITHUB_REF_NAME` is the tag, `v1.1.0`; `#v` cuts the v off. So the number is written once, in the tag, and nowhere else.",
+      { h: "Out into the world, if you want" },
+      sh("not needed for this module, and it cannot be taken back", "dotnet nuget push out/AyaSato.QuizScoring.1.1.0.nupkg \\\n    --source https://api.nuget.org/v3/index.json --api-key <your key>"),
+      { ul: [
+        "**nuget.org keeps what it gets.** You cannot delete a version, only **unlist** it: hidden from searches, still there for those who use it.",
+        "So practise with a folder. Push only what you would want to look after. A name you take is gone for everyone else.",
+        "The key is a password: limit it to one package, give it an end date, never commit it. Better still is **trusted publishing**, where nuget.org believes your repository's workflow and no key is stored at all."
+      ] },
+      page("Under the hood"),
+      txt("a .nupkg is a zip file: unzip -l AyaSato.QuizScoring.1.0.0.nupkg (cut)", "AyaSato.QuizScoring.nuspec\nREADME.md\nlib/net10.0/QuizScoring.dll\nlib/net10.0/QuizScoring.xml"),
+      { ul: [
+        "The `.nuspec` is the name plate: your `.csproj` lines, and the commit it was built from. The `.xml` is your `///` text.",
+        "`lib/net10.0` says who can use it. `<TargetFrameworks>net8.0;net10.0</TargetFrameworks>`, with an s, packs two folders, and reaches people who have not moved on yet.",
+        "Installed packages go to a **cache** in your home folder, `.nuget/packages`, and are never fetched twice. That has a trap in it, below.",
+        "`Version=\"1.0.0\"` in a project means *1.0.0 or later*. NuGet takes the **lowest** that suits everybody. Exactly this one is `[1.0.0]`.",
+        "What your library uses, its users get as well. So every package you add is one that they must trust too."
+      ] },
+      page("Pitfalls"),
+      { h: "You packed again, and nothing changed" },
+      txt("Total now begins at 100, so that we can see the change; packed as 1.0.0 once more; then, in Ben's project", "$ dotnet run\n26\n$ rm -r ~/.nuget/packages/ayasato.quizscoring\n$ dotnet run\n126"),
+      "Ben's machine has a 1.0.0 already and sees no reason to look again. **Every pack that leaves your folder gets a new number.** While you try things out, use `1.1.0-dev.1`, `-dev.2` and so on.",
+      { h: "The harmless parameter — MissingMethodException" },
+      txt("Total(List<int> rounds, int bonus = 0): Ben's program, not rebuilt, meets the new library", "Unhandled exception. System.MissingMethodException: Method not found: 'Int32 QuizScoring.Scores.Total(System.Collections.Generic.List`1<Int32>)'."),
+      { ul: [
+        "If Ben rebuilds, all is well: the compiler fills the 0 in. But his built program asks for a method with **one** parameter, and that is gone.",
+        "It happens when a third library was built against yours. Add an **overload** instead, a second `Total` with two parameters, and leave the first alone. Then 1.1.0 is honest."
+      ] },
+      { h: "The wrong .NET — NU1202" },
+      txt("Ben's project says net9.0", "error NU1202: Package AyaSato.QuizScoring 1.1.0 is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Package AyaSato.QuizScoring 1.1.0 supports: net10.0 (.NETCoreApp,Version=v10.0)"),
+      "A library should ask for the oldest .NET it can live with, not for the newest one you have.",
+      { h: "Validation fails, and the package is there" },
+      "`dotnet pack` printed `CP0002` **after** writing the file. The bad package lies in the folder, with a good name. Look at the exit code, and delete it.",
+      { h: "A package that says nothing" },
+      txt("dotnet pack with an untouched .csproj, and the name plate it makes", "The package QuizScoring.1.0.0 is missing a readme.\n\n<id>QuizScoring</id>\n<version>1.0.0</version>\n<authors>QuizScoring</authors>\n<description>Package Description</description>"),
+      "It packs, and it looks abandoned. Fill in who, what and under which licence before anybody else sees it (D6.10).",
+      { h: "Going to 2.0.0 because it feels big" },
+      "A year of work that breaks nothing is 1.7.0. One renamed method is 2.0.0. The number tells users about **their** work, not about yours.",
+      page("Choosing"),
+      { table: { head: ["Who needs the code?", "Do"], rows: [
+        ["another project in the same solution", "a project reference (B.3). No package"],
+        ["your own other repositories", "a package in a folder"],
+        ["your team or your company", "a private source, such as GitHub Packages"],
+        ["anybody", "nuget.org, once you are willing to answer questions about it"],
+        ["one method of ten lines", "copy it, with a note where it came from (D6.10)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** B.3 using packages; D6.6 where shared lines such as `Authors` can go; D6.8 the machine that packs; D6.1 tags.",
+        "**Next:** D6.10 what `MIT` in that file means. Then the project: a small library of your own, packed and used.",
+        "**Design:** a small public surface is easier to keep: `internal` by default, `public` on purpose."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Be your own first user. Make a new project, install the package from the folder, and follow only the readme.",
+        "The readme opens with what it does and five lines of code that work.",
+        "Look after what you use: `dotnet list package --outdated` and `--vulnerable`. Read the notes before a new major version.",
+        "In doubt between minor and major, choose major. Nobody was ever hurt by a careful number."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Pack one.** Take a library of yours, fill in the seven lines, pack it into a folder, and use it from a new project.",
+        "**Look inside.** Copy the `.nupkg`, rename the copy to `.zip`, open it. Find your description and your `///` text.",
+        "**Break a promise.** Turn on validation against 1.0.0, rename a public method, and pack. Then find a way to give people the new name in 1.1.0."
+      ] },
+      page("Quick reference"),
+      sh("the road of a package", "dotnet pack src/Lib -o ../feed                         # Release, by itself\ndotnet pack src/Lib -o ../feed -p:Version=1.1.0-dev.1\ndotnet new nugetconfig\ndotnet nuget add source ../feed --name local --configfile nuget.config\ndotnet add package Name [--version 1.1.0 | --prerelease]\ndotnet list package --outdated\ngit tag -a v1.1.0 -m \"…\" && git push origin v1.1.0"),
+      { ul: [
+        "Major: they may have to change. Minor: new, and the old still works. Patch: mended.",
+        "`PackageId`, `Version`, `Authors`, `Description`, a licence, a readme, `///` text.",
+        "A version that is out never changes; nuget.org never deletes."
+      ] },
+      { table: { head: ["Message", "Means"], rows: [
+        ["`CP0002`", "a public member is gone: a major change"],
+        ["`CS1591`", "a public member without `///`"],
+        ["`NU1202`", "the package does not support your .NET version"],
+        ["There are no versions available", "wrong name, or the source is not in `nuget.config`"],
+        ["`MissingMethodException`", "built against one version, run with another"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`Console.WriteLine(Next("1.4.2", "patch"));
+Console.WriteLine(Next("1.4.2", "minor"));
+Console.WriteLine(Next("0.9.9", "minor"));
+
+string Next(string version, string change)
+{
+    string[] parts = version.Split('.');
+    int major = int.Parse(parts[0]), minor = int.Parse(parts[1]), patch = int.Parse(parts[2]);
+
+    if (change == "major") return $"{major + 1}.0.0";
+    if (change == "minor") return $"{major}.{minor + 1}.0";
+    return $"{major}.{minor}.{patch + 1}";
+}`, why: "Each number counts by itself, so 9 goes to 10, and the numbers to the right of it start again at 0.", concepts: ["semantic-versions"] },
+        { id: "p2", src: C`// What the cache does. The key is a name and a version.
+Dictionary<string, string> cache = new();
+
+Install("QuizScoring 1.0.0", "with the bug");
+Install("QuizScoring 1.0.0", "mended");
+Install("QuizScoring 1.0.1", "mended");
+
+foreach (var (name, content) in cache) Console.WriteLine($"{name}: {content}");
+
+void Install(string name, string content)
+{
+    if (cache.ContainsKey(name)) return;       // have it already
+    cache[name] = content;
+}`, why: "The second 1.0.0 is never looked at, so its users keep the bug. Only a new number reaches them.", concepts: ["nuget-packing"] }
+      ],
+      fill: [
+        { id: "f1", q: "Compare the public methods of two versions, as package validation does. Fill the gap so that a removed method makes a major version.", src: C`List<string> before = ["Total(rounds)", "Winners(totals)"];
+List<string> now    = ["Total(rounds)", "Leaders(totals)", "Total(rounds, bonus)"];
+
+string change = "patch";
+foreach (string method in now)
+    if (!before.Contains(method)) change = "minor";
+foreach (string method in before)
+    if (@@) change = "major";
+Console.WriteLine(change);`, answer: "!now.Contains(method)", out: "major", why: "Something new asks for a minor version. Winners is gone, so a program that calls it breaks, and that outweighs the rest.", concepts: ["semantic-versions"] }
+      ]
+    },
+    flashcards: [
+      ["What do the three numbers of a semantic version promise?", "Major: your code may have to change. Minor: something new, the old still works. Patch: only mends."],
+      ["You rename a public method in version 1.4.2. Which version comes next?", "2.0.0: programs that call the old name no longer build."],
+      ["You add a public method in version 1.4.2. Which version comes next?", "1.5.0. Something is new, and all the old calls still work."],
+      ["How do you try out your own package without publishing it?", "dotnet pack into a folder, and add that folder as a source in nuget.config."],
+      ["Why must a changed package get a new version number?", "Machines keep each version in a cache and never fetch it again, so they would go on using the old one."],
+      ["What is inside a .nupkg file?", "It is a zip: the built library for each .NET version, a name plate (.nuspec), the readme and the /// texts."],
+      ["Is 2.0.0-beta.1 newer or older than 2.0.0?", "Older. It is a pre-release, and NuGet offers it only if you ask for one."],
+      ["Can you delete a version from nuget.org?", "No. You can unlist it: searches hide it, but whoever uses it can still get it."],
+      ["Why is a new optional parameter a breaking change?", "A program that is not rebuilt still asks for the method with the old parameters, and does not find it."]
+    ],
+    quiz: [
+      { q: "`Winners` gave the names in the order of the table. Now it gives them sorted. Its name and parameters are the same. Which version follows 1.3.0?", opts: ["1.3.1, as no method was added", "1.4.0, as sorting is something new", "2.0.0, as others may rely on it", "1.3.0, as the build finds no change"], ans: 2, why: "A promise is what the method does, too. A program that printed the first name now prints another." },
+      { q: "You mend a bug, pack `1.0.0` again and copy it over the old one. Ben still sees the bug. Why?", opts: ["his machine has a 1.0.0 in its cache", "the folder is read once a day", "packages from folders cannot be changed", "he must take out the readme first"], ans: 0, why: "A version never changes, so NuGet has no reason to fetch it again. Pack 1.0.1." },
+      { q: "Which list is in order, oldest first?", opts: ["1.10.0, 1.2.0, 1.9.0", "1.2.0, 1.9.0, 1.10.0", "1.2.0, 1.10.0, 1.9.0", "1.9.0, 1.10.0, 1.2.0"], ans: 1, why: "Each part is compared as a number, and ten is more than nine." },
+      { q: "Package validation finds nothing, and you changed what `Total` returns for an empty list. Is a minor version right?", opts: ["yes, the tool has checked it", "yes, if the readme mentions it", "no, a new behaviour can break users too", "no, a tool must run twice"], ans: 2, why: "The tool compares names and parameters. What a method does is for you and your tests to judge." },
+      { q: "A pull request adds `int bonus = 0` to a public method, for version 1.1.0. What do you ask for?", opts: ["a second method with two parameters", "another default value than 0", "nothing, as all old calls still build", "a longer description in the package"], ans: 0, why: "An overload keeps the old method for programs that are not rebuilt, so 1.1.0 stays an honest number." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6b-pack": { title: "Pack and use", lesson: "D6.9", concepts: ["nuget-packing"], kind: "command",
+      vary: function (r) {
+        var lib = pick(r, ["QuizScoring", "Durations", "WordList"]), f = pick(r, ["../feed", "../packages", "../local"]);
+        var q = pick(r, [
+          ["Make a package from the project src/" + lib + " and put it into the folder " + f + ". Type the command.", "dotnet pack src/" + lib + " -o " + f, ["^dotnet pack src[/\\\\]" + lib + "/? (-o|--output) " + f.replace(/\./g, "\\.") + "/?$", "^dotnet pack (-o|--output) " + f.replace(/\./g, "\\.") + "/? src[/\\\\]" + lib + "/?$"]],
+          ["See which packages of your project have a newer version. Type the command.", "dotnet list package --outdated", ["^dotnet (list package|package list) --outdated$"]],
+          ["See which packages of your project have a known security hole. Type the command.", "dotnet list package --vulnerable", ["^dotnet (list package|package list) --vulnerable( --include-transitive)?$"]],
+          ["Write the property of the .csproj that holds the name others install, here Aya." + lib + ".", "<PackageId>Aya." + lib + "</PackageId>", ["^<PackageId> ?Aya\\." + lib + " ?</PackageId>$"]],
+          ["Which file, beside a project, lists the places it takes packages from?", "nuget.config", ["^([Nn]u[Gg]et|NUGET)\\.[Cc]onfig$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split("src/" + lib).join("a library").split(f).join("another place").split("Aya." + lib).join("X")), params: [lib, f], answer: q[1], accept: q[2], hint: "pack path -o folder · list package --… · PackageId · a .config file." };
+      } },
+    "d6b-semver": { title: "The next number", lesson: "D6.9", concepts: ["semantic-versions"], kind: "command",
+      vary: function (r) {
+        var a = 1 + r(4), b = 2 + r(8), c = 1 + r(8), v = a + "." + b + "." + c;
+        var q = pick(r, [
+          ["Version " + v + " is out. You mended a wrong sum and changed nothing else. Write the next version.", a + "." + b + "." + (c + 1)],
+          ["Version " + v + " is out. You added a public method. Write the next version.", a + "." + (b + 1) + ".0"],
+          ["Version " + v + " is out. You removed a public method. Write the next version.", (a + 1) + ".0.0"],
+          ["Version " + v + " is out. You renamed a public method and mended two bugs. Write the next version.", (a + 1) + ".0.0"],
+          ["Version " + v + " is out. A private method got faster, and nothing else changed. Write the next version.", a + "." + b + "." + (c + 1)],
+          ["Mark this commit as release " + v + ", with the message Release. Type the command, with a v before the number.", "git tag -a v" + v + " -m \"Release\"", ["^git tag -a v" + v.replace(/\./g, "\\.") + " -m [\"']?Release[\"']?$", "^git tag -am [\"']?Release[\"']? v" + v.replace(/\./g, "\\.") + "$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(v).join("x.y.z").replace("Version x.y.z is out. ", "")), params: [a, b, c], answer: q[1], accept: q[2] || ["^v?" + q[1].replace(/\./g, "\\.") + "$"], hint: "major breaks · minor adds · patch mends; the numbers to the right go back to 0. A tag: git tag -a v… -m …" };
+      } }
+  } });
 
 })();
