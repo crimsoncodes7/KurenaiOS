@@ -388,5 +388,131 @@
       } }
   });
 
+  /* ================= X3.4 Does money buy it? ================= */
+  C({ id: "income-and-happiness", name: "Income and happiness", lesson: "X3.4", gist: "People with more money are happier on average, by a little, and part of that is cause.",
+    keyPoints: ["People with higher incomes feel better and judge their lives better, on average", "The differences in how people feel are small next to the differences in income", "For most people the rise doesn't stop at a fixed income", "For the least happy people, it seems to level off", "Money really is part of the cause: people given money at random became happier"],
+    cards: [["On average, do people with more money feel happier?", "Yes, but by a little. In one large US study, people on $250,000 were about five points out of 100 above people on $15,000."],
+      ["In the 2023 study, for whom did more income stop helping with day-to-day feelings?", "Only for the least happy fifth or so, above about $100,000. For everyone else, feelings went on rising."],
+      ["What is the best evidence that money itself can make people happier?", "Chance. When people were picked at random to get a large gift of money, they became happier than people who weren't picked."]],
+    links: [{ to: "diminishing-returns", type: "follows" }, { to: "confounder", type: "is mixed up with" }, { to: "final-end", type: "can't be" }] });
+  C({ id: "diminishing-returns", name: "Diminishing returns", lesson: "X3.4", gist: "Each extra bit of something adds less than the bit before.",
+    keyPoints: ["Each extra amount adds less than the one before", "Slowing down isn't the same as stopping", "The same sum of money means more to someone who has little", "With income, it is doubling that seems to add about the same each time"],
+    cards: [["What are diminishing returns?", "Each extra amount of something adds less than the one before it."],
+      ["Diminishing returns and a limit: what is the difference?", "With diminishing returns the gains get smaller, but go on. At a limit they stop.", "distinction"],
+      ["Why does the same £1,000 matter more to someone who earns less?", "It is a bigger share of what they have. Well-being seems to follow the share, not the number of pounds."]],
+    links: [{ to: "income-and-happiness", type: "shapes" }, { to: "consequentialism", type: "is used by" }] });
+  R("income-and-happiness", {
+    evaluate: judge("Zara likes her work at a small museum. A bank offers her twice the pay, for longer hours and an hour more on the train each day. \"The studies say that more money makes you happier,\" says her cousin.",
+      "Do the studies settle what Zara should do?",
+      "Takes a side, and uses what the studies found, with its size",
+      "Gives the best point for the other side",
+      "Says what you would need to know about Zara to change your mind") });
+  R("diminishing-returns", {
+    explain: { q: "Explain to a friend why the same pay rise can matter a lot to one person and hardly at all to another." },
+    evaluate: judge("A club has £600 left over. \"Give it to the six members who can't afford the trip,\" says Ola. \"No, share it out,\" says Finn. \"Ten pounds each for all sixty. That's fair.\"",
+      "Who has the better plan for the £600?",
+      "Picks a plan, and says what the money would do for those who get it",
+      "Says fairly what the other plan gets right",
+      "Names a change to the case that would make you switch") });
+  L({ id: "X3.4", n: 4, unit: "X3", title: "Does money buy it?", kind: "explain",
+    can: "Say what is known about money and happiness, how large it is, and how two studies that disagreed were settled.",
+    concepts: ["income-and-happiness", "diminishing-returns"], main: "income-and-happiness", sittings: [2],
+    prompt: { q: "\"Money can't buy happiness.\" Explain to Ren how far the evidence agrees, and which kind of happiness it is about." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren has pinned two headlines side by side. \"HAPPINESS TOPS OUT AT $75,000 A YEAR.\" \"MORE MONEY, MORE HAPPINESS, AND NO TOP.\" \"Both by scientists,\" he says. \"So one of them is lying.\" \"Neither is,\" says Kurenai. \"And then they did something that hardly anybody does. They sat down and worked it out together.\"" },
+        { vote: { q: "Take somebody with a comfortable income. Would more money make their days feel better?", options: ["Yes, however high it goes", "No, it stops helping at some point", "It depends on how happy they are already", "Money never helps with that"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Each pound does less than the last" },
+        { p: "The first slice of toast is wonderful. The fifth is only toast. Economists call this diminishing returns: each extra bit adds less than the bit before." },
+        { p: "With income, a simple rule fits the surveys quite well: each doubling adds about the same. Here it is with made-up steps." },
+        { table: { head: ["Income", "Steps up", "Extra pounds for that step"], rows: [
+          ["£15,000", "0", "(start here)"],
+          ["£30,000", "1", "£15,000"],
+          ["£60,000", "2", "£30,000"],
+          ["£120,000", "3", "£60,000"]] } },
+        { list: ["Every step costs twice as much as the one before.", "So by this rule an extra £1,000 does nearly eight times as much for someone on £15,000 as for someone on £120,000.", "Slowing down isn't stopping. The steps never run out. They only get further apart."] },
+        { also: { ref: "maths:6.3", t: "A rule where each doubling adds the same amount is a logarithm." } },
+        { h: "Which happiness?" },
+        { p: "Remember the first lesson. Money could change how you judge your life, or how your days feel, or both. The two headlines are about feelings. On life satisfaction the researchers mostly agree: it goes on rising with income." },
+        { concepts: ["income-and-happiness", "diminishing-returns"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Round one: it stops" },
+        { evidence: { tag: "debated", t: "2010: feelings level off at about $75,000", body: "Daniel Kahneman and Angus Deaton used more than 450,000 answers from people in the US. The more people earned, the better they judged their lives. How they had felt the day before also got better with income, but only up to about $75,000 a year. Above that it was flat.", src: "Kahneman & Deaton 2010" } },
+        { h: "Round two: it doesn't" },
+        { evidence: { tag: "robust", t: "2021: feelings go on rising, on average", body: "Matthew Killingsworth asked 33,391 working adults in the US, on their phones, how they felt at that moment. He had over 1.7 million answers. Feelings went on getting better well past $75,000, with no sign of a stop.", src: "Killingsworth 2021" } },
+        { h: "Round three: together" },
+        { p: "Killingsworth and Kahneman then worked as a team, with Barbara Mellers to keep it fair. This is called an adversarial collaboration. They went back to the second set of answers and asked a sharper question: does it depend on how happy people are?" },
+        { evidence: { tag: "debated", t: "2023: it stops only for the least happy", body: "Among roughly the least happy fifth, feelings improved with income up to about $100,000 and then hardly moved. Among everybody else they went on improving. Among the happiest third or so, they rose even faster at the top. It is one study of one set of answers, so it still needs repeating.", src: "Killingsworth, Kahneman & Mellers 2023" } },
+        { list: ["So the first study had seen something real. It had the wrong name on it.", "It had asked yes-or-no questions, and most well-paid people already gave the top answer. A scale like that can see misery ending. It can't see joy growing.", "Beyond some point, more money seems not to ease the troubles that are left."] },
+        { h: "How big is it?" },
+        { list: ["Between $15,000 and $250,000 a year, feelings differed by about 5 points on a scale of 100.", "Having four times the income goes with about as much lift in mood as a weekend does.", "It is real, and it is far smaller than most people guess."] },
+        { h: "But is it the money?" },
+        { p: "Perhaps cheerful people get better jobs. Perhaps good health brings both. To rule that out, let chance decide who gets the money." },
+        { evidence: { tag: "robust", t: "$10,000, given at random", body: "Two donors gave $10,000 each to 200 people in seven countries. Another 100 got nothing. For the three months that were followed, those with the money were happier than the others. In the poorer countries the gain was about three times as large. They were people who answered an advert online, so they weren't typical.", src: "Dwyer & Dunn 2022, 300 people" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Aristotle: useful for what?" },
+        { p: "Aristotle would have liked the question more than either headline. Money is \"merely useful and for the sake of something else\" (Nicomachean Ethics I.5, trans. Ross). It can't be the point of a life. But he never says that you can do without it." },
+        { callout: { t: "Nicomachean Ethics X.8, trans. W. D. Ross", body: "\"…we can do noble acts without ruling earth and sea; for even with moderate advantages one can act virtuously…\"" } },
+        { list: ["He is asking how much you need in order to live well. The surveys ask how much goes with feeling well.", "The two could meet. Money helps most where it lets you do things: eat, rest, travel to a friend."] },
+        { h: "The best case that money matters more than this" },
+        { list: ["The averages come from a great many lives. For someone who can't pay the rent, there is nothing small about it.", "When things go wrong they hurt more if you are poor. In the 2010 study, headaches and being alone went with more sadness in people on low incomes."] },
+        { h: "The best case that it matters less" },
+        { list: ["Five points in a hundred is not much to give up your evenings for.", "If the money costs you your friends or your sleep, the sum may come out below zero. No average can tell you that."] },
+        { callout: { t: "What to copy from this story", body: "Two people who disagreed wrote down what would show each of them wrong, and looked together. Each had been partly right. Think of someone you disagree with. What would the two of you have to look at?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "In the 2023 study, what happened to the feelings of the least happy fifth as income rose?", options: ["They didn't get better, whatever the income was", "They got better up to about $100,000, then stopped", "They got better faster than anyone else's feelings did"], a: 1,
+        why: ["They did improve at first. Money helps with troubles that money can fix.", "After that, more income went with hardly any change. For everybody else it went on.", "It was the happiest people whose feelings rose faster at the top."] },
+      { q: "Apply · Two friends each get a rise of £1,000 a year. Sol earns £16,000, and Max earns £160,000. If well-being has diminishing returns, what should you expect?", options: ["Both gain the same, as the rise is the same amount", "Max gains more, since he is more used to having money", "Sol gains more, as it's a bigger step for him"], a: 2, apply: true, concept: "diminishing-returns",
+        why: ["The pounds are the same. What they do for each friend isn't.", "Being used to money is, if anything, a reason to notice it less.", "It is a sixteenth of what he earns, and only a hundred-and-sixtieth of what Max earns."] },
+      { q: "Apply · Which of these is a case of diminishing returns?", options: ["The fourth slice of toast pleases you less than the first", "The bread runs out before everybody has had a slice of toast", "The bread costs a little more each time that you go back for it"], a: 0, apply: true, concept: "diminishing-returns",
+        why: ["Each slice adds something, and less than the one before it.", "That is running out. It says nothing about how much each slice adds.", "That is a rising price. The slice itself might please you just as much as ever."] },
+      { q: "Apply · \"Rich people say that they're happier. So money made them happy,\" says Bix. Which question should you ask next?", options: ["Is it true that every single rich person is happy?", "Could happier people be earning more?", "Do people ever tell the truth about money?"], a: 1, apply: true, concept: "income-and-happiness",
+        why: ["Nobody said \"every\". It is a claim about averages, and one sad rich person doesn't refute it.", "Then it would run the other way, or something else might bring both. That is why gifts made at random are such good evidence.", "People can shade the truth. But that wouldn't explain why the two go together so steadily."] },
+      { q: "Apply · \"Study shows that money can't buy happiness past $75,000,\" says a headline. What should you check first?", options: ["If the writer has ever earned as much as that", "If $75,000 is a large sum where you live", "Which kind of happiness they measured"], a: 2, apply: true, concept: "income-and-happiness",
+        why: ["That is about the writer. The study would be just as good or bad either way.", "Prices do matter, and you might ask that later. First find out what the claim is even about.", "In that study feelings levelled off, and life satisfaction didn't. The headline hides half of it."] }
+    ],
+    stories: "Money in a story is dull until it buys a particular thing. Don't write \"now they were rich\". Write that she turned the heating on and didn't look at the meter. Then, three chapters later, show what she still lies awake about.",
+    ref: "People with more money are happier on average, by a little: about 5 points in 100 between $15,000 and $250,000. Each doubling adds about the same, so the same sum means more to someone with less. Feelings may level off for the least happy. Gifts made at random show that money is part of the cause.",
+    dialogue: { id: "X3.4", title: "Two headlines", start: "a",
+      nodes: {
+        a: q("ren", "sceptical", "So first a professor says that it stops at $75,000. Then he says that it doesn't. Why should I believe him now?", [
+          c("Because he let himself be tested.", ["tested", "because"], "b1", "You trusted him more for letting himself be tested."),
+          c("Don't. Wait for another study.", ["wait", "another"], "b2", "You told Ren to wait for another study."),
+          c("He was partly right the first time.", ["partly", "first"], "b3", "You said that he had been partly right the first time.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Many people would call that weak. He gave up his most famous number.", [
+          c("Holding on to it would have been weaker.", ["weaker", "holding"], "c", "You said that holding on would have been weaker."),
+          c("He kept the part that was true.", ["kept", "true"], "c", "You saw that he kept what was true."),
+          c("It depends on why he changed.", ["depends", "why"], "c", "You said that it depends on his reasons.")],
+          c("", [], "c", "You judged how he changed his mind.")),
+        b2: q("kurenai", "thinking", "A careful answer. What would the next study have to do, to move you?", [
+          c("Ask people in other countries.", ["countries", "other"], "c", "You wanted people from other countries."),
+          c("Find the same thing with new people.", ["same", "new"], "c", "You wanted the same result with new people."),
+          c("Give the money out at random.", ["random", "give"], "c", "You wanted the money given out at random.")],
+          c("", [], "c", "You said what would move you.")),
+        b3: q("ren", "thinking", "Right about what? His headline was wrong.", [
+          c("About unhappy people. Money stops easing it.", ["unhappy", "easing"], "c", "You said that he was right about unhappy people."),
+          c("About how people judge their lives.", ["judge", "lives"], "c", "You said that he was right about life satisfaction."),
+          c("Headlines aren't studies.", ["headlines", "studies"], "c", "You kept the headline apart from the study.")],
+          c("", [], "c", "You found what he had got right.")),
+        c: q("ren", "amused", "Fine. So if I want to be happy, should I try to get rich?", [
+          c("Get enough. Then ask what it's for.", ["enough", "for"], "e1", "You told Ren to get enough, and then ask what it's for."),
+          c("It helps, but five points isn't much.", ["five", "points", "helps"], "e2", "You told Ren that it helps by five points."),
+          c("Only if you'd like the work itself.", ["work", "itself"], "e3", "You told Ren to look at the work itself.")],
+          c("", [], "e1", "You answered Ren in your own words.")),
+        e1: end("kurenai", "pleased", "Aristotle would nod at that. The hard part is \"enough\". It has a way of moving each time that you get close to it."),
+        e2: end("ren", "surprised", "Five in a hundred? I get more than that from finding a clean pair of socks. But I've never had to worry about the rent, either."),
+        e3: end("kurenai", "thinking", "Then you count the hours as part of the price. Most sums about money leave them out, and they are where the living is done.")
+      } }
+  });
+
   M.spine();
 })();
