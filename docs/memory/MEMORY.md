@@ -4,9 +4,9 @@
 - [IT units sitting](it-units-sitting.md) — still to do F201 and F206 (NEA); done F200/F202/F204 (F204 by 2026-10-28); never F203/F205
 - [CS Paper 2 depth](cs-paper2-depth.md) — worktree feat/cs-p2-depth; all 88 Paper 2 leaves; released with Paper 1 (87ee60c); per-section pipeline
 - [CS Paper 1 + NEA](cs-paper1-nea.md) — branch feat/cs-p1-nea; NEA companion done (a06b106); Paper 1 + NEA + Paper 2 RELEASED 2026-10-02 (87ee60c, kos-cs-depth-1)
-- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 all RELEASED (D4–D6 in kos-ethics-1); T5 ON HOLD (no storage for Unity); T4, T6–T9 next in the order
+- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 all RELEASED (D4–D6 in kos-ethics-1); next only the rest of the core bank; tracks on the further backlog
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
-- [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 on the backlog
+- [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 are for the Christmas holiday
 - [Branch and release state](project-branch-and-release-state.md) — prod kos-headroom-1 (24 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
@@ -18,10 +18,10 @@
 - [After-FSRS release](after-fsrs-branch.md) — Focus switch, FSRS3, closed-app runner, GitHub App; RELEASED 2026-10-22 (13cef94, kos-runner-2); env.local.js is deferred
 - [iPad and Pencil](ipad-phase.md) — Phase 6 + Files plan R0–R4 RELEASED (kos-files-1, 445e2aae); next: art/shop audit 5.13 on request; match desktop on iPad
 - [User-made assets](user-made-assets.md) — ask the user for Gemini images / VOICEVOX audio via the manifest; never SVG stand-ins
-- [Mind study space](mind-study-space.md) — roadmap 5.9; F1, F2, Y1 and P1 and X3 RELEASED (X3 in kos-happiness-1); the agreed first paths are complete, the next unit is the user's choice; adapt the design to the app, no Mind streak
+- [Mind study space](mind-study-space.md) — roadmap 5.9; F1, F2, Y1 and P1 and X3 RELEASED (X3 in kos-happiness-1); the agreed first paths are complete, more units on the further backlog; adapt the design to the app, no Mind streak
 - [Daily Review and Routines](routines-review.md) — 5.10 RELEASED kos-routines-1, follow-up kos-routines-2 + runner v6; next: Files plan 5.11 (decisions await)
 - [Art and shop audit](art-shop-audit.md) — 5.13/5.14 RELEASED 2026-11-01 (kos-artshop-1, 87dad81e); left: Wallpaper area, desk/page-header rotation
-- [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00); Writing 9 + Design 5–8 RELEASED 2026-12-24 (kos-practice-1), both tracks complete; left: Art 4–13, Editing
+- [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00); Writing 9 + Design 5–8 RELEASED 2026-12-24 (kos-practice-1), both tracks complete; Art A4–A5 for the holiday, the rest and Editing on the further backlog
 - [Google/Todoist integrations](integrations-google-todoist.md) — 5.15 RELEASED 2026-10-30 (kos-connect-1, d47701df), smoke112; real sign-in not yet tried
 - [Design handoffs are a guide](design-handoff-not-1to1.md) — never 1:1; match Code's desk; minimal text; side column never taller than the hero
 - [Achievements badge wall](achievements-badge-wall.md) — 5.16/5.17 RELEASED 2026-10-31 (kos-achievements-1, 65c61e27); all art imported; left: showcase drag-reorder, leave-with-changes prompt
@@ -40,3 +40,4 @@
 - [1C needs no design checks](1c-no-design-checks.md) — build 1C items straight away; ask for Claude Design or Gemini art only where a piece needs it
 - [Check design changes on iPad](check-design-changes-on-ipad.md) — rule 2026-12-10: view every layout change at iPad sizes before shipping; ink bar one row; nothing clipped off a page
 - [Python path](python-path.md) — PY/PB/PA + T3 + D1 RELEASED 2026-12-22 (kos-code-25)
+- [Study space scope, holiday 2026](study-space-scope-holiday-2026.md) — only Japanese F3–F6, Art A4–A5 and the rest of Code's bank; NEVER list the further backlog unless the user brings it up; feedback on 31 Jan 2027

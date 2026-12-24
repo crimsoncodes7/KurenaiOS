@@ -37,22 +37,36 @@ record of what was asked for and decided. **What is left:**
 1. **The quality programme** ([qol/PLAN.md](qol/PLAN.md)): its Phase 6 (the
    per-page review checklist and the report). Its Phase 5 (rules, lints and
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
-2. **Content, a unit or a paper at a time** (the user put these on the backlog on
-   23 December 2026): Code's T4 and T6 to T9 (T5, Games and
-   graphics, is ON HOLD at the user's word, 23 December 2026: no storage for Unity); Mind's next
-   unit, the user's choice (5.9: the agreed first paths F, Y1, P1 and X3 are all released); Japanese F3 to F6 (5.5); Creatives' Art 4 to 13 and Editing (5.7; Writing and
-   Graphic design are complete). The full Companions (5.8) are
-   all built: F201, CS Papers 1 and 2, Maths Papers 1 to 3.
-   Released on 24 December 2026 (`kos-practice-1`): question-type mastery (invariant 130c), the catch-up plan
-   (111d), updates that download only what changed (37), and Writing 9 with
-   Graphic design 5 to 8.
-3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23. Editing's lessons will
-   teach DaVinci Resolve for iPad (decided 23 December 2026; verify its current
-   free-tier pages and menus before writing).
+2. **Study space content for the Christmas holiday** (decided by the user on
+   24 December 2026), and nothing else for the spaces:
+   - **Japanese:** the rest of Stage 1, F3 to F6 (5.5).
+   - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
+     Construction stage (5.7).
+   - **Code:** the rest of the core bank ([code-plan.md](code-plan.md) §6):
+     about 9 weekend projects, 12 error-decoder entries and 20 katas.
+   All other study space content is in "Further backlog", below. **At the end of
+   January 2027** the user gives feedback on the spaces after a month of using
+   them (changes, features, pacing).
+3. **The backlog:** 5.19's remainder, 5.20 and 5.23.
 4. **Next piece of infrastructure: the state document from `localStorage` to
    IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until
    Phase 6 (`kos-qol-22`) is merged, then it is done in this Christmas holiday.
 5. **Parked:** the table near the end.
+
+---
+
+## Further backlog — study space content, set aside
+
+Set aside by the user on 24 December 2026 for a good while. **Do not list,
+suggest or schedule these with the main backlog: they come back only when the
+user brings them up.**
+
+- **Code:** T4 and T6 to T9; T5, Games and graphics (on hold, no storage for Unity).
+- **Mind:** every unit after F, Y1, P1 and X3 (5.9).
+- **Japanese:** Stages 2 to 5 and the optional tracks (5.5).
+- **Creatives:** Art A6 to A13, and Editing (its lessons will teach DaVinci
+  Resolve for iPad; verify its free-tier pages and menus before writing) (5.7).
+- **The visual novel capstone** (5.18), which waits for several of these.
 
 ---
 

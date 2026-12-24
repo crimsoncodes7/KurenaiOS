@@ -10,7 +10,7 @@ metadata:
 
 **24 Dec 2026 (newest): kos-headroom-1 RELEASED** (main 1028cbff + docs, tag kos-headroom-1, immutable https://12f04dc3.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B when measured, about 213 KB under the cap). Creatives' pages, the Daily Review sheet, the examiner's reports and Mind's drawing kit load on first use (smoke269). Left at boot on purpose: money.js, the pacing seed, the exam rows in lazy-index.js (readiness is computed from them) and the exam playbook (the Maths topic page reads it). Next clean candidates if room is needed: coderun.js, the Japanese validators, exampaper.js.
 
-The user, 24 Dec: Code lesson expansion is left alone for a long while; the other spaces need not be completed now. Suggested, not yet agreed: Japanese F3 and F4 by early February, and Code's small remaining bank (about 9 weekend projects, 12 decoder entries, 20 katas).
+Content scope decided 24 Dec: see [[study-space-scope-holiday-2026]].
 
 **24 Dec 2026: kos-happiness-1 RELEASED** (main 68dc1093 + docs, tag kos-happiness-1, immutable https://10b3da5c.kurenai-os.pages.dev, gate 248, boot JS 5,312,736 B, about 34 KB under the cap). Mind X3 Happiness, independently checked.
 
