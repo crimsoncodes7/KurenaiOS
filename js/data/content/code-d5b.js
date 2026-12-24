@@ -1352,7 +1352,7 @@ await server.StartAsync();                                            // server.
         "T2.11 drove a window with no screen. This lesson drives one that **waits for something**, and then hunts the flake. It turns out to be a bug that real users meet."
       ] },
       page("Core idea"),
-      sh("the app and its tests (the templates are from T2.1)", "dotnet new avalonia.app -o Finder\nfor p in Avalonia Avalonia.Desktop Avalonia.Themes.Fluent Avalonia.Fonts.Inter; do dotnet add Finder package $p --version 12.2.2; done\ndotnet add Finder package CommunityToolkit.Mvvm --version 8.4.2\ndotnet new xunit -o Finder.Tests\ndotnet add Finder.Tests reference Finder\ndotnet remove Finder.Tests package xunit\ndotnet add Finder.Tests package xunit.v3 --version 3.2.2\ndotnet add Finder.Tests package Avalonia.Headless.XUnit --version 12.2.2"),
+      sh("the app and its tests (the templates are from T2.1)", "dotnet new avalonia.app -o Finder\nfor p in Avalonia Avalonia.Desktop Avalonia.Themes.Fluent Avalonia.Fonts.Inter; do dotnet add Finder package $p --version 12.2.2; done\ndotnet add Finder package CommunityToolkit.Mvvm --version 8.4.2\ndotnet new xunit -o Finder.Tests\ndotnet add Finder.Tests reference Finder\ndotnet remove Finder.Tests package xunit\ndotnet add Finder.Tests package xunit.v3 --version 3.2.2\ndotnet add Finder.Tests package Avalonia.Headless.XUnit --version 12.2.2\nrm Finder.Tests/UnitTest1.cs     # the template's empty test"),
       "Name the version of `xunit.v3`. Avalonia.Headless.XUnit 12.2.2 asks for 3.2.2 or later, and **below 4.0**.",
       cs("Finder/FinderViewModel.cs: it looks right", C`using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -1699,7 +1699,7 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;`),
       } },
     "d5b-flaky": { title: "Why does it flake?", lesson: "D5.8", concepts: ["flaky-tests"], kind: "command",
       vary: function (r) {
-        var n = pick(r, [30, 50, 80]), f = pick(r, ["bookings.json", "test.db", "log.txt"]);
+        var n = pick(r, [30, 50, 90]), f = pick(r, ["bookings.json", "test.db", "log.txt"]);
         var q = pick(r, [
           ["A test does await Task.Delay(" + n + "), then asserts. Should it wait for a time, or for the result?", "the result", ["^(for )?(the |a )?result$"]],
           ["Two test classes write to " + f + ". Does xUnit run different classes one by one, or at the same time?", "at the same time", ["^at the same time$"]],
