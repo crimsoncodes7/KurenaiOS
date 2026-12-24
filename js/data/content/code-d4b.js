@@ -174,12 +174,14 @@ sealed record Held(string Ref, int Places) : Booking(Ref)
 sealed record Paid(string Ref, int Places, DateOnly On) : Booking(Ref)
 {
     public Boarded Board(string at) => new(Ref, Places, at);
+    public Cancelled Refund(string why) => new(Ref, why);
 }
 sealed record Boarded(string Ref, int Places, string At) : Booking(Ref);
 sealed record Cancelled(string Ref, string Why) : Booking(Ref);`),
       { ul: [
         "`held.Board(…)` does not compile: there is no such method. No `if (!paid) throw` is needed, and no test for it.",
         "`Paid` always has a date and `Held` never does. No property is null \"for now\".",
+        "The old `held` is still there after `Pay`, and could be paid again. So keep one current state for each booking, and put the new one in its place.",
         "The cost: four small types in place of a few bools, and a `switch` wherever you must treat them together. It pays when the states hold different data or allow different actions."
       ] },
       { h: "One object keeps the rule" },
@@ -202,7 +204,7 @@ class Sailing(string code, int capacity)
 
     public bool Hold(string reference, int places)
     {
-        if (places > Free || held.ContainsKey(reference)) return false;
+        if (places < 1 || places > Free || held.ContainsKey(reference)) return false;
         held.Add(reference, places);
         return true;
     }
@@ -276,7 +278,7 @@ readonly record struct Places
     private Places(int count) => Count = count;
     public static Places Of(int count) => count >= 1 ? new(count) : throw new ArgumentOutOfRangeException(nameof(count));
 }`),
-      "`default` and a new array fill a struct with zeros and run no code of yours. When zero breaks the rule, use a **sealed record class**: its default is null, and the nullable warnings see that.",
+      "`default` and a new array fill a struct with zeros and run no code of yours. When zero breaks the rule, use a **sealed record class**. Its default is null: the compiler warns about `Places none = default`, and a null that slips through (an item of a new array) throws when it is used, instead of going on as 0 places.",
       { h: "A state nobody listed — SwitchExpressionException" },
       run("pit-switch", "Boarded was added later, and this switch was forgotten", C`Booking b = new Boarded("K7");
 Console.WriteLine(b switch
@@ -456,7 +458,7 @@ class Sailing(int capacity)
   });
   K.add({ tasks: {
     "D4.7-ref": { lesson: "D4.7", title: "A booking reference you can trust", tier: "core", minutes: 20, concepts: ["checked-creation", "domain-values"],
-      statement: ["A booking reference is three letters and a digit, such as `KEM4`. The digit is a check: add the places of the letters in the alphabet (A is 1, Z is 26) and take the remainder after dividing by 10. For KEM that is 11 + 5 + 13 = 29, so the digit should be 9 and `KEM4` is a typing mistake.", "Write a `sealed record BookingRef` with a **private** constructor and `static BookingRef? Read(string? text)`. Spaces at the ends, a `-` in the middle and small letters are all forgiven: `kem-9` is KEM9. Print each line as the tidy reference, or `no`. End with how many **different** references there were."],
+      statement: ["A booking reference is three letters and a digit, such as `KEM4`. The digit is a check: add the places of the letters in the alphabet (A is 1, Z is 26) and take the remainder after dividing by 10. For KEM that is 11 + 5 + 13 = 29, so the digit should be 9 and `KEM4` is a typing mistake.", "Write a `sealed record BookingRef` with a **private** constructor and `static BookingRef? Read(string? text)`. Spaces at the ends, a `-` anywhere and small letters are all forgiven: `kem-9` and `K-EM9` are KEM9. Print each line as the tidy reference, or `no`. End with how many **different** references there were."],
       starter: C`var seen = new HashSet<BookingRef>();
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -495,7 +497,7 @@ sealed record BookingRef
     public override string ToString() => Text;
 }` },
     "D4.7-states": { lesson: "D4.7", title: "Held, paid or gone", tier: "core", minutes: 25, concepts: ["state-types"],
-      statement: ["The starter keeps a booking as a set of flags, and its checks have a hole: it will take money for a cancelled booking. Replace the class with a type for each state: `Held`, `Paid` (which knows the pence) and `Cancelled` (which knows the refund), all of them a `Booking`. `Pay` is a method of `Held` only. Both `Held` and `Paid` can `Cancel`.", "Each line is `hold REF`, `pay REF PENCE` or `cancel REF`. After each, print the booking: `K7 held`, `K7 paid 1700`, `K7 cancelled, 0 back`. Cancelling gives back what was paid. A step the booking's state does not allow, or a reference nobody holds, prints `no` and changes nothing. So does holding a reference that is already known."],
+      statement: ["The starter keeps a booking as a set of flags, and its checks have a hole: it will take money for a cancelled booking. Replace the class with a type for each state: `Held`, `Paid` (which knows the pence) and `Cancelled` (which knows the refund), all of them children of an **abstract** `Booking`. `Pay` is a method of `Held` only. Both `Held` and `Paid` can `Cancel`.", "Each line is `hold REF`, `pay REF PENCE` or `cancel REF`. After each, print the booking: `K7 held`, `K7 paid 1700`, `K7 cancelled, 0 back`. Cancelling gives back what was paid. A step the booking's state does not allow, or a reference nobody holds, prints `no` and changes nothing. So does holding a reference that is already known."],
       starter: C`var all = new Dictionary<string, Booking>();
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -557,7 +559,7 @@ sealed record Paid(string Ref, int Pence) : Booking(Ref)
 }
 sealed record Cancelled(string Ref, int Back) : Booking(Ref);` },
     "D4.7-waiting": { lesson: "D4.7", title: "A waiting list for the ferry", tier: "stretch", minutes: 30, concepts: ["rule-owner"],
-      statement: ["Write the aggregate root `Sailing(int capacity)`. Every change goes through it, and it is never oversold.", "`Ask(string id, int places)`: when the party fits **and nobody is waiting**, it is on board; otherwise it joins the end of the waiting list. A party larger than the ferry is refused for good. `Leave(string id)` takes a party off the boat or off the waiting list. Then the waiting list is served **in order**: the first party goes on while it fits, and the serving stops at the first one that does not.", "The first line is the capacity. Then `ask ID N` prints `on`, `waiting` or `refused`; `leave ID` prints the parties that came aboard because of it, separated by spaces, `nobody`, or `unknown`. Finish with `aboard: …, F free` and `waiting: …`, ids in the order they came, `-` when empty. No id is used twice."],
+      statement: ["Write the aggregate root `Sailing(int capacity)`. Every change goes through it, it is never oversold, and its lists stay **private**.", "`Ask(string id, int places)`: when the party fits **and nobody is waiting**, it is on board; otherwise it joins the end of the waiting list. A party larger than the ferry is refused for good. `Leave(string id)` takes a party off the boat or off the waiting list. Then the waiting list is served **in order**: the first party goes on while it fits, and the serving stops at the first one that does not.", "The first line is the capacity. Then `ask ID N` prints `on`, `waiting` or `refused`; `leave ID` prints the parties that came aboard because of it, separated by spaces, `nobody`, or `unknown`. Finish with `aboard: …, F free` and `waiting: …`, ids in the order they came, `-` when empty. No id is used twice."],
       starter: C`var sailing = new Sailing(int.Parse(Console.ReadLine() ?? "0"));
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
@@ -571,7 +573,7 @@ class Sailing(int capacity)
 `,
       examples: [{ stdin: "10\nask A 6\nask B 5\nask C 2\nask D 11\nleave A\nleave Z", out: "on\nwaiting\nwaiting\nrefused\nB C\nunknown\naboard: B C, 3 free\nwaiting: -" }],
       hidden: [{ stdin: "4\nask A 3\nask B 4\nask C 1\nleave C\nleave B\nask D 1", out: "on\nwaiting\nwaiting\nnobody\nnobody\non\naboard: A D, 0 free\nwaiting: -" }, { stdin: "5\nask A 5\nask B 4\nask C 1\nask D 1\nleave B\nleave A", out: "on\nwaiting\nwaiting\nwaiting\nnobody\nC D\naboard: C D, 3 free\nwaiting: -" }, { stdin: "3\nask A 2\nask B 2\nask C 1\nleave B", out: "on\nwaiting\nwaiting\nC\naboard: A C, 0 free\nwaiting: -" }],
-      rules: [uses(/class\s+Sailing\s*\(/, "Sailing is the root."), noUse(/public\s+(readonly\s+)?(List|Queue|Dictionary)</, "Keep the collections private: a public one is a second door.", "private")],
+      rules: [uses(/class\s+Sailing\b/, "Sailing is the root."), noUse(/public\s+(readonly\s+)?(List|Queue|Dictionary)<[^;={]*>\s+\w+\s*([;{]|=(?!>)|=>\s*\w+\s*;)/, "Keep the collections private: a public one is a second door.", "private")],
       hints: ["Two private lists of (string Id, int Places): aboard and waiting. Free => capacity - aboard.Sum(p => p.Places).", "Serve() is private: while (waiting.Count > 0 && waiting[0].Places <= Free) move the first across and note its id. Leave calls it and returns the ids.", "Leaving the waiting list can also let someone on: if B blocked the queue, C may fit once B gives up. So call Serve after either kind of leaving."],
       answer: C`var sailing = new Sailing(int.Parse(Console.ReadLine() ?? "0"));
 string? line;
