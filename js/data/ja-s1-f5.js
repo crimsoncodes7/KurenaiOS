@@ -98,10 +98,69 @@
     })
   ];
 
+  /* ================= 5.2 It was lively ================= */
+  var TAIHEN = na("たいへん"), KANTAN = na("かんたん"), NIGIYAKA = na("にぎやか"), KIREI = na("きれい"), SHIZUKA = na("しずか"), YUUMEI = na("ゆうめい"), GENKI = na("元気", "げんき"), HIMA = na("ひま");
+  var L52 = [
+    word("まつり", "まつり", ["festival"], { forms: [{ w: "まつり", r: "まつり" }, { w: "おまつり", r: "おまつり" }], note: "often said with a polite お in front; often written 祭り" }),
+    word("花火", "はなび", ["fireworks", "firework"], { ruby: "{花火|はなび}" }),
+    word("ゆかた", "ゆかた", ["yukata", "summer kimono", "cotton kimono", "light kimono"], { note: "a light cotton kimono for summer; often written 浴衣" }),
+    word("たいへん", "たいへん", ["tough", "hard", "hard work", "difficult", "terrible"], { note: "a な-adjective, of something that takes it out of you; often written 大変" }),
+    word("かんたん", "かんたん", ["simple", "easy"], { note: "a な-adjective; often written 簡単" }),
+    word("同じ", "おなじ", ["the same", "same"], { ruby: "{同|おな}じ", note: "goes straight before a noun, with nothing between" }),
+    word("去年", "きょねん", ["last year"], { ruby: "{去年|きょねん}" }),
+    word("今年", "ことし", ["this year"], { ruby: "{今年|ことし}" }),
+    word("夏", "なつ", ["summer"], { ruby: "{夏|なつ}" }),
+    word("冬", "ふゆ", ["winter"], { ruby: "{冬|ふゆ}" }),
+    kanji("夏", "なつ", "w:夏", ["summer"], "A head 頁 on top, legs 夂 dragging below: a person slowed down by the summer heat."),
+    kanji("冬", "ふゆ", "w:冬", ["winter"], "Feet 夂 above two drops of ice: walking over frozen ground."),
+    kanji("年", "ねん", "w:去年", ["year"], "Once a person carrying grain on their back: one harvest, one year. In the word for “this year” the reading is special."),
+    gram("na-past", "〜でした", "was … (な-adjective or noun)", {
+      note: "です becomes でした after a な-adjective, just as it does after a noun: しずかでした, 雨でした.",
+      says: [also(s("まつりはにぎやかでした。", "まつりはにぎやかでした", "The festival was lively."), ["おまつりはにぎやかでした"]),
+        also(s("{花火|はなび}はきれいでした。", "はなびはきれいでした", "The fireworks were beautiful."), ["はなびがきれいでした"]),
+        also(s("きのうはいい{天気|てんき}でした。", "きのうはいいてんきでした", "It was nice weather yesterday."), ["きのういいてんきでした", "きのうはてんきがよかったです", "きのうてんきがよかったです", "きのうのてんきはよかったです"]),
+        also(s("しゅくだいはかんたんでした。", "しゅくだいはかんたんでした", "The homework was simple."), ["しゅくだいはやさしかったです"]),
+        also(s("{去年|きょねん}の{冬|ふゆ}はたいへんでした。", "きょねんのふゆはたいへんでした", "Last year's winter was tough."), ["きょねんはふゆがたいへんでした"])],
+      conj: [form(NIGIYAKA, "past", "it was lively"), form(KIREI, "past", "it was beautiful"), form(SHIZUKA, "past", "it was quiet"), form(TAIHEN, "past", "it was tough"),
+        form(KANTAN, "past", "it was simple"), form(YUUMEI, "past", "it was famous"), form(GENKI, "past", "she was well", "{元気|げんき}"), form(HIMA, "past", "I was free")],
+      builds: [build("It was nice weather yesterday.", ["きのうは", "いい", "{天気|てんき}", "でした"], { before: [["a", "b", "The topic (きのうは) comes first."], ["b", "c", "いい comes straight before the noun it describes."]] }),
+        build("Last year's winter was tough.", ["{去年|きょねん}の", "{冬|ふゆ}は", "たいへん", "でした"], { before: [["a", "b", "去年の says which winter, so it comes first."], ["b", "c", "The topic (去年の冬は) comes before what you say about it."]] })]
+    }),
+    gram("na-pastneg", "〜じゃなかったです", "was not … (な-adjective or noun)", {
+      note: "じゃないです puts its ない into the past: しずかじゃなかったです, 雨じゃなかったです. More formally, 〜ではありませんでした.",
+      says: [also(s("アルバイトはたいへんじゃなかったです。", "あるばいとはたいへんじゃなかったです", "The part-time job wasn't tough."), ["ばいとはたいへんじゃなかったです"]),
+        also(s("きのうは{雨|あめ}じゃなかったです。", "きのうはあめじゃなかったです", "It wasn't rainy yesterday."), ["きのうあめじゃなかったです"]),
+        s("この{町|まち}はにぎやかじゃなかったです。", "このまちはにぎやかじゃなかったです", "This town wasn't lively."),
+        s("トイレはきれいじゃなかったです。", "といれはきれいじゃなかったです", "The toilet wasn't clean."),
+        s("ようたさんは{元気|げんき}じゃなかったです。", "ようたさんはげんきじゃなかったです", "Yōta wasn't well.")],
+      conj: [form(KIREI, "pastneg", "it wasn't clean"), form(SHIZUKA, "pastneg", "it wasn't quiet"), form(TAIHEN, "pastneg", "it wasn't tough"), form(KANTAN, "pastneg", "it wasn't simple"),
+        form(NIGIYAKA, "pastneg", "it wasn't lively"), form(YUUMEI, "pastneg", "it wasn't famous"), form(GENKI, "pastneg", "he wasn't well", "{元気|げんき}"), form(HIMA, "pastneg", "I wasn't free")],
+      builds: [build("The part-time job wasn't tough.", ["アルバイトは", "たいへん", "じゃなかったです"], { lastWhy: "じゃなかったです takes the place of でした at the end.", before: [["a", "b", "The topic (アルバイトは) comes before what you say about it."]] }),
+        build("This town wasn't lively.", ["この", "{町|まち}は", "にぎやか", "じゃなかったです"], { lastWhy: "じゃなかったです takes the place of でした at the end.", before: [["a", "b", "この comes straight before its noun."], ["b", "c", "The topic (この町は) comes before what you say about it."]] })]
+    }),
+    gram("dou", "〜はどうでしたか", "how was …?", {
+      note: "どう asks what something is like. Answer with an adjective: 楽しかったです, にぎやかでした. In the present, どうですか asks how something is, and also offers it: how about …?",
+      says: [also(s("まつりはどうでしたか。", "まつりはどうでしたか", "How was the festival?"), ["おまつりはどうでしたか", "まつりどうでしたか", "おまつりどうでしたか"]),
+        also(s("しゅうまつはどうでしたか。", "しゅうまつはどうでしたか", "How was your weekend?"), ["しゅうまつどうでしたか"]),
+        also(s("{去年|きょねん}の{夏|なつ}はどうでしたか。", "きょねんのなつはどうでしたか", "How was last year's summer?"), ["きょねんはなつはどうでしたか"]),
+        s("{新|あたら}しい{部屋|へや}はどうですか。", "あたらしいへやはどうですか", "How is your new room?"),
+        also(s("コーヒーはどうですか。", "こーひーはどうですか", "How about a coffee?"), ["こーひーどうですか"])],
+      particles: [
+        { before: "まつり", after: "どうでしたか。", en: "How was the festival?", target: "は", options: ["は", "が", "を", "の"],
+          wrong: { "が": "The festival is the topic you are asking about, so は. が doesn't lead into どう here.", "を": "を marks what a verb acts on, and there is no verb here.", "の": "の links two nouns, and どう is not one." } },
+        { before: "{去年|きょねん}", after: "{夏|なつ}はどうでしたか。", en: "How was last year's summer?", target: "の", options: ["の", "に", "と", "を"],
+          wrong: { "に": "去年 takes no に, and here it tells you which summer, so の.", "と": "と is “and”: last year and the summer.", "を": "を marks what a verb acts on, and there is no verb here." } }],
+      builds: [build("How was your weekend?", ["しゅうまつは", "どう", "でしたか"], { lastWhy: "でした and its か come last.", before: [["a", "b", "The topic (しゅうまつは) comes before the question word."]] }),
+        build("How is your new room?", ["{新|あたら}しい", "{部屋|へや}は", "どう", "ですか"], { lastWhy: "です and its か come last.", before: [["a", "b", "新しい comes straight before the noun it describes."], ["b", "c", "The topic (新しい部屋は) comes before the question word."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F5 = [
     lesson("5.1", "It was good", "Say what something was like, and what it wasn't, with い-adjectives: 楽しかったです, 楽しくなかったです and よかったです.",
-      L51, ["w:楽しい", "w:おもしろい", "w:おいしい", "w:暑い", "w:寒い", "w:天気"])
+      L51, ["w:楽しい", "w:おもしろい", "w:おいしい", "w:暑い", "w:寒い", "w:天気"]),
+    lesson("5.2", "It was lively", "Say what something was and wasn't like with な-adjectives and nouns, and ask how it was with どうでしたか.",
+      L52, ["w:まつり", "w:たいへん", "w:かんたん", "w:去年", "w:今年", "w:夏"])
   ];
   J.addUnit("s1", { id: "F5", name: "Describing", lessons: F5, checkpoint: "cp-F5",
     can: { R: "Read what a day out, a family or a dish was like, and which of several is the best.", L: "Catch what someone thought of something, how many they want, and what they like best.",

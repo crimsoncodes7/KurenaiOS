@@ -76,4 +76,65 @@
     shadow: [L(A, "{映画|えいが}はおもしろかったです。", "The film was interesting."), L(Y, "きのうは{寒|さむ}くなかったです。", "It wasn't cold yesterday."), L(M, "よかったですね。", "I'm glad for you!")],
     go: "words, four kanji, two past forms and よかった · about 16 minutes"
   });
+
+  /* ================= 5.2 ================= */
+  page("5.2", {
+    media: { panel: {
+      img: "ja.panel.festival.1", w: 1800, h: 1344,
+      alt: "Manga panel by a river at night, the last sparks of a firework fading in the sky: on the right, Akari in a yukata smiles up at the sky; on the left, Yōta, his yukata crooked and his hair on end, has a frightened white cat clinging to the top of his head.",
+      bubbles: [
+        { who: A, ja: "{花火|はなび}は\nきれい\nでしたね。", en: "The fireworks were beautiful, weren't they?", x: 85, y: 17, rx: 10, ry: 14, tail: [76, 36], size: 2.7 },
+        { who: Y, ja: "…たいへん\nでした。", en: "…It was tough.", x: 14, y: 18, rx: 9, ry: 15, tail: [24, 38], size: 2.7 }
+      ] } },
+    hook: [{ p: "The summer festival, a minute after the last firework. Akari watched the sky. Yōta held the cat. Two な-adjectives, both in the past: きれいでした, たいへんでした." }],
+    core: [
+      { p: "な-adjectives take the past the easy way. They end like nouns, so です becomes でした, and じゃないです becomes じゃなかったです." },
+      { table: { head: ["", "い-adjective", "な-adjective", "noun"], rows: [
+        ["is", "{楽|たの}しいです", "しずかです", "{雨|あめ}です"],
+        ["isn't", "{楽|たの}しくないです", "しずかじゃないです", "{雨|あめ}じゃないです"],
+        ["was", "{楽|たの}しかったです", "しずかでした", "{雨|あめ}でした"],
+        ["wasn't", "{楽|たの}しくなかったです", "しずかじゃなかったです", "{雨|あめ}じゃなかったです"]] } },
+      { p: "Those are all the endings you need to describe things politely. Only the first column goes its own way." },
+      { p: "To ask how something was, use どう: まつりはどうでしたか. Answer with any adjective in the past." },
+      { p: "{同|おな}じ is a law to itself: straight before a noun, with no な: {同|おな}じゆかた. “The same as” takes と: {去年|きょねん}と{同|おな}じです." },
+      { p: "{去年|きょねん} and {今年|ことし} take no に, like {先週|せんしゅう}. To say which summer or which winter, join them with の: {去年|きょねん}の{夏|なつ}." }
+    ],
+    patterns: [
+      pt("Ｘは　〜でした。", "X was …: after a な-adjective or a noun.", "まつりはにぎやかでした。", "The festival was lively."),
+      pt("Ｘは　〜じゃなかったです。", "X wasn't …", "きのうは{雨|あめ}じゃなかったです。", "It wasn't rainy yesterday."),
+      pt("Ｘは　どうでしたか。", "How was X?", "しゅうまつはどうでしたか。", "How was your weekend?"),
+      pt("Ａと　{同|おな}じです。", "It's the same as A.", "{天気|てんき}は{去年|きょねん}と{同|おな}じです。", "The weather is the same as last year.")
+    ],
+    listen: "Listen for the join: an い-adjective runs into かった, a な-adjective stays whole and then comes でした.",
+    lines: [
+      L(M, "{花火|はなび}はどうでしたか。", "How were the fireworks?"),
+      L(A, "きれいでした。{白|しろ}い{花火|はなび}と{赤|あか}い{花火|はなび}がありました。", "They were beautiful. There were white ones and red ones."),
+      L(Y, "わたしはたいへんでした。", "I had a hard time."),
+      L(M, "{去年|きょねん}の{夏|なつ}は{暑|あつ}かったですね。", "Last year's summer was hot, wasn't it?"),
+      L(A, "{今年|ことし}も{同|おな}じですね。", "It's the same this year, isn't it?"),
+      L(Y, "わたしのゆかたは{去年|きょねん}と{同|おな}じです。…みじかいです。", "My yukata is the same one as last year's. …It's short."),
+      L(A, "しゅくだいはかんたんでしたか。", "Was the homework simple?"),
+      L(Y, "いいえ、かんたんじゃなかったです。", "No, it wasn't."),
+      L(N, "{冬|ふゆ}の{海|うみ}はしずかでした。", "The sea in winter was quiet.")
+    ],
+    pitfalls: [
+      ["きれい is still not an い-adjective", "きれかったです is a common slip. It is きれいでした, and きれいじゃなかったです."],
+      ["でした or かったです", "Ask which kind it is before you reach the end: にぎやかでした, but {楽|たの}しかったです. Mixing them, {楽|たの}しいでした, is the slip people notice most."],
+      ["No な after 同じ", "{同|おな}じな{店|みせ} is wrong: {同|おな}じ{店|みせ}. No の before the noun either."],
+      ["たいへん or むずかしい", "むずかしい is hard to understand or to do well. たいへん is hard on you: tiring, or a lot of trouble. A long day at work is たいへん."],
+      ["How are you?", "To ask after a person, say お{元気|げんき}ですか, not どうですか. どう asks about a thing, a place or an event."]
+    ],
+    culture: [
+      ["Summer festivals", "Many towns and shrines hold a {夏|なつ}まつり in July or August, with rows of food stalls, lanterns and often dancing. In Japan fireworks belong above all to summer, not to New Year."],
+      ["Yukata, left over right", "A ゆかた is closed with the left side on top. Right over left is how the dead are dressed, for men and women alike, so someone may well stop you and put it right."],
+      ["たいへんですね", "Said to someone who has had a hard time, たいへんですね, or たいへんでしたね, shows that you feel for them. It is a kind thing to say."]
+    ],
+    passage: { title: "After the festival", lines: [
+      L(M, "あかりさん、{土曜日|どようび}のまつりはどうでしたか。", "How was Saturday's festival, Akari?"), L(A, "{楽|たの}しかったです。にぎやかでしたよ。", "It was fun. And lively!"),
+      L(M, "{花火|はなび}はきれいでしたか。", "Were the fireworks beautiful?"), L(A, "はい！{去年|きょねん}は{雨|あめ}でしたが、{今年|ことし}はいい{天気|てんき}でした。", "Yes! Last year it rained, but this year the weather was lovely."),
+      L(M, "よかったですね。ようたさんも{元気|げんき}でしたか。", "I'm glad. And was Yōta full of energy, as always?"), L(A, "ようたさんはたいへんでした。コーヒーが…。", "Yōta had a hard time. Coffee was…"), L(M, "…わたしのねこですね。ごめんなさい。", "…My cat, you mean. I'm sorry.")
+    ], q: { q: "What was different about last year's festival?", options: ["It rained.", "It was quiet.", "There were no fireworks.", "Yōta wasn't there."], a: 0, why: "{去年|きょねん}は{雨|あめ}でしたが、{今年|ことし}はいい{天気|てんき}でした — rain last year, good weather this year." } },
+    shadow: [L(M, "まつりはどうでしたか。", "How was the festival?"), L(A, "{花火|はなび}はきれいでした。", "The fireworks were beautiful."), L(Y, "かんたんじゃなかったです。", "It wasn't simple.")],
+    go: "words, three kanji, どうでしたか and the past of な-adjectives · about 16 minutes"
+  });
 })();
