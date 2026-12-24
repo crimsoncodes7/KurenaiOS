@@ -577,7 +577,7 @@
         { h: "Two old tests for blame" },
         { p: "Aristotle asks when somebody acts voluntarily, since that is when we praise and blame. It is when the act starts from you, and you know what you are doing:" },
         { callout: { t: "Nicomachean Ethics III.1, trans. W. D. Ross", body: "\"…the voluntary would seem to be that of which the moving principle is in the agent himself, he being aware of the particular circumstances of the action.\"" } },
-        { list: ["Control: was it up to you? If somebody pushes you into a vase, it isn't you who broke it.", "Knowledge: did you know what you were doing? If the salt was in the sugar jar, you didn't mean to ruin the tea.", "But not every \"I didn't know\" will do. We blame a person \"for his very ignorance, if he is thought responsible for the ignorance\" (III.5). If the jar said \"SALT\", you should have looked."] },
+        { list: ["Control: was it up to you? If somebody pushes you into a vase, it isn't you who broke it.", "Knowledge: did you know what you were doing? If the salt was in the sugar jar, you didn't mean to ruin the tea.", "But not every \"I didn't know\" will do. Aristotle notes that we punish a man \"for his very ignorance, if he is thought responsible for the ignorance\" (III.5). If the jar said \"SALT\", you should have looked."] },
         { h: "The gap" },
         { p: "Now take a machine that learns from examples. Nobody writes out what it will do. Andreas Matthias (2004) saw a problem coming:" },
         { std: { premises: ["You are to blame only for what you could control and foresee.", "Nobody can control or foresee everything that a learning machine will do."], conclusion: "For some of what it does, nobody is to blame." } },
