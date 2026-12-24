@@ -778,6 +778,356 @@ class Product
     public IOffer Offer { get; set; } = new NoOffer();
     public Product(decimal price) => Price = price;
     public decimal Cost(int quantity) => Offer.Cost(quantity, Price);
+}` },
+
+    /* ================================================================
+       Unit 9 · LINQ and generics
+       ================================================================ */
+    "k-u9-walks": { unit: "U9", lesson: "9.5", kind: "refactor", title: "The same loop, six times", tier: "core", minutes: 25,
+      concepts: ["higher-order", "lambdas"], requires: ["delegates", "records"],
+      statement: ["A walking group keeps its routes as `NAME MILES CLIMB DOGS`: a word, a number of miles, the metres climbed as a whole number, and `yes` or `no` for dogs. The starter answers six questions about them with six methods, and each method is the same loop with one line changed. Refactor it:", { ol: [
+        "Keep the output exactly the same.",
+        "Write ONE method that counts the walks passing a test, and ONE that adds up a number taken from each walk. Each takes the part that changes as a `Func`, given as a lambda when the method is called.",
+        "Use no more than three loops in the whole program, the one that reads the input included.",
+        "Write the two loops yourself: no LINQ methods such as `Where`, `Count(…)` or `Sum`."
+      ] }],
+      starter: `var walks = new List<Walk>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    walks.Add(new Walk(p[0], decimal.Parse(p[1]), int.Parse(p[2]), p[3] == "yes"));
+}
+Console.WriteLine($"10 miles or more: {CountLong(walks)}");
+Console.WriteLine($"climbs over 500 m: {CountHilly(walks)}");
+Console.WriteLine($"dogs allowed: {CountDogs(walks)}");
+Console.WriteLine($"miles in all: {AddMiles(walks):F1}");
+Console.WriteLine($"metres climbed: {AddClimb(walks)}");
+Console.WriteLine($"miles with a dog: {AddDogMiles(walks):F1}");
+
+static int CountLong(List<Walk> walks)
+{
+    int n = 0;
+    foreach (var w in walks)
+    {
+        if (w.Miles >= 10) n++;
+    }
+    return n;
+}
+
+static int CountHilly(List<Walk> walks)
+{
+    int n = 0;
+    foreach (var w in walks)
+    {
+        if (w.Climb > 500) n++;
+    }
+    return n;
+}
+
+static int CountDogs(List<Walk> walks)
+{
+    int n = 0;
+    foreach (var w in walks)
+    {
+        if (w.Dogs) n++;
+    }
+    return n;
+}
+
+static decimal AddMiles(List<Walk> walks)
+{
+    decimal total = 0;
+    foreach (var w in walks) total += w.Miles;
+    return total;
+}
+
+static int AddClimb(List<Walk> walks)
+{
+    int total = 0;
+    foreach (var w in walks) total += w.Climb;
+    return total;
+}
+
+static decimal AddDogMiles(List<Walk> walks)
+{
+    decimal total = 0;
+    foreach (var w in walks)
+    {
+        if (w.Dogs) total += w.Miles;
+    }
+    return total;
+}
+
+record Walk(string Name, decimal Miles, int Climb, bool Dogs);
+`,
+      examples: [{ stdin: "Edale 10.0 610 yes\nMalham 4.5 230 no\nKeswick 12.5 500 yes", out: "10 miles or more: 2\nclimbs over 500 m: 1\ndogs allowed: 2\nmiles in all: 27.0\nmetres climbed: 1340\nmiles with a dog: 22.5" }, { stdin: "Rye 3.2 15 no", out: "10 miles or more: 0\nclimbs over 500 m: 0\ndogs allowed: 0\nmiles in all: 3.2\nmetres climbed: 15\nmiles with a dog: 0.0" }],
+      hidden: [{ stdin: "", out: "10 miles or more: 0\nclimbs over 500 m: 0\ndogs allowed: 0\nmiles in all: 0.0\nmetres climbed: 0\nmiles with a dog: 0.0" }, { stdin: "Snowdon 9.9 1085 no\nBrecon 10.1 501 yes\nDover 10 0 yes\nLeith 0.4 499 no", out: "10 miles or more: 2\nclimbs over 500 m: 2\ndogs allowed: 2\nmiles in all: 30.4\nmetres climbed: 2085\nmiles with a dog: 20.1" }, { stdin: "a 5.5 100 yes\nb 5.5 100 yes\nc 20.2 700 no", out: "10 miles or more: 1\nclimbs over 500 m: 1\ndogs allowed: 2\nmiles in all: 31.2\nmetres climbed: 900\nmiles with a dog: 11.0" }],
+      rules: [loops(3, "Use no more than three loops: one to read, one to count and one to add up."),
+        uses(/\bFunc\s*<|\bPredicate\s*</, "Pass the part that changes as a Func.", "func"),
+        uses(/=>/, "Give each test or number as a lambda.", "lambda"),
+        bans(/\.\s*(?:Where|Select|Sum|Count|Any|All|Aggregate|FindAll|ForEach|TrueForAll)\s*\(/, "Write the loops yourself: no LINQ methods.", "no-linq")],
+      hints: ["Put CountLong and CountHilly side by side and mark what differs: only the test inside the if. That test is a function from a Walk to a bool.",
+        "static int CountIf(List<Walk> walks, Func<Walk, bool> test) holds the one loop, and CountIf(walks, w => w.Climb > 500) asks one of the questions.",
+        "Adding up works the same way with Func<Walk, decimal>. The last question needs no method of its own, because a walk without dogs can add nothing: AddUp(walks, w => w.Dogs ? w.Miles : 0)."],
+      answer: `var walks = new List<Walk>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    walks.Add(new Walk(p[0], decimal.Parse(p[1]), int.Parse(p[2]), p[3] == "yes"));
+}
+Console.WriteLine($"10 miles or more: {CountIf(walks, w => w.Miles >= 10)}");
+Console.WriteLine($"climbs over 500 m: {CountIf(walks, w => w.Climb > 500)}");
+Console.WriteLine($"dogs allowed: {CountIf(walks, w => w.Dogs)}");
+Console.WriteLine($"miles in all: {AddUp(walks, w => w.Miles):F1}");
+Console.WriteLine($"metres climbed: {AddUp(walks, w => w.Climb)}");
+Console.WriteLine($"miles with a dog: {AddUp(walks, w => w.Dogs ? w.Miles : 0):F1}");
+
+static int CountIf(List<Walk> walks, Func<Walk, bool> test)
+{
+    int n = 0;
+    foreach (var w in walks)
+    {
+        if (test(w)) n++;
+    }
+    return n;
+}
+
+static decimal AddUp(List<Walk> walks, Func<Walk, decimal> number)
+{
+    decimal total = 0;
+    foreach (var w in walks) total += number(w);
+    return total;
+}
+
+record Walk(string Name, decimal Miles, int Climb, bool Dogs);` },
+
+    "k-u9-trip-money": { unit: "U9", lesson: "9.9", kind: "refactor", title: "Who still owes for the trip?", tier: "stretch", minutes: 30,
+      concepts: ["linq-group", "linq-basics"], requires: ["records", "lambdas"],
+      statement: ["A school trip costs £24.00 a pupil, and most families pay in parts. Each line is one payment, `NAME FORM AMOUNT`. No two pupils share a name, and nobody pays more than the trip costs. The starter adds up each pupil and each form with dictionaries, lists and loops, and it is hard to see what it reports. Refactor it:", { ol: [
+        "Keep the output exactly the same: the forms in ordinal order, then the pupils who still owe, the largest debt first and equal debts by name in ordinal order.",
+        "Let LINQ do the grouping, adding and sorting. The program needs no `Dictionary` and no call to `Sort`.",
+        "Use no more than two loops: one to read the payments and one to print the forms."
+      ] }],
+      starter: `const decimal Cost = 24m;
+var forms = new List<string>();
+var names = new List<string>();
+var formOf = new Dictionary<string, string>();
+var paidBy = new Dictionary<string, decimal>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (!paidBy.ContainsKey(p[0]))
+    {
+        paidBy[p[0]] = 0;
+        formOf[p[0]] = p[1];
+        names.Add(p[0]);
+    }
+    paidBy[p[0]] += decimal.Parse(p[2]);
+    if (!forms.Contains(p[1])) forms.Add(p[1]);
+}
+forms.Sort(string.CompareOrdinal);
+foreach (string form in forms)
+{
+    int pupils = 0, settled = 0;
+    decimal money = 0;
+    foreach (string name in names)
+    {
+        if (formOf[name] != form) continue;
+        pupils++;
+        money += paidBy[name];
+        if (paidBy[name] == Cost) settled++;
+    }
+    Console.WriteLine($"{form}: £{money:F2} from {pupils}, {settled} settled");
+}
+var owing = new List<string>();
+foreach (string name in names)
+{
+    if (paidBy[name] < Cost) owing.Add(name);
+}
+owing.Sort((a, b) =>
+{
+    int c = paidBy[a].CompareTo(paidBy[b]);
+    return c != 0 ? c : string.CompareOrdinal(a, b);
+});
+string text = "";
+foreach (string name in owing)
+{
+    if (text != "") text += ", ";
+    text += $"{name} £{Cost - paidBy[name]:F2}";
+}
+Console.WriteLine(text == "" ? "nobody owes" : $"owing: {text}");
+`,
+      examples: [{ stdin: "Ada 9B 10.00\nKai 9A 24.00\nAda 9B 14.00\nLin 9A 12.50", out: "9A: £36.50 from 2, 1 settled\n9B: £24.00 from 1, 1 settled\nowing: Lin £11.50" }, { stdin: "Zed 8C 4\nBo 8C 20\nAnn 8C 4", out: "8C: £28.00 from 3, 0 settled\nowing: Ann £20.00, Zed £20.00, Bo £4.00" }],
+      hidden: [{ stdin: "", out: "nobody owes" }, { stdin: "Ada 9B 24\nBen 9A 12\nBen 9A 6\nBen 9A 6", out: "9A: £24.00 from 1, 1 settled\n9B: £24.00 from 1, 1 settled\nnobody owes" }, { stdin: "amy 9A 5\nZoe 10B 5\nBen 9A 0\nZoe 10B 0.01\nCal 10B 23.99", out: "10B: £29.00 from 2, 0 settled\n9A: £5.00 from 2, 0 settled\nowing: Ben £24.00, amy £19.00, Zoe £18.99, Cal £0.01" }, { stdin: "b 7a 10\nB 7A 10\na 7a 10\nA 7A 10\na 7a 2", out: "7A: £20.00 from 2, 0 settled\n7a: £22.00 from 2, 0 settled\nowing: A £14.00, B £14.00, b £14.00, a £12.00" }],
+      rules: [loops(2, "Use no more than two loops: one to read the payments and one to print the forms."),
+        uses(/\bGroupBy\s*\(|\bToLookup\s*\(|\bgroup\b[^;]*\bby\b/, "Group with LINQ: GroupBy, or group … by.", "group"),
+        bans(/\bDictionary\s*<|\bToDictionary\b/, "No Dictionary: let the query hold the groups.", "no-dictionary"),
+        bans(/\.\s*(?:Sort|ForEach)\s*\(/, "Sort with OrderBy, and no ForEach.", "no-sort")],
+      hints: ["Work in two steps. The first query turns payments into pupils: one group for each name, and from it the name, the form and the sum of the amounts.",
+        "Everything the program prints then comes from that list of pupils: grouped by form for the first lines, and filtered and sorted for the last one. A second sort key is ThenBy.",
+        "var pupils = payments.GroupBy(p => p.Name).Select(g => new Pupil(g.Key, g.First().Form, g.Sum(p => p.Amount))).ToList(); — then pupils.Where(p => p.Paid < Cost).OrderBy(p => p.Paid).ThenBy(p => p.Name, StringComparer.Ordinal), and string.Join puts the commas in."],
+      answer: `const decimal Cost = 24m;
+var payments = new List<Payment>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    payments.Add(new Payment(p[0], p[1], decimal.Parse(p[2])));
+}
+
+var pupils = payments
+    .GroupBy(p => p.Name)
+    .Select(g => new Pupil(g.Key, g.First().Form, g.Sum(p => p.Amount)))
+    .ToList();
+
+foreach (var form in pupils.GroupBy(p => p.Form).OrderBy(g => g.Key, StringComparer.Ordinal))
+    Console.WriteLine($"{form.Key}: £{form.Sum(p => p.Paid):F2} from {form.Count()}, {form.Count(p => p.Paid == Cost)} settled");
+
+var owing = pupils
+    .Where(p => p.Paid < Cost)
+    .OrderBy(p => p.Paid)
+    .ThenBy(p => p.Name, StringComparer.Ordinal)
+    .Select(p => $"{p.Name} £{Cost - p.Paid:F2}")
+    .ToList();
+Console.WriteLine(owing.Any() ? $"owing: {string.Join(", ", owing)}" : "nobody owes");
+
+record Payment(string Name, string Form, decimal Amount);
+record Pupil(string Name, string Form, decimal Paid);` },
+
+    "k-u9-auction": { unit: "U9", lesson: "9.7", kind: "algorithm", title: "The village auction", tier: "core", minutes: 30,
+      concepts: ["events", "closures"], requires: ["delegates", "encapsulation"],
+      statement: ["A village sells one painting by auction, and people can follow the bidding on their phones. Write a class `Auction` that raises an event each time a bid is accepted and knows nothing about who is listening. Read one command a line until the end:", { ol: [
+        "`bid NAME A` offers £A. The first bid must be £1.00 or more, and every later one at least £1.00 above the top bid. A bid that is too small prints `too low, bid £X or more`, where X is the least that would do. A bid that is accepted prints nothing itself.",
+        "`watch NAME` starts following and `unwatch NAME` stops, and neither prints anything if it works. After each accepted bid every watcher prints `NAME hears £A from BIDDER`, in the order they started watching. Nobody hears about their own bid.",
+        "Someone who watches twice hears once: the second `watch` prints `NAME is already watching`. An `unwatch` for someone not watching prints `NAME is not watching`. Someone who stops and starts again goes to the end of the order.",
+        "At the end print `sold to NAME for £A, N bids`, where N counts the accepted bids, or `no bids`."
+      ] }],
+      starter: `string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class Auction
+{
+}
+`,
+      examples: [{ stdin: "watch Ada\nbid Kai 10\nwatch Lin\nbid Ada 10.50\nbid Ada 12\nunwatch Lin\nbid Kai 13", out: "Ada hears £10.00 from Kai\ntoo low, bid £11.00 or more\nLin hears £12.00 from Ada\nAda hears £13.00 from Kai\nsold to Kai for £13.00, 3 bids" }, { stdin: "unwatch Bo\nbid Bo 0.50", out: "Bo is not watching\ntoo low, bid £1.00 or more\nno bids" }],
+      hidden: [{ stdin: "", out: "no bids" }, { stdin: "watch Ada\nwatch Bea\nwatch Ada\nunwatch Ada\nwatch Ada\nbid Cy 1", out: "Ada is already watching\nBea hears £1.00 from Cy\nAda hears £1.00 from Cy\nsold to Cy for £1.00, 1 bids" }, { stdin: "watch Ada\nunwatch Ada\nunwatch Ada\nbid Cy 5\nbid Cy 6\nbid Dee 6.99", out: "Ada is not watching\ntoo low, bid £7.00 or more\nsold to Cy for £6.00, 2 bids" }, { stdin: "watch Cy\nwatch Ada\nwatch Bea\nbid Cy 2.50\nunwatch Ada\nbid Bea 3.50\nbid Ada 3.50\nbid Ada 4.50", out: "Ada hears £2.50 from Cy\nBea hears £2.50 from Cy\nCy hears £3.50 from Bea\ntoo low, bid £4.50 or more\nCy hears £4.50 from Ada\nBea hears £4.50 from Ada\nsold to Ada for £4.50, 3 bids" }],
+      rules: [uses(/\bevent\s+(?:Action|EventHandler|[A-Z]\w*)\b/, "Let Auction raise an event when it accepts a bid.", "event"),
+        uses(/\+=/, "Subscribe a watcher with +=.", "subscribe"), uses(/-=/, "Stop a watcher with -=.", "unsubscribe")],
+      hints: ["The event can be public event Action<string, decimal>? BidAccepted; raised with the bidder and the amount. The auction itself holds only the top bid, the top bidder and the number of bids.",
+        "Each watcher needs a handler of its own that remembers whose it is. A lambda made inside watch remembers the name: that is a closure.",
+        "-= only works with the SAME delegate you added, so keep it: Action<string, decimal> hear = (who, a) => { if (who != name) Console.WriteLine(…); }; watchers[name] = hear; auction.BidAccepted += hear; and later auction.BidAccepted -= watchers[name];"],
+      answer: `var auction = new Auction();
+var watchers = new Dictionary<string, Action<string, decimal>>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    string name = p[1];
+    if (p[0] == "bid")
+    {
+        if (!auction.TryBid(name, decimal.Parse(p[2])))
+            Console.WriteLine($"too low, bid £{auction.Least:F2} or more");
+    }
+    else if (p[0] == "watch")
+    {
+        if (watchers.ContainsKey(name))
+        {
+            Console.WriteLine($"{name} is already watching");
+            continue;
+        }
+        Action<string, decimal> hear = (bidder, amount) =>
+        {
+            if (bidder != name) Console.WriteLine($"{name} hears £{amount:F2} from {bidder}");
+        };
+        watchers[name] = hear;
+        auction.BidAccepted += hear;
+    }
+    else if (watchers.Remove(name, out var handler)) auction.BidAccepted -= handler;
+    else Console.WriteLine($"{name} is not watching");
+}
+Console.WriteLine(auction.Bids == 0 ? "no bids" : $"sold to {auction.Bidder} for £{auction.Top:F2}, {auction.Bids} bids");
+
+class Auction
+{
+    public event Action<string, decimal>? BidAccepted;
+    public string Bidder { get; private set; } = "";
+    public decimal Top { get; private set; }
+    public int Bids { get; private set; }
+    public decimal Least => Top + 1m;
+
+    public bool TryBid(string bidder, decimal amount)
+    {
+        if (amount < Least) return false;
+        Bidder = bidder;
+        Top = amount;
+        Bids++;
+        BidAccepted?.Invoke(bidder, amount);
+        return true;
+    }
+}` },
+
+    "k-u9-river": { unit: "U9", lesson: "9.11", kind: "algorithm", title: "Watch the river rise", tier: "stretch", minutes: 30,
+      concepts: ["yield", "extension-methods"], requires: ["generic-methods", "linq-basics"],
+      statement: ["A gauge on the River Ouse measures the water level in whole centimetres. One reading says little, so look at several neighbours at a time. The first line is N (2 or more), the size of a window. Then comes one reading a line until the end; a level may be below zero:", { ol: [
+        "Write the iterator `static IEnumerable<T[]> Windows<T>(this IEnumerable<T> items, int size)`. It yields every run of `size` neighbouring items, first to last: for 4, 7, 9, 8 and size 3 that is 4, 7, 9 and then 7, 9, 8. Each window is an array of its own.",
+        "Print `highest average A from reading R`: the largest average of any window, to one decimal place, and the number of that window's first reading (the first line of readings is reading 1). When two windows tie, give the earlier one.",
+        "Then print `rising from reading R` for the first window in which every reading is higher than the one before it, or `never rising`.",
+        "With fewer than N readings, print only `not enough readings`."
+      ] }],
+      starter: `int size = int.Parse(Console.ReadLine() ?? "2");
+var levels = new List<int>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") levels.Add(int.Parse(line));
+
+static class Sequences
+{
+}
+`,
+      examples: [{ stdin: "3\n120\n118\n119\n125\n131\n130", out: "highest average 128.7 from reading 4\nrising from reading 2" }, { stdin: "4\n80\n81\n82", out: "not enough readings" }],
+      hidden: [{ stdin: "2", out: "not enough readings" }, { stdin: "3\n10\n20\n30", out: "highest average 20.0 from reading 1\nrising from reading 1" }, { stdin: "2\n50\n50\n50\n49", out: "highest average 50.0 from reading 1\nnever rising" }, { stdin: "2\n-30\n-10\n-15\n-12", out: "highest average -12.5 from reading 2\nrising from reading 1" }, { stdin: "4\n5\n6\n7\n7\n8\n9\n10\n1", out: "highest average 8.5 from reading 4\nrising from reading 4" }, { stdin: "5\n9\n8\n7\n6\n5\n4\n14", out: "highest average 7.2 from reading 3\nnever rising" }],
+      rules: [uses(/\byield\s+return\b/, "Produce the windows with yield return.", "yield"),
+        uses(/\bWindows\s*<\s*T\s*>\s*\(\s*this\s+IEnumerable\s*<\s*T\s*>/, "Write Windows<T> as an extension method on IEnumerable<T>.", "extension")],
+      hints: ["Inside Windows keep a List<T> or a Queue<T> of the last few items. Add each new item, drop the oldest when there is one too many, and yield a copy whenever exactly size of them are held.",
+        "Yield recent.ToArray(), never the list itself. Every window would otherwise be the same list, which goes on changing after you have handed it out.",
+        "var windows = levels.Windows(size).ToList(); then walk it with an index i, whose reading number is i + 1. For the highest, start from windows[0] and change only for a LARGER sum. Rising is w.Windows(2).All(pair => pair[1] > pair[0])."],
+      answer: `int size = int.Parse(Console.ReadLine() ?? "2");
+var levels = new List<int>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") levels.Add(int.Parse(line));
+
+var windows = levels.Windows(size).ToList();
+if (windows.Count == 0)
+{
+    Console.WriteLine("not enough readings");
+    return;
+}
+int best = 0;
+for (int i = 1; i < windows.Count; i++)
+{
+    if (windows[i].Sum() > windows[best].Sum()) best = i;
+}
+Console.WriteLine($"highest average {windows[best].Average():F1} from reading {best + 1}");
+int rising = windows.FindIndex(w => w.Windows(2).All(pair => pair[1] > pair[0]));
+Console.WriteLine(rising < 0 ? "never rising" : $"rising from reading {rising + 1}");
+
+static class Sequences
+{
+    public static IEnumerable<T[]> Windows<T>(this IEnumerable<T> items, int size)
+    {
+        var recent = new Queue<T>();
+        foreach (T item in items)
+        {
+            recent.Enqueue(item);
+            if (recent.Count > size) recent.Dequeue();
+            if (recent.Count == size) yield return recent.ToArray();
+        }
+    }
 }` }
 
   } });
