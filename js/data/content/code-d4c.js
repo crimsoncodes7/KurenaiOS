@@ -70,7 +70,8 @@ class Commands(StudyPlanner planner, Exporter exporter)
       ] },
       page("Core idea"),
       "Try everything in this lesson in a small console project of its own. Replace `Program.cs` with a listing and run it.",
-      sh("a project to try things in", "dotnet new console -o Lab\ncd Lab\ndotnet add package Microsoft.Extensions.Hosting"),
+      sh("a project to try things in", "dotnet new console -o Lab\ncd Lab\ndotnet add package Microsoft.Extensions.Hosting --version 10.0.11"),
+      "The version is named to match .NET 10. Without it you get the newest package, made for a later .NET, and some names here may have changed.",
       cs("Program.cs: register, build, ask for the top object", C`using Microsoft.Extensions.DependencyInjection;
 
 var services = new ServiceCollection();
@@ -380,7 +381,8 @@ class Checkout(Basket basket) { public Basket Basket => basket; }`),
       { ul: [
         "`ValidateOnBuild` tries every recipe when the container is built; `ValidateScopes` watches the lifetimes.",
         "A host turns both on in the `Development` environment only. The same program with the same mistake builds in Production, so set them yourself in a test.",
-        "They miss two things: a **transient** held by a singleton, and anything a **factory** asks for."
+        "Neither looks inside a **factory** when the container is built: a mistake there throws only when the factory runs.",
+        "Neither minds a **transient** held by a singleton, though it then lives as long as the singleton does."
       ] },
       { h: "The five messages you will meet" },
       txt("nobody registered Basket, which Checkout needs", "System.InvalidOperationException: Unable to resolve service for type 'Basket' while attempting to activate 'Checkout'."),
@@ -411,7 +413,7 @@ class Buffer : IDisposable
     public void Dispose() => Disposed++;
 }`),
       txt("what it prints", "asked 3 times, disposed 0\nprovider gone, disposed 3"),
-      "In a program that runs for days this is a memory leak. Ask inside a scope, or register a factory that hands objects over (`Func<Buffer>`) and dispose them yourself.",
+      "In a program that runs for days this is a memory leak. Ask inside a scope, or register a `Func<Buffer>` that calls `new`, and dispose what it gives you yourself.",
       page("Choosing"),
       { table: { head: ["Situation", "Choose", "Because"], rows: [
         ["a script, or five objects", "`new`, by hand, in `Main`", "nothing to learn, and the compiler checks it all"],
@@ -438,7 +440,7 @@ class Buffer : IDisposable
       ] },
       page("Practise"),
       { ul: [
-        "**In the Lab:** change `Basket` to a singleton, then `Checkout` to scoped. Say what each prints before you run it.",
+        "**In the Lab:** in the checkout listing, make `Basket` a singleton. Then put it back and make `Checkout` scoped. Say what each prints before you run it.",
         "**The Revision Planner, re-architected, milestone 2:** `AddPlanner`, with a container that passes both checks."
       ] },
       page("Quick reference"),
