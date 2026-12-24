@@ -451,5 +451,105 @@
       } }
   });
 
+  /* ================= P1.22 When duties pull apart ================= */
+  C({ id: "prima-facie-duty", name: "Prima facie duty", lesson: "P1.22", gist: "A real pull towards an act, which wins unless something weightier pulls the other way.",
+    keyPoints: ["It is a real moral reason to do something, and not yet the final answer", "There are several kinds, such as keeping promises, making amends, thanking, helping and not harming", "When they clash you must judge which is weightier here: no fixed order decides it", "The duty that loses doesn't vanish, so you may owe an apology or amends", "Ross was sure of the duties themselves, and much less sure of any one verdict"],
+    cards: [["What is a prima facie duty, in Ross's sense?", "A real moral reason to do something. It settles what you should do, unless a weightier duty pulls the other way."],
+      ["Prima facie duty and duty proper: what is the difference?", "A prima facie duty is one pull among several. Duty proper is what you ought to do once all the pulls have been weighed.", "distinction"],
+      ["You rightly break a promise to help somebody in trouble. What does Ross say about the promise?", "It still counts. You did right, and you owe something to the person you let down."],
+      ["According to Ross, how do you decide between two duties that clash?", "By judging which is weightier in this case. No rule ranks them for you, and you can get it wrong."]],
+    links: [{ to: "absolute-duty", type: "contrasts with" }, { to: "consequentialism", type: "adds more duties to" }, { to: "phronesis", type: "needs" }, { to: "facts-and-values", type: "is applied after sorting" }] });
+  R("prima-facie-duty", {
+    evaluate: judge("Hana promised her team that she would play in the final. On the morning of the match her oldest friend rings. He has had bad news, and asks her to come. She goes to him, and the team loses. \"You were right to go,\" says the captain. \"And you still let us down.\"",
+      "Can both of the captain's sentences be true?",
+      "Takes a side, and says what happens to a duty that loses",
+      "Gives the best point for the other side",
+      "Names a change to the story that would make you say she should have played") });
+  L({ id: "P1.22", n: 5, unit: "P1.U3", title: "When duties pull apart", kind: "explain",
+    can: "Take a clash of duties, name what pulls each way, and say what is still owed after you have chosen.",
+    concepts: ["prima-facie-duty"], main: "prima-facie-duty", sittings: [2],
+    prompt: { q: "Explain to a friend what a prima facie duty is, and what happens to the one that loses." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren is forty minutes late. \"Mrs Adeyemi's shopping bag split, all down the hill,\" he says, out of breath. \"Oranges everywhere. I couldn't just leave her.\" \"Of course you couldn't,\" says Kurenai. \"You did the right thing.\" She moves an empty cup towards him. \"You still owe me a pot of tea.\"" },
+        { vote: { q: "Ren did the right thing. Does he owe Kurenai anything?", options: ["No: right is right, so he owes nothing", "Yes: a sorry, at least", "Only if he had time to ring her"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "More than one thing matters" },
+        { p: "Bentham has one duty: do the most good. Kant has one test, and thinks that some duties never bend. W. D. Ross (1930), the same man who translated your Aristotle, thought that both were too neat. Ordinary life has several duties in it, and they don't reduce to one." },
+        { table: { head: ["Duty", "Because…"], rows: [["Keeping faith", "you promised, or let somebody rely on you"], ["Making amends", "you did somebody wrong"], ["Gratitude", "somebody did something for you"], ["Justice", "people should get what they deserve"], ["Helping", "you could make somebody's life better"], ["Improving yourself", "you could be wiser or better than you are"], ["Not harming", "somebody would be hurt by it"]] } },
+        { p: "The first three look back, at what has already passed between you and somebody else. A theory that only looks ahead, at results, will miss them. He never claimed that the list was finished." },
+        { h: "A pull, not yet a verdict" },
+        { list: ["Each of these is a prima facie duty. If nothing else were in play, it would settle what you should do.", "Usually something else is. Then you weigh the pulls in this case. The one that comes out on top is your duty proper.", "The Latin means \"at first sight\". Ross admitted that the name misleads. The pull isn't an illusion that fades when you look closer. It is really there."] },
+        { h: "What is left over" },
+        { p: "Ren was right to stop for the oranges. The promise still pulled. It lost, and it left something behind: he owes Kurenai a word, and perhaps a pot of tea. If a broken promise simply vanished, there would be nothing to be sorry about." },
+        { concepts: ["prima-facie-duty"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Nadia's Saturday" },
+        { p: "Nadia promised Theo that she would help him to practise on Saturday. His audition is on Monday. Then her brother asks her to help him move house that same day. Last month he sat up all night to help her with her coursework. She also lent his bike to somebody, and it came back bent." },
+        { table: { head: ["What pulls", "Towards", "How weighty is it here?"], rows: [["Keeping faith", "Theo", "Heavy. He has planned on it, and Monday won't move"], ["Gratitude", "Her brother", "Real, but it doesn't have to be paid back on Saturday"], ["Making amends", "Her brother", "Real. She could also do it by paying for the repair"], ["Helping", "Both", "Theo has nobody else. Her brother has two friends with a van"]] } },
+        { h: "How to work it through" },
+        { list: ["1. Get the facts. Can the move wait until Sunday? If it can, there was never a clash.", "2. Name every pull, including the ones that you would rather forget. (The bike.)", "3. Weigh them here, and not in general. A promise to meet for a chat weighs less than one that somebody has built a week on.", "4. Choose. Then ask what the losing duty leaves you owing."] },
+        { p: "She goes to Theo. She tells her brother so on Thursday, and not on Saturday morning. On Sunday she turns up with cake and unpacks boxes. The duties that lost have shaped how she did the right thing." },
+        { h: "Where Ross parts from the others" },
+        { p: "You have promised to do somebody a good turn. You could do very slightly more good by breaking the promise and helping somebody else. Counting results says: break it. Ross says that hardly anybody believes that. The gain would have to be a good deal bigger. On the other side, he won't say that a promise can never be broken. A lift to hospital beats a lunch." }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"It's just a heap of duties\"" },
+        { list: ["The complaint: why these seven? What makes all of them duties? A theory should explain its list, and not only recite it.", "Ross's reply: if there really are several things that matter, a theory with only one is tidy and wrong. We shouldn't bend what we know in order to make the theory neat."] },
+        { h: "\"It doesn't tell me what to do\"" },
+        { list: ["John Rawls (1971) thought that a view with no way of ranking its principles was only half finished. Two honest people can weigh the same case and disagree, and nothing here settles it.", "Ross grants a good part of that. He thinks that harming someone is generally worse than failing to help. Beyond a few rough guides of that kind, you have to look at the case and judge.", "Like Aristotle, he compares it to seeing. It can be trained, and it can be mistaken."] },
+        { h: "\"Obvious to whom?\"" },
+        { p: "Ross thought that anyone who grows up and reflects will see that a promise counts for something. Critics answer that what is obvious in one time and place may only be a habit there. How would you tell the two apart?" },
+        { callout: { t: "A trap to look out for", body: "\"I had to weigh things up\" can be an honest report, or a way of doing what you wanted in the first place. One test: would you weigh them in the same way if you were the person being let down?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does Ross mean by calling promise-keeping a prima facie duty?", options: ["It only looks like a duty, until you think it over", "It is a duty that nothing could ever outweigh", "It really counts, but something may outweigh it"], a: 2,
+        why: ["The Latin does suggest that, and Ross was sorry about it. He thinks that the pull is real.", "That would be an absolute duty. He is arguing against that.", "It would settle things if it stood alone. When it doesn't, it goes into the balance."] },
+      { q: "Which of Ross's duties would somebody who counts only future results find hardest to explain?", options: ["Helping someone who is in need", "Making amends for a past wrong", "Not harming somebody who trusts you"], a: 1,
+        why: ["That is easy for them. It makes things better.", "It rests on what has already happened. They can only say that amends lead to something good later.", "Harm is a bad result, so they can count it."] },
+      { q: "Apply · Leo promised to meet a friend for a film. On the way he stops to help a lost four-year-old to find her mother, and misses it. What would Ross say?", options: ["He was right to stop, and he owes his friend something", "He was right to stop, so his friend has no claim on him", "He was wrong to stop, because he had given his word"], a: 0, apply: true, concept: "prima-facie-duty",
+        why: ["Helping was weightier here. The promise lost, but it didn't vanish: he owes an explanation, at the least.", "This treats the losing duty as if it had never been there.", "That makes the promise absolute. Hardly anything would then be allowed to interrupt a film."] },
+      { q: "Apply · Mia is offered two jobs. \"My old boss trained me for nothing,\" she says, \"so that counts for something. But my new team have built their year on my word.\" What is she doing?", options: ["Working out which job would do most good overall", "Looking for a rule that anyone could follow here", "Weighing one kind of duty against another kind"], a: 2, apply: true, concept: "prima-facie-duty",
+        why: ["Neither of her reasons is about future good. Both look back at what has passed between people.", "She may be able to find one. But she isn't testing a rule. She is comparing two pulls.", "Gratitude pulls one way and keeping faith the other. She takes both to be real."] },
+      { q: "\"Ross gives no ranking, so his view is useless.\" Which reply would he be most likely to give?", options: ["You have missed the ranking, which is there in his list", "Life is like that, and a false order would be worse", "Any choice is as good as another once duties clash"], a: 1,
+        why: ["The order of the list isn't a ranking. He says that no fixed order decides.", "He would rather have an honest account that leaves you to judge than a simple one that gets cases wrong.", "He thinks that some choices are wrong. It is hard to be sure which, and that is a different matter."] }
+    ],
+    stories: "Make your hero do the right thing, and let somebody be right to be hurt by it. No villain, no mistake: only an empty chair at a concert. Then write the apology that isn't a confession.",
+    ref: "W. D. Ross (1930): several duties, not one. Keeping faith, amends, gratitude, justice, helping, self-improvement, not harming. Each is prima facie: a real pull. Weigh them in the case, and the weightiest is your duty proper. The loser still leaves something owed. The worry: no ranking.",
+    dialogue: { id: "P1.22", title: "The borrowed book", start: "a",
+      nodes: {
+        a: q("ren", "conceding", "I promised you'd have your book back today. But I lent it to Sami. Her exam's tomorrow, and she's still on chapter nine.", [
+          c("Then you promised something that wasn't yours to lend.", ["lend", "yours", "wasnt"], "b1", "You went back to the first wrong step, lending what wasn't his."),
+          c("Let her keep it until tomorrow.", ["keep", "until", "tomorrow"], "b2", "You said that Sami's exam came first."),
+          c("A promise is a promise. Get it back.", ["promise is", "get it", "back"], "b3", "You held him to the promise.")],
+          c("", [], "b2", "You weighed the book for yourself.")),
+        b1: q("kurenai", "pleased", "So he owes me for that as well. Does it change what he should do tonight?", [
+          c("Yes. He has something to put right.", ["right", "yes"], "c", "You said that a past wrong adds a pull of its own."),
+          c("No. Sami still needs it more.", ["sami", "needs", "more"], "c", "You said that Sami's need was still weightier.")],
+          c("", [], "c", "You asked what a past wrong adds.")),
+        b2: q("kurenai", "curious", "I had been looking forward to it. Does that count, or has it been cancelled?", [
+          c("It counts. It just doesn't win.", ["counts", "win"], "c", "You said that her claim counted, even though it lost."),
+          c("It's cancelled. The exam matters more.", ["cancel", "matters"], "c", "You said that the weightier duty cancels the other.")],
+          c("", [], "c", "You thought about Kurenai's side of it.")),
+        b3: q("ren", "surprised", "At nine at night? With the exam at nine in the morning?", [
+          c("All right. What it costs her matters.", ["cost", "all right"], "c", "You let the cost to Sami into the balance."),
+          c("Yes. She can use the library's copy.", ["library", "copy"], "c", "You looked for a fact that would take the clash away.")],
+          c("", [], "c", "You pressed the promise, and looked at what it costs.")),
+        c: q("kurenai", "thinking", "Say that Sami keeps it tonight, and that's the right choice. What does Ren do now?", [
+          c("Tells you today, and brings it tomorrow.", ["tells", "tell", "brings"], "e1", "You said that he should tell her, and then put it right."),
+          c("Nothing. He made the right choice.", ["nothing", "choice"], "e2", "You said that the right choice leaves nothing owing."),
+          c("He stops lending things that aren't his.", ["stops", "lending"], "e3", "You looked ahead to the next promise.")],
+          c("", [], "e1", "You asked what the right choice leaves behind.")),
+        e1: end("kurenai", "pleased", "That is how you can tell that a promise was real. It lost, and it still has something to say. Ross would be content, and so am I."),
+        e2: end("ren", "sceptical", "That would suit me. But if I'd turned up without the book and said nothing at all… I don't think she'd have moved the cup."),
+        e3: end("kurenai", "pleased", "Wise. It's the clash you never walk into that is the easiest to weigh. I'd still like a message tonight.")
+      } }
+  });
+
   M.spine();
 })();
