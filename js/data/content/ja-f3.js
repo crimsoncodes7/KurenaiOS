@@ -290,4 +290,64 @@
     shadow: [L(A, "この{町|まち}はしずかです。", "This town is quiet."), L(Y, "きれいな{海|うみ}です。", "It's a beautiful sea."), L(Y, "あの{人|ひと}はだれですか。", "Who is that person over there?")],
     go: "words, four kanji, three patterns and the な of な-adjectives · about 17 minutes"
   });
+
+  /* ================= 3.6 ================= */
+  page("3.6", {
+    media: { scene: { title: "Whose cat?", bg: "ja.bg.cafe", left: Y, right: M, alt: "The café in the afternoon; Makoto has come out from behind the counter, looking for something.", lines: [
+      F(M, "わたしのねこがいません…。", "I can't find my cat…", "troubled"),
+      F(Y, "どんなねこですか。", "What kind of cat is it?", "thinking"),
+      L(M, "{白|しろ}いねこです。{名前|なまえ}は「コーヒー」です。", "A white cat. Its name is “Coffee”."),
+      F(Y, "{白|しろ}いですが、「コーヒー」ですか！？", "It's white, but it's called “Coffee”!?", "surprised"),
+      F(M, "はい。いい{名前|なまえ}ですね。", "Yes. A good name, isn't it?", "happy"),
+      F(Y, "…あの、ドアの{外|そと}にいますよ。", "…Um, it's right outside the door, you know.", "happy", { makoto: "surprised" }),
+      F(M, "あ、コーヒー！", "Ah — Coffee!", "happy")
+    ] } },
+    hook: [{ p: "The white cat has a home after all. どんな asks what something is like, が turns the sentence round, and よ breaks the news. Press the text box to move through the scene." }],
+    core: [
+      { p: "どんな goes before a noun and asks what it is like: どんな{部屋|へや}ですか." },
+      { p: "Either kind of adjective can answer: {広|ひろ}い{部屋|へや}です, or しずかな{部屋|へや}です." },
+      { p: "To set two facts against each other, end the first with が: {古|ふる}いですが、{広|ひろ}いです — it's old, but it's spacious." },
+      { p: "でも means “but” too, and opens a new sentence: {古|ふる}いです。でも、{広|ひろ}いです." },
+      { p: "Two little words go at the very end and change the feeling, not the facts:" },
+      { table: { head: ["Ending", "What it does", "Example"], rows: [["ね", "shares it: you see it too, don't you?", "きれいですね。"], ["よ", "tells it: you may not know this", "{外|そと}にいますよ。"]] } }
+    ],
+    patterns: [
+      pt("どんな　Ｘですか。", "What kind of X is it?", "どんな{部屋|へや}ですか。", "What kind of room is it?"),
+      pt("〜ですが、〜です。", "It's …, but it's …", "{部屋|へや}は{古|ふる}いですが、{広|ひろ}いです。", "The room is old, but it's spacious."),
+      pt("〜です。でも、〜です。", "It's … . But it's … : the same, in two sentences.", "{部屋|へや}はせまいです。でも、{明|あか}るいです。", "The room is cramped. But it's bright."),
+      pt("〜ですね。", "It's …, isn't it?", "{今日|きょう}はあたたかいですね。", "It's warm today, isn't it?"),
+      pt("〜ですよ。", "It's …, you know.", "あの{店|みせ}は{安|やす}いですよ。", "That shop over there is cheap, you know.")
+    ],
+    listen: "Listen to the last sound: ね waits for you to agree, よ hands you something new.",
+    lines: [
+      L(Y, "あかりさんの{家|いえ}はどんな{家|いえ}ですか。", "What kind of house is yours, Akari?"),
+      L(A, "{古|ふる}いですが、{明|あか}るい{家|いえ}です。", "It's old, but it's a bright house."),
+      L(Y, "いいですね。", "That's nice."),
+      L(Y, "わたしの{部屋|へや}は{暗|くら}いです。でも、{広|ひろ}いですよ。", "My room is dark. But it's spacious, you know."),
+      L(M, "{今日|きょう}はあたたかいですね。", "It's warm today, isn't it?"),
+      L(A, "そうですね。", "It is, isn't it."),
+      L(M, "この{赤|あか}いかさはだれのかさですか。", "Whose is this red umbrella?"),
+      L(A, "ようたさんのかさですよ。", "It's Yōta's umbrella."),
+      L(N, "{黒|くろ}い{車|くるま}の{中|なか}にだれもいません。", "There's nobody in the black car.")
+    ],
+    pitfalls: [
+      ["Two different が", "After a noun, が marks what is there: ねこがいます. After です or ます, が is “but”: {古|ふる}いですが、…"],
+      ["が ends, でも begins", "が closes the first half of one sentence; でも opens a new one. {古|ふる}いです、でも{広|ひろ}いです is fine in a chat, but write it as two sentences."],
+      ["広い for a room", "How much space a room has is {広|ひろ}い or せまい. {大|おお}きい is about the size of a thing: {大|おお}きいつくえ, {大|おお}きい{車|くるま}."],
+      ["Don't put よ on everything", "よ tells people something. On every sentence it sounds pushy, and to a teacher who already knows, a little rude."],
+      ["どんな or どの", "どの picks one out of several: どの{部屋|へや}ですか, which room? どんな asks what it is like."]
+    ],
+    culture: [
+      ["いえ or うち", "{家|いえ} is the building. うち is “my place”, home and the people in it, and you'll hear it more in conversation. Both can be written 家."],
+      ["Weather first", "Many conversations open with {今日|きょう}はあたたかいですね. No answer is easier: そうですね."],
+      ["The colour of a green light", "A green traffic light is called {青|あお}, “blue”: the old word covered both blue and green."]
+    ],
+    passage: { title: "Yōta's room", lines: [
+      L(A, "ようたさんの{部屋|へや}はどんな{部屋|へや}ですか。", "What kind of room is yours, Yōta?"), L(Y, "せまいですが、{明|あか}るいです。", "It's small, but it's bright."),
+      L(Y, "{黒|くろ}いつくえと{赤|あか}いいすがあります。", "There's a black desk and a red chair."), L(A, "いい{色|いろ}ですね。まどの{外|そと}に{何|なに}がありますか。", "Nice colours. What is there outside the window?"),
+      L(Y, "きれいな{川|かわ}がありますよ。", "There's a beautiful river."), L(Y, "…あ、{白|しろ}いねこがいます！", "…Oh, there's a white cat!"), L(A, "コーヒーですね。", "That'll be Coffee.")
+    ], q: { q: "What is Yōta's room like?", options: ["spacious, but dark", "small, but bright", "old, but warm", "small and dark"], a: 1, why: "せまいですが、{明|あか}るいです — it's small, but it's bright." } },
+    shadow: [L(Y, "どんな{部屋|へや}ですか。", "What kind of room is it?"), L(A, "{古|ふる}いですが、{広|ひろ}いです。", "It's old, but it's spacious."), L(M, "{今日|きょう}はあたたかいですね。", "It's warm today, isn't it?")],
+    go: "words, three kanji and three patterns · about 16 minutes"
+  });
 })();

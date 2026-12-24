@@ -310,6 +310,59 @@
     })
   ];
 
+  /* ================= 3.6 What kind of room? ================= */
+  var L36 = [
+    word("家", "いえ", ["house", "home"], { ruby: "{家|いえ}", forms: [{ w: "家", r: "いえ" }, { w: "いえ", r: "いえ" }, { w: "うち", r: "うち" }], note: "also うち, “my place”, common in speech" }),
+    word("広い", "ひろい", ["spacious", "wide", "roomy"], { ruby: "{広|ひろ}い", note: "with lots of space" }),
+    word("せまい", "せまい", ["narrow", "cramped", "small"], { note: "with little space; often written 狭い" }),
+    word("明るい", "あかるい", ["bright", "light", "cheerful"], { ruby: "{明|あか}るい" }),
+    word("暗い", "くらい", ["dark", "gloomy"], { ruby: "{暗|くら}い" }),
+    word("あたたかい", "あたたかい", ["warm"], { note: "of the weather, a room or a drink; written 暖かい or 温かい" }),
+    word("でも", "でも", ["but", "however"], { note: "starts a new sentence" }),
+    word("色", "いろ", ["colour", "color"], { ruby: "{色|いろ}" }),
+    word("白い", "しろい", ["white"], { ruby: "{白|しろ}い" }),
+    word("黒い", "くろい", ["black"], { ruby: "{黒|くろ}い" }),
+    word("赤い", "あかい", ["red"], { ruby: "{赤|あか}い" }),
+    kanji("家", "いえ", "w:家", ["house", "home", "family"], "A pig 豕 under a roof 宀: long ago, that made it a home."),
+    kanji("白", "しろ", "w:白い", ["white"], "The sun 日 with one ray on top: white light."),
+    kanji("赤", "あか", "w:赤い", ["red"], "Earth 土 on top with a fire burning below: it glows red."),
+    gram("donna", "どんな ＋ noun", "what kind of … ?", {
+      note: "どんな goes before a noun, like この. It asks what something is like; answer with an adjective: 広い部屋です.",
+      says: [s("どんな{部屋|へや}ですか。", "どんなへやですか", "What kind of room is it?"), s("{先生|せんせい}はどんな{人|ひと}ですか。", "せんせいはどんなひとですか", "What kind of person is the teacher?"),
+        also(s("ようたさんの{家|いえ}はどんな{家|いえ}ですか。", "ようたさんのいえはどんないえですか", "What kind of house is Yōta's house?"), ["ようたさんのうちはどんなうちですか"]),
+        also(s("{駅|えき}の{近|ちか}くにどんな{店|みせ}がありますか。", "えきのちかくにどんなみせがありますか", "What kind of shops are there near the station?"), ["えきのちかくにはどんなみせがありますか"])],
+      builds: [build("What kind of person is the teacher?", ["{先生|せんせい}は", "どんな", "{人|ひと}", "ですか"], { before: [["a", "b", "The topic (先生は) comes first."], ["b", "c", "どんな comes straight before its noun."]] }),
+        build("What kind of house is Yōta's house?", ["ようたさんの", "{家|いえ}は", "どんな", "{家|いえ}", "ですか"], { before: [["a", "b", "The owner (ようたさんの) comes before the thing."], ["b", "c", "The topic (ようたさんの家は) comes before the question."], ["c", "d", "どんな comes straight before its noun."]] })]
+    }),
+    gram("ga-but", "〜が、〜", "…, but …", {
+      note: "At the end of a sentence's first half, after です or ます, が means “but”. でも says the same at the start of a new sentence.",
+      says: [also(s("{部屋|へや}は{古|ふる}いですが、{広|ひろ}いです。", "へやはふるいですがひろいです", "The room is old, but it's spacious."), ["へやはふるいですでもひろいです"]),
+        also(s("この{店|みせ}は{小|ちい}さいですが、ゆうめいです。", "このみせはちいさいですがゆうめいです", "This shop is small, but it's famous."), ["このみせはちいさいですでもゆうめいです"]),
+        also(s("このくつは{高|たか}いですが、いいくつです。", "このくつはたかいですがいいくつです", "These shoes are expensive, but they're good shoes."), ["このくつはたかいですでもいいくつです"]),
+        also(s("テレビはありますが、いすはありません。", "てれびはありますがいすはありません", "There's a TV, but there are no chairs."), ["てれびはありますがいすがありません", "てれびがありますがいすがありません", "てれびがありますがいすはありません", "てれびはありますでもいすはありません"])],
+      particles: [
+        { before: "{部屋|へや}は{古|ふる}いです", after: "、{広|ひろ}いです。", en: "The room is old, but it's spacious.", target: "が", options: ["が", "と", "は", "から"],
+          wrong: { "と": "と joins nouns into a list; it doesn't mean “but”.", "は": "は marks a topic, not the join between two halves of a sentence.", "から": "After です, から means “because”: old, and SO spacious?" } },
+        { before: "テレビ", after: "ありますが、いすはありません。", en: "There's a TV, but there are no chairs.", target: "は", options: ["は", "が", "を", "に"],
+          accept: { "が": "Also grammatical. With は on both sides, though, the contrast is clearer: a TV, yes; chairs, no." },
+          wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "に": "に would make the TV the place." } }],
+      builds: [build("The room is old, but it's spacious.", ["{部屋|へや}は", "{古|ふる}いです", "が、", "{広|ひろ}いです"], { lastWhy: "“It's spacious” is the second half, after “but”.", before: [["a", "b", "The topic (部屋は) comes first."], ["b", "c", "が follows the first half of the sentence."]] }),
+        build("There's a TV, but there are no chairs.", ["テレビは", "ありますが、", "いすは", "ありません"], { lastWhy: "“There are none” is the second half, after “but”.", before: [["a", "b", "The thing (テレビは) comes before its verb."], ["b", "c", "The first half, up to が, comes before the second."]] })]
+    }),
+    gram("yo-ne", "〜ね・〜よ", "…, isn't it? / …, you know", {
+      note: "At the very end. ね shares something with your listener and expects a yes; よ tells them something they may not know.",
+      says: [s("{今日|きょう}はあたたかいですね。", "きょうはあたたかいですね", "It's warm today, isn't it?"), s("きれいな{部屋|へや}ですね。", "きれいなへやですね", "It's a beautiful room, isn't it?"),
+        s("あの{店|みせ}は{安|やす}いですよ。", "あのみせはやすいですよ", "That shop over there is cheap, you know."), s("{外|そと}にねこがいますよ。", "そとにねこがいますよ", "There's a cat outside, you know.")],
+      particles: [
+        { before: "{今日|きょう}はあたたかいです", after: "。", en: "It's warm today, isn't it?", target: "ね", options: ["ね", "よ", "が", "を"],
+          wrong: { "よ": "Grammatical, but it says “it's warm, you know”, as if they hadn't noticed. For “isn't it?”, ね.", "が": "が leaves the sentence hanging: “it's warm today, but …”.", "を": "を marks what a verb acts on; it can't end a sentence here." } },
+        { before: "あの{店|みせ}は{安|やす}いです", after: "。", en: "That shop over there is cheap, you know. (It's news to them.)", target: "よ", options: ["よ", "ね", "か", "を"],
+          wrong: { "ね": "Grammatical, but it says “it's cheap, isn't it?”, as if they already knew. For news, よ.", "か": "か would ask: “is that shop cheap?”.", "を": "を marks what a verb acts on; it can't end a sentence here." } }],
+      builds: [build("It's a beautiful room, isn't it?", ["きれいな", "{部屋|へや}", "です", "ね"], { lastWhy: "ね goes at the very end, after です.", before: [["a", "b", "きれいな comes straight before the noun it describes."], ["b", "c", "です follows the noun."]] }),
+        build("There's a cat outside, you know.", ["{外|そと}に", "ねこが", "います", "よ"], { lastWhy: "よ goes at the very end, after the verb.", before: [["a", "c", "The verb, います, comes after the place."], ["b", "c", "The verb, います, comes after what is there."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F3 = [
     lesson("3.1", "There is, there are", "Say what there is, and who, with あります and います; say where with に, and join things with と.",
@@ -321,7 +374,9 @@
     lesson("3.4", "Big, small, old, new", "Describe things with い-adjectives, before です and before a noun, and say they are not.",
       L34, ["w:大きい", "w:小さい", "w:新しい", "w:高い", "w:安い", "w:いい"]),
     lesson("3.5", "This quiet town", "Point out this, that or which thing with この・その・あの・どの, and describe a place with な-adjectives.",
-      L35, ["w:町", "w:山", "w:川", "w:海", "w:きれい", "w:しずか"])
+      L35, ["w:町", "w:山", "w:川", "w:海", "w:きれい", "w:しずか"]),
+    lesson("3.6", "What kind of room?", "Ask what something is like with どんな, set two facts against each other with が, and end a sentence with ね or よ.",
+      L36, ["w:家", "w:広い", "w:明るい", "w:白い", "w:黒い", "w:赤い"])
   ];
   J.addUnit("s1", { id: "F3", name: "Things and places", lessons: F3, checkpoint: "cp-F3",
     can: { R: "Read what is where in a room or a town, and a short description of a place.", L: "Catch where something is, whether there is any, and what a place is like.",
