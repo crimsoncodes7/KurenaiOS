@@ -278,7 +278,7 @@ string at = "E";
 while (parents[at].Length > 0) at = parents[at][0];
 Console.WriteLine(at);
 
-Console.WriteLine(parents["E"][1]);`, why: "Following the first parent each time goes E, D, B, A. The second line is E^2, the branch that was merged in." },
+Console.WriteLine(parents["E"][1]);`, why: "Following the first parent each time goes E, D, B, A. The second line is E^2, the branch that was merged in.", concepts: ["commit-graph"] },
         { id: "p2", src: C`Dictionary<string, string> branches = new() { ["main"] = "B", ["idea"] = "B" };
 string head = "idea";
 
@@ -287,7 +287,7 @@ branches[head] = "D";       // and another
 head = "main";              // git switch main
 branches[head] = "E";
 
-Console.WriteLine($"{branches["main"]} {branches["idea"]}");`, why: "Only the branch that HEAD names moves. Switching moves HEAD, and leaves both branches where they are." }
+Console.WriteLine($"{branches["main"]} {branches["idea"]}");`, why: "Only the branch that HEAD names moves. Switching moves HEAD, and leaves both branches where they are.", concepts: ["commit-graph"] }
       ]
     },
     flashcards: [
@@ -542,10 +542,10 @@ Console.WriteLine(Merge("width 6", "width 8", "width 8"));
 Console.WriteLine(Merge("width 6", "width 8", "width 7"));
 
 string Merge(string b, string o, string t) =>
-    o == t ? o : o == b ? t : t == b ? o : "conflict";`, why: "Only we changed it, then both made the same change, then both changed it in different ways." }
+    o == t ? o : o == b ? t : t == b ? o : "conflict";`, why: "Only we changed it, then both made the same change, then both changed it in different ways.", concepts: ["three-way-merge"] }
       ],
       fill: [
-        { id: "f1", prompt: "Take the side that changed. If both changed, and not in the same way, say so.", src: C`Console.WriteLine(Merge("Foxes 24", "Foxes 24", "Foxes 25"));
+        { id: "f1", q: "Take the side that changed. If both changed, and not in the same way, say so.", src: C`Console.WriteLine(Merge("Foxes 24", "Foxes 24", "Foxes 25"));
 Console.WriteLine(Merge("Bears 18", "Bears 19", "Bears 18"));
 
 string Merge(string b, string o, string t)
@@ -554,7 +554,7 @@ string Merge(string b, string o, string t)
     if (o == b) return @@;
     if (t == b) return @@;
     return "conflict";
-}`, answer: ["t", "o"], out: "Foxes 25\nBears 19", why: "If ours equals the base, we did nothing, so their version is the news, and the other way round." }
+}`, answer: ["t", "o"], out: "Foxes 25\nBears 19", why: "If ours equals the base, we did nothing, so their version is the news, and the other way round.", concepts: ["three-way-merge"] }
       ]
     },
     flashcards: [
@@ -601,6 +601,272 @@ string Merge(string b, string o, string t)
           ["In a stopped merge, take their whole version of " + f + ". Type the command.", "git restore --theirs " + f, ["^git (restore|checkout) --theirs (-- )?" + fe + "$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(f).join("a file").split(b).join("a branch")), params: [f, b], answer: q[1], accept: q[2], hint: "merge --abort · add means settled · diff --check · --no-ff · restore --ours or --theirs." };
+      } }
+  } });
+
+  /* ================================================================
+     D6.3 Rebase, and tidy commits
+     ================================================================ */
+  K.add({ concepts: {
+    "rebase": { name: "Rebase", lesson: "D6.3", about: "your commits made again on a new base, new ids, --continue and --abort, when never to" },
+    "tidy-commits": { name: "Tidy commits", lesson: "D6.3", about: "amend, fixup and autosquash, rebase -i, a push that replaces: --force-with-lease" }
+  } });
+
+  lesson("D6.3", {
+    notes: [
+      page("The problem it solves"),
+      "Aya's branch teaches Quiz night to add up a team's rounds. It works. Tomorrow Ben reads it, and this is what he will see:",
+      txt("git log --oneline main..", "d74b8e5 readme\n8170b22 oops\n7627675 wip\nfdd2247 Add up a team's rounds"),
+      { ul: [
+        "*wip*, *oops*, *readme*: true at the time, and no use to anyone else.",
+        "Worse, the program in `fdd2247` is wrong and `8170b22` mends it. Ben would find a bug that is already gone. In a year, `git blame` will answer *oops*.",
+        "And `main` has moved on since she began. She wants her work to start from **today's** `main`.",
+        "**Rebase** does both: it makes your commits again, somewhere else, or tidier. It is also the one everyday command that can harm other people's work, so the rule about **when** comes with it."
+      ] },
+      page("Core idea"),
+      txt("before: two commits each", "* 651e5a1 (main) Say how teams are ordered\n* 31f7516 Leave room for longer names\n| * 3daca52 (HEAD -> rounds) Use the rounds for the Owls\n| * 2d01e87 Add up a team's rounds\n|/  \n*   0cafb6a Merge branch 'joker'"),
+      txt("on rounds: git rebase main", "Successfully rebased and updated refs/heads/rounds.\n\n* 4d8f1c2 (HEAD -> rounds) Use the rounds for the Owls\n* 6d49b50 Add up a team's rounds\n* 651e5a1 (main) Say how teams are ordered\n* 31f7516 Leave room for longer names\n*   0cafb6a Merge branch 'joker'"),
+      hist(580, 215, {
+        "0cafb6a": [45, 60, [], "muted"], "31f7516": [150, 60, ["0cafb6a"], "good"], "651e5a1": [255, 60, ["31f7516"], "good"],
+        "6d49b50": [385, 60, ["651e5a1"], "accent2"], "4d8f1c2": [500, 60, ["6d49b50"], "accent2"],
+        "2d01e87": [150, 150, ["0cafb6a"], "muted"], "3daca52": [255, 150, ["2d01e87"], "muted"]
+      }, [["main", 255, 15, "651e5a1", "good"], ["rounds", 500, 15, "4d8f1c2", "accent2"]],
+      [["the old two: still stored, no longer named", 205, 195], ["the same changes, new commits", 442, 105]],
+      "Rebase copies. The two new commits hold the same changes, on top of main; the name rounds moves to the copy."),
+      { ul: [
+        "Git takes each of your commits, works out what it **changed**, and makes that change again on top of `main`, one by one.",
+        "The result has **new ids**. It must: a commit's id is made from its parent's too (D6.1), and the parent is another one now.",
+        "Now `main` can be brought up to `rounds` with a **fast-forward** (D6.2). The history is one line, as if Aya had started this morning."
+      ] },
+      { h: "Why the ids change: a toy" },
+      run("d6c-ids", "An id made from the message and the parent's id", C`string[] mine = ["Add up a team's rounds", "Use the rounds for the Owls"];
+
+Console.WriteLine("on the old main: " + Replay(mine, 4821));
+Console.WriteLine("on the new main: " + Replay(mine, 7093));
+
+string Replay(string[] messages, int parent)
+{
+    List<int> ids = [];
+    foreach (string message in messages)
+    {
+        parent = Id(message, parent);       // each one becomes the next one's parent
+        ids.Add(parent);
+    }
+    return string.Join(" -> ", ids);
+}
+
+int Id(string message, int parent)
+{
+    int id = parent;
+    foreach (char c in message) id = (id * 31 + c) % 10000;
+    return id;
+}`),
+      "The messages are the same, and so is their order. Only the starting point differs, and every id after it.",
+      page("Rules"),
+      call("key", "The one rule", [
+        "**Rebase only commits that nobody else has built on.** On your own branch, before review: as often as you like. On `main`, or on a branch two people work on: never."
+      ]),
+      { ul: [
+        "The reason is not manners. Your rebase makes **new** commits. Ben still has the old ones, and his work sits on them. Pitfalls shows what that looks like.",
+        "Start with nothing uncommitted. Git refuses otherwise."
+      ] },
+      { h: "A conflict on the way" },
+      "Rebase makes your commits one at a time, so it may stop at any of them.",
+      txt("git rebase main", "CONFLICT (content): Merge conflict in Program.cs\nerror: could not apply 5d5d4f3... Say what the number is\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\"."),
+      { ol: [
+        "Settle the file as in D6.2: both changes, no markers. Build.",
+        "`git add Program.cs`",
+        "`git rebase --continue`, and **not** `git commit`. Git goes on with the next commit."
+      ] },
+      txt("in a rebase, ours and theirs change places", "<<<<<<< HEAD\n    Console.WriteLine($\"{team,-8} {points}\");\n||||||| parent of 5d5d4f3 (Say what the number is)\n    Console.WriteLine($\"{team,-6} {points}\");\n=======\n    Console.WriteLine($\"{team,-6} {points} points\");\n>>>>>>> 5d5d4f3 (Say what the number is)"),
+      { ul: [
+        "Git stands on `main` and brings **your** commit to it. So the upper part, *ours*, is `main`, and *theirs* is your own work. Read the label after `>>>>>>>`: it names your commit.",
+        "`git rebase --abort` puts the branch back exactly as it was, at any point."
+      ] },
+      page("Variations"),
+      { h: "The last commit: amend" },
+      sh("a forgotten file, or a better message", "git add Rounds.cs\ngit commit --amend --no-edit            # put it into the last commit\ngit commit --amend -m \"Use the rounds for the Owls\""),
+      "This also makes a new commit in the old one's place. The one rule holds here too.",
+      { h: "An older commit: fixup" },
+      txt("the bug is in fdd2247; the mend belongs in it, not after it", "$ git add Rounds.cs\n$ git commit --fixup fdd2247\n[rounds 2bf8fae] fixup! Add up a team's rounds\n\n$ git rebase --autosquash main\nSuccessfully rebased and updated refs/heads/rounds.\n\n$ git log --oneline main..\n4dcadb4 wip\n3230f75 Add up a team's rounds"),
+      "`--fixup` writes a commit that says where it belongs. `--autosquash` puts it there. (Before Git 2.44 this needs `-i` as well: `git rebase -i --autosquash main`.)",
+      { h: "Everything: rebase -i" },
+      "`git rebase -i main` opens a list of your commits, **oldest first**, and waits. It is a plan: edit it, save it, close it.",
+      txt("Git's plan, and Aya's", "pick fdd2247 # Add up a team's rounds\npick 7627675 # wip\npick 8170b22 # oops\npick d74b8e5 # readme\n\npick fdd2247 # Add up a team's rounds\nfixup 8170b22 # oops\nreword 7627675 # wip\nreword d74b8e5 # readme"),
+      { table: { head: ["Word", "What happens to the commit"], rows: [
+        ["`pick`", "kept as it is"],
+        ["`reword`", "kept; Git stops and asks for a better message"],
+        ["`fixup`", "melted into the one **above**; its message is dropped"],
+        ["`squash`", "melted into the one above; you join the two messages"],
+        ["`edit`", "Git stops there, so you can change it or split it"],
+        ["`drop`, or no line at all", "**gone**"]
+      ] } },
+      txt("the same work, and a story Ben can read", "$ git log --oneline main..\n61516f2 Say how many rounds a quiz has\n0fd7375 Use the rounds for the Owls\nb7ece18 Add up a team's rounds\n\n$ git diff ORIG_HEAD --stat\n(nothing: not one character of the files is different)"),
+      { ul: [
+        "Moving a line moves the commit. `oops` went up, next to the commit it mends.",
+        "`ORIG_HEAD` is where your branch was before the rebase. An empty `git diff ORIG_HEAD` proves that you tidied the story and not the code. (After a rebase onto a **newer** `main`, that diff shows main's changes, of course.)",
+        "Older versions of Git leave out the `#`. Git opens your editor for this: in the nano editor save with Ctrl+O and leave with Ctrl+X, in vim type `:wq`. Rider needs neither."
+      ] },
+      { h: "Does every step build?" },
+      sh("run a command after each commit; stop at the first that fails", "git rebase -x \"dotnet build\" main"),
+      { h: "Your pull, without a merge" },
+      "`git pull --rebase` fetches, then puts **your** unpushed commits after everybody else's. That is safe by the rule: nobody has them yet. It saves the history a merge commit for every pull.",
+      { h: "Only some commits" },
+      { ul: [
+        "`git cherry-pick 80a9ce4` copies **one** commit onto the branch you are on: a mend made on a branch that `main` needs today.",
+        "`git rebase --onto main rounds sums` takes what `sums` has beyond `rounds`, and puts just that on `main`: for a branch that was started from the wrong place."
+      ] },
+      { h: "In Rider" },
+      { ul: [
+        "**Git → Rebase…** for the plain one. In the **Log**, right-click your oldest untidy commit → **Interactively Rebase from Here…**: the plan, with buttons, and drag to reorder.",
+        "In the Commit window, **Amend**. In the Log's menu, **Fixup** and **Squash Into** write the marked commits for you."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "The old commits are still in the repository; only the name moved. D6.4 brings them back.",
+        "For each commit Git makes a three-way merge (D6.2). The base is that commit's **parent**. That is why the middle part above said *parent of 5d5d4f3*.",
+        "While this runs, HEAD is detached (D6.1). The branch's name moves once, at the end, when everything has worked. So a rebase that stops has changed nothing you cannot leave.",
+        "A commit keeps two people and two dates: the **author** wrote the change, the **committer** made this commit. A rebase keeps the first and renews the second."
+      ] },
+      txt("git log -1 --format='%h%n author %an %ad%n commit %cn %cd'", "4d8f1c2\n author Aya Sato Tue Mar 10 18:10:00 2026 +0000\n commit Aya Sato Tue Mar 10 19:00:00 2026 +0000"),
+      page("Pitfalls"),
+      { h: "Rebased, although Ben had it" },
+      "Aya had pushed `rounds`, and Ben had put a commit of his own on it. She rebases, and pushes over the old branch. Ben pulls:",
+      txt("every one of Aya's commits, twice", "*   6f87c64 (HEAD -> rounds) Merge remote-tracking branch 'refs/remotes/origin/rounds' into rounds\n|\\  \n| * 9e51b8e (origin/rounds) Use the rounds for the Owls\n| * d753b6f Add up a team's rounds\n| * 651e5a1 (origin/main, origin/HEAD, main) Say how teams are ordered\n| * 31f7516 Leave room for longer names\n* | 84166cd Write down the round names\n* | 3daca52 Use the rounds for the Owls\n* | 2d01e87 Add up a team's rounds\n|/  \n*   0cafb6a Merge branch 'joker'"),
+      { ul: [
+        "To Git, `3daca52` and `9e51b8e` are simply two commits. If Aya had also changed them, Ben would now have conflicts with a past that no longer exists.",
+        "**His way out:** back to before the merge, then `git rebase origin/rounds`. Git sees which changes are there already (`skipped previously applied commit 3daca52`) and moves only his own.",
+        "**The real cure:** she tells him first, or merges `main` into `rounds` and does not rebase at all."
+      ] },
+      { h: "The push after a rebase" },
+      txt("GitHub has the old commits, you have the new ones", " ! [rejected]        rounds -> rounds (non-fast-forward)\nerror: failed to push some refs to 'github.com:aya/quiz-night.git'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you want to integrate the remote changes,\nhint: use 'git pull' before pushing again."),
+      { ul: [
+        "**Do not follow this hint** after a rebase. A pull would bring the old commits back, beside the new ones.",
+        "On your **own** branch, replace it: `git push --force-with-lease`.",
+        "Never plain `--force`. It replaces whatever is there, also a commit Ben pushed a minute ago. *With lease* means: only if the branch is still as I last saw it."
+      ] },
+      txt("Ben had pushed; the lease saved his commit", " ! [rejected]        rounds -> rounds (stale info)"),
+      "But *as I last saw it* means your last **fetch**, and Rider can fetch by itself. `git push --force-with-lease --force-if-includes` is stricter: it also refuses if what you fetched was never part of your branch.",
+      { h: "git commit in the middle of a rebase" },
+      "Out of habit you type `git commit`, not `git rebase --continue`. That is allowed, but you are not finished. `git status` says *interactive rebase in progress* and what is left. Then `--continue`.",
+      { h: "The same conflict, commit after commit" },
+      { ul: [
+        "Five commits that all change one line can stop five times. Either join them first (`rebase -i`, against where you started), or give up and **merge**: one conflict, once.",
+        "`git config --global rerere.enabled true` makes Git remember how you settled a conflict and do the same when it meets it again."
+      ] },
+      page("Choosing"),
+      { table: { head: ["", "Merge", "Rebase"], rows: [
+        ["the history says", "what happened, forks and all", "a clean story, in one line"],
+        ["the old commits", "stay as they are", "are replaced by copies"],
+        ["conflicts", "all at once", "one commit at a time"],
+        ["on a branch others use", "**yes**", "**never**"],
+        ["on your own, before review", "fine", "fine, and tidier"]
+      ] } },
+      { ul: [
+        "Teams choose one and write it down. A usual choice: **rebase your own branch, merge into main**.",
+        "If you are not sure, merge. Nobody ever lost work through a merge commit too many."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** D6.1 ids and parents; D6.2 conflicts, ours and theirs.",
+        "**Next:** D6.4 undoes a rebase that went wrong. D6.5's *Squash and merge* button is `fixup` for a whole branch."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "One commit, one idea, and the program builds at each. Test: can you say it in one line without *and*?",
+        "Commit as untidily as you like while you work. Tidy **once**, just before you ask for a review.",
+        "A message's first line completes *this commit will…*: *Add up a team's rounds*. Keep it to about 50 characters. Then an empty line, and **why**, if the change does not say so itself.",
+        "Once somebody has reviewed your commits, add new ones. They want to read only what is new."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Move it.** In a practice repository: two commits on a branch, one on `main`, then `git rebase main`. Draw the graph before and after, ids included.",
+        "**Tidy it.** Make four commits as untidy as Aya's. With `git rebase -i main`, turn them into two. Prove with `git diff ORIG_HEAD` that no file changed.",
+        "**Stop it.** Make the rebase conflict, look at `git status`, and `--abort`. Is everything as before?"
+      ] },
+      page("Quick reference"),
+      sh("yours alone: tidy freely", "git commit --amend --no-edit          # add to the last commit\ngit commit --fixup id                 # belongs in an older one\ngit rebase --autosquash main          # put the fixups in place\ngit rebase -i main                    # the whole plan by hand\ngit rebase main                       # start from today's main\ngit add file && git rebase --continue # after a conflict\ngit rebase --abort                    # as if nothing had happened\ngit push --force-with-lease           # replace your own pushed branch\ngit cherry-pick id                    # copy one commit here"),
+      { ul: [
+        "Rebase makes copies with new ids. The old ones lose their name.",
+        "Only commits nobody else has built on.",
+        "In a rebase, *ours* is the branch you move onto."
+      ] },
+      { table: { head: ["Message", "Means"], rows: [
+        ["could not apply 5d5d4f3", "a conflict in that commit: settle, add, `--continue`"],
+        ["interactive rebase in progress", "you are in the middle of one"],
+        ["non-fast-forward, after a rebase", "`--force-with-lease`, if the branch is yours alone"],
+        ["stale info", "somebody pushed since you last fetched: look first"],
+        ["skipped previously applied commit", "that change is there already"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`List<string> plan = ["pick Add rounds", "fixup oops", "pick Use rounds", "drop try it in red", "fixup typo"];
+List<string> history = [];
+
+foreach (string line in plan)
+{
+    string word = line.Split(' ')[0];
+    if (word == "pick") history.Add(line.Substring(5));
+    if (word == "fixup") history[^1] += "*";        // melted into the one above
+}
+Console.WriteLine(string.Join(", ", history));`, why: "Two picks make two commits. Each fixup goes into the last commit that was kept, and drop leaves nothing.", concepts: ["tidy-commits"] },
+        { id: "p2", src: C`string onto = "main";
+List<string> branch = ["C", "D"];
+List<string> old = new(branch);
+
+for (int i = 0; i < branch.Count; i++)
+{
+    branch[i] = branch[i] + "'";        // the same change, a new commit
+    Console.WriteLine($"{branch[i]} has the parent {(i == 0 ? onto : branch[i - 1])}");
+}
+Console.WriteLine(string.Join(" ", old));`, why: "The first copy sits on main and the second on the first copy. The old commits still exist, unchanged.", concepts: ["rebase"] }
+      ]
+    },
+    flashcards: [
+      ["What does git rebase main do to your branch?", "Makes each of your commits again on top of main, with new ids, and moves the branch's name to the copies."],
+      ["When must you not rebase commits?", "When somebody else has built on them. Their work sits on the old commits, which your rebase replaces."],
+      ["You settled a conflict in a rebase. What do you type next?", "git add the file, then git rebase --continue. Not git commit."],
+      ["In a rebase, which side of a conflict is \"ours\"?", "The branch you are moving onto, such as main. Your own commit is \"theirs\"."],
+      ["What does fixup do in git rebase -i?", "Melts the commit into the one above it and drops its message."],
+      ["How do you add a forgotten file to the last commit?", "git add it, then git commit --amend --no-edit. If it is not pushed yet, or the branch is yours alone."],
+      ["Why --force-with-lease and not --force?", "It replaces the remote branch only if that is still as you last saw it, so a colleague's new commit survives."],
+      ["What does git commit --fixup id prepare?", "A commit marked as belonging to an older one. git rebase --autosquash then puts it there."],
+      ["What does git cherry-pick do?", "Copies one commit's change onto the branch you are on, as a new commit."]
+    ],
+    quiz: [
+      { q: "After `git rebase main`, `git push` is rejected as *non-fast-forward*. Only you use this branch. What now?", opts: ["`git pull`, as the hint says, then push", "`git push --force-with-lease`", "delete the repository and clone again", "`git rebase main` once more"], ans: 1, why: "The remote still has the old commits; a pull would bring them back beside the copies." },
+      { q: "Which of these is safe to rebase?", opts: ["`main`, on a day when nobody is working", "a shared branch, if you push it quickly", "your branch, which nobody else has built on", "any branch that has no conflicts"], ans: 2, why: "Copies are harmless as long as no one's work stands on the originals." },
+      { q: "In `git rebase -i`, you change `pick 8170b22 oops` to `fixup` and leave it where it is, third of four. Where does its change go?", opts: ["into the second commit, just above it", "into the first commit of the list", "into the fourth commit, just below it", "nowhere, as fixup removes the change"], ans: 0, why: "It melts into the line above, so move the line first if it mends another commit." },
+      { q: "Why does a rebased commit get a new id, though its change is the same?", opts: ["Git numbers the commits of a branch again", "the message always has a mark added", "the files in it are stored again", "its parent is part of what the id is made from"], ans: 3, why: "The id is a hash of the whole commit, and the parent's id is written in it." },
+      { q: "You want `main`'s newest commits in a branch that Ben also commits to. Use…", opts: ["`git rebase main`, then a forced push", "`git merge main`, then an ordinary push", "`git cherry-pick main`, once a day", "`git commit --amend` with main's files"], ans: 1, why: "A merge adds a commit and replaces none, so Ben's work still stands on something real." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6a-rebase": { title: "Move your work", lesson: "D6.3", concepts: ["rebase"], kind: "command",
+      vary: function (r) {
+        var b = pick(r, ["rounds", "words", "faster-search"]), id = pick(r, ["80a9ce4", "7627675", "c7e56c1"]);
+        var q = pick(r, [
+          ["You are on " + b + ". Make its commits again on top of main. Type the command.", "git rebase main", ["^git rebase main$"]],
+          ["A rebase stopped at a conflict; you settled it and added the file. Type the next command.", "git rebase --continue", ["^git rebase --continue$"]],
+          ["Leave a rebase in the middle, with the branch as it was before. Type the command.", "git rebase --abort", ["^git rebase --abort$"]],
+          ["Copy only the commit " + id + " onto the branch you are on. Type the command.", "git cherry-pick " + id, ["^git cherry-pick " + id + "$"]],
+          ["Fetch, and put your unpushed commits after everybody else's, with no merge commit. Type the one command.", "git pull --rebase", ["^git pull (--rebase|-r)( origin main)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(b).join("a branch").split(id).join("one id")), params: [b, id], answer: q[1], accept: q[2], hint: "rebase main · --continue · --abort · cherry-pick id · pull --rebase." };
+      } },
+    "d6a-tidy": { title: "Tidy before review", lesson: "D6.3", concepts: ["tidy-commits"], kind: "command",
+      vary: function (r) {
+        var id = pick(r, ["fdd2247", "3230f75", "b7ece18"]);
+        var q = pick(r, [
+          ["You staged a forgotten file. Put it into the last commit and keep its message. Type the command.", "git commit --amend --no-edit", ["^git commit --amend --no-edit$", "^git commit --no-edit --amend$"]],
+          ["You staged a mend for the older commit " + id + ". Commit it, marked as belonging there. Type the command.", "git commit --fixup " + id, ["^git commit --fixup[ =]" + id + "$"]],
+          ["Open the plan of all your commits since main, to reorder, join and rename them. Type the command.", "git rebase -i main", ["^git rebase (-i|--interactive) main$"]],
+          ["In the plan of an interactive rebase: which word melts a commit into the one above and drops its message?", "fixup", ["^(f|fixup)$"]],
+          ["You rebased your own branch, which was pushed already. Replace it on the remote, but not if somebody else has pushed. Type the command.", "git push --force-with-lease", ["^git push --force-with-lease( --force-if-includes)?( origin( [\\w-]+)?)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(id).join("one id")), params: [id], answer: q[1], accept: q[2], hint: "commit --amend · commit --fixup id · rebase -i · pick, reword, fixup, squash, drop · a push with a lease." };
       } }
   } });
 
