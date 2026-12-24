@@ -345,7 +345,440 @@ class Lift
     }
 }
 
-enum Doors { Closed, Open }` }
+enum Doors { Closed, Open }` },
+
+    /* ================================================================
+       Unit 8 · Interfaces and inheritance
+       ================================================================ */
+    "k-u8-boats": { unit: "U8", lesson: "8.6", kind: "refactor", title: "A class for each boat", tier: "core", minutes: 25,
+      concepts: ["polymorphism", "abstract-class"], requires: ["virtual-override", "inheritance"],
+      statement: ["A park hires out boats on its lake. Each line is `KIND HOURS` (whole hours, 1 or more), and the starter prints the price, the seats and any advice. It works, but `Price`, `Seats` and `Advice` each ask again what kind of boat it is, so a new kind of boat means finding and changing three methods. Refactor it:", { ol: [
+        "Keep the output exactly the same, including the line for a kind the park does not have.",
+        "Write one base type for a boat (an abstract class or an interface) and one class for each kind. Each class holds its own price, seats and advice.",
+        "Decide what kind of boat it is in ONE place, where the object is made. Each kind's word, such as `\"canoe\"`, may appear at most twice in the program."
+      ] }],
+      starter: `decimal total = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    string kind = p[0];
+    int hours = int.Parse(p[1]);
+    if (Seats(kind) == 0)
+    {
+        Console.WriteLine($"no boat called {kind}");
+        continue;
+    }
+    decimal price = Price(kind, hours);
+    total += price;
+    Console.WriteLine($"{kind} for {hours} h: £{price:F2}, seats {Seats(kind)}{Advice(kind)}");
+}
+Console.WriteLine($"total £{total:F2}");
+
+static decimal Price(string kind, int hours)
+{
+    if (kind == "rowing") return 8m * hours;
+    else if (kind == "pedalo") return 12m + 9m * (hours - 1);
+    else if (kind == "canoe")
+    {
+        decimal price = 6.50m * hours;
+        return price > 25m ? 25m : price;
+    }
+    else return 0m;
+}
+
+static int Seats(string kind)
+{
+    if (kind == "rowing") return 3;
+    else if (kind == "pedalo") return 4;
+    else if (kind == "canoe") return 2;
+    else return 0;
+}
+
+static string Advice(string kind)
+{
+    if (kind == "canoe") return ", wear a buoyancy aid";
+    else if (kind == "pedalo") return ", stay inside the buoys";
+    else return "";
+}
+`,
+      examples: [{ stdin: "rowing 2\npedalo 3\ncanoe 1", out: "rowing for 2 h: £16.00, seats 3\npedalo for 3 h: £30.00, seats 4, stay inside the buoys\ncanoe for 1 h: £6.50, seats 2, wear a buoyancy aid\ntotal £52.50" }, { stdin: "kayak 2\ncanoe 4", out: "no boat called kayak\ncanoe for 4 h: £25.00, seats 2, wear a buoyancy aid\ntotal £25.00" }],
+      hidden: [{ stdin: "", out: "total £0.00" }, { stdin: "canoe 3\ncanoe 5\npedalo 1", out: "canoe for 3 h: £19.50, seats 2, wear a buoyancy aid\ncanoe for 5 h: £25.00, seats 2, wear a buoyancy aid\npedalo for 1 h: £12.00, seats 4, stay inside the buoys\ntotal £56.50" }, { stdin: "Rowing 1\nrowing 1\nyacht 9\nrowing 6", out: "no boat called Rowing\nrowing for 1 h: £8.00, seats 3\nno boat called yacht\nrowing for 6 h: £48.00, seats 3\ntotal £56.00" }],
+      rules: [uses(/\babstract\s+(?:class|record)\b|\binterface\s+\w+/, "Write a base type for a boat: an abstract class or an interface.", "base"),
+        { id: "one-place", test: function (s) { var b = String(s || "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " "); return ["rowing", "pedalo", "canoe"].every(function (k) { return b.split("\"" + k + "\"").length <= 3; }); }, msg: "Ask what kind of boat it is in one place only: each kind's word at most twice in the program." }],
+      hints: ["Everything the three methods answer becomes a member of the base type: a Price for a number of hours, Seats, and Advice. Most boats give no advice, so that one can be virtual with an empty answer.",
+        "class Canoe : Boat then overrides them: its own price rule with the £25 limit, 2 seats and its own advice. The program never asks for the kind again.",
+        "Boat? boat = p[0] switch { \"rowing\" => new Rowing(), \"pedalo\" => new Pedalo(), \"canoe\" => new Canoe(), _ => null }; — null is the kind the park does not have."],
+      answer: `decimal total = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    int hours = int.Parse(p[1]);
+    Boat? boat = p[0] switch
+    {
+        "rowing" => new Rowing(),
+        "pedalo" => new Pedalo(),
+        "canoe" => new Canoe(),
+        _ => null
+    };
+    if (boat is null)
+    {
+        Console.WriteLine($"no boat called {p[0]}");
+        continue;
+    }
+    decimal price = boat.Price(hours);
+    total += price;
+    Console.WriteLine($"{p[0]} for {hours} h: £{price:F2}, seats {boat.Seats}{boat.Advice}");
+}
+Console.WriteLine($"total £{total:F2}");
+
+abstract class Boat
+{
+    public abstract int Seats { get; }
+    public abstract decimal Price(int hours);
+    public virtual string Advice => "";
+}
+
+class Rowing : Boat
+{
+    public override int Seats => 3;
+    public override decimal Price(int hours) => 8m * hours;
+}
+
+class Pedalo : Boat
+{
+    public override int Seats => 4;
+    public override decimal Price(int hours) => 12m + 9m * (hours - 1);
+    public override string Advice => ", stay inside the buoys";
+}
+
+class Canoe : Boat
+{
+    public override int Seats => 2;
+    public override decimal Price(int hours) => Math.Min(6.50m * hours, 25m);
+    public override string Advice => ", wear a buoyancy aid";
+}` },
+
+    "k-u8-vet": { unit: "U8", lesson: "8.4", kind: "algorithm", title: "The vet's waiting room", tier: "core", minutes: 25,
+      concepts: ["icomparable", "interfaces"], requires: ["ctor", "properties"],
+      statement: ["A vet sees the most urgent animal first, whoever came in first. Urgency is a whole number from 1 (the most urgent) to 5. Animals of equal urgency are seen in the order they ARRIVED. Read one command a line until the end:", { ol: [
+        "Write `Patient : IComparable<Patient>`. Its `CompareTo` alone decides the order, so the program never compares two patients itself.",
+        "`arrive NAME U` adds an animal (every name is different) and prints nothing. `worse NAME U` gives an animal that is waiting a new urgency, and it keeps its place in the order of arrival.",
+        "`next` prints `now seeing NAME` and that animal leaves the room, or `nobody waiting`.",
+        "At the end print `still waiting: A, B`, in the order they would be seen, or `still waiting: none`."
+      ] }],
+      starter: `var room = new List<Patient>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class Patient
+{
+}
+`,
+      examples: [{ stdin: "arrive Rex 3\narrive Tibbles 1\narrive Bun 3\nnext\nnext", out: "now seeing Tibbles\nnow seeing Rex\nstill waiting: Bun" }, { stdin: "arrive Rex 4\narrive Bun 2\nworse Rex 2\nnext\nnext\nnext", out: "now seeing Rex\nnow seeing Bun\nnobody waiting\nstill waiting: none" }],
+      hidden: [{ stdin: "", out: "still waiting: none" }, { stdin: "next\narrive Zed 5\narrive Ada 5\narrive Moss 5\nnext\nnext\narrive Bo 2", out: "nobody waiting\nnow seeing Zed\nnow seeing Ada\nstill waiting: Bo, Moss" }, { stdin: "arrive a 2\narrive b 1\narrive c 3\nnext\nworse c 1\nworse a 1\narrive d 1", out: "now seeing b\nstill waiting: a, c, d" }, { stdin: "arrive t 3\narrive s 2\narrive r 3\narrive q 2\narrive p 3\narrive o 2\narrive n 3\narrive m 2\narrive l 3\narrive k 2\narrive j 3\narrive i 2\narrive h 3\narrive g 2\narrive f 3\narrive e 2\narrive d 3\narrive c 2\narrive b 3\narrive a 2\nnext", out: "now seeing s\nstill waiting: q, o, m, k, i, g, e, c, a, t, r, p, n, l, j, h, f, d, b" }],
+      rules: [uses(/:\s*IComparable\s*<\s*Patient\s*>/, "Let Patient implement IComparable<Patient>.", "icomparable"),
+        bans(/\b(?:OrderBy|OrderByDescending|PriorityQueue)\b/, "Let CompareTo decide the order: no OrderBy and no PriorityQueue.", "no-orderby")],
+      hints: ["The name and the urgency are not enough to put two equal animals in order. Give each patient one more number when it is made: how many arrived before it.",
+        "CompareTo compares the urgency first, and only when that comes out as 0 compares the arrival numbers. A smaller number comes first in both.",
+        "int c = Urgency.CompareTo(other.Urgency); return c != 0 ? c : Arrived.CompareTo(other.Arrived); — call room.Sort() before you take room[0], and once more before the last line."],
+      answer: `var room = new List<Patient>();
+int arrivals = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "arrive")
+    {
+        room.Add(new Patient(p[1], int.Parse(p[2]), arrivals));
+        arrivals++;
+    }
+    else if (p[0] == "worse")
+    {
+        foreach (var a in room)
+        {
+            if (a.Name == p[1]) a.Urgency = int.Parse(p[2]);
+        }
+    }
+    else if (room.Count == 0) Console.WriteLine("nobody waiting");
+    else
+    {
+        room.Sort();
+        Console.WriteLine($"now seeing {room[0].Name}");
+        room.RemoveAt(0);
+    }
+}
+room.Sort();
+var names = new List<string>();
+foreach (var a in room) names.Add(a.Name);
+Console.WriteLine($"still waiting: {(names.Count == 0 ? "none" : string.Join(", ", names))}");
+
+class Patient : IComparable<Patient>
+{
+    public string Name { get; }
+    public int Urgency { get; set; }
+    public int Arrived { get; }
+
+    public Patient(string name, int urgency, int arrived)
+    {
+        Name = name;
+        Urgency = urgency;
+        Arrived = arrived;
+    }
+
+    public int CompareTo(Patient? other)
+    {
+        if (other is null) return -1;
+        int c = Urgency.CompareTo(other.Urgency);
+        return c != 0 ? c : Arrived.CompareTo(other.Arrived);
+    }
+}` },
+
+    "k-u8-recipe": { unit: "U8", lesson: "8.9", kind: "algorithm", title: "Half as much again", tier: "stretch", minutes: 35,
+      concepts: ["operators", "structs"], requires: ["ctor", "properties"],
+      statement: ["A recipe measured in cups has to feed more people, or fewer. Decimals would lose the thirds, so work in exact fractions. The first line is the scale, `2` or `3/2`. Then each line until the end is `INGREDIENT AMOUNT`: one word and an amount of cups written `2`, `3/4` or `1 3/4`. Every number is above zero, and a top may be larger than its bottom, as in `6/4`:", { ol: [
+        "Write a struct `Fraction` that is always in its lowest terms, with the operators `+` and `*`. Use no `double`, `float` or `decimal`.",
+        "Its `ToString` writes a whole number as `2`, a fraction below one as `3/4` and anything else as `1 3/4`.",
+        "Print each ingredient once, in the order they first appeared, as `flour 2 5/8`: the sum of all its amounts, times the scale.",
+        "Last print `total: T cups`, the sum of the scaled amounts, or `total: 0 cups` when there were no ingredients."
+      ] }],
+      starter: `string scale = Console.ReadLine() ?? "1";
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+struct Fraction
+{
+}
+`,
+      examples: [{ stdin: "3/2\nflour 1 3/4\nsugar 3/4\noats 2", out: "flour 2 5/8\nsugar 1 1/8\noats 3\ntotal: 6 3/4 cups" }, { stdin: "1/2\nflour 1 1/3\nmilk 2/3\nflour 1/3", out: "flour 5/6\nmilk 1/3\ntotal: 1 1/6 cups" }],
+      hidden: [{ stdin: "4", out: "total: 0 cups" }, { stdin: "1\nrice 6/4\nstock 10/5\npeas 2/8", out: "rice 1 1/2\nstock 2\npeas 1/4\ntotal: 3 3/4 cups" }, { stdin: "2/3\noil 3/4\noil 3/4\nsalt 1/16\noil 1 1/2", out: "oil 2\nsalt 1/24\ntotal: 2 1/24 cups" }, { stdin: "7/3\nb 1/7\na 2/7\nb 1/7\na 1 1/7", out: "b 2/3\na 3 1/3\ntotal: 4 cups" }],
+      rules: [uses(/\boperator\s*\+/, "Write operator + for Fraction.", "plus"), uses(/\boperator\s*\*/, "Write operator * for Fraction.", "times"), uses(/\bstruct\s+Fraction\b/, "Make Fraction a struct.", "struct"), bans(/\b(?:double|float|decimal)\b/, "Exact fractions only: no double, float or decimal.", "exact")],
+      hints: ["Put the reducing in the constructor and nowhere else: divide the top and the bottom by their greatest common divisor. Then every Fraction is in lowest terms, whichever operator made it.",
+        "a/b + c/d is (a × d + c × b) / (b × d), and a/b × c/d is (a × c) / (b × d). An amount such as 1 3/4 is just new Fraction(1, 1) + new Fraction(3, 4).",
+        "In ToString: if (Bottom == 1) return $\"{Top}\"; if (Top < Bottom) return $\"{Top}/{Bottom}\"; return $\"{Top / Bottom} {Top % Bottom}/{Bottom}\"; — start the total at new Fraction(0, 1), whose divisor comes out as 1."],
+      answer: `Fraction scale = Fraction.Read(Console.ReadLine() ?? "1");
+var names = new List<string>();
+var amounts = new Dictionary<string, Fraction>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    Fraction amount = Fraction.Read(p[1]);
+    if (p.Length == 3) amount += Fraction.Read(p[2]);
+    if (amounts.ContainsKey(p[0])) amounts[p[0]] += amount;
+    else
+    {
+        names.Add(p[0]);
+        amounts[p[0]] = amount;
+    }
+}
+var total = new Fraction(0, 1);
+foreach (string name in names)
+{
+    Fraction scaled = amounts[name] * scale;
+    total += scaled;
+    Console.WriteLine($"{name} {scaled}");
+}
+Console.WriteLine($"total: {total} cups");
+
+readonly struct Fraction
+{
+    public int Top { get; }
+    public int Bottom { get; }
+
+    public Fraction(int top, int bottom)
+    {
+        int a = top, b = bottom;
+        while (b != 0) (a, b) = (b, a % b);
+        Top = top / a;
+        Bottom = bottom / a;
+    }
+
+    public static Fraction Read(string text)
+    {
+        string[] p = text.Split('/');
+        return new Fraction(int.Parse(p[0]), p.Length == 2 ? int.Parse(p[1]) : 1);
+    }
+
+    public static Fraction operator +(Fraction x, Fraction y) =>
+        new(x.Top * y.Bottom + y.Top * x.Bottom, x.Bottom * y.Bottom);
+
+    public static Fraction operator *(Fraction x, Fraction y) =>
+        new(x.Top * y.Top, x.Bottom * y.Bottom);
+
+    public override string ToString()
+    {
+        if (Bottom == 1) return $"{Top}";
+        if (Top < Bottom) return $"{Top}/{Bottom}";
+        return $"{Top / Bottom} {Top % Bottom}/{Bottom}";
+    }
+}` },
+
+    "k-u8-departures": { unit: "U8", lesson: "8.10", kind: "algorithm", title: "The departures board", tier: "core", minutes: 30,
+      concepts: ["patterns", "records"], requires: ["nullable-ops"],
+      statement: ["Print a station's departures board. Each line until the end is `HH:MM PLACE PLATFORM NEWS`. PLACE is one word. PLATFORM is a number, or `-` while nobody knows it. NEWS is `cancelled`, or `delayed` when nobody knows how long, or a whole number of minutes late (0 for on time). Read each line into a `record`:", { ol: [
+        "Choose the news to print with ONE switch expression over the record: `cancelled`; `delayed`; `on time` for 0 minutes; `expected HH:MM` for 1 to 29 minutes; `expected HH:MM, claim for the delay` for 30 or more. The time is the one on the timetable plus the minutes late, and after 23:59 comes 00:00.",
+        "Print each train as `HH:MM PLACE, platform P: NEWS`, or `HH:MM PLACE, platform not known: NEWS`. A cancelled train has no platform, even if one was given: `HH:MM PLACE: cancelled`.",
+        "Last print `T trains, C cancelled, L late`. A train is late when its news is `delayed` or 1 minute or more."
+      ] }],
+      starter: `string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+record Train(string Time, string Place);
+`,
+      examples: [{ stdin: "10:05 Leeds 4 0\n10:12 York - 7\n10:20 Hull 2 cancelled\n10:31 Crewe 1 delayed", out: "10:05 Leeds, platform 4: on time\n10:12 York, platform not known: expected 10:19\n10:20 Hull: cancelled\n10:31 Crewe, platform 1: delayed\n4 trains, 1 cancelled, 2 late" }, { stdin: "23:45 Derby 3 40", out: "23:45 Derby, platform 3: expected 00:25, claim for the delay\n1 trains, 0 cancelled, 1 late" }],
+      hidden: [{ stdin: "", out: "0 trains, 0 cancelled, 0 late" }, { stdin: "09:31 Bath 5 29\n09:30 Truro 5 30\n09:59 Diss 12 1", out: "09:31 Bath, platform 5: expected 10:00\n09:30 Truro, platform 5: expected 10:00, claim for the delay\n09:59 Diss, platform 12: expected 10:00\n3 trains, 0 cancelled, 3 late" }, { stdin: "06:00 Ely - cancelled\n06:10 Ely - delayed\n06:20 Ely - 0", out: "06:00 Ely: cancelled\n06:10 Ely, platform not known: delayed\n06:20 Ely, platform not known: on time\n3 trains, 1 cancelled, 1 late" }, { stdin: "23:59 Oban 1 1\n00:00 Fort-William 1 0\n22:10 Wick 2 130", out: "23:59 Oban, platform 1: expected 00:00\n00:00 Fort-William, platform 1: on time\n22:10 Wick, platform 2: expected 00:20, claim for the delay\n3 trains, 0 cancelled, 2 late" }],
+      rules: [uses(/\brecord\b/, "Read each line into a record.", "record"), uses(/\bswitch\s*\{/, "Choose the news with a switch expression.", "switch")],
+      hints: ["Give the record what the board needs to know: the time in minutes since midnight, the place, an int? for the platform, and the news. The news can stay as text beside an int? for the minutes late, which is null when it is not a number.",
+        "The arms run from top to bottom, so put cancelled and delayed first, then { Late: 0 }, then { Late: < 30 }, and let the last arm take the rest.",
+        "Expected time: int t = (train.Time + minutes) % (24 * 60); then $\"{t / 60:D2}:{t % 60:D2}\". Work out the platform part apart from the news, because a cancelled train leaves it out."],
+      answer: `int trains = 0, cancelled = 0, late = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    int? minutes = int.TryParse(p[3], out int m) ? m : null;
+    int? platform = int.TryParse(p[2], out int n) ? n : null;
+    var train = new Train(int.Parse(p[0][..2]) * 60 + int.Parse(p[0][3..]), p[1], platform, p[3], minutes);
+
+    string news = train switch
+    {
+        { News: "cancelled" } => "cancelled",
+        { News: "delayed" } => "delayed",
+        { Late: 0 } => "on time",
+        { Late: < 30 } => $"expected {Clock(train.Time + (train.Late ?? 0))}",
+        _ => $"expected {Clock(train.Time + (train.Late ?? 0))}, claim for the delay"
+    };
+    string where = train switch
+    {
+        { News: "cancelled" } => "",
+        { Platform: null } => ", platform not known",
+        _ => $", platform {train.Platform}"
+    };
+    Console.WriteLine($"{Clock(train.Time)} {train.Place}{where}: {news}");
+
+    trains++;
+    if (train is { News: "cancelled" }) cancelled++;
+    if (train is { News: "delayed" } or { Late: > 0 }) late++;
+}
+Console.WriteLine($"{trains} trains, {cancelled} cancelled, {late} late");
+
+static string Clock(int t) => $"{t / 60 % 24:D2}:{t % 60:D2}";
+
+record Train(int Time, string Place, int? Platform, string News, int? Late);` },
+
+    "k-u8-offers": { unit: "U8", lesson: "8.12", kind: "algorithm", title: "Offers that change by the hour", tier: "stretch", minutes: 35,
+      concepts: ["composition", "interfaces"], requires: ["polymorphism", "encapsulation"],
+      statement: ["A greengrocer changes the offers through the day, so an offer has to be a part that a product HOLDS and can swap, not a kind of product. Write an interface `IOffer` that works out the price of a quantity from the shelf price, and a class for each offer. Read one command a line until the end:", { ol: [
+        "`price ITEM P` puts an item on the shelf at £P each, with no offer. For an item already there it changes the price and keeps the offer.",
+        "`offer ITEM KIND` swaps the item's offer. KIND is `none`; `3for2` (of every three, one is free); `half` (every second one is half price, rounded DOWN to a whole penny); or `deal N P` (every full group of N costs £P, and the ones left over cost the shelf price).",
+        "`buy ITEM Q` (Q is 1 or more) prints `ITEM x Q: £C` with the offer of that moment. An `offer` or a `buy` for an item that is not on the shelf prints `no ITEM here`.",
+        "At the end print `to pay £T`."
+      ] }],
+      starter: `string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+interface IOffer
+{
+    decimal Cost(int quantity, decimal each);
+}
+`,
+      examples: [{ stdin: "price apples 0.40\nbuy apples 4\noffer apples 3for2\nbuy apples 4\nbuy pears 1", out: "apples x 4: £1.60\napples x 4: £1.20\nno pears here\nto pay £2.80" }, { stdin: "price melon 1.75\noffer melon half\nbuy melon 2\nbuy melon 3\noffer melon deal 2 3.00\nbuy melon 5", out: "melon x 2: £2.62\nmelon x 3: £4.37\nmelon x 5: £7.75\nto pay £14.74" }],
+      hidden: [{ stdin: "", out: "to pay £0.00" }, { stdin: "offer figs half\nprice figs 0.35\noffer figs half\nbuy figs 1\nbuy figs 5\noffer figs none\nbuy figs 2", out: "no figs here\nfigs x 1: £0.35\nfigs x 5: £1.39\nfigs x 2: £0.70\nto pay £2.44" }, { stdin: "price leeks 1.00\noffer leeks 3for2\nbuy leeks 2\nbuy leeks 3\nprice leeks 1.20\nbuy leeks 7", out: "leeks x 2: £2.00\nleeks x 3: £2.00\nleeks x 7: £6.00\nto pay £10.00" }, { stdin: "price a 0.50\nprice b 0.50\noffer a deal 3 1.00\nbuy a 2\nbuy a 3\nbuy a 8\nbuy b 3\nbuy A 1", out: "a x 2: £1.00\na x 3: £1.00\na x 8: £3.00\nb x 3: £1.50\nno A here\nto pay £6.50" }],
+      rules: [uses(/\binterface\s+IOffer\b/, "Write the interface IOffer.", "interface"), uses(/(?::|,)\s*IOffer\b/, "Write a class for each offer that implements IOffer.", "implements")],
+      hints: ["Four small classes, one interface. Only Deal needs a constructor, because it has its own N and P.",
+        "A Product has a Price and an Offer, both of which can change, and its Cost(q) only asks the part it holds: Offer.Cost(q, Price). The words 3for2 and half appear once, where the new offer is made.",
+        "3for2 charges for q - q / 3. Half price charges q - q / 2 at the full price and q / 2 at Math.Floor(each * 50) / 100. Deal is q / n * price + q % n * each."],
+      answer: `var shelf = new Dictionary<string, Product>();
+decimal total = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    shelf.TryGetValue(p[1], out Product? product);
+    if (p[0] == "price")
+    {
+        decimal price = decimal.Parse(p[2]);
+        if (product is null) shelf[p[1]] = new Product(price);
+        else product.Price = price;
+    }
+    else if (product is null) Console.WriteLine($"no {p[1]} here");
+    else if (p[0] == "offer")
+    {
+        product.Offer = p[2] switch
+        {
+            "3for2" => new ThreeForTwo(),
+            "half" => new SecondHalfPrice(),
+            "deal" => new Deal(int.Parse(p[3]), decimal.Parse(p[4])),
+            _ => new NoOffer()
+        };
+    }
+    else
+    {
+        int quantity = int.Parse(p[2]);
+        decimal cost = product.Cost(quantity);
+        total += cost;
+        Console.WriteLine($"{p[1]} x {quantity}: £{cost:F2}");
+    }
+}
+Console.WriteLine($"to pay £{total:F2}");
+
+interface IOffer
+{
+    decimal Cost(int quantity, decimal each);
+}
+
+class NoOffer : IOffer
+{
+    public decimal Cost(int quantity, decimal each) => quantity * each;
+}
+
+class ThreeForTwo : IOffer
+{
+    public decimal Cost(int quantity, decimal each) => (quantity - quantity / 3) * each;
+}
+
+class SecondHalfPrice : IOffer
+{
+    public decimal Cost(int quantity, decimal each)
+    {
+        int halves = quantity / 2;
+        return (quantity - halves) * each + halves * (Math.Floor(each * 50) / 100);
+    }
+}
+
+class Deal : IOffer
+{
+    private readonly int size;
+    private readonly decimal price;
+    public Deal(int size, decimal price)
+    {
+        this.size = size;
+        this.price = price;
+    }
+    public decimal Cost(int quantity, decimal each) => quantity / size * price + quantity % size * each;
+}
+
+class Product
+{
+    public decimal Price { get; set; }
+    public IOffer Offer { get; set; } = new NoOffer();
+    public Product(decimal price) => Price = price;
+    public decimal Cost(int quantity) => Offer.Cost(quantity, Price);
+}` }
 
   } });
 })();
