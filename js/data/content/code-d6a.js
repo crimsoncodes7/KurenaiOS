@@ -287,7 +287,18 @@ branches[head] = "D";       // and another
 head = "main";              // git switch main
 branches[head] = "E";
 
-Console.WriteLine($"{branches["main"]} {branches["idea"]}");`, why: "Only the branch that HEAD names moves. Switching moves HEAD, and leaves both branches where they are.", concepts: ["commit-graph"] }
+Console.WriteLine($"{branches["main"]} {branches["idea"]}");`, why: "Only the branch that HEAD names moves. Switching moves HEAD, and leaves both branches where they are.", concepts: ["commit-graph"] },
+        { id: "p3", src: C`// one line of a file, as each commit left it, oldest first
+string[] ids   = ["A", "B", "C", "D"];
+string[] lines = ["Print", "Print Sort", "Sort Print", "Print"];
+
+int before = 0;
+for (int i = 0; i < ids.Length; i++)
+{
+    int now = lines[i].Split("Sort").Length - 1;      // how often does Sort stand there?
+    if (now != before) Console.Write(ids[i] + " ");   // git log -S Sort
+    before = now;
+}`, why: "git log -S lists the commits that changed how often the text appears: B brought Sort in and D took it out. C only moved it.", concepts: ["git-log"] }
       ]
     },
     flashcards: [
@@ -554,7 +565,10 @@ string Merge(string b, string o, string t)
     if (o == b) return @@;
     if (t == b) return @@;
     return "conflict";
-}`, answer: ["t", "o"], out: "Foxes 25\nBears 19", why: "If ours equals the base, we did nothing, so their version is the news, and the other way round.", concepts: ["three-way-merge"] }
+}`, answer: ["t", "o"], out: "Foxes 25\nBears 19", why: "If ours equals the base, we did nothing, so their version is the news, and the other way round.", concepts: ["three-way-merge"] },
+        { id: "f2", q: "A conflict to settle. The base prints {team,-6} {points}. Ours prints {team,-8} {points}. Theirs prints {team,-6} {points} points. Fill the gap with the text that keeps both changes.", src: C`string team = "Foxes";
+int points = 24;
+Console.WriteLine($"@@");`, answer: "{team,-8} {points} points", out: "Foxes    24 points", why: "We made the name wider and they added a word. The settled line does both, and stands on neither side.", concepts: ["merge-conflicts"] }
       ]
     },
     flashcards: [
@@ -1179,7 +1193,7 @@ Console.WriteLine($"git reset --hard HEAD@{{{back}}} brings back {reflog[back][0
         "It is worth it alone too. The best reader of your code is you, a day later, looking at the change and nothing else."
       ] },
       page("Core idea"),
-      { fig: { w: 580, h: 170, items: [
+      { fig: { w: 580, h: 135, items: [
         { node: "I", at: [55, 50], t: "issue", shape: "round", w: 82, h: 36, c: "muted" },
         { node: "B", at: [165, 50], t: "branch", shape: "round", w: 82, h: 36, c: "accent2" },
         { node: "P", at: [285, 50], t: "pull request", shape: "round", w: 106, h: 36, c: "accent" },
