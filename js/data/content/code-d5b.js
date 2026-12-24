@@ -903,4 +903,431 @@ var oneOff = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => …));   /
       } }
   } });
 
+  /* ================================================================
+     D5.7 Real databases in tests
+     ================================================================ */
+  K.add({ concepts: {
+    "test-databases": { name: "Which database for a test", lesson: "D5.7", about: "EF's in-memory provider, SQLite in memory, the real server in a container" },
+    "clean-data": { name: "Clean data for every test", lesson: "D5.7", about: "a database each, a transaction rolled back, a new context to look with" }
+  } });
+
+  lesson("D5.7", {
+    notes: [
+      page("The problem it solves"),
+      "A tennis club's rule: one booking for each court each day. The table has a **unique index**, so the database itself refuses a second one. The code relies on that.",
+      cs("Club/ClubDb.cs", C`using Microsoft.EntityFrameworkCore;
+
+namespace Club;
+
+public class Member
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public required string Email { get; set; }
+}
+
+public class Booking
+{
+    public int Id { get; set; }
+    public int Court { get; set; }
+    public DateOnly Day { get; set; }
+    public int MemberId { get; set; }
+    public Member? Member { get; set; }
+}
+
+public class ClubDb(DbContextOptions<ClubDb> options) : DbContext(options)
+{
+    public DbSet<Member> Members => Set<Member>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.Entity<Member>().Property(m => m.Name).HasMaxLength(40);
+        model.Entity<Member>().HasIndex(m => m.Email).IsUnique();
+        model.Entity<Booking>().HasIndex(b => new { b.Court, b.Day }).IsUnique();   // one booking a court a day
+    }
+}`),
+      cs("Club/BookingDesk.cs: try to save, and see if the database allows it", C`using Microsoft.EntityFrameworkCore;
+
+namespace Club;
+
+public class BookingDesk(ClubDb db)
+{
+    /// <summary>Books the court. False when somebody has it that day.</summary>
+    public async Task<bool> BookAsync(int memberId, int court, DateOnly day)
+    {
+        db.Bookings.Add(new Booking { MemberId = memberId, Court = court, Day = day });
+        try { await db.SaveChangesAsync(); return true; }
+        catch (DbUpdateException) { return false; }
+    }
+
+    public Task<List<string>> PlayersAsync(DateOnly day) =>
+        db.Bookings.Where(b => b.Day == day).OrderBy(b => b.Court).Select(b => b.Member!.Name).ToListAsync();
+}`),
+      "Entity Framework Core has a provider for tests with a tempting name: *InMemory*. Here is the rule, tested on it.",
+      cs("right code, right test, wrong database", C`using Microsoft.EntityFrameworkCore;
+
+namespace Club.Tests;
+
+public class ProviderTests
+{
+    [Fact]
+    public async Task A_court_is_booked_once_a_day()
+    {
+        var options = new DbContextOptionsBuilder<ClubDb>().UseInMemoryDatabase("club").Options;
+        using var db = new ClubDb(options);
+        var desk = new BookingDesk(db);
+        var saturday = new DateOnly(2026, 5, 2);
+
+        Assert.True(await desk.BookAsync(memberId: 1, court: 1, saturday));
+        Assert.False(await desk.BookAsync(memberId: 2, court: 1, saturday));
+    }
+}`),
+      txt("the second booking was accepted", "Assert.False() Failure\nExpected: False\nActual:   True"),
+      { ul: [
+        "The provider is a set of lists. It has no unique index, so nobody refused.",
+        "This time the test was **red for no reason**. More often it is the other way round: green here, and broken on the real database.",
+        "A test of database code has to meet a database. The questions are which one, and how each test gets clean data."
+      ] },
+      page("Core idea"),
+      "**SQLite** (T1.9) is a real database in a library. Its data can live in memory, with no file and nothing to install.",
+      sh("the packages", "dotnet new classlib -o Club\ndotnet new xunit -o Club.Tests\ndotnet add Club.Tests reference Club\ndotnet add Club package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.16"),
+      cs("Club.Tests/TestDb.cs: a database for one test", C`using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace Club.Tests;
+
+/// <summary>A real, empty SQLite database that lives as long as this object.</summary>
+public sealed class TestDb : IDisposable
+{
+    private readonly SqliteConnection _connection = new("Data Source=:memory:");
+
+    public TestDb()
+    {
+        _connection.Open();                        // the database exists from here…
+        using ClubDb db = New();
+        db.Database.EnsureCreated();
+        db.Members.AddRange(
+            new Member { Name = "Aya", Email = "aya@club.test" },
+            new Member { Name = "Ben", Email = "ben@club.test" });
+        db.SaveChanges();
+    }
+
+    /// <summary>A new context on the same database, remembering nothing.</summary>
+    public ClubDb New() => new(new DbContextOptionsBuilder<ClubDb>().UseSqlite(_connection).Options);
+
+    public void Dispose() => _connection.Dispose();   // …to here
+}`),
+      cs("Club.Tests/BookingDeskTests.cs", C`namespace Club.Tests;
+
+public sealed class BookingDeskTests : IDisposable
+{
+    private static readonly DateOnly Saturday = new(2026, 5, 2);
+    private readonly TestDb _database = new();         // xUnit makes a new object of this class for each test
+
+    public void Dispose() => _database.Dispose();
+
+    [Fact]
+    public async Task A_court_is_booked_once_a_day()
+    {
+        using (ClubDb db = _database.New())
+            Assert.True(await new BookingDesk(db).BookAsync(memberId: 1, court: 1, Saturday));
+        using (ClubDb db = _database.New())
+            Assert.False(await new BookingDesk(db).BookAsync(memberId: 2, court: 1, Saturday));
+
+        using ClubDb look = _database.New();           // a third context: only what was really saved
+        Assert.Equal(["Aya"], await new BookingDesk(look).PlayersAsync(Saturday));
+    }
+
+    [Fact]
+    public async Task Somebody_who_is_not_a_member_cannot_book()
+    {
+        using ClubDb db = _database.New();
+        Assert.False(await new BookingDesk(db).BookAsync(memberId: 99, court: 1, Saturday));
+    }
+}`),
+      sh("run them", "dotnet test Club.Tests\n# Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2"),
+      { ul: [
+        "An in-memory SQLite database lives **as long as its connection is open**. So `TestDb` opens one, keeps it, and gives it to every context.",
+        "`EnsureCreated` builds the tables from your classes, with the index and the foreign key.",
+        "xUnit makes a **new object of the test class for every test** (10.2). A new object means a new `TestDb`, so each test starts with two members and no bookings.",
+        "The last lines look with a **new context**. The Pitfalls show why."
+      ] },
+      page("Rules"),
+      { h: "The same eight things, on both" },
+      { table: { head: ["In the test", "EF InMemory", "SQLite in memory"], rows: [
+        ["the same court twice", "saves both", "`UNIQUE constraint failed`"],
+        ["a booking for member 99", "saves it", "`FOREIGN KEY constraint failed`"],
+        ["a `Where` that calls your own C# method", "runs it", "*could not be translated*"],
+        ["`FromSql`, SQL written by hand", "throws", "works"],
+        ["`ExecuteDelete`", "throws", "works"],
+        ["a transaction", "throws, unless you silence the warning", "works, and rolls back"],
+        ["`null` in a required column", "refused", "refused"],
+        ["200 letters in a `HasMaxLength(40)`", "saves it", "**saves it**"]
+      ] } },
+      { ul: [
+        "Every cell was run with EF Core 10.0.16.",
+        "Rows 1 to 3 are the dangerous ones on the left: the test is green, and the program is wrong.",
+        "Microsoft's own advice for the InMemory provider in tests: discouraged, kept for old applications. For a list in place of a database, write a fake repository (D4.8). It is honest about being one.",
+        "Look at the last row. SQLite is a **real** database. It is still not **your** database, if yours is PostgreSQL or SQL Server."
+      ] },
+      { h: "Where SQLite differs from a server" },
+      { table: { head: ["", "SQLite", "PostgreSQL"], rows: [
+        ["a text longer than its column allows", "stored", "an error"],
+        ["`LIKE 'ay%'` on *Aya*", "matches: capitals do not matter for A to Z", "no match: they do"],
+        ["writers at the same moment", "one at a time", "many"],
+        ["migrations written for the other", "will often not run", "will often not run"]
+      ] } },
+      page("Variations"),
+      { h: "The real server, in a container" },
+      { ul: [
+        "A **container** is a program packed with all it needs, run apart from the rest of your machine. **Docker** is the usual tool that runs one.",
+        "**Testcontainers** is a library that starts such a container from your test, waits until the server answers, gives you its address and throws it away afterwards."
+      ] },
+      call("info", "This listing was compiled, not run", ["The machine these lessons were made on has no Docker. The code builds without a warning against Testcontainers 4.17.0 and Npgsql 10.0.4. Every other listing on this page was run."]),
+      sh("a test project of its own; you need Docker Desktop, or another Docker engine, running", "dotnet add Club.PgTests package Testcontainers.PostgreSql --version 4.17.0\ndotnet add Club.PgTests package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4"),
+      cs("Club.PgTests/PostgresTests.cs: one server for all, one database for each test", C`using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Testcontainers.PostgreSql;
+
+namespace Club.PgTests;
+
+/// <summary>One PostgreSQL server in a container, for every class in the collection.</summary>
+public sealed class Postgres : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine").Build();
+
+    public Task InitializeAsync() => _container.StartAsync();
+    public Task DisposeAsync() => _container.DisposeAsync().AsTask();
+
+    /// <summary>A database of its own for one test, on the shared server.</summary>
+    public async Task<ClubDb> NewDatabaseAsync()
+    {
+        var address = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            Database = $"test_{Guid.NewGuid():N}"
+        };
+        var db = new ClubDb(new DbContextOptionsBuilder<ClubDb>().UseNpgsql(address.ConnectionString).Options);
+        await db.Database.EnsureCreatedAsync();
+        return db;
+    }
+}
+
+[CollectionDefinition("postgres")]
+public class PostgresCollection : ICollectionFixture<Postgres>;
+
+[Collection("postgres")]
+public class NameTests(Postgres server)
+{
+    [Fact]
+    public async Task A_name_over_forty_characters_is_refused()
+    {
+        await using ClubDb db = await server.NewDatabaseAsync();
+        db.Members.Add(new Member { Name = new string('x', 41), Email = "long@club.test" });
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+}`),
+      { ul: [
+        "Starting a server takes far longer than one test, so a **collection fixture** starts it once for all the classes that name the collection.",
+        "Each test then makes a database with a new name on it. Nothing to clean, and no test sees another's rows.",
+        "**Name the version** (`postgres:18-alpine`), the same one you use for real. Without it you get whatever is newest that day."
+      ] },
+      txt("what it says when Docker is not running: this one was run", "DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured."),
+      { h: "Your whole API on a test database" },
+      cs("Club.ApiTests/DaysTests.cs: Program.cs says UseNpgsql, this test says SQLite", C`using Club;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Club.ApiTests;
+
+public class DaysTests
+{
+    [Fact]
+    public async Task An_empty_day_has_no_players()
+    {
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        await using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IDbContextOptionsConfiguration<ClubDb>>();     // forget UseNpgsql
+                services.AddDbContext<ClubDb>(options => options.UseSqlite(connection));
+            }));
+        using (IServiceScope scope = app.Services.CreateScope())
+            scope.ServiceProvider.GetRequiredService<ClubDb>().Database.EnsureCreated();
+
+        Assert.Equal("[]", await app.CreateClient().GetStringAsync("/days/2026-05-02"));
+    }
+}`),
+      { ul: [
+        "`AddDbContext` only adds. If you do not take the old choice out, both are there, and EF refuses to start (see the Pitfalls).",
+        "Better still, do not change the kind at all: leave `UseNpgsql` and give the app the **container's address** as its connection string (T1.28's `UseSetting`)."
+      ] },
+      { h: "Do the migrations work?" },
+      "`EnsureCreated` builds from your classes and never looks at your migrations (T1.14). The real database is built **only** by migrations. One test closes that gap.",
+      cs("Club.Tests/MigrationTests.cs", C`using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace Club.Tests;
+
+public class MigrationTests
+{
+    [Fact]
+    public async Task The_migrations_build_the_database_the_code_expects()
+    {
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        using var db = new ClubDb(new DbContextOptionsBuilder<ClubDb>().UseSqlite(connection).Options);
+
+        await db.Database.MigrateAsync();
+
+        Assert.Equal(0, await db.Members.CountAsync());
+    }
+}`),
+      txt("someone added a property and forgot the migration", "System.InvalidOperationException : An error was generated for warning 'Microsoft.EntityFrameworkCore.Migrations.PendingModelChangesWarning': The model for context 'ClubDb' has pending changes. Add a new migration before updating the database."),
+      { h: "Three ways to clean data" },
+      { table: { head: ["Way", "Good", "Watch for"], rows: [
+        ["a new database for each test", "nothing can leak; tests can run side by side", "making it must be cheap: SQLite in memory, or a new name on a shared server"],
+        ["a transaction, rolled back at the end", "quick, on one shared database", "the code must use the same connection, and must not commit by itself"],
+        ["delete the rows before each test", "works with anything", "the order: bookings before members; and tests cannot share it at the same time"]
+      ] } },
+      cs("the second way: nothing stays behind", "using ClubDb db = database.New();\nawait using var undo = await db.Database.BeginTransactionAsync();\nAssert.True(await new BookingDesk(db).BookAsync(memberId: 1, court: 1, Saturday));\nawait undo.RollbackAsync();                     // or only dispose it: not committed means undone"),
+      page("Under the hood"),
+      { ul: [
+        "A `DbContext` keeps every object it has loaded or added: the **change tracker** (T1.16). `Add` and a changed property touch only that memory. `SaveChanges` is the moment SQL is sent.",
+        "Ask the same context for member 1 again, and the query does go to the database, but EF then hands back **the object it already has**, with your unsaved changes in it.",
+        "So a context can tell you something the database does not know. That is what the third context in the test is for.",
+        "The database checks the unique index as it writes the row. EF turns the refusal into a `DbUpdateException`, and the database's own words are in its `InnerException`."
+      ] },
+      page("Pitfalls"),
+      { h: "The connection that closed" },
+      cs("each time EF closes the connection, the database is gone", "var options = new DbContextOptionsBuilder<ClubDb>().UseSqlite(\"Data Source=:memory:\").Options;\nusing var db = new ClubDb(options);\ndb.Database.EnsureCreated();\nint members = db.Members.Count();"),
+      txt("the tables were made, and lost", "Microsoft.Data.Sqlite.SqliteException : SQLite Error 1: 'no such table: Members'."),
+      "Give EF a `SqliteConnection` that **you** opened. EF leaves a connection alone if it was open already.",
+      { h: "Looking with the same context" },
+      cs("the code forgets SaveChanges, and the first check is green", C`static async Task RenameAsync(ClubDb db, int id, string name)
+{
+    Member member = await db.Members.SingleAsync(m => m.Id == id);
+    member.Name = name;                                    // and that is all
+}
+
+await RenameAsync(db, 1, "Aiko");
+Assert.Equal("Aiko", (await db.Members.SingleAsync(m => m.Id == 1)).Name);       // green
+using ClubDb look = database.New();
+Assert.Equal("Aiko", (await look.Members.SingleAsync(m => m.Id == 1)).Name);     // red`),
+      txt("the second check tells the truth", "Assert.Equal() Failure: Strings differ\n            ↓ (pos 1)\nExpected: \"Aiko\"\nActual:   \"Aya\"\n            ↑ (pos 1)"),
+      "One context to set up, one to act, **one to look**.",
+      { h: "Two providers at once" },
+      txt("AddDbContext a second time, without removing the first choice", "System.InvalidOperationException : Services for database providers 'Npgsql.EntityFrameworkCore.PostgreSQL', 'Microsoft.EntityFrameworkCore.Sqlite' have been registered in the service provider. Only a single database provider can be registered in a service provider."),
+      "Many pages on the web say to remove `DbContextOptions<ClubDb>`. We tried it on EF Core 10: the same error. What `UseNpgsql` left behind is an `IDbContextOptionsConfiguration<ClubDb>`, so remove that one.",
+      { h: "One database for every test" },
+      "A file called `test.db` that all tests share brings back every fault of shared data: the order matters, two classes write at once (*database is locked*), and yesterday's rows are still there. Make it new, or give it a new name.",
+      { h: "Testing SQLite when you ship something else" },
+      "Everything is green, and the first long name breaks the real site. If you ship on a server, keep a few tests on that server, for the parts that depend on it: lengths, text matching, dates, SQL by hand, two writers at once.",
+      page("Choosing"),
+      { table: { head: ["You test", "Use", "Because"], rows: [
+        ["a rule with no database in it", "no database", "nothing there can go wrong (D5.1)"],
+        ["code above a repository", "a fake repository (D4.8)", "quick, and it does not pretend to be SQL"],
+        ["queries, and you ship SQLite", "SQLite in memory", "the same engine"],
+        ["queries, and you ship a server", "that server, in a container", "only it has its own rules"],
+        ["the same, with no Docker at hand", "SQLite now, the container on the build server", "most faults now, the rest before release"],
+        ["anything", "EF InMemory: no", "it agrees to things no database allows"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** T1.8 transactions; T1.12 the `DbContext`, with SQLite in memory; T1.14 migrations; T1.16 tracking; T1.28 a database file for each API test; D4.8 one contract for a fake and a real store; D5.6 swapping one part.",
+        "**Next:** D5.8 asks why a test fails one time in ten. Shared data is the first suspect.",
+        "**The project:** *Test the Lending Library's API* needs clean data in every test."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Say in the test what data it needs. *Two members, no bookings* belongs in `TestDb`; *a court already taken* belongs in the test that is about it.",
+        "Test what the **database** decides (unique, foreign key, not null, order, `null`), because nothing else will.",
+        "Never point a test at a database that someone uses. Build the address in the test, so that it cannot come from a settings file.",
+        "Keep the container tests in a project of their own, so `dotnet test Club.Tests` works on a machine without Docker."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Build Club and its tests.** Change `TestDb` to the InMemory provider, and count which tests go red. Then put it back.",
+        "**Find a hole:** `BookAsync` answers *false* for a taken court and also for a member who does not exist. Write the test that shows the difference to a user, then look at `InnerException` to tell them apart.",
+        "**Migrations:** add one with `dotnet ef migrations add First`, write the migration test, add a property, and watch it go red."
+      ] },
+      page("Quick reference"),
+      cs("the shapes", C`// SQLite in memory: the connection is the database
+using var connection = new SqliteConnection("Data Source=:memory:");
+connection.Open();
+var options = new DbContextOptionsBuilder<ClubDb>().UseSqlite(connection).Options;
+using (var db = new ClubDb(options)) db.Database.EnsureCreated();     // or Migrate(), to test the migrations
+
+// in a WebApplicationFactory: take the old choice out first
+services.RemoveAll<IDbContextOptionsConfiguration<ClubDb>>();
+services.AddDbContext<ClubDb>(o => o.UseSqlite(connection));
+
+// the real server
+var server = new PostgreSqlBuilder("postgres:18-alpine").Build();
+await server.StartAsync();                                            // server.GetConnectionString()`),
+      { ul: [
+        "SQLite in memory: keep the connection open.",
+        "A new database for each test; a new context to look with.",
+        "Ship a server? Then some tests run on that server."
+      ] },
+      { table: { head: ["Message", "Means"], rows: [
+        ["no such table", "the in-memory connection closed, or nothing made the tables"],
+        ["UNIQUE constraint failed: Bookings.Court, Bookings.Day", "the database did its job"],
+        ["Services for database providers … have been registered", "remove `IDbContextOptionsConfiguration<T>` first"],
+        ["… has pending changes. Add a new migration …", "the classes and the migrations differ"],
+        ["Docker is either not running or misconfigured", "start Docker"]
+      ] } }
+    ],
+    flashcards: [
+      ["Why does Microsoft discourage EF Core's InMemory provider for tests?", "It is not a relational database: no unique indexes, no foreign keys, no SQL. Tests can pass on code that a real database refuses."],
+      ["How long does an in-memory SQLite database live?", "As long as its connection is open. Open one yourself and give that connection to every context."],
+      ["Why look at the result with a new DbContext?", "The old one hands back the object it is tracking, with changes that were perhaps never saved."],
+      ["Name three ways to give each test clean data.", "A new database for each test, a transaction that is rolled back, or deleting the rows first, children before parents."],
+      ["What does Testcontainers do?", "It starts a real server in a Docker container from your test, gives you its address, and removes it afterwards."],
+      ["Name two things PostgreSQL refuses or treats differently from SQLite.", "It refuses text longer than the column allows, and its LIKE minds capital letters. It also allows many writers at once."],
+      ["What does EnsureCreated not test?", "Your migrations. It builds the tables straight from the classes, but the real database is built by migrations."],
+      ["You swap UseNpgsql for UseSqlite in an API test. What must you remove first?", "The IDbContextOptionsConfiguration of your context, or EF finds two providers and refuses to start."]
+    ],
+    quiz: [
+      { q: "A test on EF's InMemory provider saves two bookings for one court and day, though the model has a unique index. Why?", opts: ["`SaveChanges` was called only once", "the provider has no unique indexes", "the index needs a migration first", "the second booking replaced the first"], ans: 1, why: "The provider keeps lists of objects and ignores what only a relational database enforces." },
+      { q: "`UseSqlite(\"Data Source=:memory:\")`, then `EnsureCreated()`, then a query: *no such table*. The cure:", opts: ["call `EnsureCreated()` twice", "add a migration for the table", "pass a connection that you opened and keep", "use `AsNoTracking()` on the query"], ans: 2, why: "The database ends when its connection closes, and EF closes a connection that it opened itself." },
+      { q: "You ship on PostgreSQL. Which fault can SQLite tests **not** show you?", opts: ["a name that is too long for its column", "a booking for a member who is not there", "two bookings of one court", "a query that EF cannot translate"], ans: 0, why: "SQLite stores text of any length, while PostgreSQL refuses it." },
+      { q: "A test changes a member, reads it back through the same `DbContext`, and is green. In real use the change is lost. What was missing?", opts: ["a foreign key between the two tables", "a transaction around the whole test", "a unique index on the member's name", "`SaveChanges`, and a new context to look"], ans: 3, why: "The tracked object had the new value; the database never did." },
+      { q: "Container tests take long to start. What is the usual answer?", opts: ["one container for each test method", "one container for all, one database for each test", "one database for all, with no cleaning", "the InMemory provider in their place"], ans: 1, why: "The slow part happens once, and tests still cannot see each other's rows." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d5b-databases": { title: "A database for a test", lesson: "D5.7", concepts: ["test-databases"], kind: "command",
+      vary: function (r) {
+        var t = pick(r, ["ClubDb", "LibraryDb", "ShopDb"]);
+        var q = pick(r, [
+          ["Type the SQLite connection string for a database that lives in memory.", "Data Source=:memory:", ["^\"?Data ?Source=:memory:;?\"?$"]],
+          ["Which method on db.Database builds the tables of a " + t + " straight from its classes?", "EnsureCreated", ["^(db\\.Database\\.)?EnsureCreated(Async)?(\\(\\))?;?$"]],
+          ["Which method on db.Database builds them by running the migrations?", "Migrate", ["^(db\\.Database\\.)?Migrate(Async)?(\\(\\))?;?$"]],
+          ["Write the line that takes the old provider out of services before you choose another for " + t + ".", "services.RemoveAll<IDbContextOptionsConfiguration<" + t + ">>();", ["^services\\.RemoveAll<IDbContextOptionsConfiguration<" + t + ">>\\(\\);?$"]],
+          ["Which library starts a real database server in Docker from a test (one word)?", "Testcontainers", ["^Testcontainers(\\.PostgreSql)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(t).join("your context")), params: [t], answer: q[1], accept: q[2], ci: true, hint: "Data Source=… · from the classes, or by the migrations · IDbContextOptionsConfiguration<T> · Test + containers." };
+      } },
+    "d5b-clean-data": { title: "Clean data every time", lesson: "D5.7", concepts: ["clean-data"], kind: "command",
+      vary: function (r) {
+        var p = pick(r, [["bookings", "members"], ["loans", "readers"], ["orders", "customers"]]), child = p[0], par = p[1], n = 3 + r(5);
+        var q = pick(r, [
+          ["Each of the " + child + " points at one of the " + par + ". You empty both tables before a test. Which goes first?", child, ["^(the )?" + child + "$"]],
+          ["You wrap a test in a transaction on db. Write the expression that begins it (async).", "await db.Database.BeginTransactionAsync()", ["^await db\\.Database\\.BeginTransactionAsync\\(\\);?$"]],
+          ["The transaction is in undo. Write the line that throws the test's changes away (async).", "await undo.RollbackAsync();", ["^await undo\\.(Rollback|Dispose)Async\\(\\);?$"]],
+          ["A test reads what it saved through the same context, and gets its own object back. Which part of EF keeps that object (two words)?", "change tracker", ["^(the )?change ?tracker$"]],
+          ["An xUnit test class has " + n + " [Fact] methods. How many objects of the class does one run make?", String(n), ["^" + n + "$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].replace(/\d+/, "some").split(child).join("rows").split(par).join("others")), params: [child], answer: q[1], accept: q[2], ci: true, hint: "Rows that point at others must go before them · BeginTransactionAsync · RollbackAsync · it tracks changes · a new object for every test." };
+      } }
+  } });
+
 })();
