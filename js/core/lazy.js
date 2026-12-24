@@ -299,6 +299,12 @@
          different figure). Only the topic-pack list waits. */
       X.index = stub(Object.assign({}, ex.index.l || {}), heavyMap(ex.index.h, "exam-index"), "KOS_EXAMS.index", null, { packs: [] });
     }
+    if (ex.reports && known["exam-index"] && !X.reports) {
+      X.reports = {};
+      Object.keys(ex.reports).forEach(function (pid) {
+        X.reports[pid] = stub({}, heavyMap(ex.reports[pid], "exam-index"), "KOS_EXAMS.reports." + pid, null, { notes: [], habits: [] });
+      });
+    }
     if (ex.deep && known["exams-deep"]) {
       X.deep = X.deep || {};
       Object.keys(ex.deep).forEach(function (pid) {
@@ -454,8 +460,8 @@
        that draw its pieces (1F: they left boot together) */
     anime: ["page-vaults"], seasonal: ["page-vaults"], books: ["page-vaults"], mangaka: ["page-vaults"],
     vn: ["page-vaults"], game: ["page-vaults"], wishlist: ["page-vaults"],
-    /* Creatives' pages (the Writing Desk, Drills, References, Sketch) and
-       its topic page; the space's router and nav stay at boot */
+    /* Creatives' desk, pages and topic page; the list of its pages the nav
+       draws (KOS.crPages) stays at boot, in data/creatives.js */
     creatives: ["page-creatives", "labs", "ink-ui"],
     /* the Labs page (1F, 20 Nov 2026: the labs left boot), and the labs
        it opens: a cold #/trace, #/oop or #/worked waits for the bundle
@@ -571,6 +577,14 @@
     need(["page-governor"]).then(function () {
       if (KOS.openShop !== openShop) KOS.openShop(sel); else KOS.show("governor", "shop");
     }, function () { KOS.show("governor", "shop"); });
+  };
+
+  /* one work of the Creatives portfolio, opened from search or a report
+     (modules/creatives.js, in page-creatives) */
+  var openWork = KOS.crOpenWork = function (wid) {
+    need(["page-creatives"]).then(function () {
+      if (KOS.crOpenWork !== openWork) KOS.crOpenWork(wid);
+    }, function () { if (KOS.ui && KOS.ui.toast) KOS.ui.toast("That piece could not open. Check the connection and try again.", true); });
   };
 
   /* the routine player (routineplayer.js, in page-player) opens only on

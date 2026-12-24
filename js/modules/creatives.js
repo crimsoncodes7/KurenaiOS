@@ -23,8 +23,6 @@
     return node;
   }
 
-  KOS.crPages = [["tracks", "Tracks"], ["write", "Writing"], ["drills", "Drills"], ["refs", "References"], ["log", "Practice Log"], ["portfolio", "Portfolio"]];
-
   /* a dialog through the one modal route (invariant 49) */
   function dialog(o) {
     var title = el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: o.title });

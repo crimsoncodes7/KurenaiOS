@@ -438,6 +438,10 @@
     }))
   };
   }
+  /* the space's pages, which the rail and the phone's bar list on every
+     page: here, because the pages themselves load on first use */
+  window.KOS = window.KOS || {};
+  window.KOS.crPages = [["tracks", "Tracks"], ["write", "Writing"], ["drills", "Drills"], ["refs", "References"], ["log", "Practice Log"], ["portfolio", "Portfolio"]];
   window.KOS_CR = { TRACKS: TRACKS, UNITS: UNITS, LESSONS: LESSONS, ART: ART, lesson: lesson, unit: unit, spine: spine };
   spine();
 })();

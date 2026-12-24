@@ -122,6 +122,7 @@
     "css/views/routines.css",
     "js/modules/routines.js",
     "js/modules/dayreview.js",
+    "js/modules/reviewchip.js",
     "js/modules/routineplayer.js",
     "js/modules/connections.js",
     "css/views/achievements.css",

@@ -1,4 +1,5 @@
-/* KOS.reviewSheet — Daily Review overlay (invariants 144–146; writes via owners). */
+/* The Daily Review overlay (invariants 144–146; writes via owners). It rides
+   the page-dayreview bundle; KOS.reviewSheet is reviewchip.js, at boot. */
 (function () {
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
@@ -18,7 +19,6 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function nowHm() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   function ui() { var s = store.state.ui; s.review = s.review && typeof s.review === "object" ? s.review : {}; return s.review; }
-  function peekUi() { return (store.state.ui && store.state.ui.review) || {}; }
   function muted(t) { return U().muted(t); }
   function stepName(s) { return s.id === "lastNight" && !s.first && !(s.routines || []).length && (s.yesterday || []).length ? "Yesterday, quickly" : s.id === "three" && s.folded ? "Three" : NAMES[s.id] || s.id; }
   function hue(sid) { return U().hue(sid); }
@@ -639,32 +639,7 @@
     return bar;
   }
   function mins(hm) { var p = String(hm).split(":"); return +p[0] * 60 + +p[1]; }
-  function placeControl(x, free, opts) {
-    opts = opts || {};
-    var day = opts.day || (R() ? R().routineDay() : KOS.srs.todayISO());
-    var placed = (KOS.calendar && KOS.calendar.eventsOn ? KOS.calendar.eventsOn(day) : []).filter(function (ev) {
-      if (ev.type !== "study") return false;
-      if (x.ref && x.ref.kind === "assignment" && ev.assignmentId != null) return String(ev.assignmentId) === String(x.ref.id);
-      return ev.title === x.title;
-    })[0] || null;
-    if (placed) return el("span", { class: "k-chip", "data-ui": opts.placedHook || "review.placed", text: "Placed " + placed.time });
-    var need = Math.min(90, x.estimateMins || 45);
-    var fits = (free || []).filter(function (b) { return b.mins >= Math.min(need, 25); });
-    if (!fits.length) return null;
-    var after = opts.onChange || repaint;
-    var btn = KOS.ui.menu({ label: "Place in a free block", className: "k-btn--sm", hint: "Make a study block", items: fits.map(function (b) {
-      var len = Math.min(need, b.mins), e = mins(b.from) + len;
-      return { label: b.from + "–" + pad(Math.floor(e / 60)) + ":" + pad(e % 60), hint: (U() ? U().hmText(b.mins) : b.mins + " m") + " free", onSelect: function () {
-        var ev = KOS.calendar.addEvent({ type: "study", title: x.title, date: day, time: b.from, durationMins: len, subject: x.subject || null,
-          assignmentId: x.ref && x.ref.kind === "assignment" ? x.ref.id : null });
-        if (!ev) { KOS.ui.toast("Couldn't place it.", true); return; }
-        KOS.ui.toast("Study block " + ev.time + " · " + x.title, false, { label: "Undo", run: function () { KOS.calendar.deleteEvent(ev.id); after(); } });
-        after();
-      } };
-    }) });
-    if (opts.hook) btn.setAttribute("data-ui", (btn.getAttribute("data-ui") ? btn.getAttribute("data-ui") + " " : "") + opts.hook);
-    return btn;
-  }
+  function placeControl(x, free, opts) { return KOS.reviewSheet.placeControl(x, free, Object.assign({ onChange: repaint }, opts)); }
   function placeRow(x, free) {
     var place = placeControl(x, free);
     return el("div", { class: "k-dr-place", "data-ui": "review.place-row" }, [U().bar(hue(x.subject)), el("div", { class: "k-rt-grow" }, [el("div", { class: "k-dr-row-t k-ellipsis", text: x.title }), muted(dueSub(x))]),
@@ -732,107 +707,7 @@
     ]);
   }
 
-  /* ================= the chip (33i) ================= */
-  var chipMount = null;
-  function chipState() {
-    if (!V().enabled()) return null;
-    var d = V().due();
-    if (!d) {
-      var p = V().recent();
-      return p ? { slot: p.slot, sub: p.state === "done" ? "· done" : "· skipped", past: true } : null;
-    }
-    var mini = peekUi().minimised;
-    var sub = mini && mini.slot === d.slot && mini.day === d.day ? "· " + Math.max(1, (open ? open.steps.length : 3) - mini.step) + " steps left"
-      : KOS.focus && KOS.focus.state && KOS.focus.state() !== "idle" ? "· after Focus" : "· ready";
-    if (mini && mini.slot === d.slot && mini.day === d.day) { var c = V().content(d.slot); sub = "· " + Math.max(1, c.steps.length - mini.step) + " steps left"; }
-    return { slot: d.slot, sub: sub };
-  }
-  function paintChip() {
-    if (!chipMount) {
-      var bell = document.getElementById("notify-mount");
-      if (!bell || !bell.parentNode) return;
-      chipMount = el("span", { class: "k-dr-chipmount", "data-ui": "review.chip-mount" });
-      bell.parentNode.insertBefore(chipMount, bell);
-    }
-    chipMount.innerHTML = "";
-    var c = chipState();
-    if (!c || open) return;
-    /* SH-12: the items name the review (the phone header hides the chip's
-       words), and a Skip can be undone */
-    var name = V().LABEL[c.slot], low = name.charAt(0).toLowerCase() + name.slice(1);
-    function redraw() { paintChip(); KOS.rerender({ background: "soft", changed: ["dayReview"] }); }
-    var btn = KOS.ui.menu({ label: name + " " + c.sub, className: "k-dr-chip", hint: name, items: c.past ? [
-      { label: "Open the " + low + " again", hint: "tick, pick or change anything in it", onSelect: function () { openSheet(c.slot); } }
-    ] : [
-      { label: (peekUi().minimised ? "Resume the " : "Open the ") + low, hint: c.sub.replace("· ", ""), onSelect: function () { openSheet(c.slot); } },
-      { label: "Skip the " + low, hint: "nothing else changes", onSelect: function () {
-        V().finish(c.slot, "skipped"); delete ui().minimised; store.save(); redraw();
-        KOS.ui.toast(name + " skipped.", false, { label: "Undo", run: function () { if (V().unskip(c.slot)) redraw(); } });
-      } }
-    ] });
-    if (c.past) KOS.ui.state(btn, "past", true);
-    btn.setAttribute("data-ui", (btn.getAttribute("data-ui") || "") + " review.chip");
-    btn.setAttribute("data-slot", c.slot);
-    btn.insertBefore(el("span", { class: "k-dr-chip-k", lang: "ja", "aria-hidden": "true", text: MARK[c.slot] }), btn.firstChild);
-    chipMount.appendChild(btn);
-  }
-
-  /* auto-open (inv. 145): first open in slot, never over Focus/dialogs/Exam Room */
-  var bootHash = null, held = {};        // reviews held to the chip this session (a deep link, Focus…)
-  function blocked() {
-    if (KOS.focus && KOS.focus.state && KOS.focus.state() !== "idle") return true;
-    if (KOS.ui.topDialog && KOS.ui.topDialog()) return true;
-    var h = location.hash || "";
-    if (/^#\/exams\/[^/]+\/room/.test(h)) return true;
-    if (bootHash && !/^#\/?(home)?$/.test(bootHash)) return true;
-    /* never auto-open over task views */
-    var nav = KOS.currentNav && KOS.currentNav();
-    if (nav && KOS.changes && KOS.changes.isTask(nav.viewId)) return true;
-    return false;
-  }
-  function maybeOpen() {
-    if (!V().enabled()) return;
-    paintChip();
-    var d = V().due();
-    if (!d || open) return;
-    if (!V().cfg().autoOpen) return;
-    /* wait for initial cloud sync copy */
-    if (!synced()) return;
-    /* auto-open only after at least one review has been opened */
-    var rec = store.state.dayReview;
-    if (!rec || !rec.days || !Object.keys(rec.days).length) return;
-    var seen = (peekUi().lastShown || {})[d.day + "|" + d.slot];
-    if (seen || peekUi().minimised || held[d.day + "|" + d.slot]) return;
-    if (blocked()) { held[d.day + "|" + d.slot] = true; return; }
-    openSheet(d.slot);
-  }
-  var waitedOut = false;
-  function synced() {
-    return waitedOut || !KOS.cloudsync || !KOS.cloudsync.awaiting || !KOS.cloudsync.awaiting();
-  }
-  /* sync change from another device/tab */
-  function onChange(changed, source) {
-    if (source === "local" || (changed && changed.indexOf("dayReview") === -1 && changed.indexOf("*") === -1)) return;
-    if (V().heal) V().heal();
-    if (open && !open.again && V().stateOf && V().stateOf(open.slot) === "done") {
-      close(true);
-      delete ui().minimised;
-      store.save();
-      KOS.ui.toast("That review was finished on another device.");
-    }
-    paintChip();
-    if (!open) setTimeout(maybeOpen, 0);
-  }
-  function start() {
-    bootHash = location.hash || "";
-    if (V().heal) V().heal();
-    if (KOS.changes && KOS.changes.on) KOS.changes.on(onChange);
-    setTimeout(function () { maybeOpen(); if (synced()) bootHash = null; }, 1500);
-    /* offline or slow: after 20 s the review stops waiting for the account */
-    setTimeout(function () { if (!waitedOut) { waitedOut = true; maybeOpen(); bootHash = null; } }, 20000);
-    setInterval(function () { if (!open) paintChip(); }, 30000);
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") setTimeout(maybeOpen, 600); });
-  }
-
-  KOS.reviewSheet = { open: openSheet, close: close, chip: paintChip, maybeOpen: maybeOpen, start: start, isOpen: function () { return !!open; }, slot: function () { return open && open.slot; }, placeControl: placeControl };
+  /* the chip, auto-open and KOS.reviewSheet itself are at boot, in reviewchip.js */
+  function paintChip() { KOS.reviewSheet.chip(); }
+  KOS.reviewSheet.mount({ open: openSheet, close: close, current: function () { return open; } });
 })();

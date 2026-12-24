@@ -245,7 +245,7 @@ step("C · SH-24/SH-39/SH-15/SH-45/SH-26: the shell's small things", async () =>
 
 /* ---------------- D ---------------- */
 step("D · SH-12: the chip's menu names the review and a Skip can be undone", async () => {
-  const src = read("js/modules/dayreview.js");
+  const src = read("js/modules/reviewchip.js");
   assert(/"Skip the " \+ low/.test(src) && /"Open the "/.test(src), "SH-12: the items name the review");
   assert(/label: "Undo", run: function \(\) \{ if \(V\(\)\.unskip/.test(src), "SH-12: Skip offers Undo");
   const V = K.dayReview;

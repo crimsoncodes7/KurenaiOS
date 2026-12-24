@@ -255,6 +255,12 @@ export async function build() {
     Object.keys(X.index).forEach((k) => { if (k !== "packs") light[k] = X.index[k]; });
     ix.exams.index = { l: light, h: "packs" };
   }
+  /* the examiner's reports: the papers that have one, and the fields each
+     holds, so a read of its notes before the bundle is in is a miss */
+  if (bundles["exam-index"] && X.reports) {
+    ix.exams.reports = {};
+    Object.keys(X.reports).forEach((pid) => { ix.exams.reports[pid] = Object.keys(X.reports[pid]).join(","); });
+  }
   if (bundles["exams-deep"]) {
     ix.exams.deep = {};
     Object.keys(X.deep || {}).forEach((pid) => {
