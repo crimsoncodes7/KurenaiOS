@@ -54,7 +54,7 @@
         "10.5 showed three lines of it. Here is the rest: what it does, where it lets a wrong test pass, and when not to use it."
       ] },
       page("Core idea"),
-      sh("a class library and its tests", "dotnet new classlib -o Courts\ndotnet new xunit -o Courts.Tests\ndotnet add Courts.Tests reference Courts\ndotnet add Courts.Tests package NSubstitute --version 6.2.0\ndotnet add Courts.Tests package NSubstitute.Analyzers.CSharp --version 1.0.17"),
+      sh("a class library and its tests", "dotnet new classlib -o Courts\ndotnet new xunit -o Courts.Tests\ndotnet add Courts.Tests reference Courts\ndotnet add Courts.Tests package NSubstitute --version 6.2.0\ndotnet add Courts.Tests package NSubstitute.Analyzers.CSharp --version 1.0.17\nrm Courts/Class1.cs Courts.Tests/UnitTest1.cs     # the templates' empty files"),
       cs("Courts/RainCheck.cs: a tennis club texts people when rain is likely", C`namespace Courts;
 
 public record Booking(string Phone, int Court, DateOnly Day);
@@ -202,7 +202,7 @@ catch (HttpRequestException e) { Console.WriteLine("await: " + e.Message); }
 public interface IForecast { Task<int> RainChanceAsync(int day); }`),
       txt("what it prints", "30 60 90 90\n40\nthe call itself is fine\nawait: no answer"),
       { ul: [
-        "With several values, each call takes the next one, and the last one repeats. That is how to test a retry: fail, fail, work.",
+        "With several values, each call takes the next one, and the last one repeats. A step may be a lambda that throws, and that is how to test a retry: `Returns(_ => throw new TimeoutException(), _ => 30)`.",
         "For an async method, `Returns(30)` is enough: NSubstitute wraps the value in a finished task.",
         "`ThrowsAsync` puts the exception **inside the task**, where a real `HttpClient` puts it. `Throws` would throw at the call, before any `await`."
       ] },
