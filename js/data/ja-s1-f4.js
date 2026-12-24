@@ -16,6 +16,13 @@
   /* “I …”: わたしは is usually dropped, and right when it is there */
   function me(sentence, alt) { var all = [sentence.kana].concat(alt || []); return also(sentence, all.concat(all.map(function (a) { return "わたしは" + a; }))); }
 
+  /* the same answers with the other word for a thing: なに / なん, アルバイト / バイト */
+  function swap(list, a, b) { return list.concat(list.map(function (x) { return x.replace(a, b); })); }
+  /* `parts` with one more piece, going home or to a place: いえに, うちに, いえへ, うちへ */
+  function home(parts, end, whose) {
+    return ["いえに", "うちに", "いえへ", "うちへ"].reduce(function (out, h) { return out.concat(ways(parts.concat([(whose || "") + h]), end)); }, []);
+  }
+
   /* the unit's verbs, for the forms to pick and to make */
   function g1(dict, kana, o) { var v = { dict: dict, kana: kana, cls: "godan" }; if (o) v.iku = true; return v; }
   function g2(dict, kana) { return { dict: dict, kana: kana, cls: "ichidan" }; }
@@ -48,7 +55,7 @@
         me(s("まんがを{読|よ}みます。", "まんがをよみます", "I read manga.")),
         me(s("コーヒーを{飲|の}みます。", "こーひーをのみます", "I drink coffee.")),
         me(s("おんがくを{聞|き}きます。", "おんがくをききます", "I listen to music.")),
-        me(s("{電話|でんわ}をします。", "でんわをします", "I'll make a phone call."), ["でんわします"])],
+        me(s("{電話|でんわ}をします。", "でんわをします", "I'll make a phone call."), ["でんわします", "でんわをかけます"])],
       conj: [form(TABERU, "masu", "I eat", "{食|た}べる"), form(NOMU, "masu", "I drink", "{飲|の}む"), form(MIRU, "masu", "I watch", "{見|み}る"), form(YOMU, "masu", "I read", "{読|よ}む"),
         form(KAKU, "masu", "I write", "{書|か}く"), form(KIKU, "masu", "I listen", "{聞|き}く"), form(SURU, "masu", "I do")],
       builds: [build("I read manga every day.", ["{毎日|まいにち}", "まんがを", "{読|よ}みます"], { lastWhy: "The verb, 読みます, comes last." }),
@@ -59,7 +66,7 @@
       says: [me(s("あした、テレビを{見|み}ます。", "あしたてれびをみます", "I'll watch TV tomorrow."), ways(["あした", "てれびを"], "みます").concat(["あしたはてれびをみます"])),
         s("あかりさんは{本|ほん}を{読|よ}みます。", "あかりさんはほんをよみます", "Akari reads books."),
         also(s("{肉|にく}を{食|た}べますか。", "にくをたべますか", "Do you eat meat?"), ["にくはたべますか"]),
-        also(s("はい、{食|た}べます。", "はいたべます", "Yes, I eat it."), ["はいわたしはたべます"]),
+        also(s("はい、{食|た}べます。", "はいたべます", "Yes, I do. (I eat it)"), ["はいわたしはたべます", "はいにくをたべます", "はいにくはたべます"]),
         s("{先生|せんせい}は{何|なに}を{飲|の}みますか。", "せんせいはなにをのみますか", "What does the teacher drink?")],
       particles: [
         { before: "あかりさん", after: "{本|ほん}を{読|よ}みます。", en: "Akari reads books.", target: "は", options: ["は", "が", "を", "の"],
@@ -157,8 +164,8 @@
   var IKU = g1("行く", "いく", true), KURU = { dict: "来る", kana: "くる", cls: "kuru" }, KAERU = g1("帰る", "かえる"), ARUKU = g1("歩く", "あるく");
   var L43 = [
     word("行く", "いく", ["go"], { ruby: "{行|い}く", note: G1 }),
-    word("来る", "くる", ["come"], { ruby: "{来|く}る", note: "the dictionary form · irregular: the kanji reads く here and き before ます" }),
-    word("帰る", "かえる", ["go home", "return", "go back", "come home", "come back"], { ruby: "{帰|かえ}る", note: "the dictionary form · group 1 (godan), though it ends in える" }),
+    word("来る", "くる", ["come"], { ruby: "{来|く}る", note: "the dictionary form · irregular" }),
+    word("帰る", "かえる", ["go home", "return", "go back", "come home", "come back"], { ruby: "{帰|かえ}る", note: "the dictionary form · group 1 (godan), against appearances" }),
     word("歩く", "あるく", ["walk"], { ruby: "{歩|ある}く", note: G1 }),
     word("自転車", "じてんしゃ", ["bicycle", "bike", "cycle"], { ruby: "{自転車|じてんしゃ}" }),
     word("会社", "かいしゃ", ["company", "office", "firm", "workplace"], { ruby: "{会社|かいしゃ}", note: "also the place you go to work" }),
@@ -173,8 +180,8 @@
     gram("iku-kuru", "行きます・来ます・帰ります", "go, come, go home", {
       note: "行く leaves here, 来る comes here, 帰る goes back to where you belong. 来る is irregular: 来ます is read きます. 帰る is group 1: 帰ります.",
       says: [also(s("あした{来|き}ますか。", "あしたきますか", "Are you coming tomorrow?"), ["あしたはきますか"]),
-        me(s("{今日|きょう}は{早|はや}く{帰|かえ}ります。", "きょうははやくかえります", "I'm going home early today."), ["きょうはやくかえります"]),
-        me(s("いつもおそく{帰|かえ}ります。", "いつもおそくかえります", "I always go home late.")),
+        me(s("{今日|きょう}は{早|はや}く{帰|かえ}ります。", "きょうははやくかえります", "I'm going home early today."), ["きょうはやくかえります"].concat(home(["はやく"], "かえります").reduce(function (out, a) { return out.concat(["きょうは" + a, "きょう" + a]); }, []))),
+        me(s("いつもおそく{帰|かえ}ります。", "いつもおそくかえります", "I always go home late."), home(["おそく"], "かえります").map(function (a) { return "いつも" + a; })),
         also(s("{先生|せんせい}は{今日|きょう}{来|き}ません。", "せんせいはきょうきません", "The teacher isn't coming today."), ["きょうせんせいはきません", "きょうはせんせいはきません", "せんせいはきょうはきません", "きょうはせんせいがきません"]),
         me(s("{毎朝|まいあさ}{駅|えき}まで{歩|ある}きます。", "まいあさえきまであるきます", "I walk to the station every morning."), ["えきまでまいあさあるきます"])],
       conj: [form(IKU, "masu", "I go", "{行|い}く"), form(KURU, "masu", "she comes", "{来|く}る"), form(KAERU, "masu", "I go home", "{帰|かえ}る"), form(ARUKU, "masu", "I walk", "{歩|ある}く"),
@@ -187,7 +194,7 @@
       says: [me(s("あした{東京|とうきょう}に{行|い}きます。", "あしたとうきょうにいきます", "I'm going to Tokyo tomorrow."), ["あしたとうきょうへいきます", "あしたはとうきょうにいきます", "あしたはとうきょうへいきます", "とうきょうにあしたいきます", "とうきょうへあしたいきます"]),
         me(s("{毎日|まいにち}{学校|がっこう}へ{行|い}きます。", "まいにちがっこうへいきます", "I go to school every day."), ["まいにちがっこうにいきます", "がっこうにまいにちいきます", "がっこうへまいにちいきます"]),
         also(s("どこへ{行|い}きますか。", "どこへいきますか", "Where are you going?"), ["どこにいきますか"]),
-        also(s("ともだちが{家|いえ}に{来|き}ます。", "ともだちがいえにきます", "A friend is coming to my house."), ["ともだちがいえへきます", "ともだちがうちにきます", "ともだちがうちへきます", "ともだちがわたしのいえにきます", "ともだちがわたしのうちにきます", "いえにともだちがきます", "うちにともだちがきます"]),
+        also(s("ともだちが{家|いえ}に{来|き}ます。", "ともだちがいえにきます", "A friend is coming to my house."), home(["ともだちが"], "きます").concat(home(["ともだちが"], "きます", "わたしの"))),
         me(s("{日曜日|にちようび}に{旅行|りょこう}に{行|い}きます。", "にちようびにりょこうにいきます", "I'm going on a trip on Sunday."), ["にちようびりょこうにいきます", "にちようびはりょこうにいきます", "にちようびにりょこうへいきます", "にちようびりょこうへいきます", "にちようびはりょこうへいきます"])],
       particles: [
         { before: "あした{東京|とうきょう}", after: "{行|い}きます。", en: "I'm going to Tokyo tomorrow.", target: "に", options: ["に", "へ", "で", "を"],
@@ -201,7 +208,7 @@
     gram("de-by", "〜で", "by … (how you travel)", {
       note: "で marks the means: バスで, by bus. On foot you simply walk: 歩きます, with まで for how far.",
       says: [me(s("{自転車|じてんしゃ}で{学校|がっこう}に{行|い}きます。", "じてんしゃでがっこうにいきます", "I go to school by bike."), ["じてんしゃでがっこうへいきます", "がっこうにじてんしゃでいきます", "がっこうへじてんしゃでいきます", "がっこうにはじてんしゃでいきます"]),
-        me(s("バスで{帰|かえ}ります。", "ばすでかえります", "I'll go home by bus."), ["ばすでいえにかえります", "ばすでうちにかえります", "ばすでいえへかえります"]),
+        me(s("バスで{帰|かえ}ります。", "ばすでかえります", "I'll go home by bus."), home(["ばすで"], "かえります")),
         s("{先生|せんせい}は{車|くるま}で{来|き}ます。", "せんせいはくるまできます", "The teacher comes by car."),
         me(s("でんしゃで{会社|かいしゃ}へ{行|い}きます。", "でんしゃでかいしゃへいきます", "I go to the office by train."), ["でんしゃでかいしゃにいきます", "かいしゃにでんしゃでいきます", "かいしゃへでんしゃでいきます"])],
       particles: [
@@ -216,10 +223,10 @@
       note: "何で asks for the means: 何で行きますか. It is read なにで, or なんで; but なんで is also “why?”, so なにで is never misunderstood.",
       says: [also(s("{何|なに}で{行|い}きますか。", "なにでいきますか", "How are you going to get there? (by what?)"), ["なんでいきますか"]),
         also(s("{毎日|まいにち}{何|なに}で{学校|がっこう}に{来|き}ますか。", "まいにちなにでがっこうにきますか", "How do you come to school every day?"),
-          ["まいにちなんでがっこうにきますか", "まいにちなにでがっこうへきますか", "まいにちなんでがっこうへきますか", "まいにちがっこうになにできますか", "まいにちがっこうへなにできますか", "まいにちがっこうになんできますか"]),
+          swap(["まいにちなにでがっこうにきますか", "まいにちなにでがっこうへきますか", "まいにちがっこうになにできますか", "まいにちがっこうへなにできますか"], "なにで", "なんで").concat(["なにでまいにちがっこうにきますか", "なにでまいにちがっこうへきますか"])),
         also(s("{先生|せんせい}は{何|なに}で{帰|かえ}りますか。", "せんせいはなにでかえりますか", "How does the teacher go home?"), ["せんせいはなんでかえりますか"]),
         also(s("{東京|とうきょう}まで{何|なに}で{行|い}きますか。", "とうきょうまでなにでいきますか", "How are you getting to Tokyo?"),
-          ["とうきょうまでなんでいきますか", "とうきょうになにでいきますか", "とうきょうへなにでいきますか", "なにでとうきょうにいきますか", "なにでとうきょうへいきますか", "なにでとうきょうまでいきますか", "とうきょうにはなにでいきますか"])],
+          ["とうきょうまでなんでいきますか", "とうきょうになにでいきますか", "とうきょうへなにでいきますか", "とうきょうになんでいきますか", "とうきょうへなんでいきますか", "なにでとうきょうにいきますか", "なにでとうきょうへいきますか", "なにでとうきょうまでいきますか", "とうきょうにはなにでいきますか"])],
       particles: [
         { before: "{先生|せんせい}は{何|なに}", after: "{帰|かえ}りますか。", en: "How does the teacher go home? (By bus? By train?)", target: "で", options: ["で", "を", "が", "も"],
           wrong: { "を": "を marks what a verb acts on; here you are asking about the means.", "が": "何が asks what it is that goes home.", "も": "何も needs a negative verb, and means “nothing”." } },
@@ -243,7 +250,7 @@
     word("レストラン", "れすとらん", ["restaurant"]),
     word("いっしょに", "いっしょに", ["together"], { note: "often written 一緒に" }),
     word("ひとりで", "ひとりで", ["alone", "by oneself", "by myself", "on my own", "by yourself", "on your own"], { note: "often written 一人で" }),
-    word("アルバイト", "あるばいと", ["part-time job", "part time job", "part-time work", "part time work"], { note: "バイト for short" }),
+    word("アルバイト", "あるばいと", ["part-time job", "part time job", "part-time work", "part time work"], { note: "a word from German", forms: [{ w: "アルバイト", r: "あるばいと" }, { w: "バイト", r: "ばいと" }] }),
     kanji("買", "か", "w:買う", ["buy"], "A net 罒 over a shell 貝. Shells were once money: a netful of them goes shopping."),
     kanji("待", "ま", "w:待つ", ["wait"], "The road 彳 beside a temple 寺: standing at the temple gate until someone comes."),
     kanji("図", "と", "w:図書館", ["plan", "drawing", "map"], "A frame 囗 with marks inside it: a plan. In 図書館 it reads と; elsewhere it is usually ず."),
@@ -254,7 +261,7 @@
         me(s("コンビニでおにぎりを{買|か}います。", "こんびにでおにぎりをかいます", "I'll buy a rice ball at the convenience store."), ways(["こんびにで", "おにぎりを"], "かいます")),
         me(s("{公園|こうえん}でおべんとうを{食|た}べます。", "こうえんでおべんとうをたべます", "I'll eat my packed lunch in the park."), ways(["こうえんで", "おべんとうを"], "たべます")),
         me(s("{土曜日|どようび}にカフェでアルバイトをします。", "どようびにかふぇであるばいとをします", "I work part-time at a café on Saturdays."),
-          ["どようびはかふぇであるばいとをします", "どようびかふぇであるばいとをします", "かふぇでどようびにあるばいとをします", "どようびにかふぇであるばいとします", "どようびはかふぇであるばいとします"]),
+          swap(["どようびにかふぇであるばいとをします", "どようびはかふぇであるばいとをします", "どようびかふぇであるばいとをします", "かふぇでどようびにあるばいとをします", "どようびにかふぇであるばいとします", "どようびはかふぇであるばいとします"], "あるばいと", "ばいと")),
         s("レストランで{何|なに}を{食|た}べますか。", "れすとらんでなにをたべますか", "What will you eat at the restaurant?")],
       particles: [
         { before: "{図書館|としょかん}", after: "{勉強|べんきょう}します。", en: "I study at the library.", target: "で", options: ["で", "に", "を", "が"],
@@ -282,7 +289,7 @@
     }),
     gram("dare-to", "だれと・どこで", "who with? where?", {
       note: "The question word keeps the particle that the answer will have: だれと行きますか — ともだちと行きます.",
-      says: [s("だれと{行|い}きますか。", "だれといきますか", "Who are you going with?"),
+      says: [also(s("だれと{行|い}きますか。", "だれといきますか", "Who are you going with?"), ["だれといっしょにいきますか"]),
         also(s("どこで{買|か}いますか。", "どこでかいますか", "Where will you buy it?"), ["それはどこでかいますか", "それをどこでかいますか"]),
         also(s("{土曜日|どようび}はどこで{遊|あそ}びますか。", "どようびはどこであそびますか", "Where will you hang out on Saturday?"), ["どようびにどこであそびますか", "どようびどこであそびますか"]),
         also(s("だれとおべんとうを{食|た}べますか。", "だれとおべんとうをたべますか", "Who do you eat your packed lunch with?"), ["おべんとうをだれとたべますか", "おべんとうはだれとたべますか", "だれといっしょにおべんとうをたべますか"])],
@@ -333,7 +340,7 @@
     gram("mashita", "〜ました", "did", {
       note: "ます becomes ました, for every verb: 食べました, 行きました. 先週, きのう and ゆうべ take no に.",
       says: [me(s("きのうまんがを{読|よ}みました。", "きのうまんがをよみました", "I read manga yesterday."), ["まんがをきのうよみました", "きのうはまんがをよみました"]),
-        also(s("ゆうべ{何|なに}を{食|た}べましたか。", "ゆうべなにをたべましたか", "What did you eat last night?"), ["ゆうべはなにをたべましたか"]),
+        also(s("ゆうべ{何|なに}を{食|た}べましたか。", "ゆうべなにをたべましたか", "What did you eat last night?"), ["ゆうべはなにをたべましたか", "なにをゆうべたべましたか", "きのうのよるなにをたべましたか", "きのうのよるはなにをたべましたか"]),
         me(s("しゅうまつ、{海|うみ}でおよぎました。", "しゅうまつうみでおよぎました", "I swam in the sea at the weekend."), ["しゅうまつにうみでおよぎました", "しゅうまつはうみでおよぎました", "うみでしゅうまつにおよぎました"]),
         me(s("{先週|せんしゅう}ケーキを{作|つく}りました。", "せんしゅうけーきをつくりました", "I made a cake last week."), ["けーきをせんしゅうつくりました", "せんしゅうはけーきをつくりました"]),
         me(s("{公園|こうえん}でしゃしんをとりました。", "こうえんでしゃしんをとりました", "I took some photos in the park."), ["しゃしんをこうえんでとりました"])],
@@ -351,8 +358,8 @@
       note: "ません plus でした: 食べませんでした. “Nothing” is still 何も, now with ませんでした.",
       says: [me(s("きのうは{勉強|べんきょう}しませんでした。", "きのうはべんきょうしませんでした", "I didn't study yesterday."), ["きのうべんきょうしませんでした", "きのうはべんきょうをしませんでした", "きのうべんきょうをしませんでした", "きのうはべんきょうはしませんでした"]),
         me(s("しゅくだいをしませんでした。", "しゅくだいをしませんでした", "I didn't do my homework."), ["しゅくだいはしませんでした"]),
-        me(s("ゆうべは{何|なに}も{食|た}べませんでした。", "ゆうべはなにもたべませんでした", "I didn't eat anything last night."), ["ゆうべなにもたべませんでした"]),
-        me(s("{今週|こんしゅう}はアルバイトをしませんでした。", "こんしゅうはあるばいとをしませんでした", "I didn't do my part-time job this week."), ["こんしゅうあるばいとをしませんでした", "こんしゅうはあるばいとはしませんでした", "こんしゅうはあるばいとしませんでした"]),
+        me(s("ゆうべは{何|なに}も{食|た}べませんでした。", "ゆうべはなにもたべませんでした", "I didn't eat anything last night."), ["ゆうべなにもたべませんでした", "きのうのよるはなにもたべませんでした", "きのうのよるなにもたべませんでした"]),
+        me(s("{今週|こんしゅう}はアルバイトをしませんでした。", "こんしゅうはあるばいとをしませんでした", "I didn't work at my part-time job this week."), swap(["こんしゅうはあるばいとをしませんでした", "こんしゅうあるばいとをしませんでした", "こんしゅうはあるばいとはしませんでした", "こんしゅうはあるばいとしませんでした"], "あるばいと", "ばいと")),
         also(s("ようたさんは{来|き}ませんでした。", "ようたさんはきませんでした", "Yōta didn't come."), ["ようたさんがきませんでした"])],
       particles: [
         { before: "ゆうべは{何|なに}", after: "{食|た}べませんでした。", en: "I didn't eat anything last night.", target: "も", options: ["も", "を", "は", "と"],
@@ -363,7 +370,7 @@
       conj: [form(TABERU, "masendeshita", "I didn't eat", "{食|た}べる"), form(KAU, "masendeshita", "I didn't buy", "{買|か}う"), form(HANASU, "masendeshita", "I didn't talk", "{話|はな}す"), form(KAERU, "masendeshita", "I didn't go home", "{帰|かえ}る"),
         form(KURU, "masendeshita", "she didn't come", "{来|く}る"), form(OYOGU, "masendeshita", "I didn't swim"), form(BENKYOU, "masendeshita", "I didn't study", "{勉強|べんきょう}する"), form(NERU, "masendeshita", "I didn't sleep", "{寝|ね}る")],
       builds: [build("I didn't eat anything last night.", ["ゆうべは", "{何|なに}も", "{食|た}べませんでした"], { lastWhy: "The verb, 食べませんでした, comes last.", before: [["a", "b", "The topic (ゆうべは) comes first."]] }),
-        build("I didn't do my part-time job this week.", ["{今週|こんしゅう}は", "アルバイトを", "しませんでした"], { lastWhy: "The verb, しませんでした, comes last.", before: [["a", "b", "The topic (今週は) comes first."]] })]
+        build("I didn't work at my part-time job this week.", ["{今週|こんしゅう}は", "アルバイトを", "しませんでした"], { lastWhy: "The verb, しませんでした, comes last.", before: [["a", "b", "The topic (今週は) comes first."]] })]
     }),
     gram("mou", "もう〜ました・まだです", "already / not yet", {
       note: "もう with ました is “already”, and in a question “yet?”. “Not yet” is まだです: a whole answer, whatever the verb was.",
@@ -397,11 +404,12 @@
     gram("masenka", "〜ませんか", "would you like to …?", {
       note: "Literally “won't you …?”, and a warm invitation. It leaves the other person free to say no. いっしょに makes it plain that you're coming too.",
       says: [also(s("いっしょに{映画|えいが}を{見|み}ませんか。", "いっしょにえいがをみませんか", "Would you like to see a film together?"), ["えいがをいっしょにみませんか"]),
-        also(s("カフェでコーヒーを{飲|の}みませんか。", "かふぇでこーひーをのみませんか", "Would you like to have a coffee at the café?"), ["かふぇでいっしょにこーひーをのみませんか", "いっしょにかふぇでこーひーをのみませんか"]),
+        also(s("カフェでコーヒーを{飲|の}みませんか。", "かふぇでこーひーをのみませんか", "Would you like to have a coffee at the café?"), ["こーひーをかふぇでのみませんか", "かふぇでいっしょにこーひーをのみませんか", "いっしょにかふぇでこーひーをのみませんか"]),
         also(s("しゅうまつ、カラオケに{行|い}きませんか。", "しゅうまつからおけにいきませんか", "Would you like to go to karaoke at the weekend?"),
-          ["しゅうまつからおけへいきませんか", "しゅうまつにからおけにいきませんか", "しゅうまつにからおけへいきませんか", "しゅうまつはからおけにいきませんか", "しゅうまついっしょにからおけにいきませんか"]),
+          ["しゅうまつからおけへいきませんか", "しゅうまつにからおけにいきませんか", "しゅうまつにからおけへいきませんか", "しゅうまつはからおけにいきませんか", "しゅうまついっしょにからおけにいきませんか", "しゅうまついっしょにからおけへいきませんか", "いっしょにしゅうまつからおけにいきませんか", "からおけにしゅうまついきませんか"]),
         also(s("こんどわたしの{家|いえ}に{来|き}ませんか。", "こんどわたしのいえにきませんか", "Would you like to come to my house sometime?"), ["こんどうちにきませんか", "こんどいえにきませんか", "こんどわたしのうちにきませんか", "こんどうちへきませんか", "こんどわたしのいえへきませんか"]),
-        also(s("いっしょに{歌|うた}いませんか。", "いっしょにうたいませんか", "Would you like to sing with me?"), ["わたしといっしょにうたいませんか", "わたしとうたいませんか"])],
+        also(s("いっしょに{歌|うた}を{歌|うた}いませんか。", "いっしょにうたをうたいませんか", "Would you like to sing a song with me?"),
+          ["いっしょにうたいませんか", "わたしといっしょにうたいませんか", "わたしとうたいませんか", "わたしといっしょにうたをうたいませんか", "わたしとうたをうたいませんか", "うたをいっしょにうたいませんか"])],
       particles: [
         { before: "いっしょに{映画|えいが}", after: "{見|み}ませんか。", en: "Would you like to see a film together?", target: "を", options: ["を", "に", "が", "で"],
           wrong: { "に": "映画に行きませんか takes に, because you go TO a film. What you watch takes を.", "が": "が would ask whether the film itself will watch.", "で": "で marks a place or a means; the film is what you watch, so を." } },
@@ -435,7 +443,7 @@
       note: "The gentle no. Say what doesn't suit you, with は, then ちょっと, “a little”, and stop. The rest is understood.",
       says: [also(s("すみません、{土曜日|どようび}はちょっと…。", "すみませんどようびはちょっと", "Sorry, Saturday's a bit difficult…"), ["ごめんなさいどようびはちょっと"]),
         s("カラオケはちょっと…。", "からおけはちょっと", "Karaoke's a bit… (not for me)"),
-        also(s("ごめんなさい、{来週|らいしゅう}はいそがしいです。", "ごめんなさいらいしゅうはいそがしいです", "Sorry, I'm busy next week."), ["すみませんらいしゅうはいそがしいです", "ごめんなさいらいしゅういそがしいです"]),
+        also(s("ごめんなさい、{来週|らいしゅう}はいそがしいです。", "ごめんなさいらいしゅうはいそがしいです", "Sorry, I'm busy next week."), ["すみませんらいしゅうはいそがしいです", "ごめんなさいらいしゅういそがしいです", "すみませんらいしゅういそがしいです"]),
         also(s("{日曜日|にちようび}はひまですか。", "にちようびはひまですか", "Are you free on Sunday?"), ["にちようびひまですか"]),
         also(s("いいですね。ぜひ{行|い}きましょう。", "いいですねぜひいきましょう", "Sounds good! Let's definitely go."), ["いいですねぜひいっしょにいきましょう"])],
       particles: [

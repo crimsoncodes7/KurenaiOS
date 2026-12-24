@@ -66,7 +66,7 @@
       L(M, "{何|なに}を{食|た}べますか。", "And what will you eat?"), L(Y, "サンドイッチを{食|た}べます。", "I'll have a sandwich."),
       L(M, "あかりさんは？", "And you, Akari?"), L(A, "{紅茶|こうちゃ}を{飲|の}みます。ケーキも{食|た}べます！", "I'll have tea. And some cake too!")
     ], q: { q: "What does Akari have?", options: ["coffee and cake", "tea and cake", "tea and a sandwich", "coffee and a sandwich"], a: 1, why: "{紅茶|こうちゃ}を{飲|の}みます。ケーキも{食|た}べます — tea, and cake too." } },
-    shadow: [L(A, "ごはんを{食|た}べます。", "I eat rice."), L(Y, "{何|なに}を{飲|の}みますか。", "What will you have to drink?"), L(A, "{毎日|まいにち}{本|ほん}を{読|よ}みます。", "I read books every day.")],
+    shadow: [L(A, "ごはんを{食|た}べます。", "I eat rice."), L(Y, "{何|なに}を{飲|の}みますか。", "What will you have to drink?"), L(A, "{毎日|まいにち}、{本|ほん}を{読|よ}みます。", "I read books every day.")],
     go: "words, five kanji, three patterns and the ます form · about 17 minutes"
   });
 
@@ -229,7 +229,7 @@
       L(A, "{今日|きょう}はひとりで{帰|かえ}ります。", "I'm going home on my own today.")
     ],
     pitfalls: [
-      ["いる and ある keep に", "{公園|こうえん}で{遊|あそ}びます, but {公園|こうえん}にいます. The verb decides, not the place."],
+      ["いる and ある keep に", "{公園|こうえん}で{遊|あそ}びます, but {公園|こうえん}にいます. The verb decides, not the place. One exception: an event happens, so it takes で even with あります: {学校|がっこう}でコンサートがあります, there's a concert at school."],
       ["会う: に, not を", "ともだちを{会|あ}います is a very common slip. The person takes に, or と."],
       ["待つ: を, not “for”", "The bus, the friend, the coffee: whatever you wait for takes を."],
       ["ひとりで", "“Alone” is ひとりで, with で. ひとりと would be “with one person”."],
@@ -237,7 +237,7 @@
       ["“Your” is not needed", "おべんとうを{食|た}べます is already “eat my lunch”. Japanese says whose only when it isn't clear."]
     ],
     culture: [
-      ["アルバイト", "The word comes from German, Arbeit, “work”, and means a part-time job, above all a student's. Some high schools don't allow it, or ask pupils to get permission first."],
+      ["アルバイト", "The word comes from German, Arbeit, “work”, and means a part-time job, above all a student's. Some high schools don't allow it, or ask pupils to get permission first. Everyday talk shortens the word to バイト."],
       ["On your own is fine", "Eating alone is ordinary in Japan. Many ramen and noodle shops have a counter with single seats, and some have little else."]
     ],
     passage: { title: "Saturday", lines: [
@@ -275,7 +275,7 @@
       pt("{何|なに}を　しましたか。", "What did you do?", "しゅうまつは{何|なに}をしましたか。", "What did you do at the weekend?"),
       pt("もう　〜ましたか。　— まだです。", "Have you … yet? — Not yet.", "しゅくだいはもうしましたか。", "Have you done your homework yet?")
     ],
-    listen: "Listen to the last beats: ました is done, ませんでした is not. The でした only ever follows ません.",
+    listen: "Listen to the last beats: ました is done, ませんでした is not. After a verb, でした only ever follows ません.",
     lines: [
       L(M, "{先週|せんしゅう}、{新|あたら}しいケーキを{作|つく}りました。", "I made a new kind of cake last week."),
       L(Y, "もう{食|た}べましたか。", "Have you eaten it yet?"),
@@ -303,7 +303,7 @@
       L(M, "いいですね。{日曜日|にちようび}は？", "Nice! And on Sunday?"), L(Y, "{家|いえ}でケーキを{作|つく}りました。", "I made a cake at home."),
       L(M, "どんなケーキですか。", "What kind of cake?"), L(Y, "…{黒|くろ}いケーキです。", "…A black one."),
       L(A, "しゅくだいはもうしましたか。", "Have you done your homework yet?"), L(Y, "…まだです。", "…Not yet.")
-    ], q: { q: "What has Yōta not done yet?", options: ["swum in the sea", "taken any photos", "made a cake", "his homework"], a: 3, why: "しゅくだいはもうしましたか。— まだです。 The homework is still to do. The cake is done — rather too well done." } },
+    ], q: { q: "What has Yōta not done yet?", options: ["swum in the sea", "taken any photos", "made a cake", "done his homework"], a: 3, why: "しゅくだいはもうしましたか。— まだです。 The homework is still to do. The cake is done — rather too well done." } },
     shadow: [L(Y, "{海|うみ}でおよぎました。", "I swam in the sea."), L(A, "しゅくだいはもうしましたか。", "Have you done your homework yet?"), L(Y, "いいえ、まだです。", "No, not yet.")],
     go: "words, three kanji, もう and まだ, and the two past forms · about 17 minutes"
   });
@@ -354,7 +354,7 @@
       ["A bare いいえ is blunt", "Answering an invitation with いいえ、{行|い}きません shuts the door hard. すみません、… はちょっと… says the same and hurts nobody."],
       ["ちょっと… is a no", "It sounds unfinished, but it isn't “maybe”. Don't ask why; suggest another day, or leave it."],
       ["Two kinds of adjective", "いそがしい is an い-adjective: いそがしくないです. ひま is a な-adjective: ひまじゃないです, ひまな{人|ひと}."],
-      ["こんど or つぎ", "つぎの{土曜日|どようび} is the very next one. こんど is looser: “sometime”, or “this time”."]
+      ["こんど or つぎ", "On its own, こんど is loose: “sometime”, or “next time”. With a day it is usually the nearest one to come: こんどの{土曜日|どようび}. つぎの{土曜日|どようび} can be that one or the one after, even for Japanese speakers, so say the date when it matters."]
     ],
     culture: [
       ["Karaoke in a small room", "カラオケ is から, “empty”, plus オーケストラ, “orchestra”. Most places rent you a private room by the hour, so you sing only to your friends."],
