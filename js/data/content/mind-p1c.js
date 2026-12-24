@@ -73,7 +73,7 @@
         { p: "You could go to the match with a friend, or help a neighbour who is moving house today. Bentham gave no units, so these scores are made up. Plus is pleasure, minus is pain." },
         { table: { head: ["Who", "You go to the match", "You help"], rows: [["You", "+6", "−2"], ["Your friend", "+3", "−1"], ["Your neighbour", "−5", "+9"], ["Total", "+4", "+6"]] } },
         { list: ["Looking only at yourself, you would go to the match.", "Counting everybody the same, you would help."] },
-        { std: { premises: ["The right act is the one with the best results.", "Helping has better results than going to the match."], conclusion: "Helping is the right act." } },
+        { std: { premises: ["The right act is the one with the best results.", "Of the two things you could do, helping has the better results."], conclusion: "Helping is the right act." } },
         { p: "It is valid. So if you think the match was just as right, one of those two lines has to go. Which one?" }
       ] },
       { t: "The pushback", blocks: [
@@ -98,8 +98,8 @@
         why: ["That is a natural thought, and P1.13 makes a case for it. But it judges the motive, not the results.", "Same results, same verdict. She might still say that kindness is a better habit to have, because of what it leads to.", "Small results are still results. £10 does a little more good than nothing."] },
       { q: "Apply · You are planning a birthday. A surprise party would be +10 if she loves it and −6 if she hates it, and it is an even chance. A quiet dinner is a sure +4. Going by the sum, which should you choose?", options: ["The party: +10 is the best result of all", "Either: the two come out exactly level", "The dinner: the party averages only +2"], a: 2, apply: true, concept: "hedonic-calculus",
         why: ["That looks at the best case and forgets how sure it is.", "Half of +10 and half of −6 make +2. The dinner's +4 is ahead.", "Half of +10 is +5, and half of −6 is −3. That leaves +2, against a sure +4."] },
-      { q: "Apply · It is one in the morning. Sam scores his loud music: strong, long and certain. \"The sum says yes,\" he decides. What did he leave out?", options: ["Intensity: how strong his own pleasure is", "Extent: everyone else it reaches", "Propinquity: how soon the pleasure will come"], a: 1, apply: true, concept: "hedonic-calculus",
-        why: ["He counted that. It is the first thing he scored.", "The people next door are in the sum too, and at one in the morning their score won't be a plus.", "It would come at once. That isn't what is wrong with his sum."] }
+      { q: "Apply · It is one in the morning. Sam scores his loud music: strong, long, certain and right now. \"The sum says yes,\" he decides. What did he leave out?", options: ["Intensity: how strong his own pleasure is", "Extent: everyone else it reaches", "Propinquity: how soon the pleasure will come"], a: 1, apply: true, concept: "hedonic-calculus",
+        why: ["He counted that. It is the first thing he scored.", "The people next door are in the sum too, and at one in the morning their score won't be a plus.", "He counted that as well: right now."] }
     ],
     stories: "A ruler who really does want the most happiness makes a better antagonist than one who is merely cruel. Give her the right total and let your hero love somebody on the wrong side of it.",
     ref: "Consequentialism: results make an act right. Utilitarianism: the results that count are happiness, and everyone's counts the same. The hedonic calculus: how strong, how long, how sure, how soon, what follows, how many. A standard to aim at, not a sum to do every time.",
