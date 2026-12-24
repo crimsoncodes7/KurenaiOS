@@ -681,7 +681,7 @@ class Padded(int width) : IRowStyle { public string Write(string[] cells) => str
       { ul: [
         "Return the interface (or the base class) that callers need, and nothing narrower.",
         "Decide what happens when the request makes no sense: throw, or offer a `Try…` form as `int.TryParse` does. Never build something else quietly.",
-        "Say in the name whether each call gives a **new** object. In .NET `Create` and `From…` build one; `Get…` may hand you one that is shared.",
+        "Say in the name whether each call gives a **new** object. In .NET `Create…` nearly always builds one. `Get…` may hand you one that is shared, and so may some `From…` methods: `StringComparer.FromComparison` does.",
         "A factory builds, and stops there. It does not print, save or start anything."
       ] },
       page("Variations"),
@@ -1182,7 +1182,7 @@ interface IMonster
       examples: [{ stdin: "title Marks\nitem Ada\nend\nuse loud\ntitle Late\nitem Kai\nend", out: "# Marks\n- Ada\n---\nLATE\n> Kai\n====" }],
       hidden: [{ stdin: "use wiki\ntitle My week\nitem Mon\nuse paper\nitem Tue\nend", out: "== My week ==\n* Mon\nno kit called paper\n* Tue\n----" }, { stdin: "use loud\ntitle A bc\ntitle Hello\nend\nuse markdown\nitem x", out: "A BC\nHELLO\n=====\n- x" }],
       rules: [uses(/interface\s+\w+/, "Put the three parts behind one interface.", "interface"), noUse(/"(wiki|loud)"[\s\S]*"\1"/, "Name each kit in one place only.")],
-      hints: ["interface IKit { string Title(string text); string Item(string text); string End(); } and one class for each kit.", "loud remembers: its Title keeps text.Length in a field, and End gives new string('=', length). So use must build a new kit, or start again from 0 letters.", "One method: static IKit? Find(string name) => name switch { \"markdown\" => new Markdown(), …, _ => null }; the loop keeps the old kit when the answer is null."],
+      hints: ["interface IKit { string Title(string text); string Item(string text); string End(); } and one class for each kit.", "loud remembers: its Title keeps text.Length in a field, and End gives new string('=', length).", "One method: static IKit? Find(string name) => name switch { \"markdown\" => new Markdown(), …, _ => null }; the loop keeps the old kit when the answer is null."],
       answer: C`IKit kit = Kits.Find("markdown")!;
 while (Console.ReadLine() is string line && line != "")
 {
