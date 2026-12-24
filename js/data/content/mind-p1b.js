@@ -70,7 +70,7 @@
         { callout: { t: "Nicomachean Ethics VI.7, trans. W. D. Ross", body: "\"…if a man knew that light meats are digestible and wholesome, but did not know which sorts of meat are light, he would not produce health, but the man who knows that chicken is wholesome is more likely to produce health.\"" } },
         { p: "Never mind the diet. Look at the shape. To act, you need a general truth and a particular one." },
         { std: { premises: ["Light meat is good for you. (the rule)", "This is light meat. (what is in front of you)"], conclusion: "So eat this." } },
-        { list: ["The first man has line 1, and no line 2. He can recite the rule and still not know what to eat.", "The second man has no theory at all, and he gets lunch right.", "It is best to have both, Aristotle says. If you can have only one, take the second."] },
+        { list: ["The first man has the rule and not the second line. He can recite it and still not know what to eat.", "The second man has no theory at all, and he gets lunch right.", "It is best to have both, Aristotle says. If you can have only one, take the second."] },
         { h: "Back at the stage door" },
         { table: { head: ["Ren asks himself", "What he sees"], rows: [["What matters here?", "Honesty, kindness, and that Sora plays well"], ["What is this moment like?", "He goes back on in ten minutes. The first half can't be mended"], ["What is he really asking?", "Perhaps, \"Can I still do this?\""], ["So what fits?", "\"You lost your place twice, and you found it again both times. Do that.\""]] } },
         { list: ["It is true, it is kind, and he can use it now.", "Tomorrow, with an hour to spare, a wise friend would say more. Same rules, different moment."] },
