@@ -321,7 +321,7 @@
         { list: ["If only feeling good mattered, everyone should stay in. They were happy there.", "If being real mattered most, nearly everyone should leave. About half did, and far fewer when real life was a prison.", "His reading: many people simply prefer the life they are used to."] },
         { evidence: { tag: "debated", t: "Already plugged in", body: "The groups were small, and critics say that the questions left too much for people to guess. Take it as a good reason for doubt, and not as proof.", src: "De Brigard 2010, 72 students" } },
         { h: "Make it less strange" },
-        { evidence: { tag: "debated", t: "A machine, or a pill?", body: "In another study 29% would use the machine. When it was a pill that gave the same kind of experiences, 53% would take it. When a pill made them better at doing things in the real world, 89% said yes.", src: "Hindriks & Douven 2018" } },
+        { evidence: { tag: "debated", t: "A machine, or a pill?", body: "In another study 29% would use the machine. When it was a pill that made life feel far better, 53% would take it. When a pill made them better at doing things in the real world, 89% said yes.", src: "Hindriks & Douven 2018" } },
         { p: "So some of the \"no\" is about tanks and wires. And look at the last number. Most people would gladly change how they live, if the living is still theirs." }
       ] },
       { t: "The pushback", blocks: [
@@ -331,7 +331,7 @@
         { list: ["You want to be a good friend, and not only to feel like one.", "Think of finding out, at eighty, that everyone had only pretended to love you. You would say that you had lost something all along, and not just that day.", "Aristotle: living is something you do. The machine gives you the feeling of having lived."] },
         { h: "A fairer test" },
         { p: "Eden Lin (2016) says that we shouldn't ask \"Would you plug in?\" That mixes up too many things. Ask this instead. Two strangers have lives that feel just the same from the inside. One life is real, and the other is in the machine. Is one of them better?" },
-        { list: ["Nobody has to leave the life they know, so habit can't decide it.", "In one study like this, more than 90% picked the real life (Rowland 2017). But they weren't offered \"they are equally good\" as an answer, and that matters."] },
+        { list: ["Nobody has to leave the life they know, so habit can't decide it.", "In one study like this, more than 90% picked the real life (Rowland 2017). But they weren't offered \"they are equally good\" as an answer, and that matters.", "Another study asked about a stranger who had already spent half her life in the machine, and enjoyed it more there. Now 55% said that the machine was the better choice for her (Weijers 2014). How you ask changes what you hear."] },
         { h: "Can a survey settle it?" },
         { p: "No. A survey tells you what people would choose. Whether they are right to choose it is another question. You met that gap with David Hume: an \"is\" on its own never gives you an \"ought\"." },
         { list: ["What a survey can do is test an argument that begins \"Everyone would refuse\".", "Then it is up to you to say what your own reason is."] },
