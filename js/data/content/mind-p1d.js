@@ -223,5 +223,117 @@
         e3: end("kurenai", "thinking", "Then perhaps not lying is a duty that can be outweighed, but never for nothing. Hold on to that. P1.22 gives it a name.")
       } }
   });
+
+  /* ================= P1.16 What we could all agree to ================= */
+  C({ id: "social-contract", name: "The social contract", lesson: "P1.16", gist: "Right rules are the ones people could agree to live by together.",
+    keyPoints: ["Rules are right because people could agree to live by them", "Without shared rules, everyone has to fear everyone else (Hobbes)", "So each gives up some freedom, as long as the others do too", "Nobody signed it: it is a test of rules, not a piece of history", "It matters who is at the table, and how strong each of them is"],
+    cards: [["What makes a rule right, on a social contract view?", "People could agree to live by it together, each giving up something as long as the others do."],
+      ["Why would anyone agree to rules at all, according to Hobbes?", "Because life with no shared rules, and nobody to keep them, would be full of fear for everybody."],
+      ["\"I never signed it.\" How do social contract thinkers reply?", "It isn't a report of a real deal. It is a test: which rules could people agree to?"]],
+    links: [{ to: "veil-of-ignorance", type: "made fair by" }, { to: "universal-law", type: "compare with" }, { to: "consequentialism", type: "contrasts with" }, { to: "cultural-relativism", type: "differs from" }] });
+  C({ id: "veil-of-ignorance", name: "The veil of ignorance", lesson: "P1.16", gist: "Choose the rules as if you didn't know which person you will be.",
+    keyPoints: ["You choose the rules before you know who you will be", "It hides your wealth, talents, sex, race, beliefs and plans", "It leaves you general facts about how people and societies work", "You can't tilt the rules towards yourself, so the choice is a fair one", "Rawls thought that you would look hardest at the worst place you might get"],
+    cards: [["What is the veil of ignorance?", "Rawls's device: choose the rules for a society without knowing who you will be in it."],
+      ["What does the veil of ignorance hide, and what does it leave you?", "It hides who you are: wealth, talents, sex, race, beliefs. It leaves you general facts about how people and societies work."],
+      ["When does Rawls allow some people to have more than others?", "When every post is open to all on fair terms, and the gap makes the worst-off better off than they would otherwise be."]],
+    links: [{ to: "social-contract", type: "makes fair" }, { to: "consequentialism", type: "argues against" }, { to: "rights-as-limits", type: "supports" }] });
+  R("social-contract", {
+    evaluate: judge("The people in a dark lane agree to pay £5 a month each for lights. Mr Hale never agreed, and won't pay. He walks home under the lights every night. \"I didn't ask for them,\" he says, \"and I never signed a thing.\"",
+      "Does Mr Hale owe his share?",
+      "Takes a side, and says whether using something can bind you as an agreement does",
+      "Gives the best point for the other side",
+      "Names a change to the story that would change your answer") });
+  R("veil-of-ignorance", {
+    explain: { q: "Explain to a friend what the veil of ignorance hides, and why hiding it might make the rules fairer." },
+    evaluate: judge("Five friends start a band. Before they have written a note, they agree to split whatever they earn equally. A year later, one song by Jo has earned nearly all of it. \"I agreed when I didn't know,\" says Jo. \"Now I know.\"",
+      "Is the equal split still fair?",
+      "Takes a side, and says whether not knowing made the agreement fairer",
+      "Gives the best point for the other side",
+      "Names something about the band, or the song, that would change your answer") });
+  L({ id: "P1.16", n: 7, unit: "P1.U2", title: "What we could all agree to", kind: "explain",
+    can: "Explain how an agreement could make a rule right, and use the veil of ignorance on a real choice.",
+    concepts: ["social-contract", "veil-of-ignorance"], main: "social-contract", sittings: [2],
+    prompt: { q: "Explain to a friend how rules could be right because people would agree to them, even if nobody ever did." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "One slice of cake is left, and Ren has the knife. He is about to cut it a third of the way along. \"You cut,\" says Kurenai, \"and I choose.\" The knife stops. Ren goes to fetch a ruler." },
+        { vote: { q: "What makes \"you cut, I choose\" fair?", options: ["The two pieces come out the same size", "The cutter doesn't know which piece he'll get", "They have both agreed to do it that way"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Right and wrong as a deal" },
+        { p: "Bentham looks for right in results. Kant looks for it in reason. There is a third place to look: in what people could agree to." },
+        { p: "Thomas Hobbes lived through England's civil war. He asked what life would be like with no shared rules, and nobody strong enough to keep them. Everyone would fear everyone else." },
+        { callout: { t: "Life without rules", body: "\"and the life of man, solitary, poore, nasty, brutish, and short.\" (Hobbes, Leviathan, 1651, ch. XIII; the spelling is his)" } },
+        { list: ["So it pays each of us to give up some freedom, as long as the others do too. I won't rob you, and you won't rob me.", "That is a social contract. A rule is right because people could agree to live by it together.", "Nobody ever signed it. It is a test for rules, not a piece of history."] },
+        { h: "But who is at the table?" },
+        { p: "If the strong bargain with the weak, they will get a strong man's deal. John Rawls (1971) had an idea for that. Choose the rules from behind a veil of ignorance." },
+        { table: { head: ["Hidden from you", "Still known to you"], rows: [["Whether you are rich or poor", "How people generally behave"], ["Your talents, sex, race and health", "How societies and money work"], ["What you believe, and what you want from life", "That freedom, chances and income are useful, whatever you want"]] } },
+        { p: "It is Ren with the knife. When you don't know which piece is yours, you cut with care." },
+        { concepts: ["social-contract", "veil-of-ignorance"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Choose your society" },
+        { p: "Each of these made-up societies has three groups of the same size. You will be in one of the groups, and you don't know which. The numbers stand for income and chances in life. At 5, you barely get by." },
+        { table: { head: ["Society", "Worst-off", "Middle", "Best-off", "Average"], rows: [["Level", "10", "10", "10", "10"], ["Gentle", "14", "22", "36", "24"], ["Floor", "12", "30", "54", "32"], ["Steep", "8", "30", "70", "36"]] } },
+        { p: "Pick one before you read on. Where would you choose to be born?" },
+        { h: "What Rawls says" },
+        { list: ["Freedom first. Behind the veil, nobody would risk being born into a group with fewer rights. So everyone gets the same basic freedoms.", "Every post must be open to all, on fair terms.", "Then money. Gaps are fine if they lift the people at the bottom. Level is out: in Gentle, everyone does better.", "Between the other three he picks Gentle, where the worst-off have the most. This is your only life. Why gamble with it, when you don't even know the odds?"] },
+        { h: "What others say" },
+        { list: ["John Harsanyi (1975): if you know nothing, treat every place as equally likely. Then the best bet is the highest average, and that is Steep.", "Plenty of people like a mixture: put a floor under everybody, and then go for the highest average. If the floor is 12, that is the society called Floor."] },
+        { evidence: { tag: "debated", t: "What do people choose?", body: "Groups in a laboratory had to agree on a rule for sharing out money before they knew what their own share would be. Their favourite by far was the highest average with a floor under it, and not Rawls's rule. Students in Poland chose in much the same way. But when a later study made the bottom place far worse to land in, most people did choose Rawls's rule. They were playing for small sums, not for a whole life.", src: "Frohlich, Oppenheimer & Eavey 1987; Lissowski, Tyszka & Okrasa 1991; Teng, Wang & Yang 2020" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"I never agreed to anything\"" },
+        { p: "\"You would have agreed\" isn't the same as \"you did\". Ronald Dworkin (1977) put it sharply: an agreement that you would have made isn't a weaker kind of agreement. It is no agreement at all." },
+        { list: ["The reply: the veil was never meant to bind you like a signature. It helps you to see which rules are fair, by hiding what might bias you.", "Schools do the same when they cover the names on exam papers."] },
+        { h: "\"Not everybody is at the table\"" },
+        { p: "If morality is a deal that pays, what about those who can't pay their side? Babies, people who need care all their lives, animals. Martha Nussbaum (2006) argues that contract theories leave them out, or leave them until last." },
+        { list: ["The reply: don't stop at the veil that Rawls drew. Make it thicker. Suppose that you might turn out to need care all your life. You would soon write some rules about it.", "Whether animals belong behind the veil is harder. P1.20 takes it up."] },
+        { h: "\"You've hidden too much\"" },
+        { list: ["Take away your family, your faith and everything you care about. Is there anybody left to choose? (Michael Sandel, 1982)", "Two societies can have the same numbers. In one, people earned what they have. In the other, they stole it. The veil shows you the numbers, and hides how they came about. (Robert Nozick, 1974, made a point like this.)", "The reply: you needn't become nobody. You only have to leave out what you couldn't say aloud to the others: \"I'd like this rule, because I happen to be rich.\""] },
+        { callout: { t: "Where they really disagree", body: "Is a rule fair because we would choose it from behind the veil? Or would we choose it because it is fair already? If it is the second, the veil is a good pair of glasses. It isn't where right and wrong come from." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "On a social contract view, what makes a rule right?", options: ["Somebody is strong enough to make people obey it", "People could agree to live by it together", "Our ancestors signed up to it a long time ago"], a: 1,
+        why: ["Hobbes thinks that you need somebody to keep the rules. But force alone doesn't make a rule right.", "Each gives something up, on condition that the others do. That is the deal.", "Nobody signed anything. The contract is a test that you can put to any rule today."] },
+      { q: "Which of these does the veil of ignorance hide from you?", options: ["How people behave when money is short", "That a good income is a useful thing to have", "Whether you will turn out rich or poor"], a: 2,
+        why: ["You keep general facts like that. Without them, you couldn't choose sensibly.", "You know that freedom, chances and income help with almost any life that you might want.", "It hides your own place, so you can't shape the rules to suit it."] },
+      { q: "Why does Rawls want you not to know who you'll be?", options: ["So that you can't tilt the rules your way", "So that you will have to pick a rule at random", "So that everyone will end up with the same amount"], a: 0,
+        why: ["It works like \"you cut, I choose\". Not knowing makes looking after yourself the same as being fair.", "You still think hard, and with reasons. You just can't use the reason \"because it suits me\".", "He allows gaps, if they make the worst-off better off."] },
+      { q: "Apply · Four flatmates agree that whoever cooks doesn't wash up. A week later Bo says, \"It's a fine rule. You three keep to it, and I'll skip my turn.\" What would a social contract thinker tell him?", options: ["That he may skip it, as nothing was ever written down", "That the deal binds each if the others keep it", "That a rule is no use once somebody dislikes it"], a: 1, apply: true, concept: "social-contract",
+        why: ["Writing it down was never the point. He is taking what the rule gives him.", "He wants their half of the bargain without his own. None of the others could agree to that.", "Everybody dislikes a rule on some days. The question is whether they could agree to live by it."] },
+      { q: "Apply · Six pupils are planning a new playground. All six love football. How could they use Rawls's idea?", options: ["By finding out which plan would please the most pupils", "By letting whoever knows most about playgrounds decide", "By planning as if they might turn out to be any pupil"], a: 2, apply: true, concept: "veil-of-ignorance",
+        why: ["That adds up what people like. A pupil in a wheelchair could be outvoted every time.", "Knowing a lot is useful. It doesn't stop somebody from favouring their own game.", "Then the one who hates football, and the one who uses a wheelchair, are people that they might be."] }
+    ],
+    stories: "Build your world's laws from behind the veil. Then put your hero in the one place that its makers forgot. The best rebels aren't against the rules. They are the people nobody pictured when the rules were written.",
+    ref: "Social contract: rules are right if people could agree to live by them. Hobbes: without them, fear. Rawls's veil: choose before you know who you'll be. He picks equal freedoms, fair chances, and gaps only if they lift the worst-off. Harsanyi picks the best average. Many people want a floor.",
+    dialogue: { id: "P1.16", title: "You cut, I choose", start: "a",
+      nodes: {
+        a: q("ren", "amused", "I measured it. To the millimetre! Have you ever seen fairer cake? And I only did it because I'm greedy.", [
+          c("So the rule made you fair, not your heart.", ["rule", "heart", "made"], "b1", "You saw that a good rule can get fairness out of greed."),
+          c("Then it isn't really fairness.", ["isnt", "really", "then"], "b2", "You doubted that greed can add up to fairness."),
+          c("What if you both like the smaller piece?", ["smaller", "both"], "b1", "You looked for a case where the trick would fail.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "It works because he might get either piece. Now, a whole country. Could you write its laws like that?", [
+          c("Yes, if I didn't know who I'd be.", ["know", "who", "yes"], "c", "You took the cake trick to a whole country."),
+          c("No. I always know who I am.", ["always", "am", "no"], "c", "You said that you can't forget who you are.")],
+          c("", [], "c", "You tried the cake trick on a country.")),
+        b2: q("kurenai", "thinking", "Perhaps. But if everybody gets a fair slice, does it matter why the knife went where it did?", [
+          c("Not for cake. It's the slices that count.", ["slices", "cake", "not"], "c", "You said that fair slices are what count."),
+          c("Yes. Next time there may be no chooser.", ["next", "chooser", "yes"], "c", "You worried about what he would do with nobody choosing.")],
+          c("", [], "c", "You weighed the fair slice against the reason for it.")),
+        c: q("ren", "thinking", "So I'm behind the veil. One society has a dazzling top and a grim bottom. One is just decent, all the way down. Which?", [
+          c("The decent one. I might be at the bottom.", ["decent", "bottom"], "e1", "You chose the society with the best bottom place."),
+          c("The dazzling one. I'd take the chance.", ["dazzling", "chance"], "e2", "You took a chance on the dazzling society."),
+          c("Dazzling, but put a floor under it first.", ["floor", "under", "first"], "e3", "You wanted a floor first, and the dazzle after it.")],
+          c("", [], "e1", "You chose a society without knowing your place in it.")),
+        e1: end("kurenai", "pleased", "So did Rawls. He'd ask one thing more of you: would you still say so when the veil comes off, and you are at the top?"),
+        e2: end("kurenai", "curious", "A gambler. Then you must be able to look at whoever lands at the bottom and say, \"I would have taken that.\" Could you?"),
+        e3: end("ren", "pleased", "That's what most of the groups in the laboratory wanted. Now the argument starts: how high is the floor?")
+      } }
+  });
   M.spine();
 })();
