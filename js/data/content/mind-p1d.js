@@ -229,7 +229,7 @@
     keyPoints: ["Rules are right because people could agree to live by them", "Without shared rules, everyone has to fear everyone else (Hobbes)", "So each gives up some freedom, as long as the others do too", "Nobody signed it: it is a test of rules, not a piece of history", "It matters who is at the table, and how strong each of them is"],
     cards: [["What makes a rule right, on a social contract view?", "People could agree to live by it together, each giving up something as long as the others do."],
       ["Why would anyone agree to rules at all, according to Hobbes?", "Because life with no shared rules, and nobody to keep them, would be full of fear for everybody."],
-      ["\"I never signed it.\" How do social contract thinkers reply?", "It isn't a report of a real deal. It is a test: which rules could people agree to?"]],
+      ["\"I never signed it.\" How do most social contract thinkers today reply?", "It isn't a report of a real deal. It is a test: which rules could people agree to?"]],
     links: [{ to: "veil-of-ignorance", type: "made fair by" }, { to: "universal-law", type: "compare with" }, { to: "consequentialism", type: "contrasts with" }, { to: "cultural-relativism", type: "differs from" }] });
   C({ id: "veil-of-ignorance", name: "The veil of ignorance", lesson: "P1.16", gist: "Choose the rules as if you didn't know which person you will be.",
     keyPoints: ["You choose the rules before you know who you will be", "It hides your wealth, talents, sex, race, beliefs and plans", "It leaves you general facts about how people and societies work", "You can't tilt the rules towards yourself, so the choice is a fair one", "Rawls thought that you would look hardest at the worst place you might get"],
@@ -262,12 +262,12 @@
       { t: "The idea", blocks: [
         { h: "Right and wrong as a deal" },
         { p: "Bentham looks for right in results. Kant looks for it in reason. There is a third place to look: in what people could agree to." },
-        { p: "Thomas Hobbes lived through England's civil war. He asked what life would be like with no shared rules, and nobody strong enough to keep them. Everyone would fear everyone else." },
+        { p: "Thomas Hobbes wrote in the years of England's civil war. He asked what life would be like with no shared rules, and nobody strong enough to keep them. Everyone would fear everyone else." },
         { callout: { t: "Life without rules", body: "\"and the life of man, solitary, poore, nasty, brutish, and short.\" (Hobbes, Leviathan, 1651, ch. XIII; the spelling is his)" } },
-        { list: ["So it pays each of us to give up some freedom, as long as the others do too. I won't rob you, and you won't rob me.", "That is a social contract. A rule is right because people could agree to live by it together.", "Nobody ever signed it. It is a test for rules, not a piece of history."] },
+        { list: ["So it pays each of us to give up some freedom, as long as the others do too. I won't rob you, and you won't rob me.", "That is a social contract. A rule is right because people could agree to live by it together.", "Nobody ever signed it. Most people who hold this view today use it as a test for rules, not as a piece of history."] },
         { h: "But who is at the table?" },
         { p: "If the strong bargain with the weak, they will get a strong man's deal. John Rawls (1971) had an idea for that. Choose the rules from behind a veil of ignorance." },
-        { table: { head: ["Hidden from you", "Still known to you"], rows: [["Whether you are rich or poor", "How people generally behave"], ["Your talents, sex, race and health", "How societies and money work"], ["What you believe, and what you want from life", "That freedom, chances and income are useful, whatever you want"]] } },
+        { table: { head: ["Hidden from you", "Still known to you"], rows: [["Whether you are rich or poor", "How people generally behave"], ["Your talents, strength, sex and race", "How societies and money work"], ["What you believe, and what you want from life", "That freedom, chances and income are useful, whatever you want"]] } },
         { p: "It is Ren with the knife. When you don't know which piece is yours, you cut with care." },
         { concepts: ["social-contract", "veil-of-ignorance"] }
       ] },
@@ -279,7 +279,7 @@
         { h: "What Rawls says" },
         { list: ["Freedom first. Behind the veil, nobody would risk being born into a group with fewer rights. So everyone gets the same basic freedoms.", "Every post must be open to all, on fair terms.", "Then money. Gaps are fine if they lift the people at the bottom. Level is out: in Gentle, everyone does better.", "Between the other three he picks Gentle, where the worst-off have the most. This is your only life. Why gamble with it, when you don't even know the odds?"] },
         { h: "What others say" },
-        { list: ["John Harsanyi (1975): if you know nothing, treat every place as equally likely. Then the best bet is the highest average, and that is Steep.", "Plenty of people like a mixture: put a floor under everybody, and then go for the highest average. If the floor is 12, that is the society called Floor."] },
+        { list: ["John Harsanyi (1975): if you know nothing, treat every place as equally likely. Then the best bet is the highest average well-being. If these numbers measure that, it is Steep.", "Plenty of people like a mixture: put a floor under everybody, and then go for the highest average. If the floor is 12, that is the society called Floor."] },
         { evidence: { tag: "debated", t: "What do people choose?", body: "Groups in a laboratory had to agree on a rule for sharing out money before they knew what their own share would be. Their favourite by far was the highest average with a floor under it, and not Rawls's rule. Students in Poland chose in much the same way. But when a later study made the bottom place far worse to land in, most people did choose Rawls's rule. They were playing for small sums, not for a whole life.", src: "Frohlich, Oppenheimer & Eavey 1987; Lissowski, Tyszka & Okrasa 1991; Teng, Wang & Yang 2020" } }
       ] },
       { t: "The pushback", blocks: [
@@ -288,7 +288,7 @@
         { list: ["The reply: the veil was never meant to bind you like a signature. It helps you to see which rules are fair, by hiding what might bias you.", "Schools do the same when they cover the names on exam papers."] },
         { h: "\"Not everybody is at the table\"" },
         { p: "If morality is a deal that pays, what about those who can't pay their side? Babies, people who need care all their lives, animals. Martha Nussbaum (2006) argues that contract theories leave them out, or leave them until last." },
-        { list: ["The reply: don't stop at the veil that Rawls drew. Make it thicker. Suppose that you might turn out to need care all your life. You would soon write some rules about it.", "Whether animals belong behind the veil is harder. P1.20 takes it up."] },
+        { list: ["The reply: Rawls took it that everybody at the table can do their share. So make his veil thicker. Suppose that you might turn out to need care all your life. You would soon write some rules about it.", "Whether animals belong behind the veil is harder. P1.20 takes it up."] },
         { h: "\"You've hidden too much\"" },
         { list: ["Take away your family, your faith and everything you care about. Is there anybody left to choose? (Michael Sandel, 1982)", "Two societies can have the same numbers. In one, people earned what they have. In the other, they stole it. The veil shows you the numbers, and hides how they came about. (Robert Nozick, 1974, made a point like this.)", "The reply: you needn't become nobody. You only have to leave out what you couldn't say aloud to the others: \"I'd like this rule, because I happen to be rich.\""] },
         { callout: { t: "Where they really disagree", body: "Is a rule fair because we would choose it from behind the veil? Or would we choose it because it is fair already? If it is the second, the veil is a good pair of glasses. It isn't where right and wrong come from." } }
