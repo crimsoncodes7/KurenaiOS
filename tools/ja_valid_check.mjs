@@ -89,6 +89,39 @@ eq("conj aru", C("ある", "nai", "aranai").diagnosis.code, "aru");
 eq("conj other target", C("食べる", "masen", "食べます").diagnosis.code, "target");
 eq("conj near slip", C("食べる", "masu", "tabemasi").verdict, "near");
 
+// ---------- て-form phrases and the invitation (F4, F6) ----------
+for (const [d, t, want] of [["飲む", "masenka", "飲みませんか"], ["待つ", "tekudasai", "待ってください"], ["書く", "tekudasai", "書いてください"], ["読む", "teimasu", "読んでいます"],
+  ["食べる", "teimasu", "食べています"], ["行く", "temoii", "行ってもいいです"], ["する", "teimasu", "しています"], ["来る", "tekudasai", "来てください"], ["話す", "te", "話して"]]) {
+  eq("conj " + d + " " + t, JA.conj.conj(verb(d), t).surface, want);
+  eq("conj check " + d + " " + t, C(d, t, want).verdict, "correct");
+}
+eq("conj te-phrase sound", C("書く", "tekudasai", "書きてください").diagnosis.code, "te-sound");
+eq("conj te-phrase iku", C("行く", "temoii", "行いてもいいです").diagnosis.code, "iku");
+
+// ---------- adjectives (F3, F5) ----------
+const ADJ = { takai: { dict: "高い", kana: "たかい", cls: "i" }, ii: { dict: "いい", kana: "いい", cls: "i", ii: true }, shizuka: { dict: "しずか", kana: "しずか", cls: "na" },
+  kirei: { dict: "きれい", kana: "きれい", cls: "na" } };
+const adjTable = { takai: { desu: "高いです", neg: "高くないです", past: "高かったです", pastneg: "高くなかったです", attr: "高い" },
+  ii: { desu: "いいです", neg: "よくないです", past: "よかったです", pastneg: "よくなかったです", attr: "いい" },
+  shizuka: { desu: "しずかです", neg: "しずかじゃないです", past: "しずかでした", pastneg: "しずかじゃなかったです", attr: "しずかな" },
+  kirei: { neg: "きれいじゃないです", past: "きれいでした", attr: "きれいな" } };
+const A = (d, t, a) => V("conjugation", a, { verb: ADJ[d], target: t });
+for (const d in adjTable) for (const t in adjTable[d]) { eq("adj " + d + " " + t, JA.conj.conj(ADJ[d], t).surface, adjTable[d][t]); eq("adj check " + d + " " + t, A(d, t, adjTable[d][t]).verdict, "correct"); }
+eq("adj in kana", A("takai", "past", "takakattadesu").verdict, "accepted");
+eq("adj formal negative", A("takai", "neg", "高くありません").verdict, "accepted");
+eq("adj formal negative na", A("shizuka", "neg", "しずかではありません").verdict, "accepted");
+for (const [d, t, a, code] of [["takai", "neg", "高いじゃないです", "adj-noun-rule"], ["takai", "past", "takaideshita", "adj-noun-rule"], ["takai", "past", "高かったでした", "adj-double-past"],
+  ["takai", "pastneg", "高くないでした", "adj-double-past"], ["ii", "neg", "いくないです", "ii"], ["ii", "past", "いかったです", "ii"], ["ii", "pastneg", "いくなかったです", "ii"],
+  ["kirei", "neg", "きれくないです", "na-as-i"], ["shizuka", "past", "しずかかったです", "na-as-i"], ["shizuka", "attr", "しずか", "attr-na"], ["takai", "attr", "高いな", "attr-na"], ["takai", "neg", "高くなかったです", "target"]])
+  eq("adj slip " + a, (A(d, t, a).diagnosis || {}).code, code);
+// no known slip is ever a right answer
+let slips = 0;
+for (const v of Object.values(ADJ)) for (const t of Object.keys(JA.conj.ADJ)) for (const m of JA.conj.mistakes(v, t))
+  if (m.code !== "target" && [JA.conj.conj(v, t).surface].concat(JA.conj.also(v, t)).includes(m.form.surface)) { slips++; console.log("✗ a slip is right: " + v.dict + " " + t + " " + m.form.surface); }
+for (const v of JA.verbs) for (const t of Object.keys(JA.conj.TARGETS)) for (const m of JA.conj.mistakes(v, t))
+  if (m.code !== "target" && JA.conj.conj(v, t).surface === m.form.surface) { slips++; console.log("✗ a slip is right: " + v.dict + " " + t); }
+eq("no slip is a right answer", slips, 0);
+
 // ---------- strategy: particle-slot ----------
 const pWa = { target: "は", accept: { "が": "Also grammatical: が puts the focus on “this”, as an answer to “which one?”." }, wrong: { "を": "を marks what a verb acts on; です has no object." } };
 eq("particle correct", V("particle-slot", "ha", pWa).verdict, "correct");

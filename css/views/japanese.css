@@ -419,6 +419,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 
 /* ================= the manga panel (§12) ================= */
 .k-ja-manga-wrap { display: flex; flex-direction: column; gap: var(--sp-8); min-inline-size: 0; }
+.k-ja-art-wait { display: grid; place-items: center; background: var(--s2); color: var(--muted); }
 .k-ja-manga { position: relative; margin: 0; inline-size: 100%; aspect-ratio: var(--ar); overflow: hidden; container-type: inline-size; background: var(--ja-paper); border: var(--ja-manga-border) solid var(--ja-paper-ink); border-radius: var(--r-2); }
 .k-ja-manga-art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
 .k-ja-manga-balloons { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }

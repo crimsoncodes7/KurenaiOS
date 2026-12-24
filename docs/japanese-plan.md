@@ -205,13 +205,46 @@ by the character (`j:本`), grammar by a slug (`g:kosoa`). Data:
 |---|---|---|---|---|
 | **F1** | First conversations | 1.1 これ・それ・あれ · 1.2 Nice to meet you · 1.3 Yes, no and too · 1.4 Numbers to 100 and ages · 1.5 Where is it? · 1.6 At the café | は…です, か, の, じゃないです, も, ここ・そこ・あそこ, をください, いくら | kosoa panels; classroom, café and station scenes; Makoto the café owner (new) |
 | **F2** | Days and times | 2.1 What time is it? · 2.2 Days of the week · 2.3 From … to … · 2.4 Dates and birthdays · 2.5 The next train · 2.6 Phone numbers | 時・分・半, 午前・午後, 曜日, でした, から・まで, 月・日 and the day words, いつ, つぎの, ごろ, 行き・番線, phone numbers | the clock and phone panels; classroom, café and station scenes |
-| F3 | Things and places | あります・います, positions (上・下・中・となり), に (place), adjectives い/な (present) | existence, location, adjective + noun | Akari's room, a convenience store |
-| F4 | Doing things | ます verbs, を・で・へ・に, past ました, ませんか invitations | verb groups, ます forms, particles of action | a weekend plan (VN), a manga page |
-| F5 | Describing | adjectives past and negative, とても・あまり, が好き, counters つ・個・人 | adjective conjugation, が (likes), counters | shopping, a festival |
-| F6 | The て-form | て-form, てください, ています, てもいいですか | て-form rules (the conjugation engine's diagnoses) | a classroom request, a recipe |
+| **F3** | Things and places | 3.1 There is, there are · 3.2 On, under, next to · 3.3 Around town · 3.4 Big, small, old, new · 3.5 This quiet town · 3.6 What kind of room? | あります・います, に (place), と (and), 〜の上に, ありません・いません, 何も, い-adjectives, この・その・あの, な-adjectives, どんな, が (but), よ・ね | Akari's room, the convenience store |
+| **F4** | Doing things | 4.1 Eat, drink, read, watch · 4.2 Every day · 4.3 Going home · 4.4 Where, and who with · 4.5 What did you do? · 4.6 Shall we? | the two verb groups, ます, を, に (time), ません, に・へ, で (by, at), と (with), ました・ませんでした, ませんか・ましょう | the weekend plan, a manga page |
+| **F5** | Describing | 5.1 It was good · 5.2 It was lively · 5.3 I like it · 5.4 Three, please · 5.5 My family · 5.6 The best one | adjectives past and negative, とても・あまり, が好き・上手, つ, 個・枚・本, 人 (にん), います for family, より・いちばん | the summer festival, a shop |
+| **F6** | The て-form | 6.1 Please eat · 6.2 Please write it here · 6.3 And then · 6.4 What are you doing? · 6.5 May I? · 6.6 A simple recipe | て-form of every group, てください, 〜て、〜て, ています, てもいいですか・ちょっと…, てから, まず・つぎに・さいごに | the classroom, the kitchen |
 
-F3–F6 are an outline; each is fixed when it is written. に for a time moves to F4, with the verbs. F1 counts 57 words, 11
-kanji and 17 grammar points.
+F1 counts 57 words, 11 kanji and 17 grammar points; F3 to F6 aim at about 60 words, 15 to 18 kanji
+and 15 to 18 grammar points each, so Stage 1 closes near 350 words and 95 kanji: below the
+table's 800 and 120, which reviews of your own mined lines and Stage 2 make up.
+
+**The syllabus of F3 to F6** (24 December 2026). A word is taught once, in the lesson named here;
+a later unit may use it freely. The writer may add a word a lesson needs, never move one. A word
+is written in kanji when its kanji are taught in that lesson or earlier; otherwise the furigana stay.
+
+| Lesson | New grammar | Words | Kanji |
+|---|---|---|---|
+| 3.1 | 〜があります (things), 〜がいます (people, animals), 〜と〜 | あります, います, 部屋, つくえ, いす, まど, ベッド, テレビ, スマホ, かばん, 花 | 花, 部, 屋 |
+| 3.2 | 〜は〜にあります・います, 〜の上に, どこにありますか | 上, 下, 中, 前, 後ろ, となり, 近く, 外, はこ, ドア | 上, 下, 中, 外 |
+| 3.3 | 〜に〜がありますか, ありません・いません, 何もありません・だれもいません | コンビニ, スーパー, 店, お金, 公園, 病院, 銀行, 郵便局, おにぎり, おべんとう, だれ, 人 (ひと) | 店, 銀, 公, 園 |
+| 3.4 | い-adjective + です, い-adjective + noun, くないです (heard first; the past is 5.1) | 大きい, 小さい, 新しい, 古い, 高い, 安い, いい, 長い, みじかい, 車, くつ | 大, 小, 高, 安, 車 |
+| 3.5 | この・その・あの・どの + noun, な-adjective + です, な-adjective + noun | 町, 山, 川, 海, きれい, しずか, にぎやか, べんり, ゆうめい, 元気 | 町, 山, 川, 元 |
+| 3.6 | どんな〜ですか, 〜が、〜 (but), よ and ね | 家, 広い, せまい, 明るい, 暗い, あたたかい, でも, 色, 白い, 黒い, 赤い | 家, 白, 赤 |
+| 4.1 | the two verb groups, 〜ます, 〜を | 食べる, 飲む, 見る, 読む, 書く, 聞く, する, ごはん, 肉, 魚, まんが, おんがく | 食, 飲, 見, 読, 書 |
+| 4.2 | に with a time, ません, いつも・ときどき・ぜんぜん | 起きる, 寝る, 朝, 昼, 夜, 朝ごはん, 毎朝, 毎晩, いつも, ときどき, ぜんぜん, 勉強する | 朝, 夜, 昼 |
+| 4.3 | に・へ (to), で (by), 何で | 行く, 来る, 帰る, 歩く, 自転車, 会社, 旅行, 国, 早く, おそく | 来, 帰, 会, 国 |
+| 4.4 | で (where), と (with), だれと | 会う, 買う, 話す, 遊ぶ, 待つ, 図書館, 映画館, レストラン, いっしょに, ひとりで, アルバイト | 買, 待, 図, 館 |
+| 4.5 | ました, ませんでした, もう | しゅうまつ, 先週, 今週, ゆうべ, もう, まだ, しゃしん, とる, 作る, およぐ, しゅくだい | 先, 週, 作 |
+| 4.6 | ませんか, ましょう, 〜はちょっと… | 映画, こんど, 来週, ひま, いそがしい, ぜひ, いいですね, ごめんなさい, 歌, 歌う, カラオケ | 歌, 映, 画 |
+| 5.1 | い-adjective past and negative: かった, くない, くなかった, よかった | 楽しい, おもしろい, つまらない, おいしい, まずい, 暑い, 寒い, むずかしい, やさしい, 天気, 雨 | 楽, 天, 気, 雨 |
+| 5.2 | な-adjective and noun past and negative, どうでしたか | まつり, 花火, ゆかた, たいへん, かんたん, 同じ, 去年, 今年, 夏, 冬 | 夏, 冬, 年 |
+| 5.3 | とても・あまり・すこし, 〜が好き・きらい, 〜が上手・下手 | 好き, きらい, 上手, 下手, とても, あまり, すこし, スポーツ, サッカー, 絵, 料理, 日本語 | 好, 手, 絵, 語 |
+| 5.4 | 一つ〜十, いくつ, 個, 枚, 〜を三つください | 一つ to 十 (とお), いくつ, たこやき, かきごおり, りんご, たまご, 全部で | 個, 枚, 全 |
+| 5.5 | 一人・二人・〜人, 〜人家族です, 本 as a counter | 家族, 父, 母, お父さん, お母さん, 兄, 姉, 弟, 妹, 一人, 二人, 子ども | 父, 母, 子, 族 |
+| 5.6 | 〜より, 〜のほうが, いちばん, どちら・どれが | いちばん, どちら, ひこうき, 速い, 遅い, 春, 秋, 味, 世界 | 春, 秋, 速 |
+| 6.1 | て of ichidan verbs, する and 来る; 〜てください | 開ける, 閉める, 見せる, 教える, もう一度, ゆっくり, 教科書, 答え, 質問 | 開, 閉, 教 |
+| 6.2 | て of godan verbs: って, んで, いて, いで, して, 行って | 使う, 立つ, 座る, 急ぐ, 出す, 言う, 持つ, 右, 左, まっすぐ, 曲がる | 使, 立, 言, 右, 左 |
+| 6.3 | 〜て、〜て、〜 (and then), てから | あびる, シャワー, 顔, 洗う, 着る, 出る, かける, 乗る, おりる, それから | 着, 乗, 洗 |
+| 6.4 | ています (now), まだ〜ています, 何をしていますか | 笑う, 走る, 働く, 住む, 知る, ふる, でんわする, ねむい, おなか, すく | 走, 住, 知 |
+| 6.5 | てもいいですか, てはいけません, どうぞ・すみません、ちょっと… | 入る, すう, たばこ, 止める, 借りる, 返す, 大丈夫, だめ, ペット, 静かに | 止, 借 |
+| 6.6 | まず・つぎに・さいごに, the unit put together | 切る, まぜる, 入れる, やく, しお, さとう, なべ, フライパン, 野菜, できる | 切, 野, 菜 |
+
 ---
 
 ## 4. Content model and sources

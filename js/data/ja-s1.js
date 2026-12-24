@@ -2,6 +2,7 @@
    Stage 1 (基 Foundations), released one unit at a time (docs/japanese-plan.md §3.1). AUTHORED:
    every gloss, note and sentence here is written for KurenaiOS (no dictionary data is embedded;
    the reader's lookup is a later release). Units: F1, First conversations; F2, Days and times.
+   F3 to F6 have a file each (js/data/ja-s1-f3.js …), written with KOS_JA.author below.
 
    Items it adds to KOS_JA.ITEMS (§4.1):
      w:<written form>  a word      { w, r (kana), ruby (markup), en: [glosses], forms?, note? }
@@ -9,7 +10,9 @@
      g:<slug>          a grammar point { w (the pattern), en, note,
                          says:      [{ ja (markup), kana, en }] — heard, read and written back
                          particles: [{ before, after, en, target, options, accept?, wrong? }]
-                         builds:    [{ en, chunks, natural, last?, lastWhy?, before? }] }
+                         builds:    [{ en, chunks, natural, last?, lastWhy?, before? }]
+                         conj:      [{ verb, target, en, ruby }] } — a form to pick and to type
+                                    (KOS.jaConj: a verb or an adjective, and which form)
    A lesson: { id, unit, title, can, items, produce } — `produce` is its production set (the words
    that later get a Writing facet, invariant 113). */
 (function () {
@@ -28,7 +31,7 @@
   function gram(slug, w, en, o) {
     o = o || {};
     I["g:" + slug] = { key: "g:" + slug, kind: "grammar", w: w, en: en, note: o.note || null,
-      says: o.says || [], particles: o.particles || [], builds: o.builds || [] };
+      says: o.says || [], particles: o.particles || [], builds: o.builds || [], conj: o.conj || [] };
     return "g:" + slug;
   }
   function s(ja, kana, en) { return { ja: ja, kana: kana, en: en }; }
@@ -483,6 +486,41 @@
   J.addUnit("s1", { id: "F2", name: "Days and times", lessons: F2, checkpoint: "cp-F2",
     can: { R: "Read a time, a date, opening hours and a train's platform.", L: "Catch a time, a day and a phone number said aloud.", W: "Write a time, a date, and when something starts and ends.", S: "Ask the time and give your number (when speaking is on)." } });
   J.addCheckpoint({ id: "cp-F2", unit: "F2", title: "Days and times checkpoint", skills: ["R", "W", "L"] });
+
+  /* what a later unit's files are written with: the item makers above, and one conjugation item */
+  function form(verb, target, en, ruby) { return { verb: verb, target: target, en: en, ruby: ruby || verb.dict }; }
+  J.author = { word: word, kanji: kanji, gram: gram, s: s, build: build, form: form, lesson: lesson, page: page };
+
+  /* a lesson's eight pages (§4.2), the same as F1's and F2's: o = { media, hook, core, patterns,
+     listen, lines, listenMore?, pitfalls, culture, passage, shadow, go }. The Quick reference is
+     built from the lesson's own items, so it can never disagree with them */
+  function quickRef(ref) {
+    var words = [], gram2 = [], kj = [];
+    J.LESSONS[ref].items.forEach(function (k) {
+      var it = I[k]; if (!it) return;
+      if (it.kind === "word") words.push([it.ruby, it.r, it.en.slice(0, 2).join(", ")]);
+      if (it.kind === "kanji") kj.push([it.w, it.r + " (in " + I[it.in].w + ")", it.en.join(", ")]);
+      if (it.kind === "grammar") gram2.push([it.w, it.en, it.note]);
+    });
+    var out = [{ table: { head: ["Word", "Reading", "Meaning"], rows: words } }];
+    if (kj.length) out.push({ table: { head: ["Kanji", "Read here as", "Meaning"], rows: kj } });
+    out.push({ table: { head: ["Pattern", "Means", "Remember"], rows: gram2 } });
+    return out;
+  }
+  function page(ref, o) {
+    function tips(list) { return list.map(function (x) { return { callout: { t: x[0], body: x[1] } }; }); }
+    var C = window.KOS_CONTENT = window.KOS_CONTENT || {};
+    C["ja:" + ref] = { pages: [
+      { t: "Hook", blocks: [o.media].concat(o.hook) },
+      { t: "Core idea", blocks: o.core },
+      { t: "Patterns", blocks: o.patterns },
+      { t: "Listen & notice", blocks: [{ p: o.listen }].concat(o.lines.map(function (x) { return { line: x }; })).concat(o.listenMore || []) },
+      { t: "Pitfalls", blocks: tips(o.pitfalls) },
+      { t: "Culture & usage", blocks: tips(o.culture) },
+      { t: "Practise", blocks: [{ passage: o.passage }, { shadow: o.shadow }, { go: o.go }] },
+      { t: "Quick reference", blocks: quickRef(ref) }
+    ] };
+  }
 
   J.spine();
 })();

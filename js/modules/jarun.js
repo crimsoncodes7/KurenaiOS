@@ -44,7 +44,9 @@
     }
     if (p.kind === "j" && p.skill === "R") return { key: key, kind: "kanji-reading", skill: "R", item: it, word: KOS.ja.item(it.in), family: "read the kanji" };
     if (p.kind === "g") {
-      var says = it.says || [];
+      var says = it.says || [], cj = it.conj || [], forms = cj.length && (!it.particles.length || h & 4);
+      if (p.skill === "R" && forms) return formPick(key, it, cj[(h >>> 3) % cj.length], h);
+      if (p.skill === "W" && cj.length && h & 2) return { key: key, kind: "conjugate", skill: "W", item: it, t: cj[(h >>> 3) % cj.length], family: "make the form" };
       if (p.skill === "R" && it.particles.length) return { key: key, kind: "particle-pick", skill: "R", item: it, t: it.particles[h % it.particles.length], family: "the right particle" };
       if (p.skill === "R" && says.length) { var sr = says[h % says.length]; return { key: key, kind: "read-meaning", skill: "R", item: it, say: sr, options: shuffle([sr.en].concat(otherSays(it, sr, h)), h), family: "read and understand" }; }
       if (p.skill === "L" && says.length) { var sl = says[(h >>> 2) % says.length]; return { key: key, kind: "listen-meaning", skill: "L", item: it, say: sl, options: shuffle([sl.en].concat(otherSays(it, sl, h)), h >>> 1), family: "listen and understand" }; }
@@ -52,6 +54,17 @@
       if (p.skill === "W" && says.length) return { key: key, kind: "translate", skill: "W", item: it, say: says[(h >>> 3) % says.length], family: "write it in Japanese" };
     }
     return null;
+  }
+  /* a form to recognise: the right one among the slips the engine knows (KOS.jaConj.mistakes), so
+     every wrong option comes with its reason */
+  function formPick(key, it, t, h) {
+    var want = KOS.jaConj.conj(t.verb, t.target).surface, also = KOS.jaConj.also(t.verb, t.target), seen = [want], slips = [], others = [];
+    KOS.jaConj.mistakes(t.verb, t.target).forEach(function (m) {
+      var f = m.form.surface;
+      if (!f || seen.indexOf(f) >= 0 || also.indexOf(f) >= 0) return;
+      seen.push(f); (m.code === "target" ? others : slips).push(f);
+    });
+    return { key: key, kind: "form-pick", skill: "R", item: it, t: t, options: shuffle([want].concat(slips.slice(0, 3), shuffle(others, h)).slice(0, 4), h >>> 1), family: "the right form" };
   }
   /* typed romaji spells a particle as it sounds (wa, o, e); where the answer has わ/お/え and the
      target has the particle は/を/へ in the same place — never at the start of the sentence or
@@ -338,6 +351,19 @@
         var r = KOS.jaValid.check("particle-slot", opt, t);
         finish({ verdict: r.verdict, diagnosis: r.diagnosis || null, answer: t.before + t.target + t.after, note: r.note || null });
       }, { ja: true });
+      return;
+    }
+    if (ex.kind === "form-pick" || ex.kind === "conjugate") {
+      var c = ex.t, V = KOS.jaConj, right = V.conj(c.verb, c.target);
+      var judge = function (v) {
+        var r = v ? KOS.jaValid.check("conjugation", v, { verb: c.verb, target: c.target }) : { verdict: "wrong" };
+        finish({ verdict: r.verdict, diagnosis: r.diagnosis || null, answer: right.surface, note: (r.note ? r.note + " " : "") + right.kana + " — " + c.en });
+      };
+      body.appendChild(el("p", { class: "k-ja-ex-q", text: ex.kind === "form-pick" ? "Which is the right form?" : "Make the form: type it" }));
+      body.appendChild(el("div", { class: "k-ja-word-big" }, [U().furi(c.ruby || c.verb.dict, { mode: "all" })]));
+      body.appendChild(el("p", { class: "k-muted k-ja-sent-en", "data-ui": "ja.form-asked", text: V.label(c.target) + " · “" + c.en + "”" }));
+      if (ex.kind === "form-pick") picks("Forms", ex.options, right.surface, judge, { ja: true });
+      else typed("Type the " + V.label(c.target) + " of " + c.verb.dict, "Type in kana or romaji", judge, { ja: true });
       return;
     }
     if (ex.kind === "read-meaning" || ex.kind === "listen-meaning") {

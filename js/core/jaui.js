@@ -392,6 +392,17 @@
   var IMG = "assets/ja/img/";
   var FACES = ["neutral", "happy", "surprised", "troubled", "thinking"];
   function faceSrc(who, face) { return IMG + (face && face !== "neutral" ? "ja.face." + who + "." + face : "ja.base." + who + ".a") + ".webp"; }
+  /* a picture not made yet (art-source/ja/manifest.json lists it) leaves a quiet ground with its
+     description, never a broken image; the lines and balloons over it work as they are */
+  function art(attrs, wait) {
+    var img = el("img", attrs);
+    img.addEventListener("error", function () {
+      if (!img.parentNode) return;
+      img.parentNode.replaceChild(el("div", { class: attrs.class + " k-ja-art-wait", "data-ui": "ja.art-wait", role: wait ? "img" : null, "aria-label": wait || null, "aria-hidden": wait ? null : "true" },
+        [el("small", { "aria-hidden": "true", text: "Picture to come" })]), img);
+    });
+    return img;
+  }
   /* scene({ title, bg, left, right, lines: [{ who, face, ja, en, other }] }) → node.
      A click, Enter or Space moves on; a reaction cross-fades the face only (the importer keeps the
      body's pixels), so nothing but the face moves. */
@@ -399,7 +410,7 @@
     o = o || {};
     var i = -1;
     var stage = el("div", { class: "k-ja-vn", "data-ui": "ja.scene", role: "group", "aria-label": "Scene: " + (sc.title || "") });
-    stage.appendChild(el("img", { class: "k-ja-vn-bg", src: IMG + sc.bg + ".webp", alt: sc.alt || "" }));
+    stage.appendChild(art({ class: "k-ja-vn-bg", src: IMG + sc.bg + ".webp", alt: sc.alt || "" }, sc.alt));
     var slots = {};
     [["left", sc.left], ["right", sc.right]].forEach(function (p) {
       if (!p[1]) return;
@@ -470,7 +481,7 @@
   function panel(pn, o) {
     o = o || {};
     var fig = el("figure", { class: "k-ja-manga", "data-ui": "ja.panel", style: "--ar: " + pn.w + " / " + pn.h });
-    fig.appendChild(el("img", { class: "k-ja-manga-art", src: IMG + pn.img + ".webp", alt: pn.alt || "", draggable: "false" }));
+    fig.appendChild(art({ class: "k-ja-manga-art", src: IMG + pn.img + ".webp", alt: pn.alt || "", draggable: "false" }, pn.alt));
     var g = svg("svg", { class: "k-ja-manga-balloons", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
     var strokes = svg("g", { class: "k-ja-manga-stroke" }), fills = svg("g", { class: "k-ja-manga-fill" });
     pn.bubbles.forEach(function (b) {

@@ -144,6 +144,8 @@
     if (a === want.kana) return K.hasKanji(want.surface)
       ? out("accepted", { normalised: a, note: "Right form, in kana. With the kanji: " + want.surface + "." })
       : out("correct", { normalised: a });
+    var alt = KOS.jaConj.also(v, ex.target);
+    if (alt.indexOf(raw) >= 0 || alt.indexOf(a) >= 0) return out("accepted", { normalised: a, note: "Right, and a little more formal. Taught here: " + want.surface + "." });
     var ms = KOS.jaConj.mistakes(v, ex.target);
     for (var i = 0; i < ms.length; i++) {
       var f = ms[i].form;

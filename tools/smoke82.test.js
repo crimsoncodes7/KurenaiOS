@@ -49,7 +49,11 @@ const PAGES1 = ["Hook", "Core idea", "Patterns", "Listen & notice", "Pitfalls", 
 const BLOCKS1 = ["p", "line", "callout", "table", "go", "scene", "panel", "pattern", "passage", "shadow"];
 /* art asked for and not delivered yet (art-source/ja/manifest.json): listed, so the gate says what
    it is waiting for; a unit that uses one is not released until it arrives and leaves this list */
-const AWAITED_ART = [];
+const WRITTEN_FIRST = ["F3", "F4", "F5", "F6"];   // units written before their pictures and voices (24 December 2026)
+const AWAITED_ART = (() => {
+  const m = JSON.parse(require("fs").readFileSync(require("path").resolve(__dirname, "../art-source/ja/manifest.json"), "utf8"));
+  return m.assets.filter((a) => WRITTEN_FIRST.some((u) => (a.unit || "") === u)).map((a) => a.id);
+})();
 const BLOCKS = ["h", "p", "line", "kana", "pair", "callout", "table", "go"];
 /* typed as listed and accepted as typed: the homophones, and the loanword sounds whose usual
    romaji is already a native kana's (ti is ち, di ぢ, tu つ, du づ, wo を) */
@@ -196,8 +200,22 @@ step("F · every Stage 1 answer checks against its own validator", (app) => {
           assert(V.check("particle-slot", t.target, t).verdict === "correct", key + ": the particle answer is not right");
           assert(t.options.indexOf(t.target) >= 0 && new Set(t.options).size === t.options.length, key + ": the options miss the answer or repeat");
         });
+        (it.conj || []).forEach((t) => {
+          const C = K.jaConj, want = C.conj(t.verb, t.target);
+          assert(want.surface && C.label(t.target) && t.en, key + ": a form with no answer, name or meaning: " + JSON.stringify(t));
+          assert(V.check("conjugation", want.surface, t).verdict === "correct" && /^(correct|accepted)$/.test(V.check("conjugation", want.kana, t).verdict), key + ": " + want.surface + " does not pass its own check");
+          assert(read(t.ruby) === K.jaKana.toHiragana(t.verb.kana), key + ": the furigana of " + t.verb.dict + " disagree with " + t.verb.kana);
+        });
         it.builds.forEach((b) => assert(V.check("order-graph", b.natural, b).verdict === "correct", key + ": a build's natural order is not right"));
         assert(it.says.length >= 3 || key === "g:tens", key + ": fewer than three sentences");
+      }
+      /* every form it can ask is asked with four distinct options, one of them right (it varies by the day) */
+      if (it.conj && it.conj.length) for (let d = 1; d <= 12; d++) {
+        const today = K.srs.todayISO; K.srs.todayISO = () => "2027-01-" + String(d).padStart(2, "0");
+        const ex = K.jaRun.exercise(key + "|R"); K.srs.todayISO = today;
+        if (ex.kind !== "form-pick") continue;
+        const right = ex.options.filter((o) => /^(correct|accepted)$/.test(V.check("conjugation", o, ex.t).verdict));
+        assert(ex.options.length === 4 && new Set(ex.options).size === 4 && right.length === 1, key + ": the form " + ex.t.verb.dict + " " + ex.t.target + " offers " + ex.options.join(" / "));
       }
       const held = { [key + "|R"]: { reps: 3, s: 9, d: 5 } };
       K.jaSrs.facetsFor(key, held, { produces: () => true, speech: false }).forEach((sk) => {
@@ -213,11 +231,33 @@ step("F · every Stage 1 answer checks against its own validator", (app) => {
 /* voices not designed yet (prototypes/japanese-space/voice/voices.json): their lines keep the
    browser's voice; a unit voiced by one is not released until its audio is baked */
 const AWAITED_VOICE = [];
+/* a unit written before its voices are recorded (WRITTEN_FIRST) is counted, not failed: it is not
+   released until tools/bake_ja_audio.mjs has run and it has left that list */
+/* a unit's own words, kanji and patterns: none taught twice, every kanji on a page read by its
+   furigana, and every kanji a lesson says it teaches written in one of that lesson's words */
+step("H · from F3 on: nothing taught twice, no kanji without its reading", (app) => {
+  const J = app.window.KOS_JA, C = app.window.KOS_CONTENT, seen = {}, bare = [];
+  const strip = (t) => String(t).replace(/\{[^|}]+\|[^}]+\}/g, "");
+  const late = (u) => WRITTEN_FIRST.indexOf(u) >= 0;
+  Object.values(J.LESSONS).forEach((l) => l.items.forEach((k) => { if (late(l.unit)) assert(!seen[k], k + " is taught in " + seen[k] + " and again in " + l.id); seen[k] = l.id; }));
+  function walk(o, at) {
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o)) return o.forEach((x) => walk(x, at));
+    if (typeof o.ja === "string" && /[一-鿿]/.test(strip(o.ja))) bare.push(at + " " + o.ja);
+    if (o.pattern && /[一-鿿]/.test(strip(o.pattern.eg))) bare.push(at + " " + o.pattern.eg);
+    Object.values(o).forEach((x) => walk(x, at));
+  }
+  Object.values(J.LESSONS).filter((l) => late(l.unit)).forEach((l) => { walk(C["ja:" + l.id], l.id); l.items.forEach((k) => { const it = J.ITEMS[k]; if (it.kind === "grammar") walk([it.says, it.builds.map((b) => b.chunks.map((c) => ({ ja: c.t }))), it.particles.map((p) => [{ ja: p.before }, { ja: p.after }])], l.id + " " + k); }); });
+  assert(!bare.length, bare.length + " lines show a kanji without its reading: " + bare.slice(0, 5).join(" · "));
+});
+
 step("G · the audio pack: every file exists and every voiced line has one", (app) => {
   const A = app.window.KOS_JA_AUDIO, J = app.window.KOS_JA, C = app.window.KOS_CONTENT;
   assert(A && Object.keys(A).length > 0, "js/data/ja-audio.js is not loaded (node tools/bake_ja_audio.mjs)");
   Object.entries(A).forEach(([k, f]) => assert(fs.existsSync(path.join(ROOT, "assets/ja/audio", f)), "the pack names a missing file: " + k + " → " + f));
-  const missing = [], awaited = new Set();
+  const missing = [], awaited = new Set(), waiting = {};
+  const unitNow = { u: null };
+  const push = (line) => { if (WRITTEN_FIRST.indexOf(unitNow.u) >= 0) (waiting[unitNow.u] = waiting[unitNow.u] || new Set()).add(line); else missing.push(line); };
   const CAST = ["akari", "yota", "makoto"];
   function walk(o, who) {
     if (!o || typeof o !== "object") return;
@@ -225,17 +265,21 @@ step("G · the audio pack: every file exists and every voiced line has one", (ap
     const w = o.who || who;
     if (typeof o.ja === "string") {
       const v = CAST.indexOf(w) >= 0 ? w : "narrator";
-      if (app.KOS.jaUI.synthetic(o.ja, v)) { if (AWAITED_VOICE.indexOf(v) >= 0) awaited.add(v); else missing.push(v + "|" + o.ja); }
+      if (app.KOS.jaUI.synthetic(o.ja, v)) { if (AWAITED_VOICE.indexOf(v) >= 0) awaited.add(v); else push(v + "|" + o.ja); }
     }
-    if (o.pattern && app.KOS.jaUI.synthetic(o.pattern.eg, "narrator")) missing.push("narrator|" + o.pattern.eg);
+    if (o.pattern && app.KOS.jaUI.synthetic(o.pattern.eg, "narrator")) push("narrator|" + o.pattern.eg);
     Object.values(o).forEach((x) => { if (x && typeof x === "object") walk(x, w); });
   }
-  Object.keys(J.LESSONS).forEach((id) => walk(C["ja:" + id], null));
+  Object.keys(J.LESSONS).forEach((id) => { unitNow.u = J.LESSONS[id].unit; walk(C["ja:" + id], null); });
+  const taughtIn = {};
+  Object.values(J.LESSONS).forEach((l) => l.items.forEach((k) => { taughtIn[k] = l.unit; }));
   Object.entries(J.ITEMS).forEach(([id, it]) => {
-    if (/^w:/.test(id) && app.KOS.jaUI.synthetic(it.r, "narrator")) missing.push("narrator|" + it.r);
-    if (/^g:/.test(id)) (it.says || []).forEach((x) => { if (app.KOS.jaUI.synthetic(x.ja, "narrator")) missing.push("narrator|" + x.ja); });
+    unitNow.u = taughtIn[id];
+    if (/^w:/.test(id) && app.KOS.jaUI.synthetic(it.r, "narrator")) push("narrator|" + it.r);
+    if (/^g:/.test(id)) (it.says || []).forEach((x) => { if (app.KOS.jaUI.synthetic(x.ja, "narrator")) push("narrator|" + x.ja); });
   });
   assert(!missing.length, missing.length + " voiced lines have no recording (node tools/bake_ja_audio.mjs): " + missing.slice(0, 4).join(" · "));
+  Object.keys(waiting).forEach((u) => console.log("       awaiting recordings: " + u + ", " + waiting[u].size + " lines"));
   if (awaited.size) console.log("       awaiting voices: " + [...awaited].join(", "));
 });
 
