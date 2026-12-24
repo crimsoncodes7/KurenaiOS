@@ -307,5 +307,311 @@ string Find(string folder)
         return { prompt: q[0], label: short(q[0].split(d).join("a folder").split(p).join("X")), params: [p, d], answer: q[1], accept: q[2], hint: "Directory.…props, two of them · global.json · dotnet msbuild path -getProperty:Name · $(Name) is the value so far." };
       } }
   } });
+  /* ================================================================
+     D6.7 Analyzers, .editorconfig and dotnet format
+     ================================================================ */
+  K.add({ concepts: {
+    "analyzers": { name: "Analyzers", lesson: "D6.7", about: "rules that read the code as it compiles: CA, IDE and package rules, AnalysisMode, severity, a suppression with a reason" },
+    "editorconfig-format": { name: ".editorconfig and dotnet format", lesson: "D6.7", about: "one style for editor, build and formatter; sections, --verify-no-changes, a reformat in a commit of its own" }
+  } });
+
+  function ini(cap, src) { return { code: { lang: "text", src: src, cap: cap } }; }
+
+  lesson("D6.7", {
+    notes: [
+      page("The problem it solves"),
+      "Ben sends you this for *Quiz night*. It compiles, with no warnings. How much would you say about it in a review?",
+      cs("src/QuizScoring/Board.cs", C`using System.Text;
+using System.Linq;
+namespace QuizScoring;
+
+public static class Board
+{
+    public static int PointsOf(Dictionary<string, int> totals, string team)
+    {
+        team.Trim();
+        if (totals.Count() == 0)
+        return 0;
+        if ( totals.ContainsKey(team) ) return totals[team];
+        return 0;
+    }
+
+    public static bool SameTeam(string a,string b)
+    {
+        String left = a.ToLower();
+        return left == b.ToLower();
+    }
+}`),
+      { ul: [
+        "Two of the problems are bugs. Line 9 does **nothing**, and lines 18 and 19 go wrong on some people's computers.",
+        "The rest is taste: spaces, `String` or `string`, an indent. People can argue about that for an hour and miss line 9.",
+        "Both kinds are work for a machine. It reads every line, every time, never gets tired and never sounds rude."
+      ] },
+      page("Core idea"),
+      "An **analyzer** is a rule that reads your code while it compiles, and reports like the compiler does. Some hundreds come with the SDK. Most of them only whisper, until you ask:",
+      xml("two more lines in Directory.Build.props (D6.6)", "<AnalysisMode>Recommended</AnalysisMode>\n<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>"),
+      txt("dotnet build: the same file (long messages cut)", "Board.cs(9,9): warning CA1806: PointsOf calls Trim but does not use the new string instance that the method returns.\nBoard.cs(10,13): warning CA1829: Use the \"Count\" property instead of Enumerable.Count()\nBoard.cs(12,14): warning CA1854: Prefer a 'TryGetValue' call over a Dictionary indexer access guarded by a 'ContainsKey' check to avoid double lookup\nBoard.cs(18,23): warning CA1304: The behavior of 'string.ToLower()' could vary based on the current user's locale settings.\nBoard.cs(19,16): warning CA1862: Prefer using 'string.Equals(string, StringComparison)' to perform a case-insensitive comparison …"),
+      { ul: [
+        "Line 9: a string never changes. `Trim` returns a **new** one, and nobody took it.",
+        "Line 18: *locale settings* means the country a computer is set to. On one set to Turkish, `\"BINGO QUEENS\".ToLower() == \"bingo queens\"` is **False**: a capital I becomes an ı without its dot."
+      ] },
+      cs("the file, mended: no warnings, and a third shorter", C`namespace QuizScoring;
+
+public static class Board
+{
+    public static int PointsOf(Dictionary<string, int> totals, string team)
+    {
+        return totals.GetValueOrDefault(team.Trim());
+    }
+
+    public static bool SameTeam(string a, string b)
+    {
+        return a.Equals(b, StringComparison.OrdinalIgnoreCase);
+    }
+}`),
+      { h: "Taste goes into a file" },
+      "The other half is not right or wrong. It is a choice, and a team should make it **once**. The file `.editorconfig`, beside the solution, holds it, and three programs read it:",
+      flow(560, 210, [["e", 100, 105, 130, ".editorconfig", "accent"], ["r", 330, 45, 120, "Rider", "good"], ["b", 330, 105, 120, "dotnet build", "accent2"], ["f", 330, 165, 120, "dotnet format", "accent3"]],
+        [["e", "r", "text2"], ["e", "b", "text2"], ["e", "f", "text2"]],
+        [["marks it as you type", 470, 45], ["warns, or stops", 470, 105], ["changes the file", 470, 165]],
+        "One file of choices, three readers. So the editor, the build and the formatter can never disagree, and neither can two people."),
+      page("Rules"),
+      { h: "Read a rule's name" },
+      { table: { head: ["It begins with", "It comes from", "Example"], rows: [
+        ["`CS`", "the compiler itself", "`CS8602`, a value may be null"],
+        ["`CA`", "the SDK's **quality** rules: bugs, speed, safety", "`CA1806`, a result thrown away"],
+        ["`IDE`", "the SDK's **style** rules", "`IDE0161`, a namespace without braces"],
+        ["something else", "a package you use", "`xUnit2000`, expected and actual swapped"]
+      ] } },
+      { ul: [
+        "Search for the number, or click the link in the message: Microsoft has a page for each `CA` and `IDE` rule with the reason, the mended code, and **when it is safe to ignore**.",
+        "`CA` rules run in every build. `IDE` rules run in Rider, and in a build only with `EnforceCodeStyleInBuild`."
+      ] },
+      { h: "How many rules" },
+      { ul: [
+        "`AnalysisMode` picks a set: `Default`, `Minimum`, `Recommended`, `All`. With `Default`, Ben's file gives no warning at all.",
+        "`Recommended` is a good place to live. `All` also complains about things that are fine in most programs.",
+        "The rules belong to the .NET version you target. A new .NET can bring new warnings, on the day you choose to move."
+      ] },
+      { h: "How loud" },
+      "Each rule has a **severity**: `error`, `warning`, `suggestion`, `silent` or `none`. `suggestion` shows in the editor only. You set it by the rule's number:",
+      ini(".editorconfig", "root = true\n\n[*.cs]\nindent_style = space\nindent_size = 4\ncsharp_style_namespace_declarations = file_scoped:warning\ndotnet_style_predefined_type_for_locals_parameters_members = true:warning\ndotnet_diagnostic.CA1829.severity = error\n\n[tests/**.cs]\ndotnet_diagnostic.CA1707.severity = none"),
+      { ul: [
+        "`root = true`: stop looking for more of these files in the folders above.",
+        "`[*.cs]` opens a **section**: the lines below it count for files with that pattern. `[tests/**.cs]` means every C# file somewhere below `tests`.",
+        "If two sections fit a file, the **later** line wins.",
+        "`option = choice:severity` sets a style and how loud it is, in one line.",
+        "Tests need the exception: `CA1707` dislikes underscores in names, and `Two_teams_can_share_the_win` is a good name for a test."
+      ] },
+      page("Variations"),
+      { h: "Let the machine mend it" },
+      txt("dotnet format --verify-no-changes: what is not as agreed?", "Board.cs(11,9): error WHITESPACE: Fix whitespace formatting. Insert '\\s\\s\\s\\s'.\nBoard.cs(12,13): error WHITESPACE: Fix whitespace formatting. Delete 1 characters.\nBoard.cs(12,38): error WHITESPACE: Fix whitespace formatting. Delete 1 characters.\nBoard.cs(16,42): error WHITESPACE: Fix whitespace formatting. Insert '\\s'.\nBoard.cs(18,9): warning IDE0049: Name can be simplified\nBoard.cs(10,13): error CA1829: Use the \"Count\" property instead of Enumerable.Count()"),
+      txt("dotnet format, and what it changed", "$ dotnet format\n$ git diff -U0\n-        if (totals.Count() == 0)\n-        return 0;\n-        if ( totals.ContainsKey(team) ) return totals[team];\n+        if (totals.Count == 0)\n+            return 0;\n+        if (totals.ContainsKey(team)) return totals[team];\n-    public static bool SameTeam(string a,string b)\n+    public static bool SameTeam(string a, string b)\n-        String left = a.ToLower();\n+        string left = a.ToLower();"),
+      { table: { head: ["Command", "Does"], rows: [
+        ["`dotnet format`", "everything below, for the whole solution"],
+        ["`dotnet format whitespace`", "indents and spaces only"],
+        ["`dotnet format style`", "`IDE` rules at warning or above, by `.editorconfig`"],
+        ["`dotnet format analyzers`", "`CA` and package rules at warning or above, by `.editorconfig`"],
+        ["`dotnet format --verify-no-changes`", "changes nothing; the exit code is not 0 if it would have (D6.8 needs that)"],
+        ["`--include src/QuizScoring/Board.cs`", "that file only"]
+      ] } },
+      { h: "Rules that come in a package" },
+      "Some libraries bring analyzers for their own use. xUnit does, and you never asked:",
+      txt("Assert.Equal(1, winners.Count) and Assert.Equal(Scores.Total([9, 8, 7]), 24)", "warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead.\nwarning xUnit2000: The literal or constant value 24 should be passed as the 'expected' argument in the call to 'Assert.Equal(expected, actual)'"),
+      "Swapped arguments pass just as well. But on the day the test fails, it says *expected 25, actual 24*, and sends you to the wrong place.",
+      { h: "When the rule is wrong" },
+      "Rules are for most code, not all. Then switch it off **as narrowly as you can**, and say why:",
+      cs("for two lines, with a reason", C`#pragma warning disable CA1304, CA1311 // shown to people in the room, in their own language
+        return text.ToUpper();
+#pragma warning restore CA1304, CA1311`),
+      { table: { head: ["It is wrong here because", "Switch it off"], rows: [
+        ["these lines are special", "`#pragma warning disable … restore`, with a comment"],
+        ["this kind of file is special", "a section in `.editorconfig`, such as `[tests/**.cs]`"],
+        ["we never want it", "`severity = none` under `[*.cs]`, with a `#` comment"]
+      ] } },
+      { h: "An old project with 400 warnings" },
+      { ol: [
+        "Format first, in a commit that does **nothing else**: `dotnet format`, build, test, commit.",
+        "Write that commit's full id into a file `.git-blame-ignore-revs`. `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` (D6.1) look past it, and GitHub's blame page does so by itself.",
+        "Turn on `Recommended`. Set the rules that shout most to `suggestion`, and take one back each week.",
+        "Turn on warnings as errors when the count is 0, and it stays 0."
+      ] },
+      { h: "In Rider" },
+      { ul: [
+        "Wavy lines are analyzers at work. **Alt+Enter** on one offers the fix; Rider has many rules of its own as well.",
+        "**Code → Reformat Code** follows `.editorconfig`, and so does your typing.",
+        "Rider can make the file from your present settings: **Settings → Editor → Code Style**, then the export to `.editorconfig`."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "The compiler turns text into a tree: *this is a call, to this method, and its result is not used*. Analyzers walk that tree. So `CA1806` is not fooled by a line break or by a comment that says `Trim()`.",
+        "A small one can work on plain text, to show the shape. It misses a lot, and the real ones do not:"
+      ] },
+      run("d6b-analyzer", "A rule in eight lines", C`List<string> code =
+[
+    "string name = line.Trim();",
+    "name.ToLower();",
+    "  name.Replace(\"_\", \" \");",
+    "return name;"
+];
+List<string> methods = ["Trim", "ToLower", "ToUpper", "Replace"];
+
+for (int i = 0; i < code.Count; i++)
+{
+    string line = code[i].Trim();
+    if (line.Contains('=') || line.StartsWith("return")) continue;     // the result is used
+    foreach (string method in methods)
+        if (line.Contains($".{method}("))
+            Console.WriteLine($"Names.cs({i + 1}): warning MY001: the new string from {method} is thrown away");
+}`),
+      { ul: [
+        "`dotnet format` uses the same rules. Some of them carry a **fix**, a piece of code that rewrites the tree; the formatter runs those and saves the file.",
+        "A rule without a safe fix can only tell you. Nothing can guess where the result of `Trim` should go."
+      ] },
+      page("Pitfalls"),
+      { h: "The formatter says nothing, the build still warns" },
+      { ul: [
+        "`dotnet format` left `CA1806`, `CA1304` and `CA1854` alone, and its exit code was 0.",
+        "The first two have no fix to run. For the third, the formatter goes by `.editorconfig`, and does not know what `AnalysisMode` made a warning. Name it: `dotnet format analyzers --diagnostics CA1854 --severity info`.",
+        "So check both, always: the build **and** the format."
+      ] },
+      { h: "A typing slip in .editorconfig" },
+      "`dotnet_diagnostic.CA1304.severty = none` changes nothing and says nothing. An unknown line is skipped. After an edit, look whether the warning really went.",
+      { h: "A style rule that the build never mentions" },
+      "`IDE0049` (`String` or `string`) was found by `dotnet format`, and not by the build, though the severity was `warning`. A handful of style rules are too slow for a build. That is one more reason to run `dotnet format --verify-no-changes`.",
+      { h: "Unused usings — IDE0005" },
+      txt("dotnet_diagnostic.IDE0005.severity = warning, and dotnet build", "CSC : warning EnableGenerateDocumentationFile: Set MSBuild property 'GenerateDocumentationFile' to 'true' in project file to enable IDE0005 (Remove unnecessary usings/imports) on build"),
+      "An odd condition, but the message says what to do. D6.9 wants that property for a package anyway.",
+      { h: "Obeying without reading" },
+      "The quickest way to be rid of a warning is often wrong. `_ = team.Trim();` silences `CA1806`, and the spaces are still there. Ask first what the rule is afraid of.",
+      { h: "Reformatting inside another change" },
+      "A pull request with one mended line and 300 moved ones cannot be reviewed. Set Rider to reformat only the lines you touched, or give the formatting a commit of its own.",
+      page("Choosing"),
+      { table: { head: ["You want", "Use"], rows: [
+        ["to hear about likely bugs", "`AnalysisMode` `Recommended`, warnings as errors"],
+        ["everybody's code to look alike", "`.editorconfig` and `dotnet format`"],
+        ["spaces and names out of reviews", "`--verify-no-changes` on every push (D6.8)"],
+        ["a rule for one library's use", "a package's analyzers"],
+        ["to know if the program does the right thing", "tests. No analyzer knows what you meant"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D6.6 the shared file, and warnings as errors; D6.5 reviews, which now have room for what matters; D6.1 blame.",
+        "**Next:** D6.8 runs both checks on every push. The project asks for zero warnings.",
+        "**Tests** (B.3, and unit 10 in earnest) catch what no rule can: a program that is tidy and wrong."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Start a project with both on. The first warning is then about your last ten lines.",
+        "Take a known style, such as `dotnet new editorconfig`, and change little. Any style that is kept beats the perfect one that is discussed.",
+        "Every suppression has a reason beside it. If you cannot write the reason, mend the code.",
+        "A remark you make in two reviews can become a rule."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Turn it on.** In a project of yours, set `AnalysisMode` to `Recommended` and build. Pick three warnings, read their pages, and decide for each: mend, or switch off with a reason.",
+        "**Make it break.** Write `name.Trim();` and a method with a bad indent. What does the build say? What does `dotnet format --verify-no-changes` say?",
+        "**One commit.** Run `dotnet format` on an old project of yours, look at `git diff --stat`, and commit it alone."
+      ] },
+      page("Quick reference"),
+      ini(".editorconfig: a small one that is enough", "root = true\n\n[*.cs]\nindent_style = space\nindent_size = 4\ncsharp_style_namespace_declarations = file_scoped:warning\n\n[tests/**.cs]\n# names of tests are sentences\ndotnet_diagnostic.CA1707.severity = none"),
+      sh("the commands", "dotnet new editorconfig                   # a long one, with every option\ndotnet format                             # mend\ndotnet format --verify-no-changes         # only check\ndotnet format analyzers --diagnostics CA1854 --severity info\ndotnet build -warnaserror"),
+      { ul: [
+        "In `Directory.Build.props`: `AnalysisMode` `Recommended`, `EnforceCodeStyleInBuild` `true`.",
+        "`CA` quality, `IDE` style, `CS` the compiler. Loudness: `error`, `warning`, `suggestion`, `silent`, `none`.",
+        "Switch off narrowly, with a reason."
+      ] },
+      { table: { head: ["Message", "Means"], rows: [
+        ["`CA1806`", "a method's result is thrown away"],
+        ["`CA1304`, `CA1311`", "the answer depends on the computer's country"],
+        ["`error WHITESPACE`", "`dotnet format` would change this line"],
+        ["`xUnit2000`", "expected comes first, actual second"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`string team = "  foxes ";
+
+team.Trim();                    // CA1806 points here
+Console.WriteLine(team.Length);
+
+string tidy = team.Trim();
+tidy.ToUpper();                 // and here
+Console.WriteLine(tidy);`, why: "A string never changes. Trim and ToUpper hand back a new one, and where nobody takes it, nothing has happened.", concepts: ["analyzers"] },
+        { id: "p2", src: C`// .editorconfig, line by line: [pattern] and what it says about CA1707
+List<(string start, string severity)> sections =
+[
+    ("", "warning"),            // [*.cs]
+    ("tests/", "none"),         // [tests/**.cs]
+    ("tests/old/", "suggestion")
+];
+
+foreach (string file in new[] { "src/Board.cs", "tests/BoardTests.cs", "tests/old/T1.cs" })
+{
+    string found = "";
+    foreach (var (start, severity) in sections)
+        if (file.StartsWith(start)) found = severity;
+    Console.WriteLine(found);
+}`, why: "Every section that fits is read, in order, and the last one that says something wins.", concepts: ["editorconfig-format"] }
+      ],
+      fill: [
+        { id: "f1", q: "A formatter with a --verify-no-changes of its own. It counts the lines that are not as agreed: every indent is a multiple of four spaces. Fill the gap with the test for a bad line.", src: C`List<string> lines = ["class Board", "{", "    int a;", "   int b;", "        int c;", "  }"];
+
+int wrong = 0;
+foreach (string line in lines)
+{
+    int indent = line.Length - line.TrimStart().Length;
+    if (@@) wrong++;
+}
+Console.WriteLine($"{wrong} lines to mend, exit code {(wrong == 0 ? 0 : 2)}");`, answer: "indent % 4 != 0", out: "2 lines to mend, exit code 2", why: "Three spaces and two spaces are not multiples of four. The exit code is how another program learns the result.", concepts: ["editorconfig-format"] }
+      ]
+    },
+    flashcards: [
+      ["What is an analyzer in .NET?", "A rule that reads your code as it compiles, and reports a warning or an error as the compiler does."],
+      ["What do the prefixes CS, CA and IDE tell you about a warning?", "CS is the compiler, CA the SDK's quality rules, IDE its style rules. Other letters mean a package's rules."],
+      ["What does AnalysisMode set to Recommended do?", "Turns many more of the SDK's quality rules into build warnings than the default does."],
+      ["What is an .editorconfig file for?", "It holds a project's style and how loud each rule is. The editor, the build and dotnet format all read it."],
+      ["Two sections of .editorconfig fit the same file and disagree. Which counts?", "The later one."],
+      ["What does dotnet format --verify-no-changes do?", "Changes nothing, lists what is not as agreed, and ends with an exit code other than 0 if there is anything."],
+      ["Why is a lone line name.Trim(); a bug?", "Strings never change. Trim returns a new string, and here nobody keeps it."],
+      ["Why compare names with OrdinalIgnoreCase and not with ToLower?", "ToLower follows the computer's language settings, so the same comparison can be false on another machine."],
+      ["How do you silence one rule for two lines, and what else do you write?", "#pragma warning disable and restore around them, with the reason in a comment."]
+    ],
+    quiz: [
+      { q: "`dotnet format --verify-no-changes` ends with 0, and the build still shows `CA1806`. How can that be?", opts: ["the build used an old `.editorconfig`", "the formatter passes over rules it cannot mend", "`CA1806` is a style rule, and so not in the build", "the formatter needs `-c Release` to see it"], ans: 1, why: "It reports what it could change. A thrown away result has no safe fix, so only the build tells you." },
+      { q: "Which of these can an analyzer find for you?", opts: ["the bonus should be 5 points, not 3", "the winner is printed before the scores", "a result that nobody uses", "a tie should give two winners"], ans: 2, why: "Rules see how code is written. What the program ought to do is for tests, and for people." },
+      { q: "A rule complains about underscores, and your tests have them in every name. What is best?", opts: ["rename every test, as the rule asks", "set it to `none` in a section for `tests`", "write a `#pragma` into each test file", "go back to `AnalysisMode` `Default`"], ans: 1, why: "The exception fits one kind of file, so it belongs in one section, and the rule stays on elsewhere." },
+      { q: "You bring in `dotnet format` on an old project. It changes 90 files. How do you commit?", opts: ["together with your next feature", "in a commit that holds nothing else", "one file at a time, as you touch them", "not at all: leave the files changed"], ans: 1, why: "A pure reformat can be skipped by a reviewer and by git blame; mixed in, it hides the real change." },
+      { q: "`Assert.Equal(Scores.Total(rounds), 24)` passes. Why does xUnit warn?", opts: ["a failure would name the wrong value", "the test may pass when it should fail", "24 must be a constant with a name", "`Total` is called too late in the test"], ans: 0, why: "The first argument is called expected in the message, so it would say that 25 was wanted and 24 was found." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6b-analyzers": { title: "Who is speaking?", lesson: "D6.7", concepts: ["analyzers"], kind: "command",
+      vary: function (r) {
+        var id = pick(r, ["CA1806", "CA1304", "CA1829"]), m = pick(r, ["Trim", "ToLower", "Replace"]);
+        var q = pick(r, [
+          ["Which AnalysisMode turns many more quality rules into warnings, without turning on all of them?", "Recommended", ["^[Rr]ecommended$"]],
+          ["Write the .editorconfig line that switches the rule " + id + " off.", "dotnet_diagnostic." + id + ".severity = none", ["^dotnet_diagnostic\\." + id + "\\.severity ?= ?none$"]],
+          ["Write the .editorconfig line that makes the rule " + id + " stop the build.", "dotnet_diagnostic." + id + ".severity = error", ["^dotnet_diagnostic\\." + id + "\\.severity ?= ?error$"]],
+          ["Write the line that silences " + id + " from here on in a C# file.", "#pragma warning disable " + id, ["^# ?pragma warning disable " + id + "( //.*)?$"]],
+          ["A lone name." + m + "(); is reported. Mend it, so that name holds the new text. (Arguments of " + m + " left out.)", "name = name." + m + "();", ["^name = name\\." + m + "\\(( ?|\\.\\.\\.|…)\\) ?;$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(id).join("a rule").split(m).join("Method")), params: [id, m], answer: q[1], accept: q[2], hint: "dotnet_diagnostic.ID.severity = … · #pragma warning … · Default, Minimum, …, All · a string never changes." };
+      } },
+    "d6b-format": { title: "Settle the style", lesson: "D6.7", concepts: ["editorconfig-format"], kind: "command",
+      vary: function (r) {
+        var f = pick(r, ["Board.cs", "Scores.cs", "Program.cs"]), n = pick(r, [2, 4]);
+        var q = pick(r, [
+          ["Check that the code is as agreed, and change nothing. Type the command.", "dotnet format --verify-no-changes", ["^dotnet format --verify-no-changes$"]],
+          ["Mend the style of the whole solution in this folder. Type the command.", "dotnet format", ["^dotnet format$"]],
+          ["Mend indents and spaces only, and leave the other rules alone. Type the command.", "dotnet format whitespace", ["^dotnet format whitespace$"]],
+          ["Mend the style of the one file " + f + ". Type the command.", "dotnet format --include " + f, ["^dotnet format --include (\\./)?" + f.replace(".", "\\.") + "$"]],
+          ["Write the .editorconfig line for an indent of " + n + " spaces.", "indent_size = " + n, ["^indent_size ?= ?" + n + "$"]],
+          ["Write the heading of an .editorconfig section for all C# files.", "[*.cs]", ["^\\[(\\*\\*/)?\\*\\.(cs|\\{cs\\})\\]$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(f).join("a file").split(" " + n + " ").join(" n ")), params: [f, n], answer: q[1], accept: q[2], hint: "dotnet format, with whitespace, --include or --verify-no-changes · indent_size · [pattern]." };
+      } }
+  } });
 
 })();
