@@ -475,6 +475,403 @@ class Buffer : IDisposable
   });
 
   /* ================================================================
+     D4.12 Logging, options and writing it down
+     ================================================================ */
+  K.add({ concepts: {
+    "logging": { name: "Logging with ILogger", lesson: "D4.12", about: "categories, levels, message templates, where logs go, testing a log" },
+    "options-pattern": { name: "The options pattern", lesson: "D4.12", about: "a settings class bound from configuration, checked at the start, read through IOptions" },
+    "decision-records": { name: "Decision records and XML docs", lesson: "D4.12", about: "why a design was chosen, in one page; what a member promises, beside it" }
+  } });
+
+  lesson("D4.12", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "The program is in layers and wired by a container. Three questions are left, and each is asked when you are not there.",
+        "**What did it do?** Someone says it lost a topic last night. `Console.WriteLine` has scrolled away, and it mixed the program's answers with its notes to itself.",
+        "**What was it told?** The file name, the limits and the days are numbers in the code, or strings read from configuration in nine places, each with its own spelling.",
+        "**Why is it like this?** In March you will ask why the topics are in a JSON file and not a database. The code says what it does. It cannot say what you turned down."
+      ] },
+      "The answers are a **logger**, an **options class** and a page of plain writing.",
+      page("Core idea"),
+      { h: "A logger comes in through the constructor" },
+      cs("Program.cs in D4.11's Lab project", C`using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton<StudyPlanner>();
+using IHost host = builder.Build();
+
+var planner = host.Services.GetRequiredService<StudyPlanner>();
+planner.Rate(3, 4);
+planner.Rate(3, 9);
+
+class StudyPlanner(ILogger<StudyPlanner> log)
+{
+    public void Rate(int topicId, int confidence)
+    {
+        log.LogDebug("Rate asked for topic {TopicId}", topicId);
+        if (confidence is < 1 or > 5)
+        {
+            log.LogWarning("Refused confidence {Confidence} for topic {TopicId}", confidence, topicId);
+            return;
+        }
+        log.LogInformation("Rated topic {TopicId} at {Confidence}", topicId, confidence);
+    }
+}`),
+      txt("what it prints", "info: StudyPlanner[0]\n      Rated topic 3 at 4\nwarn: StudyPlanner[0]\n      Refused confidence 9 for topic 3"),
+      { ul: [
+        "The host has registered logging already. `ILogger<StudyPlanner>` is a logger whose **category** is the class's full name, so each line says who wrote it.",
+        "Each line has a **level**. The debug line is missing because `Information` is the lowest level shown unless you say otherwise.",
+        "`{TopicId}` is not string interpolation: there is no `$`. It is a named hole, and the values follow in order."
+      ] },
+      { h: "Settings come in the same way" },
+      cs("a class with defaults, bound to one section of the configuration", C`using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["Planner:DataFile"] = "topics.json",
+    ["Planner:DaysWhenNew"] = "14"
+});
+builder.Services.AddOptions<PlannerOptions>().BindConfiguration(PlannerOptions.Section);
+builder.Services.AddSingleton<StudyPlanner>();
+
+using IHost host = builder.Build();
+Console.WriteLine(host.Services.GetRequiredService<StudyPlanner>().Describe());
+
+public sealed class PlannerOptions
+{
+    public const string Section = "Planner";
+    public string DataFile { get; set; } = "planner.json";
+    public int DaysWhenNew { get; set; } = 30;
+    public int MostDays { get; set; } = 30;
+}
+
+class StudyPlanner(IOptions<PlannerOptions> options)
+{
+    private readonly PlannerOptions _o = options.Value;
+    public string Describe() => $"{_o.DataFile}: a new topic counts as {_o.DaysWhenNew} days, at most {_o.MostDays}";
+}`),
+      txt("what it prints", "topics.json: a new topic counts as 14 days, at most 30"),
+      { ul: [
+        "`PlannerOptions` is an ordinary class: public properties that can be set, each with a sensible default.",
+        "`BindConfiguration(\"Planner\")` fills it from the section with that name. `MostDays` was not set, so its default stays.",
+        "`StudyPlanner` asks for `IOptions<PlannerOptions>` and reads `.Value`. It knows nothing of files or environment variables.",
+        "The values here are in the code so that you can run it. In a real program they come from 11.3's layers: `appsettings.json`, then environment variables (`Planner__MostDays=45`), then the command line (`--Planner:MostDays=60`). The later one wins."
+      ] },
+      page("Rules"),
+      { h: "Six levels" },
+      { table: { head: ["Level", "Say", "Example"], rows: [
+        ["`Trace`", "every small step, for a hunt", "Compared scores 97 and 170"],
+        ["`Debug`", "what a developer wants while working", "Rate asked for topic 3"],
+        ["`Information`", "a thing the program is for has happened", "Rated topic 3 at 4"],
+        ["`Warning`", "odd, and the program went on", "Refused confidence 9 for topic 3"],
+        ["`Error`", "this piece of work failed", "Could not save topics.json"],
+        ["`Critical`", "the program cannot go on", "The disk is full"]
+      ] } },
+      json("appsettings.json: what is shown, by category", "{\n  \"Logging\": {\n    \"LogLevel\": { \"Default\": \"Warning\", \"StudyPlanner\": \"Debug\" }\n  }\n}"),
+      txt("the first program again, with that file beside it", "dbug: StudyPlanner[0]\n      Rate asked for topic 3\ninfo: StudyPlanner[0]\n      Rated topic 3 at 4\ndbug: StudyPlanner[0]\n      Rate asked for topic 3\nwarn: StudyPlanner[0]\n      Refused confidence 9 for topic 3"),
+      { ul: [
+        "The longest matching category wins: `Planner.Core` covers every class in that namespace, and `Planner.Core.StudyPlanner` covers one.",
+        "The code never changes. You turn one class up while you look for a fault, and down again after."
+      ] },
+      { h: "Templates, not `$` strings" },
+      cs("the same words twice, written as JSON for a machine to read", C`using Microsoft.Extensions.Logging;
+
+using ILoggerFactory factory = LoggerFactory.Create(b => b.AddJsonConsole());
+ILogger log = factory.CreateLogger("Planner");
+
+int topicId = 3, minutes = 25;
+log.LogInformation("Studied topic {TopicId} for {Minutes} minutes", topicId, minutes);
+log.LogInformation($"Studied topic {topicId} for {minutes} minutes");`),
+      txt("look at State", "{\"EventId\":0,\"LogLevel\":\"Information\",\"Category\":\"Planner\",\"Message\":\"Studied topic 3 for 25 minutes\",\"State\":{\"TopicId\":3,\"Minutes\":25,\"{OriginalFormat}\":\"Studied topic {TopicId} for {Minutes} minutes\"}}\n{\"EventId\":0,\"LogLevel\":\"Information\",\"Category\":\"Planner\",\"Message\":\"Studied topic 3 for 25 minutes\",\"State\":{\"{OriginalFormat}\":\"Studied topic 3 for 25 minutes\"}}"),
+      { ul: [
+        "The template keeps `TopicId` and `Minutes` as values. A log tool can then answer \"every line about topic 3\", or count one kind of line. This is **structured logging**.",
+        "The `$` string is glued together first. Only text is left, and it is glued even when the level is switched off.",
+        "Holes are filled **by order**, not by name. Name them in PascalCase, after what they hold."
+      ] },
+      { h: "Check the settings before the work starts" },
+      cs("two rules, and one place that reports them", C`using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddOptions<PlannerOptions>()
+    .BindConfiguration("Planner")
+    .Validate(o => o.DaysWhenNew >= 0, "Planner:DaysWhenNew cannot be negative.")
+    .Validate(o => o.DataFile.Trim() != "", "Planner:DataFile needs a file name.")
+    .ValidateOnStart();
+
+using IHost host = builder.Build();
+try
+{
+    host.Services.GetRequiredService<IStartupValidator>().Validate();
+}
+catch (OptionsValidationException e)
+{
+    foreach (string failure in e.Failures) Console.Error.WriteLine("Settings: " + failure);
+    return 2;
+}
+Console.WriteLine("The settings are fine.");
+return 0;
+
+public sealed class PlannerOptions
+{
+    public string DataFile { get; set; } = "planner.json";
+    public int DaysWhenNew { get; set; } = 30;
+}`),
+      txt("run with --Planner:DaysWhenNew=-1 \"--Planner:DataFile= \" (exit code 2)", "Settings: Planner:DaysWhenNew cannot be negative.\nSettings: Planner:DataFile needs a file name."),
+      { ul: [
+        "`ValidateOnStart` marks the rules to be checked when the host starts. `await host.RunAsync()` and `StartAsync()` do it for you; a command that never starts its host asks `IStartupValidator`, as here.",
+        "Without it, a bad setting is noticed at the first `.Value`, perhaps an hour in.",
+        "Every broken rule is reported, not only the first."
+      ] },
+      page("Variations"),
+      { h: "Logs that stay out of the output" },
+      cs("the answer goes to the output, the log to the error stream", C`using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Console;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Services.Configure<ConsoleLoggerOptions>(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
+using IHost host = builder.Build();
+
+var log = host.Services.GetRequiredService<ILogger<Program>>();
+log.LogInformation("Reading {File}", "topics.json");
+Console.WriteLine("1. Big O");`),
+      { ul: [
+        "Run it with `2>/dev/null` (the error stream thrown away; in PowerShell `2>$null`) and only `1. Big O` is left.",
+        "A command-line tool must do this: another program may be reading its output."
+      ] },
+      { h: "Scopes, and log lines written as methods" },
+      cs("a source generator writes the two methods' bodies", C`using Microsoft.Extensions.Logging;
+
+using ILoggerFactory factory = LoggerFactory.Create(b => b
+    .SetMinimumLevel(LogLevel.Debug)
+    .AddSimpleConsole(o => { o.IncludeScopes = true; o.SingleLine = true; }));
+ILogger log = factory.CreateLogger("Import");
+
+using (log.BeginScope("file {File}", "week-12.csv"))
+{
+    log.RowsRead(40);
+    log.RowSkipped(17, "no title");
+}
+
+static partial class ImportLog
+{
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Read {Rows} rows")]
+    public static partial void RowsRead(this ILogger log, int rows);
+
+    [LoggerMessage(EventId = 2, Level = LogLevel.Warning, Message = "Skipped row {Row}: {Reason}")]
+    public static partial void RowSkipped(this ILogger log, int row, string reason);
+}`),
+      txt("what it prints", "info: Import[1] => file week-12.csv Read 40 rows\nwarn: Import[2] => file week-12.csv Skipped row 17: no title"),
+      { ul: [
+        "`BeginScope` adds the same fact to every line inside the `using`. It has nothing to do with the container's scopes.",
+        "`[LoggerMessage]` turns a line into a typed method: the compiler checks the holes against the parameters, and no work is done when the level is off. Choose it for lines in a busy loop.",
+        "The number in brackets is the event id, the same for every line of that kind."
+      ] },
+      { h: "A test that reads the log" },
+      cs("a logger that keeps what it is told", C`using Microsoft.Extensions.Logging;
+
+var log = new ListLogger<StudyPlanner>();
+var planner = new StudyPlanner(log);
+planner.Rate(3, 9);
+
+(LogLevel level, string text) = log.Entries.Single();
+Console.WriteLine($"{level}: {text}");
+
+/// <summary>A logger for tests: it keeps what it is told.</summary>
+class ListLogger<T> : ILogger<T>
+{
+    public List<(LogLevel Level, string Text)> Entries { get; } = [];
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+    public bool IsEnabled(LogLevel level) => true;
+    public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> format) =>
+        Entries.Add((level, format(state, error)));
+}
+
+class StudyPlanner(ILogger<StudyPlanner> log)
+{
+    public void Rate(int topicId, int confidence)
+    {
+        if (confidence is < 1 or > 5) log.LogWarning("Refused confidence {Confidence} for topic {TopicId}", confidence, topicId);
+    }
+}`),
+      txt("what it prints", "Warning: Refused confidence 9 for topic 3"),
+      "Most tests do not care: give the class `NullLogger<StudyPlanner>.Instance` (in `Microsoft.Extensions.Logging.Abstractions`). Test a log line only when somebody relies on it. Options need no container either: `Options.Create(new PlannerOptions { MostDays = 5 })`.",
+      { h: "Settings that change while the program runs" },
+      cs("the same setting read three ways, before and after the file changes", C`using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+string file = Path.Combine(Path.GetTempPath(), "d4-lab-settings.json");
+File.WriteAllText(file, """{ "Planner": { "MostDays": 30 } }""");
+
+IConfigurationRoot config = new ConfigurationBuilder().AddJsonFile(file).Build();
+var services = new ServiceCollection();
+services.AddSingleton<IConfiguration>(config);
+services.AddOptions<PlannerOptions>().BindConfiguration("Planner");
+using ServiceProvider provider = services.BuildServiceProvider();
+
+Show();
+File.WriteAllText(file, """{ "Planner": { "MostDays": 60 } }""");
+config.Reload();
+Show();
+File.Delete(file);
+
+void Show()
+{
+    using IServiceScope scope = provider.CreateScope();
+    IServiceProvider sp = scope.ServiceProvider;
+    Console.WriteLine($"IOptions {sp.GetRequiredService<IOptions<PlannerOptions>>().Value.MostDays}"
+        + $" · IOptionsSnapshot {sp.GetRequiredService<IOptionsSnapshot<PlannerOptions>>().Value.MostDays}"
+        + $" · IOptionsMonitor {sp.GetRequiredService<IOptionsMonitor<PlannerOptions>>().CurrentValue.MostDays}");
+}
+
+public sealed class PlannerOptions { public int MostDays { get; set; } = 30; }`),
+      txt("what it prints", "IOptions 30 · IOptionsSnapshot 30 · IOptionsMonitor 30\nIOptions 30 · IOptionsSnapshot 60 · IOptionsMonitor 60"),
+      { table: { head: ["Ask for", "It holds", "Lifetime"], rows: [
+        ["`IOptions<T>`", "the values from the first read", "singleton; the usual choice"],
+        ["`IOptionsSnapshot<T>`", "the values as each scope begins to use them", "scoped, so never in a singleton"],
+        ["`IOptionsMonitor<T>`", "`CurrentValue`, always the latest", "singleton"]
+      ] } },
+      { h: "A decision record" },
+      txt("docs/decisions/0001-keep-topics-in-a-json-file.md", "# 1. Keep the topics in a JSON file\n\nStatus: accepted, 24 December 2026\n\n## Context\nOne person uses the planner, on one computer, with at most a few hundred\ntopics. Every command reads them all and may change one.\n\n## Decision\nThe topics are kept in one JSON file, behind ITopicRepository.\n\n## Consequences\n+ Nothing to install; the file can be read and mended by hand.\n+ Tests need only a temporary folder.\n- Two copies of the program at once can lose a change.\n- Every save writes the whole file.\n\n## Turned down\nSQLite: safer with two writers, but it needs a schema and migrations.\nWorth another look when the planner runs on a server."),
+      { ul: [
+        "An **architecture decision record** (ADR) is one page about one choice: what was true, what was chosen, what it costs, what lost.",
+        "Write it on the day. The options you turned down are the part nobody can rebuild later.",
+        "Number them, keep them beside the code, and never rewrite an old one. When you change your mind, write a new record and mark the old one *superseded by record 7*."
+      ] },
+      { h: "XML docs" },
+      cs("what a member promises, written where Rider can show it", "/// <summary>Scores one topic. Weak topics come first; at the same confidence,\n/// the one left longest.</summary>\n/// <param name=\"confidence\">From 1 (shaky) to 5 (solid).</param>\n/// <param name=\"days\">Whole days since it was last studied.</param>\n/// <returns>Confidence times 100, less the days, with at most\n/// <see cref=\"MostDays\"/> of them counted.</returns>\n/// <exception cref=\"ArgumentOutOfRangeException\">The confidence is not from 1 to 5.</exception>\npublic static int Score(int confidence, int days)"),
+      { ul: [
+        "Say what the signature cannot: the units, the limits, what happens at the edge, what is thrown. `Gets the score` above `GetScore` is noise.",
+        "`<see cref=\"…\"/>` is a link the compiler checks and a rename follows.",
+        "Set `<GenerateDocumentationFile>true</GenerateDocumentationFile>` in the project file. The compiler then writes the comments to an XML file beside the DLL, and warns about each public member with none."
+      ] },
+      page("Pitfalls"),
+      { h: "The last lines are missing" },
+      cs("a short program that leaves in a hurry", C`using Microsoft.Extensions.Logging;
+
+ILoggerFactory factory = LoggerFactory.Create(b => b.AddConsole());
+ILogger log = factory.CreateLogger("Planner");
+for (int i = 0; i < 1000; i++) log.LogInformation("Line {Number}", i);
+Environment.Exit(0);`),
+      { ul: [
+        "It should print 1000 lines. Some of the last ones never appear, and how many is different each run.",
+        "The console logger puts lines in a queue, and another thread writes them. Disposing the factory (or the host) waits for the queue to empty, so put a `using` on it and let `Main` end by `return`."
+      ] },
+      { h: "Settings that are not found" },
+      cs("two hosts, one appsettings.json", C`using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+Console.WriteLine("found: " + (builder.Configuration["Planner:DataFile"] ?? "nothing"));
+
+HostApplicationBuilder other = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+});
+Console.WriteLine("found: " + (other.Configuration["Planner:DataFile"] ?? "nothing"));`),
+      txt("run from the folder above, with dotnet run --project Lab", "found: nothing\nfound: topics.json"),
+      { ul: [
+        "A console host looks for `appsettings.json` in the **current folder**, not beside the program. A missing file is not an error, so every setting quietly keeps its default.",
+        "Point `ContentRootPath` at `AppContext.BaseDirectory`, and have the project copy the file there:"
+      ] },
+      { code: { lang: "xml", cap: "in the .csproj", src: "<ItemGroup>\n  <None Update=\"appsettings.json\" CopyToOutputDirectory=\"PreserveNewest\" />\n</ItemGroup>" } },
+      { h: "A setting with the wrong name" },
+      cs("the class says MostDays, the configuration says MaxDays", C`using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Planner:MaxDays"] = "60" });
+if (args.Contains("strict"))
+    builder.Services.AddOptions<PlannerOptions>().BindConfiguration("Planner", o => o.ErrorOnUnknownConfiguration = true);
+else
+    builder.Services.AddOptions<PlannerOptions>().BindConfiguration("Planner");
+
+using IHost host = builder.Build();
+Console.WriteLine(host.Services.GetRequiredService<IOptions<PlannerOptions>>().Value.MostDays);
+
+public sealed class PlannerOptions { public int MostDays { get; set; } = 30; }`),
+      txt("run it, then run it with the argument strict", "30\n\nSystem.InvalidOperationException: 'ErrorOnUnknownConfiguration' was set on the provided BinderOptions, but the following properties were not found on the instance of PlannerOptions: 'MaxDays'"),
+      { h: "The exception in the wrong place" },
+      cs("the exception comes first, before the template", "log.LogError(\"Could not read {File}: {Error}\", \"topics.json\", e);   // only text\nlog.LogError(e, \"Could not read {File}\", \"topics.json\");              // the exception itself"),
+      "Both print the message and the stack trace on a console. Only the second hands the exception over as an exception, for a tool that groups faults by type. And log it **once**, where it is dealt with: logging and then throwing again fills the log with the same fault at every level.",
+      { h: "Secrets in the log" },
+      "A log is copied, mailed and kept for months. Never log a password, a key, a token or a whole request. Log the id.",
+      { h: "Compiler errors and warnings" },
+      txt("no using Microsoft.Extensions.Logging: the Log… methods are extension methods", "error CS1061: 'ILogger<StudyPlanner>' does not contain a definition for 'LogInformation' and no accessible extension method 'LogInformation' accepting a first argument of type 'ILogger<StudyPlanner>' could be found (are you missing a using directive or an assembly reference?)"),
+      txt("GenerateDocumentationFile is on, and Clear has no comment", "warning CS1591: Missing XML comment for publicly visible type or member 'StudyQueue.Clear()'"),
+      txt("a cref to a class whose name is spelt wrong", "warning CS1574: XML comment has cref attribute 'Score' that could not be resolved"),
+      txt("the parameter was renamed, and its comment was not", "warning CS1572: XML comment has a param tag for 'count', but there is no parameter by that name"),
+      page("Choosing"),
+      { table: { head: ["You want to say", "Put it in", "Not in"], rows: [
+        ["the answer to the user", "the output", "the log"],
+        ["what happened, for whoever runs it", "the log", "a comment"],
+        ["a number that may differ on another machine", "the options class", "a `const`"],
+        ["a rule of the subject (confidence is 1 to 5)", "the domain code", "a setting"],
+        ["a key or a password", "user secrets or the environment (T1.27)", "`appsettings.json`"],
+        ["what a member promises", "an XML doc on it", "a decision record"],
+        ["why this design and not that one", "a decision record", "a comment in one of ten files"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 11.3 configuration in layers; T1.27 settings and secrets in an API; T2.15 a desktop app's settings; D4.9 results, which say what a refusal is; D4.11 the container that hands these out.",
+        "**Next:** D5B tests a whole program with its settings replaced; D6B's package needs XML docs for people who cannot see its code.",
+        "**The project:** milestones 3 and 5 of *The Revision Planner, re-architected*."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Libraries and inner layers take `ILogger<T>` and `IOptions<T>`; only `Program.cs` decides where logs go and where settings come from.",
+        "One options class for each part, with defaults that work, checked before the work starts.",
+        "Read your own log once as the person who will have to use it at night. Delete the lines that say nothing."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**In the Lab:** turn `StudyPlanner` up to `Debug` with an environment variable instead of a file (`Logging__LogLevel__StudyPlanner=Debug`).",
+        "**The Revision Planner, re-architected, milestone 3:** settings and logs. **Milestone 5:** a decision record, and XML docs with no warnings."
+      ] },
+      page("Quick reference"),
+      cs("the shapes", "class StudyPlanner(ILogger<StudyPlanner> log, IOptions<PlannerOptions> options)\n\nlog.LogInformation(\"Rated topic {TopicId} at {Confidence}\", id, confidence);\nlog.LogError(exception, \"Could not read {File}\", path);\n\nbuilder.Services.AddOptions<PlannerOptions>()\n    .BindConfiguration(\"Planner\")\n    .Validate(o => o.MostDays >= 0, \"Planner:MostDays cannot be negative.\")\n    .ValidateOnStart();"),
+      { ul: [
+        "Trace · Debug · Information · Warning · Error · Critical.",
+        "`--Planner:MostDays=60` on the command line; `Planner__MostDays=60` in the environment.",
+        "A record: Status · Context · Decision · Consequences."
+      ] }
+    ],
+    flashcards: [
+      ["What is a logger's category, and why have one?", "Usually the full name of the class that logs. It says who wrote a line, and each category can be turned up or down by itself."],
+      ["What are the six log levels, lowest first?", "Trace, Debug, Information, Warning, Error, Critical."],
+      ["Why write a log message with {TopicId} and not with a $ string?", "The value is kept with its name, so logs can be searched by it. A $ string leaves only text."],
+      ["What is the options pattern?", "An ordinary class with defaults, bound to a section of the configuration and handed out as IOptions<T>."],
+      ["What does ValidateOnStart add to an options class's rules?", "They are checked when the host starts, not at the first read, so a bad setting stops the program before any work."],
+      ["Where does a console host look for appsettings.json?", "In the current folder, unless ContentRootPath says otherwise. A missing file is not an error."],
+      ["Where should a command-line tool write its logs?", "To the error stream, so that its output holds only its answers."],
+      ["What does an architecture decision record hold?", "One choice: its status, the context, the decision, the consequences, and what was turned down."],
+      ["What should an XML doc comment say?", "What the signature cannot: units, limits, what happens at the edges, what is thrown."]
+    ],
+    quiz: [
+      { q: "`log.LogInformation(\"Topic {Id} in {Subject}\", subject, id)` compiles. What is logged?", opts: ["the names are matched, so it is right", "nothing: the names do not match the arguments", "the subject as `Id` and the id as `Subject`", "a FormatException when it runs"], ans: 2, why: "Holes are filled by order, so the two values change places without a word." },
+      { q: "`appsettings.json` says `Planner:MaxDay`; the class has `MostDays = 30`. By default the program…", opts: ["runs with 30 and says nothing", "refuses to start", "logs a warning and uses 0", "fails when `.Value` is read"], ans: 0, why: "An unknown key is ignored by the binder, so the property keeps its default." },
+      { q: "A singleton needs a setting that may change while it runs. It should ask for…", opts: ["`IOptions<T>`", "`IOptionsSnapshot<T>`", "`IConfigurationRoot`", "`IOptionsMonitor<T>`"], ans: 3, why: "The monitor is a singleton with the latest value; a snapshot is scoped, and a singleton may not hold it." },
+      { q: "The planner refuses a confidence of 9 and carries on. Which level fits the log line?", opts: ["`Critical`", "`Warning`", "`Error`", "`Trace`"], ans: 1, why: "Something odd happened and the program went on: no piece of its work failed." },
+      { q: "You chose a JSON file over SQLite and want the next reader to know why. Write it…", opts: ["in the log, at `Information`", "in the summary of every storage class", "in a decision record beside the code", "in `appsettings.json`, as a setting"], ans: 2, why: "A decision and what it cost belong to no single member, and they must outlive the code." }
+    ]
+  });
+
+  /* ================================================================
      retrieval cards (command cards) for D4C
      ================================================================ */
   K.add({ cards: {
@@ -501,6 +898,42 @@ class Buffer : IDisposable
           ["In which environment does a host check scopes by itself (one word)?", "Development", ["^Development$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(s).join("a service").split(d).join("another")), params: [s], answer: q[1], accept: q[2], ci: true, hint: "It is held by something that outlives it · two Validate… properties · CreateScope · the environment you work in." };
+      } },
+    "d4c-logging": { title: "A useful log line", lesson: "D4.12", concepts: ["logging"], kind: "command",
+      vary: function (r) {
+        var t = pick(r, ["StudyPlanner", "Importer", "ReportWriter"]), id = pick(r, ["TopicId", "Rows", "Minutes"]), v = pick(r, ["count", "n", "value"]);
+        var q = pick(r, [
+          ["Write the constructor parameter, named log, that gives " + t + " its own logger.", "ILogger<" + t + "> log", ["^ILogger<" + t + "> log$"]],
+          ["Log \"Done: 5\" at Information on log, for any number: the template is Done: and a hole named " + id + ", filled by the variable " + v + ".", "log.LogInformation(\"Done: {" + id + "}\", " + v + ");", ["^log\\.LogInformation\\(\"Done: \\{" + id + "\\}\", ?" + v + "\\);?$"]],
+          ["Write the line that logs the caught exception e as an error on log, with the message Import failed.", "log.LogError(e, \"Import failed\");", ["^log\\.LogError\\((exception: ?)?e, ?\"Import failed\\.?\"\\);?$"]],
+          ["Which level says: odd, but the program went on (one word)?", "Warning", ["^(LogLevel\\.)?Warning$"]],
+          ["Type the environment variable's name that sets the log level of " + t + ".", "Logging__LogLevel__" + t, ["^Logging__LogLevel__" + t + "$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(t).join("a class")), params: [t], answer: q[1], accept: q[2], hint: "ILogger<T> · no $ before the template · the exception goes first · two underscores for each colon." };
+      } },
+    "d4c-options": { title: "Settings as a class", lesson: "D4.12", concepts: ["options-pattern"], kind: "command",
+      vary: function (r) {
+        var s = pick(r, ["Planner", "Export", "Mail"]), p = pick(r, ["MostDays", "Folder", "Limit"]);
+        var q = pick(r, [
+          ["Write the constructor parameter, named options, through which a class gets its " + s + "Options.", "IOptions<" + s + "Options> options", ["^IOptions<" + s + "Options> options$"]],
+          ["Finish the line: services.AddOptions<" + s + "Options>() … with the call that fills it from the section " + s + ".", ".BindConfiguration(\"" + s + "\")", ["^\\.?BindConfiguration\\(\"" + s + "\"\\);?$"]],
+          ["Type the command-line argument that sets " + p + " in the section " + s + " to 5.", "--" + s + ":" + p + "=5", ["^--" + s + ":" + p + "[= ]\"?5\"?$"]],
+          ["Type the environment variable's name for " + p + " in the section " + s + ".", s + "__" + p, ["^" + s + "__" + p + "$"]],
+          ["Which call, after .Validate(…), has the rules checked before any work is done?", "ValidateOnStart", ["^\\.?ValidateOnStart(\\(\\))?;?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(s).join("Some").split(p).join("a setting")), params: [s], answer: q[1], accept: q[2], hint: "IOptions<T> · BindConfiguration · --Section:Name=value · Section__Name · ValidateOnStart." };
+      } },
+    "d4c-written": { title: "Writing it down", lesson: "D4.12", concepts: ["decision-records"], kind: "command",
+      vary: function (r) {
+        var m = pick(r, ["MostDays", "Score", "StudyPlanner"]);
+        var q = pick(r, [
+          ["Write the XML doc tag that links to " + m + ", so that a rename follows it.", "<see cref=\"" + m + "\"/>", ["^(/// )?<see cref=\"" + m + "\" ?/>$"]],
+          ["Which tag holds one line about what " + m + " is or does (just its name)?", "summary", ["^<?summary>?$"]],
+          ["Which project property has the compiler write the doc comments to a file, and warn when a public member has none?", "GenerateDocumentationFile", ["^<?GenerateDocumentationFile>?(true</GenerateDocumentationFile>)?$"]],
+          ["Which section of a decision record says what the choice costs and brings (one word)?", "Consequences", ["^(## )?Consequences$"]],
+          ["An old decision no longer holds, and record 7 replaces it. Write the old one's new status (three words and the number).", "superseded by record 7", ["^superseded by (record |ADR |number )?0*7$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(m).join("a member")), params: [m], answer: q[1], accept: q[2], ci: true, hint: "see cref · summary · GenerateDocumentationFile · Context, Decision, Consequences · superseded." };
       } }
   } });
 })();
