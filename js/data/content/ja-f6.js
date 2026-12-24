@@ -55,7 +55,7 @@
     ],
     pitfalls: [
       ["る goes before て arrives", "{食|た}べてください, not {食|た}べるてください."],
-      ["来て is きて", "The kanji stays and the reading is き, as in {来|き}ます. くて does not exist."],
+      ["来て is きて", "The kanji stays and the reading is き, as in {来|き}ます. {来|く}る never becomes くて."],
       ["This rule is for group 2", "{飲|の}む, {書|か}く and {帰|かえ}る are group 1, and change their sound before て. That is the next lesson."],
       ["Two jobs for もう", "もう{食|た}べました: I've already eaten. もう{一度|いちど}: one more time."],
       ["For a book, usually 開く", "{開|あ}ける is for doors, windows, boxes and bags. For a book the usual verb is {開|ひら}く, with the same kanji: a teacher says {教科書|きょうかしょ}を{開|ひら}いてください."],
@@ -145,7 +145,7 @@
     media: { scene: { title: "The first lesson", bg: "ja.bg.kitchen", left: Y, right: M, alt: "The café's small kitchen: a steel worktop with eggs in a bowl, a hob, pans on hooks, and a white cat sitting by the door.", lines: [
       F(Y, "すみません、{料理|りょうり}を{教|おし}えてください！", "Excuse me, please teach me to cook!", "happy", { makoto: "surprised" }),
       F(M, "いいですよ。{何|なに}を{作|つく}りますか。", "Of course. What are you going to make?", "happy"),
-      F(Y, "オムライスです。あかりさんが…いいえ、わたしが{好|す}きです！", "Omurice. Akari lov… no, I love it!", "surprised"),
+      F(Y, "オムライスです。あかりさんは…いいえ、わたしはオムライスが{好|す}きです！", "Omurice. Akari lov… no, I love omurice!", "surprised"),
       F(M, "…そうですか。じゃあ、{手|て}を{洗|あら}ってから、ここに{来|き}てください。", "…I see. Well then, wash your hands first and come over here.", "happy"),
       F(Y, "{手|て}を{洗|あら}って、{顔|かお}を{洗|あら}って、{来|き}ました！", "I've washed my hands, washed my face, and here I am!", "happy", { makoto: "surprised" }),
       F(M, "それから、コーヒーを{外|そと}に{出|だ}してください。", "Next, please put Coffee outside.", "thinking"),
@@ -395,7 +395,7 @@
     pitfalls: [
       ["切る or 着る", "Both are きる. {切|き}る, cut, is group 1: {切|き}って, {切|き}ります. {着|き}る, put on, is group 2: {着|き}て, {着|き}ます. きって is cutting; きて is getting dressed, or coming."],
       ["入る or 入れる", "{入|はい}る is going in yourself: {部屋|へや}に{入|はい}って. {入|い}れる is putting something in: なべに{入|い}れて. One kanji, two readings."],
-      ["やく is not every kind of cooking", "It is for a pan, a grill or an oven: {肉|にく}, {魚|さかな}, パン, ケーキ. Boiling and deep-frying have verbs of their own. For cooking in general, say {作|つく}る."],
+      ["やく is not every kind of cooking", "It is for a pan, a grill or an oven: {肉|にく}, {魚|さかな}, パン, ケーキ. Boiling and deep-frying have verbs of their own, and so does frying small pieces while you stir them: a real recipe for omurice would say {肉|にく}と{野菜|やさい}をいためます. For cooking in general, say {作|つく}る."],
       ["できました, not しました", "Food that is ready is できました. しました only says that you did something."],
       ["まず is not いちばん", "まず is the first step. いちばん is the most, the best of all: いちばんおいしいです."]
     ],

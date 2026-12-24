@@ -77,10 +77,10 @@
     }),
     gram("mou-ichido", "もう一度・ゆっくり", "once more; slowly", {
       note: "They say how, and take no particle: もう一度見せてください. もう here is “more”, not the “already” of もう食べました.",
-      says: [also(s("もう{一度|いちど}{見|み}せてください。", "もういちどみせてください", "Please show me once more."), ways(["もういちど", "わたしに"], "みせてください")),
+      says: [also(s("もう{一度|いちど}{見|み}せてください。", "もういちどみせてください", "Please show me once more."), ways(["もういちど", "わたしに"], "みせてください").concat(["もういっかいみせてください"])),
         s("ゆっくり{食|た}べてください。", "ゆっくりたべてください", "Please eat slowly."),
         also(s("ドアをゆっくり{閉|し}めてください。", "どあをゆっくりしめてください", "Please close the door slowly."), ["ゆっくりどあをしめてください"]),
-        also(s("もう{一度|いちど}、ゆっくり{教|おし}えてください。", "もういちどゆっくりおしえてください", "Please tell me once more, slowly."), ["ゆっくりもういちどおしえてください", "わたしにもういちどゆっくりおしえてください", "もういちどわたしにゆっくりおしえてください"])],
+        also(s("もう{一度|いちど}、ゆっくり{教|おし}えてください。", "もういちどゆっくりおしえてください", "Please tell me once more, slowly."), ["ゆっくりもういちどおしえてください", "もういっかいゆっくりおしえてください", "わたしにもういちどゆっくりおしえてください", "もういちどわたしにゆっくりおしえてください"])],
       builds: [build("Please show me the answer once more.", ["もう{一度|いちど}", "{答|こた}えを", "{見|み}せてください"], { lastWhy: "The verb and its ください come last." }),
         build("Please close the door slowly.", ["ドアを", "ゆっくり", "{閉|し}めてください"], { lastWhy: "The verb and its ください come last." })]
     })
@@ -148,7 +148,7 @@
         also(s("つぎを{右|みぎ}に{曲|ま}がってください。", "つぎをみぎにまがってください", "Please take the next right."), ["つぎをみぎへまがってください", "つぎのかどをみぎにまがってください", "つぎのかどをみぎへまがってください"]),
         also(s("{駅|えき}の{前|まえ}を{左|ひだり}に{曲|ま}がってください。", "えきのまえをひだりにまがってください", "Please turn left in front of the station."), ["えきのまえでひだりにまがってください", "えきのまえをひだりへまがってください", "えきのまえでひだりへまがってください"]),
         also(s("そのいすに{座|すわ}ってください。", "そのいすにすわってください", "Please sit on that chair (near you)."), ["どうぞそのいすにすわってください"]),
-        also(s("{右|みぎ}に{病院|びょういん}があります。", "みぎにびょういんがあります", "There's a hospital on the right."), ["みぎがわにびょういんがあります", "みぎのほうにびょういんがあります"])],
+        also(s("{右|みぎ}に{病院|びょういん}があります。", "みぎにびょういんがあります", "There's a hospital on the right."), ["みぎにはびょういんがあります", "びょういんがみぎにあります", "みぎがわにびょういんがあります", "びょういんがみぎがわにあります", "みぎのほうにびょういんがあります", "びょういんがみぎのほうにあります"])],
       particles: [
         { before: "つぎを{右|みぎ}", after: "{曲|ま}がってください。", en: "Please take the next right.", target: "に", options: ["に", "へ", "を", "で"],
           accept: { "へ": "Just as right: へ gives the direction. In conversation に is the more common." },
@@ -295,8 +295,8 @@
     }),
     gram("onaka", "おなかがすきました・ねむいです", "I'm hungry; I'm sleepy", {
       note: "Hunger is said of the stomach: it has emptied, おなかがすきました, or it is empty, おなかがすいています. Both are everyday. ねむい is an ordinary い-adjective.",
-      says: [now(s("おなかがすきました。", "おなかがすきました", "I'm hungry."), ["おなかがすいています", "おなかすきました"]),
-        is(s("おなかがすいていますか。", "おなかがすいていますか", "Are you hungry?"), ["おなかがすきましたか", "おなかはすいていますか"]),
+      says: [now(s("おなかがすきました。", "おなかがすきました", "I'm hungry."), ["おなかがすいています", "おなかすきました", "おなかすいています"]),
+        is(s("おなかがすいていますか。", "おなかがすいていますか", "Are you hungry?"), ["おなかがすきましたか", "おなかはすいていますか", "おなかすいていますか", "おなかすきましたか"]),
         me(s("{今日|きょう}はとてもねむいです。", "きょうはとてもねむいです", "I'm very sleepy today."), ["きょうとてもねむいです"]),
         me(s("まだねむくないです。", "まだねむくないです", "I'm not sleepy yet."), ["まだねむくありません"])],
       particles: [
@@ -362,7 +362,7 @@
       says: [also(s("ここでたばこをすってはいけません。", "ここでたばこをすってはいけません", "You must not smoke here."), ban(["ここでたばこをすってはいけません", "ここではたばこをすってはいけません", "たばこをここですってはいけません"])),
         also(s("この{部屋|へや}に{入|はい}ってはいけません。", "このへやにはいってはいけません", "You must not go into this room."), ban(["このへやにはいってはいけません", "このへやにははいってはいけません"])),
         also(s("{店|みせ}の{前|まえ}に{車|くるま}を{止|と}めてはいけません。", "みせのまえにくるまをとめてはいけません", "You must not park your car in front of the shop."), ban(["みせのまえにくるまをとめてはいけません", "くるまをみせのまえにとめてはいけません"])),
-        also(s("ここで{電話|でんわ}してはいけません。", "ここででんわしてはいけません", "You must not phone here."), ban(["ここででんわしてはいけません", "ここででんわをしてはいけません", "ここででんわをかけてはいけません", "ここではでんわしてはいけません"])),
+        also(s("ここで{電話|でんわ}してはいけません。", "ここででんわしてはいけません", "You must not phone here."), ban(["ここででんわしてはいけません", "ここででんわをしてはいけません", "ここででんわをかけてはいけません", "ここではでんわしてはいけません", "ここではでんわをしてはいけません", "ここではでんわをかけてはいけません"])),
         also(s("{図書館|としょかん}では{静|しず}かにしてください。", "としょかんではしずかにしてください", "Please be quiet in the library."), ["としょかんでしずかにしてください", "としょかんのなかではしずかにしてください"])],
       particles: [
         { before: "ここでたばこをすって", after: "いけません。", en: "You must not smoke here.", target: "は", options: ["は", "も", "を", "が"],
@@ -407,10 +407,10 @@
     kanji("野", "や", "w:野菜", ["field"], "A village 里 and what lies beyond it 予: open fields."),
     kanji("菜", "さい", "w:野菜", ["vegetable", "greens"], "Grass 艹 over a hand 爫 picking from a plant 木: greens."),
     gram("mazu", "まず・つぎに・さいごに", "first, next, last", {
-      note: "Each opens its step. A recipe tells its steps in plain ます: 野菜を切ります. To guide a person, use てください. それから fits between つぎに and さいごに.",
+      note: "Each opens its step. A recipe tells its steps in ます alone: 野菜を切ります. To guide a person, use てください. それから fits between つぎに and さいごに.",
       says: [also(s("まず、{手|て}を{洗|あら}ってください。", "まずてをあらってください", "First, please wash your hands."), ["まずはてをあらってください", "はじめにてをあらってください", "さいしょにてをあらってください"]),
         also(s("つぎに、たまごをまぜます。", "つぎにたまごをまぜます", "Next, you mix the eggs."), ["つぎはたまごをまぜます"]),
-        s("さいごに、しおを{入|い}れます。", "さいごにしおをいれます", "Last, you add the salt."),
+        also(s("さいごに、しおを{入|い}れます。", "さいごにしおをいれます", "Last, you add the salt."), ["しおをさいごにいれます", "しおはさいごにいれます"]),
         also(s("まず{野菜|やさい}を{切|き}って、つぎに{肉|にく}をやきます。", "まずやさいをきってつぎににくをやきます", "First you cut up the vegetables, and next you fry the meat."), ["まずやさいをきりますつぎににくをやきます", "はじめにやさいをきってつぎににくをやきます"])],
       particles: [{ before: "さいご", after: "、しおを{入|い}れます。", en: "Last, you add the salt.", target: "に", options: ["に", "を", "で", "が"],
         wrong: { "を": "を marks what you add, and しお already has it.", "で": "さいごで is not how you name the last step: さいごに, like つぎに.", "が": "が would have the end adding the salt." } }],
@@ -419,7 +419,7 @@
     }),
     gram("ireru", "〜に入れる・〜でやく", "into the pan; in the pan", {
       note: "Where a thing ends up takes に: なべに水を入れます. What you cook with takes で: フライパンでやきます. The same pan, two particles.",
-      says: [also(s("なべに{水|みず}を{入|い}れてください。", "なべにみずをいれてください", "Please put some water in the saucepan."), ["みずをなべにいれてください", "なべのなかにみずをいれてください"]),
+      says: [also(s("なべに{水|みず}を{入|い}れてください。", "なべにみずをいれてください", "Please put some water in the saucepan."), ["みずをなべにいれてください", "なべのなかにみずをいれてください", "みずをなべのなかにいれてください"]),
         me(s("フライパンで{魚|さかな}をやきます。", "ふらいぱんでさかなをやきます", "I'll fry the fish in the frying pan."), ["さかなをふらいぱんでやきます", "さかなはふらいぱんでやきます"]),
         also(s("コーヒーにさとうを{入|い}れますか。", "こーひーにさとうをいれますか", "Do you put sugar in your coffee?"), ["さとうをこーひーにいれますか", "こーひーにさとうはいれますか", "こーひーにはさとうをいれますか"]),
         also(s("{野菜|やさい}と{肉|にく}をまぜてください。", "やさいとにくをまぜてください", "Please mix the vegetables and the meat."), ["にくとやさいをまぜてください"]),
