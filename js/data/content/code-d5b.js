@@ -991,7 +991,7 @@ public class ProviderTests
       ] },
       page("Core idea"),
       "**SQLite** (T1.9) is a real database in a library. Its data can live in memory, with no file and nothing to install.",
-      sh("the packages", "dotnet new classlib -o Club\ndotnet new xunit -o Club.Tests\ndotnet add Club.Tests reference Club\ndotnet add Club package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.16"),
+      sh("the packages", "dotnet new classlib -o Club\ndotnet new xunit -o Club.Tests\ndotnet add Club.Tests reference Club\ndotnet add Club package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.16\nrm Club/Class1.cs Club.Tests/UnitTest1.cs     # the templates' empty files"),
       cs("Club.Tests/TestDb.cs: a database for one test", C`using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -1253,9 +1253,9 @@ Assert.Equal("Aiko", (await look.Members.SingleAsync(m => m.Id == 1)).Name);    
       ] },
       page("Practise"),
       { ul: [
-        "**Build Club and its tests.** Change `TestDb` to the InMemory provider, and count which tests go red. Then put it back.",
+        "**Build Club and its tests.** Change `TestDb` to the InMemory provider (its package is `Microsoft.EntityFrameworkCore.InMemory`), and count which tests go red. Then put it back.",
         "**Find a hole:** `BookAsync` answers *false* for a taken court and also for a member who does not exist. Write the test that shows the difference to a user, then look at `InnerException` to tell them apart.",
-        "**Migrations:** add one with `dotnet ef migrations add First`, write the migration test, add a property, and watch it go red."
+        "**Migrations:** as in T1.14, Club needs the package `Microsoft.EntityFrameworkCore.Design` and an `IDesignTimeDbContextFactory<ClubDb>` first. Then `dotnet ef migrations add First --project Club`, write the migration test, add a property, and watch it go red."
       ] },
       page("Quick reference"),
       cs("the shapes", C`// SQLite in memory: the connection is the database
