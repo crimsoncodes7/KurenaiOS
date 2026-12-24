@@ -1614,7 +1614,7 @@ foreach (string name in new[] { "en-GB", "de-DE" })
         ["that a key or a button reaches it", "`[AvaloniaFact]`", "bindings and focus are real"],
         ["what happens when answers come late or out of order", "either, with a held answer", "you choose the order"],
         ["how it looks", "your eyes, or a picture to compare", "fonts and edges differ between machines"],
-        ["that the installed program starts", "one end-to-end check (T2.22)", "headless has no screen, no menus and no files of the system"]
+        ["that the installed program starts", "one end-to-end check, on the packaged app (T2.20)", "headless has no screen, no menus and no files of the system"]
       ] } },
       page("Connections"),
       { ul: [
@@ -1708,6 +1708,321 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;`),
           ["A test compares \"" + (n / 20) + "\" with a formatted number and fails on a German machine. Which culture gives the same text everywhere?", "InvariantCulture", ["^(CultureInfo\\.)?Invariant(Culture)?$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(f).join("one file").replace(/\d[\d.]*/g, "n").replace(", or for the result", "").replace(", or at the same time", "")), params: [n], answer: q[1], accept: q[2], ci: true, hint: "Never guess how long · one class in order, several together · Disable… · the fake clock · the culture that belongs to no country." };
+      } }
+  } });
+
+  /* ================================================================
+     D5.9 Debugging a hard bug
+     ================================================================ */
+  K.add({ concepts: {
+    "halving": { name: "Narrowing by halves", lesson: "D5.9", about: "a repeatable case, a check that says right or wrong, half the input each time" },
+    "smart-breakpoints": { name: "Breakpoints that wait", lesson: "D5.9", about: "conditions, hit counts, logging and exception breakpoints, and what a debugger changes" }
+  } });
+
+  lesson("D5.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "An easy bug throws, and the stack trace names the line (6.8). You step through it once (B.4), and it is done.",
+        "A hard bug gives no message. The answer is simply wrong, by a little, far from the line that made it wrong, and only with a lot of data."
+      ] },
+      cs("Program.cs: a town's bus fares. Two ways to add up one rule", C`List<Tap> taps = Taps.Make(10_000);
+Console.WriteLine($"quick: {Fares.Quick(taps)}p");
+Console.WriteLine($"slow:  {Fares.Slow(taps)}p");
+
+/// <summary>A card touched on a reader: which card, in which zone, at which minute of the week.</summary>
+record Tap(int Card, int Zone, int Minute);
+
+static class Fares
+{
+    const int Price = 180;
+
+    /// <summary>180p a tap; a tap in the same zone within an hour of the last paid one is free.</summary>
+    public static int Quick(IReadOnlyList<Tap> taps)
+    {
+        int total = 0;
+        var paidAt = new Dictionary<string, int>();
+        foreach (Tap tap in taps)
+        {
+            string key = $"{tap.Card}{tap.Zone}";
+            if (paidAt.TryGetValue(key, out int then) && tap.Minute - then < 60) continue;
+            paidAt[key] = tap.Minute;
+            total += Price;
+        }
+        return total;
+    }
+
+    /// <summary>The same rule with nothing clever in it: look back through every tap.</summary>
+    public static int Slow(IReadOnlyList<Tap> taps)
+    {
+        var paid = new List<Tap>();
+        foreach (Tap tap in taps)
+            if (!paid.Any(p => p.Card == tap.Card && p.Zone == tap.Zone && tap.Minute - p.Minute < 60)) paid.Add(tap);
+        return paid.Count * Price;
+    }
+}
+
+static class Taps
+{
+    /// <summary>The same taps on every machine: each number is worked out from the one before.</summary>
+    public static List<Tap> Make(int count)
+    {
+        var taps = new List<Tap>();
+        uint x = 2026;
+        int Next(int below) { x = x * 1664525 + 1013904223; return (int)(x >> 16) % below; }
+        for (int i = 0; i < count; i++) taps.Add(new Tap(1 + Next(900), 1 + Next(12), i));
+        return taps;
+    }
+}`),
+      txt("what it prints: 540p are missing, somewhere in 10,000 taps", "quick: 1789920p\nslow:  1790460p"),
+      { ul: [
+        "Can you see the bug in `Quick`? Many people cannot, even here, and here it is one method.",
+        "Stepping through does not help either: it goes right thousands of times before it goes wrong.",
+        "6.7 gave the method: make it happen, guess, test the guess. This lesson is about making each test throw away **half** of what is left."
+      ] },
+      page("Core idea"),
+      { ol: [
+        "**Repeat it.** The same input, the same wrong answer, at the press of a key. Without this, nothing else works.",
+        "**Get a check** that says *right* or *wrong* without you. Here `Slow` is the check: plain, and too slow to ship.",
+        "**Cut it in half.** Is the first half enough to go wrong? Keep the half where the fault is, and cut again.",
+        "**Explain it**, before you change a line. Then write the test, then the cure."
+      ] },
+      cs("put this in place of the first three lines", C`List<Tap> taps = Taps.Make(10_000);
+int right = 0, wrong = taps.Count;                       // no taps: right. All of them: wrong.
+while (wrong - right > 1)
+{
+    int middle = (right + wrong) / 2;
+    List<Tap> some = taps[..middle];
+    bool ok = Fares.Quick(some) == Fares.Slow(some);
+    Console.WriteLine($"the first {middle}: {(ok ? "right" : "wrong")}");
+    if (ok) right = middle; else wrong = middle;
+}
+Console.WriteLine($"it goes wrong at tap {wrong - 1}: {taps[wrong - 1]}");`),
+      txt("what it prints: thirteen questions, one row", "the first 5000: wrong\nthe first 2500: wrong\nthe first 1250: wrong\nthe first 625: right\nthe first 937: right\nthe first 1093: right\nthe first 1171: right\nthe first 1210: right\nthe first 1230: wrong\nthe first 1220: wrong\nthe first 1215: wrong\nthe first 1212: right\nthe first 1213: wrong\nit goes wrong at tap 1212: Tap { Card = 561, Zone = 2, Minute = 1212 }"),
+      { ul: [
+        "It is binary search (12.3), looking for the place where *right* turns into *wrong*. Each answer throws half away, so 10,000 rows need about 14 questions, and a million need 20.",
+        "It keeps one promise: the first `right` rows are right, and the first `wrong` rows are wrong. So it must end on a tap that turns one into the other.",
+        "Tap 1212 is not wrong in itself. It goes wrong **together with** an earlier one. Try each tap of the hour before, with only that one beside it:"
+      ] },
+      cs("from 1,213 taps to two", C`List<Tap> taps = Taps.Make(10_000);
+Tap bad = taps[1212];
+foreach (Tap other in taps[..1212].Where(t => bad.Minute - t.Minute < 60))
+    if (Fares.Quick([other, bad]) != Fares.Slow([other, bad])) Console.WriteLine($"{other} and {bad}");`),
+      txt("what it prints", "Tap { Card = 56, Zone = 12, Minute = 1204 } and Tap { Card = 561, Zone = 2, Minute = 1212 }"),
+      { ul: [
+        "Now read them side by side. Card **56** in zone **12**. Card **561** in zone **2**. The key in `Quick` is the card's digits, then the zone's: `5612`, both times.",
+        "Two different cards share one key, so the second rides free. That is the **explanation**: it says why these two, why so seldom, and why the total is too small.",
+        "The cure is a key that keeps the parts apart: `Dictionary<(int Card, int Zone), int>`, with `var key = (tap.Card, tap.Zone);`. Both totals are then 1790460p.",
+        "The two taps are now a unit test, with no 10,000 rows in it."
+      ] },
+      page("Rules"),
+      { fig: { w: 560, h: 165, items: [
+        { line: [[20, 25], [540, 25]], c: "bad", w: 6 }, { text: [280, 45], t: "10,000 taps: wrong", c: "muted" },
+        { line: [[20, 70], [280, 70]], c: "bad", w: 6 }, { line: [[280, 70], [540, 70]], c: "muted", w: 2 }, { text: [410, 90], t: "never looked at again", c: "muted" },
+        { line: [[20, 115], [150, 115]], c: "bad", w: 6 }, { line: [[150, 115], [540, 115]], c: "muted", w: 2 },
+        { line: [[20, 150], [52, 150]], c: "good", w: 6 }, { line: [[52, 150], [85, 150]], c: "bad", w: 6 }, { line: [[85, 150], [540, 150]], c: "muted", w: 2 }
+      ], cap: "Keep the half that still goes wrong. When a half comes out right, the fault is in the rest." } },
+      { table: { head: ["You can halve", "The question"], rows: [
+        ["the **input**", "does it still go wrong with half the rows?"],
+        ["the **road**", "is the value already wrong in the middle of the program?"],
+        ["the **history**", "was it wrong in the commit half-way back? `git bisect` asks for you (D6.4)"],
+        ["the **parts**", "does it go wrong with this service swapped out (D5.6)?"],
+        ["the **difference**", "it works there and not here: give one side half of the other's settings"]
+      ] } },
+      { ul: [
+        "Change **one thing** at a time, and put it back before the next.",
+        "Write two lists: *what I have checked* and *what I believe*. Long hunts end when something moves from the second list to the first.",
+        "You are not finished when the wrong answer goes away. You are finished when you can say why it was there."
+      ] },
+      page("Variations"),
+      { h: "Breakpoints that do the waiting" },
+      "You know that tap 1212 matters. You do not want to press *Resume* 1,212 times. In Rider, right-click a line number or a breakpoint:",
+      { table: { head: ["In Rider", "What it does", "Here"], rows: [
+        ["**Add Conditional Breakpoint**", "stops only when a C# expression is true", "`tap.Minute == 1212`"],
+        ["**Hit count** (under More)", "stops on every n-th time", "each thousandth tap, to watch the total grow"],
+        ["**Add Logging Breakpoint**", "does not stop: writes a value to the Debug Output tab", "log `key`, with no `WriteLine` in your code"],
+        ["**Disabled until selected breakpoint is hit**", "sleeps until another breakpoint was reached", "stop at `continue`, but only after tap 1212"],
+        ["**Exception breakpoint** (in the Breakpoints window)", "stops where an exception is thrown, with all its variables", "any place that throws"],
+        ["**Set Data Breakpoint**", "stops when one property of one object changes", "Windows only"]
+      ] } },
+      { h: "Once you have stopped" },
+      { ul: [
+        "**Evaluate Expression** runs a line of C# there: `paidAt.Count`, or `paidAt[key]`. Test your guess before you change the program.",
+        "Click an earlier frame in the call stack to see who called, and with which values.",
+        "Go back a few lines by dragging the yellow execution pointer up, and step through them again. It cannot leave the method, and what has already happened (a file, a list) is not undone."
+      ] },
+      { h: "Make your objects easy to read" },
+      cs("what the debugger shows for a Tap: card 56, zone 12, at 1204", "using System.Diagnostics;\n\n" + C`[DebuggerDisplay("card {Card}, zone {Zone}, at {Minute}")]
+class Tap(int card, int zone, int minute)
+{
+    public int Card => card;
+    public int Zone => zone;
+    public int Minute => minute;
+}`),
+      "A plain class shows only its name, *Tap*, a hundred times in a list. A `record` prints its values already. For a class, one attribute does it.",
+      { h: "Hear every exception, caught or not" },
+      cs("an exception breakpoint, written as code", C`AppDomain.CurrentDomain.FirstChanceException += (_, e) =>
+    Console.WriteLine($"  thrown: {e.Exception.GetType().Name}: {e.Exception.Message}");
+
+Console.WriteLine($"minutes: {MinutesOr0("12")}");
+Console.WriteLine($"minutes: {MinutesOr0("1O")}");                 // a letter O, not a nought
+
+static int MinutesOr0(string text)
+{
+    try { return int.Parse(text); }
+    catch (FormatException) { return 0; }                          // and nobody hears of it
+}`),
+      txt("what it prints", "minutes: 12\n  thrown: FormatException: The input string '1O' was not in a correct format.\nminutes: 0"),
+      "Somebody caught the exception and answered 0, so the program looks healthy. This event is raised at the **throw**, before any `catch` runs. Put it in for one hour of hunting, then take it out.",
+      page("Under the hood"),
+      { ul: [
+        "The compiler writes two files: `Fares.dll` with the instructions, and `Fares.pdb`, a map from instructions to lines and variable names. No fitting map, no breakpoint, and no line numbers in a stack trace.",
+        "For a **conditional** breakpoint the program stops every time; the debugger works out the condition and lets it go on. In a loop of millions that is slow. Rider's own help warns of it.",
+        "In a hot loop write the condition in C#, and take it out again: `if (tap.Minute == 1212 && Debugger.IsAttached) Debugger.Break();`",
+        "In a **Release** build the compiler may put a value in a register, join methods or skip a variable. Steps then jump about, and variables are missing. Hunt in Debug, unless the bug lives only in Release."
+      ] },
+      page("Pitfalls"),
+      { h: "throw e; in place of throw;" },
+      cs("the catch block prints a line and passes the exception on", C`try { Importer.Import("12,x"); }
+catch (Exception e) { Console.WriteLine(e.StackTrace); }
+
+static class Importer
+{
+    public static void Import(string line)
+    {
+        try { Read(line); }
+        catch (FormatException e)
+        {
+            Console.WriteLine($"could not read '{line}'");
+            throw e;
+        }
+    }
+
+    static void Read(string line)
+    {
+        foreach (string part in line.Split(',')) Number(part);
+    }
+
+    static int Number(string part) => int.Parse(part);
+}`),
+      txt("the trace starts at the catch: who failed?", "could not read '12,x'\n   at Importer.Import(String line) in Program.cs:line 12\n   at Program.<Main>$(String[] args) in Program.cs:line 1"),
+      txt("the same with throw;", "could not read '12,x'\n   at System.Number.ThrowFormatException[TChar](ReadOnlySpan`1 value)\n   at System.Int32.Parse(String s)\n   at Importer.Number(String part) in Program.cs:line 21\n   at Importer.Read(String line) in Program.cs:line 18\n   at Importer.Import(String line) in Program.cs:line 8\n   at Program.<Main>$(String[] args) in Program.cs:line 1"),
+      "`throw e;` starts the trace again from there, and the way down is lost. `throw;` passes on the exception as it was. The build tells you:",
+      txt("the compiler's own analysis", "warning CA2200: Re-throwing caught exception changes stack information"),
+      { h: "It fails only in Release" },
+      cs("work inside an assertion", C`using System.Diagnostics;
+
+var seats = new Queue<int>([1, 2, 3]);
+Debug.Assert(seats.Dequeue() == 1, "seat 1 is the first");
+Console.WriteLine($"{seats.Count} seats left");`),
+      txt("dotnet run, then dotnet run -c Release", "2 seats left\n3 seats left"),
+      "`Debug.Assert` is left out of a Release build, **and everything between its brackets with it**. Do the work first, in a line of its own; then assert.",
+      { h: "It goes away when you look" },
+      { ul: [
+        "Stop one thread, and the race is over before it starts (D2.3). A pause can also run into a time limit and give you a new fault.",
+        "Use a **logging** breakpoint, or a log line (D4.12), and read the order afterwards. Even that changes the timing a little.",
+        "Better: force the unlucky order in a test, as D5.8 does."
+      ] },
+      { h: "Looking changes something" },
+      "To show an object, the debugger **runs its properties**. A property that counts, loads or caches is then run by you, by looking. Keep `get` free of side effects. In Rider you can also turn such evaluation off (Settings, Build, Execution, Deployment, Debugger).",
+      { h: "Mending the row, not the reason" },
+      "`if (tap.Card == 561) …` makes this total right. So does *run it twice*. If you cannot say **why** it was wrong, it still is.",
+      page("Choosing"),
+      { table: { head: ["You have", "Reach for", "Because"], rows: [
+        ["an exception with a trace", "the trace, then one breakpoint", "it names the line"],
+        ["a wrong answer, repeatable, with much data", "halving, then a condition", "the computer does the waiting"],
+        ["a wrong answer since last week", "`git bisect` (D6.4)", "twenty tries cover a million commits"],
+        ["it happens at a user's, not at yours", "logs (D4.12), their input, their settings", "first make it happen here"],
+        ["one time in ten", "D5.8", "a debugger hides it"],
+        ["right, but slow", "a profiler (D5.10)", "this is another kind of question"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 6.7 a debugging method; 6.8 stack traces; B.4 breakpoints and stepping; 12.3 binary search; D5.2 shrinking a failing case by program; D2.3 races.",
+        "**Next:** D5.10 finds the slow part in place of the wrong one. D6.4 halves the history.",
+        "**The project:** each planted bug in *Test the Lending Library's API* is a small hunt. Say why it is wrong before you write the test."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write the failing test **before** the cure, and see it fail for the reason you think.",
+        "Keep a slow and simple version of anything clever, in the tests. It is the best check there is (D5.2).",
+        "Stuck for half an hour? Explain it aloud, line by line, to anyone or anything. You will hear the line you never checked.",
+        "When it is mended, ask: where else did I glue two numbers together like that?"
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Build Fares** in Rider and run the halving. Then set a breakpoint on the `if` in `Quick`, with the condition `tap.Card == 561 && tap.Minute == 1212`. Read `key` and `then`. Whose minute is `then`?",
+        "**Swap it** for a logging breakpoint that logs `key`, and run again without stopping.",
+        "**Mend it** with the tuple, and leave a unit test with two taps.",
+        "**Plant your own:** ask a friend, or yourself a week ago, to change one character in a program of yours that has a slow twin. Find it by halving, and count the questions."
+      ] },
+      page("Quick reference"),
+      cs("halving, with anything that can say right or wrong", C`int right = 0, wrong = rows.Count;              // rows[..right] is right, rows[..wrong] is wrong
+while (wrong - right > 1)
+{
+    int middle = (right + wrong) / 2;
+    if (IsRight(rows[..middle])) right = middle; else wrong = middle;
+}
+// rows[wrong - 1] is where it turns
+
+[DebuggerDisplay("card {Card}, zone {Zone}")]       // how the debugger shows a class
+if (tap.Minute == 1212 && Debugger.IsAttached) Debugger.Break();
+AppDomain.CurrentDomain.FirstChanceException += (_, e) => Console.WriteLine(e.Exception);`),
+      { ul: [
+        "Repeat it, get a check, halve it, explain it, test it, mend it.",
+        "Condition, hit count, log, depends on: let the breakpoint wait.",
+        "`throw;`, never `throw e;`. No work inside `Debug.Assert`."
+      ] },
+      { table: { head: ["Symptom", "Look at"], rows: [
+        ["the trace starts in a `catch`", "`throw e;`"],
+        ["right in Debug, wrong in Release", "work inside `Debug.Assert`; a race"],
+        ["gone when you step through", "a race; use a log, not a stop"],
+        ["the breakpoint is never hit", "the line does not run, or the `.pdb` is from another build"]
+      ] } }
+    ],
+    flashcards: [
+      ["What do you need before you can halve a bug?", "A case that goes wrong every time, and a check that says right or wrong without you."],
+      ["About how many halvings find one row in a million?", "Twenty: each answer throws away half of what is left, and two to the power 20 is about a million."],
+      ["Which kind of breakpoint writes a value and does not stop?", "A logging breakpoint, or tracepoint. In Rider: right-click the line number, Add Logging Breakpoint."],
+      ["Why can a conditional breakpoint be slow in a hot loop?", "The program stops every time, and the debugger works out the condition before it goes on."],
+      ["What does throw e; lose that throw; keeps?", "The stack trace below the catch: which method really failed, and how the program got there."],
+      ["Why must a Debug.Assert contain no work?", "A Release build leaves out the call and everything inside its brackets, so the work is never done there."],
+      ["What does an exception breakpoint do?", "It stops at the moment of the throw, with all variables still there, even if a catch would hide it."],
+      ["A bug vanishes when you step through the code. What does that suggest?", "A race: stopping changes the timing. Log the order, or force it in a test."],
+      ["When is a bug hunt finished?", "When you can say why the answer was wrong, and a test fails without the cure."]
+    ],
+    quiz: [
+      { q: "A report over 8,000 rows is wrong. You have a slow version that is right. The best next step:", opts: ["step through `Main` from the start", "compare the two on the first 4,000 rows", "rewrite the quick version", "print all 8,000 rows"], ans: 1, why: "One question throws away half the rows, whichever way it comes out." },
+      { q: "You know the fault shows at the row with `Id == 7031`. Which breakpoint do you want?", opts: ["a plain one, resumed 7,030 times", "an exception breakpoint", "one with the condition `row.Id == 7031`", "a temporary one on the first line"], ans: 2, why: "The debugger does the waiting, and stops only on the row that matters." },
+      { q: "`Debug.Assert(rows.Remove(old));` and then `Save(rows)`. In a Release build…", opts: ["`old` is saved with the rest", "the assertion throws an exception", "it works as in Debug, only faster", "`old` is removed twice"], ans: 0, why: "The whole call is left out of the build, with the work that was inside its brackets." },
+      { q: "A log shows a stack trace that starts at `Save()`'s catch block, and names nothing below it. The likely cause:", opts: ["the build has no `.pdb` file", "the exception was thrown on another thread", "the log level is set too high", "`Save` passes it on with `throw e;`"], ans: 3, why: "Throwing the variable starts the trace again at that line; a bare throw keeps it." },
+      { q: "Halving ends at row 1212, but row 1212 on its own gives the right answer. That means…", opts: ["the halving stopped a step too soon", "it goes wrong only beside an earlier row", "the check cannot be trusted at all", "row 1213 is the one to look at"], ans: 1, why: "The program keeps something from an earlier row, so look for the partner of this one." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d5b-halving": { title: "Narrow it down", lesson: "D5.9", concepts: ["halving"], kind: "command",
+      vary: function (r) {
+        var k = pick(r, [[1000, 10], [16000, 14], [1000000, 20]]), n = k[0], q2 = k[1], ok = 100 * (2 + r(5)), bad = ok + 100;
+        var q = pick(r, [
+          ["About how many yes-or-no questions find one bad row in " + n + " by halving?", String(q2), ["^(about |~ ?)?(" + (q2 - 1) + "|" + q2 + "|" + (q2 + 1) + ")$"]],
+          ["The first " + ok + " rows are right, the first " + bad + " are wrong. How many rows do you try next?", String((ok + bad) / 2), ["^(the first )?" + ((ok + bad) / 2) + "$"]],
+          ["Which Git command halves the history to find the commit that broke something?", "git bisect", ["^git bisect$"]],
+          ["You have a wrong answer, but not every time. What must you get first: a cure, or a case that repeats?", "a case that repeats", ["^(a |the )?case that repeats$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].replace(/ in \d+/, " in many").replace(/\d+/g, "n").replace(": a cure, or a case that repeats", "")), params: [n, ok], answer: q[1], accept: q[2], ci: true, hint: "Two to the power 10 is about a thousand · half-way between right and wrong · bisect · it must go wrong each time you ask." };
+      } },
+    "d5b-breakpoints": { title: "Let the breakpoint wait", lesson: "D5.9", concepts: ["smart-breakpoints"], kind: "command",
+      vary: function (r) {
+        var v = pick(r, ["row", "tap", "order"]), n = 100 + r(900);
+        var q = pick(r, [
+          ["Write the condition that stops a breakpoint only when " + v + "'s Id is " + n + ".", v + ".Id == " + n, ["^" + v + "\\.Id ?== ?" + n + "$"]],
+          ["You want to see " + v + ".Id at a line, a thousand times, without stopping. What kind of breakpoint is that (one word before breakpoint)?", "logging", ["^(a )?logging( breakpoint)?$", "^(a )?tracepoint$"]],
+          ["A FormatException is caught somewhere and hidden. Which kind of breakpoint stops where it is thrown?", "exception", ["^(an )?exception( breakpoint)?$"]],
+          ["In a catch block, write the statement that passes the exception on with its stack trace whole.", "throw;", ["^throw;$"]],
+          ["Which attribute decides how the debugger shows an object of your class?", "DebuggerDisplay", ["^\\[?DebuggerDisplay(\\(.*\\))?\\]?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(v).join("a row").replace(/\d+/g, "n").replace(/^A FormatException/, "A failure").replace(/exception on/, "error on")), params: [v], answer: q[1], accept: q[2], ci: true, hint: "A C# expression that is true once · it writes and goes on · named after what it waits for · one word and a semicolon · Debugger… plus Display." };
       } }
   } });
 
