@@ -4,10 +4,10 @@
 - [IT units sitting](it-units-sitting.md) — still to do F201 and F206 (NEA); done F200/F202/F204 (F204 by 2026-10-28); never F203/F205
 - [CS Paper 2 depth](cs-paper2-depth.md) — worktree feat/cs-p2-depth; all 88 Paper 2 leaves; released with Paper 1 (87ee60c); per-section pipeline
 - [CS Paper 1 + NEA](cs-paper1-nea.md) — branch feat/cs-p1-nea; NEA companion done (a06b106); Paper 1 + NEA + Paper 2 RELEASED 2026-10-02 (87ee60c, kos-cs-depth-1)
-- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D3 all RELEASED (D2/D3 in kos-companions-1); T5 ON HOLD (no storage for Unity); D4–D6 next in the order
+- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 all RELEASED (D4–D6 in kos-ethics-1); T5 ON HOLD (no storage for Unity); T4, T6–T9 next in the order
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 on the backlog
-- [Branch and release state](project-branch-and-release-state.md) — prod kos-practice-1 (24 Dec); overnight branch feat/code-d4-d6-and-mind; feat/phase-6 waits for the user's W10 check (no deploy)
+- [Branch and release state](project-branch-and-release-state.md) — prod kos-ethics-1 (24 Dec); feat/mind-x3 written, not checked; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
 - [Money and Goals](money-goals.md) — roadmap 5.4 RELEASED 2026-10-20 (084a628, sw kos-money-1); smoke84–87; gate adds 84–87
@@ -18,7 +18,7 @@
 - [After-FSRS release](after-fsrs-branch.md) — Focus switch, FSRS3, closed-app runner, GitHub App; RELEASED 2026-10-22 (13cef94, kos-runner-2); env.local.js is deferred
 - [iPad and Pencil](ipad-phase.md) — Phase 6 + Files plan R0–R4 RELEASED (kos-files-1, 445e2aae); next: art/shop audit 5.13 on request; match desktop on iPad
 - [User-made assets](user-made-assets.md) — ask the user for Gemini images / VOICEVOX audio via the manifest; never SVG stand-ins
-- [Mind study space](mind-study-space.md) — roadmap 5.9; F1, F2 and Y1 RELEASED (Y1 in kos-companions-1); P1/X3 on the backlog; adapt the design to the app, no Mind streak
+- [Mind study space](mind-study-space.md) — roadmap 5.9; F1, F2, Y1 and P1 RELEASED (P1 in kos-ethics-1); X3 written on feat/mind-x3, needs an independent check; adapt the design to the app, no Mind streak
 - [Daily Review and Routines](routines-review.md) — 5.10 RELEASED kos-routines-1, follow-up kos-routines-2 + runner v6; next: Files plan 5.11 (decisions await)
 - [Art and shop audit](art-shop-audit.md) — 5.13/5.14 RELEASED 2026-11-01 (kos-artshop-1, 87dad81e); left: Wallpaper area, desk/page-header rotation
 - [Creatives study space](creatives-study-space.md) — 5.7.3 on feat/creatives; Platform 1 + Art 1–3 RELEASED 2026-10-30 (kos-creatives-1, 1e058d00); Writing 9 + Design 5–8 RELEASED 2026-12-24 (kos-practice-1), both tracks complete; left: Art 4–13, Editing

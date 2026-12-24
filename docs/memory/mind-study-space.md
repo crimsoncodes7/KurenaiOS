@@ -36,3 +36,5 @@ RELEASED 2026-12-22 as `kos-mind-2` (main 193ed111, tagged, https://38090139.kur
 BUILT 2026-12-23 on `feat/f201-and-mind-y1` (not merged or released; needs the user's yes): Y1 Learning and memory, U1 (Y1.1–Y1.9) and U2 (Y1.10–Y1.16), 29 concepts, three memory labs (`#/mind/memory`), smokes 262–263. Next after it: P1.
 
 Y1 RELEASED 2026-12-23 (kos-companions-1). P1 and X3 are on the backlog by the user's choice.
+
+P1 Ethics RELEASED 2026-12-24 (kos-ethics-1): 24 lessons, 36 concepts, three checkpoints, all independently checked. X3 Happiness (six lessons) is written on `feat/mind-x3` and not checked: the user stopped the run at P1 because the weekly limit was nearly used.
