@@ -10,6 +10,12 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-practice-1"], d: "2026-12-24", t: "Your weakest questions, a way to catch up, and smaller updates", p: [
+    "Each exam with a Companion has a Question types page. It reads the marks you have logged, shows which kinds of question cost you the most, and makes a mixed set to practise them.",
+    "A long review queue can be spread over several days, with cards for your nearest exam first. While you keep to the plan, the backlog takes no HP.",
+    "An update now downloads only what changed, usually a few megabytes and not the whole app.",
+    "Creatives' Writing track is complete with its ninth unit, Forms: flash fiction, a scene for a visual novel and a finished short story.",
+    "Graphic design is complete too: logos and marks, covers and posters, screens, and export."], open: ["Open Exams", "exams"] },
   { v: ["kos-companions-1"], d: "2026-12-23", t: "Every exam's Companion, memory, and algorithms", p: [
     "Every exam you sit now has a full Companion: Computer Science Papers 1 and 2, Maths Papers 1 to 3 and IT F201. Each kind of question is worked with its marks, then practised.",
     "Predicted papers can now be made for all of them.",

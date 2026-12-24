@@ -23,7 +23,8 @@
         "Answer in your head, by typing or by writing, then rate it with 1 to 4.",
         "Before a real exam, cards you would forget by the day are brought forward and spread out.",
         "A card you miss eight times is set aside for “Rework”, with a link to its notes.",
-        "More than 30 cards waiting costs a little HP each day."
+        "More than 30 cards waiting costs a little HP each day.",
+        "“Too many for one day?” appears with a long queue and spreads it over several days, nearest exam first. The backlog takes no HP while you keep reviewing."
       ],
       open: ["Open Review", "review"],
       pic: { id: "review", view: "review", alt: "The Review page: the number of cards due, the start button, the next seven days and the queue by topic.",
@@ -44,6 +45,7 @@
         "“New assessment” adds one. Say which topics it covers, and the app can follow how ready you are.",
         "Open an exam for today's session, its plan, topics, questions, papers and what to do on the day.",
         "“Log a result” keeps your marks, question by question if you like. Lost marks become things to practise.",
+        "“Question types”, on an exam with a Companion, shows which kinds of question cost you the most marks and makes a mixed set of them.",
         "The plan writes nothing until you press send, and then only to Pacing.",
         "Practice papers written by the app always say so. They are not board papers."
       ],

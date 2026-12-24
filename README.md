@@ -74,7 +74,7 @@ fonts.
   with a scope, readiness from four signals, a planner, past-paper index,
   timed papers, recorded attempts, a post-mortem, practice papers and an
   exhaustive Companion for every exam sat (CS Papers 1 and 2, Maths Papers 1
-  to 3 and IT F201).
+  to 3 and IT F201), with mastery by question type and mixed sets of the weakest.
 
 ### Code
 

@@ -93,6 +93,8 @@ memory-science method (FSRS) that learns from how you do. After enough
 reviews it can tune itself to *you*. A card you keep forgetting is set aside
 for extra help with a link to its notes. Before an exam, cards that would be
 due after the exam date are brought forward so that you are sharp on the day.
+If the queue has grown long, a **catch-up plan** spreads it over several days,
+the nearest exam's cards first, and the backlog takes no HP while you keep to it.
 
 **Assignments.** Homework and coursework with due dates, estimates, linked
 topics and a tick when done.
@@ -120,6 +122,8 @@ topics and a tick when done.
   explained, worked several ways with the marks shown, common traps, practice
   sets and predicted papers. All of it is original, written for this app. Real
   exam questions appear only as references.
+- **Question types.** From the marks you have logged, the app shows which kinds
+  of question cost you the most and builds a mixed practice set from them.
 
 **Error Log.** Mistakes in one place, from quizzes, papers or your own notes.
 Write the rule for next time, turn a mistake into a flashcard, or drill the open

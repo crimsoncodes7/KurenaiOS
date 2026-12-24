@@ -15,7 +15,26 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-companions-1` (23 December 2026, main 174095b1; immutable
+- Latest release: sw `kos-practice-1` (24 December 2026, main MAINSHA; immutable
+  IMMUTABLE). Branch `feat/exam-features-and-creatives`;
+  smoke267–268, gate 248, invariants 37, 111d and 130c:
+  **question-type mastery, a catch-up plan, updates that download only what
+  changed, and Creatives' Writing and Graphic design complete.** Question types
+  are read from logged marks and never stored (`KOS.examTypes`,
+  `#/exams/<id>/types`): the costliest types, and mixed sets built from them;
+  1,824 of 1,977 topic questions are matched to a type by hand or by the
+  question they are modelled on, the rest are counted as unplaced. The catch-up
+  plan (`KOS.catchup`) spreads a big queue over days, the nearest exam first,
+  moves no card's schedule, and pauses the backlog's HP only while reviews are
+  done. The service worker copies unchanged files from the last version by
+  fingerprint: from `kos-companions-1` to this one, 2.6 MB instead of 41 MB,
+  measured in Chrome. Writing 9 and Design 5–8: 15 lessons and five projects.
+  Three rounds of independent review; every unit checked by another agent.
+  KNOWN LIMITS: (1) Not tried on a real iPad. (2) The design exercises were
+  drawn in a browser, not in Figma or Canva; their times are estimates. (3) A
+  card deleted on the day it was cleared still counts in that day's catch-up
+  share, and the share rises after missed days.
+- Previous release: sw `kos-companions-1` (23 December 2026, main 174095b1; immutable
   https://51fa5047.kurenai-os.pages.dev). Branch `feat/overnight-queue-dec23`;
   smoke261–266, gate 246, invariants 127, 130, 141 and 168:
   **every exam's Companion, Mind Y1, and Code's D2 and D3.** Each section was
