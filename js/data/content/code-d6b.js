@@ -958,7 +958,7 @@ Console.WriteLine(Scores.Total([10, 7, 9]));      // 26`),
         ["mended a wrong sum", "1.4.3", "they get what the page promised all along"],
         ["made private code faster", "1.4.3", "nobody can tell"],
         ["added a method to a class", "1.5.0", "the old calls still work"],
-        ["added a method to an `interface`", "2.0.0", "every class that implements it now lacks one"],
+        ["added a method to an `interface` (8.4)", "2.0.0", "every class that implements it now lacks one"],
         ["renamed or removed a public method", "2.0.0", "their build breaks"],
         ["`Winners` now gives the names sorted", "2.0.0", "it builds, and does something else"],
         ["gave `Total` one more parameter, with a default", "2.0.0", "looks harmless and is not (Pitfalls)"],
@@ -1231,9 +1231,9 @@ string Change(List<string> before, List<string> now)
       { table: { head: ["Short name", "They may", "They must"], rows: [
         ["`MIT`", "use, change, share, sell, keep their own code closed", "keep your copyright line and the licence text"],
         ["`BSD-3-Clause`", "the same", "the same, and not advertise with your name"],
-        ["`Apache-2.0`", "the same, and use patents the authors hold on it", "keep the notices, and say what they changed"],
-        ["`MPL-2.0`", "the same", "publish changes to **your files**; their own files may stay closed"],
-        ["`LGPL-3.0-or-later`", "call your library from a closed program", "publish changes to the library itself"],
+        ["`Apache-2.0`", "the same, and use patents the authors hold on it", "keep the notices and the licence text, and mark the files they changed"],
+        ["`MPL-2.0`", "the same", "give the source of **your files**, with their changes, to whoever gets the program; their own files may stay closed"],
+        ["`LGPL-3.0-or-later`", "call your library from a closed program", "give the library's source, with their changes, and let users swap in their own version of it"],
         ["`GPL-3.0-or-later`", "use, change, share, sell", "give the **whole** program's source, under the GPL, to whoever gets it"],
         ["`AGPL-3.0-or-later`", "the same", "do that also for people who use a changed version over a **network**: a website counts"],
         ["none", "read it, and fork it on GitHub", "ask you for everything else"]
@@ -1245,8 +1245,9 @@ string Change(List<string> before, List<string> now)
       ] },
       { h: "When does \"must\" begin?" },
       { ul: [
-        "When you **pass it on**: a download, an app, a package, a copy for a friend. For the AGPL, also when people use it on your server.",
-        "What stays on your own machine asks nothing of you, under any of these."
+        "When you **pass it on**: a download, an app, a package, a copy for a friend. For the AGPL, also when people use a version you changed on your server.",
+        "What stays on your own machine asks nothing of you, under any of these.",
+        "An AGPL library built into your website is usually read as changed: the whole is a new program."
       ] },
       { h: "Put one on your project" },
       { ol: [
@@ -1329,7 +1330,7 @@ foreach (var (package, licence) in packages)
       { h: "Copyleft, found on the last day" },
       "A closed program ships tomorrow, and one of its packages is GPL. Now you must open your code, take the package out, or ask its author for other terms. Look at the licence **before** `dotnet add package`: it is on the same page as the download count.",
       { h: "Deleting the header" },
-      "A file starts with `Copyright (c) 2019 Cleo Marsh` and you tidy it away. That line is the one thing MIT asks for. Leave it, and add your own below if you changed much.",
+      "A file starts with `Copyright (c) 2019 Cleo Marsh` and you tidy it away. That line and the licence text are all that MIT asks for. Leave it, and add your own below if you changed much.",
       { h: "A pull request out of nowhere" },
       { ul: [
         "300 lines that nobody asked for, in your own style. A kind owner needs an evening to say no.",
@@ -1387,7 +1388,7 @@ Console.WriteLine(MustOpen("GPL-3.0-or-later", passedOn: false, onServer: true))
 Console.WriteLine(MustOpen("AGPL-3.0-or-later", passedOn: false, onServer: true));
 Console.WriteLine(MustOpen("MIT", passedOn: true, onServer: true));
 
-// Your program is built on a library with this licence. Must you give out your source?
+// Your program has a library with this licence built in. Must you give out your source?
 bool MustOpen(string licence, bool passedOn, bool onServer)
 {
     if (licence.StartsWith("AGPL")) return passedOn || onServer;
