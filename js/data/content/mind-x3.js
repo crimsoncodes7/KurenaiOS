@@ -442,7 +442,7 @@
         { h: "Round one: it stops" },
         { evidence: { tag: "debated", t: "2010: feelings level off at about $75,000", body: "Daniel Kahneman and Angus Deaton used more than 450,000 answers from people in the US. The more people earned, the better they judged their lives. How they had felt the day before also got better with income, but only up to about $75,000 a year. Above that it was flat.", src: "Kahneman & Deaton 2010" } },
         { h: "Round two: it doesn't" },
-        { evidence: { tag: "robust", t: "2021: feelings go on rising, on average", body: "Matthew Killingsworth asked 33,391 working adults in the US, on their phones, how they felt at that moment. He had over 1.7 million answers. Feelings went on getting better well past $75,000, with no sign of a stop.", src: "Killingsworth 2021" } },
+        { evidence: { tag: "debated", t: "2021: feelings go on rising, on average", body: "Matthew Killingsworth asked 33,391 working adults in the US, on their phones, how they felt at that moment. He had over 1.7 million answers. Feelings went on getting better well past $75,000, with no sign of a stop. Two large studies now said opposite things.", src: "Killingsworth 2021" } },
         { h: "Round three: together" },
         { p: "Killingsworth and Kahneman then worked as a team, with Barbara Mellers to keep it fair. This is called an adversarial collaboration. They went back to the second set of answers and asked a sharper question: does it depend on how happy people are?" },
         { evidence: { tag: "debated", t: "2023: it stops only for the least happy", body: "Among roughly the least happy fifth, feelings improved with income up to about $100,000 and then hardly moved. Among everybody else they went on improving. Among the happiest third or so, they rose even faster at the top. It is one study of one set of answers, so it still needs repeating.", src: "Killingsworth, Kahneman & Mellers 2023" } },
@@ -451,7 +451,7 @@
         { list: ["Between $15,000 and $250,000 a year, feelings differed by about 5 points on a scale of 100.", "Having four times the income goes with about as much lift in mood as a weekend does.", "It is real, and it is far smaller than most people guess."] },
         { h: "But is it the money?" },
         { p: "Perhaps cheerful people get better jobs. Perhaps good health brings both. To rule that out, let chance decide who gets the money." },
-        { evidence: { tag: "robust", t: "$10,000, given at random", body: "Two donors gave $10,000 each to 200 people in seven countries. Another 100 got nothing. For the three months that were followed, those with the money were happier than the others. In the poorer countries the gain was about three times as large. They were people who answered an advert online, so they weren't typical.", src: "Dwyer & Dunn 2022, 300 people" } }
+        { evidence: { tag: "robust", t: "$10,000, given at random", body: "Two donors gave $10,000 each to 200 people in seven countries. Another 100 got nothing. Over the next three months, those with the money were happier than the others, and after six months they still were, by less. In the poorer countries the gain was about three times as large. They were people who answered an advert online, so they weren't typical. But 45 other studies of money given to people in poorer countries add up to a small gain too.", src: "Dwyer & Dunn 2022, 300 people; McGuire, Kaiser & Bach-Mortensen 2022" } }
       ] },
       { t: "The pushback", blocks: [
         { h: "Aristotle: useful for what?" },
@@ -462,7 +462,7 @@
         { list: ["The averages come from a great many lives. For someone who can't pay the rent, there is nothing small about it.", "When things go wrong they hurt more if you are poor. In the 2010 study, headaches and being alone went with more sadness in people on low incomes."] },
         { h: "The best case that it matters less" },
         { list: ["Five points in a hundred is not much to give up your evenings for.", "If the money costs you your friends or your sleep, the sum may come out below zero. No average can tell you that."] },
-        { callout: { t: "What to copy from this story", body: "Two people who disagreed wrote down what would show each of them wrong, and looked together. Each had been partly right. Think of someone you disagree with. What would the two of you have to look at?" } }
+        { callout: { t: "What to copy from this story", body: "Two people who disagreed looked at the same answers together, and asked a third to keep it fair. Each had been partly right. Think of someone you disagree with. What would the two of you have to look at?" } }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
