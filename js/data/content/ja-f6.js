@@ -139,4 +139,69 @@
     shadow: [L(A, "つぎを{右|みぎ}に{曲|ま}がってください。", "Please take the next right."), L(Y, "もう{一度|いちど}{言|い}ってください。", "Please say that again."), L(M, "ちょっと{待|ま}ってください。", "Please wait a moment.")],
     go: "words, five kanji, directions and the て-form of group 1 · about 19 minutes"
   });
+
+  /* ================= 6.3 ================= */
+  page("6.3", {
+    media: { scene: { title: "The first lesson", bg: "ja.bg.kitchen", left: Y, right: M, alt: "The café's small kitchen: a steel worktop with eggs in a bowl, a hob, pans on hooks, and a white cat sitting by the door.", lines: [
+      F(Y, "すみません、{料理|りょうり}を{教|おし}えてください！", "Excuse me, please teach me to cook!", "happy", { makoto: "surprised" }),
+      F(M, "いいですよ。{何|なに}を{作|つく}りますか。", "Of course. What are you going to make?", "happy"),
+      F(Y, "オムライスです。あかりさんが…いいえ、わたしが{好|す}きです！", "Omurice. Akari lov… no, I love it!", "surprised"),
+      F(M, "…そうですか。じゃあ、{手|て}を{洗|あら}ってから、ここに{来|き}てください。", "…I see. Well then, wash your hands first and come over here.", "happy"),
+      F(Y, "{手|て}を{洗|あら}って、{顔|かお}を{洗|あら}って、{来|き}ました！", "I've washed my hands, washed my face, and here I am!", "happy", { makoto: "surprised" }),
+      F(M, "それから、コーヒーを{外|そと}に{出|だ}してください。", "Next, please put Coffee outside.", "thinking"),
+      F(Y, "はい！…コーヒー、{出|で}てください。…{出|で}てください…。", "Right! …Coffee, out you go, please. …Please go out…", "troubled", { makoto: "happy" })
+    ] } },
+    hook: [{ p: "A new plan at the café, and it is a secret. て without ください joins one action to the next: {洗|あら}って、{洗|あら}って、{来|き}ました. Press the text box to move through the scene." }],
+    core: [
+      { p: "Take ください away and て leaves the sentence open for the next action: {七時|しちじ}に{起|お}きて、シャワーをあびて、{家|いえ}を{出|で}ます." },
+      { p: "The actions come in the order you say them, and only the last verb shows the time. …{家|いえ}を{出|で}ました would put the whole morning in the past." },
+      { table: { head: ["Say", "It means", "Example"], rows: [
+        ["〜て、〜", "one thing, and then the next", "{起|お}きて、{食|た}べます。"],
+        ["〜てから、〜", "finish this first, and only then the next", "{食|た}べてから、{行|い}きます。"],
+        ["それから、〜", "a new sentence: after that", "{食|た}べます。それから、{行|い}きます。"]] } },
+      { p: "Getting on takes に, getting off takes を: バスに{乗|の}って、つぎの{駅|えき}でおります. を is also for the place you leave: {家|いえ}を{出|で}ます." },
+      { p: "て can also say how you do it: {歩|ある}いて{行|い}きます — I'll go on foot." },
+      { p: "Of the new verbs, あびる, {着|き}る, {出|で}る, かける and おりる are group 2: {着|き}て, {出|で}て. {洗|あら}う and {乗|の}る are group 1: {洗|あら}って, {乗|の}って." }
+    ],
+    patterns: [
+      pt("〜て、〜ます。", "I do … and then …", "{顔|かお}を{洗|あら}って、{朝|あさ}ごはんを{食|た}べます。", "I wash my face and have breakfast."),
+      pt("〜てから、〜ます。", "I do … after …", "シャワーをあびてから、{寝|ね}ます。", "I go to bed after taking a shower."),
+      pt("〜ます。それから、〜ます。", "I do … . After that, I …", "{図書館|としょかん}で{勉強|べんきょう}します。それから、{家|いえ}に{帰|かえ}ります。", "I'll study at the library. After that, I'll go home."),
+      pt("Ｘに　{乗|の}ります。　Ｘを　おります。", "I get on X. I get off X.", "バスをおりて、でんしゃに{乗|の}ります。", "I get off the bus and get on a train."),
+      pt("{歩|ある}いて　{行|い}きます。", "I go on foot.", "{公園|こうえん}まで{歩|ある}いて{行|い}きます。", "I'll walk to the park.")
+    ],
+    listen: "Listen for each て: it tells you more is coming. ます tells you the speaker has finished.",
+    lines: [
+      L(A, "{六時|ろくじ}に{起|お}きて、シャワーをあびて、{朝|あさ}ごはんを{作|つく}ります。", "I get up at six, take a shower and make breakfast."),
+      L(Y, "わたしは{八時|はちじ}に{起|お}きて、{家|いえ}を{出|で}ます。", "I get up at eight and leave the house."),
+      L(A, "…{顔|かお}を{洗|あら}ってください。", "…Please wash your face."),
+      L(M, "いつもコーヒーを{飲|の}んでから、{店|みせ}を{開|あ}けます。", "I always have a coffee before I open the café."),
+      L(N, "つぎの{駅|えき}ででんしゃをおりて、バスに{乗|の}ってください。", "Please get off the train at the next station and get on a bus."),
+      L(A, "ようたさん、ゆうべは{何|なに}をしましたか。", "What did you do last night, Yōta?"),
+      L(Y, "カフェに{行|い}きました。それから…{勉強|べんきょう}しました！", "I went to the café. After that… I studied!"),
+      L(A, "カフェで{何|なに}を{勉強|べんきょう}しましたか。", "What did you study at the café?"),
+      L(Y, "{手|て}を{洗|あら}って、たまごを…いいえ、{本|ほん}を{読|よ}みました！", "I washed my hands, and the eggs… no, I read a book!"),
+      L(N, "{夏|なつ}は、ゆかたを{着|き}て、まつりに{行|い}きます。", "In summer people put on a yukata and go to a festival.")
+    ],
+    pitfalls: [
+      ["One ます is enough", "{起|お}きます、{食|た}べます、{行|い}きます sounds like three separate sentences. Join them, and keep ます for the end: {起|お}きて、{食|た}べて、{行|い}きます."],
+      ["Never 食べましたから for “after”", "{食|た}べてから、{行|い}きました is “I went after eating”. {食|た}べましたから means “because I ate”."],
+      ["と joins things, て joins actions", "パンと{水|みず}, but パンを{食|た}べて、{水|みず}を{飲|の}みます. と can't stand between two verbs like this."],
+      ["The bus takes に", "バスを{乗|の}ります follows the English. It is バスに{乗|の}ります and バスをおります."],
+      ["着る is not for shoes", "{着|き}る is for what goes over your shoulders: a shirt, a coat, a yukata. Shoes and trousers go on with はく, and a hat with かぶる."],
+      ["出る and 出す", "{出|で}る is going out yourself; {出|だ}す is putting something else out. The same kanji, read で and だ."]
+    ],
+    culture: [
+      ["Wash, then soak", "At home many people take a bath in the evening. You wash and rinse beside the tub first and get in clean, because the whole household shares the hot water."],
+      ["Off before on", "On a platform people wait at the marks on the ground, to the side of the doors. The passengers inside get off first: おりてから、{乗|の}ります."]
+    ],
+    passage: { title: "The egg shop", lines: [
+      L(Y, "{安|やす}いたまごはどこにありますか。", "Where can I find cheap eggs?"), L(M, "{山|やま}の{近|ちか}くにいい{店|みせ}がありますよ。{駅|えき}からバスに{乗|の}ってください。", "There's a good shop near the mountain. Take a bus from the station."),
+      L(Y, "はい。どこでおりますか。", "OK. Where do I get off?"), L(M, "{病院|びょういん}の{前|まえ}でおりて、{川|かわ}まで{歩|ある}いてください。", "Get off in front of the hospital, and walk to the river."),
+      L(Y, "じゃあ、あした、{学校|がっこう}に{行|い}ってから、バスに{乗|の}ります。", "Then tomorrow I'll go to school and get the bus after that."), L(M, "あしたは{土曜日|どようび}ですよ。", "Tomorrow's Saturday, you know."),
+      L(Y, "あ！…じゃあ、{朝|あさ}ごはんを{食|た}べてから、{行|い}きます！", "Oh! …Then I'll go after breakfast!")
+    ], q: { q: "What is Yōta going to do before he gets on the bus?", options: ["go to school", "have breakfast", "walk to the river", "take a shower"], a: 1, why: "{朝|あさ}ごはんを{食|た}べてから、{行|い}きます — breakfast, then the bus. There is no school on Saturday, and the river comes after the bus." } },
+    shadow: [L(Y, "{七時|しちじ}に{起|お}きて、シャワーをあびます。", "I get up at seven and take a shower."), L(A, "{手|て}を{洗|あら}ってから、{食|た}べます。", "I'll eat after I've washed my hands."), L(M, "{駅|えき}でバスに{乗|の}ります。", "I get on the bus at the station.")],
+    go: "words, three kanji, three ways to say “and then”, and the bus · about 19 minutes"
+  });
 })();

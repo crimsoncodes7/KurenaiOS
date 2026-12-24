@@ -20,6 +20,9 @@
   /* 食べています as people also say it, 食べてます */
   function iru(list) { return list.concat(list.map(function (x) { return x.replace(/([てで])いま/, "$1ま"); })); }
 
+  function now(sentence, alt) { return me(sentence, iru([sentence.kana].concat(alt || []))); }
+  function is(sentence, alt) { return also(sentence, iru([sentence.kana].concat(alt || []))); }
+
   /* the unit's verbs, for the forms to pick and to make */
   function g1(dict, kana, iku) { var v = { dict: dict, kana: kana, cls: "godan" }; if (iku) v.iku = true; return v; }
   function g2(dict, kana) { return { dict: dict, kana: kana, cls: "ichidan" }; }
@@ -157,12 +160,84 @@
     })
   ];
 
+  /* ================= 6.3 And then ================= */
+  var ABIRU = g2("あびる", "あびる"), KIRU_WEAR = g2("着る", "きる"), DERU = g2("出る", "でる"), KAKERU = g2("かける", "かける"), ORIRU = g2("おりる", "おりる"),
+    ARAU = g1("洗う", "あらう"), NORU = g1("乗る", "のる");
+  var L63 = [
+    word("手", "て", ["hand", "hands"], { ruby: "{手|て}" }),
+    word("顔", "かお", ["face"], { ruby: "{顔|かお}" }),
+    word("洗う", "あらう", ["wash"], { ruby: "{洗|あら}う", note: G1 }),
+    word("シャワー", "しゃわー", ["shower"]),
+    word("あびる", "あびる", ["take a shower", "have a shower", "shower"], { note: "with シャワーを · " + G2 }),
+    word("着る", "きる", ["put on", "wear"], { ruby: "{着|き}る", note: "clothes that go over the shoulders · " + G2 }),
+    word("出る", "でる", ["leave", "go out", "come out", "get out"], { ruby: "{出|で}る", note: G2 }),
+    word("乗る", "のる", ["get on", "ride", "take", "board", "get in"], { ruby: "{乗|の}る", note: "a bus, a train, a bike, a car · " + G1 }),
+    word("おりる", "おりる", ["get off", "get out of", "go down"], { note: G2 + "; often written 降りる" }),
+    word("かける", "かける", ["make a phone call", "make a call", "call", "phone", "put on glasses", "put on"], { note: "{電話|でんわ}をかける, make a call; めがねをかける, put on glasses · " + G2 }),
+    word("それから", "それから", ["after that", "and then", "then", "and also"]),
+    word("オムライス", "おむらいす", ["omurice", "omelette rice", "rice omelette", "omelette over rice"], { note: "fried rice under a thin omelette" }),
+    kanji("着", "き", "w:着る", ["wear", "put on", "arrive"], "A sheep 羊 over an eye 目: a woolly jumper going on over your eyes."),
+    kanji("乗", "の", "w:乗る", ["ride", "get on"], "A person who has climbed to the very top of a tree 木: up on it, riding."),
+    kanji("洗", "あら", "w:洗う", ["wash"], "Water 氵 beside 先, “first”: wash first."),
+    gram("te-list", "〜て、〜て、〜ます", "do this, do that, and …", {
+      note: "て joins actions in the order they happen. Only the last verb shows the time and the politeness: 起きて、食べました is all in the past.",
+      says: [me(s("{七時|しちじ}に{起|お}きて、シャワーをあびます。", "しちじにおきてしゃわーをあびます", "I get up at seven and take a shower.")),
+        me(s("{家|いえ}に{帰|かえ}って、しゅくだいをします。", "いえにかえってしゅくだいをします", "I go home and do my homework."), ["うちにかえってしゅくだいをします", "いえへかえってしゅくだいをします", "うちへかえってしゅくだいをします", "かえってしゅくだいをします"]),
+        me(s("{朝|あさ}ごはんを{食|た}べて、コーヒーを{飲|の}んで、{家|いえ}を{出|で}ます。", "あさごはんをたべてこーひーをのんでいえをでます", "I have breakfast, drink a coffee and leave the house."), ["あさごはんをたべてこーひーをのんでうちをでます"]),
+        me(s("きのうはともだちに{会|あ}って、{映画|えいが}を{見|み}ました。", "きのうはともだちにあってえいがをみました", "Yesterday I met a friend and saw a film."), ["きのうともだちにあってえいがをみました", "きのうはともだちとあってえいがをみました", "きのうともだちとあってえいがをみました"]),
+        s("{手|て}を{洗|あら}って、{座|すわ}ってください。", "てをあらってすわってください", "Please wash your hands and sit down.")],
+      conj: [form(ARAU, "te", "wash", "{洗|あら}う"), form(ABIRU, "te", "take a shower"), form(KIRU_WEAR, "te", "put it on", "{着|き}る"), form(DERU, "te", "go out", "{出|で}る"),
+        form(NORU, "te", "get on", "{乗|の}る"), form(ORIRU, "te", "get off"), form(KAKERU, "te", "make a call"), form(OKIRU, "te", "get up", "{起|お}きる")],
+      builds: [build("I get up at seven, take a shower and leave the house.", ["{七時|しちじ}に{起|お}きて、", "シャワーをあびて、", "{家|いえ}を{出|で}ます"], { lastWhy: "The last action carries ます, so it closes the sentence.", before: [["a", "b", "The actions are said in the order they happen: up first, then the shower."]] }),
+        build("I go home and do my homework.", ["{家|いえ}に{帰|かえ}って、", "しゅくだいを", "します"], { lastWhy: "The verb, します, comes last.", before: [["a", "b", "The actions are said in the order they happen: home first, then homework."]] })]
+    }),
+    gram("te-kara", "〜てから", "after doing …", {
+      note: "The first thing is finished, and only then the second. から is the “from” of 九時から. て never shows the past; the last verb does: 食べてから、行きました.",
+      says: [me(s("{手|て}を{洗|あら}ってから、{食|た}べます。", "てをあらってからたべます", "I'll eat after I've washed my hands."), ["てをあらったあとでたべます"]),
+        me(s("しゅくだいをしてから、テレビを{見|み}ました。", "しゅくだいをしてからてれびをみました", "I watched TV after doing my homework."), ["てれびはしゅくだいをしてからみました", "しゅくだいをしたあとでてれびをみました", "しゅくだいをやってからてれびをみました"]),
+        also(s("{電話|でんわ}をかけてから、{来|き}てください。", "でんわをかけてからきてください", "Please come after you've phoned."), ["でんわしてからきてください", "でんわをしてからきてください", "でんわをかけたあとできてください"]),
+        also(s("シャワーをあびてから、{寝|ね}ますか。", "しゃわーをあびてからねますか", "Do you go to bed after taking a shower?"), ["しゃわーをあびたあとでねますか"]),
+        me(s("{毎朝|まいあさ}コーヒーを{飲|の}んでから、{会社|かいしゃ}に{行|い}きます。", "まいあさこーひーをのんでからかいしゃにいきます", "Every morning I go to the office after having a coffee."), ["まいあさこーひーをのんでからかいしゃへいきます", "こーひーをのんでからまいあさかいしゃにいきます"])],
+      builds: [build("Please eat after you've washed your hands.", ["{手|て}を", "{洗|あら}ってから、", "{食|た}べてください"], { lastWhy: "What comes second, eating, is said last.", before: [["a", "b", "What you wash comes before 洗って."]] }),
+        build("I watched TV after doing my homework.", ["しゅくだいを", "してから、", "テレビを", "{見|み}ました"], { lastWhy: "The verb, 見ました, comes last, and puts it all in the past.", before: [["a", "b", "What you do, しゅくだいを, comes before して."], ["b", "c", "First the homework is finished; the TV comes after から."]] })]
+    }),
+    gram("sorekara", "それから", "after that; and also", {
+      note: "It opens a new sentence, after a finished ます or ください. In a list it adds one more thing: コーヒーと、それからケーキ.",
+      says: [me(s("{顔|かお}を{洗|あら}います。それから、{朝|あさ}ごはんを{食|た}べます。", "かおをあらいますそれからあさごはんをたべます", "I wash my face. After that, I have breakfast.")),
+        also(s("{駅|えき}まで{歩|ある}いてください。それから、バスに{乗|の}ってください。", "えきまであるいてくださいそれからばすにのってください", "Please walk to the station. After that, please get on a bus."), ["えきまであるいていってくださいそれからばすにのってください"]),
+        me(s("{銀行|ぎんこう}に{行|い}きました。それから、スーパーで{魚|さかな}を{買|か}いました。", "ぎんこうにいきましたそれからすーぱーでさかなをかいました", "I went to the bank. After that, I bought some fish at the supermarket."), ["ぎんこうへいきましたそれからすーぱーでさかなをかいました", "ぎんこうにいきましたそれからさかなをすーぱーでかいました"]),
+        also(s("コーヒーと、それからケーキをください。", "こーひーとそれからけーきをください", "A coffee, and also a cake, please."), ["こーひーそれからけーきをください", "こーひーをくださいそれからけーきもください", "こーひーをくださいそれからけーきをください", "こーひーとけーきをください"])],
+      builds: [build("After that, please get on a bus.", ["それから、", "バスに", "{乗|の}ってください"], { lastWhy: "The verb and its ください come last.", before: [["a", "b", "それから opens the sentence."]] }),
+        build("I wash my face. After that, I have breakfast.", ["{顔|かお}を{洗|あら}います。", "それから、", "{朝|あさ}ごはんを", "{食|た}べます"], { lastWhy: "The verb, 食べます, comes last.", before: [["a", "b", "それから comes after the first thing."], ["b", "c", "それから opens the second sentence."]] })]
+    }),
+    gram("noru-oriru", "〜に乗る・〜をおりる・〜を出る", "get on, get off, leave", {
+      note: "You get on with に and off with を. を also marks a place you leave: 家を出ます. For how you travel, it is still で: バスで行きます.",
+      says: [me(s("{駅|えき}でバスに{乗|の}ります。", "えきでばすにのります", "I get on the bus at the station."), ["ばすにえきでのります"]),
+        me(s("つぎの{駅|えき}ででんしゃをおります。", "つぎのえきででんしゃをおります", "I'll get off the train at the next station."), ["つぎのえきでおります", "でんしゃをつぎのえきでおります", "つぎのえきででんしゃからおります"]),
+        me(s("{八時|はちじ}に{家|いえ}を{出|で}ます。", "はちじにいえをでます", "I leave the house at eight."), ["はちじにうちをでます", "いえをはちじにでます", "うちをはちじにでます"]),
+        also(s("バスをおりて、まっすぐ{行|い}ってください。", "ばすをおりてまっすぐいってください", "Please get off the bus and go straight on."), ["ばすからおりてまっすぐいってください"]),
+        also(s("どこでおりますか。", "どこでおりますか", "Where do you get off?"), ["どのえきでおりますか"])],
+      particles: [
+        { before: "{駅|えき}でバス", after: "{乗|の}ります。", en: "I get on the bus at the station.", target: "に", options: ["に", "を", "で", "と"],
+          wrong: { "を": "English takes a bus, but in Japanese you get ON to it, so に. を is for getting off.", "で": "バスで says how you travel: バスで行きます. The thing you climb on to takes に.", "と": "と would mean getting on together with the bus." } },
+        { before: "つぎの{駅|えき}ででんしゃ", after: "おります。", en: "I'll get off the train at the next station.", target: "を", options: ["を", "から", "に", "が"],
+          accept: { "から": "Also right: から, “from”, stresses coming down out of it. を is the usual choice for a train or a bus." },
+          wrong: { "に": "に is for getting on: でんしゃに乗ります.", "が": "が would have the train doing the getting off." } },
+        { before: "{八時|はちじ}に{家|いえ}", after: "{出|で}ます。", en: "I leave the house at eight.", target: "を", options: ["を", "に", "で", "と"],
+          wrong: { "に": "に is where you arrive: 家に帰ります. The place you leave takes を.", "で": "で is where you do something. The place you leave takes を.", "と": "と would mean leaving together with the house." } }],
+      builds: [build("I get on the bus at the station.", ["{駅|えき}で", "バスに", "{乗|の}ります"], { lastWhy: "The verb, 乗ります, comes last." }),
+        build("I leave the house at eight.", ["{八時|はちじ}に", "{家|いえ}を", "{出|で}ます"], { lastWhy: "The verb, 出ます, comes last." })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F6 = [
     lesson("6.1", "Please eat", "Make the て-form of group 2 verbs, する and 来る, and ask someone to do something with てください.",
       L61, ["w:開ける", "w:閉める", "w:見せる", "w:教える", "w:もう一度", "w:ゆっくり"]),
     lesson("6.2", "Please write it here", "Make the て-form of group 1 verbs, say where something goes with に, and give and follow directions.",
-      L62, ["w:使う", "w:立つ", "w:座る", "w:言う", "w:右", "w:左"])
+      L62, ["w:使う", "w:立つ", "w:座る", "w:言う", "w:右", "w:左"]),
+    lesson("6.3", "And then", "Join actions in order with て, say what comes after what with てから and それから, and get on and off a bus.",
+      L63, ["w:顔", "w:洗う", "w:着る", "w:出る", "w:乗る", "w:それから"])
   ];
   J.addUnit("s1", { id: "F6", name: "The て-form", lessons: F6, checkpoint: "cp-F6",
     can: { R: "Read a request, a rule, a set of directions and a short recipe.", L: "Follow directions and instructions step by step, and catch what someone is doing now.",
