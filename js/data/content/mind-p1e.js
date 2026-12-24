@@ -655,7 +655,7 @@
     pages: [
       { t: "The £900", blocks: [
         { h: "Friday, room 12" },
-        { story: "The winter fair made £900, and the committee has to spend it by five o'clock. \"Easy,\" says Ren. \"We give it to whoever needs it most.\" Kurenai lays three sheets of paper on the table. \"Then tell me who that is,\" she says. \"And tell them.\"" },
+        { story: "The autumn fair made £900, and the committee has to spend it by five o'clock. \"Easy,\" says Ren. \"We give it to whoever needs it most.\" Kurenai lays three sheets of paper on the table. \"Then tell me who that is,\" she says. \"And tell them.\"" },
         { h: "The three sheets" },
         { table: { head: ["Who", "What the money would do", "What else we know"], rows: [
           ["The dog shelter", "Mend the roof before the winter", "In September the committee promised it the money. The shelter has already ordered the timber"],
@@ -698,7 +698,7 @@
       { q: "They decide, for good reasons, to give it all to Mr Oduya. What would Ross say about the promise to the shelter?", options: ["It has gone, since something weightier has beaten it", "It still counts, so the shelter is owed something", "It shows that they were wrong, as a promise is binding"], a: 1, concept: "prima-facie-duty",
         why: ["It was outweighed. That doesn't mean that it was never there.", "An early phone call, an apology, some help with the timber: the losing duty shapes what they do next.", "For Ross a promise can be outweighed. He only says that it takes a good deal to do it."] },
       { q: "\"The app threw his letter out,\" says Jude, \"so it isn't my fault.\" What is the best answer?", options: ["\"You were told to check, and you could have.\"", "\"You set it up, so all of this is your fault.\"", "\"That's right: an app can't ever be blamed.\""], a: 0, concept: "moral-responsibility",
-        why: ["He had been warned, and looking was up to him. Not knowing is no excuse if you should have found out.", "He has a part in it. But Priti kept quiet, and others used the app without asking.", "It's true that the app can't answer for anything. That doesn't clear Jude: it leaves the question with people."] },
+        why: ["He had been warned, and looking was up to him. Not knowing is no excuse if you should have found out.", "He has a part in it. But the app had warned the whole committee, and Priti later kept quiet.", "It's true that the app can't answer for anything. That doesn't clear Jude: it leaves the question with people."] },
       { q: "\"The rule is: always keep your word,\" says Ren. Which is the strongest counter-case for him to face?", options: ["A promise to a friend that was easy to keep, and that he kept", "A promise that he broke because he had simply forgotten it", "A promise to meet for lunch, when somebody needs a doctor"], a: 2, concept: "argument-by-analogy",
         why: ["His rule gets this one right. It is no test.", "The rule says that this was wrong, and most of us agree.", "His rule covers it, and tells him to go to lunch. Either he mends the rule, or he has to defend that."] }
     ],
