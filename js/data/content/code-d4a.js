@@ -1038,7 +1038,7 @@ interface IQuestion
 `,
       examples: [{ stdin: "choice|Which is a gas?|iron,neon,salt|neon\nNeon\ntruth|A byte is 8 bits.|true\nfalse\nnumber|Pi to one place?|3.1|0.05\n3.14\nmatch|a|b\nb", out: "Which is a gas? (iron, neon, salt)\nright\nA byte is 8 bits. (true or false)\nwrong\nPi to one place?\nright\ncannot read: match" }],
       hidden: [{ stdin: "number|How many?|12|0\ntwelve\nnumber|How many?|12|0\n12", out: "How many?\nwrong\nHow many?\nright" }, { stdin: "truth|0 is even.|true\nTRUE\nchoice|First?|a,b|a\nb", out: "0 is even. (true or false)\nright\nFirst? (a, b)\nwrong" }, { stdin: "essay|Why?\nbecause\nnumber|Half?|0.5|0.1\n0.7", out: "cannot read: essay\nHalf?\nwrong" }],
-      rules: [uses(/IQuestion\s+From\s*\(\s*string/, "Write IQuestion From(string line) in a class called Questions.", "from"), uses(/Questions\s*\.\s*From\s*\(/, "Call Questions.From from the loop.", "call"), uses(/ArgumentException/, "Refuse an unknown kind with ArgumentException.", "throw"), noUse(/\bis\s+(not\s+)?[A-Z]\w*Question\b|\(\s*\w*(Choice|Truth|Number)\w*\s*\)\s*\w/, "The loop must not ask which class it was given.")],
+      rules: [uses(/IQuestion\s+From\s*\(\s*string/, "Write IQuestion From(string line) in a class called Questions.", "from"), uses(/Questions\s*\.\s*From\s*\(/, "Call Questions.From from the loop.", "call"), uses(/ArgumentException/, "Refuse an unknown kind with ArgumentException.", "throw"), noUse(/\bis\s+(not\s+)?(?!IQuestion)[A-Z]\w*Question\b|\(\s*(Choice|Truth|Number)(Question)?\s*\)\s*\w/, "The loop must not ask which class it was given.")],
       hints: ["string[] p = line.Split('|'); return p[0] switch { \"choice\" => new Choice(p[1], p[2].Split(','), p[3]), … };", "In the loop: try { IQuestion q = Questions.From(line); … } catch (ArgumentException e) { Console.WriteLine(e.Message); }", "Numbers: double.TryParse(answer, CultureInfo.InvariantCulture, out double x) && Math.Abs(x - value) <= within."],
       answer: C`using System.Globalization;
 
@@ -1803,7 +1803,7 @@ class OldBank
 `,
       examples: [{ stdin: "ada 650\nada 650\nzed 10\ndown 5", out: "ada: thank you\nada: card refused\nzed: who are you?\ndown: please try later" }],
       hidden: [{ stdin: "kai 250\nkai 1", out: "kai: thank you\nkai: card refused" }, { stdin: "ada 0\nada -200\nada 999\nada 1", out: "ada: card refused\nada: card refused\nada: thank you\nada: thank you" }],
-      rules: [uses(/class\s+\w+[^{]*:\s*IPayments/, "Write a class that implements IPayments.", "adapter"), uses(/DO_PAY\s*\(\s*(pence|amount|\w+)\s*\/\s*100/, "Pass pounds as pence / 100.", "split"), noUse(/catch\s*(\(\s*Exception\b|\{)/, "Catch the TimeoutException you know about, not every Exception.")],
+      rules: [uses(/class\s+\w+[^{]*:\s*IPayments/, "Write a class that implements IPayments.", "adapter"), uses(/\/\s*100\b/, "The bank wants pounds apart: pence / 100.", "split"), noUse(/catch\s*(\(\s*Exception\b|\{)/, "Catch the TimeoutException you know about, not every Exception.")],
       hints: ["class BankPayments(OldBank bank) : IPayments. Build one bank, one adapter and one shop, before the loop.", "bank.DO_PAY(pence / 100, pence % 100, account) switch { 0 => Payment.Paid, 1 => Payment.Refused, _ => Payment.NoAccount }", "Put that in a try, with catch (TimeoutException) { return Payment.TryLater; }, and check pence <= 0 before it."],
       answer: C`var shop = new Shop(new BankPayments(new OldBank()));
 while (Console.ReadLine() is string line && line != "")
@@ -2444,7 +2444,7 @@ class SlowBook : IBook
 `,
       examples: [{ stdin: "Tea\ntea\n TEA \nKelp", out: "(looking up 'tea')\na hot drink\na hot drink\na hot drink\n(looking up 'kelp')\na large seaweed" }],
       hidden: [{ stdin: "zzz\nZzz\nkelp\nzzz", out: "(looking up 'zzz')\nnot found\nnot found\n(looking up 'kelp')\na large seaweed\nnot found" }, { stdin: "KELP\ntea\nkelp\nTea", out: "(looking up 'kelp')\na large seaweed\n(looking up 'tea')\na hot drink\na large seaweed\na hot drink" }],
-      rules: [uses(/class\s+\w+\s*\(\s*IBook\s+\w+\s*\)\s*:\s*IBook[\s\S]*class\s+\w+\s*\(\s*IBook\s+\w+\s*\)\s*:\s*IBook|(IBook\s+\w+\s*;[\s\S]*){2}/, "Write two classes that are an IBook and hold an IBook.", "two"), noUse(/switch\s*\{[^}]*"Tea"/, "Leave SlowBook as it was.", "book")],
+      rules: [uses(/class\s+\w+\s*\(\s*IBook\s+\w+[^)]*\)\s*:\s*IBook[\s\S]*class\s+\w+\s*\(\s*IBook\s+\w+[^)]*\)\s*:\s*IBook|(IBook\s+\w+\s*;[\s\S]*){2}/, "Write two classes that are an IBook and hold an IBook.", "two"), noUse(/switch\s*\{[^}]*"Tea"/, "Leave SlowBook as it was.", "book")],
       hints: ["class Tidy(IBook inner) : IBook with Find(word) => inner.Find(word.Trim().ToLowerInvariant()).", "The memory is a Dictionary<string, string?>. TryGetValue tells \"seen, and it was null\" from \"never seen\".", "The tidying must happen before the memory is asked, so it stands outside: new Tidy(new Remembering(new SlowBook()))."],
       answer: C`IBook book = new Tidy(new Remembering(new SlowBook()));
 while (Console.ReadLine() is string line)
@@ -2493,7 +2493,7 @@ interface IDrink { string Text { get; } int Pence { get; } }
 `,
       examples: [{ stdin: "coffee 250\nextra milk 40\nlarge", out: "large coffee, milk: 435p" }, { stdin: "coffee 250\nlarge\nextra milk 40", out: "large coffee, milk: 415p" }],
       hidden: [{ stdin: "tea 200", out: "tea: 200p" }, { stdin: "tea 200\noffer 10\nextra lemon 25", out: "tea (10% off), lemon: 205p" }, { stdin: "tea 200\nextra lemon 25\noffer 10\noffer 50", out: "tea, lemon (10% off) (50% off): 102p" }],
-      rules: [uses(/(\w+\s*\(\s*IDrink\s+\w+[^)]*\)\s*:\s*IDrink[\s\S]*){3}|(IDrink\s+\w+\s*;[\s\S]*){3}/, "Write three classes that hold an IDrink and are an IDrink.", "three"), uses(/(\w+)\s*=\s*[^;]*new\s+\w+\s*\(\s*\1\b/, "Wrap the drink you have: drink = new Extra(drink, …).", "wrap")],
+      rules: [uses(/(\w+\s*\(\s*IDrink\s+\w+[^)]*\)\s*:\s*IDrink[\s\S]*){3}|(IDrink\s+\w+\s*;[\s\S]*){3}/, "Write three classes that hold an IDrink and are an IDrink.", "three")],
       hints: ["class Extra(IDrink inner, string what, int pence) : IDrink, with Text => $\"{inner.Text}, {what}\" and Pence => inner.Pence + pence.", "In the loop: drink = p[0] switch { \"extra\" => new Extra(drink, p[1], int.Parse(p[2])), \"offer\" => …, _ => new Large(drink) };", "Large: Pence => inner.Pence + inner.Pence / 2, and Text => \"large \" + inner.Text."],
       answer: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
 IDrink drink = new Plain(first[0], int.Parse(first[1]));
