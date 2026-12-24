@@ -482,7 +482,7 @@
         { h: "A pull, not yet a verdict" },
         { list: ["Each of these is a prima facie duty. If nothing else were in play, it would settle what you should do.", "Usually something else is. Then you weigh the pulls in this case. The one that comes out on top is your duty proper.", "The Latin means \"at first sight\". Ross admitted that the name misleads. The pull isn't an illusion that fades when you look closer. It is really there."] },
         { h: "What is left over" },
-        { p: "Ren was right to stop for the oranges. The promise still pulled. It lost, and it left something behind: he owes Kurenai a word, and perhaps a pot of tea. If a broken promise simply vanished, there would be nothing to be sorry about." },
+        { p: "Ren was right to stop for the oranges. His promise to be on time still pulled. It lost, and it left something behind: he owes Kurenai a word, and perhaps a pot of tea. If a broken promise simply vanished, there would be nothing to be sorry about." },
         { concepts: ["prima-facie-duty"] }
       ] },
       { t: "The case", blocks: [
@@ -493,7 +493,7 @@
         { list: ["1. Get the facts. Can the move wait until Sunday? If it can, there was never a clash.", "2. Name every pull, including the ones that you would rather forget. (The bike.)", "3. Weigh them here, and not in general. A promise to meet for a chat weighs less than one that somebody has built a week on.", "4. Choose. Then ask what the losing duty leaves you owing."] },
         { p: "She goes to Theo. She tells her brother so on Thursday, and not on Saturday morning. On Sunday she turns up with cake and unpacks boxes. The duties that lost have shaped how she did the right thing." },
         { h: "Where Ross parts from the others" },
-        { p: "You have promised to do somebody a good turn. You could do very slightly more good by breaking the promise and helping somebody else. Counting results says: break it. Ross says that hardly anybody believes that. The gain would have to be a good deal bigger. On the other side, he won't say that a promise can never be broken. A lift to hospital beats a lunch." }
+        { p: "You have promised to do somebody a good turn. You could do very slightly more good by breaking the promise and helping somebody else. Counting results says: break it. Ross says that this isn't what we really think. The gain would have to be a good deal bigger. On the other side, he won't say that a promise can never be broken. A lift to hospital beats a lunch." }
       ] },
       { t: "The pushback", blocks: [
         { h: "\"It's just a heap of duties\"" },
@@ -512,7 +512,7 @@
         why: ["The Latin does suggest that, and Ross was sorry about it. He thinks that the pull is real.", "That would be an absolute duty. He is arguing against that.", "It would settle things if it stood alone. When it doesn't, it goes into the balance."] },
       { q: "Which of Ross's duties would somebody who counts only future results find hardest to explain?", options: ["Helping someone who is in need", "Making amends for a past wrong", "Not harming somebody who trusts you"], a: 1,
         why: ["That is easy for them. It makes things better.", "It rests on what has already happened. They can only say that amends lead to something good later.", "Harm is a bad result, so they can count it."] },
-      { q: "Apply · Leo promised to meet a friend for a film. On the way he stops to help a lost four-year-old to find her mother, and misses it. What would Ross say?", options: ["He was right to stop, and he owes his friend something", "He was right to stop, so his friend has no claim on him", "He was wrong to stop, because he had given his word"], a: 0, apply: true, concept: "prima-facie-duty",
+      { q: "Apply · Leo promised to meet a friend for a film. On the way he stops to help a lost four-year-old to find her mother, and misses the film. What would Ross say?", options: ["He was right to stop, and he owes his friend something", "He was right to stop, so his friend has no claim on him", "He was wrong to stop, because he had given his word"], a: 0, apply: true, concept: "prima-facie-duty",
         why: ["Helping was weightier here. The promise lost, but it didn't vanish: he owes an explanation, at the least.", "This treats the losing duty as if it had never been there.", "That makes the promise absolute. Hardly anything would then be allowed to interrupt a film."] },
       { q: "Apply · Mia is offered two jobs. \"My old boss trained me for nothing,\" she says, \"so that counts for something. But my new team have built their year on my word.\" What is she doing?", options: ["Working out which job would do most good overall", "Looking for a rule that anyone could follow here", "Weighing one kind of duty against another kind"], a: 2, apply: true, concept: "prima-facie-duty",
         why: ["Neither of her reasons is about future good. Both look back at what has passed between people.", "She may be able to find one. But she isn't testing a rule. She is comparing two pulls.", "Gratitude pulls one way and keeping faith the other. She takes both to be real."] },
