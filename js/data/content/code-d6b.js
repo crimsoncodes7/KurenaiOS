@@ -131,14 +131,15 @@ void Show(string project, Dictionary<string, string> first,
       { table: { head: ["You want", "Write"], rows: [
         ["every build to stop at a warning", "`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`"],
         ["only Release builds to stop", "the same line in a group with a condition, below"],
-        ["just this one build to stop", "`dotnet build -warnaserror`"],
+        ["just this one build to stop", "`dotnet build -warnaserror --no-incremental`"],
         ["one code to stay a warning", "`<WarningsNotAsErrors>CS0618</WarningsNotAsErrors>`"],
         ["one code to be silent", "`<NoWarn>$(NoWarn);CS1591</NoWarn>`"]
       ] } },
       xml("a group that counts in one configuration only", "<PropertyGroup Condition=\"'$(Configuration)' == 'Release'\">\n  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n</PropertyGroup>"),
       { ul: [
         "`$(Name)` means: the value so far. `$(NoWarn);CS1591` **adds** to the list, where a plain `CS1591` would throw the rest of it away.",
-        "With the condition you can try things out in Debug, and D6.8's machine, which builds Release, still refuses the warning."
+        "With the condition you can try things out in Debug, and D6.8's machine, which builds Release, still refuses the warning.",
+        "In a shared `.props` file, ask for `'Release'` or for `!= 'Release'`, never for `'Debug'`. When nobody types `-c`, the name *Debug* is filled in only **after** that file is read, so a test for it finds an empty text."
       ] },
       { h: "Tests want something of their own" },
       "The test projects need all of the above, and one line more. A second file in `tests/` first reads the one above it:",
@@ -183,7 +184,7 @@ Console.WriteLine($"Next: {teams.Peek()}, {teams.Count} to come");`),
       "An assert is a note to yourself: *this cannot happen*. For what a **user or caller** can do wrong, throw an exception. That stays in both builds.",
       { h: "\"0 Warning(s)\", and it is not true" },
       txt("the same code, twice", "$ dotnet build\nsrc/QuizScoring/Lines.cs(8,16): warning CS8602: Dereference of a possibly null reference.\n    1 Warning(s)\n\n$ dotnet build\n    0 Warning(s)"),
-      "The second build had nothing new to compile, so the compiler did not run and had nothing to say. `dotnet build --no-incremental` compiles everything again. Warnings as errors end this: a failed project is tried again every time.",
+      "The second build had nothing new to compile, so the compiler did not run and had nothing to say. `dotnet build --no-incremental` compiles everything again. The property `TreatWarningsAsErrors` ends this: a failed project is tried again every time. The switch `-warnaserror` does not, for it too has nothing to stop at when nothing is compiled.",
       { h: "A second file hides the first" },
       txt("tests/Directory.Build.props without the Import line", "error NETSDK1013: The TargetFramework value '' was not recognized. It may be misspelled."),
       "The search stopped in `tests/`, so the file with `TargetFramework` was never read. Here the build broke, which is lucky. If only `TreatWarningsAsErrors` gets lost, nothing tells you.",
@@ -194,7 +195,7 @@ Console.WriteLine($"Next: {teams.Peek()}, {teams.Count} to come");`),
       txt("global.json asks for 10.0.900", "A compatible .NET SDK was not found.\n\nRequested SDK version: 10.0.900\nglobal.json file: quiz-night/global.json\n\nInstalled SDKs:\n9.0.305 [/usr/local/share/dotnet/sdk]\n10.0.302 [/usr/local/share/dotnet/sdk]"),
       "It names the file and what you have. Install the one it asks for, or loosen the file, and tell the team that you did.",
       { h: "Release, spelt wrong" },
-      "`dotnet run -c Relaese` does not complain. A configuration may have any name, so you get a build that is neither: no DEBUG, and not optimised as Release is. Look into `bin/`: the folder has your typing slip as its name.",
+      "`dotnet run -c Relaese` does not complain. A configuration may have any name, so you get a build that is neither: no DEBUG, and not optimised as Release is. Look into `bin/`: the folder has your typing slip as its name. (`dotnet build` on a whole solution does complain: `MSB4126`.)",
       page("Choosing"),
       { table: { head: ["The setting", "Goes into"], rows: [
         ["true for every project (nullable, warnings, authors)", "`Directory.Build.props`"],
@@ -219,7 +220,7 @@ Console.WriteLine($"Next: {teams.Peek()}, {teams.Count} to come");`),
       page("Practise"),
       { ul: [
         "**One file.** Take a solution of yours with two projects or more. Move what they repeat into `Directory.Build.props`, and build. Then ask with `-getProperty` whether each project still says `net10.0`.",
-        "**Stop at a warning.** Turn on `TreatWarningsAsErrors`. Write `string s = null;` and build. Read the code of the error, then mend it.",
+        "**Stop at a warning.** Turn on `TreatWarningsAsErrors`. Write `string s = null;` and build. You get two errors: read the code of each, then mend them.",
         "**Two programs.** Type in the queue with its assert. Predict both answers, run both, and then make them the same."
       ] },
       page("Quick reference"),
@@ -301,11 +302,11 @@ string Find(string folder)
       vary: function (r) {
         var v = pick(r, [["test", "Test"], ["build", "Build"], ["run", "Run"]]);
         var q = pick(r, [
-          [v[1] + " the solution in this folder as the users will get it, optimised. Type the command.", "dotnet " + v[0] + " -c Release", ["^dotnet " + v[0] + " (-c|--configuration) Release$"]],
+          [v[1] + " the project in this folder as the users will get it, optimised. Type the command.", "dotnet " + v[0] + " -c Release", ["^dotnet " + v[0] + " (-c|--configuration) Release$"]],
           ["A second build says 0 warnings, for nothing was compiled. Type the command that compiles everything again.", "dotnet build --no-incremental", ["^dotnet build --no-incremental$"]],
           ["Which word must stand after #if, so that the lines below it are left out of a Release build?", "DEBUG", ["^(#if )?DEBUG$"]],
           ["Which configuration does dotnet pack build, when you do not say?", "Release", ["^[Rr]elease$"]],
-          ["Stop at every warning, in this one build only. Type the command.", "dotnet build -warnaserror", ["^dotnet build (--|-|/)warnaserror\\+?$", "^dotnet build (--property:|-p:|/p:)TreatWarningsAsErrors=true$"]]
+          ["Stop at every warning, in this one build only. Type the command.", "dotnet build -warnaserror", ["^dotnet build (--no-incremental )?(--|-|/)warnaserror\\+?( --no-incremental)?$", "^dotnet build (--no-incremental )?(--property:|-p:|/p:)TreatWarningsAsErrors=true( --no-incremental)?$"]]
         ]);
         return { prompt: q[0], label: short(q[0].replace(/^(Test|Build|Run)/, "Handle")), params: [v[0]], answer: q[1], accept: q[2], hint: "-c name · --no-incremental · -warnaserror; pack and publish are for others." };
       } },
