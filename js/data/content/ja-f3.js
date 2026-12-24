@@ -73,7 +73,7 @@
       img: "ja.panel.room.1", w: 1800, h: 1344,
       alt: "Manga panel in Akari's room: on the right, Yōta is on his hands and knees by the bed, searching in a panic; on the left, Akari points down at an open cardboard box where a white cat sits on top of a smartphone.",
       bubbles: [
-        { who: Y, ja: "スマホは\nどこに\nありますか！？", en: "Where's my phone!?", x: 85, y: 18, rx: 11, ry: 15, tail: [76, 38], size: 2.6 },
+        { who: Y, ja: "スマホは\nどこに\nありますか！？", en: "Where's my phone!?", x: 85, y: 20, rx: 11, ry: 17, tail: [76, 41], size: 2.6 },
         { who: A, ja: "ねこの\n{下|した}に\nあります。", en: "It's under the cat.", x: 14, y: 18, rx: 10, ry: 14, tail: [24, 34], size: 2.7 }
       ] } },
     hook: [{ p: "Yōta's phone is missing, and the visitor is sitting on it. One pattern pins down where anything is: thing, の, position, に." }],
@@ -196,13 +196,13 @@
       { p: "Nothing goes between the adjective and its noun: no の, no な." },
       { p: "For “not”, the adjective itself changes. Take off the last い and add くないです:" },
       { table: { head: ["", "It is …", "It isn't …"], rows: [["expensive", "{高|たか}いです", "{高|たか}くないです"], ["big", "{大|おお}きいです", "{大|おお}きくないです"], ["long", "{長|なが}いです", "{長|なが}くないです"], ["good", "いいです", "よくないです"]] } },
-      { p: "いい is the one odd one. Its other forms come from its older twin, よい: よくないです." }
+      { p: "いい is the odd one out. Its other forms come from its older twin, よい: よくないです." }
     ],
     patterns: [
       pt("Ｘは　〜いです。", "X is …", "ようたさんのくつは{新|あたら}しいです。", "Yōta's shoes are new."),
       pt("〜い　Ｘ", "a … X: the adjective goes straight before the noun.", "{大|おお}きい{車|くるま}があります。", "There's a big car."),
       pt("〜くないです。", "It isn't …: い comes off, くないです goes on.", "{今日|きょう}のじゅぎょうは{長|なが}くないです。", "Today's class isn't long."),
-      pt("いい　→　よくないです。", "good → not good: the one exception.", "よくないです。", "It's not good.")
+      pt("いい　→　よくないです。", "good → not good: the exception.", "よくないです。", "It's not good.")
     ],
     listen: "Listen for く before ないです: it is the sign that the い has gone.",
     lines: [
