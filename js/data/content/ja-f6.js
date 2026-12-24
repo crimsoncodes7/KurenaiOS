@@ -100,7 +100,7 @@
     ],
     patterns: [
       pt("ここに　〜てください。", "Please … here. に marks where it ends up.", "ここに{名前|なまえ}を{書|か}いてください。", "Please write your name here."),
-      pt("つぎを　{右|みぎ}に　{曲|ま}がってください。", "Take the next right. For the left, {左|ひだり}に.", "つぎを{左|ひだり}に{曲|ま}がってください。", "Please take the next left."),
+      pt("つぎを　{右|みぎ}に　{曲|ま}がってください。", "Take the next right. With 左 in its place, the next left.", "つぎを{左|ひだり}に{曲|ま}がってください。", "Please take the next left."),
       pt("Ｐまで　まっすぐ　{行|い}ってください。", "Go straight on as far as P.", "{銀行|ぎんこう}までまっすぐ{行|い}ってください。", "Please go straight on as far as the bank."),
       pt("ちょっと　{待|ま}ってください。", "Please wait a moment.", "すみません、ちょっと{待|ま}ってください。", "Sorry, please wait a moment."),
       pt("もう{一度|いちど}　{言|い}ってください。", "Please say that again.", "もう{一度|いちど}、ゆっくり{言|い}ってください。", "Please say that again, slowly.")
@@ -355,7 +355,7 @@
         ["after that", "それから、ごはんを{入|い}れて、まぜます。", "After that, add the rice and mix it in."],
         ["last", "さいごに、しおを{入|い}れます。", "Last, add the salt."],
         ["done", "できました！", "It's ready!"]] } },
-      { p: "What goes into the pan takes に, なべに{入|い}れます; what you cook with takes で, フライパンでやきます." },
+      { p: "What goes into the pan takes に, なべに{入|い}れます; what you cook with takes で, フライパンでやきます. {小|ちい}さく, “small”, says how you cut: {小|ちい}さい becomes {小|ちい}さく before a verb, just like {早|はや}く." },
       { p: "You have now met every use of て in this unit. Here they are around one plate:" },
       { table: { head: ["After て", "Example", "Means"], rows: [
         ["〜、", "{切|き}って、やきます。", "I cut it and fry it."],
