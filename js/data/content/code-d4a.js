@@ -25,6 +25,16 @@
   function pick(r, list) { return list[r(list.length)]; }
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(s); }, msg: msg }; }
   function noUse(re, msg, id) { return { id: id || "avoid", test: function (s) { return !re.test(s); }, msg: msg }; }
+  /* n classes that take or keep a <type> and have a base: written with a
+     primary constructor, a field and a constructor, or a shared base class */
+  function wraps(type, n, msg, id) {
+    var holds = new RegExp("\\b" + type + "\\s+\\w+\\s*[,);=]");
+    return { id: id, msg: msg, test: function (s) {
+      return s.split(/\bclass\s+(?=\w)/).slice(1).filter(function (c) {
+        return holds.test(c) && /^\w+\s*:/.test(c.replace(/\([^)]*\)/, ""));
+      }).length >= n;
+    } };
+  }
 
   /* ================================================================
      D4.1 Strategy: swapping a rule
@@ -2084,6 +2094,7 @@ class TenOff(IBill inner) : IBill { public int Total() => inner.Total() * 90 / 1
 class Delivery(IBill inner) : IBill { public int Total() => inner.Total() + 300; }`),
       { ul: [
         "`a` takes ten per cent off the basket and then adds delivery. `b` takes ten per cent off the delivery too.",
+        "The outermost is **called** first, but the inner answer comes back first, so the outermost changes the number **last**.",
         "Neither is wrong for a computer. Write the order down where the stack is built, and test it."
       ] },
       { h: "The same two wrappers, the other way round" },
@@ -2204,7 +2215,7 @@ Console.WriteLine(reader.ReadToEnd().Length);`),
       { ul: [
         "`GZipStream` **is** a `Stream` and **holds** a `Stream`: what you write to it is squeezed and passed on. `BufferedStream` and `CryptoStream` are built the same way.",
         "`StreamWriter` at the end is an adapter (D4.3): it is not a stream, it turns letters into bytes for one.",
-        "Closing the outer one flushes it and then closes the inner one, unless you say `leaveOpen: true`.",
+        "Closing the outer one flushes it and then closes the inner one. `GZipStream` and `StreamWriter` leave it open if you say `leaveOpen: true`; `BufferedStream` has no such choice.",
         "LINQ does it with sequences: `xs.Where(…)` holds a sequence and is one."
       ] },
       page("Pitfalls"),
@@ -2267,7 +2278,7 @@ class Remembering(IPrices inner) : IPrices
 }`),
       "A memory needs a rule for forgetting: after some time, or when told. Without one it breaks the promise of the interface.",
       { h: "Calling yourself" },
-      "`public int Of(string item) => Of(item);` where you meant `inner.Of(item)` calls itself for ever. The program ends with a stack overflow (3.7), which no `catch` can stop.",
+      "`public int Of(string item) => Of(item);` where you meant `inner.Of(item)` calls itself for ever. The program usually ends with a stack overflow (3.7), which no `catch` can stop.",
       page("Choosing"),
       { table: { head: ["Use", "When"], rows: [
         ["one more line in the class", "the extra belongs to its job, and every user wants it"],
@@ -2445,7 +2456,7 @@ class SlowBook : IBook
 `,
       examples: [{ stdin: "Tea\ntea\n TEA \nKelp", out: "(looking up 'tea')\na hot drink\na hot drink\na hot drink\n(looking up 'kelp')\na large seaweed" }],
       hidden: [{ stdin: "zzz\nZzz\nkelp\nzzz", out: "(looking up 'zzz')\nnot found\nnot found\n(looking up 'kelp')\na large seaweed\nnot found" }, { stdin: "KELP\ntea\nkelp\nTea", out: "(looking up 'kelp')\na large seaweed\n(looking up 'tea')\na hot drink\na large seaweed\na hot drink" }],
-      rules: [uses(/class\s+\w+\s*\(\s*IBook\s+\w+[^)]*\)\s*:\s*IBook[\s\S]*class\s+\w+\s*\(\s*IBook\s+\w+[^)]*\)\s*:\s*IBook|(IBook\s+\w+\s*;[\s\S]*){2}/, "Write two classes that are an IBook and hold an IBook.", "two"), noUse(/switch\s*\{[^}]*"Tea"/, "Leave SlowBook as it was.", "book")],
+      rules: [wraps("IBook", 2, "Write two classes that are an IBook and hold an IBook.", "two"), noUse(/switch\s*\{[^}]*"Tea"/, "Leave SlowBook as it was.", "book")],
       hints: ["class Tidy(IBook inner) : IBook with Find(word) => inner.Find(word.Trim().ToLowerInvariant()).", "The memory is a Dictionary<string, string?>. TryGetValue tells \"seen, and it was null\" from \"never seen\".", "The tidying must happen before the memory is asked, so it stands outside: new Tidy(new Remembering(new SlowBook()))."],
       answer: C`IBook book = new Tidy(new Remembering(new SlowBook()));
 while (Console.ReadLine() is string line)
@@ -2494,7 +2505,7 @@ interface IDrink { string Text { get; } int Pence { get; } }
 `,
       examples: [{ stdin: "coffee 250\nextra milk 40\nlarge", out: "large coffee, milk: 435p" }, { stdin: "coffee 250\nlarge\nextra milk 40", out: "large coffee, milk: 415p" }],
       hidden: [{ stdin: "tea 200", out: "tea: 200p" }, { stdin: "tea 200\noffer 10\nextra lemon 25", out: "tea (10% off), lemon: 205p" }, { stdin: "tea 200\nextra lemon 25\noffer 10\noffer 50", out: "tea, lemon (10% off) (50% off): 102p" }],
-      rules: [uses(/(\w+\s*\(\s*IDrink\s+\w+[^)]*\)\s*:\s*IDrink[\s\S]*){3}|(IDrink\s+\w+\s*;[\s\S]*){3}/, "Write three classes that hold an IDrink and are an IDrink.", "three")],
+      rules: [wraps("IDrink", 3, "Write three classes that hold an IDrink and are an IDrink.", "three")],
       hints: ["class Extra(IDrink inner, string what, int pence) : IDrink, with Text => $\"{inner.Text}, {what}\" and Pence => inner.Pence + pence.", "In the loop: drink = p[0] switch { \"extra\" => new Extra(drink, p[1], int.Parse(p[2])), \"offer\" => …, _ => new Large(drink) };", "Large: Pence => inner.Pence + inner.Pence / 2, and Text => \"large \" + inner.Text."],
       answer: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
 IDrink drink = new Plain(first[0], int.Parse(first[1]));
@@ -2536,7 +2547,7 @@ class Large(IDrink inner) : IDrink
     public int Pence => inner.Pence + inner.Pence / 2;
 }` },
     "D4.4-retry": { lesson: "D4.4", title: "Try again, and log it", tier: "stretch", minutes: 35, concepts: ["decorator", "decorator-order"],
-      statement: ["The starter's `Line` plays a script: each `Read()` takes the next item, answers with it, and throws `IOException` when it is `x` or when the script is over. It must not be changed.", "Write a decorator that **tries again**, up to a given number of tries for each read, and lets the last `IOException` through. Write one that **logs** every try as `  try: <answer>` or `  try: failed`, and lets the exception go on. Stack them so that the log shows **every** try.", "Read the number of tries allowed, then the script, then how many reads to make. For each read print `got <answer>` or `gave up`."],
+      statement: ["The starter's `Line` plays a script: each `Read()` takes the next item, answers with it, and throws `IOException` when it is `x` or when the script is over. It must not be changed.", "Write a decorator that **tries again**, up to a given number of tries for each read, and lets the last `IOException` through. Write one that **logs** every try as `  try: <answer>` or `  try: failed`, and lets the exception go on with `throw;`. Stack them so that the log shows **every** try.", "Read the number of tries allowed, then the script, then how many reads to make. For each read print `got <answer>` or `gave up`."],
       starter: C`int tries = int.Parse(Console.ReadLine() ?? "1");
 string[] script = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 int reads = int.Parse(Console.ReadLine() ?? "1");
@@ -2556,7 +2567,7 @@ class Line(string[] script) : ISource
 `,
       examples: [{ stdin: "3\nx x 7 8 x x x\n3", out: "  try: failed\n  try: failed\n  try: 7\ngot 7\n  try: 8\ngot 8\n  try: failed\n  try: failed\n  try: failed\ngave up" }],
       hidden: [{ stdin: "1\nx 5\n2", out: "  try: failed\ngave up\n  try: 5\ngot 5" }, { stdin: "2\nx x x 9\n2", out: "  try: failed\n  try: failed\ngave up\n  try: failed\n  try: 9\ngot 9" }],
-      rules: [uses(/class\s+\w+\s*\(\s*ISource\s+\w+[^)]*\)\s*:\s*ISource[\s\S]*class\s+\w+\s*\(\s*ISource\s+\w+[^)]*\)\s*:\s*ISource|(ISource\s+\w+\s*;[\s\S]*){2}/, "Write two classes that are an ISource and hold an ISource.", "two"), noUse(/throw\s+(e|ex|error)\s*;/, "Let the exception go on with throw; on its own, which keeps its stack trace.", "rethrow")],
+      rules: [wraps("ISource", 2, "Write two classes that are an ISource and hold an ISource.", "two"), noUse(/throw\s+(e|ex|error)\s*;/, "Let the exception go on with throw; on its own, which keeps its stack trace.", "rethrow")],
       hints: ["Retrying: for (int i = 1; ; i++) { try { return inner.Read(); } catch (IOException) when (i < tries) { } }", "Logged: in the try, string answer = inner.Read(); print it and return it. In the catch, print failed and then throw;", "Every try must pass the log, so the log is inside: new Retrying(new Logged(new Line(script)), tries). The gave up is printed by your loop."],
       answer: C`int tries = int.Parse(Console.ReadLine() ?? "1");
 string[] script = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
