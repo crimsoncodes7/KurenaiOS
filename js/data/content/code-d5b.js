@@ -457,16 +457,16 @@ texts.When(t => t.Send("000", Arg.Any<string>())).Do(_ => throw new InvalidOpera
     notes: [
       page("The problem it solves"),
       { ul: [
-        "Here is an API with tests for its store, its rules and its handlers. All green. Then it is started, and it does not start."
+        "Here is an API with tests for its store, its rules and its handlers. All green. Then it is started, and every request comes back as a 500."
       ] },
       txt("one line was missing in Program.cs: AddSingleton<BookingStore>()", "System.InvalidOperationException : Body was inferred but the method does not allow inferred body parameters.\nBelow is the list of parameters that we found:\n\nParameter           | Source\n---------------------------------------------------------------------------------\nstore               | Body (Inferred)\n\nDid you mean to register the \"Body (Inferred)\" parameter(s) as a Service or apply the [FromServices] or [FromBody] attribute?"),
       { ul: [
         "It compiled. No class was wrong. The fault was in the **wiring**: routes, registrations, settings, the order of the middleware, the names in the JSON.",
-        "T1.28 started the whole app in memory with **`WebApplicationFactory`** and gave each test its own database. That finds this bug at the first request.",
+        "T1.28 started the whole app in memory with **`WebApplicationFactory`** and gave each test its own database. That finds this bug at its first request.",
         "This lesson asks the next question. The app talks to a weather service, reads the clock and asks who is signed in. How do you run **all of it except one part**?"
       ] },
       page("Core idea"),
-      sh("an API and its tests", "dotnet new web -o Courts.Api\ndotnet new xunit -o Courts.ApiTests\ndotnet add Courts.ApiTests reference Courts.Api\ndotnet add Courts.ApiTests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16\ndotnet add Courts.ApiTests package Microsoft.Extensions.TimeProvider.Testing --version 10.11.1\ndotnet add Courts.ApiTests package NSubstitute --version 6.2.0"),
+      sh("an API and its tests", "dotnet new web -o Courts.Api\ndotnet new xunit -o Courts.ApiTests\ndotnet add Courts.ApiTests reference Courts.Api\ndotnet add Courts.ApiTests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16\ndotnet add Courts.ApiTests package Microsoft.Extensions.TimeProvider.Testing --version 10.11.1\ndotnet add Courts.ApiTests package NSubstitute --version 6.2.0\nrm Courts.ApiTests/UnitTest1.cs                               # the template's empty test"),
       cs("Courts.Api/Program.cs: book a court, and be told if rain is likely", C`using Courts.Api;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -661,7 +661,7 @@ public class ForecastTests
     }
 }`),
       { ul: [
-        "`ConfigureHttpClientDefaults` touches **every** client the app makes. So this is also a promise: no test here can reach the real internet.",
+        "`ConfigureHttpClientDefaults` touches every client that `AddHttpClient` set up, now or later. Two get past it, and still go out to the internet: a client whose own registration names a primary handler, and a plain `new HttpClient()`.",
         "The reply is copied from the real service once, and kept in the tests. It holds what the service **does** say, not what you think it says. D5.5's last pitfall (80 or 0.8) is caught here.",
         "When the service changes, the copy does not. Run one small test against the real one from time to time, apart from the rest."
       ] },
@@ -786,10 +786,10 @@ public class PortTests
       "`IClassFixture` starts the app once and shares it, with its singletons and its database. It is faster. Use it for tests that only read, or give each test data of its own (another court, another day).",
       { h: "An exception, not a 500" },
       txt("the forecast throws; this comes out of client.PostAsJsonAsync", "System.Net.Http.HttpRequestException : no answer"),
-      "The TestServer hands an exception nobody caught straight back to your test, with its stack trace. A real server would answer 500. Once the app has an exception handler (`app.UseExceptionHandler(…)`), the test sees its answer too.",
+      "The TestServer hands an exception nobody caught straight back to your test, with its stack trace. A real server would answer 500. Once something in the app does catch it, the test sees that answer: `app.UseExceptionHandler(…)`, or, when the environment is **Development**, the error page that ASP.NET Core adds by itself. So with no environment named you do get a 500.",
       { h: "A status you never wrote" },
       txt("GET /me with the cookie scheme, and nobody signed in", "Assert.Equal() Failure: Values differ\nExpected: OK\nActual:   NotFound"),
-      "The app answered *go to the sign-in page*, and the client **followed the redirect** to a page this API does not have. To see the first answer: `app.CreateClient(new() { AllowAutoRedirect = false })`.",
+      "The app answered *go to the sign-in page*, and the client **followed the redirect** to a page this API does not have. To see the first answer: `app.CreateClient(new() { AllowAutoRedirect = false })`. (Since .NET 10 an endpoint that sends JSON says 401 by itself; `/me` sends plain text.)",
       { h: "The environment you did not choose" },
       { ul: [
         "Name no environment and the factory runs the app as **Development**: it reads your user secrets, and passes on your machine only (T1.28).",
@@ -862,13 +862,13 @@ var oneOff = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => …));   /
       ["When does ConfigureTestServices run?", "After all the registrations in Program.cs, so what it replaces wins."],
       ["Your app calls another service through HttpClient. How do you test everything but the network?", "Give the client a handler that answers with a saved reply. Your address and your JSON code still run."],
       ["Which environment does WebApplicationFactory use when you name none?", "Development: the app reads your user secrets, so tests can pass on your machine only."],
-      ["What does a test see when an endpoint throws and nothing catches it?", "The exception itself, out of the client's call. A real server would answer 500."],
+      ["The app runs as Testing, an endpoint throws, and nothing catches it. What does the test see?", "The exception itself, out of the client's call. A real server answers 500, and so does the app's error page in Development."],
       ["How do you test an endpoint that needs a signed-in user?", "Add a test authentication scheme and make it the default. Keep the authorisation rules on, and test the refusal too."],
       ["A test expects 401 and gets 404. What may have happened?", "The client followed a redirect to a sign-in page that is not there. Turn AllowAutoRedirect off to see the first answer."],
       ["What does IClassFixture<CourtsApp> share between tests?", "One running app, with its singletons and its data. Good for tests that only read."]
     ],
     quiz: [
-      { q: "An API forgets to register `BookingStore`. Which check finds it first?", opts: ["the compiler, as a missing-service error", "a unit test of the `BookingStore` class", "any request through `WebApplicationFactory`", "a coverage report on the endpoints"], ans: 2, why: "The wiring is only tried when the app starts, and the factory starts it." },
+      { q: "An API forgets to register `BookingStore`. Which check finds it first?", opts: ["the compiler, as a missing-service error", "a unit test of the `BookingStore` class", "any request through `WebApplicationFactory`", "a coverage report on the endpoints"], ans: 2, why: "The wiring is only tried when the running app gets a request, and the factory runs the app." },
       { q: "You want to test `HttpForecast`'s URL and JSON inside the whole API, with no network. Replace…", opts: ["the handler behind its `HttpClient`", "`IForecast` with a substitute", "`HttpForecast` with a list", "the `/bookings` route"], ans: 0, why: "Everything above the handler, the address and the parsing included, still runs." },
       { q: "Two tests pass alone and one fails when the class runs, with 409 Conflict. The class uses `IClassFixture<CourtsApp>`. Why?", opts: ["the TestServer allows one request at a time", "both tests book the same court in one shared app", "the clock is not a `FakeTimeProvider`", "xUnit runs the two tests on one port"], ans: 1, why: "The fixture makes one app for the class, so the first test's booking is still there." },
       { q: "The forecast call fails after the booking was saved. Which assertion finds the bug?", opts: ["the response is an error", "the forecast was asked once", "the store's own tests pass", "the list of bookings is still empty"], ans: 3, why: "The error is right; what was left behind is wrong, so the test must look at the state." },
@@ -884,7 +884,7 @@ var oneOff = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => …));   /
           ["Which IWebHostBuilder method changes the app's services after Program.cs has added its own?", "ConfigureTestServices", ["^(builder\\.)?ConfigureTestServices(\\(.*\\))?;?$"]],
           ["On services, swap the registered " + i + " for the object " + v + " (as a singleton), taking the old one out.", "services.Replace(ServiceDescriptor.Singleton<" + i + ">(" + v + "));", ["^services\\.Replace\\(ServiceDescriptor\\.Singleton(<" + i + ">)?\\(" + v + "\\)\\);?$"]],
           ["You want your own HTTP code to run, but not the network. Which .NET class do you write a stand-in for (its full name)?", "HttpMessageHandler", ["^(System\\.Net\\.Http\\.)?HttpMessageHandler$"]],
-          ["Which method on services changes every HttpClient the app makes?", "ConfigureHttpClientDefaults", ["^(services\\.)?ConfigureHttpClientDefaults(\\(.*\\))?;?$"]],
+          ["Which method on services changes every HttpClient that AddHttpClient sets up?", "ConfigureHttpClientDefaults", ["^(services\\.)?ConfigureHttpClientDefaults(\\(.*\\))?;?$"]],
           ["Which method on a factory gives one test its own changes, and leaves the factory as it was?", "WithWebHostBuilder", ["^(app\\.)?WithWebHostBuilder(\\(.*\\))?;?$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(i).join("service").split("object " + v).join("object")), params: [i], answer: q[1], accept: q[2], hint: "ConfigureTestServices · Replace(ServiceDescriptor…) · the handler behind HttpClient · ConfigureHttpClientDefaults · WithWebHostBuilder." };
@@ -896,7 +896,7 @@ var oneOff = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => …));   /
           ["Write the class header: a public sealed class " + a + " that is a factory for the app in Program.", "public sealed class " + a + " : WebApplicationFactory<Program>", ["^public sealed class " + a + " ?: ?WebApplicationFactory<Program>;?$"]],
           ["app is a " + a + ". Write the expression that gives an HttpClient that talks to it.", "app.CreateClient()", ["^app\\.CreateClient\\(\\);?$"]],
           ["Which client option do you set to false to see a redirect's own status?", "AllowAutoRedirect", ["^AllowAutoRedirect( ?= ?false)?$"]],
-          ["GET " + path + " throws, and nothing catches it. Through the in-memory server, does the test get a 500 or the exception?", "the exception", ["^(it gets )?(the |an )?exception$"]],
+          ["The app runs as Testing. GET " + path + " throws, and nothing catches it. Does the test get a 500 or the exception?", "the exception", ["^(it gets )?(the |an )?exception$"]],
           ["Which environment does the factory use when you name none (one word)?", "Development", ["^Development$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(a).join("a factory").split(path).join("a page").replace("or the exception", "or something else")), params: [a, path], answer: q[1], accept: q[2], ci: true, hint: "WebApplicationFactory<Program> · CreateClient · AllowAutoRedirect · what comes back is not a status · the one that reads your user secrets." };
