@@ -888,7 +888,7 @@ for (int test = 1; test <= 500; test++)
     break;
 }` + RUNS + GEN),
       { ul: [
-        "`Gen` makes numbers that look random from a start value, its **seed**. The three lines in `Next` shift and XOR the bits (12.2). You only need to know that the same seed gives the same numbers.",
+        "`Gen` makes numbers that look random from a start value, its **seed**. The three lines in `Next` shift and mix the bits of a number (12.2 explains those signs). All you need here is that the same seed gives the same numbers.",
         "The input it found is real, and hard to read. What about it matters? Take parts away for as long as it still fails."
       ] },
       run("shrunk", "drop a letter, and keep the change if the rule is still broken", C`string bad = "bbabbbbbbbbbbbbbbabbabb";
@@ -1004,7 +1004,8 @@ static bool Fast(int[] xs, int want)
     return false;
 }` + GEN),
       { ul: [
-        "`low < high` gives up with one item left to look at. It should be `low <= high` (12.3).",
+        "`Fast` looks at the middle of a sorted array and throws half of it away each time. That is binary search; 12.3 is all about it.",
+        "`low < high` gives up with one item left to look at. It should be `low <= high`.",
         "The twin may be slow, wasteful and short. That is why you can trust it."
       ] },
       { h: "Can your generator make the input that matters?" },
@@ -1161,8 +1162,8 @@ Console.WriteLine($"checked {ran} of 500");` + GEN),
       ] } },
       page("Connections"),
       { ul: [
-        "**Back:** 10.2 `[Theory]` with rows you chose; 12.2 shifts and XOR; 9.3 passing a rule as a `Func`; D5.1's round trip, now with samples from a machine.",
-        "**Next:** D5.3 and D5.4 ask the other question: how good are the tests you have?",
+        "**Back:** 10.2 `[Theory]` with rows you chose; 9.3 passing a rule as a `Func`; D5.1's round trip, now with samples from a machine.",
+        "**Next:** 12.2 what `<<`, `>>` and `^` do; D5.3 and D5.4 ask the other question: how good are the tests you have?",
         "**AQA:** 4.13.1.4: a generator is a tireless source of normal, boundary and erroneous data."
       ] },
       page("Good practice"),
@@ -1699,7 +1700,7 @@ static int Late(int days, bool member)
       ] },
       { h: "Mixtures grow fast" },
       run("paths", "ways out of each if, and ways through all of them", C`foreach (int ifs in new[] { 1, 2, 3, 5, 10, 20 })
-    Console.WriteLine($"{ifs,2} ifs in a row: {2 * ifs,2} branches, {1 << ifs,7} paths");`),
+    Console.WriteLine($"{ifs,2} ifs in a row: {2 * ifs,2} branches, {Math.Pow(2, ifs),7} paths");`),
       { ul: [
         "Two well-chosen tests can cover every branch of ten `if`s. There are 1,024 ways through them.",
         "Nobody tests every path. Test the mixtures where two conditions touch the **same thing**, like `fee` above. Better still, split the method so they do not meet (10.8)."
@@ -2176,6 +2177,594 @@ static int Fee(string version, int days, bool member, bool damaged)
         return { prompt: "What does this print?", label: N + " lines", params: [],
           src: "int[] first = { " + sets[0].join(", ") + " };\nint[] second = { " + sets[1].join(", ") + " };\nvar covered = new HashSet<int>(first);\ncovered.UnionWith(second);\nConsole.WriteLine($\"+{covered.Count - first.Length}\");\nConsole.WriteLine($\"{100 * covered.Count / " + N + "}%\");",
           hint: "The union holds each line once. The second test adds only the lines the first did not run." };
+      } }
+  } });
+
+  /* ================================================================
+     D5.4 Mutation testing
+     ================================================================ */
+  /* the method under test in most listings, and five mutants made by hand */
+  var MUTANTS = C`
+var mutants = new Dictionary<string, Func<int, int, int>>
+{
+    ["age <= 16"] = (age, n) => { int each = age <= 16 ? 500 : 900; if (n >= 5) each -= 100; return each * n; },
+    ["n > 5"] = (age, n) => { int each = age < 16 ? 500 : 900; if (n > 5) each -= 100; return each * n; },
+    ["each += 100"] = (age, n) => { int each = age < 16 ? 500 : 900; if (n >= 5) each += 100; return each * n; },
+    ["no discount"] = (age, n) => { int each = age < 16 ? 500 : 900; return each * n; },
+    ["each / n"] = (age, n) => { int each = age < 16 ? 500 : 900; if (n >= 5) each -= 100; return each / n; }
+};`;
+  var PRICE = C`
+
+static int Price(int age, int n)
+{
+    int each = age < 16 ? 500 : 900;
+    if (n >= 5) each -= 100;
+    return each * n;
+}`;
+  var BAIT = { fig: { w: 560, h: 150, items: [
+    { node: "C", at: [56, 45], t: "your code", shape: "box", w: 92, h: 38, c: "muted" },
+    { node: "M", at: [216, 45], t: "mutant", shape: "box", w: 84, h: 38, c: "accent2" },
+    { node: "T", at: [360, 45], t: "all tests", shape: "box", w: 88, h: 38, c: "muted" },
+    { node: "K", at: [495, 25], t: "killed", shape: "round", w: 90, h: 34, c: "good" },
+    { node: "S", at: [495, 105], t: "survived", shape: "round", w: 90, h: 34, c: "danger" },
+    { edge: ["C", "M"], dir: true, label: "one change" },
+    { edge: ["M", "T"], dir: true },
+    { edge: ["T", "K"], dir: true, label: "red" },
+    { edge: ["T", "S"], dir: true, label: "green" }
+  ], cap: "A red test is good news here. A mutant that all the tests let through shows what they do not check." } };
+  K.add({ concepts: {
+    "mutants": { name: "Mutants", lesson: "D5.4", about: "a copy of the code with one small mistake, made to see if a test notices" },
+    "killing-mutants": { name: "Killing a survivor", lesson: "D5.4", about: "find an input where the two answers differ, and write that test" },
+    "equivalent-mutants": { name: "Equivalent mutants", lesson: "D5.4", about: "a change that changes no answer, so no test can see it" },
+    "mutation-score": { name: "The mutation score", lesson: "D5.4", about: "detected of valid: what counts, and how to read it" }
+  } });
+  lesson("D5.4", {
+    aqa: "4.13.1.4",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "D5.3 ended with a worry: a covered line may not be **checked**. How would you know?",
+        "Break the line on purpose and run the tests. If they go red, somebody was watching. If they stay green, nobody was.",
+        "10.10 did this by hand with five planted bugs. This lesson does it step by step, and shows how a tool does it to a whole project."
+      ] },
+      run("green", "full branch coverage, and a changed rule goes by", C`Console.WriteLine($"today's code: {(Tests(Price) ? "green" : "red")}");
+Console.WriteLine($"with n > 5:   {(Tests(Changed) ? "green" : "red")}");
+
+static bool Tests(Func<int, int, int> price) => price(10, 1) == 500 && price(30, 6) == 4800;
+
+// under 16s pay 500p, others 900p; five tickets or more are 100p off each
+static int Price(int age, int n)
+{
+    int each = age < 16 ? 500 : 900;
+    if (n >= 5) each -= 100;
+    return each * n;
+}
+
+static int Changed(int age, int n)
+{
+    int each = age < 16 ? 500 : 900;
+    if (n > 5) each -= 100;             // somebody "tidied" this
+    return each * n;
+}`),
+      page("Core idea"),
+      { callout: { t: "def", h: "Mutation testing", body: ["A **mutant** is a copy of your code with **one** small change. Run all your tests against it. If at least one fails, the mutant is **killed**. If all pass, it **survived**, and it shows a gap in your tests."] } },
+      BAIT,
+      run("hand", "five mutants, two tests", MUTANTS.replace(/^\n/, "") + C`
+
+Console.WriteLine($"the original: {(Tests(Price) ? "green" : "RED: fix this first")}");
+foreach (var (change, mutant) in mutants)
+    Console.WriteLine($"{(Tests(mutant) ? "SURVIVED" : "killed  ")} {change}");
+
+static bool Tests(Func<int, int, int> price) => price(10, 1) == 500 && price(30, 6) == 4800;` + PRICE),
+      { ul: [
+        "Turn your usual thinking round. Here a **red** test is good news.",
+        "Two mutants survived, both at a **boundary**: age 16 and five tickets. The tests stay away from the edges.",
+        "Mutation testing tests your **tests**. The code under test is the bait."
+      ] },
+      page("Rules"),
+      { ul: [
+        "The tests must be **green on the original** first. A test that is always red kills everything and proves nothing.",
+        "**One change per mutant.** With two, one may hide the other.",
+        "One failing test is enough to kill. So is an exception, or a mutant that never finishes: a tool stops it and counts a **timeout**.",
+        "A mutant that does not compile is not counted.",
+        "To kill a survivor, find an input for which the original and the mutant give **different answers**. That input, with the right answer, is the missing test."
+      ] },
+      run("differ", "look for an input that tells them apart", C`Console.WriteLine(FirstDifference(Price, (age, n) => (age <= 16 ? 500 : 900) * n - (n >= 5 ? 100 * n : 0)));
+Console.WriteLine(FirstDifference(Price, (age, n) => (age < 16 ? 500 : 900) * n - (n > 5 ? 100 * n : 0)));
+
+static string FirstDifference(Func<int, int, int> original, Func<int, int, int> mutant)
+{
+    for (int age = 0; age <= 20; age++)
+        for (int n = 1; n <= 10; n++)
+            if (original(age, n) != mutant(age, n))
+                return $"age {age}, {n} tickets: {original(age, n)}, and the mutant says {mutant(age, n)}";
+    return "no difference found";
+}` + PRICE),
+      { ul: [ "The first line is a test, nearly word for word: `price(16, 1) == 900`. But check the 900 against the **rules**, not against the code. The code may be wrong too." ] },
+      page("Variations"),
+      { h: "What changes does a tool make?" },
+      { table: { head: ["Kind", "Before", "After", "A survivor means"], rows: [
+        ["comparison", "`n >= 5`", "`n > 5`, `n < 5`", "no test at the boundary"],
+        ["arithmetic", "`a + b`", "`a - b`", "the sum is not checked, or `b` was 0"],
+        ["logic", "`a && b`", "`a || b`", "no test where only one is true"],
+        ["condition", "`if (late)`", "`if (!late)`", "the branch makes no difference to a test"],
+        ["removal", "`list.Clear();`", "nothing", "no test looks at what that line does"],
+        ["text", "`\"free\"`", "`\"\"`", "nobody checks the message"]
+      ] } },
+      { ul: [ "These are among the changes **Stryker.NET** makes, a mutation tool for .NET." ] },
+      run("make", "make the mutants of one line by program", C`string line = "if ( days > 7 && ! member ) fee = days * 50 ;";
+var swaps = new Dictionary<string, string>
+{
+    [">"] = ">=", ["<"] = "<=", ["&&"] = "||", ["||"] = "&&", ["*"] = "/", ["+"] = "-", ["!"] = ""
+};
+string[] tokens = line.Split(' ');
+for (int i = 0; i < tokens.Length; i++)
+{
+    if (!swaps.TryGetValue(tokens[i], out string? other)) continue;
+    string[] copy = (string[])tokens.Clone();
+    copy[i] = other;                                  // one change, in a fresh copy
+    Console.WriteLine(string.Join(" ", copy));
+}`),
+      { h: "Which test kills which?" },
+      run("matrix", "a table of tests and mutants", MUTANTS.replace(/^\n/, "") + C`
+var tests = new (string Name, Func<Func<int, int, int>, bool> Test)[]
+{
+    ("one child", p => p(10, 1) == 500),
+    ("six adults", p => p(30, 6) == 4800),
+    ("aged 16", p => p(16, 1) == 900),
+    ("five adults", p => p(30, 5) == 4000)
+};
+foreach (var (name, test) in tests)
+    Console.WriteLine($"{name,-12}{string.Join(" ", mutants.Values.Select(m => test(m) ? "." : "X"))}");
+foreach (var (change, mutant) in mutants)
+    if (tests.All(t => t.Test(mutant))) Console.WriteLine($"survived: {change}");
+Console.WriteLine("end");`),
+      { ul: [
+        "Each column is a mutant, in the order of the list above. Every column has an X, so every mutant is killed.",
+        "*One child* kills nothing. Ask why. It is the only test of the children's price, and no mutant touched that `500`. The set of mutants has gaps as well."
+      ] },
+      { h: "Mutants nobody can kill" },
+      run("equal", "a real change, and the same answer every time", C`Console.WriteLine(Differ((a, b) => a > b ? a : b, (a, b) => a >= b ? a : b));
+Console.WriteLine(Differ((a, b) => a > b ? a : b, (a, b) => a > b ? b : a));
+
+static string Differ(Func<int, int, int> original, Func<int, int, int> mutant)
+{
+    for (int a = -20; a <= 20; a++)
+        for (int b = -20; b <= 20; b++)
+            if (original(a, b) != mutant(a, b)) return $"differ at ({a}, {b})";
+    return "the same for every pair tried";
+}`),
+      { ul: [
+        "When `a == b`, both arms give the same number, so `>` and `>=` cannot be told apart. That is an **equivalent mutant**: no test can kill it, because nothing is wrong.",
+        "Trying many inputs is a hint, not a proof. Here you can see why it holds. No program can decide it for **every** pair of programs.",
+        "Mark it as ignored, with a word on why, and go on. A strange test written to kill it would be worse than leaving it."
+      ] },
+      { h: "Mutants that never stop" },
+      run("timeout", "the loop runs the wrong way, so the test needs a limit", C`Console.WriteLine(Try(Boxes));
+Console.WriteLine(Try((eggs, step) => { int n = 0; while (eggs > 0) { step(); n++; eggs += 6; } return n; }));
+
+static string Try(Func<int, Action, int> boxes)
+{
+    int steps = 0;
+    try { return boxes(20, () => { if (++steps > 1000) throw new TimeoutException(); }) == 4 ? "green" : "killed"; }
+    catch (TimeoutException) { return "timed out: counts as killed"; }
+}
+
+static int Boxes(int eggs, Action step)
+{
+    int n = 0;
+    while (eggs > 0) { step(); n++; eggs -= 6; }
+    return n;
+}`),
+      { ul: [ "`-=` became `+=`, and the eggs never run out. A tool measures how long your tests normally take and stops a mutant that goes far beyond it. Here a count of steps does the job." ] },
+      { h: "The score" },
+      run("score", "detected of valid", C`Print(killed: 41, timeout: 3, survived: 6, noCoverage: 5, compileError: 4);
+
+static void Print(int killed, int timeout, int survived, int noCoverage, int compileError)
+{
+    int detected = killed + timeout;
+    int valid = detected + survived + noCoverage;        // compile errors are left out
+    Console.WriteLine($"score: {detected} of {valid} = {100.0 * detected / valid:F1}%");
+    Console.WriteLine($"of the code the tests reach: {detected} of {detected + survived} = {100.0 * detected / (detected + survived):F1}%");
+}`),
+      { ul: [
+        "**No coverage** means no test even reaches the changed line. It counts against you, like a survivor.",
+        "The second figure leaves those out. The gap between the two tells you what to do first: reach more code, or check more carefully."
+      ] },
+      { h: "In a real project" },
+      txt("Stryker.NET is a command-line tool; run it in the test project's folder", `dotnet new tool-manifest
+dotnet tool install dotnet-stryker
+dotnet stryker`),
+      { ul: [
+        "It makes the mutants, runs your tests against them, and lists every survivor with its line.",
+        "Start with **one** important class, not the whole program. D5B's project is a good place."
+      ] },
+      page("Under the hood"),
+      { ul: [ "A tool does not swap text. It reads the code as a **tree**: an operation has a left part and a right part, and each part may be an operation too (12.11). It changes one place in the tree at a time, so a `>` inside a string is safe. Here is a small one, built from records (8.7) and patterns (8.10)." ] },
+      run("tree", "every mutant of (n * 2 + 1) > 7", C`Expr rule = new Op(">", new Op("+", new Op("*", new N(), new Num(2)), new Num(1)), new Num(7));
+Console.WriteLine($"original: {Show(rule)}");
+foreach (Expr m in Mutants(rule))
+{
+    int kills = Enumerable.Range(0, 10).Count(n => Eval(m, n) != Eval(rule, n));
+    Console.WriteLine($"{Show(m)}: {kills} of 10 inputs kill it");
+}
+
+// change this node, or change something on the left, or on the right: one thing each time
+static IEnumerable<Expr> Mutants(Expr e)
+{
+    if (e is not Op op) yield break;
+    string? other = op.Sign switch { "+" => "-", "*" => "+", ">" => ">=", _ => null };
+    if (other is not null) yield return op with { Sign = other };
+    foreach (Expr left in Mutants(op.Left)) yield return op with { Left = left };
+    foreach (Expr right in Mutants(op.Right)) yield return op with { Right = right };
+}
+
+static int Eval(Expr e, int n) => e switch
+{
+    N => n,
+    Num x => x.Value,
+    Op { Sign: "+" } o => Eval(o.Left, n) + Eval(o.Right, n),
+    Op { Sign: "-" } o => Eval(o.Left, n) - Eval(o.Right, n),
+    Op { Sign: "*" } o => Eval(o.Left, n) * Eval(o.Right, n),
+    Op { Sign: ">" } o => Eval(o.Left, n) > Eval(o.Right, n) ? 1 : 0,
+    Op { Sign: ">=" } o => Eval(o.Left, n) >= Eval(o.Right, n) ? 1 : 0,
+    _ => throw new InvalidOperationException()
+};
+
+static string Show(Expr e) => e switch
+{
+    N => "n",
+    Num x => $"{x.Value}",
+    Op o => $"({Show(o.Left)} {o.Sign} {Show(o.Right)})",
+    _ => "?"
+};
+
+record Expr;
+record N : Expr;
+record Num(int Value) : Expr;
+record Op(string Sign, Expr Left, Expr Right) : Expr;`),
+      { ul: [
+        "`with` copies a record with one part changed, so the original tree is never touched.",
+        "Each mutant is killed by **one** input in ten: 3 for the first, 4 for the others. All sit right at the boundary, where the answer changes. A number chosen without thought would most likely miss them.",
+        "Cost: 200 mutants and 300 tests are 60,000 test runs. A tool cuts this down by running only the tests that **reach** the changed line, which it knows from coverage."
+      ] },
+      page("Pitfalls"),
+      { h: "A mutant that does not compile — CS0019" },
+      run("pit-compile", "&& changed to +", C`Console.WriteLine(Free(3, true));
+
+static bool Free(int age, bool helper) => age < 5 + helper;`),
+      "*Operator '+' cannot be applied to operands of type 'int' and 'bool'.* The compiler killed it, not your tests, so it is left out of the score. A change must make code that is **wrong but legal**.",
+      { h: "Killed by a crash, not by a check — IndexOutOfRangeException" },
+      run("pit-crash", "< became <=, and this test checks nothing", C`Test();
+Console.WriteLine("green");
+
+static void Test() => Total(new[] { 1, 2, 3 });      // no check at all
+
+static int Total(int[] xs)
+{
+    int sum = 0;
+    for (int i = 0; i <= xs.Length; i++) sum += xs[i];     // was i < xs.Length
+    return sum;
+}`),
+      "The mutant dies, and it looks like a point for the test. Change `+=` to `-=` instead, and the same test stays green. Look at **which** mutants survive in a method, not only at how many die.",
+      { h: "Tests that are red already" },
+      run("pit-red", "a broken test scores 100%", C`Func<int, bool> tests(Func<int, int> twice) => n => twice(n) == n * 3;     // the test is wrong
+Func<int, int> original = n => n * 2;
+var mutants = new Func<int, int>[] { n => n + 2, n => n / 2, n => 0 };
+
+Console.WriteLine($"killed {mutants.Count(m => !tests(m)(4))} of {mutants.Length}");
+Console.WriteLine($"the original: {(tests(original)(4) ? "green" : "red")}");`),
+      "Check the original **first**. A real tool starts with a run on the unchanged code for the same reason. Read what it says about that run before you read the score.",
+      { h: "Copying the code's answer to kill a mutant" },
+      "The mutant gives 4,000p and the code gives 4,500p, so you write `4500`. But was 4,500 **right**? Look it up in the rules. If it is not, you have found a bug in the code, and the mutant led you to it.",
+      { h: "Chasing 100%" },
+      "The last few survivors are often equivalent, or change a log message nobody depends on. Read them, decide, and stop. The list of survivors is the point; the score is only its length.",
+      page("Choosing"),
+      { table: { head: ["", "Coverage", "Mutation testing"], rows: [
+        ["Asks", "did a test go there?", "would a test notice?"],
+        ["Cost", "one run of the tests", "many runs"],
+        ["When", "often", "now and then, on code that matters"],
+        ["Blind to", "missing checks", "rules nobody wrote"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 10.10 planted bugs; D5.3 coverage finds the lines nobody reached; D5.2 a generator finds inputs that kill.",
+        "**Next:** D5.5 stand-ins in one line; D5B's project, where the tests are yours and the tool is real.",
+        "**AQA:** 4.13.1.4: boundary data. Now you can prove that a boundary test earns its place. 4.4.4.6 the halting problem is why a tool needs a time limit, and why it cannot spot every equivalent mutant."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Before you trust a test you have just written, break the code and see it fail. That is mutation testing with one mutant.",
+        "Survivor at a comparison: test both sides of the boundary, and the value itself.",
+        "If removing a line fails no test, either write the test or remove the line."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A mutation runner*, *Kill every mutant* and *Make the mutants yourself*." ] },
+      page("Quick reference"),
+      run("qr", "one method, three mutants, one line each", C`Func<Func<int, bool>, bool> tests = adult => adult(18) && !adult(17);
+var versions = new Dictionary<string, Func<int, bool>>
+{
+    ["age >= 18"] = age => age >= 18,          // the original
+    ["age > 18"] = age => age > 18,
+    ["age < 18"] = age => age < 18,
+    ["true"] = age => true
+};
+foreach (var (name, version) in versions)
+    Console.WriteLine($"{name}: {(tests(version) ? "green" : "red")}");`),
+      { ul: [
+        "Green on the original, red on every mutant.",
+        "A survivor is a missing test: find an input where the answers differ.",
+        "Score = (killed + timeout) of (killed + timeout + survived + no coverage).",
+        "Equivalent mutant: same answers everywhere. Ignore it, and say why."
+      ] },
+      { table: { head: ["You see", "Means", "Page"], rows: [
+        ["CS0019", "the change made code that is not legal", "Pitfalls"],
+        ["everything killed at once", "the tests are red on the original", "Pitfalls"],
+        ["a survivor at `>` or `>=`", "no test on the boundary", "Core idea"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`Func<Func<int, bool>, bool> tests = late => late(10) && !late(2);
+Console.WriteLine(tests(d => d > 7) ? "green" : "red");
+Console.WriteLine(tests(d => d >= 7) ? "green" : "red");
+Console.WriteLine(tests(d => d < 7) ? "green" : "red");`, why: "10 and 2 are both far from the boundary, so > and >= agree on them. Turning the comparison round changes both answers.", concepts: ["mutants"] },
+        { id: "p2", src: C`Func<int, int> original = n => n > 0 ? n : -n;
+Func<int, int> mutant = n => n >= 0 ? n : -n;
+int differ = 0;
+for (int n = -5; n <= 5; n++)
+    if (original(n) != mutant(n)) differ++;
+Console.WriteLine(differ == 0 ? "no input tells them apart" : $"{differ} inputs kill it");`, why: "They choose different arms only for 0, and 0 and -0 are the same number. The mutant is equivalent.", concepts: ["equivalent-mutants"] },
+        { id: "p3", src: C`int killed = 6, timeout = 1, survived = 2, noCoverage = 1, compileError = 5;
+int detected = killed + timeout;
+int valid = detected + survived + noCoverage;
+Console.WriteLine($"{100 * detected / valid}%");`, why: "Seven detected of ten valid. The five that did not compile are left out.", concepts: ["mutation-score"] }
+      ],
+      fill: [
+        { id: "f1", q: "The mutant is `age > 65`. Fill in the age whose test kills it.", src: C`Func<int, bool> original = age => age >= 65;
+Func<int, bool> mutant = age => age > 65;
+int age = @@;
+Console.WriteLine(original(age) != mutant(age) ? "killed" : "survived");`, out: "killed", answer: "65", concepts: ["killing-mutants"] },
+        { id: "f2", q: "Two tests, and the mutant `a || b` survives. Fill the gap with a third test that kills it: the right rule needs **both**.", src: C`Console.WriteLine(Tests((a, b) => a && b) ? "green" : "red");
+Console.WriteLine(Tests((a, b) => a || b) ? "green" : "red");
+
+static bool Tests(Func<bool, bool, bool> rule) =>
+    rule(true, true) && !rule(false, false) && !rule(@@);`, out: "green\nred", answer: "true, false", concepts: ["killing-mutants"] }
+      ],
+      bug: [
+        { id: "b1", q: "Every mutant must have **one** change. It should print a-b*c, then a+b/c.", src: C`string[] tokens = { "a", "+", "b", "*", "c" };
+for (int i = 0; i < tokens.Length; i++)
+{
+    string other = tokens[i] switch { "+" => "-", "*" => "/", _ => "" };
+    if (other == "") continue;
+    tokens[i] = other;
+    Console.WriteLine(string.Concat(tokens));
+}`, out: "a-b*c\na+b/c", fixedText: "prints a-b*c then a+b/c", why: "The change is made in the one array and never undone, so the second mutant has both. Clone the tokens and change the copy.", concepts: ["mutants"] },
+        { id: "b2", q: "Nine mutants were killed and three survived. The score should be 75%.", src: C`int killed = 9, survived = 3;
+Console.WriteLine($"{killed / (killed + survived) * 100}%");`, out: "75%", fixedText: "prints 75%", why: "9 / 12 in whole numbers is 0. Multiply first: 100 * killed / (killed + survived).", concepts: ["mutation-score"] }
+      ]
+    },
+    flashcards: [
+      ["What is a mutant?", "A copy of the code with one small change, made to see whether a test notices."],
+      ["A mutant is killed. What happened?", "At least one test failed while the change was in place."],
+      ["A mutant survived. What does that show?", "All tests passed on wrong code: a behaviour that nobody checks, or an equivalent mutant."],
+      ["How do you find the test that kills a survivor?", "Look for an input where the original and the mutant give different answers, then take the right answer from the rules."],
+      ["What is an equivalent mutant?", "A change that gives the same answer for every input. No test can kill it."],
+      ["What must be true before you test the mutants?", "All tests pass on the original. A test that is already red kills everything."],
+      ["`>=` changed to `>` survives. Which test is missing?", "The one exactly on the boundary: only that value tells the two apart."],
+      ["Why does a mutant that never finishes count as killed?", "The tests did notice: they no longer end in the usual time. Tools call it a timeout."],
+      ["How is the mutation score worked out?", "Killed plus timeouts, divided by those plus survivors and mutants no test reached."],
+      ["Coverage or mutation testing: which finds a test that checks nothing?", "Mutation testing. Coverage only knows that the line ran."],
+      ["Which gap can mutation testing not show?", "A rule that was never written: there is no code to change."]
+    ],
+    quiz: [
+      { q: "The mutant `total -= price` (it was `+=`) survives, and the line is covered. What is the likeliest reason?", opts: ["the mutant is an equivalent one", "no test looks at the total", "the tests are red already", "the price is never negative"], ans: 1, why: "The line runs, so the total is wrong in some test. Nothing went red, so nobody compares it with the right answer." },
+      { q: "All 40 mutants of a method were killed at the first try. What do you check first?", opts: ["that the tests pass on the original", "that the method has a loop in it", "that the coverage is above 90%", "that each mutant has two changes"], ans: 0, why: "A test that fails on the unchanged code fails on every mutant as well. That gives a perfect score and means nothing." },
+      { q: "`for (int i = 0; i < n; i++)` becomes `i != n`, with `n` never negative. Why can no test kill it?", opts: ["loops are not covered by tests", "it throws before any check runs", "i counts up by one and meets n", "the compiler refuses the change"], ans: 2, why: "Starting at 0 and going up in ones, `i` always reaches `n` exactly, so both loops stop at the same moment. The mutant is equivalent." },
+      { q: "30 killed, 0 timeouts, 10 survived, 20 with no coverage. What is the mutation score?", opts: ["75%", "50%", "60%", "30%"], ans: 1, why: "30 detected of 60 valid. The 20 that no test reaches count against you; of the reached code alone it would be 30 of 40." },
+      { q: "To kill the mutant that gives 4,000, you add a check for the original's answer, 4,500. What have you forgotten?", opts: ["to run the mutant a second time", "to name the test after the mutant", "to delete the mutant afterwards", "to ask the rules what is right"], ans: 3, why: "The original may be the one that is wrong. A test copied from the code only freezes what the code does today." }
+    ]
+  });
+  K.add({ tasks: {
+    "D5.4-runner": { lesson: "D5.4", title: "A mutation runner", tier: "core", minutes: 25, concepts: ["mutants", "mutation-score"],
+      statement: ["`Mutants.All` holds changed copies of `Grade`. Each line of input is one test: a mark and the word it should give. Write the runner.", "First run the tests on `Mutants.Original`. If any fails, print `red on the original` and stop. Otherwise print each mutant's name with `killed` or `survived`, in the order given, then `score: d of v`.", "A mutant is killed when a test gives another word **or throws**."],
+      starter: C`var tests = new List<(int Mark, string Want)>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    tests.Add((int.Parse(p[0]), p[1]));
+}
+
+static class Mutants
+{
+    public static string Original(int mark) => mark >= 70 ? "high" : mark >= 40 ? "pass" : "fail";
+
+    public static readonly Dictionary<string, Func<int, string>> All = new()
+    {
+        ["mark > 70"] = mark => mark > 70 ? "high" : mark >= 40 ? "pass" : "fail",
+        ["mark > 40"] = mark => mark >= 70 ? "high" : mark > 40 ? "pass" : "fail",
+        ["mark < 40"] = mark => mark >= 70 ? "high" : mark < 40 ? "pass" : "fail",
+        ["no word"] = mark => mark >= 70 ? "high" : mark >= 40 ? "pass" : throw new InvalidOperationException()
+    };
+}`,
+      examples: [{ stdin: "80 high\n55 pass", out: "mark > 70: survived\nmark > 40: survived\nmark < 40: killed\nno word: survived\nscore: 1 of 4" }, { stdin: "80 pass", out: "red on the original" }],
+      hidden: [{ stdin: "70 high\n40 pass\n39 fail", out: "mark > 70: killed\nmark > 40: killed\nmark < 40: killed\nno word: killed\nscore: 4 of 4" }, { stdin: "", out: "mark > 70: survived\nmark > 40: survived\nmark < 40: survived\nno word: survived\nscore: 0 of 4" }, { stdin: "10 fail\n70 high", out: "mark > 70: killed\nmark > 40: survived\nmark < 40: killed\nno word: killed\nscore: 3 of 4" }, { stdin: "70 high\n40 fail", out: "red on the original" }],
+      rules: [uses(/try[\s\S]*catch/, "A mutant that throws is killed: catch it.", "catch"), uses(/Mutants\.All[\s\S]*static class Mutants/, "Go through Mutants.All.", "all"), uses(/Original[\s\S]*static class Mutants/, "Run the tests on the original first.", "first")],
+      hints: ["Write bool Green(Func<int, string> grade): true when every test gives the word it wants. Put a try round it, and answer false in the catch.", "if (!Green(Mutants.Original)) { Console.WriteLine(\"red on the original\"); return; }", "Then foreach (var (name, mutant) in Mutants.All): Green(mutant) means survived. Count the others."],
+      answer: C`var tests = new List<(int Mark, string Want)>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    tests.Add((int.Parse(p[0]), p[1]));
+}
+
+if (!Green(Mutants.Original))
+{
+    Console.WriteLine("red on the original");
+    return;
+}
+int killed = 0;
+foreach (var (name, mutant) in Mutants.All)
+{
+    bool survived = Green(mutant);
+    if (!survived) killed++;
+    Console.WriteLine($"{name}: {(survived ? "survived" : "killed")}");
+}
+Console.WriteLine($"score: {killed} of {Mutants.All.Count}");
+
+bool Green(Func<int, string> grade)
+{
+    try { return tests.All(t => grade(t.Mark) == t.Want); }
+    catch (Exception) { return false; }
+}
+
+static class Mutants
+{
+    public static string Original(int mark) => mark >= 70 ? "high" : mark >= 40 ? "pass" : "fail";
+
+    public static readonly Dictionary<string, Func<int, string>> All = new()
+    {
+        ["mark > 70"] = mark => mark > 70 ? "high" : mark >= 40 ? "pass" : "fail",
+        ["mark > 40"] = mark => mark >= 70 ? "high" : mark > 40 ? "pass" : "fail",
+        ["mark < 40"] = mark => mark >= 70 ? "high" : mark < 40 ? "pass" : "fail",
+        ["no word"] = mark => mark >= 70 ? "high" : mark >= 40 ? "pass" : throw new InvalidOperationException()
+    };
+}` },
+    "D5.4-kill": { lesson: "D5.4", title: "Kill every mutant", tier: "core", minutes: 25, concepts: ["killing-mutants"],
+      statement: ["A password is good when it has **8 to 20** characters, holds at least one digit and at least one capital letter, and has no space.", "Write `Tests(good)`: it must be green for the right version and red for each mutant. The program reads version names and prints what your tests say. The names tell you nothing about the change: read `Good`, and think about what each part of it needs.", "Every check calls `good` with a password of yours. Change only `Tests`."],
+      starter: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    Console.WriteLine($"{name}: {(Tests(s => Good(name, s)) ? "green" : "red")}");
+
+static bool Tests(Func<string, bool> good) =>
+    good("Secret42pw") &&
+    !good("cat");
+
+static bool Good(string version, string s)
+{
+    bool shortest = version == "m1" ? s.Length > 8 : version == "m2" ? s.Length >= 7 : s.Length >= 8;
+    bool longest = version == "m3" ? s.Length < 20 : version == "m4" || s.Length <= 20;
+    bool digit = version == "m5" || s.Any(char.IsDigit);
+    bool capital = version == "m6" || (version == "m7" ? s.Any(char.IsLetter) : s.Any(char.IsUpper));
+    bool space = version != "m8" && s.Contains(' ');
+    if (version == "m9") return shortest && longest && (digit || capital) && !space;
+    return shortest && longest && digit && capital && !space;
+}`,
+      examples: [{ stdin: "right m9", out: "right: green\nm9: red" }],
+      hidden: [{ stdin: "m1 m2 right", out: "m1: red\nm2: red\nright: green" }, { stdin: "m3 m4", out: "m3: red\nm4: red" }, { stdin: "m5 m6 m7 right", out: "m5: red\nm6: red\nm7: red\nright: green" }, { stdin: "m8", out: "m8: red" }],
+      rules: [{ id: "good", test: function (s) { var m = /static bool Tests[\s\S]*?static bool Good/.exec(s); return !!m && /good\s*\(|\(\s*good\s*\)/.test(m[0]) && !/Good\s*\(\s*"/.test(m[0]); }, msg: "Tests may only ask good(…) about passwords." }],
+      hints: ["Four lengths matter: 7 and 8, 20 and 21. All four passwords should be fine in every other way.", "For each other part, take a good password and break only that part: no digit; no capital; one space.", "\"Abcdef12\" has 8 characters. \"Abcdefghijklmnopqr12\" has 20."],
+      answer: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    Console.WriteLine($"{name}: {(Tests(s => Good(name, s)) ? "green" : "red")}");
+
+static bool Tests(Func<string, bool> good) =>
+    good("Abcdef12") &&
+    !good("Abcde12") &&
+    good("Abcdefghijklmnopqr12") &&
+    !good("Abcdefghijklmnopqrs12") &&
+    !good("Abcdefgh") &&
+    !good("abcdef12") &&
+    !good("Abcde 12");
+
+static bool Good(string version, string s)
+{
+    bool shortest = version == "m1" ? s.Length > 8 : version == "m2" ? s.Length >= 7 : s.Length >= 8;
+    bool longest = version == "m3" ? s.Length < 20 : version == "m4" || s.Length <= 20;
+    bool digit = version == "m5" || s.Any(char.IsDigit);
+    bool capital = version == "m6" || (version == "m7" ? s.Any(char.IsLetter) : s.Any(char.IsUpper));
+    bool space = version != "m8" && s.Contains(' ');
+    if (version == "m9") return shortest && longest && (digit || capital) && !space;
+    return shortest && longest && digit && capital && !space;
+}` },
+    "D5.4-make": { lesson: "D5.4", title: "Make the mutants yourself", tier: "stretch", minutes: 30, concepts: ["mutants", "killing-mutants", "equivalent-mutants"],
+      statement: ["The input is a rule about `n`, its tokens separated by spaces: `n > 5 && n < 9`. The starter's `Eval` works out whether it is true for a number.", "Make every mutant, left to right, by changing **one** operator: `>` and `>=` swap, `<` and `<=` swap, `==` and `!=` swap, `&&` and `||` swap.", "For each, print the mutant and the smallest `n` from 0 to 20 that kills it: `n >= 5 && n < 9: killed by 5`. If none does, print `: nothing from 0 to 20 kills it`."],
+      starter: C`string[] rule = (Console.ReadLine() ?? "").Split(' ');
+
+// a rule is comparisons joined by && and ||; && binds first
+static bool Eval(string[] rule, int n) =>
+    string.Join(" ", rule).Split(" || ").Any(part => part.Split(" && ").All(c => Compare(c.Split(' '), n)));
+
+static bool Compare(string[] c, int n)
+{
+    int x = int.Parse(c[2]);
+    return c[1] switch
+    {
+        ">" => n > x, ">=" => n >= x, "<" => n < x, "<=" => n <= x, "==" => n == x, "!=" => n != x,
+        _ => throw new FormatException(c[1])
+    };
+}`,
+      examples: [{ stdin: "n > 5 && n < 9", out: "n >= 5 && n < 9: killed by 5\nn > 5 || n < 9: killed by 0\nn > 5 && n <= 9: killed by 9" }],
+      hidden: [{ stdin: "n > 5 && n > 3", out: "n >= 5 && n > 3: killed by 5\nn > 5 || n > 3: killed by 4\nn > 5 && n >= 3: nothing from 0 to 20 kills it" }, { stdin: "n == 30", out: "n != 30: killed by 0" }, { stdin: "n <= 4 || n >= 10 && n != 12", out: "n < 4 || n >= 10 && n != 12: killed by 4\nn <= 4 && n >= 10 && n != 12: killed by 0\nn <= 4 || n > 10 && n != 12: killed by 10\nn <= 4 || n >= 10 || n != 12: killed by 5\nn <= 4 || n >= 10 && n == 12: killed by 10" }, { stdin: "n >= 25", out: "n > 25: nothing from 0 to 20 kills it" }],
+      rules: [uses(/Eval\s*\([\s\S]*Eval\s*\([\s\S]*static bool Eval/, "Compare Eval of the rule with Eval of the mutant.", "eval")],
+      hints: ["A Dictionary<string, string> holds the swaps, both ways round. A token that is not in it is left alone.", "For each token in the dictionary: copy the array, var mutant = (string[])rule.Clone(); and change that one place.", "Then for n from 0 to 20: the first n where Eval(rule, n) != Eval(mutant, n) kills it."],
+      answer: C`string[] rule = (Console.ReadLine() ?? "").Split(' ');
+var swaps = new Dictionary<string, string>
+{
+    [">"] = ">=", [">="] = ">", ["<"] = "<=", ["<="] = "<", ["=="] = "!=", ["!="] = "==", ["&&"] = "||", ["||"] = "&&"
+};
+for (int i = 0; i < rule.Length; i++)
+{
+    if (!swaps.TryGetValue(rule[i], out string? other)) continue;
+    var mutant = (string[])rule.Clone();
+    mutant[i] = other;
+    int killer = Enumerable.Range(0, 21).FirstOrDefault(n => Eval(rule, n) != Eval(mutant, n), -1);
+    Console.WriteLine($"{string.Join(" ", mutant)}: {(killer < 0 ? "nothing from 0 to 20 kills it" : $"killed by {killer}")}");
+}
+
+// a rule is comparisons joined by && and ||; && binds first
+static bool Eval(string[] rule, int n) =>
+    string.Join(" ", rule).Split(" || ").Any(part => part.Split(" && ").All(c => Compare(c.Split(' '), n)));
+
+static bool Compare(string[] c, int n)
+{
+    int x = int.Parse(c[2]);
+    return c[1] switch
+    {
+        ">" => n > x, ">=" => n >= x, "<" => n < x, "<=" => n <= x, "==" => n == x, "!=" => n != x,
+        _ => throw new FormatException(c[1])
+    };
+}` }
+  }, cards: {
+    "uD54-mutant": { title: "Killed or survived?", lesson: "D5.4", concepts: ["mutants"], kind: "predict",
+      vary: function (r, n) {
+        var e = 5 + r(30), on = n % 2 === 0, up = r(2) === 0;
+        var t = on ? [e, e - 1 - r(3)] : [e + 1 + r(5), e - 1 - r(3)];
+        return { prompt: "The first rule is the original. What does this print?", label: on ? "a test on the boundary" : "tests either side of it", params: [],
+          src: "Func<Func<int, bool>, bool> tests = rule => rule(" + t[0] + ") && !rule(" + t[1] + ");\nvar versions = new Func<int, bool>[] { n => n >= " + e + ", n => n > " + e + ", n => " + (up ? "n < " + e : "true") + " };\nforeach (var v in versions) Console.Write(tests(v) ? \"green \" : \"red \");\nConsole.WriteLine();",
+          hint: "Put both numbers into each rule. It is green only when the first gives true and the second gives false." };
+      } },
+    "uD54-kill": { title: "Kill four mutants", lesson: "D5.4", concepts: ["killing-mutants"], kind: "write",
+      vary: function (r, n) {
+        var lo = 3 + r(10), hi = lo + 5 + r(20), what = pick(r, ["a team's size", "a room's guests", "a child's age"]);
+        var head = "string version = Console.ReadLine() ?? \"\";\nConsole.WriteLine(Tests(n => Rule(version, n)) ? \"green\" : \"red\");\n\n";
+        var tail = "\nstatic bool Rule(string version, int n) => version switch\n{\n    \"m1\" => n > " + lo + " && n <= " + hi + ",\n    \"m2\" => n >= " + lo + " && n < " + hi + ",\n    \"m3\" => n >= " + lo + " || n <= " + hi + ",\n    \"m4\" => n >= " + (lo - 1) + " && n <= " + (hi + 1) + ",\n    _ => n >= " + lo + " && n <= " + hi + "\n};";
+        return { prompt: "The rule: " + what + " is from " + lo + " to " + hi + ", both included. Write `Tests(rule)`: green for the right version, red for all four mutants.",
+          label: lo + " to " + hi, params: [String(lo), String(hi)],
+          starter: head + "static bool Tests(Func<int, bool> rule) => rule(" + (lo + 2) + ");\n" + tail,
+          cases: [{ stdin: "right", out: "green" }, { stdin: "m1", out: "red" }, { stdin: "m2", out: "red" }, { stdin: "m3", out: "red" }, { stdin: "m4", out: "red" }],
+          rules: [{ id: "rule", test: function (s) { return !/version|Rule\s*\(/.test((/static bool Tests[\s\S]*?(?=static bool Rule)/.exec(s) || [""])[0]); }, msg: "Tests may only ask rule(…) about numbers." }],
+          hint: "Both ends, and the number just outside each end.",
+          answer: head + "static bool Tests(Func<int, bool> rule) =>\n    rule(" + lo + ") && rule(" + hi + ") && !rule(" + (lo - 1) + ") && !rule(" + (hi + 1) + ");\n" + tail };
+      } },
+    "uD54-equal": { title: "Can any test kill it?", lesson: "D5.4", concepts: ["equivalent-mutants"], kind: "predict",
+      vary: function (r, n) {
+        var k = 2 + r(6), P = [
+          ["Math.Max(n, " + k + ")", "n >= " + k + " ? n : " + k, "a maximum"],
+          ["n > " + k + " ? 1 : 0", "n >= " + k + " ? 1 : 0", "a boundary"],
+          ["n < " + k + " ? " + k + " : n", "n <= " + k + " ? " + k + " : n", "a lower limit"],
+          ["n % " + k + " == 0 ? 1 : 0", "n % " + k + " <= 0 ? 1 : 0", "a remainder"],
+          ["n * " + k, "n + " + k, "times and plus"]
+        ][n % 5];
+        return { prompt: "What does this print?", label: P[2], params: [],
+          src: "Func<int, int> original = n => " + P[0] + ";\nFunc<int, int> mutant = n => " + P[1] + ";\nstring answer = \"equivalent from 0 to 9\";\nfor (int n = 9; n >= 0; n--)\n    if (original(n) != mutant(n)) answer = $\"killed by {n}\";\nConsole.WriteLine(answer);",
+          hint: "The loop goes down, so the smallest killer is kept. Try the value where the two choose different arms: do the arms give different answers there?" };
+      } },
+    "uD54-score": { title: "Work out the score", lesson: "D5.4", concepts: ["mutation-score"], kind: "predict",
+      vary: function (r, n) {
+        var valid = pick(r, [10, 20, 50]), det = Math.floor(valid * (4 + r(5)) / 10), t = 1 + r(2), un = valid - det, none = n % 2 ? 0 : 1 + r(un - 1 || 1), err = 1 + r(6);
+        if (none > un) none = un;
+        return { prompt: "What does this print?", label: none ? "some code no test reaches" : "every mutant was reached", params: [],
+          src: "int killed = " + (det - t) + ", timeout = " + t + ", survived = " + (un - none) + ", noCoverage = " + none + ", compileError = " + err + ";\nint detected = killed + timeout;\nint valid = detected + survived + noCoverage;\nConsole.WriteLine($\"{detected} of {valid}: {100 * detected / valid}%\");",
+          hint: "Timeouts count as detected. Survivors and mutants no test reached count against you. Those that did not compile are left out." };
       } }
   } });
 })();
