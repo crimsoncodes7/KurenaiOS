@@ -2183,13 +2183,13 @@ for (int i = 0; i < 6; i++)
         "Choose the run configuration, then **Run | Switch Profiling Configuration**: *Sampling* to begin with.",
         "**Run | Profile … with Sampling**. The **dotTrace Profiler** window opens.",
         "Do the slow thing in your program, then press **Get Snapshot**.",
-        "Open the snapshot. **Top Methods** is the best place to start; **Call Tree** shows who called them. *Jump to Source* takes you to the code."
+        "Open the snapshot. **Top Methods** (also called *Hotspots*) is the best place to start; **Call Tree** shows who called them. *Jump to Source* takes you to the code."
       ] },
       "This needs a licence that has dotTrace in it (dotUltimate or the All Products Pack), so your Rider may not have it. The profiler in BenchmarkDotNet above costs nothing and answers the same question.",
       page("Under the hood"),
       { h: "What a cure can win" },
       { ul: [
-        "If a part takes a share *p* of the time, and you make it cost **nothing**, the whole becomes 1 ÷ (1 − p) times as fast. This is **Amdahl's law**; D2.9 met it with cores.",
+        "If a part takes a share *p* of the time, and you make it cost **nothing**, the whole becomes 1 ÷ (1 − p) times as fast. This is **Amdahl's law**. It holds for work split over cores too (D2.9).",
         "`TopTen`, 1.8%: at the very best **1.02 times**. `Different`, 97.8%: at the very best about **45 times**. We got 35.",
         "Work it out **before** you start. A clever change to two per cent is a hobby."
       ] },
@@ -2230,7 +2230,7 @@ for (int i = 0; i < 6; i++)
       ] } },
       page("Connections"),
       { ul: [
-        "**Back:** 12.1 Big O; 12.10 hash tables; D1.7 the heap and the collector; D2.9 what splitting work can win; T1.17 slow queries, where the time is often the number of round trips; D5.9 halving.",
+        "**Back:** 12.1 Big O; 12.10 hash tables; D1.7 the heap and the collector; D2.9 splitting work, and what it costs; T1.17 slow queries, where the time is often the number of round trips; D5.9 halving.",
         "**Next:** this ends Module D5. D6 is Git with other people.",
         "**The project:** *Test the Lending Library's API* asks for a BenchmarkDotNet project with a result you can explain."
       ] },
