@@ -2038,7 +2038,7 @@ AppDomain.CurrentDomain.FirstChanceException += (_, e) => Console.WriteLine(e.Ex
     notes: [
       page("The problem it solves"),
       "A report on a text of 20,000 words feels slow. Read the code, and say which part you would mend.",
-      cs("WordReport.cs", C`public static class WordReport
+      cs("Bench/WordReport.cs", C`public static class WordReport
 {
     /// <summary>How many different words, and the ten that come most often.</summary>
     public static string Make(string text)
@@ -2087,7 +2087,7 @@ AppDomain.CurrentDomain.FirstChanceException += (_, e) => Console.WriteLine(e.Ex
       sh("a project for measuring", "dotnet new console -o Bench\ndotnet add Bench package BenchmarkDotNet --version 0.15.8"),
       cs("Bench/Program.cs: runs the benchmarks you name on the command line", C`using BenchmarkDotNet.Running;
 
-BenchmarkSwitcher.FromAssembly(typeof(Joining).Assembly).Run(args);`),
+BenchmarkSwitcher.FromAssembly(typeof(Reports).Assembly).Run(args);`),
       cs("Bench/Reports.cs: run it, and take samples meanwhile", C`using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Diagnosers;
 
@@ -2102,7 +2102,7 @@ public class Reports
       txt("the samples added up (the site speedscope.app opens the file and draws it)", "method                       total    self\nWordReport.Make             100.0%    0.0%\n  WordReport.Different       97.8%   67.9%\n    SpanHelpers.SequenceEqual 27.2%  27.2%\n  WordReport.TopTen           1.8%    0.0%"),
       { ul: [
         "**Total** time: the method and all it calls. **Self** time: only its own lines. Follow the large totals down, until most of the time is self.",
-        "`Different` is 97.8%. It asks `List.Contains` for each word, and that compares with up to 7,000 words, one after another. `SequenceEqual` is the comparing of two strings.",
+        "`Different` is 97.8%. It asks `List.Contains` for each word, and that compares with up to 7,300 words, one after another. `SequenceEqual` is the comparing of two strings.",
         "`TopTen`, with its `+=`, is 1.8%. The loop goes round ten times. The books are right about long loops, and this one is short."
       ] },
       { h: "Then: did the change help?" },
