@@ -784,4 +784,754 @@ class App
           hint: "What goes to output is kept by the StringWriter until the last line. What goes to Console is on the screen at once." };
       } }
   } });
+
+  /* ================================================================
+     D5.2 Property-based testing
+     ================================================================ */
+  /* a small generator of our own: the same numbers on every machine */
+  var GEN = C`
+
+class Gen(uint seed)
+{
+    private uint state = seed == 0 ? 1 : seed;      // zero would stay zero
+
+    public uint Next()
+    {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        return state;
+    }
+
+    // both ends included
+    public int Int(int from, int to) => from + (int)(Next() % (uint)(to - from + 1));
+
+    public string Text(int maxLength, string letters)
+    {
+        string s = "";
+        for (int n = Int(0, maxLength); n > 0; n--) s += letters[Int(0, letters.Length - 1)];
+        return s;
+    }
+
+    public List<int> List(int maxLength, int from, int to)
+    {
+        var xs = new List<int>();
+        for (int n = Int(0, maxLength); n > 0; n--) xs.Add(Int(from, to));
+        return xs;
+    }
+}`;
+  var RUNS = C`
+
+static string Encode(string s)
+{
+    string code = "";
+    for (int i = 0; i < s.Length; )
+    {
+        int start = i;
+        while (i < s.Length && s[i] == s[start]) i++;
+        code += $"{i - start}{s[start]}";
+    }
+    return code;
+}
+
+static string Decode(string code)
+{
+    string s = "";
+    for (int i = 0; i + 1 < code.Length; i += 2)
+        s += new string(code[i + 1], code[i] - '0');
+    return s;
+}`;
+  K.add({ concepts: {
+    "properties": { name: "Properties", lesson: "D5.2", about: "a rule that is true for every input, checked on hundreds of generated ones" },
+    "property-shapes": { name: "Where properties come from", lesson: "D5.2", about: "there and back, nothing lost, twice is once, a slow twin, a known change" },
+    "generators": { name: "Generators and seeds", lesson: "D5.2", about: "inputs made from a seed, so the same run can be had again" },
+    "shrinking": { name: "Shrinking", lesson: "D5.2", about: "from a messy failing input to the smallest one that still fails" }
+  } });
+  lesson("D5.2", {
+    aqa: "4.13.1.4",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A test you write by hand holds an input **you thought of**. The bug is in the one you did not.",
+        "Here is run-length encoding: `aaab` becomes `3a1b`. Four honest tests pass. A user's file still comes back wrong."
+      ] },
+      run("examples", "four examples pass, and there is a bug", C`Test("aaab");
+Test("abab");
+Test("a");
+Test("");
+
+static void Test(string s) => Console.WriteLine($"{(Decode(Encode(s)) == s ? "ok" : "FAIL")} [{s}]");` + RUNS),
+      { ul: [
+        "You could stare at the code for the bug. Or you could write down one rule that must **always** hold (*decoding undoes encoding*) and let the computer hunt for a text that breaks it.",
+        "That is **property-based testing**."
+      ] },
+      page("Core idea"),
+      { callout: { t: "def", h: "Property-based testing", body: ["A **property** is a rule that is true for every input. A **generator** makes hundreds of inputs. The test checks the rule on each one, and **shrinks** the first input that breaks it to the smallest that still does."] } },
+      run("found", "500 texts of a and b: the rule breaks", C`var gen = new Gen(1);
+for (int test = 1; test <= 500; test++)
+{
+    string text = gen.Text(40, "ab");
+    if (Decode(Encode(text)) == text) continue;
+    Console.WriteLine($"broken at test {test}:");
+    Console.WriteLine(text);
+    break;
+}` + RUNS + GEN),
+      { ul: [
+        "`Gen` makes numbers that look random from a start value, its **seed**. The three lines in `Next` shift and XOR the bits (12.2). You only need to know that the same seed gives the same numbers.",
+        "The input it found is real, and hard to read. What about it matters? Take parts away for as long as it still fails."
+      ] },
+      run("shrunk", "drop a letter, and keep the change if the rule is still broken", C`string bad = "bbabbbbbbbbbbbbbbabbabb";
+Console.WriteLine($"{bad.Length} letters");
+bad = Shrink(bad, s => Decode(Encode(s)) == s);
+Console.WriteLine($"{bad.Length} letters: {bad}");
+Console.WriteLine($"encoded: {Encode(bad)}");
+
+static string Shrink(string bad, Func<string, bool> holds)
+{
+    for (int i = 0; i < bad.Length; i++)
+    {
+        string next = bad.Remove(i, 1);
+        if (!holds(next)) return Shrink(next, holds);
+    }
+    return bad;     // every smaller text is fine
+}` + RUNS),
+      { ul: [
+        "**Ten** letters the same, and nothing else. The answer is now plain: ten needs two digits, and `Decode` reads one.",
+        "No example held a run of ten, because nobody thought of it. The rule did not need anybody to."
+      ] },
+      page("Rules"),
+      { ul: [
+        "A property is a method that takes an input and answers **true or false**. It must be true for **every** input the generator can make. One counterexample ends it.",
+        "Passing 500 tests is strong evidence, **not a proof**.",
+        "Print the **seed** and the shrunk input when it fails. The same seed gives the same run.",
+        "Once found, copy the small input into an ordinary example test. It guards that bug for ever, whatever the generator does later.",
+        "Do not build a repeatable test on `new Random(5)`. Microsoft says its sequence for a seed may change between versions of .NET. The generator here is ours, so it cannot."
+      ] },
+      run("runner", "a runner for any property", C`var gen = new Gen(1);
+ForAll("a negative twice is itself", () => gen.Int(-50, 50), n => -(-n) == n);
+ForAll("a square is bigger than its number", () => gen.Int(-50, 50), n => n * n > n);
+ForAll("joined length is the sum", () => (A: gen.Text(9, "xy"), B: gen.Text(9, "xy")), p => (p.A + p.B).Length == p.A.Length + p.B.Length);
+
+static void ForAll<T>(string name, Func<T> make, Func<T, bool> holds, int tests = 300)
+{
+    for (int i = 1; i <= tests; i++)
+    {
+        T input = make();
+        if (holds(input)) continue;
+        Console.WriteLine($"BROKEN  {name}: test {i}, {input}");
+        return;
+    }
+    Console.WriteLine($"ok      {name} ({tests} tests)");
+}` + GEN),
+      { ul: [ "`ForAll` is generic (9.2). `make` builds one input, and `holds` is the property. The second rule sounds right. It is false for 0 and 1." ] },
+      page("Variations"),
+      { h: "Where do properties come from?" },
+      { table: { head: ["Shape", "The rule", "Example"], rows: [
+        ["There and back", "undoing gives the start", "`Load(Save(x)) == x`"],
+        ["Nothing lost", "something stays the same", "a sort keeps the same items"],
+        ["Twice is once", "doing it again changes nothing", "`Tidy(Tidy(s)) == Tidy(s)`"],
+        ["A slow twin", "a simple method gives the same answer", "binary search against a plain loop"],
+        ["A known change", "change the input, know what happens to the output", "every price doubled doubles the total"]
+      ] } },
+      { h: "Nothing lost: one property is seldom enough" },
+      run("lost", "it is always in order, and it loses things", C`var gen = new Gen(3);
+int order = 0, items = 0;
+for (int i = 0; i < 300; i++)
+{
+    var before = gen.List(8, 0, 9);
+    var after = Sorted(before);
+    if (!after.Zip(after.Skip(1)).All(p => p.First <= p.Second)) order++;
+    if (after.Count != before.Count) items++;
+}
+Console.WriteLine($"in order: broken {order} times");
+Console.WriteLine($"same number of items: broken {items} times");
+
+// a set keeps each value once (4.4)
+static List<int> Sorted(List<int> xs) => new SortedSet<int>(xs).ToList();` + GEN),
+      { ul: [
+        "*In order* is true of a method that returns an empty list. *Same items* is true of a method that does nothing.",
+        "**Together** they say what sorting is. For each property ask: which silly method would pass this?"
+      ] },
+      { h: "Twice is once" },
+      run("tidy", "tidying a tidy text must change nothing", C`var gen = new Gen(1);
+string? worst = null;
+for (int i = 0; i < 300; i++)
+{
+    string s = gen.Text(12, "a ");
+    if (Tidy(Tidy(s)) != Tidy(s) && (worst is null || s.Length < worst.Length)) worst = s;
+}
+Console.WriteLine(worst is null ? "ok" : $"broken by [{worst}]: [{Tidy(worst)}], then [{Tidy(Tidy(worst))}]");
+
+// two spaces become one
+static string Tidy(string s) => s.Replace("  ", " ");` + GEN),
+      { ul: [
+        "Three spaces become two, not one. `Replace` goes along the text once, and does not look at its own result.",
+        "This test does not shrink. It keeps the **shortest** failure of many, which is often good enough."
+      ] },
+      { h: "A slow twin" },
+      run("twin", "a fast search against a loop nobody can get wrong", C`var gen = new Gen(1);
+for (int test = 1; test <= 500; test++)
+{
+    int[] xs = gen.List(6, 0, 9).Order().ToArray();
+    int want = gen.Int(0, 9);
+    bool slow = false;
+    foreach (int x in xs) if (x == want) slow = true;
+    if (Fast(xs, want) == slow) continue;
+    Console.WriteLine($"test {test}: look for {want} in [{string.Join(" ", xs)}]: fast says {Fast(xs, want)}");
+    break;
+}
+
+static bool Fast(int[] xs, int want)
+{
+    int low = 0, high = xs.Length - 1;
+    while (low < high)
+    {
+        int mid = (low + high) / 2;
+        if (xs[mid] == want) return true;
+        if (xs[mid] < want) low = mid + 1; else high = mid - 1;
+    }
+    return false;
+}` + GEN),
+      { ul: [
+        "`low < high` gives up with one item left to look at. It should be `low <= high` (12.3).",
+        "The twin may be slow, wasteful and short. That is why you can trust it."
+      ] },
+      { h: "Can your generator make the input that matters?" },
+      run("reach", "how many of 1,000 texts hold a run of ten?", C`foreach (string letters in new[] { "abcdefghijklmnopqrstuvwxyz", "abc", "ab" })
+{
+    var gen = new Gen(1);
+    int hits = 0;
+    for (int i = 0; i < 1000; i++)
+        if (LongestRun(gen.Text(40, letters)) >= 10) hits++;
+    Console.WriteLine($"{letters.Length,2} letters: {hits}");
+}
+
+static int LongestRun(string s)
+{
+    int best = 0, run = 0;
+    for (int i = 0; i < s.Length; i++)
+    {
+        run = i > 0 && s[i] == s[i - 1] ? run + 1 : 1;
+        best = Math.Max(best, run);
+    }
+    return best;
+}` + GEN),
+      { ul: [
+        "With the whole alphabet the bug would have stayed hidden, and the test would have been green.",
+        "**Small ranges collide.** Few letters, short lists and numbers from 0 to 9 give you repeats, ties and empties, and bugs live there.",
+        "Mix in the edges on purpose: 0, 1, -1, `int.MaxValue`, the empty list. A generator that picks evenly from all ints will almost never give you one of them."
+      ] },
+      run("edges", "one test in four takes an edge on purpose", C`Console.WriteLine(Hunt(new Gen(1), edges: false));
+Console.WriteLine(Hunt(new Gen(1), edges: true));
+
+static string Hunt(Gen gen, bool edges)
+{
+    int[] special = { 0, 1, int.MaxValue - 1, int.MaxValue };
+    int One() => edges && gen.Int(1, 4) == 1 ? special[gen.Int(0, 3)] : gen.Int(0, 1000);
+    for (int i = 1; i <= 500; i++)
+    {
+        int a = One(), b = One();
+        int mid = (a + b) / 2;
+        if (mid < Math.Min(a, b) || mid > Math.Max(a, b)) return $"test {i}: the middle of {a} and {b} is {mid}";
+    }
+    return "ok (500 tests)";
+}` + GEN),
+      { ul: [ "`a + b` overflows and wraps round to a negative number (1.7). `a + (b - a) / 2` does not." ] },
+      { h: "In a real project" },
+      cs("the property as a [Fact]: Gen, Holds and Shrink sit in the test project", C`[Fact]
+public void Decode_undoes_encode()
+{
+    const uint Seed = 1;
+    var gen = new Gen(Seed);
+    for (int i = 1; i <= 500; i++)
+    {
+        string text = gen.Text(40, "ab");
+        Assert.True(Holds(text), $"seed {Seed}, test {i}: \"{Shrink(text)}\"");
+    }
+}`),
+      txt("dotnet test says how to get it back, and the smallest text that fails", `  Failed RunsTests.Decode_undoes_encode [5 ms]
+  Error Message:
+   seed 1, test 29: "bbbbbbbbbb"`),
+      { ul: [ "Libraries such as **FsCheck** and **CsCheck** bring generators for most types and a shrinker, so you write only the property. What they do is what you see here." ] },
+      page("Under the hood"),
+      { h: "How a shrinker chooses what to try" },
+      run("path", "a number: try 0, then half, then one less", C`int bad = 7345;
+Func<int, bool> holds = n => n < 100;      // the property somebody claimed
+int tried = 0;
+Console.Write(bad);
+while (true)
+{
+    int? next = null;
+    foreach (int smaller in new[] { 0, bad / 2, bad - 1 })
+    {
+        tried++;
+        if (smaller != bad && !holds(smaller)) { next = smaller; break; }
+    }
+    if (next is null) break;
+    bad = next.Value;
+    Console.Write($" {bad}");
+}
+Console.WriteLine($"\nthe smallest is {bad}, after {tried} tries");`),
+      { ul: [
+        "Big steps first, then small ones. It stops when **none** of the smaller inputs fails, so 100 is exactly the edge of the bug.",
+        "Half steps reach 114 in six moves. Taking one away each time would need over seven thousand."
+      ] },
+      run("chunks", "a list: throw away big pieces before single items", C`var bad = Enumerable.Range(0, 1000).ToList();
+Func<List<int>, bool> holds = xs => !(xs.Contains(700) && xs.Contains(31));
+
+Console.WriteLine(Shrink(bad, holds, bad.Count / 2));
+Console.WriteLine(Shrink(bad, holds, 1));
+
+static string Shrink(List<int> bad, Func<List<int>, bool> holds, int size)
+{
+    int tried = 0;
+    while (size > 0)
+    {
+        for (int at = 0; at < bad.Count; )
+        {
+            var next = bad.Take(at).Concat(bad.Skip(at + size)).ToList();
+            tried++;
+            if (!holds(next)) bad = next;       // still broken without that piece
+            else at += size;
+        }
+        size /= 2;
+    }
+    return $"[{string.Join(" ", bad)}] after {tried} tries";
+}`),
+      { ul: [
+        "Both end at the two items that matter. Pieces that halve each time get there with far fewer tries.",
+        "A shrinker only ever keeps an input that **still fails**, so its answer is always a real counterexample. It may not be the smallest one in the world: it is one that no single step makes smaller."
+      ] },
+      page("Pitfalls"),
+      { h: "uint is not int — CS0266" },
+      run("pit-uint", "a dice roll from the generator's bits", C`uint bits = 270369;
+int roll = bits % 6 + 1;
+Console.WriteLine(roll);`),
+      "*Cannot implicitly convert type 'uint' to 'int'.* Take the remainder first, then convert: `(int)(bits % 6) + 1`. The other way round, `(int)bits % 6` can be **negative**, because a big `uint` becomes a negative `int`.",
+      { h: "Picking from an empty list — DivideByZeroException" },
+      run("pit-empty", "the generated list may be empty: from 0 to -1 is no numbers at all", C`var gen = new Gen(8);
+for (int i = 1; i <= 100; i++)
+{
+    var xs = gen.List(5, 0, 9);
+    int chosen = xs[gen.Int(0, xs.Count - 1)];
+}
+Console.WriteLine("all chosen");` + GEN),
+      "`to - from + 1` is 0, and `% 0` throws. This is the generator doing its job: the empty list is an input too. Decide what your code should do with it, or generate at least one item.",
+      { h: "The property repeats the code" },
+      run("pit-same", "300 green tests of a wrong price", C`var gen = new Gen(1);
+bool ok = true;
+for (int i = 0; i < 300; i++)
+{
+    int n = gen.Int(1, 20);
+    if (Price(n) != (n > 5 ? n * 700 : n * 800)) ok = false;     // the same formula, the same mistake
+}
+Console.WriteLine(ok ? "ok" : "broken");
+
+static int Price(int n) => n > 5 ? n * 700 : n * 800;            // should be n >= 5` + GEN),
+      "Both sides share the mistake, so the test can never see it. Say something **else** that must be true, or use an example: `Price(5)` is 3500. Some code has no good property.",
+      { h: "A filter that throws nearly everything away" },
+      run("pit-filter", "how many inputs really reached the check?", C`var gen = new Gen(1);
+int ran = 0;
+for (int i = 0; i < 500; i++)
+{
+    int[] xs = { gen.Int(0, 99), gen.Int(0, 99), gen.Int(0, 99), gen.Int(0, 99), gen.Int(0, 99) };
+    if (!xs.SequenceEqual(xs.Order())) continue;     // only sorted lists, please
+    ran++;
+}
+Console.WriteLine($"checked {ran} of 500");` + GEN),
+      "Five random numbers are in order about once in 120. **Build** what you need instead: generate any list, then sort it. And print how many tests really ran.",
+      { h: "A new seed every run, and nobody wrote it down" },
+      "The test fails on Tuesday and passes on Wednesday. If you want new inputs each run, choose the seed from the clock and **print it** when the test fails. For the tests everyone runs, a fixed seed is calmer.",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["examples (`[Theory]`)", "the right answer is a decision: prices, wording, a law"],
+        ["a property", "there is a rule for all inputs: parsers, formats, sorting, sums, sets"],
+        ["both", "usually: examples show what it does, the property finds what you forgot"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 10.2 `[Theory]` with rows you chose; 12.2 shifts and XOR; 9.3 passing a rule as a `Func`; D5.1's round trip, now with samples from a machine.",
+        "**Next:** D5.3 and D5.4 ask the other question: how good are the tests you have?",
+        "**AQA:** 4.13.1.4: a generator is a tireless source of normal, boundary and erroneous data."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Start with *there and back* wherever you have two methods that undo each other.",
+        "Name the property as a sentence: `Decode_undoes_encode`.",
+        "A found bug becomes an example test, with the shrunk input."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Write the shrinker*, *What is true of every sort?* and *Hunt with a slow twin*." ] },
+      page("Quick reference"),
+      run("qr", "generate, check, shrink", C`uint state = 1;
+int Next(int max) { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return (int)(state % (uint)(max + 1)); }
+
+Func<int, bool> holds = n => n / 2 * 2 == n;       // "halving and doubling gives it back"
+for (int i = 1; i <= 100; i++)
+{
+    int n = Next(1000);
+    if (holds(n)) continue;
+    while (n > 1 && !holds(n - 2)) n -= 2;          // shrink
+    Console.WriteLine($"broken: {n}");
+    break;
+}`),
+      { ul: [
+        "Property: true for every input. Generator: from a seed. Shrink: keep any smaller input that still fails.",
+        "Shapes: there and back · nothing lost · twice is once · a slow twin · a known change.",
+        "Small ranges, plus the edges on purpose.",
+        "Print the seed. Turn each find into an example."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0266", "a `uint` put into an `int` with no cast", "Pitfalls"],
+        ["DivideByZeroException", "a range with no numbers in it", "Pitfalls"],
+        ["always green", "the property repeats the code, or no input reaches it", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`int[] inputs = { 4, 0, 7, -3, 1 };
+int tests = 0;
+foreach (int n in inputs)
+{
+    tests++;
+    if (Math.Abs(n) == n) continue;
+    Console.WriteLine($"broken by {n} at test {tests}");
+    return;
+}
+Console.WriteLine("ok");`, why: "The rule holds for 4, 0 and 7. The first input to break it is -3, the fourth, and the run stops there.", concepts: ["properties"] },
+        { id: "p2", src: C`Func<string, string> tidy = s => s.Replace("aa", "a");
+foreach (string s in new[] { "aa", "aba", "aaa" })
+    Console.WriteLine(tidy(tidy(s)) == tidy(s) ? "same" : $"{tidy(s)} then {tidy(tidy(s))}");`, why: "Replace goes through once: the first two letters of aaa become a, and the third stays, so aaa gives aa. A second go gives a.", concepts: ["property-shapes"] },
+        { id: "p3", src: C`Func<List<int>, bool> holds = xs => xs.Sum() < 10;
+var bad = new List<int> { 2, 9, 1, 8 };
+for (int i = 0; i < bad.Count; )
+{
+    var next = new List<int>(bad);
+    next.RemoveAt(i);
+    if (holds(next)) i++;
+    else bad = next;
+}
+Console.WriteLine(string.Join(" ", bad));`, why: "Without 2 the sum is 18, still broken, so 2 goes. Without 9 it is 9, which holds, so 9 stays. 1 goes. Without 8 it is 9 again, so 8 stays.", concepts: ["shrinking"] }
+      ],
+      fill: [
+        { id: "f1", q: "`from` and `to` are both included. Fill the gap so a roll goes from 1 to 6.", src: C`uint[] raw = { 6, 11, 29 };
+foreach (uint bits in raw) Console.Write(Int(bits, 1, 6) + " ");
+Console.WriteLine();
+
+static int Int(uint bits, int from, int to) => from + (int)(bits % (uint)(to - from @@));`, out: "1 6 6", answer: "+ 1", concepts: ["generators"] },
+        { id: "f2", q: "Fill the gap: keep the smaller text only when it is still a counterexample.", src: C`Func<string, bool> holds = s => !s.Contains('x');
+string bad = "abxcd";
+for (int i = 0; i < bad.Length; )
+{
+    string next = bad.Remove(i, 1);
+    if (@@holds(next)) bad = next;
+    else i++;
+}
+Console.WriteLine(bad);`, out: "x", answer: "!", concepts: ["shrinking"] }
+      ],
+      bug: [
+        { id: "b1", q: "`Biggest` is wrong, but the test says ok. Make the test catch it, so it prints broken.", src: C`int[][] inputs = { new[] { 3, 1 }, new[] { 2, 9, 4 }, new[] { 5 } };
+bool ok = inputs.All(xs => xs.All(x => x <= Biggest(xs)));
+Console.WriteLine(ok ? "ok" : "broken");
+
+static int Biggest(int[] xs) => 1000;`, out: "broken", fixedText: "prints broken", why: "\"Nothing is bigger than the answer\" is only half the rule: a huge number passes. The answer must also be one of the items: && xs.Contains(Biggest(xs)).", concepts: ["property-shapes"] },
+        { id: "b2", q: "Two runs from one seed should print the same three numbers.", src: C`uint state = 1;
+Console.WriteLine(Three(5));
+Console.WriteLine(Three(5));
+
+string Three(uint seed)
+{
+    string s = "";
+    for (int i = 0; i < 3; i++) s += Next() % 10 + " ";
+    return s;
+}
+
+uint Next() { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return state; }`, out: "6 0 3\n6 0 3", fixedText: "prints the same three numbers twice", why: "The seed is never used, so the second run carries on where the first stopped. Start each run with state = seed.", concepts: ["generators"] }
+      ]
+    },
+    flashcards: [
+      ["In testing, what is a property?", "A rule that must be true for every input, such as: decoding undoes encoding."],
+      ["Which three parts does a property-based test have?", "A generator that makes inputs, the property, and a shrinker for the first input that breaks it."],
+      ["What does shrinking do?", "Makes a failing input smaller, step by step, keeping only inputs that still fail."],
+      ["Why print the seed when a property fails?", "The same seed makes the same inputs, so anyone can run the failure again."],
+      ["What does \"there and back\" check?", "That one method undoes another: Load(Save(x)) equals x."],
+      ["What is a \"slow twin\" in testing?", "A simple, obviously right version of the method, used to check the fast one's answers."],
+      ["Which two properties together say a list was sorted?", "It is in order, and it holds the same items as before."],
+      ["Why generate from few letters and short lists?", "Small ranges give repeats, ties and empties, where many bugs live."],
+      ["Why not use new Random(5) for a test that must repeat?", "Its sequence for a seed may change between versions of .NET. Your own generator's does not."],
+      ["A property has found a bug. What do you keep?", "The shrunk input, as an ordinary example test that guards the fix."],
+      ["500 generated tests pass. Is the property proved?", "No. It is strong evidence for the inputs the generator can make, and nothing more."]
+    ],
+    quiz: [
+      { q: "Which is a property of `Reverse` that a method doing **nothing** would fail?", opts: ["reversing twice gives the start", "the length stays the same", "the first item becomes the last", "every item is still in the list"], ans: 2, why: "A method that returns its input unchanged keeps the length and the items, and doing it twice gives the start. Only a check of position sees it." },
+      { q: "A shrinker tries a smaller input and the property **holds** for it. What does it do?", opts: ["keeps it, as it is smaller", "throws it away and tries another", "stops, as the bug has gone", "adds it to the list of examples"], ans: 1, why: "An input for which the property holds is not a counterexample. Only a smaller input that still fails is kept." },
+      { q: "Your text generator uses 26 letters and finds nothing. The code goes wrong for ten equal letters in a row. What is the best change?", opts: ["generate from two letters", "run it with another seed", "check the length as well", "make the texts far shorter"], ans: 0, why: "With two letters long runs are common; with 26 a run of ten is almost impossible, whatever the seed. Short texts cannot hold one at all." },
+      { q: "Which code is a poor fit for a property?", opts: ["a parser and its formatter", "a method that merges two sorted lists", "a table of ticket prices by age", "a method that removes duplicates"], ans: 2, why: "The prices are decisions, with no rule behind them. A property would only repeat the table, so use examples." },
+      { q: "What does shrinking the failing text `abbbbbbbbbbbba` to `bbbbbbbbbb` tell you?", opts: ["the letter b is handled wrongly", "a run of ten is enough to break it", "texts longer than ten letters fail", "the generator only makes the letter b"], ans: 1, why: "Nothing smaller fails, so ten in a row is the edge of the bug. Nothing here says that b differs from a." },
+      { q: "A property test says ok, but only 4 of its 500 inputs passed the filter in front of the check. What should you do?", opts: ["raise 500 to 50,000 and go on", "trust it: four is more than one", "take the filter out of the test", "build inputs that fit in the first place"], ans: 3, why: "Making valid inputs directly gives 500 real tests. More runs only waste more work, and without the filter the property is checked on inputs it does not claim to cover." }
+    ]
+  });
+  K.add({ tasks: {
+    "D5.2-shrink": { lesson: "D5.2", title: "Write the shrinker", tier: "core", minutes: 25, concepts: ["shrinking"],
+      statement: ["Write `Shrink(bad, holds)`: `bad` is a list that breaks a property, and `holds` tests any list. Return the smallest list your steps can reach that **still breaks** it.", "Try these smaller lists, and move to the first that still fails: the list without one of its items (from the first to the last); then the list with one item divided by 2; then the list with one item a step nearer 0. Start again from the new list. Stop when no try fails.", "The program reads the name of a property and a line of numbers, and prints `holds` or your shrunk list."],
+      starter: C`string name = Console.ReadLine() ?? "";
+var start = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
+Func<List<int>, bool> holds = name switch
+{
+    "short" => xs => xs.Count < 3,                 // "a list never has three items"
+    "small" => xs => xs.All(x => x < 10),          // "no item reaches ten"
+    "positive" => xs => xs.All(x => x >= 0),       // "no item is below zero"
+    /* both */ _ => xs => !(xs.Any(x => x >= 7) && xs.Any(x => x <= -4))
+};
+Console.WriteLine(holds(start) ? "holds" : string.Join(" ", Shrink(start, holds)));
+
+static List<int> Shrink(List<int> bad, Func<List<int>, bool> holds)
+{
+    return bad;
+}
+`,
+      examples: [{ stdin: "small\n3 48 7 12", out: "10" }, { stdin: "short\n5 6", out: "holds" }],
+      hidden: [{ stdin: "short\n9 -8 7 60 5", out: "0 0 0" }, { stdin: "positive\n4 -77 12 -3", out: "-1" }, { stdin: "both\n1 90 2 -65 30", out: "-4 7" }, { stdin: "both\n60 -9", out: "7 -4" }, { stdin: "small\n1000003", out: "10" }],
+      rules: [uses(/RemoveAt|\.Where\s*\(|\.Take\s*\(|\.Skip\s*\(|\[\s*\.\./, "Try the list without one of its items.", "drop"), uses(/\/\s*2|\/=\s*2/, "Try an item divided by 2 before single steps.", "half"), uses(/Shrink\s*\([\s\S]*holds\s*\(/, "Ask holds about every smaller list.", "ask")],
+      hints: ["An iterator Smaller(xs) that yields every smaller list keeps this tidy. Copy the list each time: var next = new List<int>(xs);", "A step nearer 0 is x - Math.Sign(x). Half of an item is x / 2, which goes towards 0 for negatives too. Skip an item that is already 0.", "Shrink: foreach (var next in Smaller(bad)) if (!holds(next)) return Shrink(next, holds); and after the loop, return bad."],
+      answer: C`string name = Console.ReadLine() ?? "";
+var start = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
+Func<List<int>, bool> holds = name switch
+{
+    "short" => xs => xs.Count < 3,                 // "a list never has three items"
+    "small" => xs => xs.All(x => x < 10),          // "no item reaches ten"
+    "positive" => xs => xs.All(x => x >= 0),       // "no item is below zero"
+    /* both */ _ => xs => !(xs.Any(x => x >= 7) && xs.Any(x => x <= -4))
+};
+Console.WriteLine(holds(start) ? "holds" : string.Join(" ", Shrink(start, holds)));
+
+static List<int> Shrink(List<int> bad, Func<List<int>, bool> holds)
+{
+    foreach (var next in Smaller(bad))
+        if (!holds(next)) return Shrink(next, holds);
+    return bad;
+}
+
+static IEnumerable<List<int>> Smaller(List<int> xs)
+{
+    for (int i = 0; i < xs.Count; i++)
+    {
+        var next = new List<int>(xs);
+        next.RemoveAt(i);
+        yield return next;
+    }
+    for (int i = 0; i < xs.Count; i++)
+    {
+        if (xs[i] == 0) continue;
+        yield return With(xs, i, xs[i] / 2);
+        yield return With(xs, i, xs[i] - Math.Sign(xs[i]));
+    }
+}
+
+static List<int> With(List<int> xs, int at, int value)
+{
+    var next = new List<int>(xs);
+    next[at] = value;
+    return next;
+}` },
+    "D5.2-sort": { lesson: "D5.2", title: "What is true of every sort?", tier: "core", minutes: 20, concepts: ["properties", "property-shapes"],
+      statement: ["Write `Holds(before, after)`: is `after` a right sort, smallest first, of `before`? The program runs your property on 400 generated lists for each sort it is asked about, and prints `ok` or `broken`.", "Your property must pass the right sort and break every faulty one. Do not sort anything yourself: say what is **true** of the result. Change only `Holds`."],
+      starter: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+{
+    var gen = new Gen(7);
+    bool ok = true;
+    for (int i = 0; i < 400 && ok; i++)
+    {
+        var before = gen.List(6, -9, 9);
+        ok = Holds(before, Sorts.Run(name, new List<int>(before)));
+    }
+    Console.WriteLine($"{name}: {(ok ? "ok" : "broken")}");
+}
+
+static bool Holds(List<int> before, List<int> after)
+{
+    return after.Count == before.Count;
+}
+
+static class Sorts
+{
+    public static List<int> Run(string name, List<int> xs)
+    {
+        var right = xs.Order().ToList();
+        return name switch
+        {
+            "nothing" => xs,
+            "backwards" => xs.OrderDescending().ToList(),
+            "once" => xs.Distinct().Order().ToList(),
+            "zeros" => xs.Select(_ => 0).ToList(),
+            "size" => xs.OrderBy(Math.Abs).ToList(),
+            "swap" => right.Select((x, i) => i > 0 && i == right.Count - 1 ? right[i - 1] : x).ToList(),
+            "fill" => xs.Distinct().Order().Concat(Enumerable.Repeat(99, xs.Count - xs.Distinct().Count())).ToList(),
+            _ => right
+        };
+    }
+}` + GEN,
+      examples: [{ stdin: "right nothing", out: "right: ok\nnothing: broken" }],
+      hidden: [{ stdin: "backwards once right", out: "backwards: broken\nonce: broken\nright: ok" }, { stdin: "zeros size", out: "zeros: broken\nsize: broken" }, { stdin: "swap fill right", out: "swap: broken\nfill: broken\nright: ok" }],
+      rules: [{ id: "nosort", test: function (s) { var m = /static bool Holds[\s\S]*?static class Sorts/.exec(s); return !m || !/\.Order|\.Sort\s*\(|SortedSet|SortedDictionary/.test(m[0]); }, msg: "No sorting in Holds: check that it is in order, and that it holds the same items." }],
+      hints: ["Two parts: after is in order, and after has the same items as before.", "In order: no item is bigger than the next. Look at after[i - 1] and after[i] for i from 1.", "Same items: the same Count, and for each x in before, before.Count(y => y == x) equals after.Count(y => y == x)."],
+      answer: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+{
+    var gen = new Gen(7);
+    bool ok = true;
+    for (int i = 0; i < 400 && ok; i++)
+    {
+        var before = gen.List(6, -9, 9);
+        ok = Holds(before, Sorts.Run(name, new List<int>(before)));
+    }
+    Console.WriteLine($"{name}: {(ok ? "ok" : "broken")}");
+}
+
+static bool Holds(List<int> before, List<int> after)
+{
+    if (after.Count != before.Count) return false;
+    for (int i = 1; i < after.Count; i++)
+        if (after[i - 1] > after[i]) return false;
+    return before.All(x => before.Count(y => y == x) == after.Count(y => y == x));
+}
+
+static class Sorts
+{
+    public static List<int> Run(string name, List<int> xs)
+    {
+        var right = xs.Order().ToList();
+        return name switch
+        {
+            "nothing" => xs,
+            "backwards" => xs.OrderDescending().ToList(),
+            "once" => xs.Distinct().Order().ToList(),
+            "zeros" => xs.Select(_ => 0).ToList(),
+            "size" => xs.OrderBy(Math.Abs).ToList(),
+            "swap" => right.Select((x, i) => i > 0 && i == right.Count - 1 ? right[i - 1] : x).ToList(),
+            "fill" => xs.Distinct().Order().Concat(Enumerable.Repeat(99, xs.Count - xs.Distinct().Count())).ToList(),
+            _ => right
+        };
+    }
+}` + GEN },
+    "D5.2-twin": { lesson: "D5.2", title: "Hunt with a slow twin", tier: "stretch", minutes: 30, concepts: ["generators", "property-shapes"],
+      statement: ["`FirstAtLeast(xs, want)` takes a **sorted** array and answers the index of the first item that is `want` or more, or `xs.Length` if there is none. The program holds one right version and several faulty ones, all of them fast searches by halves.", "Write `Hunt(fast)`. Generate at least 300 sorted arrays with the `Gen` you are given, each with something to look for. Compare `fast` with a plain loop of your own. Return `holds` or `broken`. A version that throws is broken too.", "Choose the ranges so that empty arrays, repeats, and values below, between and above the items all turn up."],
+      starter: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    Console.WriteLine($"{name}: {Hunt((xs, want) => Searches.Run(name, xs, want))}");
+
+static string Hunt(Func<int[], int, int> fast)
+{
+    var gen = new Gen(1);
+    return "holds";
+}
+
+static class Searches
+{
+    public static int Run(string name, int[] xs, int want)
+    {
+        if (name == "any")                                    // any equal item, not the first
+        {
+            int at = Array.IndexOf(xs, want);
+            if (at >= 0) return Array.LastIndexOf(xs, want);
+        }
+        if (name == "first" && xs[0] >= want) return 0;       // looks at xs[0] too soon
+        int low = 0, high = name == "last" ? xs.Length - 1 : xs.Length;
+        while (low < high)
+        {
+            int mid = (low + high) / 2;
+            bool right = name == "above" ? xs[mid] <= want : xs[mid] < want;
+            if (right) low = mid + 1; else high = mid;
+        }
+        return name == "missing" && (low == xs.Length || xs[low] != want) ? xs.Length : low;
+    }
+}` + GEN,
+      examples: [{ stdin: "right above", out: "right: holds\nabove: broken" }],
+      hidden: [{ stdin: "any right", out: "any: broken\nright: holds" }, { stdin: "first last", out: "first: broken\nlast: broken" }, { stdin: "missing right above", out: "missing: broken\nright: holds\nabove: broken" }],
+      rules: [uses(/gen\.(List|Int)\s*\(/, "Make the inputs with gen.", "gen"), uses(/fast\s*\(/, "Call fast on each input.", "fast"), uses(/try[\s\S]*catch/, "Catch what a faulty version throws: it counts as broken.", "catch"), { id: "loop", test: function (s) { var m = /static string Hunt[\s\S]*?static class Searches/.exec(s); return !m || !/BinarySearch|Searches\./.test(m[0]); }, msg: "The twin is a plain loop of your own." }],
+      hints: ["Inputs: int[] xs = gen.List(6, 0, 9).Order().ToArray(); int want = gen.Int(-1, 11); That reaches below and above everything.", "The twin: int slow = 0; while (slow < xs.Length && xs[slow] < want) slow++;", "Put the call inside try { if (fast(xs, want) != slow) return \"broken\"; } catch (Exception) { return \"broken\"; } and return \"holds\" after the loop."],
+      answer: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    Console.WriteLine($"{name}: {Hunt((xs, want) => Searches.Run(name, xs, want))}");
+
+static string Hunt(Func<int[], int, int> fast)
+{
+    var gen = new Gen(1);
+    for (int i = 0; i < 400; i++)
+    {
+        int[] xs = gen.List(6, 0, 9).Order().ToArray();
+        int want = gen.Int(-1, 11);
+        int slow = 0;
+        while (slow < xs.Length && xs[slow] < want) slow++;
+        try
+        {
+            if (fast(xs, want) != slow) return "broken";
+        }
+        catch (Exception) { return "broken"; }
+    }
+    return "holds";
+}
+
+static class Searches
+{
+    public static int Run(string name, int[] xs, int want)
+    {
+        if (name == "any")                                    // any equal item, not the first
+        {
+            int at = Array.IndexOf(xs, want);
+            if (at >= 0) return Array.LastIndexOf(xs, want);
+        }
+        if (name == "first" && xs[0] >= want) return 0;       // looks at xs[0] too soon
+        int low = 0, high = name == "last" ? xs.Length - 1 : xs.Length;
+        while (low < high)
+        {
+            int mid = (low + high) / 2;
+            bool right = name == "above" ? xs[mid] <= want : xs[mid] < want;
+            if (right) low = mid + 1; else high = mid;
+        }
+        return name == "missing" && (low == xs.Length || xs[low] != want) ? xs.Length : low;
+    }
+}` + GEN }
+  }, cards: {
+    "uD52-holds": { title: "Which input breaks the rule?", lesson: "D5.2", concepts: ["properties"], kind: "predict",
+      vary: function (r, n) {
+        var m = 3 + r(4), k = n % 3;
+        var P = [
+          ["n % " + m + " < " + (m - 1), function (x) { return x % m < m - 1; }],
+          ["n * n >= " + m + " * n", function (x) { return x * x >= m * x; }],
+          ["n / " + m + " * " + m + " == n", function (x) { return Math.floor(x / m) * m === x; }]
+        ][k];
+        var good = [], bad = [];
+        for (var x = 0; x < 40; x++) (P[1](x) ? good : bad).push(x);
+        var xs = [pick(r, good), pick(r, good), pick(r, bad), pick(r, bad)];
+        if (r(2)) xs = [xs[0], xs[2], xs[1], xs[3]];
+        return { prompt: "What does this print?", label: ["a remainder", "a square", "divide and multiply back"][k], params: [],
+          src: "int test = 0;\nforeach (int n in new[] { " + xs.join(", ") + " })\n{\n    test++;\n    if (" + P[0] + ") continue;\n    Console.WriteLine($\"broken by {n} at test {test}\");\n    break;\n}",
+          hint: "Work out the rule for each number in turn. continue means it holds. The run stops at the first that breaks it." };
+      } },
+    "uD52-shape": { title: "A property that a silly method fails", lesson: "D5.2", concepts: ["property-shapes"], kind: "write",
+      vary: function (r, n) {
+        var big = n % 2 === 0, name = big ? "Biggest" : "Smallest", op = big ? "<=" : ">=", wild = big ? 999 : -999;
+        var a = 2 + r(6), b = a + 1 + r(6), c = b + 1 + r(6);
+        var head = "string version = Console.ReadLine() ?? \"\";\nint[][] inputs = { new[] { " + b + ", " + a + ", " + c + " }, new[] { " + a + ", " + c + ", " + b + " }, new[] { " + c + " } };\nFunc<int[], int> find = version switch\n{\n    \"first\" => xs => xs[0],\n    \"wild\" => xs => " + wild + ",\n    \"last\" => xs => xs[^1],\n    _ => xs => xs." + (big ? "Max" : "Min") + "()\n};\nConsole.WriteLine(inputs.All(xs => Holds(xs, find(xs))) ? \"ok\" : \"broken\");\n\n";
+        return { prompt: "Write `static bool Holds(int[] xs, int answer)`: is `answer` the " + (big ? "biggest" : "smallest") + " item of `xs`? Say it as two rules, without `Max`, `Min` or sorting. It must pass the right version and break the others.",
+          label: name, params: [name],
+          starter: head + "static bool Holds(int[] xs, int answer) => true;\n",
+          cases: [{ stdin: "right", out: "ok" }, { stdin: "first", out: "broken" }, { stdin: "wild", out: "broken" }, { stdin: "last", out: "broken" }],
+          rules: [{ id: "own", test: function (s) { var m = /static bool Holds[\s\S]*$/.exec(s); return !!m && !/Max|Min|Order|Sort/.test(m[0]); }, msg: "Two rules, and no Max, Min or sorting in Holds." }],
+          hint: "No item is " + (big ? "bigger" : "smaller") + " than the answer, and the answer is one of the items.",
+          answer: head + "static bool Holds(int[] xs, int answer) => xs.Contains(answer) && xs.All(x => x " + op + " answer);\n" };
+      } },
+    "uD52-gen": { title: "From raw bits to a range", lesson: "D5.2", concepts: ["generators"], kind: "predict",
+      vary: function (r, n) {
+        var from = r(6) - 2, size = 3 + r(6), raw = [r(40), size * (1 + r(5)), r(40)], off = n % 3 === 0;
+        return { prompt: "What does this print?", label: off ? "one end is never reached" : "from " + from + " to " + (from + size - 1), params: [],
+          src: "foreach (uint bits in new uint[] { " + raw.join(", ") + " })\n    Console.Write(Int(bits, " + from + ", " + (from + size - 1) + ") + \" \");\nConsole.WriteLine();\n\nstatic int Int(uint bits, int from, int to) => from + (int)(bits % (uint)(to - from" + (off ? "" : " + 1") + "));",
+          hint: "First work out what the remainder is taken by: to - from" + (off ? "" : " + 1") + ". The remainder is how many steps to go up from " + from + "." };
+      } },
+    "uD52-shrink": { title: "Follow the shrinker", lesson: "D5.2", concepts: ["shrinking"], kind: "predict",
+      vary: function (r, n) {
+        var edge = 5 + r(12), start = edge * (2 + r(3)) + r(edge), even = n % 3 === 0;
+        return { prompt: "The rule breaks for " + (even ? "even numbers from " : "every number from ") + edge + " up. What does this print?", label: even ? "a rule that only even numbers break" : "a plain limit", params: [],
+          src: "Func<int, bool> holds = n => n < " + edge + (even ? " || n % 2 != 0" : "") + ";\nint bad = " + (even ? start + (start % 2) : start) + ";\nwhile (true)\n{\n    Console.Write(bad + \" \");\n    if (!holds(bad / 2)) bad /= 2;\n    else if (!holds(bad - 1)) bad--;\n    else break;\n}\nConsole.WriteLine(\"end\");",
+          hint: "Try half first. Move there only if the rule is broken for it. Otherwise try one less. When neither breaks the rule, it stops." };
+      } }
+  } });
 })();
