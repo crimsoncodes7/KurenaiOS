@@ -43,7 +43,15 @@
    without a limit and every exception swallowed (m2, m3 and m4); then
    D4C's The Revision Planner, re-architected (rp-d4c-architect) fresh (it
    works as shipped), solved (m1–m5, layers-report-solved.json) and with one
-   planted mistake for each of m1 to m4. Needs the
+   planted mistake for each of m1 to m4; then D6B's Publish a NuGet package
+   (rp-d6b-package) fresh, solved with real branches, a revert, a rebase, a
+   conflict, a package in a folder feed and a tag (m1–m5,
+   package-report-solved.json; its workflow's commands run in a fresh clone)
+   and with one planted mistake for each milestone. Then D5B's
+   Test the Lending Library's API (rp-d5b-library-api) fresh (its 18 planted
+   bugs compile, and none is caught), solved with a real Stryker.NET run and
+   a short benchmark (m1–m6, library-api-report-solved.json) and with a
+   weakness in every milestone (none passes). Needs the
    .NET 10 SDK, NuGet and git; outside the jsdom gate. macOS here; Windows and Linux are still to be run.
      node tools/validator_check.mjs                                          */
 import { createRequire } from "module";
@@ -57,7 +65,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 global.window = global;
 window.KOS_CONTENT = {}; window.KOS_DATA = {}; window.KOS = {};
-for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-t3d.js", "js/data/content/code-d2b.js", "js/data/content/code-d4c.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
+for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-t3d.js", "js/data/content/code-d2b.js", "js/data/content/code-d4c.js", "js/data/content/code-d6b.js", "js/data/content/code-d5b.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
 const K = window.KOS_CODE;
 window.KOS.code = { project: (id) => K.PROJECTS[id] || null };
 window.KOS.codeProject._setValidator(fs.readFileSync(path.join(ROOT, "assets/code/validator/validate.cs"), "utf8"));
@@ -4392,6 +4400,624 @@ fs.writeFileSync(path.join(ROOT, "tools/fixtures/layers-report-solved.json"), v.
 v = validate(d);
 { const at = (id) => v.rep.milestones.find((m) => m.id === id);
   expect(["m1", "m2", "m3", "m4"].every((id) => !at(id).ok), "layers with today's date in the core, a captive repository, unchecked settings and a thrown refusal: m1 to m4 fail (" + ["m1", "m2", "m3", "m4"].map((id) => at(id).checks.map((c) => c.note).join(" · ")).join(" / ") + ")"); }
+
+/* ---------------- D6B: Publish a NuGet package ---------------- */
+files = await window.KOS.codeProject.files("rp-d6b-package");
+d = fresh(); v = validate(d);
+expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "package fresh: builds, no milestone passes, protected files match (" + ms(v.rep) + ")");
+expect(v.rep.steps.find((s) => s.id === "build").warnings === 0, "package fresh: no warnings as shipped");
+
+{ const git = (...a) => { const r = sh("git", ["-c", "user.email=kurenai@example.com", "-c", "user.name=Kurenai", "-c", "core.editor=true", ...a], d); return r; };
+  const commit = (m) => { git("add", "-A"); git("commit", "-qm", m); };
+  const edit = (p, a, b) => { const f = path.join(d, p), t = fs.readFileSync(f, "utf8"); if (!t.includes(a)) throw new Error("edit anchor missing in " + p); fs.writeFileSync(f, t.replace(a, b)); };
+  /* NuGet never reads a version twice: a 1.0.0 of an earlier run must go */
+  const cached = path.join(os.homedir(), ".nuget/packages/kurenaicheck.durationtext");
+  const forget = () => fs.rmSync(cached, { recursive: true, force: true });
+  forget();
+  d = fresh();
+  git("init", "-q", "-b", "main"); commit("The scaffold");
+
+  git("switch", "-qc", "library");
+  put("src/DurationText/Duration.cs", String.raw`namespace DurationText;
+
+/// <summary>Writes a length of time as people write it, such as 1h 25m, and reads it back.</summary>
+public static class Duration
+{
+    /// <summary>The text for a length of time. Parts that are 0 are left out, and part of a second is cut off.</summary>
+    /// <param name="time">Zero or more.</param>
+    /// <returns>For example 1h 25m, or 0s.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The time is below zero.</exception>
+    public static string Format(TimeSpan time)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(time, TimeSpan.Zero);
+
+        long hours = (long)time.TotalHours;
+        List<string> parts = [];
+        if (hours > 0) parts.Add($"{hours}h");
+        if (time.Minutes > 0) parts.Add($"{time.Minutes}m");
+        if (time.Seconds > 0) parts.Add($"{time.Seconds}s");
+        return parts.Count == 0 ? "0s" : string.Join(' ', parts);
+    }
+
+    /// <summary>Reads a text such as 1h 25m, 1h25m or 90m. Never throws.</summary>
+    /// <param name="text">Hours, minutes and seconds, in that order, each at most once.</param>
+    /// <param name="time">The time, or zero if the text is not a duration.</param>
+    /// <returns>True if the text is a duration.</returns>
+    public static bool TryParse(string? text, out TimeSpan time)
+    {
+        time = TimeSpan.Zero;
+        if (text is null) return false;
+
+        string unitsLeft = "hms";
+        long seconds = 0, number = 0;
+        int digits = 0;
+        bool any = false;
+        foreach (char c in text)
+        {
+            if (char.IsAsciiDigit(c))
+            {
+                if (++digits > 6) return false;
+                number = number * 10 + (c - '0');
+            }
+            else if (c == ' ')
+            {
+                if (digits > 0) return false;       // a number without its letter
+            }
+            else
+            {
+                char unit = char.ToLowerInvariant(c);
+                int at = unitsLeft.IndexOf(unit);
+                if (at < 0 || digits == 0) return false;
+                seconds += number * (unit switch { 'h' => 3600, 'm' => 60, _ => 1 });
+                unitsLeft = unitsLeft[(at + 1)..];  // only smaller units may follow
+                number = 0;
+                digits = 0;
+                any = true;
+            }
+        }
+        if (digits > 0 || !any) return false;
+
+        time = new TimeSpan(seconds * TimeSpan.TicksPerSecond);
+        return true;
+    }
+
+    /// <summary>Reads a text such as 1h 25m.</summary>
+    /// <param name="text">Hours, minutes and seconds, in that order, each at most once.</param>
+    /// <returns>The time.</returns>
+    /// <exception cref="FormatException">The text is not a duration.</exception>
+    public static TimeSpan Parse(string text)
+    {
+        if (TryParse(text, out TimeSpan time)) return time;
+        throw new FormatException($"\"{text}\" is not a duration such as 1h 25m.");
+    }
+}
+`);
+  put("tests/DurationText.Tests/DurationTests.cs", String.raw`namespace DurationText.Tests;
+
+public class DurationTests
+{
+    [Theory]
+    [InlineData("1h 30m", 90)]
+    [InlineData("45m", 45)]
+    public void A_text_becomes_minutes(string text, int minutes) =>
+        Assert.Equal(minutes, Duration.Parse(text).TotalMinutes);
+
+    [Fact]
+    public void A_whole_day_is_24_hours() =>
+        Assert.Equal("24h", Duration.Format(TimeSpan.FromDays(1)));
+}
+`);
+  commit("Write and read a duration");
+  git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "--no-edit", "library");
+
+  git("switch", "-qc", "tidy");
+  put("src/Directory.Build.props", `<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
+`);
+  put(".editorconfig", `root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+csharp_style_namespace_declarations = file_scoped:warning
+`);
+  { const r = sh("dotnet", ["build", "src/DurationText", "--no-incremental", "-nologo"], d).stdout, got = [...new Set(r.match(/(CA|IDE)\d{4}/g) || [])].sort().join();
+    expect(got === "CA1305,CA1507,CA1829,IDE0161", "package: the analyzers find four things in Durations.cs (" + got + ")"); }
+  sh("dotnet", ["format", "src/DurationText"], d);
+  edit("src/DurationText/Durations.cs", "times.Count() == 0", "times.Count == 0");
+  edit("src/DurationText/Durations.cs", '"times")', "nameof(times))");
+  edit("src/DurationText/Durations.cs", "namespace DurationText;", "using System.Globalization;\n\nnamespace DurationText;");
+  edit("src/DurationText/Durations.cs", "minutes.ToString()", "minutes.ToString(CultureInfo.InvariantCulture)");
+  commit("Turn the analyzers on, and mend what they find");
+  edit("src/Directory.Build.props", "Recommended", "All"); commit("Try every rule");
+  git("revert", "--no-edit", "HEAD");
+  git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "--no-edit", "tidy");
+
+  git("switch", "-qc", "package");
+  put("src/DurationText/DurationText.csproj", `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>KurenaiCheck.DurationText</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Aya Sato</Authors>
+    <Description>Writes lengths of time such as 1h 25m, and reads them back.</Description>
+    <PackageTags>duration;time;parse</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
+`);
+  put("src/DurationText/README.md", "# DurationText\n\nWrites lengths of time such as `1h 25m`, and reads them back.\n\n```csharp\nusing DurationText;\n\nConsole.WriteLine(Duration.Format(TimeSpan.FromMinutes(85)));   // 1h 25m\n```\n");
+  put("CHANGELOG.md", "# Changelog\n\n## 1.0.0\n\n- Writes a duration as text, and reads it back.\n");
+  commit("Say who the package is");
+  git("switch", "-q", "main");
+  put("LICENSE", "MIT License\n\nCopyright (c) 2026 Aya Sato\n");
+  commit("Add the licence");
+  git("switch", "-q", "package"); git("rebase", "-q", "main");
+  git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "--no-edit", "package");
+
+  git("switch", "-qc", "kitchen");
+  { const r = sh("dotnet", ["pack", "src/DurationText", "-o", "feed"], d);
+    expect(r.status === 0 && fs.existsSync(path.join(d, "feed/KurenaiCheck.DurationText.1.0.0.snupkg")) && !/warn/i.test(r.stdout), "package: dotnet pack writes the package and its symbols, without a warning"); }
+  sh("dotnet", ["new", "nugetconfig"], d);
+  sh("dotnet", ["nuget", "add", "source", "./feed", "--name", "local", "--configfile", "nuget.config"], d);
+  sh("dotnet", ["add", "src/Kitchen", "package", "KurenaiCheck.DurationText"], d);
+  put("src/Kitchen/Program.cs", String.raw`using DurationText;
+
+List<TimeSpan> times = [];
+while (Console.ReadLine() is string line && line != "")
+{
+    if (Duration.TryParse(line, out TimeSpan time)) times.Add(time);
+    else Console.WriteLine($"{line} is not a duration.");
+}
+
+if (times.Count == 0)
+{
+    Console.WriteLine("Nothing to add up.");
+    return;
+}
+Console.WriteLine($"Total: {Duration.Format(Durations.Total(times))}");
+Console.WriteLine($"Longest: {Duration.Format(Durations.Longest(times))}");
+`);
+  fs.appendFileSync(path.join(d, "CHANGELOG.md"), "- An example program, Kitchen, adds up cooking times.\n");
+  commit("Use the package in Kitchen");
+
+  git("switch", "-q", "main"); git("switch", "-qc", "workflow");
+  put(".github/workflows/ci.yml", `name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet format --verify-no-changes --no-restore --include src/
+      - run: dotnet test --no-build -c Release
+      - run: dotnet pack src/DurationText --no-build -o out
+`);
+  fs.appendFileSync(path.join(d, "CHANGELOG.md"), "- A workflow builds and tests every push.\n");
+  commit("Check every push");
+  git("switch", "-q", "main"); git("merge", "-q", "--no-ff", "--no-edit", "kitchen");
+  { const r = git("merge", "--no-ff", "--no-edit", "workflow");
+    expect(r.status === 1 && /CONFLICT \(content\)/.test(r.stdout), "package: the two lines in CHANGELOG.md make a real conflict"); }
+  { const f = path.join(d, "CHANGELOG.md"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").split("\n").filter((l) => !/^(<<<<<<<|=======|>>>>>>>)/.test(l)).join("\n")); }
+  commit("Merge branch 'workflow'");
+  git("tag", "-a", "v1.0.0", "-m", "The first release");
+
+  v = validate(d);
+  expect(v.exit === 0 && ms(v.rep) === "m1,m2,m3,m4,m5" && v.rep.protected.ok, "package solved: every milestone passes, exit 0 (" + ms(v.rep) + ")");
+  if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n" + JSON.stringify(v.rep.milestones, null, 1) + JSON.stringify(v.rep.failures, null, 1) + "\n(folder " + d + ")");
+  fs.writeFileSync(path.join(ROOT, "tools/fixtures/package-report-solved.json"), v.text);
+
+  /* the workflow's own commands, in a fresh clone, as GitHub's machine would run them */
+  { const clone = d + "-clone"; sh("git", ["clone", "-q", d, clone], os.tmpdir()); forget();
+    const steps = [...fs.readFileSync(path.join(clone, ".github/workflows/ci.yml"), "utf8").matchAll(/- run: dotnet (.*)/g)].map((m) => m[1].split(" "));
+    const codes = steps.map((a) => sh("dotnet", a, clone).status);
+    expect(codes.length === 5 && codes.every((c) => c === 0), "package: each command of the workflow ends with 0 in a fresh clone (" + codes.join(" ") + ")"); }
+
+  /* one planted mistake for each milestone: the parts in any order, a warning
+     silenced, no description, the project instead of the
+     package, and a workflow that never runs the tests */
+  edit("src/DurationText/Duration.cs", "unitsLeft = unitsLeft[(at + 1)..];  // only smaller units may follow", "unitsLeft = unitsLeft.Remove(at, 1);");
+  edit("src/DurationText/Durations.cs", "using System.Globalization;", "#pragma warning disable CA1305\nusing System.Globalization;");
+  edit("src/DurationText/DurationText.csproj", "<Description>Writes lengths of time such as 1h 25m, and reads them back.</Description>", "");
+  { const f = path.join(d, "src/Kitchen/Kitchen.csproj"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/<PackageReference [^>]*>/, '<ProjectReference Include="../DurationText/DurationText.csproj" />')); }
+  edit(".github/workflows/ci.yml", "      - run: dotnet test", "      # - run: dotnet test");
+  commit("Take five short cuts");
+  v = validate(d); forget();
+  { const at = (id) => v.rep.milestones.find((m) => m.id === id), no = (id) => at(id).checks.filter((c) => !c.ok);
+    expect(["m1", "m2", "m3", "m4", "m5"].every((id) => no(id).length > 0) && at("m3").checks.filter((c) => c.type === "tests")[0].note === "5 passed, 1 failed" && no("m2").length === 1 && no("m4").length === 1,
+      "package with parts in any order, a silenced warning, no description, the project instead of the package and a workflow without tests: m1 to m5 fail (" + ["m1", "m2", "m3", "m4", "m5"].map((id) => no(id).map((c) => c.note).join(" · ")).join(" / ") + ")"); }
+}
+
+/* ---------------- D5B: Test the Lending Library's API ---------------- */
+files = await window.KOS.codeProject.files("rp-d5b-library-api");
+d = fresh(); v = validate(d);
+expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "library API fresh: builds, no milestone passes, protected files match (" + ms(v.rep) + ")");
+{ const notes = ["m1", "m2", "m3"].map((id) => v.rep.milestones.find((m) => m.id === id).checks.find((c) => c.type === "mutants").note);
+  /* 0 caught also says that every planted bug compiles: one that did not would count as caught */
+  expect([8, 5, 5].every((n, i) => notes[i].startsWith("your tests caught 0 of " + n + " ")), "library API fresh: all 18 planted bugs compile and get past the shipped tests (" + notes.join(" / ") + ")");
+  expect(v.rep.steps.find((s) => s.id === "build").warnings === 0, "library API fresh: no warnings"); }
+
+d = fresh();
+put("tests/Library.ApiTests/LibraryApp.cs", String.raw`using Library.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
+
+namespace Library.ApiTests;
+
+/// <summary>The real app on a database of its own, with the clock and the notifier swapped.</summary>
+public sealed class LibraryApp : WebApplicationFactory<Program>
+{
+    private readonly string _database = $"Data Source={Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+    private readonly SqliteConnection _keepOpen;
+
+    public LibraryApp()
+    {
+        _keepOpen = new SqliteConnection(_database);
+        _keepOpen.Open();
+    }
+
+    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 3, 10, 9, 0, 0, TimeSpan.Zero));
+    public INotifier Notifier { get; } = Substitute.For<INotifier>();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:Library", _database);
+        builder.ConfigureTestServices(services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+            services.Replace(ServiceDescriptor.Singleton(Notifier));
+        });
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        _keepOpen.Dispose();
+    }
+}
+`);
+put("tests/Library.ApiTests/LoanTests.cs", String.raw`using System.Net;
+using System.Net.Http.Json;
+using Library.Api;
+using NSubstitute;
+
+namespace Library.ApiTests;
+
+public sealed class LoanTests : IDisposable
+{
+    private readonly LibraryApp _app = new();
+    private readonly HttpClient _client;
+
+    public LoanTests() => _client = _app.CreateClient();
+    public void Dispose() => _app.Dispose();
+
+    private async Task<LoanOut> Lend(string title, string kind = "book", string member = "aya")
+    {
+        HttpResponseMessage made = await _client.PostAsJsonAsync("/loans", new LoanIn(member, title, kind));
+        Assert.Equal(HttpStatusCode.Created, made.StatusCode);
+        return (await made.Content.ReadFromJsonAsync<LoanOut>())!;
+    }
+
+    private async Task<string[]> TitlesOf(string member) =>
+        [.. (await _client.GetFromJsonAsync<LoanOut[]>($"/loans?member={member}"))!.Select(l => l.Title)];
+
+    [Fact]
+    public async Task A_new_loan_can_be_found_at_its_address()
+    {
+        HttpResponseMessage made = await _client.PostAsJsonAsync("/loans", new LoanIn("aya", "Dune", "book"));
+
+        Assert.Equal(HttpStatusCode.Created, made.StatusCode);
+        LoanOut? found = await _client.GetFromJsonAsync<LoanOut>(made.Headers.Location);
+        Assert.Equal(new LoanOut(1, "aya", "Dune", "book", new DateOnly(2026, 3, 31), 0, null), found);
+    }
+
+    [Fact]
+    public async Task The_list_holds_what_is_out_the_soonest_due_first()
+    {
+        await Lend("Dune");
+        await Lend("Alien", "dvd");
+        LoanOut back = await Lend("Emma");
+        await _client.PostAsJsonAsync($"/loans/{back.Id}/return", new ReturnIn(false));
+
+        Assert.Equal(["Alien", "Dune"], await TitlesOf("aya"));
+        Assert.Empty(await TitlesOf("ben"));
+    }
+
+    [Fact]
+    public async Task A_sixth_loan_is_refused()
+    {
+        for (int i = 1; i <= 5; i++) await Lend($"Book {i}");
+        HttpResponseMessage sixth = await _client.PostAsJsonAsync("/loans", new LoanIn("aya", "Book 6", "book"));
+
+        Assert.Equal(HttpStatusCode.Conflict, sixth.StatusCode);
+        Assert.Equal(5, (await TitlesOf("aya")).Length);
+    }
+
+    [Fact]
+    public async Task A_renewal_is_still_there_afterwards()
+    {
+        LoanOut loan = await Lend("Dune");
+        await _client.PostAsync($"/loans/{loan.Id}/renew", null);
+
+        Assert.Equal(new DateOnly(2026, 4, 14), (await _client.GetFromJsonAsync<LoanOut>($"/loans/{loan.Id}"))!.Due);
+    }
+
+    [Fact]
+    public async Task An_overdue_loan_is_not_renewed()
+    {
+        LoanOut loan = await Lend("Dune");
+        _app.Clock.Advance(TimeSpan.FromDays(22));
+
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.PostAsync($"/loans/{loan.Id}/renew", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_dvd_two_days_late_and_scratched_costs_7_pounds()
+    {
+        LoanOut loan = await Lend("Alien", "dvd");
+        _app.Clock.Advance(TimeSpan.FromDays(9));
+
+        HttpResponseMessage back = await _client.PostAsJsonAsync($"/loans/{loan.Id}/return", new ReturnIn(true));
+
+        Assert.Equal(new FeeOut(7m), await back.Content.ReadFromJsonAsync<FeeOut>());
+    }
+
+    [Fact]
+    public async Task A_night_file_with_a_bad_line_saves_nothing()
+    {
+        HttpResponseMessage answer = await _client.PostAsync("/night", new StringContent("aya;Dune;book;2026-03-31\nrubbish\n"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+        Assert.Contains("Line 2", await answer.Content.ReadAsStringAsync());
+        Assert.Empty(await TitlesOf("aya"));
+    }
+
+    [Fact]
+    public async Task Reminders_go_out_through_the_notifier()
+    {
+        await Lend("Alien", "dvd");
+        _app.Clock.Advance(TimeSpan.FromDays(8));
+
+        HttpResponseMessage answer = await _client.PostAsync("/reminders", null);
+
+        Assert.Equal(new SentOut(1), await answer.Content.ReadFromJsonAsync<SentOut>());
+        _app.Notifier.Received(1).Send("aya", "Overdue: Alien");
+    }
+}
+`);
+put("tests/Library.Tests/LoanRulesTests.cs", String.raw`namespace Library.Tests;
+
+public class LoanRulesTests
+{
+    private static readonly DateOnly Today = new(2026, 3, 10);
+
+    [Theory]
+    [InlineData("book", 2, false, 0)]
+    [InlineData("book", 3, false, 0.25)]
+    [InlineData("book", 90, false, 10)]
+    [InlineData("dvd", 1, false, 1)]
+    [InlineData("dvd", 1, true, 6)]
+    [InlineData("dvd", 0, true, 0)]
+    public void Fees(string kind, int daysLate, bool damaged, double fee) =>
+        Assert.Equal((decimal)fee, LateFees.For(kind, Today.AddDays(-daysLate), Today, damaged));
+
+    [Fact]
+    public void Two_renewals_from_the_day_it_is_due_and_no_more()
+    {
+        Loan loan = Loan.Lend("aya", "Alien", "dvd", Today);
+        loan.Renew(Today.AddDays(7));
+        loan.Renew(Today);
+        Assert.Equal((Today.AddDays(35), 2), (loan.Due, loan.Renewals));
+        Assert.Throws<InvalidOperationException>(() => loan.Renew(Today));
+    }
+
+    [Fact]
+    public void Too_late_or_given_back_is_not_renewed()
+    {
+        Loan loan = Loan.Lend("aya", "Dune", "book", Today);
+        Assert.Throws<InvalidOperationException>(() => loan.Renew(Today.AddDays(22)));
+        Assert.Equal(0.25m, loan.GiveBack(Today.AddDays(24), damaged: false));
+        Assert.Equal(Today.AddDays(24), loan.Returned);
+        Assert.Throws<InvalidOperationException>(() => loan.Renew(Today));
+        Assert.Throws<InvalidOperationException>(() => loan.GiveBack(Today, damaged: false));
+    }
+
+    [Fact]
+    public void Popular_titles() =>
+        Assert.Equal([new("Emma", 2), new("Alien", 1)], Popular.Top(["Dune", "Emma", "Alien", "Emma"], 2));
+}
+`);
+put("tests/Library.Tests/RemindersTests.cs", String.raw`using NSubstitute;
+
+namespace Library.Tests;
+
+public class RemindersTests
+{
+    private static readonly DateOnly Today = new(2026, 3, 10);
+    private readonly INotifier _notifier = Substitute.For<INotifier>();
+
+    private static Loan Due(string member, string title, int daysLate, bool back = false) =>
+        new() { Member = member, Title = title, Kind = "book", Due = Today.AddDays(-daysLate), Returned = back ? Today : null };
+
+    [Fact]
+    public void One_message_a_member_the_soonest_due_first()
+    {
+        int sent = new Reminders(_notifier).SendOverdue([Due("aya", "Dune", 1), Due("aya", "Emma", 5), Due("ben", "Alien", 0)], Today);
+
+        Assert.Equal(1, sent);
+        _notifier.Received(1).Send("aya", "Overdue: Emma, Dune");
+        _notifier.DidNotReceive().Send("ben", Arg.Any<string>());
+    }
+
+    [Fact]
+    public void What_is_given_back_is_left_out()
+    {
+        Assert.Equal(0, new Reminders(_notifier).SendOverdue([Due("aya", "Dune", 9, back: true)], Today));
+        _notifier.DidNotReceiveWithAnyArgs().Send(default!, default!);
+    }
+
+    [Fact]
+    public void One_address_that_fails_does_not_stop_the_rest()
+    {
+        _notifier.When(n => n.Send("aya", Arg.Any<string>())).Do(_ => throw new IOException("no such address"));
+
+        Assert.Equal(1, new Reminders(_notifier).SendOverdue([Due("aya", "Dune", 1), Due("ben", "Emma", 1)], Today));
+        _notifier.Received(1).Send("ben", "Overdue: Emma");
+    }
+}
+`);
+put("tests/Library.Tests/NightFileTests.cs", String.raw`using System.Globalization;
+using CsCheck;
+
+namespace Library.Tests;
+
+public class NightFileTests
+{
+    private static readonly Gen<string> Text = Gen.Char["ab ;\\n\n"].Array[0, 6].Select(letters => new string(letters));
+
+    private static readonly Gen<NightLoan> Loan =
+        Gen.Select(Text, Text, Gen.OneOf("book", "dvd"), Gen.Int[0, 20_000],
+            (member, title, kind, day) => new NightLoan(member, title, kind, new DateOnly(2000, 1, 1).AddDays(day)));
+
+    [Fact]
+    public void What_is_written_is_read_back() =>
+        Loan.Array[0, 5].Sample(loans => NightFile.Read(NightFile.Write(loans)).SequenceEqual(loans));
+
+    [Theory]
+    [InlineData("aya;Dune;book;2026-03-31\r\n\r\nrubbish", "Line 3")]
+    [InlineData("aya;Dune;vinyl;2026-03-31", "Line 1")]
+    [InlineData("aya;Dune;dvd;31/03/2026", "Line 1")]
+    public void A_bad_line_is_named(string text, string start) =>
+        Assert.StartsWith(start, Assert.Throws<FormatException>(() => NightFile.Read(text)).Message);
+
+    [Fact]
+    public void Dates_are_the_same_on_a_Thai_computer()
+    {
+        CultureInfo before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("th-TH");
+            Assert.Equal("aya;Dune;book;2026-03-31\n", NightFile.Write([new("aya", "Dune", "book", new DateOnly(2026, 3, 31))]));
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+    }
+}
+`);
+put("src/Library/Popular.cs", String.raw`namespace Library;
+
+/// <summary>A title and how many times it was lent.</summary>
+public record PopularTitle(string Title, int Times);
+
+public static class Popular
+{
+    /// <summary>The titles lent most often, the most popular first; equal ones in the order of their characters.</summary>
+    public static List<PopularTitle> Top(IReadOnlyList<string> titles, int count) =>
+        [.. titles.CountBy(title => title)
+            .Select(pair => new PopularTitle(pair.Key, pair.Value))
+            .OrderByDescending(p => p.Times)
+            .ThenBy(p => p.Title, StringComparer.Ordinal)
+            .Take(count)];
+}
+`);
+put("bench/Library.Bench/TopTitles.cs", String.raw`using BenchmarkDotNet.Attributes;
+using Library;
+
+[MemoryDiagnoser]
+public class TopTitles
+{
+    [Params(100, 1000)] public int Loans;
+    private string[] _titles = [];
+
+    [GlobalSetup]
+    public void Prepare() => _titles = [.. Enumerable.Range(0, Loans).Select(n => $"title {n * 7 % (Loans / 4)}")];
+
+    [Benchmark(Baseline = true)]
+    public List<PopularTitle> Before() => OldPopular.Top(_titles, 10);
+
+    [Benchmark]
+    public List<PopularTitle> After() => Popular.Top(_titles, 10);
+}
+
+/// <summary>Popular.Top as it was, kept to measure against.</summary>
+static class OldPopular
+{
+    public static List<PopularTitle> Top(IReadOnlyList<string> titles, int count)
+    {
+        var different = new List<string>();
+        foreach (string title in titles)
+            if (!different.Contains(title)) different.Add(title);
+
+        return different
+            .Select(title => new PopularTitle(title, titles.Count(t => t == title)))
+            .OrderByDescending(p => p.Times)
+            .ThenBy(p => p.Title, StringComparer.Ordinal)
+            .Take(count)
+            .ToList();
+    }
+}
+`);
+/* the two reports are made for real; a short job is enough here */
+sh("dotnet", ["tool", "restore"], d);
+sh("dotnet", ["stryker", "--output", "../../StrykerOutput"], path.join(d, "tests/Library.Tests"));
+sh("dotnet", ["run", "-c", "Release", "--project", "bench/Library.Bench", "--", "--filter", "*", "--job", "short"], d);
+put("reports/mutation.md", fs.readFileSync(path.join(d, "StrykerOutput/reports/mutation-report.md"), "utf8"));
+put("reports/benchmark.md", fs.readFileSync(path.join(d, "BenchmarkDotNet.Artifacts/results/TopTitles-report-github.md"), "utf8"));
+sh("git", ["init", "-q"], d); sh("git", ["add", "-A"], d);
+sh("git", ["-c", "user.email=kurenai@example.com", "-c", "user.name=Kurenai", "commit", "-qm", "Tests for the Lending Library's API"], d);
+v = validate(d);
+expect(v.exit === 0 && ms(v.rep) === "m1,m2,m3,m4,m5,m6" && v.rep.protected.ok, "library API solved: every milestone passes, exit 0 (" + ms(v.rep) + ")");
+if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n(folder " + d + ")");
+expect(["m1", "m2", "m3"].every((id) => /caught (\d+) of \1 /.test(v.rep.milestones.find((m) => m.id === id).checks.find((c) => c.type === "mutants").note)), "library API solved: all 18 planted bugs caught");
+fs.writeFileSync(path.join(ROOT, "tools/fixtures/library-api-report-solved.json"), v.text);
+/* weakened, one kind of mistake a milestone: the renewal is read from the answer and never from the database, and five loans
+   are not checked; nobody asks who was left out; the property has only plain words; a score of 74%; the old Popular.Top; a wait */
+{ const edit = (rel, a, b) => { const f = path.join(d, rel), t = fs.readFileSync(f, "utf8"); if (!t.includes(a)) throw new Error("edit anchor missing in " + rel + ": " + a); fs.writeFileSync(f, t.split(a).join(b)); };
+  edit("tests/Library.ApiTests/LoanTests.cs", 'await _client.PostAsync($"/loans/{loan.Id}/renew", null);\n\n        Assert.Equal(new DateOnly(2026, 4, 14), (await _client.GetFromJsonAsync<LoanOut>($"/loans/{loan.Id}"))!.Due);',
+    'HttpResponseMessage answer = await _client.PostAsync($"/loans/{loan.Id}/renew", null);\n\n        Assert.Equal(new DateOnly(2026, 4, 14), (await answer.Content.ReadFromJsonAsync<LoanOut>())!.Due);');
+  edit("tests/Library.ApiTests/LoanTests.cs", 'await Lend($"Book {i}");', 'await _client.PostAsJsonAsync("/loans", new LoanIn("aya", $"Book {i}", "book"));');
+  edit("tests/Library.ApiTests/LoanTests.cs", "for (int i = 1; i <= 5; i++)", "for (int i = 1; i <= 6; i++)");
+  edit("tests/Library.ApiTests/LoanTests.cs", '        Assert.Equal(5, (await TitlesOf("aya")).Length);\n', "");
+  edit("tests/Library.Tests/RemindersTests.cs", '        _notifier.DidNotReceive().Send("ben", Arg.Any<string>());\n', "");
+  edit("tests/Library.Tests/RemindersTests.cs", "        _notifier.DidNotReceiveWithAnyArgs().Send(default!, default!);\n", "");
+  edit("tests/Library.Tests/NightFileTests.cs", String.raw`Gen.Char["ab ;\\n\n"].Array[0, 6]`, 'Gen.Char["ab"].Array[1, 6]');
+  edit("tests/Library.Tests/NightFileTests.cs", "    [Theory]", "    [Fact]\n    public async Task It_waits() => await Task.Delay(50);\n\n    [Theory]");
+  const score = fs.readFileSync(path.join(d, "reports/mutation.md"), "utf8");
+  fs.writeFileSync(path.join(d, "reports/mutation.md"), score.replace(/(final mutation score is )[\d.,]+/, (_, s) => s + "74.19"));
+  put("src/Library/Popular.cs", files["src/Library/Popular.cs"]); }
+v = validate(d);
+{ const at = (id) => v.rep.milestones.find((m) => m.id === id);
+  expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "library API weakened, a mistake for each milestone: none passes (" + ["m1", "m2", "m3", "m4", "m5", "m6"].map((id) => at(id).checks.filter((c) => !c.ok).map((c) => c.note).join(" · ")).join(" / ") + ")"); }
 
 console.log(bad ? "✗ " + bad + " check(s) failed" : "✓ the validator behaves on every scenario");
 process.exit(bad ? 1 : 0);

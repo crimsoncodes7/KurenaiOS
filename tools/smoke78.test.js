@@ -297,6 +297,41 @@ step("L3 · D4C: The Revision Planner, re-architected, under Module D4", async (
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 
+step("L4 · D5B: Test the Lending Library's API, under Module D5", async (app) => {
+  const K = app.KOS, P = K.codeProject, g = K.store.state.governor, id = "rp-d5b-library-api";
+  const files = await P.files(id);
+  assert(files["LibraryApi.sln"] && files["tests/Library.Acceptance/Milestone5.cs"] && files[".config/dotnet-tools.json"] && files["src/Library.Api/LoanEndpoints.cs"], "the scaffold");
+  const mine = Object.keys(files).filter((f) => /^(tests\/Library\.(Api)?Tests|bench)\/.*\.cs$/.test(f)).map((f) => files[f]).join("\n");
+  assert(!/WebApplicationFactory|Substitute|\.Sample\(|\[Benchmark/.test(mine) && !files["reports/mutation.md"] && !files["reports/benchmark.md"], "no test, benchmark or report is given away");
+  /* every planted bug has its line in the shipped file, once: a line that is gone would count as missed */
+  app.window.KOS_CODE.PROJECTS[id].milestones.forEach((m) => m.checks.filter((c) => c.type === "mutants").forEach((c) => c.mutants.forEach((b) =>
+    assert(files[c.file].split(b.find).length === 2 && !/[\r\n]/.test(b.find), c.file + ": " + b.id + " is planted in one line, found once"))));
+  const res = await P.check(dated("tools/fixtures/library-api-report-solved.json", app, 1));
+  assert(res.outcome === "accepted" && res.completes && res.reward.xp === 150, "accepted with its reward: " + (res.msg || JSON.stringify(res.mismatched)));
+  const xp0 = g.xp, gold0 = g.gold, r = P.apply(res);
+  assert(r.ok && r.newly.join() === "m1,m2,m3,m4,m5,m6" && g.xp - xp0 === 150 && g.gold - gold0 === 40, "every milestone, paid once");
+  ["D5.5", "D5.6", "D5.7", "D5.8", "D5.9", "D5.10"].forEach((l) => assert(K.code.evidence(l).checks[2], l + ": the task check is ticked by its milestone"));
+  K.show("code", { page: "project", id }); await app.settle();
+  assert(/Module D5 · D5B/.test(app.document.querySelector("#main").textContent), "the hub names Module D5 · D5B");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
+step("L5 · D6B: Publish a NuGet package, under Module D6", async (app) => {
+  const K = app.KOS, P = K.codeProject, g = K.store.state.governor, id = "rp-d6b-package";
+  const files = await P.files(id);
+  assert(files["DurationText.sln"] && files["feed/README.md"] && files["src/Kitchen/Program.cs"] && files["tests/DurationText.Acceptance/Package.cs"], "the scaffold");
+  assert(/NotImplementedException/.test(files["src/DurationText/Duration.cs"]) && !/PackageId|Description/.test(files["src/DurationText/DurationText.csproj"]), "it ships the stub and an empty name plate, not the answer");
+  assert(!files["nuget.config"] && !files[".editorconfig"] && !files["LICENSE"] && !Object.keys(files).some((f) => /^\.github\//.test(f)), "the settings, the licence and the workflow are the learner's");
+  const res = await P.check(dated("tools/fixtures/package-report-solved.json", app, 1));
+  assert(res.outcome === "accepted" && res.completes && res.reward.xp === 120, "accepted with its reward: " + (res.msg || JSON.stringify(res.mismatched)));
+  const xp0 = g.xp, gold0 = g.gold, r = P.apply(res);
+  assert(r.ok && r.newly.join() === "m1,m2,m3,m4,m5" && g.xp - xp0 === 120 && g.gold - gold0 === 30, "every milestone, paid once");
+  for (let i = 1; i <= 10; i++) if (K.code.lesson("D6." + i)) assert(K.code.evidence("D6." + i).checks[2], "D6." + i + ": the task check is ticked by its milestone");
+  K.show("code", { page: "project", id }); await app.settle();
+  assert(/Module D6 · D6B/.test(app.document.querySelector("#main").textContent), "the hub names Module D6 · D6B");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
 (async () => {
   let failed = 0;
   const app = await boot();
