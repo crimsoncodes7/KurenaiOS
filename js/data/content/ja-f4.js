@@ -187,4 +187,65 @@
     shadow: [L(A, "{駅|えき}まで{歩|ある}きます。", "I walk to the station."), L(Y, "{自転車|じてんしゃ}で{学校|がっこう}に{行|い}きます。", "I go to school by bike."), L(A, "{今日|きょう}は{早|はや}く{帰|かえ}ります。", "I'm going home early today.")],
     go: "words, four kanji, three patterns and the verbs of coming and going · about 17 minutes"
   });
+
+  /* ================= 4.4 ================= */
+  page("4.4", {
+    media: { scene: { title: "Waiting for Coffee", bg: "ja.bg.park", left: Y, right: A, alt: "A small park on a sunny afternoon: a bench under a tree, swings, a path, and a white cat sitting on the path.", lines: [
+      F(A, "あ、ようたさん。ひとりですか。", "Oh, Yōta. Are you on your own?", "happy"),
+      L(Y, "はい。ここでコーヒーを{待|ま}ちます。", "Yes. I'm going to wait for Coffee here."),
+      F(A, "コーヒーですか。カフェはあそこですよ。", "Coffee? The café is over there, you know.", "thinking"),
+      F(Y, "いいえ、ねこのコーヒーです。いっしょに{遊|あそ}びます！", "No, Coffee the cat. We're going to play together!", "happy"),
+      F(A, "…ようたさんの{後|うし}ろにいますよ。", "…Coffee is right behind you, you know.", "happy", { yota: "surprised" }),
+      F(Y, "あ、コーヒー！", "Oh! Coffee!", "happy")
+    ] } },
+    hook: [{ p: "で is where it happens, と is who with, and を is who, or what, you wait for. Press the text box to move through the scene." }],
+    core: [
+      { p: "In unit F3 a place took に, because something WAS there. When something is DONE there, the place takes で:" },
+      { table: { head: ["Particle", "The place is where …", "Example"], rows: [
+        ["に", "something or someone is", "{図書館|としょかん}にいます。"],
+        ["に, へ", "you are going", "{図書館|としょかん}に{行|い}きます。"],
+        ["で", "you do something", "{図書館|としょかん}で{勉強|べんきょう}します。"]] } },
+      { p: "と after a person is “with”: ともだちと{遊|あそ}びます. Add いっしょに for “together”. On your own is ひとりで." },
+      { p: "To ask, put a question word where the answer will go: だれと{行|い}きますか, どこで{食|た}べますか." },
+      { p: "Two verbs choose a particle English doesn't lead you to expect: ともだちに{会|あ}います, I meet a friend; ともだちを{待|ま}ちます, I wait for a friend." },
+      { p: "Four new endings, う, す, つ and ぶ: all group 1, and all the same move from う to い. {会|あ}う → {会|あ}います, {買|か}う → {買|か}います, {話|はな}す → {話|はな}します, {待|ま}つ → {待|ま}ちます, {遊|あそ}ぶ → {遊|あそ}びます." }
+    ],
+    patterns: [
+      pt("Ｐで　〜ます。", "I do something at P.", "{公園|こうえん}でおべんとうを{食|た}べます。", "I'll eat my packed lunch in the park."),
+      pt("Ａと　いっしょに　〜ます。", "I do something together with A.", "ともだちといっしょに{帰|かえ}ります。", "I go home together with my friends."),
+      pt("だれと　〜ますか。", "Who … with?", "だれと{行|い}きますか。", "Who are you going with?"),
+      pt("Ａに　{会|あ}います。", "I meet A, I see A.", "あした{先生|せんせい}に{会|あ}います。", "I'm seeing the teacher tomorrow."),
+      pt("Ａを　{待|ま}ちます。", "I wait for A.", "ここでバスを{待|ま}ちます。", "I'll wait for the bus here.")
+    ],
+    listen: "Listen for the particle after each place: で means something happens there, に that someone is there or on the way.",
+    lines: [
+      L(A, "{日曜日|にちようび}はどこで{遊|あそ}びますか。", "Where will you hang out on Sunday?"),
+      L(Y, "{公園|こうえん}で{遊|あそ}びます。", "In the park."),
+      L(A, "だれと{遊|あそ}びますか。", "Who with?"),
+      L(Y, "コーヒーと{遊|あそ}びます！", "With Coffee!"),
+      L(A, "スーパーで{魚|さかな}を{買|か}います。", "I'll buy some fish at the supermarket."),
+      L(M, "{毎朝|まいあさ}、{近|ちか}くの{店|みせ}でパンを{買|か}います。", "Every morning I buy bread at a shop nearby."),
+      L(N, "{学生|がくせい}は{図書館|としょかん}で{先生|せんせい}を{待|ま}ちます。", "The students wait for their teacher in the library."),
+      L(A, "{今日|きょう}はひとりで{帰|かえ}ります。", "I'm going home on my own today.")
+    ],
+    pitfalls: [
+      ["いる and ある keep に", "{公園|こうえん}で{遊|あそ}びます, but {公園|こうえん}にいます. The verb decides, not the place."],
+      ["会う: に, not を", "ともだちを{会|あ}います is a very common slip. The person takes に, or と."],
+      ["待つ: を, not “for”", "The bus, the friend, the coffee: whatever you wait for takes を."],
+      ["ひとりで", "“Alone” is ひとりで, with で. ひとりと would be “with one person”."],
+      ["遊ぶ is not for sports and instruments", "{遊|あそ}ぶ is playing, or spending time for fun. Playing a sport or a piano takes other verbs."],
+      ["“Your” is not needed", "おべんとうを{食|た}べます is already “eat my lunch”. Japanese says whose only when it isn't clear."]
+    ],
+    culture: [
+      ["アルバイト", "The word comes from German, Arbeit, “work”, and means a part-time job, above all a student's. Some high schools don't allow it, or ask pupils to get permission first."],
+      ["On your own is fine", "Eating alone is ordinary in Japan. Many ramen and noodle shops have a counter with single seats, and some have little else."]
+    ],
+    passage: { title: "Saturday", lines: [
+      L(A, "ようたさん、{土曜日|どようび}は{何|なに}をしますか。", "What are you doing on Saturday, Yōta?"), L(Y, "{駅|えき}でともだちに{会|あ}います。いっしょに{映画館|えいがかん}に{行|い}きます。", "I'm meeting a friend at the station. We're going to the cinema together."),
+      L(A, "いいですね。{昼|ひる}はどこで{食|た}べますか。", "Nice! Where are you having lunch?"), L(Y, "レストランで{食|た}べます。あかりさんは？", "At a restaurant. And you?"),
+      L(A, "わたしは{図書館|としょかん}で{勉強|べんきょう}します。", "I'm going to study at the library."), L(Y, "だれと{勉強|べんきょう}しますか。", "Who with?"), L(A, "ひとりで{勉強|べんきょう}します。", "On my own.")
+    ], q: { q: "Where will Yōta meet his friend?", options: ["at the cinema", "at the station", "at a restaurant", "at the library"], a: 1, why: "{駅|えき}でともだちに{会|あ}います — at the station. The cinema and the restaurant come later." } },
+    shadow: [L(A, "{図書館|としょかん}で{勉強|べんきょう}します。", "I study at the library."), L(Y, "ともだちと{遊|あそ}びます。", "I'll hang out with my friends."), L(A, "{駅|えき}でともだちに{会|あ}います。", "I'm meeting a friend at the station.")],
+    go: "words, four kanji and four patterns · about 18 minutes"
+  });
 })();

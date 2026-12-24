@@ -84,7 +84,7 @@
         { before: "{何|なに}", after: "{食|た}べますか。", en: "What will you eat?", target: "を", options: ["を", "が", "は", "の"],
           wrong: { "が": "何が would ask what is going to do the eating.", "は": "A question word doesn't take は.", "の": "の links two nouns; a verb follows here." } }],
       builds: [build("I eat fish and meat.", ["{魚|さかな}と", "{肉|にく}を", "{食|た}べます"], { lastWhy: "The verb, 食べます, comes last.", before: [["a", "b", "と sits between the two nouns; を follows the whole list."]] }),
-        build("What do you do every day?", ["{毎日|まいにち}", "{何|なに}を", "しますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "毎日 comes first: the question word sits next to the verb."]] })]
+        build("What do you do every day?", ["{毎日|まいにち}", "{何|なに}を", "しますか"], { lastWhy: "The verb and its か come last." })]
     })
   ];
 
@@ -119,7 +119,7 @@
         { before: "{土曜日|どようび}", after: "テレビを{見|み}ます。", en: "I watch TV on Saturdays.", target: "に", options: ["に", "は", "が", "と"],
           accept: { "は": "Also right: は makes Saturday the topic — “as for Saturdays, I watch TV” — often against the other days." },
           wrong: { "が": "が would make Saturday the one who watches.", "と": "と is “and”: Saturday and the TV." } }],
-      builds: [build("What time do you get up every morning?", ["{毎朝|まいあさ}", "{何時|なんじ}に", "{起|お}きますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "毎朝 comes first: the question word sits next to the verb."]] }),
+      builds: [build("What time do you get up every morning?", ["{毎朝|まいあさ}", "{何時|なんじ}に", "{起|お}きますか"], { lastWhy: "The verb and its か come last." }),
         build("I watch TV on Saturdays.", ["{土曜日|どようび}に", "テレビを", "{見|み}ます"], { lastWhy: "The verb, 見ます, comes last." })]
     }),
     gram("masen", "〜ません", "do not, will not", {
@@ -226,7 +226,90 @@
         { before: "{毎日|まいにち}{何|なに}", after: "{学校|がっこう}に{来|き}ますか。", en: "How do you come to school every day?", target: "で", options: ["で", "に", "の", "は"],
           wrong: { "に": "に marks where you are going, and that is the school.", "の": "何の学校 asks “what kind of school?”.", "は": "A question word doesn't take は." } }],
       builds: [build("How does the teacher go home?", ["{先生|せんせい}は", "{何|なに}で", "{帰|かえ}りますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (先生は) comes before the question word."]] }),
-        build("How do you come to school every day?", ["{毎日|まいにち}", "{何|なに}で", "{学校|がっこう}に", "{来|き}ますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "毎日 comes before the question word."]] })]
+        build("How do you come to school every day?", ["{毎日|まいにち}", "{何|なに}で", "{学校|がっこう}に", "{来|き}ますか"], { lastWhy: "The verb and its か come last." })]
+    })
+  ];
+
+  /* ================= 4.4 Where, and who with ================= */
+  var AU = g1("会う", "あう"), KAU = g1("買う", "かう"), HANASU = g1("話す", "はなす"), ASOBU = g1("遊ぶ", "あそぶ"), MATSU = g1("待つ", "まつ");
+  var L44 = [
+    word("会う", "あう", ["meet", "see", "meet up"], { ruby: "{会|あ}う", note: G1 }),
+    word("買う", "かう", ["buy"], { ruby: "{買|か}う", note: G1 }),
+    word("話す", "はなす", ["talk", "speak"], { ruby: "{話|はな}す", note: G1 }),
+    word("遊ぶ", "あそぶ", ["hang out", "play", "have fun"], { ruby: "{遊|あそ}ぶ", note: "the dictionary form · group 1 (godan); of children, playing; of anyone, spending free time" }),
+    word("待つ", "まつ", ["wait", "wait for"], { ruby: "{待|ま}つ", note: G1 }),
+    word("図書館", "としょかん", ["library"], { ruby: "{図書館|としょかん}" }),
+    word("映画館", "えいがかん", ["cinema", "movie theater", "movie theatre"], { ruby: "{映画館|えいがかん}" }),
+    word("レストラン", "れすとらん", ["restaurant"]),
+    word("いっしょに", "いっしょに", ["together"], { note: "often written 一緒に" }),
+    word("ひとりで", "ひとりで", ["alone", "by oneself", "by myself", "on my own", "by yourself", "on your own"], { note: "often written 一人で" }),
+    word("アルバイト", "あるばいと", ["part-time job", "part time job", "part-time work", "part time work"], { note: "バイト for short" }),
+    kanji("買", "か", "w:買う", ["buy"], "A net 罒 over a shell 貝. Shells were once money: a netful of them goes shopping."),
+    kanji("待", "ま", "w:待つ", ["wait"], "The road 彳 beside a temple 寺: standing at the temple gate until someone comes."),
+    kanji("図", "と", "w:図書館", ["plan", "drawing", "map"], "A frame 囗 with marks inside it: a plan. In 図書館 it reads と; elsewhere it is usually ず."),
+    kanji("館", "かん", "w:図書館", ["hall", "large building"], "Food 食 beside an official 官: a big building that once gave travelling officials their meals."),
+    gram("de-place", "〜で 〜ます", "do something at, in …", {
+      note: "で marks where something is DONE; に, where something or someone IS. 図書館で勉強します, but 図書館にいます.",
+      says: [me(s("{図書館|としょかん}で{勉強|べんきょう}します。", "としょかんでべんきょうします", "I study at the library."), ["としょかんでべんきょうをします"]),
+        me(s("コンビニでおにぎりを{買|か}います。", "こんびにでおにぎりをかいます", "I'll buy a rice ball at the convenience store."), ways(["こんびにで", "おにぎりを"], "かいます")),
+        me(s("{公園|こうえん}でおべんとうを{食|た}べます。", "こうえんでおべんとうをたべます", "I'll eat my packed lunch in the park."), ways(["こうえんで", "おべんとうを"], "たべます")),
+        me(s("{土曜日|どようび}にカフェでアルバイトをします。", "どようびにかふぇであるばいとをします", "I work part-time at a café on Saturdays."),
+          ["どようびはかふぇであるばいとをします", "どようびかふぇであるばいとをします", "かふぇでどようびにあるばいとをします", "どようびにかふぇであるばいとします", "どようびはかふぇであるばいとします"]),
+        s("レストランで{何|なに}を{食|た}べますか。", "れすとらんでなにをたべますか", "What will you eat at the restaurant?")],
+      particles: [
+        { before: "{図書館|としょかん}", after: "{勉強|べんきょう}します。", en: "I study at the library.", target: "で", options: ["で", "に", "を", "が"],
+          wrong: { "に": "に says where someone or something IS: 図書館にいます. Studying is something you do there, so で.", "を": "を would make the library the subject you study.", "が": "が would have the library doing the studying." } },
+        { before: "{公園|こうえん}", after: "ねこがいます。", en: "There's a cat in the park.", target: "に", options: ["に", "で", "を", "と"],
+          wrong: { "で": "で is for where something is done. The cat only IS there, with います, so に.", "を": "を marks what a verb acts on; います acts on nothing.", "と": "と is “and”: the park and a cat." } }],
+      builds: [build("I'll buy a rice ball at the convenience store.", ["コンビニで", "おにぎりを", "{買|か}います"], { lastWhy: "The verb, 買います, comes last." }),
+        build("What will you eat at the restaurant?", ["レストランで", "{何|なに}を", "{食|た}べますか"], { lastWhy: "The verb and its か come last." })]
+    }),
+    gram("to-with", "〜と 〜ます", "do something with (someone)", {
+      note: "と after a person is “with”. いっしょに may follow it. “Alone” is ひとりで, with で as part of the word.",
+      says: [me(s("ともだちと{遊|あそ}びます。", "ともだちとあそびます", "I'll hang out with my friends."), ["ともだちといっしょにあそびます"]),
+        me(s("{先生|せんせい}と{話|はな}します。", "せんせいとはなします", "I'll talk with the teacher.")),
+        me(s("あかりさんと{図書館|としょかん}に{行|い}きます。", "あかりさんととしょかんにいきます", "I'm going to the library with Akari."),
+          ["あかりさんととしょかんへいきます", "としょかんにあかりさんといきます", "としょかんへあかりさんといきます", "あかりさんといっしょにとしょかんにいきます", "あかりさんといっしょにとしょかんへいきます"]),
+        me(s("ひとりで{映画館|えいがかん}に{行|い}きます。", "ひとりでえいがかんにいきます", "I go to the cinema alone."), ["ひとりでえいがかんへいきます", "えいがかんにひとりでいきます", "えいがかんへひとりでいきます"]),
+        me(s("ねこといっしょに{寝|ね}ます。", "ねこといっしょにねます", "I sleep together with the cat."), ["ねことねます"])],
+      particles: [
+        { before: "ともだち", after: "{遊|あそ}びます。", en: "I'll hang out with my friends.", target: "と", options: ["と", "を", "で", "が"],
+          wrong: { "を": "を marks what a verb acts on; your friends join in, so と.", "で": "で marks a place or a means, not a person.", "が": "ともだちが遊びます leaves you out: “my friends will hang out”." } },
+        { before: "ひとり", after: "{映画館|えいがかん}に{行|い}きます。", en: "I go to the cinema alone.", target: "で", options: ["で", "と", "に", "を"],
+          wrong: { "と": "と is “with”, and this time there is nobody else.", "に": "に marks where you are going, and that is the cinema. “Alone” is ひとりで.", "を": "を marks what a verb acts on. “Alone” is ひとりで." } }],
+      builds: [build("I'm going to the library with Akari.", ["あかりさんと", "{図書館|としょかん}に", "{行|い}きます"], { lastWhy: "The verb, 行きます, comes last." }),
+        build("I sleep together with the cat.", ["ねこと", "いっしょに", "{寝|ね}ます"], { lastWhy: "The verb, 寝ます, comes last." })]
+    }),
+    gram("dare-to", "だれと・どこで", "who with? where?", {
+      note: "The question word keeps the particle that the answer will have: だれと行きますか — ともだちと行きます.",
+      says: [s("だれと{行|い}きますか。", "だれといきますか", "Who are you going with?"),
+        also(s("どこで{買|か}いますか。", "どこでかいますか", "Where will you buy it?"), ["それはどこでかいますか", "それをどこでかいますか"]),
+        also(s("{土曜日|どようび}はどこで{遊|あそ}びますか。", "どようびはどこであそびますか", "Where will you hang out on Saturday?"), ["どようびにどこであそびますか", "どようびどこであそびますか"]),
+        also(s("だれとおべんとうを{食|た}べますか。", "だれとおべんとうをたべますか", "Who do you eat your packed lunch with?"), ["おべんとうをだれとたべますか", "おべんとうはだれとたべますか", "だれといっしょにおべんとうをたべますか"])],
+      particles: [
+        { before: "だれ", after: "{行|い}きますか。", en: "Who are you going with?", target: "と", options: ["と", "が", "は", "を"],
+          wrong: { "が": "だれが行きますか asks “who is going?”.", "は": "A question word doesn't take は.", "を": "を marks what a verb acts on; “with whom” is だれと." } },
+        { before: "どこ", after: "{買|か}いますか。", en: "Where will you buy it?", target: "で", options: ["で", "に", "を", "は"],
+          wrong: { "に": "に is for where something is, or where you go. Buying is something you do there, so で.", "を": "どこを asks which place you will buy, as if the shop itself were for sale.", "は": "A question word doesn't take は." } }],
+      builds: [build("Where will you hang out on Saturday?", ["{土曜日|どようび}は", "どこで", "{遊|あそ}びますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (土曜日は) comes before the question word."]] }),
+        build("Who do you eat your packed lunch with?", ["だれと", "おべんとうを", "{食|た}べますか"], { lastWhy: "The verb and its か come last." })]
+    }),
+    gram("ni-au", "〜に会います・〜を待ちます", "meet someone, wait for someone", {
+      note: "The person you meet takes に (or と); the person or bus you wait for takes を.",
+      says: [me(s("{駅|えき}でともだちに{会|あ}います。", "えきでともだちにあいます", "I'm meeting a friend at the station."), ["えきでともだちとあいます", "ともだちにえきであいます", "ともだちとえきであいます"]),
+        also(s("{何時|なんじ}に{先生|せんせい}に{会|あ}いますか。", "なんじにせんせいにあいますか", "What time are you seeing the teacher?"), ["せんせいになんじにあいますか", "せんせいとなんじにあいますか", "なんじにせんせいとあいますか", "せんせいにはなんじにあいますか"]),
+        me(s("ここでバスを{待|ま}ちます。", "ここでばすをまちます", "I'll wait for the bus here."), ["ばすをここでまちます"]),
+        me(s("カフェであかりさんを{待|ま}ちます。", "かふぇであかりさんをまちます", "I'll wait for Akari at the café."), ["あかりさんをかふぇでまちます"])],
+      particles: [
+        { before: "{駅|えき}でともだち", after: "{会|あ}います。", en: "I'm meeting a friend at the station.", target: "に", options: ["に", "と", "を", "で"],
+          accept: { "と": "Also right: と pictures two people meeting each other, に you going to meet your friend." },
+          wrong: { "を": "English “meets a friend”, but the person takes に in Japanese, not を.", "で": "で marks a place or a means, and the station already has its で." } },
+        { before: "ここでバス", after: "{待|ま}ちます。", en: "I'll wait for the bus here.", target: "を", options: ["を", "に", "が", "で"],
+          wrong: { "に": "English waits FOR a bus; in Japanese the bus simply takes を.", "が": "が would have the bus doing the waiting.", "で": "The place, ここ, already has its で; the bus is what you wait for, so を." } }],
+      conj: [form(AU, "masu", "I meet", "{会|あ}う"), form(KAU, "masu", "I buy", "{買|か}う"), form(HANASU, "masu", "I talk", "{話|はな}す"), form(ASOBU, "masu", "I hang out", "{遊|あそ}ぶ"), form(MATSU, "masu", "I wait", "{待|ま}つ"),
+        form(AU, "masen", "I don't meet", "{会|あ}う"), form(MATSU, "masen", "I don't wait", "{待|ま}つ"), form(ASOBU, "masen", "I don't hang out", "{遊|あそ}ぶ")],
+      builds: [build("I'm meeting a friend at the station.", ["{駅|えき}で", "ともだちに", "{会|あ}います"], { lastWhy: "The verb, 会います, comes last." }),
+        build("I'll wait for Akari at the café.", ["カフェで", "あかりさんを", "{待|ま}ちます"], { lastWhy: "The verb, 待ちます, comes last." })]
     })
   ];
 
@@ -237,7 +320,9 @@
     lesson("4.2", "Every day", "Say what time you do things with に, what you don't do with ません, and how often with いつも, ときどき and ぜんぜん.",
       L42, ["w:起きる", "w:寝る", "w:朝", "w:夜", "w:毎朝", "w:勉強する"]),
     lesson("4.3", "Going home", "Say where you go, come and go home to with に or へ, and how you travel with で.",
-      L43, ["w:行く", "w:来る", "w:帰る", "w:歩く", "w:自転車", "w:早く"])
+      L43, ["w:行く", "w:来る", "w:帰る", "w:歩く", "w:自転車", "w:早く"]),
+    lesson("4.4", "Where, and who with", "Say where you do something with で and who with と, and use 会う and 待つ with the right particle.",
+      L44, ["w:会う", "w:買う", "w:話す", "w:遊ぶ", "w:待つ", "w:いっしょに"])
   ];
   J.addUnit("s1", { id: "F4", name: "Doing things", lessons: F4, checkpoint: "cp-F4",
     can: { R: "Read a short account of someone's day, their plans and their weekend.", L: "Catch what people do, when, where and with whom, and an invitation.",
