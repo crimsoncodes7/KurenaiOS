@@ -252,7 +252,7 @@
     explain: { q: "Explain Aristotle's function argument to a friend, starting from what makes a knife a good knife." } });
   R("is-ought-gap", {
     explain: { q: "A friend says, \"It's natural, so it must be right.\" Explain what is missing between the two halves." },
-    apply: [{ q: "\"This medicine lowers a fever, so you ought to take it.\" Which added premise would complete the step?", options: ["Your fever ought to come down", "Most people with a fever take it", "It has been sold for many years"], a: 0,
+    apply: [{ q: "\"This medicine lowers a fever, so you ought to take it.\" Which added premise would do most to bridge the gap?", options: ["Your fever ought to come down", "Most people with a fever take it", "It has been sold for many years"], a: 0,
       why: ["Now there is an \"ought\" among the premises, so there can be one in the conclusion. It also has to be true.", "That is one more fact. It still doesn't say what you ought to do.", "Another fact, about the past. You could accept it and still ask whether to take it."] }] });
   L({ id: "P1.3", n: 3, unit: "P1.U1", title: "The function argument", kind: "contested",
     can: "Lay out Aristotle's boldest argument step by step, find its weakest joint, and say whether it holds.",
@@ -283,13 +283,13 @@
         { h: "The gap" },
         { p: "There is a deeper worry, and it covers far more than Aristotle. Compare:" },
         { list: ["We ARE creatures who can reason.", "We OUGHT to live by reason."] },
-        { p: "The first says how things are. The second says how they should be. In 1740 the Scottish philosopher David Hume complained that writers slip from one to the other without noticing, and asked them to explain how they had got there." },
+        { p: "The first says how things are. The second says how they should be. In 1740, in A Treatise of Human Nature, the Scottish philosopher David Hume complained that writers slip from one to the other without noticing, and asked them to explain how they had got there." },
         { std: { premises: ["Human beings are the animals that reason."], hidden: "Animals ought to do what is special to their kind.", conclusion: "Human beings ought to live by reason." } },
         { list: ["Said out loud, the hidden premise needs an argument of its own.", "This is the is-ought gap. Many philosophers since have taken Hume to mean that no pile of facts can ever give you an \"ought\". Whether he meant quite that is still disputed."] }
       ] },
       { t: "The pushback", blocks: [
         { h: "The best case against Aristotle" },
-        { list: ["We are also the only animals that forge banknotes. If being special to us were enough, that would be part of a good life.", "A bad person can reason brilliantly. Reasoning well and living well can come apart.", "\"Special to us\" may only show that we are odd, not what is good for us.", "People are very different. Why should one shape of life suit them all?"] },
+        { list: ["We are also the only animals that forge banknotes. If being special to us were enough, that would be part of a good life.", "A bad person can reason brilliantly. Reasoning well and living well can come apart.", "\"Special to us\" may only show that we are odd, not what is good for us.", "Is reason only ours? Some other animals make tools and solve problems.", "People are very different. Why should one shape of life suit them all?"] },
         { h: "The best case for him" },
         { list: ["We already cross the gap with living things. An oak with weak, shallow roots is a poor oak. That is a fact about oaks, and also a judgement.", "Philippa Foot (2001) argued that calling a person unkind or unfair is a judgement of the same sort. We need one another, so a person with no kindness lacks something that a human life needs.", "He isn't collecting odd skills. He asks what runs through everything we do. We don't only want things. We ask whether we should want them.", "Being clever at doing harm isn't reasoning well, he would say. It gets the most important thing wrong: what is worth doing."] },
         { callout: { t: "Notice what is left open", body: "Even if the argument works, it is very general. It says \"live by reason, and do it well\". It doesn't yet say whether that means being brave, or fair, or kind. Even some of his admirers think that he has to bring those in from somewhere else." } }
