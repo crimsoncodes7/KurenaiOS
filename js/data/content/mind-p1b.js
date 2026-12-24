@@ -271,7 +271,7 @@
     prompt: { q: "Can Aristotle's way of doing ethics guide people everywhere?", options: ["Yes: human lives have enough in common", "Partly: the virtues are shared, but not their local shape", "No: each society has virtues of its own", "No: even at home, it doesn't tell you what to do"] },
     pages: [
       { t: "Hook", kind: "hook", blocks: [
-        { story: "The boat club gives one cup a year, for good character. It's down to two. \"I was the best rower here,\" says Halle, \"and I worked for it.\" It's true. Jonah was every bit as good. \"It was nothing,\" he says. \"Anybody could have done it.\" Half the committee wants to give it to Halle because of what she said. The other half wants Jonah, for the same reason." },
+        { story: "The boat club gives one cup a year, for good character. It's down to two. \"I was the best rower here,\" says Halle, \"and I worked for it.\" It's true. Jonah steers better than anyone they have ever had. \"It was nothing,\" he says. \"Anybody could have done it.\" Half the committee wants to give it to Halle because of what she said. The other half wants Jonah, for the same reason." },
         { vote: { q: "Going by those words, who shows the better character?", options: ["Halle, who knows what she is worth", "Jonah, who doesn't claim it", "It depends on where they grew up", "Words like that can't tell us"] } }
       ] },
       { t: "The idea", blocks: [
@@ -280,7 +280,7 @@
         { list: ["\"Do what a good and wise person would do.\" You aren't sure that you are one.", "\"Then copy somebody who is.\" You would need to be wise to pick the right person.", "\"Then be brave, honest and kind.\" Today, honest and kind point in different directions."] },
         { p: "This is the action-guidance problem. The complaint isn't that virtue doesn't matter. It is that virtue isn't an answer." },
         { h: "Objection two: whose list is it?" },
-        { p: "Aristotle would give the cup to Halle. He counts a true sense of your own great worth as a virtue. Ross translates it as \"pride\"." },
+        { p: "Going by those words, Aristotle would find more fault with Jonah than with Halle. To claim just what you have, no more and no less, is a virtue for him (IV.7). So is knowing your own worth when it is great. Ross calls that one \"pride\"." },
         { callout: { t: "Aristotle, Nicomachean Ethics IV.3, trans. W. D. Ross", body: "\"Now the man is thought to be proud who thinks himself worthy of great things, being worthy of them…\" Someone who claims less than they deserve he calls \"unduly humble\"." } },
         { p: "Many other traditions, religious ones among them, put humility near the top of the list. So is there one list for everybody, or one for each place?" },
         { table: { head: ["The claim", "What kind of claim it is"], rows: [["\"Cultures disagree about what is good.\"", "A report. You can go and check it"], ["\"So nothing is good beyond its own culture.\"", "Cultural relativism. No survey can show it by itself"]] } },
@@ -301,9 +301,9 @@
       ] },
       { t: "The pushback", blocks: [
         { h: "The best case for relativism" },
-        { list: ["The labels match because they say so little. \"Be brave\" is shared. Who must be brave, and for whom, is the whole quarrel.", "Aristotle took his own city's habits for human nature. In the Politics (Book I) he argued that some people are slaves by nature, and that men are by nature fitter to lead than women.", "Many others have \"found\" that their own way was everybody's. A little doubt would have saved a lot of harm."] },
+        { list: ["The labels match because they say so little. \"Be brave\" is shared. Who must be brave, and for whom, is the whole quarrel.", "Aristotle took his own city's habits for human nature. In the Politics (Book I) he argued that some people are slaves by nature, and that men are by nature fitter to lead than women.", "Many others have \"found\" that their own way was everybody's. A little doubt would have saved a lot of harm.", "A relativist can still praise a reformer. Often she calls her people back to something that they already believe, and shows them that they aren't living up to it."] },
         { h: "The best case against it" },
-        { list: ["If \"right\" only means \"what my culture approves\", then everyone who first said that slavery was wrong was mistaken, by definition. James Rachels (1986) presses this point.", "Which culture is yours? Your family, your town, your faith and your friends may not agree.", "\"So we should respect every culture\" is a rule for everybody. Relativism can't give you that rule. You have to bring it with you."] },
+        { list: ["If \"right\" only means \"what my culture approves\", then the first people to attack slavery, in a place that approved of it, were mistaken by definition. James Rachels (1986) presses this kind of point.", "Which culture is yours? Your family, your town, your faith and your friends may not agree.", "\"So we should respect every culture\" is a rule for everybody. Relativism can't give you that rule. You have to bring it with you."] },
         { h: "What about Aristotle's mistakes?" },
         { p: "Both sides use them. One side says: see what comes of trusting one man's list. The other says: we can call it a mistake only if there is something to be mistaken about. And his own question, what a human life needs to go well, is a good tool for finding it." },
         { h: "And the first objection?" },
@@ -354,7 +354,7 @@
           c("No. Each place has its own right.", ["each", "place", "own"], "e2", "You said that each place has its own right."),
           c("Perhaps it's one virtue, shown two ways.", ["perhaps", "virtue", "ways"], "e3", "You looked for one virtue under two customs.")],
           c("", [], "e1", "You answered Kurenai in your own words.")),
-        e1: end("kurenai", "pleased", "Then there is something to be wrong about. The harder question is how you would find out, and whether you'd notice if it was you."),
+        e1: end("kurenai", "curious", "Then there is something to be wrong about. The harder question is how you would find out, and whether you'd notice if it was you."),
         e2: end("kurenai", "thinking", "That is generous, and it has a price. You can't call your own place wrong either, and one day you may need to."),
         e3: end("ren", "amused", "One virtue in two coats. I like that. But when the coats don't match the weather, somebody still has to say so.")
       } }
