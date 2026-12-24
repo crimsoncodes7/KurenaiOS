@@ -363,7 +363,7 @@
     ],
     passage: { title: "A phone call", lines: [
       L(Y, "もしもし、ようたです。こんど、いっしょにカラオケに{行|い}きませんか。", "Hello, it's Yōta. Would you like to go to karaoke sometime?"), L(A, "いいですね！いつ{行|い}きますか。", "Sounds good! When?"),
-      L(Y, "{来週|らいしゅう}の{水曜日|すいようび}はひまですか。", "Are you free next Wednesday?"), L(A, "ごめんなさい、{水曜日|すいようび}はちょっと…。でも、{金曜日|きんようび}はひまです。", "Sorry, Wednesday's a bit difficult… But I'm free on Friday."),
+      L(Y, "{来週|らいしゅう}の{水曜日|すいようび}はひまですか。", "Are you free on Wednesday next week?"), L(A, "ごめんなさい、{水曜日|すいようび}はちょっと…。でも、{金曜日|きんようび}はひまです。", "Sorry, Wednesday's a bit difficult… But I'm free on Friday."),
       L(Y, "じゃあ、{金曜日|きんようび}に{行|い}きましょう！{五時|ごじ}に{駅|えき}で{会|あ}いませんか。", "Then let's go on Friday! Shall we meet at the station at five?"), L(A, "はい。ねこのコーヒーも{来|き}ますか。", "Yes. Is Coffee the cat coming too?"), L(Y, "コーヒーは…{歌|うた}いませんよ。", "Coffee… doesn't sing.")
     ], q: { q: "When are they going to karaoke?", options: ["on Wednesday", "on Friday", "on Saturday", "on Sunday"], a: 1, why: "{水曜日|すいようび}はちょっと… was the no; {金曜日|きんようび}に{行|い}きましょう is the plan." } },
     shadow: [L(Y, "いっしょに{映画|えいが}を{見|み}ませんか。", "Would you like to see a film together?"), L(A, "すみません、{土曜日|どようび}はちょっと…。", "Sorry, Saturday's a bit difficult…"), L(A, "{駅|えき}の{前|まえ}で{会|あ}いましょう。", "Let's meet in front of the station.")],
