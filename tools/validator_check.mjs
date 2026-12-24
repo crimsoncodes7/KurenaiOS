@@ -4915,7 +4915,7 @@ public class NightFileTests
         Loan.Array[0, 5].Sample(loans => NightFile.Read(NightFile.Write(loans)).SequenceEqual(loans));
 
     [Theory]
-    [InlineData("aya;Dune;book;2026-03-31\r\n\r\nrubbish", "Line 3")]
+    [InlineData("aya;Dune;book;2026-03-31\r\n\nrubbish", "Line 3")]
     [InlineData("aya;Dune;vinyl;2026-03-31", "Line 1")]
     [InlineData("aya;Dune;dvd;31/03/2026", "Line 1")]
     public void A_bad_line_is_named(string text, string start) =>

@@ -65,7 +65,6 @@ public static class NightFile
             }
             else field.Append(line[i]);
         }
-        fields.Add(field.ToString());
-        return fields;
+        return [.. fields, field.ToString()];
     }
 }

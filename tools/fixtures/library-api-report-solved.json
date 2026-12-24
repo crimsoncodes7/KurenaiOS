@@ -1,0 +1,187 @@
+{
+  "schema": "kurenai.validation/1",
+  "project": {
+    "id": "rp-d5b-library-api",
+    "scaffoldVersion": 1
+  },
+  "validator": {
+    "version": "1.1.1",
+    "sha256": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+  },
+  "env": {
+    "sdk": "10.0.302",
+    "os": "macOS 27.0.1",
+    "arch": "arm64"
+  },
+  "source": {
+    "treeSha256": "bb5454ba99c4056f450ac1a7d75e680fa4bead6f4c91cbd1e1b170dbb82836d6",
+    "gitCommit": "6ce24731a11724347077072529ecc107c8c83f77",
+    "dirty": false
+  },
+  "protected": {
+    "ok": true,
+    "mismatched": [],
+    "files": {
+      "Directory.Build.props": "20ba05de9808e2347b49b7fec883a9847080f2f7a7a85d95151b7f839711968e",
+      ".config/dotnet-tools.json": "8fdaae41f6a50eb3df9ce205782b1498120061aee6a5854cd05d3c1a7923725f",
+      "tests/Library.Tests/stryker-config.json": "f4681416d1c5c9b66fca9b5cfd005d8f87617003e5ce9a1ecb9b35147528e937",
+      "tests/Library.Acceptance/Library.Acceptance.csproj": "c11c7ac9802c32ea391b9ce57e2d59f437100b3f3a6977b17bcd00775044c27b",
+      "tests/Library.Acceptance/Milestone5.cs": "63d5556642017f1f961535ff233d839fdd634ee01e5dba0107b19080b4248604",
+      ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+    }
+  },
+  "steps": [
+    {
+      "id": "preflight",
+      "ran": true,
+      "exit": 0,
+      "ms": 91,
+      "sdk": "10.0.302"
+    },
+    {
+      "id": "restore",
+      "ran": true,
+      "exit": 0,
+      "ms": 491
+    },
+    {
+      "id": "build",
+      "ran": true,
+      "exit": 0,
+      "ms": 736,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "id": "test",
+      "ran": true,
+      "exit": 0,
+      "ms": 2101,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "milestones": [
+    {
+      "id": "m1",
+      "ok": true,
+      "checks": [
+        {
+          "type": "owntests",
+          "ok": true,
+          "note": "8 of your tests pass, 0 fail (at least 6 needed)"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "mutants",
+          "ok": true,
+          "note": "your tests caught 8 of 8 planted bugs (at least 7 needed)"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "mutants",
+          "ok": true,
+          "note": "your tests caught 5 of 5 planted bugs (at least 4 needed)"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "mutants",
+          "ok": true,
+          "note": "your tests caught 5 of 5 planted bugs (at least 4 needed)"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "owntests",
+          "ok": true,
+          "note": "18 of your tests pass, 0 fail (at least 8 needed)"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "3 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "ok": true,
+      "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "warnings",
+          "ok": true,
+          "note": "0 warning(s), at most 0"
+        },
+        {
+          "type": "git",
+          "ok": true,
+          "note": "committed, clean"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "startedAt": "2026-12-24T06:38:31Z",
+  "finishedAt": "2026-12-24T06:39:09Z",
+  "reportSha256": "2786eb27ddbbe31aeffab8fd21cbac4e5edad0f0e530f630680514fec0ec4ad5"
+}
