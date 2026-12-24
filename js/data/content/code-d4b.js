@@ -1822,6 +1822,7 @@ static string Hold(int[]? parties, int places)
       "The ferry is empty, and the desk turns people away. Catch the narrowest type you can answer, round the smallest piece of code.",
       { h: "Results all the way down" },
       "If a private method can only fail through a bug, let it throw. A program in which every method returns a `Result` has lost the difference between *full* and *broken*.",
+      { ul: [ "A public library for strangers keeps to .NET's own guidelines: failures are thrown, with a `Try…` method beside the ones that fail often. `Result` is a choice for the inside of your own application." ] },
       page("Choosing"),
       { table: { head: ["Situation", "Use"], rows: [
         ["an argument no caller should ever send", "throw: `ThrowIfNull`, `ThrowIfNegative` (6.5)"],
@@ -1832,7 +1833,7 @@ static string Hold(int[]? parties, int places)
         ["the disk, the network, a database", "let it throw; translate what you can answer at the border"],
         ["a small script", "let it throw, and read the message"]
       ] } },
-      { ul: [ ".NET offers both where only the caller can know: `int.Parse` and `int.TryParse`, `dict[key]` and `TryGetValue`. *I know it is there* throws; *is it there?* returns.", "A public library for strangers keeps to .NET's own guidelines: failures are thrown, with a `Try…` method beside the ones that fail often. `Result` is a choice for the inside of your own application." ] },
+      { ul: [ ".NET offers both where only the caller can know: `int.Parse` and `int.TryParse`, `dict[key]` and `TryGetValue`. *I know it is there* throws; *is it there?* returns." ] },
       page("Connections"),
       { ul: [
         "**Back:** 6.4 catch what you can answer; 6.5 which exception; D1.4 the patterns that take a result apart; D4.7 a type for each state.",
