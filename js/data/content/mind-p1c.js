@@ -203,11 +203,11 @@
     check: [
       { q: "How does Mill's view of pleasure differ from Bentham's?", options: ["Kinds of pleasure differ in quality too", "Pleasure isn't really worth wanting at all", "Only your own pleasure needs to count"], a: 0,
         why: ["For Bentham only the amount matters. For Mill, some kinds are better, however much there is of the others.", "He still thinks that happiness is what counts. He argues about what it is made of.", "Neither of them thought so. Everyone's happiness counts the same."] },
-      { q: "What does a rule utilitarian put to the test of results?", options: ["Each act, at the moment you do it", "The laws of the country you live in", "The rules that people could live by"], a: 2,
+      { q: "What does a rule utilitarian put to the test of results?", options: ["Each act, at the moment you do it", "The laws of the country that you live in", "The rules that people could live by"], a: 2,
         why: ["That is the act utilitarian. The rule utilitarian goes one step back.", "A law can be a bad rule. It has to pass the test like any other.", "First find the rules that would do most good. Then judge the act by them."] },
       { q: "Apply · Leo has seen every silly video there is, and read widely too. He says he'd never give up reading for any number of videos, though books often make him sad. What would Mill make of this?", options: ["Nothing: one person's taste proves nothing", "Evidence that reading is a higher pleasure", "A sign that Leo doesn't really enjoy reading"], a: 1, apply: true, concept: "higher-pleasures",
         why: ["Mill would want to ask others like him. But the word of somebody who knows both is just what he looks for.", "Leo knows both, and no amount of one makes up for the other, sadness included. That is Mill's test.", "Being sad is not the same as not caring. He would still not swap it."] },
-      { q: "Apply · You are alone, and late. Walking over the new grass would save you a minute, and one pair of feet does no harm. A sign says keep off. What would a rule utilitarian ask?", options: ["What if everyone in a hurry did this?", "Will anyone notice that it was you?", "Is one minute worth a few bent stems?"], a: 0, apply: true, concept: "rule-utilitarianism",
+      { q: "Apply · You are alone, and late. Walking over the new grass would save you a minute, and one pair of feet does no harm. A sign says keep off. What would a rule utilitarian ask?", options: ["What if everyone in a hurry did this?", "Will anyone notice that it was you?", "Is one minute worth a few bent blades of grass?"], a: 0, apply: true, concept: "rule-utilitarianism",
         why: ["\"Cross when you're late\" would leave no grass at all. That is what is tested, not your one walk.", "Being seen changes what happens to you. It doesn't change what the rule would do.", "That is the act utilitarian's question. For one walk, the answer may well be yes."] },
       { q: "Apply · Zara keeps her rule, \"never be late with work\", by handing in a report that she has just found to be wrong. Correcting it would take an hour, and her boss would much rather wait. What would an act utilitarian say?", options: ["She was right: a good rule is there to be kept", "She was right, if she meant well", "She was wrong: waiting did more good"], a: 2, apply: true, concept: "rule-utilitarianism",
         why: ["That is what critics call rule worship. The act utilitarian asks what the rule did this time.", "Meaning well isn't the test. What came of it is.", "Everyone was worse off for it. For the act utilitarian, that settles the matter."] }
@@ -341,6 +341,116 @@
         e1: end("kurenai", "thinking", "Many people land there. The work left to do is saying where the line is, and why it isn't one person further on."),
         e2: end("ren", "thinking", "I respect that. I'd still want you to look at the million, and tell them why."),
         e3: end("kurenai", "pleased", "You are consistent, and that is rarer than you think. Keep the visitor's side of it in view, though. He would like a word.")
+      } }
+  });
+
+  /* ================= P1.13 The good will ================= */
+  C({ id: "good-will", name: "The good will", lesson: "P1.13", gist: "Kant's one thing that is always good: a will set on doing right because it is right.",
+    keyPoints: ["Kant says that only a good will is good in every situation", "Cleverness, courage and even happiness can go bad in the wrong hands", "Its worth doesn't depend on whether it succeeds", "It means really trying, not just wishing or meaning well"],
+    cards: [["What does Kant say is the only thing good without qualification?", "A good will: being set on doing what is right because it is right."],
+      ["Why isn't courage always good, according to Kant?", "It can serve a bad purpose. A brave cheat does more harm than a timid one."],
+      ["A good will tries its hardest and fails. What does Kant say about its worth?", "It keeps all of its worth, which never came from the results. But it must really have tried."]],
+    links: [{ to: "consequentialism", type: "contrasts with" }, { to: "duty-and-inclination", type: "shows in" }, { to: "universal-law", type: "is guided by" }, { to: "virtue", type: "compare with" }] });
+  C({ id: "duty-and-inclination", name: "Duty and inclination", lesson: "P1.13", gist: "Doing something because it is right, or because you feel like it.",
+    keyPoints: ["An inclination is something you feel drawn to do, kind feelings included", "Acting from duty is doing a thing because it is right", "An act can match duty and still be done for another reason", "For Kant, only acting from duty has moral worth", "He doesn't say that the feeling spoils it: he asks what you were relying on"],
+    cards: [["Acting from duty and acting in line with duty: what is the difference?", "In line with duty: you did the right thing, for whatever reason. From duty: you did it because it was right.", "distinction"],
+      ["What does Kant mean by an inclination?", "Something you feel drawn to do, such as from liking, fear, hope of gain or sympathy."],
+      ["Why does Kant give no moral worth to helping only because you enjoy it?", "The feeling led you to the right act by luck. On another day it might not, or might lead you wrong."]],
+    links: [{ to: "good-will", type: "tests for" }, { to: "habituation", type: "contrasts with" }, { to: "friendship-of-virtue", type: "sits uneasily with" }] });
+  R("good-will", {
+    evaluate: judge("Two neighbours try to help an old man with his garden. Ade means well, works hard all day, and pulls up the wrong plants by an honest mistake. Bix only wants to be seen helping. He does an hour, and it is done perfectly.",
+      "Whose help was better?",
+      "Picks one, and says what \"better\" is measuring here",
+      "Gives the best point for the other neighbour",
+      "Names a job where you would answer the other way") });
+  R("duty-and-inclination", {
+    explain: { q: "Explain to a friend how two people can do exactly the same right thing, and Kant think only one of them deserves moral credit." },
+    evaluate: judge("Rosa visits her grandmother every Sunday because she loves going. Her brother Teo finds the visits dull. He goes every Sunday too, because he thinks that he should. Their grandmother has noticed which of them looks at the clock.",
+      "Who deserves more credit?",
+      "Takes a side, and says what the credit is for",
+      "Gives the best point for the other one",
+      "Says what you would need to know about Rosa, or Teo, to change your mind") });
+  L({ id: "P1.13", n: 4, unit: "P1.U2", title: "The good will", kind: "explain",
+    can: "Say why Kant looks at the reason behind an act, and what he does and doesn't mean by duty.",
+    concepts: ["good-will", "duty-and-inclination"], main: "good-will", sittings: [2],
+    prompt: { q: "Explain to a friend what Kant means by a good will, and why he thinks that nothing else is always good." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "The shopkeeper counts the change back into a five-year-old's hand, right to the last penny. \"There's an honest man,\" says Ren. \"I asked him about it once,\" says Kurenai. \"He said, 'Parents talk.'\" Ren looks back at the shop. \"…It's still the right change.\"" },
+        { vote: { q: "Does the shopkeeper deserve moral credit?", options: ["Yes: the child got the right change", "A little: he could have cheated", "None: he did it for himself"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "What is good, whatever happens?" },
+        { p: "Bentham looks at what an act leads to. Immanuel Kant (1724–1804), a German philosopher, looks the other way: at what the act comes from." },
+        { callout: { t: "How his book begins", body: "\"Nothing can possibly be conceived in the world, or even out of it, which can be called good, without qualification, except a good will.\" (Kant, Groundwork of the Metaphysics of Morals, 1785, section 1, trans. T. K. Abbott)" } },
+        { p: "\"Without qualification\" means with no \"but it depends\". Try some other good things:" },
+        { table: { head: ["Good thing", "Is it always good?"], rows: [["Cleverness", "Not in a swindler"], ["Courage", "Not in a bully"], ["A cool head", "Not in a villain: Kant's own example"], ["Money, power, health", "They can make a person proud and careless of others"], ["Happiness", "Not when it is a cheat enjoying his winnings"], ["A good will", "Yes: it is what puts the others to good use"]] } },
+        { list: ["A good will is set on doing what is right, because it is right.", "It isn't a kind nature, or vaguely meaning well. Kant asks for every effort you can make, not a mere wish.", "If you try your hardest and still fail, the good will keeps its worth. It would shine \"like a jewel\", he says, \"by its own light\" (the same section)."] },
+        { concepts: ["good-will", "duty-and-inclination"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The same change, three reasons" },
+        { p: "Kant uses a shopkeeper too. Three of them give a child the right change. Only the reason is different." },
+        { table: { head: ["Because…", "What moves him", "Moral worth, for Kant"], rows: [["\"Parents talk.\"", "His own gain", "None"], ["\"I'm so fond of children.\"", "Inclination: a feeling he happens to have", "None, though it is nice of him"], ["\"It's her money.\"", "Duty: it is right", "Yes"]] } },
+        { list: ["All three acted in line with duty. Only the third acted from duty.", "Now take the reason away. Parents stop talking, or this child is a rude one. Who still gives the right change?"] },
+        { h: "The hard example" },
+        { p: "Somebody helps others because it gives him joy. Kant calls that amiable. Then a sorrow of his own fills his mind, and all the feeling goes. He sees a person who needs help, feels nothing, and helps, because he should." },
+        { callout: { t: "Kant's verdict", body: "\"then first has his action its genuine moral worth.\" (Kant, Groundwork, 1785, section 1, trans. T. K. Abbott)" } },
+        { p: "Why? A kind feeling can point the wrong way. It can make you cover up for a friend who cheats. When it does point the right way, that is partly luck." },
+        { h: "Do people care about motives?" },
+        { evidence: { tag: "robust", t: "Good done for gain can count against you", body: "People read about a shop owner who spent millions to improve his company's name. When the money went to a children's hospital, they liked him less than when it went on advertising. If they were reminded that he could have bought adverts instead, it was the other way round. A larger repeat of two of the original experiments, planned in public beforehand, found the same. These were made-up stories, judged online. They show how we judge, not whether we are right to.", src: "Newman & Cain 2014; repeated by Alcala and others 2022" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The friend at your bedside" },
+        { p: "You are in hospital. A friend comes to see you, and you thank her. \"Not at all,\" she says. \"It was my duty.\" Something has gone wrong. You wanted her to come because she likes you (Michael Stocker, 1976)." },
+        { list: ["Aristotle would agree. For him, a good person enjoys acting well. Having to force yourself is a sign that you aren't there yet.", "So is Kant praising the wrong person?"] },
+        { h: "What Kant didn't say" },
+        { list: ["He didn't say that feelings spoil an act, or that you should be cold. You can love your friend and also be someone who would have come anyway.", "The sad helper is a test case. With the feeling gone, we can see what else was there.", "Some of his defenders put it like this: let affection bring you to the hospital, and let duty be what stops you from missing the visit you promised."] },
+        { h: "\"But look what happened!\"" },
+        { p: "Someone with a splendid will and poor judgement can do a lot of harm. The people harmed may not care how it shone. Bentham's side would say: praise good motives by all means, because they usually lead to good results. Kant's side answers that results are partly luck, and that you can only answer for what you set out to do." },
+        { callout: { t: "Two questions, not one", body: "\"Was that the right thing to do?\" and \"Does she deserve credit for it?\" can have different answers. The shopkeeper did the right thing. Most of this argument is about the second question." } },
+        { p: "There is a gap left. A good will does what is right because it is right. But how does it know what is right? That is P1.14." }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Why does Kant say that courage isn't good without qualification?", options: ["It is much rarer than people think it is", "It can be put to a bad use", "It is a feeling, and feelings are bad"], a: 1,
+        why: ["How rare it is has nothing to do with it.", "A brave thief is worse than a timid one. What makes courage good is the will behind it.", "He doesn't think that feelings are bad. He says that they aren't what gives an act its moral worth."] },
+      { q: "What does it mean to act from duty, and not only in line with it?", options: ["To do it although you hate every minute", "To do it because somebody has ordered you to", "To do it because it is right"], a: 2,
+        why: ["Hating it isn't required. It only makes the reason easier to see.", "An order isn't yet a reason of the right kind. You would still have to ask whether you should obey.", "The reason is that it is right. The act itself may look just the same as anyone else's."] },
+      { q: "Apply · Ines runs all the way to give a stranger his lost ticket. She arrives a minute after his train has gone. What would Kant say about her act?", options: ["Its worth is undimmed by the failure", "It would have had worth if she had been in time", "It was worth a little, for the exercise"], a: 0, apply: true, concept: "good-will",
+        why: ["If she did it because it was right, and did all she could, missing the train takes nothing away.", "That puts the worth in the result, which is Bentham's place for it, not Kant's.", "She didn't run for the exercise. And any good that came of the run would be one more result."] },
+      { q: "Apply · Jonah gives blood because he likes the free biscuits, and says so. Which of these fits Kant's view?", options: ["It is wrong, because he gets something out of it", "It has moral worth, since it helps someone", "It is right, but has no moral worth"], a: 2, apply: true, concept: "duty-and-inclination",
+        why: ["Kant doesn't call it wrong. Giving blood is a good thing to do, biscuits or no biscuits.", "Helping makes it a good thing to have done. For Kant, credit depends on the reason.", "The act is in line with duty. But if the biscuits ran out, so might Jonah."] },
+      { q: "Apply · Lena loves helping her little brother to read. One evening she is tired and cross, and would much rather not. She had said that she would, so she does. What does that evening show, on Kant's view?", options: ["That she never really enjoyed doing it at all", "That she had more than a feeling to go on", "That the other evenings were worth nothing"], a: 1, apply: true, concept: "duty-and-inclination",
+        why: ["One bad evening says nothing about the others. She may enjoy it again tomorrow.", "The feeling was gone, and she still came. That is the point of Kant's sad helper.", "The feeling doesn't spoil those evenings. They just don't let us see what else was there."] }
+    ],
+    stories: "Take away your hero's reasons one at a time: the reward, the praise, the person they were trying to impress. If they still walk back into the fire, your reader knows who they are. If they stop, that is a story too.",
+    ref: "Kant: only a good will is good in every situation. It does what is right because it is right, and its worth doesn't depend on success. In line with duty is not the same as from duty. Inclination isn't bad. It just can't be relied on.",
+    dialogue: { id: "P1.13", title: "Parents talk", start: "a",
+      nodes: {
+        a: q("ren", "thinking", "The child got the right change. Why should I care what the shopkeeper was thinking?", [
+          c("Because he'd cheat if it paid.", ["cheat", "paid", "if it"], "b1", "You told Ren that the reason shows what the shopkeeper would do next time."),
+          c("You shouldn't. The change was right.", ["shouldnt", "right", "change was"], "b2", "You said that the right change was all that mattered."),
+          c("Because it tells you who he is.", ["who he", "tells", "person"], "b1", "You said that the reason tells you what kind of person he is.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("ren", "sceptical", "His brother runs the other shop. He's honest because he adores children. Surely that's better?", [
+          c("Kinder. But what about rude children?", ["kinder", "rude", "but"], "c", "You asked what his kindness would do when the feeling ran out."),
+          c("Yes. I'd rather have warmth than duty.", ["warmth", "rather", "yes"], "c", "You put warmth above duty.")],
+          c("", [], "c", "You compared the two brothers.")),
+        b2: q("kurenai", "curious", "Then would you leave him alone with the till, and nobody to talk?", [
+          c("No. I see: his reason matters after all.", ["no", "reason", "matters"], "c", "You found that you cared about his reason after all."),
+          c("Yes, if there were a camera.", ["camera", "yes"], "c", "You trusted the camera, not the man.")],
+          c("", [], "c", "You thought about trusting him with the till.")),
+        c: q("kurenai", "thinking", "Two friends come to see you when you are ill. One came because she wanted to. One didn't feel like it, and came all the same. Whose visit means more?", [
+          c("The one who wanted to come.", ["wanted", "want"], "e1", "You chose the friend who wanted to come."),
+          c("The one who came all the same.", ["all the same", "anyway", "didnt feel"], "e2", "You chose the friend who came without feeling like it."),
+          c("I'd like a friend who is both.", ["both", "like a"], "e3", "You wanted a friend with the feeling and the will.")],
+          c("", [], "e3", "You weighed the two visits.")),
+        e1: end("ren", "pleased", "Same here. Although I'd remember the other one the next time I moved house."),
+        e2: end("kurenai", "pleased", "Kant would shake your hand. Just don't tell her that you think she didn't want to come."),
+        e3: end("kurenai", "pleased", "I think Kant would let you have her. The feeling brings her most days. The will brings her on the rest.")
       } }
   });
   M.spine();
