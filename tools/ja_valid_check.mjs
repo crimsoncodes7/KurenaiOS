@@ -111,7 +111,7 @@ eq("adj in kana", A("takai", "past", "takakattadesu").verdict, "accepted");
 eq("adj formal negative", A("takai", "neg", "高くありません").verdict, "accepted");
 eq("adj formal negative na", A("shizuka", "neg", "しずかではありません").verdict, "accepted");
 for (const [d, t, a, code] of [["takai", "neg", "高いじゃないです", "adj-noun-rule"], ["takai", "past", "takaideshita", "adj-noun-rule"], ["takai", "past", "高かったでした", "adj-double-past"],
-  ["takai", "pastneg", "高くないでした", "adj-double-past"], ["ii", "neg", "いくないです", "ii"], ["ii", "past", "いかったです", "ii"], ["ii", "pastneg", "いくなかったです", "ii"],
+  ["takai", "pastneg", "高くないでした", "adj-double-past"], ["takai", "neg", "高いくないです", "i-kept"], ["takai", "past", "takaikattadesu", "i-kept"], ["ii", "neg", "いくないです", "ii"], ["ii", "past", "いかったです", "ii"], ["ii", "pastneg", "いくなかったです", "ii"],
   ["kirei", "neg", "きれくないです", "na-as-i"], ["shizuka", "past", "しずかかったです", "na-as-i"], ["shizuka", "attr", "しずか", "attr-na"], ["takai", "attr", "高いな", "attr-na"], ["takai", "neg", "高くなかったです", "target"]])
   eq("adj slip " + a, (A(d, t, a).diagnosis || {}).code, code);
 // no known slip is ever a right answer

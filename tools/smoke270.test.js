@@ -50,6 +50,20 @@ step("A · a form to pick: four options, one right, a slip told why", () => {
   host.remove();
 });
 
+step("A2 · a wrong option is a form already taught, while there are enough", () => {
+  const J = app.window.KOS_JA, ks = Object.keys(J.ITEMS).filter((k) => /^g:/.test(k) && J.LESSONS["3.4"].items.concat(J.LESSONS["3.5"].items).includes(k) && (J.ITEMS[k].conj || []).some((c) => c.target === "neg"));
+  assert(ks.length === 2, "3.4 and 3.5 each teach a negative");
+  const today = K.srs.todayISO; let seen = 0;
+  ks.forEach((k) => { for (let d = 1; d <= 28; d++) {
+    K.srs.todayISO = () => "2027-02-" + String(d).padStart(2, "0");
+    const ex = K.jaRun.exercise(k + "|R");
+    if (ex.kind !== "form-pick") continue;
+    seen++; assert(!ex.options.some((o) => /かった|でした/.test(o)), k + " offers the past, which F5 teaches: " + ex.options);
+  } });
+  K.srs.todayISO = today;
+  assert(seen > 4, "the forms were asked");
+});
+
 step("B · a form to type: right in romaji, a slip explained", () => {
   const t = app.window.KOS_JA.author.form(KAKU, "tekudasai", "Please write it.", "{書|か}く");
   const type = (v) => {

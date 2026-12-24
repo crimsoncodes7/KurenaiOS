@@ -100,6 +100,7 @@
       if (v.ii) add(T[1], "ii", "いい is the exception: its other forms come from よい, so いい → " + want + ".", 1);
       add({ neg: "じゃないです", past: "でした", pastneg: "じゃなかったです" }[target], "adj-noun-rule",
         "That is the rule for nouns and な-adjectives. An い-adjective changes its own ending: " + v.dict + " → " + want + ".");
+      add(T[1], "i-kept", "The last い goes before the ending: " + v.dict + " → " + want + ".");
       if (target === "past") add("かったでした", "adj-double-past", "The past is already in かった, so です stays as it is: " + want + ".", 1);
       if (target === "pastneg") add("くないでした", "adj-double-past", "Put ない into the past, not です: くない → くなかった, so " + want + ".", 1);
     }

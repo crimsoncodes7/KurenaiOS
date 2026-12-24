@@ -422,6 +422,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-art-wait { display: grid; place-items: center; background: var(--s2); color: var(--muted); }
 .k-ja-manga { position: relative; margin: 0; inline-size: 100%; aspect-ratio: var(--ar); overflow: hidden; container-type: inline-size; background: var(--ja-paper); border: var(--ja-manga-border) solid var(--ja-paper-ink); border-radius: var(--r-2); }
 .k-ja-manga-art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+.k-ja-manga-art.k-ja-art-wait { place-items: end center; padding-block-end: var(--sp-12); }   /* clear of the balloons */
 .k-ja-manga-balloons { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
 .k-ja-manga-stroke > * { fill: var(--ja-paper-ink); stroke: var(--ja-paper-ink); stroke-width: var(--ja-manga-stroke); }
 .k-ja-manga-fill > * { fill: var(--ja-paper); stroke: none; }

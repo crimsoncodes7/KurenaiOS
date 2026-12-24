@@ -58,13 +58,25 @@
   /* a form to recognise: the right one among the slips the engine knows (KOS.jaConj.mistakes), so
      every wrong option comes with its reason */
   function formPick(key, it, t, h) {
-    var want = KOS.jaConj.conj(t.verb, t.target).surface, also = KOS.jaConj.also(t.verb, t.target), seen = [want], slips = [], others = [];
+    var want = KOS.jaConj.conj(t.verb, t.target).surface, also = KOS.jaConj.also(t.verb, t.target), seen = [want], slips = [], others = [], later = [], met = formsMet(key);
     KOS.jaConj.mistakes(t.verb, t.target).forEach(function (m) {
       var f = m.form.surface;
       if (!f || seen.indexOf(f) >= 0 || also.indexOf(f) >= 0) return;
-      seen.push(f); (m.code === "target" ? others : slips).push(f);
+      seen.push(f); (m.code !== "target" ? slips : met[m.target] ? others : later).push(f);
     });
-    return { key: key, kind: "form-pick", skill: "R", item: it, t: t, options: shuffle([want].concat(slips.slice(0, 3), shuffle(others, h)).slice(0, 4), h >>> 1), family: "the right form" };
+    return { key: key, kind: "form-pick", skill: "R", item: it, t: t, options: shuffle([want].concat(slips.slice(0, 3), shuffle(others, h), shuffle(later, h)).slice(0, 4), h >>> 1), family: "the right form" };
+  }
+  /* the forms taught by the end of this point's lesson: another form is offered from these first */
+  function formsMet(key) {
+    var met = { desu: 1, masu: 1 }, here = false;
+    (window.KOS_JA.STAGES || []).forEach(function (st) { st.units.forEach(function (u) { u.lessons.forEach(function (id) {
+      if (here) return;
+      KOS.ja.lesson(id).items.forEach(function (k) {
+        if (k === key) here = true;
+        ((KOS.ja.item(k) || {}).conj || []).forEach(function (c) { met[c.target] = 1; });
+      });
+    }); }); });
+    return met;
   }
   /* typed romaji spells a particle as it sounds (wa, o, e); where the answer has わ/お/え and the
      target has the particle は/を/へ in the same place — never at the start of the sentence or
