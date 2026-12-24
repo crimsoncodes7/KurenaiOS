@@ -85,6 +85,9 @@ A topic that is there already is not a fault in the program. It is an answer.
 
 - `Planner.Core` has a public `Result<T>` with `bool IsOk`, `T Value` and
   `string Error`.
+  D4.9 wrote it as two records, `Ok` and `No`. The tests here need names to ask
+  for: one class with all three will do, and so will D4.9's records with these
+  added (`Error` for its `Why`).
 - `StudyPlanner`'s three methods return one:
 
 ```csharp
