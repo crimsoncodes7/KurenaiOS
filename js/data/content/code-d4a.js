@@ -1432,7 +1432,7 @@ class VendorClient
 }`),
       { ul: [
         "Without this, every caller would `catch (VendorFault)`, and the package would be everywhere again.",
-        "Pass the original as the **inner exception**, so its message and its stack trace are not lost (6.5)."
+        "Pass the original as the **inner exception**, so its message and its stack trace are not lost (6.4)."
       ] },
       { h: "A stand-in for a test" },
       run("fake", "an interface of your own is easy to pretend", C`Console.WriteLine(Heating.ShouldRun(new Fixed(14.0), 18));
@@ -1569,7 +1569,7 @@ class OldSensor { public int ReadTenthsF(int channel) => 680; }`),
       ] },
       page("Connections"),
       { ul: [
-        "**Back:** 8.11 has-a; 10.9 interface segregation and dependency inversion; 6.5 wrapping an exception.",
+        "**Back:** 8.11 has-a; 10.9 interface segregation and dependency inversion; 6.4 wrapping an exception.",
         "**Next:** D4.4 a decorator also holds an object, but keeps the **same** interface; D4.8 a repository is an adapter round a store.",
         "**Elsewhere:** 11.9 downloads from a fake server through an interface of its own; T3.1 puts one small interface in front of an AI service.",
         "**AQA:** 4.1.2.3 *program to interfaces, not implementation*; abstraction, 4.4.1."
@@ -1765,7 +1765,7 @@ interface IThermometer { string Name { get; } double? Celsius { get; } }
 class TenthsSensor(int raw) { public int ReadTenthsF() => raw; }
 class TextFeed(string text) { public string Latest() => text; }` },
     "D4.3-bank": { lesson: "D4.3", title: "An adapter for the old bank", tier: "core", minutes: 25, concepts: ["adapter-edge", "adapter-seam"],
-      statement: ["The starter's `Shop` is finished. It pays through `IPayments`, which speaks in whole pence and four plain answers. `OldBank` comes from a package: it wants pounds and pence apart, answers with a code (`0` paid, `1` not enough money, `2` no such account), and throws `TimeoutException` when its line is down. Change neither.", "Write the adapter and the last lines. Read lines of an account and an amount in pence until the input ends, let the shop sell each time, and print what it says. An amount of 0 or less is `Refused` and never reaches the bank. No exception from the bank may reach the shop."],
+      statement: ["The starter's `Shop` is finished. It pays through `IPayments`, which speaks in whole pence and four plain answers. `OldBank` comes from a package: it wants pounds and pence apart, answers with a code (`0` paid, `1` not enough money, `2` no such account), and throws `TimeoutException` when its line is down. Change neither.", "Write the adapter and the last lines. Read lines of an account and an amount in pence until the input ends, let the shop sell each time, and print what it says. An amount of 0 or less is `Refused` and never reaches the bank. The bank's `TimeoutException` must not reach the shop; catch that one, not every `Exception`."],
       starter: C`while (Console.ReadLine() is string line && line != "")
 {
     string[] p = line.Split(' ');
@@ -1804,7 +1804,7 @@ class OldBank
 `,
       examples: [{ stdin: "ada 650\nada 650\nzed 10\ndown 5", out: "ada: thank you\nada: card refused\nzed: who are you?\ndown: please try later" }],
       hidden: [{ stdin: "kai 250\nkai 1", out: "kai: thank you\nkai: card refused" }, { stdin: "ada 0\nada -200\nada 999\nada 1", out: "ada: card refused\nada: card refused\nada: thank you\nada: thank you" }],
-      rules: [uses(/class\s+\w+[^{]*:\s*IPayments/, "Write a class that implements IPayments.", "adapter"), uses(/\/\s*100\b/, "The bank wants pounds apart: pence / 100.", "split"), noUse(/catch\s*(\(\s*Exception\b|\{)/, "Catch the TimeoutException you know about, not every Exception.")],
+      rules: [uses(/class\s+\w+[^{]*:\s*IPayments/, "Write a class that implements IPayments.", "adapter"), noUse(/catch\s*(\(\s*Exception\b[^)]*\)(?!\s*when)|\{)/, "Catch the TimeoutException you know about, not every Exception.")],
       hints: ["class BankPayments(OldBank bank) : IPayments. Build one bank, one adapter and one shop, before the loop.", "bank.DO_PAY(pence / 100, pence % 100, account) switch { 0 => Payment.Paid, 1 => Payment.Refused, _ => Payment.NoAccount }", "Put that in a try, with catch (TimeoutException) { return Payment.TryLater; }, and check pence <= 0 before it."],
       answer: C`var shop = new Shop(new BankPayments(new OldBank()));
 while (Console.ReadLine() is string line && line != "")
