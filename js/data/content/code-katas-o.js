@@ -1128,6 +1128,650 @@ static class Sequences
             if (recent.Count == size) yield return recent.ToArray();
         }
     }
+}` },
+
+    /* ================================================================
+       Unit 11 · Async, events and I/O (delays differ by 100 ms or more
+       wherever the order of finishing shows)
+       ================================================================ */
+    "k-u11-ring": { unit: "U11", lesson: "11.1", kind: "algorithm", title: "A log that never fills up", tier: "stretch", minutes: 35,
+      concepts: ["binary-files", "streams"], requires: ["modulo", "using-dispose"],
+      statement: ["A weather station on a hill has room for only a small file, so once the file holds N readings each new one is written over the oldest. The first line is N (1 or more). Then comes one reading a line until the end, a whole number that may be below zero:", { ol: [
+        "Make the binary file `log.bin`. It starts with an `int`, the number of readings EVER logged, and after it come the slots, one `int` each. The first reading goes into slot 0, the next into slot 1, and after slot N - 1 comes slot 0 again.",
+        "Log the readings one at a time: move to the reading's slot and write it, then move to the start and write the new count. Do not write the whole file again.",
+        "Then read the file back. Print `kept K of T: …`, the readings still in the file from the oldest to the newest, separated by spaces. T is the number ever logged.",
+        "Print `slots: …`, the same readings in the order they lie in the file, and `file B bytes`. When nothing was logged, both lists are the word `none`, and the file holds only its count."
+      ] }],
+      starter: `int size = int.Parse(Console.ReadLine() ?? "1");
+using (var file = File.Create("log.bin"))
+{
+    using var writer = new BinaryWriter(file);
+}
+`,
+      examples: [{ stdin: "4\n11\n12\n13\n14\n15\n16", out: "kept 4 of 6: 13 14 15 16\nslots: 15 16 13 14\nfile 20 bytes" }, { stdin: "5\n8\n-2\n0", out: "kept 3 of 3: 8 -2 0\nslots: 8 -2 0\nfile 16 bytes" }],
+      hidden: [{ stdin: "3", out: "kept 0 of 0: none\nslots: none\nfile 4 bytes" }, { stdin: "1\n7\n9\n4", out: "kept 1 of 3: 4\nslots: 4\nfile 8 bytes" }, { stdin: "3\n5\n6\n7", out: "kept 3 of 3: 5 6 7\nslots: 5 6 7\nfile 16 bytes" }, { stdin: "3\n1\n2\n3\n4", out: "kept 3 of 4: 2 3 4\nslots: 4 2 3\nfile 16 bytes" }, { stdin: "2\n300\n-300\n70000\n-70000\n5\n6\n7", out: "kept 2 of 7: 6 7\nslots: 7 6\nfile 12 bytes" }],
+      rules: [uses(/\bBinaryWriter\b/, "Write the file with a BinaryWriter.", "writer"), uses(/\bBinaryReader\b/, "Read it back with a BinaryReader.", "reader"), uses(/\.\s*Position\b|\.\s*Seek\s*\(/, "Move to a slot with Position or Seek.", "position")],
+      hints: ["An int is 4 bytes, so slot s starts at byte 4 + 4 * s: the count comes first. Reading number k, counting from 0, goes into slot k % N.",
+        "Setting file.Position before writer.Write(x) decides where the 4 bytes land. While the file is still filling, writing at its end makes it longer; after that it stays the same length.",
+        "The file holds kept = Math.Min(count, N) readings, and the oldest is number count - kept. So go i = count - kept up to count - 1 and read slot i % N each time: file.Position = 4 + 4 * (i % size); reader.ReadInt32()."],
+      answer: `int size = int.Parse(Console.ReadLine() ?? "1");
+using (var file = File.Create("log.bin"))
+using (var writer = new BinaryWriter(file))
+{
+    int logged = 0;
+    writer.Write(logged);
+    string? line;
+    while ((line = Console.ReadLine()) is not null && line != "")
+    {
+        file.Position = 4 + 4 * (logged % size);
+        writer.Write(int.Parse(line));
+        logged++;
+        file.Position = 0;
+        writer.Write(logged);
+    }
+}
+
+using (var file = File.OpenRead("log.bin"))
+using (var reader = new BinaryReader(file))
+{
+    int count = reader.ReadInt32();
+    int kept = Math.Min(count, size);
+    var inFile = new List<int>();
+    for (int slot = 0; slot < kept; slot++) inFile.Add(reader.ReadInt32());
+    var oldestFirst = new List<int>();
+    for (int i = count - kept; i < count; i++)
+    {
+        file.Position = 4 + 4 * (i % size);
+        oldestFirst.Add(reader.ReadInt32());
+    }
+    Console.WriteLine($"kept {kept} of {count}: {Show(oldestFirst)}");
+    Console.WriteLine($"slots: {Show(inFile)}");
+    Console.WriteLine($"file {file.Length} bytes");
+}
+
+static string Show(List<int> xs) => xs.Count == 0 ? "none" : string.Join(" ", xs);` },
+
+    "k-u11-two-phones": { unit: "U11", lesson: "11.2", kind: "algorithm", title: "Two phones, one shopping list", tier: "core", minutes: 30,
+      concepts: ["json", "linq-group"], requires: ["records", "try-catch", "read-file"],
+      fs: { "phone-a.json": "[{\"Item\":\"milk\",\"Quantity\":2,\"Edited\":10},{\"Item\":\"eggs\",\"Quantity\":6,\"Edited\":12}]", "phone-b.json": "[{\"Item\":\"milk\",\"Quantity\":0,\"Edited\":15},{\"Item\":\"bread\",\"Quantity\":1,\"Edited\":3}]" },
+      statement: ["Two people keep the same shopping list, each on a phone, and both change it while they are out of signal. `phone-a.json` and `phone-b.json` each hold a list of `record Entry(string Item, int Quantity, int Edited)`, where Edited is the minute of the last change and a Quantity of 0 means the item is ticked off. An item is on one phone's list at most once. Merge the lists:", { ol: [
+        "Read both files, phone-a first. For a file that is not there print `FILE: missing`, and for one that is not valid JSON print `FILE: not JSON`. Either way, go on as if that phone's list were empty.",
+        "For an item on both phones keep the entry edited LAST. If both were edited in the same minute, keep the larger quantity.",
+        "Save every merged entry, the ones ticked off too, to `list.json`, with the items in ordinal order. Use the default options, so the file is one line. Then read the file back and print its text.",
+        "Print `to buy: bread x 1, eggs x 6`, leaving out what is ticked off, or `to buy: nothing`."
+      ] }],
+      starter: `using System.Text.Json;
+
+var merged = new List<Entry>();
+
+record Entry(string Item, int Quantity, int Edited);
+`,
+      examples: [{ stdin: "", out: "[{\"Item\":\"bread\",\"Quantity\":1,\"Edited\":3},{\"Item\":\"eggs\",\"Quantity\":6,\"Edited\":12},{\"Item\":\"milk\",\"Quantity\":0,\"Edited\":15}]\nto buy: bread x 1, eggs x 6" }, { stdin: "", fs: { "phone-a.json": "[{\"Item\":\"tea\",\"Quantity\":1,\"Edited\":5}]" }, out: "phone-b.json: missing\n[{\"Item\":\"tea\",\"Quantity\":1,\"Edited\":5}]\nto buy: tea x 1" }],
+      hidden: [{ stdin: "", fs: {}, out: "phone-a.json: missing\nphone-b.json: missing\n[]\nto buy: nothing" }, { stdin: "", fs: { "phone-a.json": "[{\"Item\":\"rice\",\"Quantity\":1,", "phone-b.json": "[{\"Item\":\"rice\",\"Quantity\":3,\"Edited\":1},{\"Item\":\"Tea\",\"Quantity\":1,\"Edited\":1}]" }, out: "phone-a.json: not JSON\n[{\"Item\":\"Tea\",\"Quantity\":1,\"Edited\":1},{\"Item\":\"rice\",\"Quantity\":3,\"Edited\":1}]\nto buy: Tea x 1, rice x 3" }, { stdin: "", fs: { "phone-a.json": "[{\"Item\":\"jam\",\"Quantity\":2,\"Edited\":7},{\"Item\":\"figs\",\"Quantity\":0,\"Edited\":7},{\"Item\":\"soap\",\"Quantity\":5,\"Edited\":2}]", "phone-b.json": "[{\"Item\":\"soap\",\"Quantity\":1,\"Edited\":9},{\"Item\":\"figs\",\"Quantity\":4,\"Edited\":7},{\"Item\":\"jam\",\"Quantity\":1,\"Edited\":7}]" }, out: "[{\"Item\":\"figs\",\"Quantity\":4,\"Edited\":7},{\"Item\":\"jam\",\"Quantity\":2,\"Edited\":7},{\"Item\":\"soap\",\"Quantity\":1,\"Edited\":9}]\nto buy: figs x 4, jam x 2, soap x 1" }, { stdin: "", fs: { "phone-a.json": "[]", "phone-b.json": "[{\"Item\":\"salt\",\"Quantity\":0,\"Edited\":30}]" }, out: "[{\"Item\":\"salt\",\"Quantity\":0,\"Edited\":30}]\nto buy: nothing" }, { stdin: "", fs: { "phone-a.json": "[{\"Item\":\"peas\",\"Quantity\":2,\"Edited\":40}]", "phone-b.json": "[{\"Item\":\"peas\",\"Quantity\":0,\"Edited\":39}]" }, out: "[{\"Item\":\"peas\",\"Quantity\":2,\"Edited\":40}]\nto buy: peas x 2" }],
+      rules: [uses(/\bJsonSerializer\s*\.\s*Deserialize\b/, "Read the lists with JsonSerializer.Deserialize.", "deserialize"), uses(/\bJsonSerializer\s*\.\s*Serialize\b/, "Write the merged list with JsonSerializer.Serialize.", "serialize")],
+      hints: ["Write one method that reads a phone's file and returns a List<Entry>. The two things that can go wrong are two different exceptions, FileNotFoundException and JsonException, and after either one the method returns an empty list.",
+        "Put the two lists after each other with Concat and group them by Item. A group holds one entry or two, and you keep one of them.",
+        "The entry to keep is g.OrderByDescending(e => e.Edited).ThenByDescending(e => e.Quantity).First(). Then .OrderBy(e => e.Item, StringComparer.Ordinal).ToList() is what you serialise."],
+      answer: `using System.Text.Json;
+
+var merged = Read("phone-a.json").Concat(Read("phone-b.json"))
+    .GroupBy(e => e.Item)
+    .Select(g => g.OrderByDescending(e => e.Edited).ThenByDescending(e => e.Quantity).First())
+    .OrderBy(e => e.Item, StringComparer.Ordinal)
+    .ToList();
+File.WriteAllText("list.json", JsonSerializer.Serialize(merged));
+Console.WriteLine(File.ReadAllText("list.json"));
+
+var toBuy = merged.Where(e => e.Quantity > 0).Select(e => $"{e.Item} x {e.Quantity}").ToList();
+Console.WriteLine($"to buy: {(toBuy.Count == 0 ? "nothing" : string.Join(", ", toBuy))}");
+
+static List<Entry> Read(string path)
+{
+    try
+    {
+        return JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(path)) ?? new List<Entry>();
+    }
+    catch (FileNotFoundException) { Console.WriteLine($"{path}: missing"); }
+    catch (JsonException) { Console.WriteLine($"{path}: not JSON"); }
+    return new List<Entry>();
+}
+
+record Entry(string Item, int Quantity, int Edited);` },
+
+    "k-u11-table": { unit: "U11", lesson: "11.7", kind: "algorithm", title: "A table for tonight", tier: "stretch", minutes: 35,
+      concepts: ["cancellation", "when-all"], requires: ["async-await"],
+      statement: ["You want a table for tonight and ask every restaurant at once. As soon as ONE says yes you stop asking the others, or you would end up with two tables. Each line until the end is `NAME MS ANSWER`: the answer, `yes` or `no`, comes after MS milliseconds. Every name is one word, and no two times are closer than 100:", { ol: [
+        "Write `static async Task<bool> AskAsync(int ms, bool free, CancellationToken token)`, which waits with `Task.Delay(ms, token)` and returns the answer. Start one for every restaurant before you wait for any of them.",
+        "Wait for the answers as they arrive. A `no` is not the end, but at the first `yes` cancel all the questions still open.",
+        "Then print one line for each restaurant, in the order of the input: `NAME: booked` for the first yes, `NAME: full` for a no that arrived before it, and `NAME: cancelled` for a question that was stopped.",
+        "Last print `table at NAME`, or `no table tonight` when nobody said yes."
+      ] }],
+      starter: `var asked = new List<(string Name, int Ms, bool Free)>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var p = line.Split(' ');
+    asked.Add((p[0], int.Parse(p[1]), p[2] == "yes"));
+}
+`,
+      examples: [{ stdin: "Olive 350 yes\nSpice 50 no\nHarbour 200 yes", out: "Olive: cancelled\nSpice: full\nHarbour: booked\ntable at Harbour" }, { stdin: "Olive 150 no\nSpice 20 no", out: "Olive: full\nSpice: full\nno table tonight" }],
+      hidden: [{ stdin: "", out: "no table tonight" }, { stdin: "Nonna 40 yes", out: "Nonna: booked\ntable at Nonna" }, { stdin: "A 300 no\nB 30 yes\nC 160 yes", out: "A: cancelled\nB: booked\nC: cancelled\ntable at B" }, { stdin: "A 30 no\nB 160 no\nC 290 yes\nD 420 no", out: "A: full\nB: full\nC: booked\nD: cancelled\ntable at C" }],
+      rules: [uses(/\bTask\s*\.\s*WhenAny\b/, "Wait for the next answer with Task.WhenAny.", "when-any"), uses(/\.\s*Cancel(?:Async)?\s*\(/, "Stop the open questions with Cancel().", "cancel"), uses(/\bTask\s*\.\s*Delay\s*\([^;]*,\s*\w[^;]*\)/, "Pass the token to Task.Delay.", "token"), bans(/\.\s*(?:Wait|GetResult)\s*\(/, "Do not block: no Wait() and no GetResult().", "no-block")],
+      hints: ["Keep the tasks twice: an array in the order of the input for the last lines, and a List of those still open. Task.WhenAny(open) gives the next one to finish; take it out of the list.",
+        "One CancellationTokenSource is enough: every AskAsync gets its Token. When a task's answer is true, remember that task, call Cancel() and leave the loop.",
+        "At the end tasks[i] == winner is booked, a cancelled task has IsCanceled true, and the rest are full. First let the cancelled ones finish: try { await Task.WhenAll(tasks); } catch (OperationCanceledException) { }"],
+      answer: `var asked = new List<(string Name, int Ms, bool Free)>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var p = line.Split(' ');
+    asked.Add((p[0], int.Parse(p[1]), p[2] == "yes"));
+}
+
+using var cts = new CancellationTokenSource();
+Task<bool>[] tasks = asked.Select(a => AskAsync(a.Ms, a.Free, cts.Token)).ToArray();
+var open = tasks.ToList();
+Task<bool>? winner = null;
+while (open.Count > 0 && winner is null)
+{
+    var answered = await Task.WhenAny(open);
+    open.Remove(answered);
+    if (await answered)
+    {
+        winner = answered;
+        cts.Cancel();
+    }
+}
+try { await Task.WhenAll(tasks); }
+catch (OperationCanceledException) { }
+
+string table = "no table tonight";
+for (int i = 0; i < tasks.Length; i++)
+{
+    if (tasks[i] == winner)
+    {
+        table = $"table at {asked[i].Name}";
+        Console.WriteLine($"{asked[i].Name}: booked");
+    }
+    else Console.WriteLine($"{asked[i].Name}: {(tasks[i].IsCanceled ? "cancelled" : "full")}");
+}
+Console.WriteLine(table);
+
+static async Task<bool> AskAsync(int ms, bool free, CancellationToken token)
+{
+    await Task.Delay(ms, token);
+    return free;
+}` },
+
+    "k-u11-stations": { unit: "U11", lesson: "11.8", kind: "refactor", title: "Do not queue for the weather", tier: "core", minutes: 25,
+      concepts: ["async-pitfalls", "when-all"], requires: ["async-await", "records"],
+      statement: ["A page shows the temperature at several weather stations. Each line is `STATION MS READING`: the station answers after MS milliseconds, with a whole number of degrees or with `down`, which makes the request fail. The starter prints the right page, but it asks one station, waits for it, and only then asks the next, so ten slow stations take ten times as long. Refactor it:", { ol: [
+        "Keep the output exactly the same: the stations in the order of the input, whichever answers first, and the FIRST of the warmest ones on a tie.",
+        "Start every request before you wait for any of them, and wait for them all together with `Task.WhenAll`.",
+        "One station that is down must not lose the others. Catch its exception in an async method of your own that handles one station.",
+        "No `async void`, no `.Wait()` and no `.Result`."
+      ] }],
+      starter: `var stations = new List<string[]>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") stations.Add(line.Split(' '));
+
+int answered = 0, down = 0, highest = 0;
+string warmest = "";
+foreach (string[] s in stations)
+{
+    try
+    {
+        int degrees = await FetchAsync(int.Parse(s[1]), s[2]);
+        Console.WriteLine($"{s[0]}: {degrees} degrees");
+        if (answered == 0 || degrees > highest)
+        {
+            highest = degrees;
+            warmest = s[0];
+        }
+        answered++;
+    }
+    catch (HttpRequestException)
+    {
+        Console.WriteLine($"{s[0]}: no answer");
+        down++;
+    }
+}
+Console.WriteLine(answered == 0 ? "no readings" : $"warmest {warmest}, {highest} degrees");
+Console.WriteLine($"{answered} answered, {down} down");
+
+static async Task<int> FetchAsync(int ms, string reading)
+{
+    await Task.Delay(ms);
+    if (reading == "down") throw new HttpRequestException("503");
+    return int.Parse(reading);
+}
+`,
+      examples: [{ stdin: "Leeds 240 11\nHull 20 down\nYork 130 14", out: "Leeds: 11 degrees\nHull: no answer\nYork: 14 degrees\nwarmest York, 14 degrees\n2 answered, 1 down" }, { stdin: "Wick 30 -4\nOban 150 -4", out: "Wick: -4 degrees\nOban: -4 degrees\nwarmest Wick, -4 degrees\n2 answered, 0 down" }],
+      hidden: [{ stdin: "", out: "no readings\n0 answered, 0 down" }, { stdin: "Ayr 120 down\nEly 10 down", out: "Ayr: no answer\nEly: no answer\nno readings\n0 answered, 2 down" }, { stdin: "Bath 330 9\nDeal 220 12\nLooe 110 12\nRhyl 5 3", out: "Bath: 9 degrees\nDeal: 12 degrees\nLooe: 12 degrees\nRhyl: 3 degrees\nwarmest Deal, 12 degrees\n4 answered, 0 down" }, { stdin: "Alness 10 down\nKeld 120 -9\nTain 230 -7", out: "Alness: no answer\nKeld: -9 degrees\nTain: -7 degrees\nwarmest Tain, -7 degrees\n2 answered, 1 down" }],
+      rules: [uses(/\bTask\s*\.\s*WhenAll\b/, "Wait for every request together with Task.WhenAll.", "when-all"), bans(/\basync\s+void\b/, "async Task, never async void.", "no-async-void"), bans(/\.\s*Result\b|\.\s*(?:Wait|GetResult)\s*\(/, "No .Result and no .Wait(): use what await gives back.", "no-block")],
+      hints: ["Give the outcome of one station a shape of its own, such as record Reading(string Station, int? Degrees), where null means no answer.",
+        "AskAsync(string[] s) awaits FetchAsync inside its own try and returns a Reading either way, so none of the tasks that WhenAll waits for ever fails.",
+        "Reading[] readings = await Task.WhenAll(stations.Select(AskAsync)); — the array is in the order of the input. Printing, counting and finding the warmest are then an ordinary loop with no await in it."],
+      answer: `var stations = new List<string[]>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "") stations.Add(line.Split(' '));
+
+Reading[] readings = await Task.WhenAll(stations.Select(AskAsync));
+foreach (var r in readings)
+    Console.WriteLine($"{r.Station}: {(r.Degrees is null ? "no answer" : $"{r.Degrees} degrees")}");
+
+var answered = readings.Where(r => r.Degrees is not null).ToList();
+var warmest = answered.MaxBy(r => r.Degrees);
+Console.WriteLine(warmest is null ? "no readings" : $"warmest {warmest.Station}, {warmest.Degrees} degrees");
+Console.WriteLine($"{answered.Count} answered, {readings.Length - answered.Count} down");
+
+static async Task<Reading> AskAsync(string[] s)
+{
+    try { return new Reading(s[0], await FetchAsync(int.Parse(s[1]), s[2])); }
+    catch (HttpRequestException) { return new Reading(s[0], null); }
+}
+
+static async Task<int> FetchAsync(int ms, string reading)
+{
+    await Task.Delay(ms);
+    if (reading == "down") throw new HttpRequestException("503");
+    return int.Parse(reading);
+}
+
+record Reading(string Station, int? Degrees);` },
+
+    /* ================================================================
+       Unit 12 · Data structures and algorithms (written by hand)
+       ================================================================ */
+    "k-u12-price-band": { unit: "U12", lesson: "12.3", kind: "refactor", title: "Sold for between", tier: "core", minutes: 25,
+      concepts: ["binary-search", "big-o"], requires: ["modulo"],
+      statement: ["An estate agent has the prices of every house sold in the county, in thousands of pounds, already sorted from low to high. The first line holds them all (it may be empty). Then each line until the end is a question, `LOW HIGH`, with LOW never above HIGH: how many houses sold for at least LOW and at most HIGH, and what was the cheapest of them? The starter reads every price for every question, which is O(n) each time, although the prices are sorted. Refactor it:", { ol: [
+        "Keep the output exactly the same.",
+        "Write `int FirstAtLeast(int[] prices, int target)`: a binary search for the index of the FIRST price that is `target` or more, or `prices.Length` when every price is lower. Several houses may have sold for the same price.",
+        "Answer each question from that method alone, in O(log n), with no loop over the prices.",
+        "Write the search by hand: no `BinarySearch` from the library, and no `Where` or `Count(…)`."
+      ] }],
+      starter: `int[] prices = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    int low = int.Parse(p[0]), high = int.Parse(p[1]);
+    int sold = 0, cheapest = 0;
+    foreach (int price in prices)
+    {
+        if (price < low || price > high) continue;
+        if (sold == 0) cheapest = price;
+        sold++;
+    }
+    Console.WriteLine(sold == 0 ? $"{low} to {high}: 0 sold" : $"{low} to {high}: {sold} sold, cheapest {cheapest}");
+}
+`,
+      examples: [{ stdin: "140 155 155 155 180 210 330\n150 200\n155 155\n215 300", out: "150 to 200: 4 sold, cheapest 155\n155 to 155: 3 sold, cheapest 155\n215 to 300: 0 sold" }, { stdin: "95\n0 94\n95 95\n96 500", out: "0 to 94: 0 sold\n95 to 95: 1 sold, cheapest 95\n96 to 500: 0 sold" }],
+      hidden: [{ stdin: "\n100 200", out: "100 to 200: 0 sold" }, { stdin: "120 120 120 120\n120 120\n0 119\n121 130\n0 999", out: "120 to 120: 4 sold, cheapest 120\n0 to 119: 0 sold\n121 to 130: 0 sold\n0 to 999: 4 sold, cheapest 120" }, { stdin: "100 200 300 400 500 600 700 800\n100 800\n101 799\n800 900\n0 100\n350 350\n400 500", out: "100 to 800: 8 sold, cheapest 100\n101 to 799: 6 sold, cheapest 200\n800 to 900: 1 sold, cheapest 800\n0 to 100: 1 sold, cheapest 100\n350 to 350: 0 sold\n400 to 500: 2 sold, cheapest 400" }, { stdin: "100 100 200 200 200 300 300\n100 200\n200 300\n150 299", out: "100 to 200: 5 sold, cheapest 100\n200 to 300: 5 sold, cheapest 200\n150 to 299: 3 sold, cheapest 200" }],
+      rules: [uses(/\bint\s+FirstAtLeast\s*\(/, "Write int FirstAtLeast(int[] prices, int target).", "method"),
+        uses(/\/\s*2\b|>>>?\s*1\b/, "Halve the part still to search at every step.", "halve"),
+        loops(3, "Read the questions and search by halving: no loop over all the prices."),
+        bans(/\bBinarySearch\s*\(\s*prices\b|\bArray\s*\.\s*(?:BinarySearch|FindIndex|FindAll|IndexOf)\b|\.\s*(?:Where|Count|TakeWhile|SkipWhile|First|FirstOrDefault|Any)\s*\(|\bforeach\b/, "Search by hand: no BinarySearch, no LINQ and no foreach over the prices.", "by-hand")],
+      hints: ["Keep two indexes: every price before lo is known to be too low, and every price from hi on is known to be high enough. Start with lo = 0 and hi = prices.Length, and stop when they meet.",
+        "Look at the middle price. If it is below target, the answer lies after it: lo = mid + 1. Otherwise mid may itself be the answer: hi = mid.",
+        "The band starts at from = FirstAtLeast(prices, low) and ends just before to = FirstAtLeast(prices, high + 1). So to - from houses sold, and when that is not 0 the cheapest is prices[from]."],
+      answer: `int[] prices = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    int low = int.Parse(p[0]), high = int.Parse(p[1]);
+    int from = FirstAtLeast(prices, low);
+    int sold = FirstAtLeast(prices, high + 1) - from;
+    Console.WriteLine(sold == 0 ? $"{low} to {high}: 0 sold" : $"{low} to {high}: {sold} sold, cheapest {prices[from]}");
+}
+
+static int FirstAtLeast(int[] prices, int target)
+{
+    int lo = 0, hi = prices.Length;
+    while (lo < hi)
+    {
+        int mid = lo + (hi - lo) / 2;
+        if (prices[mid] < target) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}` },
+
+    "k-u12-recent": { unit: "U12", lesson: "12.7", kind: "algorithm", title: "Recently opened", tier: "stretch", minutes: 35,
+      concepts: ["linked-list", "big-o"], requires: ["dictionary", "class-object"],
+      statement: ["An editor remembers the last N files you opened. Moving a file to the front of a `List` shifts all the others, which is O(n). With a doubly linked list of your own, and a `Dictionary` from each name to its node, every command is O(1). The first line is N (1 or more), then one command a line until the end:", { ol: [
+        "`open F` puts F at the front, or moves it there if it is already in the list. When that makes more than N files, the one opened longest ago drops out and the program prints `forgot G`, where G is its name.",
+        "`remove F` takes F out of the list and prints nothing, or prints `no F` when it is not there.",
+        "Each node knows the next node and the one before it. `open` and `remove` change those links and never walk the list, so the program needs only three loops: one to read and two to print.",
+        "At the end print `newest first: C, B, A` by following the links one way, and `oldest first: A, B, C` by following them the other way. For an empty list each prints `none`."
+      ] }],
+      starter: `int size = int.Parse(Console.ReadLine() ?? "1");
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class Node
+{
+    public string Name { get; }
+    public Node? Next, Previous;
+    public Node(string name) => Name = name;
+}
+`,
+      examples: [{ stdin: "3\nopen a.cs\nopen b.cs\nopen c.cs\nopen a.cs\nopen d.cs", out: "forgot b.cs\nnewest first: d.cs, a.cs, c.cs\noldest first: c.cs, a.cs, d.cs" }, { stdin: "2\nopen a.cs\nopen b.cs\nremove a.cs\nremove a.cs\nopen c.cs", out: "no a.cs\nnewest first: c.cs, b.cs\noldest first: b.cs, c.cs" }],
+      hidden: [{ stdin: "4", out: "newest first: none\noldest first: none" }, { stdin: "1\nopen a\nopen a\nopen b\nremove b\nopen c", out: "forgot a\nnewest first: c\noldest first: c" }, { stdin: "3\nopen a\nopen b\nopen c\nremove b\nopen a\nopen d\nopen e", out: "forgot c\nnewest first: e, d, a\noldest first: a, d, e" }, { stdin: "3\nopen a\nopen b\nremove a\nremove b\nremove b\nopen z\nopen z", out: "no b\nnewest first: z\noldest first: z" }, { stdin: "2\nopen a\nopen b\nopen a\nremove a\nopen c\nopen b\nopen a", out: "forgot c\nnewest first: a, b\noldest first: b, a" }],
+      rules: [bans(/\b(?:LinkedList|List|Queue|Stack|HashSet|SortedSet|OrderedDictionary)\s*</, "Your own nodes hold the list: no library List, LinkedList, Queue, Stack or HashSet.", "own-list"),
+        uses(/\bDictionary\s*<\s*string\s*,/, "Find a node by its name with a Dictionary.", "dictionary"),
+        loops(3, "Use no more than three loops: one to read and two to print. Nothing walks the list to find a node.")],
+      hints: ["Write two small methods and build everything from them: Unlink(node) takes a node out wherever it is, and PutFirst(node) links it in at the front. Opening a known file is one and then the other.",
+        "Unlink has four links to think about: the neighbour before (or first, when there is none) must point past the node, and so must the neighbour after (or last, when there is none).",
+        "void Unlink(Node n) { if (n.Previous is null) first = n.Next; else n.Previous.Next = n.Next; if (n.Next is null) last = n.Previous; else n.Next.Previous = n.Previous; } — when the dictionary grows past N, the file to forget is last: unlink it AND take its name out of the dictionary."],
+      answer: `var recent = new RecentFiles(int.Parse(Console.ReadLine() ?? "1"));
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "open")
+    {
+        string? forgotten = recent.Open(p[1]);
+        if (forgotten is not null) Console.WriteLine($"forgot {forgotten}");
+    }
+    else if (!recent.Remove(p[1])) Console.WriteLine($"no {p[1]}");
+}
+Console.WriteLine($"newest first: {recent.NewestFirst()}");
+Console.WriteLine($"oldest first: {recent.OldestFirst()}");
+
+class Node
+{
+    public string Name { get; }
+    public Node? Next, Previous;
+    public Node(string name) => Name = name;
+}
+
+class RecentFiles
+{
+    private readonly int size;
+    private readonly Dictionary<string, Node> nodes = new();
+    private Node? first, last;
+    public RecentFiles(int size) => this.size = size;
+
+    public string? Open(string name)
+    {
+        if (nodes.TryGetValue(name, out var node)) Unlink(node);
+        else
+        {
+            node = new Node(name);
+            nodes[name] = node;
+        }
+        PutFirst(node);
+        if (nodes.Count <= size || last is null) return null;
+        string forgotten = last.Name;
+        Remove(forgotten);
+        return forgotten;
+    }
+
+    public bool Remove(string name)
+    {
+        if (!nodes.Remove(name, out var node)) return false;
+        Unlink(node);
+        return true;
+    }
+
+    private void PutFirst(Node node)
+    {
+        node.Previous = null;
+        node.Next = first;
+        if (first is null) last = node;
+        else first.Previous = node;
+        first = node;
+    }
+
+    private void Unlink(Node node)
+    {
+        if (node.Previous is null) first = node.Next;
+        else node.Previous.Next = node.Next;
+        if (node.Next is null) last = node.Previous;
+        else node.Next.Previous = node.Previous;
+    }
+
+    public string NewestFirst()
+    {
+        string text = "";
+        for (var n = first; n is not null; n = n.Next) text += text == "" ? n.Name : $", {n.Name}";
+        return text == "" ? "none" : text;
+    }
+
+    public string OldestFirst()
+    {
+        string text = "";
+        for (var n = last; n is not null; n = n.Previous) text += text == "" ? n.Name : $", {n.Name}";
+        return text == "" ? "none" : text;
+    }
+}` },
+
+    "k-u12-bird-count": { unit: "U12", lesson: "12.10", kind: "algorithm", title: "Count the garden birds", tier: "core", minutes: 35,
+      concepts: ["hash-table", "big-o"], requires: ["class-object"],
+      statement: ["For one hour a year people count the birds in their garden. Each line until the end is `BIRD N`: one word in small letters and how many were seen. Keep the counts in a hash table of your own that grows as it fills, so that finding a bird stays O(1):", { ol: [
+        "The table starts with 4 slots, and each slot holds a chain. The hash of a word starts at `int h = 0` and does `h = h * 31 + c` for each letter; the slot is `(h & 0x7FFFFFFF) % slots`. A new bird goes at the end of its chain, and a bird already in the table has N added to its count.",
+        "Before a NEW bird goes in, check the load: if the kinds of bird, the new one included, would be more than three quarters of the slots, first double the slots and print `grow to S slots`. Growing moves every bird to its new slot, taking the old slots from 0 upwards and each chain from its start.",
+        "At the end print each slot that is not empty, from slot 0 upwards, as `2: robin=3, wren=1`.",
+        "Last print `K kinds, B birds, longest chain L`, which is `0 kinds, 0 birds, longest chain 0` for an empty garden."
+      ] }],
+      starter: `string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class BirdTable
+{
+}
+`,
+      examples: [{ stdin: "robin 2\nwren 1\nrobin 1\njay 1", out: "0: wren=1\n2: robin=3, jay=1\n3 kinds, 5 birds, longest chain 2" }, { stdin: "robin 1\nwren 2\njay 1\nrook 3", out: "grow to 8 slots\n1: rook=3\n2: robin=1, jay=1\n4: wren=2\n4 kinds, 7 birds, longest chain 2" }],
+      hidden: [{ stdin: "", out: "0 kinds, 0 birds, longest chain 0" }, { stdin: "wren 1\nrobin 2\njay 1\nrobin 4\nwren 1\njay 1", out: "0: wren=2\n2: robin=6, jay=2\n3 kinds, 10 birds, longest chain 2" }, { stdin: "starling 9\npheasant 1\nblackbird 2\ngoldfinch 5\nstarling 3", out: "grow to 8 slots\n0: starling=12, pheasant=1, blackbird=2, goldfinch=5\n4 kinds, 20 birds, longest chain 4" }, { stdin: "robin 1\nmagpie 2\nrook 6\nwren 1\nblackbird 1\ntit 4\nmagpie 1\ncrow 2\nstarling 7\nsparrow 12", out: "grow to 8 slots\ngrow to 16 slots\n4: wren=1\n7: crow=2\n8: blackbird=1, starling=7\n9: magpie=3, rook=6\n10: robin=1\n12: sparrow=12\n15: tit=4\n9 kinds, 37 birds, longest chain 2" }, { stdin: "collareddove 2\ngreattit 1\nchaffinch 3\nwoodpigeon 5\ndunnock 1\nsiskin 2\nnuthatch 1\ncrow 1\ntit 2\nrook 1\nmagpie 2\ngoldfinch 1\nrobin 1\ngoldfinch 4\nwoodpigeon 1", out: "grow to 8 slots\ngrow to 16 slots\ngrow to 32 slots\n3: woodpigeon=6\n6: chaffinch=3, dunnock=1\n10: robin=1\n16: goldfinch=5\n18: greattit=1\n19: siskin=2, nuthatch=1\n22: collareddove=2\n23: crow=1\n25: rook=1, magpie=2\n31: tit=2\n13 kinds, 28 birds, longest chain 2" }],
+      rules: [bans(/\b(?:Dictionary|HashSet|SortedDictionary|SortedSet|SortedList|Hashtable|OrderedDictionary)\b|\bToDictionary\b|\bGroupBy\b|\bToLookup\b/, "Build the table yourself: no Dictionary, HashSet or GroupBy.", "own-table"), bans(/\bGetHashCode\b/, "Use the hash in the statement: GetHashCode gives different numbers on every run.", "own-hash")],
+      hints: ["The table is an array of lists: List<(string Bird, int Count)>[]. A tuple in a list cannot be changed in place, so replace it with a new one, or let each entry be a small class.",
+        "Adding has three steps in this order: look along the chain for the bird and add to its count if it is there; if it is not, grow when (kinds + 1) * 4 > slots.Length * 3; then work out the slot AGAIN, because growing changed it, and put the bird at the end of that chain.",
+        "Grow: var old = slots; slots = Empty(old.Length * 2); foreach (var chain in old) foreach (var e in chain) slots[Slot(e.Bird)].Add(e); — Slot must use the new length, so change the array first."],
+      answer: `var table = new BirdTable();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    table.Add(p[0], int.Parse(p[1]));
+}
+table.Show();
+
+class BirdTable
+{
+    private class Entry
+    {
+        public string Bird { get; }
+        public int Count { get; set; }
+        public Entry(string bird, int count)
+        {
+            Bird = bird;
+            Count = count;
+        }
+    }
+
+    private List<Entry>[] slots = Empty(4);
+    private int kinds;
+
+    private static List<Entry>[] Empty(int size)
+    {
+        var chains = new List<Entry>[size];
+        for (int i = 0; i < size; i++) chains[i] = new List<Entry>();
+        return chains;
+    }
+
+    private int Slot(string word)
+    {
+        int h = 0;
+        foreach (char c in word) h = h * 31 + c;
+        return (h & 0x7FFFFFFF) % slots.Length;
+    }
+
+    public void Add(string bird, int count)
+    {
+        foreach (var e in slots[Slot(bird)])
+        {
+            if (e.Bird != bird) continue;
+            e.Count += count;
+            return;
+        }
+        if ((kinds + 1) * 4 > slots.Length * 3) Grow();
+        slots[Slot(bird)].Add(new Entry(bird, count));
+        kinds++;
+    }
+
+    private void Grow()
+    {
+        var old = slots;
+        slots = Empty(old.Length * 2);
+        foreach (var chain in old)
+        {
+            foreach (var e in chain) slots[Slot(e.Bird)].Add(e);
+        }
+        Console.WriteLine($"grow to {slots.Length} slots");
+    }
+
+    public void Show()
+    {
+        int birds = 0, longest = 0;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].Count == 0) continue;
+            Console.WriteLine($"{i}: {string.Join(", ", slots[i].Select(e => $"{e.Bird}={e.Count}"))}");
+            birds += slots[i].Sum(e => e.Count);
+            longest = Math.Max(longest, slots[i].Count);
+        }
+        Console.WriteLine($"{kinds} kinds, {birds} birds, longest chain {longest}");
+    }
+}` },
+
+    "k-u12-dentist": { unit: "U12", lesson: "12.11", kind: "algorithm", title: "The dentist's diary", tier: "stretch", minutes: 35,
+      concepts: ["bst", "stack-frames"], requires: ["class-object", "string-methods"],
+      statement: ["Every appointment at a dentist's takes 30 minutes. Keep the bookings in a binary search tree of your own, ordered by start time, so that a booking near a given time is found by walking down one path. Times are `HH:MM`, all on one day. Read one command a line until the end:", { ol: [
+        "`book HH:MM NAME` fits when no booking starts LESS than 30 minutes before or after it. Then it goes into the tree, as a new leaf, and the program prints `booked HH:MM NAME`. Otherwise print `HH:MM clashes with HH:MM NAME`, naming the booking in the way, or the earlier one when there are two.",
+        "`next HH:MM` prints `next: HH:MM NAME`, the first booking that starts at that time or later, or `nothing from HH:MM`.",
+        "At the end print `diary: 09:00 Ada, 09:30 Kai`, every booking in time order from one recursive walk, or `diary: empty`.",
+        "Last print `height H`: the number of nodes on the longest path from the root down, found by recursion. An empty tree has height 0."
+      ] }],
+      starter: `string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class Node
+{
+    public int Start { get; }
+    public string Name { get; }
+    public Node? Left, Right;
+    public Node(int start, string name)
+    {
+        Start = start;
+        Name = name;
+    }
+}
+`,
+      examples: [{ stdin: "book 10:00 Ada\nbook 09:30 Kai\nbook 10:15 Lin\nbook 11:00 Moe\nnext 09:31\nnext 11:01", out: "booked 10:00 Ada\nbooked 09:30 Kai\n10:15 clashes with 10:00 Ada\nbooked 11:00 Moe\nnext: 10:00 Ada\nnothing from 11:01\ndiary: 09:30 Kai, 10:00 Ada, 11:00 Moe\nheight 2" }, { stdin: "next 09:00", out: "nothing from 09:00\ndiary: empty\nheight 0" }],
+      hidden: [{ stdin: "book 09:00 A\nbook 09:50 B\nbook 09:25 C\nbook 09:21 D\nbook 08:31 E\nbook 08:30 F", out: "booked 09:00 A\nbooked 09:50 B\n09:25 clashes with 09:00 A\n09:21 clashes with 09:00 A\n08:31 clashes with 09:00 A\nbooked 08:30 F\ndiary: 08:30 F, 09:00 A, 09:50 B\nheight 2" }, { stdin: "book 12:00 a\nbook 09:00 b\nbook 15:00 c\nbook 10:00 d\nbook 11:00 e\nbook 10:30 f\nnext 10:01\nnext 11:00\nnext 11:01\nnext 12:01\nnext 00:00\nbook 11:40 g", out: "booked 12:00 a\nbooked 09:00 b\nbooked 15:00 c\nbooked 10:00 d\nbooked 11:00 e\nbooked 10:30 f\nnext: 10:30 f\nnext: 11:00 e\nnext: 12:00 a\nnext: 15:00 c\nnext: 09:00 b\n11:40 clashes with 12:00 a\ndiary: 09:00 b, 10:00 d, 10:30 f, 11:00 e, 12:00 a, 15:00 c\nheight 5" }, { stdin: "book 08:00 a\nbook 08:30 b\nbook 09:00 c\nbook 09:30 d\nbook 08:30 e", out: "booked 08:00 a\nbooked 08:30 b\nbooked 09:00 c\nbooked 09:30 d\n08:30 clashes with 08:30 b\ndiary: 08:00 a, 08:30 b, 09:00 c, 09:30 d\nheight 4" }],
+      rules: [bans(/\b(?:SortedSet|SortedDictionary|SortedList|PriorityQueue)\b|\.\s*(?:Sort|Order|OrderBy|Min|MinBy)\s*\(|\bBinarySearch\s*\(/, "Let your tree keep the order: no sorted collection, no Sort and no OrderBy.", "own-tree")],
+      hints: ["Both commands need the same search: the first booking that starts at time t or later. Walk down from the root. A node that starts too early sends you right; any other node is the best so far, and you go left to look for an earlier one.",
+        "A booking at t clashes with every start from t - 29 to t + 29. So find the first booking from t - 29 on: if it starts at t + 29 or before, it is the earlier of the clashes, and if not there is none.",
+        "Node? First(int t) { Node? best = null; for (var n = root; n is not null; n = n.Start >= t ? n.Left : n.Right) if (n.Start >= t) best = n; return best; } — and the height is n is null ? 0 : 1 + Math.Max(Height(n.Left), Height(n.Right))."],
+      answer: `var diary = new Diary();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    int start = int.Parse(p[1][..2]) * 60 + int.Parse(p[1][3..]);
+    if (p[0] == "book")
+    {
+        Node? clash = diary.First(start - 29);
+        if (clash is not null && clash.Start <= start + 29) Console.WriteLine($"{p[1]} clashes with {clash}");
+        else
+        {
+            diary.Add(start, p[2]);
+            Console.WriteLine($"booked {p[1]} {p[2]}");
+        }
+    }
+    else
+    {
+        Node? next = diary.First(start);
+        Console.WriteLine(next is null ? $"nothing from {p[1]}" : $"next: {next}");
+    }
+}
+var all = diary.InOrder();
+Console.WriteLine($"diary: {(all.Count == 0 ? "empty" : string.Join(", ", all))}");
+Console.WriteLine($"height {diary.Height()}");
+
+class Node
+{
+    public int Start { get; }
+    public string Name { get; }
+    public Node? Left, Right;
+    public Node(int start, string name)
+    {
+        Start = start;
+        Name = name;
+    }
+    public override string ToString() => $"{Start / 60:D2}:{Start % 60:D2} {Name}";
+}
+
+class Diary
+{
+    private Node? root;
+
+    public void Add(int start, string name) => root = Add(root, start, name);
+
+    private static Node Add(Node? n, int start, string name)
+    {
+        if (n is null) return new Node(start, name);
+        if (start < n.Start) n.Left = Add(n.Left, start, name);
+        else n.Right = Add(n.Right, start, name);
+        return n;
+    }
+
+    public Node? First(int from)
+    {
+        Node? best = null;
+        var n = root;
+        while (n is not null)
+        {
+            if (n.Start >= from)
+            {
+                best = n;
+                n = n.Left;
+            }
+            else n = n.Right;
+        }
+        return best;
+    }
+
+    public List<Node> InOrder()
+    {
+        var found = new List<Node>();
+        Walk(root, found);
+        return found;
+    }
+
+    private static void Walk(Node? n, List<Node> found)
+    {
+        if (n is null) return;
+        Walk(n.Left, found);
+        found.Add(n);
+        Walk(n.Right, found);
+    }
+
+    public int Height() => Height(root);
+
+    private static int Height(Node? n) => n is null ? 0 : 1 + Math.Max(Height(n.Left), Height(n.Right));
 }` }
 
   } });
