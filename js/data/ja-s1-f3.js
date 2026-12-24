@@ -126,11 +126,76 @@
         also(s("ようたさんは{今|いま}どこにいますか。", "ようたさんはいまどこにいますか", "Where is Yōta now?"), ["いまようたさんはどこにいますか", "ようたさんはいまどこですか"])],
       particles: [
         { before: "ねこはどこ", after: "いますか。", en: "Where is the cat?", target: "に", options: ["に", "で", "を", "は"],
-          wrong: { "で": "で is for where something is done. Where the cat IS takes に.", "を": "を marks what a verb acts on; います acts on nothing.", "は": "The topic is already ねこは, and a question word never takes は." } },
+          wrong: { "で": "で is for where something is done. Where the cat IS takes に.", "を": "を marks what a verb acts on; います acts on nothing.", "は": "The topic is already ねこは, and a question word doesn't take は." } },
         { before: "{入口|いりぐち}", after: "どこにありますか。", en: "Where is the entrance?", target: "は", options: ["は", "に", "を", "の"],
           wrong: { "に": "に would make the entrance the place; here it is the thing you are looking for.", "を": "を marks what a verb acts on; あります acts on nothing.", "の": "入口のどこに asks “whereabouts in the entrance?” — a question about something else." } }],
       builds: [build("Where is the entrance?", ["{入口|いりぐち}は", "どこに", "ありますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (入口は) comes before the question word."]] }),
         build("Where is Yōta now?", ["ようたさんは", "{今|いま}", "どこに", "いますか"], { lastWhy: "The verb and its か come last.", before: [["a", "c", "The topic (ようたさんは) comes before the question word."], ["b", "c", "今 comes before どこに: the question word sits next to the verb."]] })]
+    })
+  ];
+
+  /* ================= 3.3 Around town ================= */
+  var L33 = [
+    word("コンビニ", "こんびに", ["convenience store", "corner shop"], { note: "short for コンビニエンスストア" }),
+    word("スーパー", "すーぱー", ["supermarket"]),
+    word("店", "みせ", ["shop", "store"], { ruby: "{店|みせ}", note: "politely お店" }),
+    word("お金", "おかね", ["money"], { ruby: "お{金|かね}" }),
+    word("公園", "こうえん", ["park"], { ruby: "{公園|こうえん}" }),
+    word("病院", "びょういん", ["hospital"], { ruby: "{病院|びょういん}" }),
+    word("銀行", "ぎんこう", ["bank"], { ruby: "{銀行|ぎんこう}" }),
+    word("郵便局", "ゆうびんきょく", ["post office"], { ruby: "{郵便局|ゆうびんきょく}" }),
+    word("おにぎり", "おにぎり", ["rice ball", "onigiri"]),
+    word("おべんとう", "おべんとう", ["boxed lunch", "packed lunch", "lunch box", "bento"], { note: "often written お弁当" }),
+    word("だれ", "だれ", ["who"], { note: "often written 誰" }),
+    word("人", "ひと", ["person", "people"], { ruby: "{人|ひと}", note: "on its own ひと; after a country it reads じん" }),
+    kanji("店", "みせ", "w:店", ["shop"], "Under a wide roof 广, someone has claimed a spot 占: a shop."),
+    kanji("銀", "ぎん", "w:銀行", ["silver"], "Metal 金 on the left: silver. A bank, 銀行, began as a “silver business”."),
+    kanji("公", "こう", "w:公園", ["public"], "八 opens out over ム: something shared out to everyone — public."),
+    kanji("園", "えん", "w:公園", ["garden", "park"], "A fence 囗 all the way round: a garden. 公園 is the public one, a park."),
+    gram("arimasuka", "〜に〜がありますか・いますか", "is there … in …?", {
+      note: "Add か. The thing you ask about often takes は instead of が — 近くにコンビニはありますか — and both are right.",
+      says: [also(s("{近|ちか}くに{銀行|ぎんこう}がありますか。", "ちかくにぎんこうがありますか", "Is there a bank nearby?"), ["ちかくにぎんこうはありますか"]),
+        also(s("{店|みせ}の{中|なか}にトイレがありますか。", "みせのなかにといれがありますか", "Is there a toilet inside the shop?"), ["みせのなかにといれはありますか"]),
+        also(s("{公園|こうえん}に{人|ひと}がいますか。", "こうえんにひとがいますか", "Are there people in the park?"), ["こうえんにひとはいますか"]),
+        s("{学校|がっこう}のとなりに{何|なに}がありますか。", "がっこうのとなりになにがありますか", "What is there next to the school?"),
+        s("{部屋|へや}にだれがいますか。", "へやにだれがいますか", "Who is in the room?")],
+      particles: [
+        { before: "{近|ちか}くに{銀行|ぎんこう}", after: "ありますか。", en: "Is there a bank nearby?", target: "が", options: ["が", "は", "を", "に"],
+          accept: { "は": "Just as natural in a question: は makes the bank the topic — “banks: is there one nearby?”. The pattern taught here uses が." },
+          wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "に": "The place, 近く, already has its に. What you are looking for takes が." } },
+        { before: "{部屋|へや}にだれ", after: "いますか。", en: "Who is in the room?", target: "が", options: ["が", "は", "も", "を"],
+          wrong: { "は": "A question word doesn't take は: ask with だれが, 何が.", "も": "だれも needs a negative verb: だれもいません, nobody is there.", "を": "を marks what a verb acts on; います acts on nothing." } }],
+      builds: [build("Who is in the room?", ["{部屋|へや}に", "だれが", "いますか"], { lastWhy: "The verb and its か come last." }),
+        build("Is there a toilet inside the shop?", ["{店|みせ}の", "{中|なか}に", "トイレが", "ありますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The landmark (店の) comes before the position (中)."], ["b", "c", "The place comes first here, then what may be there."]] })]
+    }),
+    gram("arimasen", "〜がありません・いません", "there isn't …, there aren't …", {
+      note: "ます becomes ません: あります → ありません, います → いません. The が often becomes は here too.",
+      says: [also(s("お{金|かね}がありません。", "おかねがありません", "I have no money."), ["おかねはありません"]),
+        also(s("{近|ちか}くにスーパーがありません。", "ちかくにすーぱーがありません", "There isn't a supermarket nearby."), ["ちかくにすーぱーはありません", "すーぱーはちかくにありません"]),
+        also(s("{今日|きょう}はじゅぎょうがありません。", "きょうはじゅぎょうがありません", "There are no classes today."), ["きょうはじゅぎょうはありません", "きょうじゅぎょうはありません", "きょうじゅぎょうがありません"]),
+        also(s("{公園|こうえん}に{人|ひと}がいません。", "こうえんにひとがいません", "There are no people in the park."), ["こうえんにひとはいません", "こうえんにはひとがいません"])],
+      particles: [
+        { before: "{近|ちか}くにスーパー", after: "ありません。", en: "There isn't a supermarket nearby.", target: "が", options: ["が", "は", "を", "に"],
+          accept: { "は": "Just as common: は sets the supermarket against what there is — no supermarket, but perhaps a convenience store." },
+          wrong: { "を": "を marks what a verb acts on; ありません acts on nothing.", "に": "The place, 近く, already has its に. What isn't there takes が." } },
+        { before: "{公園|こうえん}", after: "{人|ひと}がいません。", en: "There are no people in the park.", target: "に", options: ["に", "で", "を", "と"],
+          wrong: { "で": "で is for where something is done. Where someone is, or isn't, takes に.", "を": "を marks what a verb acts on; the park is the place.", "と": "と is “and”: the park and people." } }],
+      builds: [build("There are no classes today.", ["{今日|きょう}は", "じゅぎょうが", "ありません"], { lastWhy: "The verb, ありません, comes last.", before: [["a", "b", "The topic (今日は) comes first."]] }),
+        build("There are no people in the park.", ["{公園|こうえん}に", "{人|ひと}が", "いません"], { lastWhy: "The verb, いません, comes last." })]
+    }),
+    gram("nanimo", "何もありません・だれもいません", "there's nothing / there's nobody", {
+      note: "A question word with も and a negative verb: 何も〜ません is “nothing”, だれも〜ません “nobody”. も takes the place of が.",
+      says: [s("{何|なに}もありません。", "なにもありません", "There's nothing."), s("だれもいません。", "だれもいません", "There's nobody."),
+        also(s("はこの{中|なか}に{何|なに}もありません。", "はこのなかになにもありません", "There's nothing in the box."), ["はこのなかにはなにもありません"]),
+        also(s("{部屋|へや}にだれもいません。", "へやにだれもいません", "There's nobody in the room."), ["へやにはだれもいません"]),
+        also(s("{駅|えき}の{近|ちか}くに{何|なに}もありません。", "えきのちかくになにもありません", "There's nothing near the station."), ["えきのちかくにはなにもありません"])],
+      particles: [
+        { before: "はこの{中|なか}に{何|なに}", after: "ありません。", en: "There's nothing in the box.", target: "も", options: ["も", "が", "は", "を"],
+          wrong: { "が": "何が asks “what?”. “Nothing” is 何も.", "は": "A question word doesn't take は.", "を": "を marks what a verb acts on; ありません acts on nothing." } },
+        { before: "{部屋|へや}にだれ", after: "いません。", en: "There's nobody in the room.", target: "も", options: ["も", "が", "に", "と"],
+          wrong: { "が": "だれが asks “who?”. “Nobody” is だれも.", "に": "部屋に already says where; “nobody” is だれも.", "と": "と joins two nouns, and there is no second one." } }],
+      builds: [build("There's nothing in the box.", ["はこの{中|なか}に", "{何|なに}も", "ありません"], { lastWhy: "The verb, ありません, comes last." }),
+        build("There's nobody in the room.", ["{部屋|へや}に", "だれも", "いません"], { lastWhy: "The verb, いません, comes last." })]
     })
   ];
 
@@ -139,7 +204,9 @@
     lesson("3.1", "There is, there are", "Say what there is, and who, with あります and います; say where with に, and join things with と.",
       L31, ["w:あります", "w:います", "w:部屋", "w:つくえ", "w:いす", "w:かばん"]),
     lesson("3.2", "On, under, next to", "Say exactly where something is — on, under, in, next to — and ask where with どこに.",
-      L32, ["w:上", "w:下", "w:中", "w:前", "w:となり", "w:近く"])
+      L32, ["w:上", "w:下", "w:中", "w:前", "w:となり", "w:近く"]),
+    lesson("3.3", "Around town", "Ask whether there is a shop or a bank nearby, say there isn't, and say there is nothing or nobody at all.",
+      L33, ["w:コンビニ", "w:店", "w:お金", "w:公園", "w:銀行", "w:だれ"])
   ];
   J.addUnit("s1", { id: "F3", name: "Things and places", lessons: F3, checkpoint: "cp-F3",
     can: { R: "Read what is where in a room or a town, and a short description of a place.", L: "Catch where something is, whether there is any, and what a place is like.",

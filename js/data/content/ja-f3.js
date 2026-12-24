@@ -121,4 +121,61 @@
     shadow: [L(A, "つくえの{上|うえ}に{本|ほん}があります。", "There's a book on the desk."), L(Y, "スマホはどこにありますか。", "Where is the phone?"), L(A, "ねこはベッドの{下|した}にいます。", "The cat is under the bed.")],
     go: "words, four kanji and three patterns · about 15 minutes"
   });
+
+  /* ================= 3.3 ================= */
+  page("3.3", {
+    media: { scene: { title: "The last rice ball", bg: "ja.bg.konbini", left: Y, right: A, alt: "Inside a convenience store at midday: bright shelves, a chilled cabinet that is nearly empty, and a white cat sitting outside the glass doors.", lines: [
+      L(A, "あ、{店|みせ}の{前|まえ}にねこがいます。", "Oh, there's a cat in front of the shop."),
+      F(Y, "おにぎりがありません！", "There aren't any rice balls!", "surprised"),
+      F(A, "おべんとうは？", "What about the boxed lunches?", "thinking"),
+      F(Y, "おべんとうもありません。{何|なに}もありません！", "There aren't any of those either. There's nothing!", "troubled"),
+      F(A, "おにぎりはあそこです。お{茶|ちゃ}の{後|うし}ろにあります。", "The rice balls are over there, behind the tea.", "happy", { yota: "surprised" }),
+      F(Y, "ありがとうございます！…あ、お{金|かね}がありません。", "Thank you!… Oh. I have no money.", "troubled", { akari: "surprised" })
+    ] } },
+    hook: [{ p: "What there is, what there isn't, and when there is nothing at all. Press the text box to move through the scene." }],
+    core: [
+      { p: "To ask whether there is one, add か: {近|ちか}くにコンビニがありますか — is there a convenience store nearby?" },
+      { p: "Answer with the verb. For “no”, ます becomes ません:" },
+      { table: { head: ["", "Yes, there is", "No, there isn't"], rows: [["things, places", "はい、あります。", "いいえ、ありません。"], ["people, animals", "はい、います。", "いいえ、いません。"]] } },
+      { p: "In questions and negatives が often becomes は: お{金|かね}はありません. Both are right." },
+      { p: "“Nothing” is {何|なに}も with a negative: {何|なに}もありません. “Nobody” is だれも with a negative: だれもいません." },
+      { p: "だれ is “who”: {部屋|へや}にだれがいますか — who is in the room?" }
+    ],
+    patterns: [
+      pt("Ｐに　Ｔが　ありますか。", "Is there a T in P?", "{近|ちか}くに{銀行|ぎんこう}がありますか。", "Is there a bank nearby?"),
+      pt("Ｔが　ありません。", "There isn't a T; I have no T.", "お{金|かね}がありません。", "I have no money."),
+      pt("{何|なに}も　ありません。", "There is nothing.", "はこの{中|なか}に{何|なに}もありません。", "There's nothing in the box."),
+      pt("だれも　いません。", "There is nobody.", "{公園|こうえん}にだれもいません。", "There's nobody in the park.")
+    ],
+    listen: "Listen to the very end: ます says there is, ません says there isn't.",
+    lines: [
+      L(Y, "すみません、{近|ちか}くに{銀行|ぎんこう}はありますか。", "Excuse me, is there a bank nearby?"),
+      L(A, "はい、{郵便局|ゆうびんきょく}のとなりにあります。", "Yes, it's next to the post office."),
+      L(Y, "{駅|えき}の{前|まえ}にスーパーがありますか。", "Is there a supermarket in front of the station?"),
+      L(A, "いいえ、ありません。コンビニがあります。", "No, there isn't. There's a convenience store."),
+      L(N, "{病院|びょういん}は{公園|こうえん}の{後|うし}ろにあります。", "The hospital is behind the park."),
+      L(Y, "{店|みせ}の{中|なか}にだれがいますか。", "Who is inside the shop?"),
+      L(A, "だれもいません。{今日|きょう}は{休|やす}みです。", "Nobody. It's closed today."),
+      L(Y, "かばんの{中|なか}に{何|なに}もありません！", "There's nothing in my bag!")
+    ],
+    pitfalls: [
+      ["No じゃないです after a verb", "じゃないです belongs to です: {本|ほん}じゃないです. A verb makes its own negative: あります → ありません."],
+      ["何も needs ません", "{何|なに}もあります does not mean “there is something”. In this meaning {何|なに}も and だれも always end in a negative."],
+      ["No が with も", "{何|なに}がもありません is wrong: も takes が's place."],
+      ["だれ goes with います", "People take います, and so does the question: だれがいますか, never だれがありますか."],
+      ["人: ひと or じん", "On its own it is {人|ひと}. After a country it is じん: イギリス{人|じん}."]
+    ],
+    culture: [
+      ["More than a shop", "Many コンビニ are open day and night, and they do far more than sell snacks: people pay bills, send parcels, print documents and take out cash there."],
+      ["Asking a stranger", "Begin with すみません, then ask whether there is one: すみません、{近|ちか}くにトイレはありますか. It is softer than going straight to どこですか."],
+      ["〒", "The mark 〒 means the post: look for it on post offices and red post boxes, and in front of a postcode in an address."]
+    ],
+    passage: { title: "Lunch, somehow", lines: [
+      L(Y, "すみません、{近|ちか}くにスーパーがありますか。", "Excuse me, is there a supermarket nearby?"), L(N, "スーパーはありません。{駅|えき}の{前|まえ}にコンビニがあります。", "There's no supermarket. There's a convenience store in front of the station."),
+      L(Y, "おべんとうもありますか。", "Do they have boxed lunches too?"), L(N, "はい、おべんとうとおにぎりがあります。", "Yes, there are boxed lunches and rice balls."),
+      L(Y, "お{金|かね}がありません。{銀行|ぎんこう}はどこにありますか。", "I have no money. Where is the bank?"), L(N, "コンビニのとなりにあります。", "It's next to the convenience store.")
+    ], q: { q: "What is next to the convenience store?", options: ["a supermarket", "a bank", "a post office", "a park"], a: 1, why: "{銀行|ぎんこう}はどこにありますか。— コンビニのとなりにあります。 The bank is next to it." } },
+    shadow: [L(Y, "{近|ちか}くに{銀行|ぎんこう}がありますか。", "Is there a bank nearby?"), L(A, "いいえ、ありません。", "No, there isn't."), L(A, "{部屋|へや}にだれもいません。", "There's nobody in the room.")],
+    go: "words, four kanji and three patterns · about 16 minutes"
+  });
 })();
