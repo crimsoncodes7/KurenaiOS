@@ -2233,7 +2233,7 @@ static int Price(int age, int n)
       { ul: [
         "D5.3 ended with a worry: a covered line may not be **checked**. How would you know?",
         "Break the line on purpose and run the tests. If they go red, somebody was watching. If they stay green, nobody was.",
-        "10.10 did this by hand with five planted bugs. This lesson does it step by step, and shows how a tool does it to a whole project."
+        "10.10 did this with five planted bugs. This lesson does it step by step, and shows how a tool does it to a whole project."
       ] },
       run("green", "full branch coverage, and a changed rule goes by", C`Console.WriteLine($"today's code: {(Tests(Price) ? "green" : "red")}");
 Console.WriteLine($"with n > 5:   {(Tests(Changed) ? "green" : "red")}");
@@ -2347,7 +2347,7 @@ static string Differ(Func<int, int, int> original, Func<int, int, int> mutant)
         "Trying many inputs is a hint, not a proof. Here you can see why it holds. No program can decide it for **every** pair of programs.",
         "Mark it as ignored, with a word on why, and go on. A strange test written to kill it would be worse than leaving it."
       ] },
-      { h: "Mutants that never stop" },
+      { h: "Mutants that do not stop in time" },
       run("timeout", "the loop runs the wrong way, so the test needs a limit", C`Console.WriteLine(Try(Boxes));
 Console.WriteLine(Try((eggs, step) => { int n = 0; while (eggs > 0) { step(); n++; eggs += 6; } return n; }));
 
@@ -2364,7 +2364,7 @@ static int Boxes(int eggs, Action step)
     while (eggs > 0) { step(); n++; eggs -= 6; }
     return n;
 }`),
-      { ul: [ "`-=` became `+=`, and the eggs never run out. A tool measures how long your tests normally take and stops a mutant that goes far beyond it. Here a count of steps does the job." ] },
+      { ul: [ "`-=` became `+=`, so the eggs go up. Only the `int` overflowing would end that loop, after 357,913,938 boxes. A tool measures how long your tests normally take and stops a mutant that goes far beyond it. Here a count of steps does the job." ] },
       { h: "The score" },
       run("score", "detected of valid", C`Print(killed: 41, timeout: 3, survived: 6, noCoverage: 5, compileError: 4);
 
@@ -2555,7 +2555,7 @@ Console.WriteLine($"{killed / (killed + survived) * 100}%");`, out: "75%", fixed
     flashcards: [
       ["What is a mutant?", "A copy of the code with one small change, made to see whether a test notices."],
       ["A mutant is killed. What happened?", "At least one test failed while the change was in place."],
-      ["A mutant survived. What does that show?", "All tests passed on wrong code: a behaviour that nobody checks, or an equivalent mutant."],
+      ["A mutant survived. What does that show?", "No test noticed the change: either nobody checks that behaviour, or the mutant is equivalent."],
       ["How do you find the test that kills a survivor?", "Look for an input where the original and the mutant give different answers, then take the right answer from the rules."],
       ["What is an equivalent mutant?", "A change that gives the same answer for every input. No test can kill it."],
       ["What must be true before you test the mutants?", "All tests pass on the original. A test that is already red kills everything."],
@@ -2702,7 +2702,7 @@ static bool Compare(string[] c, int n)
 }`,
       examples: [{ stdin: "n > 5 && n < 9", out: "n >= 5 && n < 9: killed by 5\nn > 5 || n < 9: killed by 0\nn > 5 && n <= 9: killed by 9" }],
       hidden: [{ stdin: "n > 5 && n > 3", out: "n >= 5 && n > 3: killed by 5\nn > 5 || n > 3: killed by 4\nn > 5 && n >= 3: nothing from 0 to 20 kills it" }, { stdin: "n == 30", out: "n != 30: killed by 0" }, { stdin: "n <= 4 || n >= 10 && n != 12", out: "n < 4 || n >= 10 && n != 12: killed by 4\nn <= 4 && n >= 10 && n != 12: killed by 0\nn <= 4 || n > 10 && n != 12: killed by 10\nn <= 4 || n >= 10 || n != 12: killed by 5\nn <= 4 || n >= 10 && n == 12: killed by 10" }, { stdin: "n >= 25", out: "n > 25: nothing from 0 to 20 kills it" }],
-      rules: [uses(/Eval\s*\([\s\S]*Eval\s*\([\s\S]*static bool Eval/, "Compare Eval of the rule with Eval of the mutant.", "eval")],
+      rules: [uses(/Eval\s*\([\s\S]*Eval\s*\(/, "Compare Eval of the rule with Eval of the mutant.", "eval")],
       hints: ["A Dictionary<string, string> holds the swaps, both ways round. A token that is not in it is left alone.", "For each token in the dictionary: copy the array, var mutant = (string[])rule.Clone(); and change that one place.", "Then for n from 0 to 20: the first n where Eval(rule, n) != Eval(mutant, n) kills it."],
       answer: C`string[] rule = (Console.ReadLine() ?? "").Split(' ');
 var swaps = new Dictionary<string, string>
