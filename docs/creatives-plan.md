@@ -191,7 +191,7 @@ storyboard). **Photo** is an optional later module.
 **Projects:**
 - flash fiction (under 1,000 words);
 - a short story through two drafts;
-- a branching VN scene (a small script format the app previews);
+- a branching VN scene (a small script format, written in the Desk; the app does not play it);
 - one light-novel chapter.
 
 **The Writing Desk:**

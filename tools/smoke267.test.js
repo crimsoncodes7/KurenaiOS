@@ -137,7 +137,12 @@ step("D · placing marks that carry no type", () => {
   const odd = K.tracker.update(old.id, { questions: old.questions.map((q, i) => (i ? q : Object.assign({}, q, { max: q.max + 1 }))) });
   const one = (q) => { const l = DD.papersFor(p2).map((x) => DD.data(x).byLeaf[q.refs[0].slice(8)]).filter(Boolean)[0]; return l && l.archetypes.length === 1 ? l.archetypes[0].id : null; };
   eq(odd.questions.map((q) => T.place(odd, q)), odd.questions.map(one), "a paper that no longer agrees is not trusted: only one-shape topics are placed");
-  K.tracker.remove(old.id); K.exams.remove(p2.id);
+  K.tracker.remove(old.id);
+  /* a written paper's part left without a type stays without, whatever its topic holds */
+  const w = P.build(ppe, "1"), log = K.tracker.add(P.toAttempt(w, ticksFor(w, () => 1), { date: "2026-12-02" })), bare = log.questions.filter((q) => !q.shape);
+  assert(w.kind === "authored" && bare.length, "the written paper leaves some parts untyped");
+  eq(bare.map((q) => T.place(log, q)).filter(Boolean), [], "none of them is credited to its topic's only type");
+  K.tracker.remove(log.id); K.exams.remove(p2.id);
   /* an exam question answered on its own, from a topic or the Questions section */
   const qs = K.examSession.questions(ppe), q1 = qs.filter((q) => T.fromSrc(q.sid, q.ref, q.item.src))[0], id = T.fromSrc(q1.sid, q1.ref, q1.item.src);
   eq(DD.data(DD.paperOfShape(ppe, id)).byArch[id].ref, q1.ref, "a question modelled on a real one takes its type, on its own topic");

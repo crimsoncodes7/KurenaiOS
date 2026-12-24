@@ -286,7 +286,8 @@ Read this file before editing or testing anything in its domain.
     older row carrying its question's first part's is placed by the paper's);
     an own exam question by the hand-checked `KOS_EXAMS.typeOf`, keyed
     `<ref>#<question id>` and asked by a practice paper too, else the real question it is modelled on when that
-    type is of the same topic; a topic with exactly one shape — and a row
+    type is of the same topic; a topic with exactly one shape (never for a part of an authored paper,
+    typed by hand: one left without a type stays without) — and a row
     nothing places is COUNTED on the page and never guessed. A type's
     figure is its last five tries, marks got over marks there were (the
     parts of one question that ask the same type are ONE try): Weak

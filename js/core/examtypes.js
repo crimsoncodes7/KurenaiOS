@@ -111,7 +111,7 @@
       BUILT[key] = null;
       try {
         var p = KOS.examPaper.build(a, ref.slice(i + 1)), by = {}, n = 0;
-        (p && p.questions || []).forEach(function (q) { q.parts.forEach(function (x) { by[q.n + (x.label || "")] = { max: x.marks, key: q.key, own: x.ref ? a.subject + ":" + x.ref : q.key, shape: x.shape || q.shape || null }; n++; }); });
+        (p && p.questions || []).forEach(function (q) { q.parts.forEach(function (x) { by[q.n + (x.label || "")] = { max: x.marks, key: q.key, own: x.ref ? a.subject + ":" + x.ref : q.key, shape: x.shape || q.shape || null, hand: p.kind === "authored" }; n++; }); });
         BUILT[key] = { by: by, n: n };
       } catch (x) { /* a paper that will not build places nothing */ }
     }
@@ -134,6 +134,9 @@
          the part's own is known only from the paper */
       var b = rebuilt(e), x = b && b[q.q];
       if (x && x.shape) return x.shape;
+      /* a written paper's parts are typed by hand: one left without a type
+         was left on purpose, whatever its topic holds */
+      if (x && x.hand) return null;
       if (x) refs = x.own ? [x.own] : [];
       else if (/\D/.test(q.q)) return null;
     }
