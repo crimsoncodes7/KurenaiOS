@@ -1279,4 +1279,704 @@ class Loud : IKit
           hint: "Each call goes to the kit the variable holds at that moment." };
       } }
   } });
+
+  /* ================================================================
+     D4.3 Adapter and facade
+     ================================================================ */
+  K.add({ concepts: {
+    "adapter": { name: "Adapter", lesson: "D4.3", about: "a small class that gives an object the interface your code wants" },
+    "adapter-edge": { name: "Translating at the edge", lesson: "D4.3", about: "units, odd values and foreign errors turned into yours in one place" },
+    "adapter-seam": { name: "A place to swap the outsider", lesson: "D4.3", about: "two suppliers or a fake behind the same interface" },
+    "facade": { name: "Facade", lesson: "D4.3", about: "one small door in front of several classes" }
+  } });
+  lesson("D4.3", {
+    aqa: "4.1.2.3",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You use classes you did not write: a package, an old part of the program, another team's code. You cannot change them, and they never fit exactly.",
+        "In this lesson `OldSensor` stands for such a class. It answers in **tenths of a degree Fahrenheit**, and says `-9999` when it is broken."
+      ] },
+      run("spread", "every user of the sensor must know its habits; the alarm does not", C`var sensor = new OldSensor();
+Console.WriteLine(Screen(sensor, 1));
+Console.WriteLine(Screen(sensor, 2));
+Console.WriteLine(Alarm(sensor, 1));
+Console.WriteLine(Alarm(sensor, 2));
+
+static string Screen(OldSensor s, int channel)
+{
+    int raw = s.ReadTenthsF(channel);
+    return raw == -9999 ? "no reading" : $"{(raw - 320) / 18.0:F1} C";
+}
+
+static string Alarm(OldSensor s, int channel)
+{
+    double celsius = (s.ReadTenthsF(channel) - 320) / 18.0;
+    return celsius < 0 ? "FROST!" : "all well";
+}
+
+// From a package: we cannot change it.
+class OldSensor
+{
+    public int ReadTenthsF(int channel) => channel == 1 ? 680 : -9999;
+}`),
+      { ul: [
+        "A broken sensor sets off the frost alarm. The rule \"-9999 means broken\" was written once and needed twice.",
+        "Every new user of `OldSensor` can make the same mistake again."
+      ] },
+      page("Core idea"),
+      run("adapter", "one class knows the sensor; everything else sees a thermometer", C`IThermometer kitchen = new SensorThermometer(new OldSensor(), 1);
+IThermometer shed = new SensorThermometer(new OldSensor(), 2);
+foreach (IThermometer t in new[] { kitchen, shed })
+    Console.WriteLine($"{Screen(t)}, {Alarm(t)}");
+
+static string Screen(IThermometer t) => t.Celsius is double c ? $"{c:F1} C" : "no reading";
+static string Alarm(IThermometer t) => t.Celsius < 0 ? "FROST!" : "all well";
+
+interface IThermometer { double? Celsius { get; } }
+
+class SensorThermometer(OldSensor sensor, int channel) : IThermometer
+{
+    public double? Celsius
+    {
+        get
+        {
+            int raw = sensor.ReadTenthsF(channel);
+            return raw == -9999 ? null : (raw - 320) / 18.0;
+        }
+    }
+}
+
+// From a package: we cannot change it.
+class OldSensor
+{
+    public int ReadTenthsF(int channel) => channel == 1 ? 680 : -9999;
+}`),
+      { callout: { t: "def", h: "Adapter", body: ["A class that **implements the interface your code wants** and **holds the object you were given**. Each call is translated and passed on. Like a travel plug: it changes the shape, not the electricity."] } },
+      { ul: [
+        "`IThermometer` was written for *us*: one property, in Celsius, empty when there is no reading (7.8).",
+        "`SensorThermometer` is the only class that knows about tenths, Fahrenheit and `-9999`.",
+        "`null < 0` is false, so the alarm is right without a word about broken sensors."
+      ] },
+      { callout: { t: "def", h: "Facade", body: ["A class with **a few simple methods** in front of **several** classes. It knows which ones to call, and in what order. An adapter changes the shape of one thing; a facade hides the number of things."] } },
+      page("Rules"),
+      { ul: [
+        "Design the interface from what **your** code asks. If it copies the package's members one for one, it hides nothing.",
+        "The foreign type may appear in the adapter and in the line that builds it. Nowhere else.",
+        "Translate everything that is foreign: names, units, odd values such as `-1` or `\"\"`, and exceptions.",
+        "Add no rules of your own. \"Below zero is frost\" belongs to the alarm.",
+        "Prefer an adapter that **holds** the other object. One that inherits from it drags every foreign member along, and cannot adapt a sealed class at all."
+      ] },
+      page("Variations"),
+      { h: "Two suppliers, one interface" },
+      run("two", "the average does not know that the two speak different languages", C`using System.Globalization;
+
+var all = new List<IThermometer>
+{
+    new TenthsThermometer(() => 680),
+    new TextThermometer(() => "T=21.5;ok"),
+    new TextThermometer(() => "T=;fault")
+};
+double[] known = all.Select(t => t.Celsius).OfType<double>().ToArray();
+Console.WriteLine($"{known.Length} readings, average {known.Average():F2}");
+
+interface IThermometer { double? Celsius { get; } }
+
+class TenthsThermometer(Func<int> read) : IThermometer
+{
+    public double? Celsius => read() is int raw and not -9999 ? (raw - 320) / 18.0 : null;
+}
+
+class TextThermometer(Func<string> read) : IThermometer
+{
+    public double? Celsius
+    {
+        get
+        {
+            string[] parts = read().Split(';');
+            return parts[1] == "ok" ? double.Parse(parts[0][2..], CultureInfo.InvariantCulture) : null;
+        }
+    }
+}`),
+      { ul: [
+        "Changing supplier is now one new class and one changed line.",
+        "`OfType<double>()` keeps the values that are there and drops the empty ones."
+      ] },
+      { h: "Translate the errors too" },
+      run("errors", "callers handle one exception, and it is ours", C`foreach (string key in new[] { "en", "xx" })
+{
+    try { Console.WriteLine(new VendorWords().Hello(key)); }
+    catch (WordsException e) { Console.WriteLine($"{e.Message} (because: {e.InnerException!.Message})"); }
+}
+
+interface IWords { string Hello(string language); }
+
+class WordsException(string message, Exception inner) : Exception(message, inner);
+
+class VendorWords : IWords
+{
+    private readonly VendorClient client = new();
+    public string Hello(string language)
+    {
+        try { return client.FETCH_STR(language + "/hello"); }
+        catch (VendorFault e) { throw new WordsException($"no words for {language}", e); }
+    }
+}
+
+// From a package.
+class VendorFault(string m) : Exception(m);
+class VendorClient
+{
+    public string FETCH_STR(string path) => path == "en/hello" ? "Hello" : throw new VendorFault("E404");
+}`),
+      { ul: [
+        "Without this, every caller would `catch (VendorFault)`, and the package would be everywhere again.",
+        "Pass the original as the **inner exception**, so its message and its stack trace are not lost (6.5)."
+      ] },
+      { h: "A stand-in for a test" },
+      run("fake", "an interface of your own is easy to pretend", C`Console.WriteLine(Heating.ShouldRun(new Fixed(14.0), 18));
+Console.WriteLine(Heating.ShouldRun(new Fixed(21.0), 18));
+Console.WriteLine(Heating.ShouldRun(new Fixed(null), 18));
+
+interface IThermometer { double? Celsius { get; } }
+class Fixed(double? value) : IThermometer { public double? Celsius => value; }
+
+static class Heating
+{
+    public static bool ShouldRun(IThermometer t, double wanted) => t.Celsius is double c && c < wanted;
+}`),
+      { ul: [ "`Heating` is tested without a sensor, at any temperature, broken or not. That is 10.5's stub: an adapter with nothing behind it." ] },
+      { h: "A facade over several classes" },
+      run("facade", "the caller has one question; the desk knows who to ask, and in what order", C`var desk = new TicketDesk();
+Console.WriteLine(desk.Buy("Ada", 12, 2));
+Console.WriteLine(desk.Buy("Kai", 30, 9));
+
+class TicketDesk
+{
+    private readonly Seats seats = new();
+    private readonly Prices prices = new();
+    private readonly Printer printer = new();
+
+    public string Buy(string name, int age, int count)
+    {
+        if (!seats.Free(count)) return $"sorry {name}, not enough seats";
+        int first = seats.Take(count);
+        int pence = prices.For(age) * count;
+        return printer.Ticket(name, first, count, pence);
+    }
+}
+
+class Seats
+{
+    private int next = 5;
+    public bool Free(int n) => next + n <= 10;
+    public int Take(int n) { int at = next; next += n; return at; }
+}
+class Prices { public int For(int age) => age < 16 ? 450 : 900; }
+class Printer
+{
+    public string Ticket(string who, int first, int n, int p) => $"{who}: seats {first} to {first + n - 1}, {p}p";
+}`),
+      { ul: [
+        "Without the desk, every screen that sells tickets repeats four steps, and one day takes the seats before it checks them.",
+        "The three classes are still there and still small. Somebody with an unusual need may use them directly."
+      ] },
+      page("Under the hood"),
+      { h: "The .NET types that already are it" },
+      run("dotnet", "readers are adapters; File.ReadAllText is a facade", C`using System.Text;
+
+Console.WriteLine(Longest(new StringReader("one\nthree\ntwo")));
+
+byte[] bytes = Encoding.UTF8.GetBytes("red\norange");
+Console.WriteLine(Longest(new StreamReader(new MemoryStream(bytes))));
+
+File.WriteAllText("words.txt", "a\nabcd");
+Console.WriteLine(Longest(new StringReader(File.ReadAllText("words.txt"))));
+
+static string Longest(TextReader reader)
+{
+    string best = "";
+    while (reader.ReadLine() is string line)
+        if (line.Length > best.Length) best = line;
+    return best;
+}`),
+      { ul: [
+        "`StringReader` gives a **string** the shape of a `TextReader`. `StreamReader` gives a stream of **bytes** the same shape, and translates bytes into letters on the way (11.1).",
+        "`Comparer<T>.Create` (D4.1) adapts a lambda to `IComparer<T>`.",
+        "`File.ReadAllText` is a facade: open the file, read it through a decoder, and close it even after an error. `JsonSerializer.Serialize` is one too."
+      ] },
+      { h: "When the fit is not perfect" },
+      run("nofit", "an array is offered as an IList, and cannot do all an IList can", C`IList<int> xs = new int[] { 1, 2 };
+Console.WriteLine(xs.IsReadOnly);
+xs[0] = 5;
+try { xs.Add(3); }
+catch (NotSupportedException) { Console.WriteLine($"cannot grow: {string.Join(" ", xs)}"); }`),
+      { ul: [ "`IList<T>` promises `Add`, and an array has a fixed size. When an adapter must refuse a member it promised, the interface is too wide for it: make a smaller one (10.9)." ] },
+      page("Pitfalls"),
+      { h: "Handing over the outsider itself — CS1503" },
+      run("pit-type", "having the right data is not having the right type", C`Show(new OldSensor());
+
+static void Show(IThermometer t) => Console.WriteLine(t.Celsius);
+
+interface IThermometer { double? Celsius { get; } }
+class OldSensor { public int ReadTenthsF(int channel) => 680; }`),
+      { h: "The odd value slips through" },
+      run("pit-odd", "the shape was adapted, the meaning was not", C`IStock stock = new ShopStock(new OldShop());
+Console.WriteLine($"{stock.Count("tea") + stock.Count("milk")} things to pack");
+
+interface IStock { int Count(string item); }
+class ShopStock(OldShop shop) : IStock { public int Count(string item) => shop.QTY(item); }
+
+// From a package: -1 means "we do not sell that".
+class OldShop { public int QTY(string code) => code == "tea" ? 5 : -1; }`),
+      "Five teas and \"we do not sell milk\" make four. Read what the outsider's special values mean, and turn each into something your own type can say.",
+      { h: "An error turned into a normal answer" },
+      run("pit-swallow", "a failure looks exactly like a price of 0", C`IPrices prices = new WebPrices();
+Console.WriteLine($"that is {prices.Of("tea")}p, thank you");
+
+interface IPrices { int Of(string item); }
+class WebPrices : IPrices
+{
+    public int Of(string item)
+    {
+        try { return Fetch(item); }
+        catch (Exception) { return 0; }
+    }
+    private static int Fetch(string item) => throw new TimeoutException();
+}`),
+      "Translate an error into **your** exception, or into an answer that says \"not known\". Never into a value that could be true.",
+      { h: "The foreign type in your interface" },
+      "`interface IThermometer { OldSensor Raw { get; } }` gives the whole secret away. The first caller who uses `Raw` is tied to the package, and the next supplier cannot implement the interface at all.",
+      { h: "A facade that swallows the program" },
+      "A `Manager` with forty methods is not a small door; it is the old mess in one file. A facade answers a few questions. When it grows, split it by **who asks** (10.8).",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["change the class", "it is yours: rename the method and be done"],
+        ["one converting line", "you call the outsider in **one** place"],
+        ["an extension method (9.6)", "the type is fine and only one handy method is missing"],
+        ["an adapter", "several places need it, or a supplier or a test must be able to swap it"],
+        ["a facade", "a common job needs several classes in the right order"]
+      ] } },
+      run("plain", "used once: the conversion is one line, and it reads well", C`var sensor = new OldSensor();
+double celsius = (sensor.ReadTenthsF(1) - 320) / 18.0;
+Console.WriteLine($"{celsius:F1} C");
+
+class OldSensor { public int ReadTenthsF(int channel) => 680; }`),
+      { ul: [
+        "**What it costs:** an adapter is code to keep in step with a package that changes, and it offers only the part you asked for. When you want a new feature you must widen it first.",
+        "Do not wrap what is steady and well known. An `IMyList` round `List<T>` protects you from nothing."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 8.11 has-a; 10.9 interface segregation and dependency inversion; 6.5 wrapping an exception.",
+        "**Next:** D4.4 a decorator also holds an object, but keeps the **same** interface; D4.8 a repository is an adapter round a store.",
+        "**Elsewhere:** 11.9 downloads from a fake server through an interface of its own; T3.1 puts one small interface in front of an AI service.",
+        "**AQA:** 4.1.2.3 *program to interfaces, not implementation*; abstraction, 4.4.1."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Name an adapter after both sides: `SensorThermometer`, `SqliteBookStore`.",
+        "Keep it thin and dull. If it has an interesting `if`, that rule may belong in your own code.",
+        "Write a few tests that run the adapter against the **real** outsider. Everything else can use a fake.",
+        "In the review, search for the package's name. It should be found in one file."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Two weather stations*, *An adapter for the old bank* and *One door to the library*." ] },
+      page("Quick reference"),
+      run("qr", "implement yours, hold theirs, translate", C`IClockFace face = new RadioFace(new RadioClock());
+Console.WriteLine(face.Text);
+
+interface IClockFace { string Text { get; } }
+class RadioFace(RadioClock radio) : IClockFace
+{
+    public string Text => radio.SecondsToday() is int s and >= 0 ? $"{s / 3600:00}:{s / 60 % 60:00}" : "--:--";
+}
+
+// From a package: -1 when there is no signal.
+class RadioClock { public int SecondsToday() => 47100; }`),
+      { ul: [
+        "**Adapter:** your interface outside, their object inside. One thing, new shape.",
+        "**Facade:** a few methods in front of several classes. Many things, one door.",
+        "Translate names, units, odd values and errors.",
+        "Already in .NET: `StringReader`, `StreamReader`, `Comparer<T>.Create`; `File.ReadAllText`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1503", "the object does not implement the interface: wrap it", "Pitfalls"],
+        ["NotSupportedException", "an adapter was asked for something the thing inside cannot do", "Under the hood"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`IScore s = new StarsScore(new Review());
+Console.WriteLine($"{s.OutOfTen} {s.OutOfTen > 5}");
+
+interface IScore { double OutOfTen { get; } }
+class StarsScore(Review r) : IScore { public double OutOfTen => r.HalfStars(); }
+class Review { public int HalfStars() => 7; }`, why: "Ten half stars are five stars, so half stars are already out of ten: 7, which is more than 5.", concepts: ["adapter"] },
+        { id: "p2", src: C`var feeds = new IFeed[] { new OldFeed(() => -1), new OldFeed(() => 0), new OldFeed(() => 4) };
+Console.WriteLine(string.Join(" ", feeds.Select(f => f.Unread?.ToString() ?? "?")));
+
+interface IFeed { int? Unread { get; } }
+class OldFeed(Func<int> count) : IFeed { public int? Unread => count() is int n and >= 0 ? n : null; }`, why: "-1 becomes null and shows as a question mark; 0 is a real count and stays.", concepts: ["adapter-edge"] },
+        { id: "p3", src: C`Console.WriteLine(new Kitchen().Toast(2));
+Console.WriteLine(new Kitchen().Toast(9));
+
+class Kitchen
+{
+    private readonly Bread bread = new();
+    private readonly Toaster toaster = new();
+    public string Toast(int n) => bread.Take(n) ? toaster.Run(n) : "no bread";
+}
+class Bread { private int left = 6; public bool Take(int n) { if (n > left) return false; left -= n; return true; } }
+class Toaster { public string Run(int n) => $"{n} slices, {(n + 1) / 2} rounds"; }`, why: "Two slices are one round. Nine is more than the bread, so the toaster is never asked.", concepts: ["facade"] }
+      ],
+      fill: [
+        { id: "f1", q: "The old player counts from 0. Fill the gap so that our track numbers count from 1.", src: C`IPlayer p = new DeckPlayer(new OldDeck());
+Console.WriteLine(p.Track(1) + " " + p.Track(3));
+
+interface IPlayer { string Track(int number); }
+class DeckPlayer(OldDeck deck) : IPlayer
+{
+    public string Track(int number) => deck.AT(@@);
+}
+class OldDeck { public string AT(int i) => new[] { "Intro", "Theme", "End" }[i]; }`, out: "Intro End", answer: "number - 1", concepts: ["adapter"] },
+        { id: "f2", q: "Fill the gap so that Clock can be tested with a time that never changes.", src: C`Console.WriteLine(new Greeter(new FixedHour(9)).Hello());
+Console.WriteLine(new Greeter(new FixedHour(20)).Hello());
+
+interface IHour { int Now { get; } }
+class FixedHour(int h) : @@ { public int Now => h; }
+class Greeter(IHour hour) { public string Hello() => hour.Now < 12 ? "Good morning" : "Good evening"; }`, out: "Good morning\nGood evening", answer: "IHour", concepts: ["adapter-seam"] }
+      ],
+      bug: [
+        { id: "b1", q: "The old scales weigh in grams. Two parcels of 500 g and 1500 g are 2 kg: it should print 2.", src: C`IScale scale = new OldScale(new Grams());
+Console.WriteLine(scale.Kilos("a") + scale.Kilos("b"));
+
+interface IScale { double Kilos(string parcel); }
+class OldScale(Grams g) : IScale { public double Kilos(string parcel) => g.Weigh(parcel) / 1000; }
+class Grams { public int Weigh(string p) => p == "a" ? 500 : 1500; }`, out: "2", fixedText: "prints 2", why: "int divided by int drops the fraction, so 500 g became 0 kg and 1500 g became 1. Divide by 1000.0: units are translated in the adapter, and must be translated exactly.", concepts: ["adapter-edge"] },
+        { id: "b2", q: "A member who is not known must not lose a copy. It should print: no such member, then 3 left.", src: C`var desk = new Desk();
+Console.WriteLine(desk.Borrow("Zed"));
+Console.WriteLine($"{desk.Left} left");
+
+class Desk
+{
+    private readonly Members members = new();
+    private readonly Copies copies = new();
+    public int Left => copies.Left;
+    public string Borrow(string name)
+    {
+        copies.Take();
+        if (!members.Known(name)) return "no such member";
+        return $"enjoy it, {name}";
+    }
+}
+class Members { public bool Known(string n) => n is "Ada" or "Kai"; }
+class Copies { public int Left { get; private set; } = 3; public void Take() => Left--; }`, out: "no such member\n3 left", fixedText: "leaves 3 copies", why: "The facade is the place that knows the right order: ask everything first, change something last.", concepts: ["facade"] }
+      ]
+    },
+    flashcards: [
+      ["What does an adapter do?", "It implements the interface your code wants, holds an object of another shape, and translates each call."],
+      ["What is a facade?", "A class with a few simple methods in front of several classes, which knows whom to call and in what order."],
+      ["How do an adapter and a facade differ?", "An adapter changes the shape of one thing. A facade hides that there are many things."],
+      ["Who decides what an adapter's interface looks like?", "Your own code: it lists what your code asks for, not what the package offers."],
+      ["What must an adapter translate besides method names?", "Units, special values such as -1, and exceptions."],
+      ["Why hold the foreign object instead of inheriting from it?", "Inheriting brings all its members along, and a sealed class cannot be inherited."],
+      ["What should an adapter do with the package's exceptions?", "Wrap them in one of your own, with the original as the inner exception."],
+      ["Which .NET class makes a string look like a TextReader?", "StringReader. StreamReader does the same for a stream of bytes."],
+      ["Which kind of pattern is File.ReadAllText?", "A facade: it opens, decodes, reads and closes for you."],
+      ["When is no adapter needed?", "When the class is yours to change, or you call it in one place only."],
+      ["How does an adapter help with tests?", "A test can give the code a fake that implements the same small interface."]
+    ],
+    quiz: [
+      { q: "A package's `Track` class has 40 members, and your code needs 2 of them. What should your interface have?", opts: ["all 40, so that nothing is lost", "the 2 your code needs, in your words", "one member that returns the Track itself", "none: use the Track directly everywhere"], ans: 1, why: "The interface describes what your code asks for, so the next supplier can answer it too." },
+      { q: "The old service answers `\"\"` when a user does not exist. What should the adapter return?", opts: ["the same empty string, to be faithful", "the word \"unknown\", ready for the screen", "something that says missing, such as null", "a user that has an empty name"], ans: 2, why: "The empty string is the service's private habit; your type should say plainly that nobody was found." },
+      { q: "Four classes must be called in a fixed order to print a label, and five screens do it. Which pattern fits?", opts: ["a facade", "an adapter", "a strategy", "a factory"], ans: 0, why: "The trouble is the number of classes and their order, which one small door hides." },
+      { q: "Which line shows that a package has leaked through your adapter?", opts: ["the adapter's constructor takes the package's client", "a test creates a fake that implements your interface", "the program builds the adapter in one line at the start", "a screen has `catch (VendorFault)` around your interface"], ans: 3, why: "Only the adapter should know the package's exception; the screen should see one of yours." },
+      { q: "You own `Report`, and its method has a bad name used in three places. What do you do?", opts: ["write an adapter with the better name", "rename the method with the IDE", "put a facade in front of Report", "add an extension method that calls it"], ans: 1, why: "A class you can change needs no wrapper; a rename fixes every use at once." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.3-stations": { lesson: "D4.3", title: "Two weather stations", tier: "core", minutes: 25, concepts: ["adapter", "adapter-edge"],
+      statement: ["Two makers sell weather stations, and the starter holds a class from each. Neither class may be changed. `TenthsSensor` answers in tenths of a degree Fahrenheit, and `-9999` means broken; Celsius is `(tenths - 320) / 18.0`. `TextFeed` answers a text such as `T=21.5;ok` in Celsius, or one that does not end in `;ok` when it is broken.", "Write one adapter for each, both implementing the starter's `IThermometer`. Read lines until the input ends: a name, the maker (`tenths` or `text`) and what the station will say. For each print the name and its temperature with one decimal (`:F1`), or `no reading`. At the end print `warmest: ` and the name of the warmest station (the first of equals), or `warmest: nobody` when none has a reading."],
+      starter: C`using System.Globalization;
+
+var stations = new List<IThermometer>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+interface IThermometer { string Name { get; } double? Celsius { get; } }
+
+// From two packages: do not change these.
+class TenthsSensor(int raw) { public int ReadTenthsF() => raw; }
+class TextFeed(string text) { public string Latest() => text; }
+`,
+      examples: [{ stdin: "roof tenths 680\nyard text T=21.5;ok\nshed text T=;fault", out: "roof 20.0\nyard 21.5\nshed no reading\nwarmest: yard" }],
+      hidden: [{ stdin: "attic tenths -9999", out: "attic no reading\nwarmest: nobody" }, { stdin: "a text T=-3.2;ok\nb tenths 230\nc tenths 320", out: "a -3.2\nb -5.0\nc 0.0\nwarmest: c" }, { stdin: "x tenths 500\ny text T=10;ok", out: "x 10.0\ny 10.0\nwarmest: x" }],
+      rules: [uses(/(:\s*IThermometer\b[\s\S]*){2}/, "Write two classes that implement IThermometer.", "two"), uses(/\.ReadTenthsF\s*\(\s*\)/, "Read the first station through its ReadTenthsF().", "tenths"), uses(/\.Latest\s*\(\s*\)/, "Read the second station through its Latest().", "feed"), uses(/class\s+TenthsSensor\s*\(int raw\)\s*\{\s*public int ReadTenthsF\(\) => raw;/, "Leave the two packages' classes as they were.", "package")],
+      hints: ["class SensorThermometer(string name, TenthsSensor sensor) : IThermometer, with public string Name => name; and Celsius null for -9999.", "The text: if (!text.EndsWith(\";ok\")) return null; otherwise parse text[2..^3] with CultureInfo.InvariantCulture.", "Warmest: stations.Where(s => s.Celsius != null).MaxBy(s => s.Celsius), which is null when nothing is left. MaxBy keeps the first of equals."],
+      answer: C`using System.Globalization;
+
+var stations = new List<IThermometer>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    stations.Add(p[1] == "tenths"
+        ? new SensorThermometer(p[0], new TenthsSensor(int.Parse(p[2])))
+        : new FeedThermometer(p[0], new TextFeed(p[2])));
+}
+
+foreach (IThermometer s in stations)
+    Console.WriteLine(s.Celsius is double c ? $"{s.Name} {c.ToString("F1", CultureInfo.InvariantCulture)}" : $"{s.Name} no reading");
+var warmest = stations.Where(s => s.Celsius != null).MaxBy(s => s.Celsius);
+Console.WriteLine($"warmest: {warmest?.Name ?? "nobody"}");
+
+class SensorThermometer(string name, TenthsSensor sensor) : IThermometer
+{
+    public string Name => name;
+    public double? Celsius
+    {
+        get
+        {
+            int raw = sensor.ReadTenthsF();
+            return raw == -9999 ? null : (raw - 320) / 18.0;
+        }
+    }
+}
+
+class FeedThermometer(string name, TextFeed feed) : IThermometer
+{
+    public string Name => name;
+    public double? Celsius
+    {
+        get
+        {
+            string text = feed.Latest();
+            return text.EndsWith(";ok") ? double.Parse(text[2..^3], CultureInfo.InvariantCulture) : null;
+        }
+    }
+}
+
+interface IThermometer { string Name { get; } double? Celsius { get; } }
+
+// From two packages: do not change these.
+class TenthsSensor(int raw) { public int ReadTenthsF() => raw; }
+class TextFeed(string text) { public string Latest() => text; }` },
+    "D4.3-bank": { lesson: "D4.3", title: "An adapter for the old bank", tier: "core", minutes: 25, concepts: ["adapter-edge", "adapter-seam"],
+      statement: ["The starter's `Shop` is finished. It pays through `IPayments`, which speaks in whole pence and four plain answers. `OldBank` comes from a package: it wants pounds and pence apart, answers with a code (`0` paid, `1` not enough money, `2` no such account), and throws `TimeoutException` when its line is down. Change neither.", "Write the adapter and the last lines. Read lines of an account and an amount in pence until the input ends, let the shop sell each time, and print what it says. An amount of 0 or less is `Refused` and never reaches the bank. No exception from the bank may reach the shop."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    int pence = int.Parse(p[1]);
+}
+
+enum Payment { Paid, Refused, NoAccount, TryLater }
+interface IPayments { Payment Pay(string account, int pence); }
+
+class Shop(IPayments payments)
+{
+    public string Sell(string account, int pence) => payments.Pay(account, pence) switch
+    {
+        Payment.Paid => $"{account}: thank you",
+        Payment.Refused => $"{account}: card refused",
+        Payment.NoAccount => $"{account}: who are you?",
+        _ => $"{account}: please try later"
+    };
+}
+
+// From a package: do not change it.
+class OldBank
+{
+    private readonly Dictionary<string, int> money = new() { ["ada"] = 1000, ["kai"] = 250, ["down"] = 1 };
+    public int DO_PAY(int pounds, int pence, string acct)
+    {
+        if (acct == "down") throw new TimeoutException("line down");
+        if (!money.ContainsKey(acct)) return 2;
+        if (pence is < 0 or > 99) throw new ArgumentException("bad pence");
+        int all = pounds * 100 + pence;
+        if (money[acct] < all) return 1;
+        money[acct] -= all;
+        return 0;
+    }
+}
+`,
+      examples: [{ stdin: "ada 650\nada 650\nzed 10\ndown 5", out: "ada: thank you\nada: card refused\nzed: who are you?\ndown: please try later" }],
+      hidden: [{ stdin: "kai 250\nkai 1", out: "kai: thank you\nkai: card refused" }, { stdin: "ada 0\nada -200\nada 999\nada 1", out: "ada: card refused\nada: card refused\nada: thank you\nada: thank you" }],
+      rules: [uses(/class\s+\w+[^{]*:\s*IPayments/, "Write a class that implements IPayments.", "adapter"), uses(/DO_PAY\s*\(\s*(pence|amount|\w+)\s*\/\s*100/, "Pass pounds as pence / 100.", "split"), noUse(/catch\s*(\(\s*Exception\b|\{)/, "Catch the TimeoutException you know about, not every Exception.")],
+      hints: ["class BankPayments(OldBank bank) : IPayments. Build one bank, one adapter and one shop, before the loop.", "bank.DO_PAY(pence / 100, pence % 100, account) switch { 0 => Payment.Paid, 1 => Payment.Refused, _ => Payment.NoAccount }", "Put that in a try, with catch (TimeoutException) { return Payment.TryLater; }, and check pence <= 0 before it."],
+      answer: C`var shop = new Shop(new BankPayments(new OldBank()));
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    int pence = int.Parse(p[1]);
+    Console.WriteLine(shop.Sell(p[0], pence));
+}
+
+class BankPayments(OldBank bank) : IPayments
+{
+    public Payment Pay(string account, int pence)
+    {
+        if (pence <= 0) return Payment.Refused;
+        try
+        {
+            return bank.DO_PAY(pence / 100, pence % 100, account) switch
+            {
+                0 => Payment.Paid,
+                1 => Payment.Refused,
+                _ => Payment.NoAccount
+            };
+        }
+        catch (TimeoutException) { return Payment.TryLater; }
+    }
+}
+
+enum Payment { Paid, Refused, NoAccount, TryLater }
+interface IPayments { Payment Pay(string account, int pence); }
+
+class Shop(IPayments payments)
+{
+    public string Sell(string account, int pence) => payments.Pay(account, pence) switch
+    {
+        Payment.Paid => $"{account}: thank you",
+        Payment.Refused => $"{account}: card refused",
+        Payment.NoAccount => $"{account}: who are you?",
+        _ => $"{account}: please try later"
+    };
+}
+
+// From a package: do not change it.
+class OldBank
+{
+    private readonly Dictionary<string, int> money = new() { ["ada"] = 1000, ["kai"] = 250, ["down"] = 1 };
+    public int DO_PAY(int pounds, int pence, string acct)
+    {
+        if (acct == "down") throw new TimeoutException("line down");
+        if (!money.ContainsKey(acct)) return 2;
+        if (pence is < 0 or > 99) throw new ArgumentException("bad pence");
+        int all = pounds * 100 + pence;
+        if (money[acct] < all) return 1;
+        money[acct] -= all;
+        return 0;
+    }
+}` },
+    "D4.3-library": { lesson: "D4.3", title: "One door to the library", tier: "stretch", minutes: 35, concepts: ["facade"],
+      statement: ["The starter has three small classes: `Members`, `Shelf` and `Loans`. Lending a book needs all three, in the right order. Write a facade `LendingDesk` with `string Borrow(string member, string title)` and `string Return(string title)`; the loop talks to the desk and to nothing else.", "`Borrow` answers with the **first** of these that is true: `no member <name>`; `no book <title>`; `<title> is out`; `<name> has 2 books already`; otherwise it lends the book and answers `<name> takes <title>`. `Return` answers `<title> was not out`, or brings it back and answers `<title> is back`. A refusal changes nothing.", "Read lines `borrow <name> <title>` and `return <title>` until the input ends, and print each answer. A title is one word."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+class Members
+{
+    public bool Has(string name) => name is "Ada" or "Kai" or "Mo";
+}
+class Shelf
+{
+    public bool Has(string title) => title is "Dune" or "Emma" or "Ivanhoe" or "Kim";
+}
+class Loans
+{
+    private readonly Dictionary<string, string> whoHas = new();
+    public bool IsOut(string title) => whoHas.ContainsKey(title);
+    public int CountFor(string name) => whoHas.Values.Count(n => n == name);
+    public void Add(string title, string name) => whoHas.Add(title, name);
+    public void Remove(string title) => whoHas.Remove(title);
+}
+`,
+      examples: [{ stdin: "borrow Ada Dune\nborrow Kai Dune\nreturn Dune\nborrow Kai Dune\nborrow Zed Emma", out: "Ada takes Dune\nDune is out\nDune is back\nKai takes Dune\nno member Zed" }],
+      hidden: [{ stdin: "borrow Mo Dune\nborrow Mo Emma\nborrow Mo Kim\nreturn Emma\nborrow Mo Kim\nborrow Mo Dune", out: "Mo takes Dune\nMo takes Emma\nMo has 2 books already\nEmma is back\nMo takes Kim\nDune is out" }, { stdin: "return Kim\nborrow Zed Nope\nborrow Ada Nope", out: "Kim was not out\nno member Zed\nno book Nope" }],
+      rules: [uses(/class\s+LendingDesk/, "Write the class LendingDesk.", "desk"), uses(/string\s+Borrow\s*\(\s*string\s+\w+\s*,\s*string\s+\w+\s*\)/, "Give it string Borrow(string member, string title).", "borrow"), uses(/string\s+Return\s*\(\s*string/, "Give it string Return(string title).", "return")],
+      hints: ["The desk owns one Members, one Shelf and one Loans in private readonly fields. Make the desk once, before the loop.", "Borrow is four if lines that each return, then loans.Add(title, member), then the last return. The order of the ifs is the order in the statement.", "In the loop: Console.WriteLine(p[0] == \"borrow\" ? desk.Borrow(p[1], p[2]) : desk.Return(p[1]));"],
+      answer: C`var desk = new LendingDesk();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    Console.WriteLine(p[0] == "borrow" ? desk.Borrow(p[1], p[2]) : desk.Return(p[1]));
+}
+
+class LendingDesk
+{
+    private const int Most = 2;
+    private readonly Members members = new();
+    private readonly Shelf shelf = new();
+    private readonly Loans loans = new();
+
+    public string Borrow(string member, string title)
+    {
+        if (!members.Has(member)) return $"no member {member}";
+        if (!shelf.Has(title)) return $"no book {title}";
+        if (loans.IsOut(title)) return $"{title} is out";
+        if (loans.CountFor(member) >= Most) return $"{member} has {Most} books already";
+        loans.Add(title, member);
+        return $"{member} takes {title}";
+    }
+
+    public string Return(string title)
+    {
+        if (!loans.IsOut(title)) return $"{title} was not out";
+        loans.Remove(title);
+        return $"{title} is back";
+    }
+}
+
+class Members
+{
+    public bool Has(string name) => name is "Ada" or "Kai" or "Mo";
+}
+class Shelf
+{
+    public bool Has(string title) => title is "Dune" or "Emma" or "Ivanhoe" or "Kim";
+}
+class Loans
+{
+    private readonly Dictionary<string, string> whoHas = new();
+    public bool IsOut(string title) => whoHas.ContainsKey(title);
+    public int CountFor(string name) => whoHas.Values.Count(n => n == name);
+    public void Add(string title, string name) => whoHas.Add(title, name);
+    public void Remove(string title) => whoHas.Remove(title);
+}` }
+  }, cards: {
+    "uD43-adapter": { title: "Write the adapter", lesson: "D4.3", concepts: ["adapter"], kind: "write",
+      vary: function (r, n) {
+        var sets = [
+          ["IDistance", "double Kilometres", "OldMeter", "ReadMetres", "RoadDistance", "double", "/ 1000.0", function (x) { return x / 1000; }, [500, 2500, 1200, 4000]],
+          ["ITimer", "int Minutes", "OldTimer", "ReadSeconds", "KitchenTimer", "int", "/ 60", function (x) { return Math.floor(x / 60); }, [120, 300, 60, 660]],
+          ["IPrice", "int Pence", "PoundTag", "ReadPounds", "ShelfPrice", "int", "* 100", function (x) { return x * 100; }, [3, 12, 7, 20]]
+        ];
+        var s = sets[n % 3], a = pick(r, s[8]), b = pick(r, s[8]) + (n % 3 === 1 ? 60 : n % 3 === 0 ? 500 : 1), old = s[2];
+        var prop = s[1].split(" ")[1];
+        var top = "int raw = int.Parse(Console.ReadLine() ?? \"0\");\n" + s[0] + " x = new " + s[4] + "(new " + old + "(raw));\nConsole.WriteLine(x." + prop + ");\n\ninterface " + s[0] + " { " + s[1] + " { get; } }\n\n// From a package.\nclass " + old + "(int raw) { public int " + s[3] + "() => raw; }\n";
+        return { prompt: "Write the adapter `" + s[4] + "`. It is given the package's `" + old + "` and implements `" + s[0] + "`. The old class answers through `" + s[3] + "()`; your property gives `" + prop + "`.",
+          label: old + " → " + s[0], params: [old, s[0]], starter: top,
+          cases: [{ stdin: String(a), out: String(s[7](a)) }, { stdin: String(b), out: String(s[7](b)) }],
+          hint: "class " + s[4] + "(" + old + " inside) : " + s[0] + ", with one property that calls the old method and converts.",
+          answer: top + "\nclass " + s[4] + "(" + old + " inside) : " + s[0] + "\n{\n    public " + s[1] + " => inside." + s[3] + "() " + s[6] + ";\n}" };
+      } },
+    "uD43-edge": { title: "What does the odd value become?", lesson: "D4.3", concepts: ["adapter-edge"], kind: "predict",
+      vary: function (r, n) {
+        var a = 2 + r(6), b = 1 + r(5), odd = pick(r, [-1, -99, 999]), clean = n % 2 === 0;
+        return { prompt: "What does this print?", label: clean ? "the adapter translates the odd value" : "the odd value slips through", params: [],
+          src: "// " + odd + " means \"not known\"\nint[] raw = { " + a + ", " + odd + ", " + b + " };\nint?[] seen = raw.Select(Read).ToArray();\nConsole.WriteLine($\"{seen.Count(x => x != null)} known, sum {seen.Sum()}\");\n\nstatic int? Read(int x) => " + (clean ? "x == " + odd + " ? null : x" : "x") + ";",
+          hint: "Sum leaves out the empty ones. Does Read ever give an empty one?" };
+      } },
+    "uD43-seam": { title: "A stand-in for the outsider", lesson: "D4.3", concepts: ["adapter-seam"], kind: "write",
+      vary: function (r, n) {
+        var sets = [["IWeather", "int", "Degrees", "Coat", "w.Degrees < ", "coat", "no coat"], ["IBattery", "int", "Percent", "Lamp", "w.Percent < ", "charge me", "fine"], ["IStock", "int", "Count", "Order", "w.Count < ", "order more", "enough"]];
+        var s = sets[n % 3], lim = 5 + r(20), cls = pick(r, ["Fixed", "Pretend", "Always"]);
+        var top = "int value = int.Parse(Console.ReadLine() ?? \"0\");\nConsole.WriteLine(" + s[3] + ".Say(new " + cls + "(value)));\n\ninterface " + s[0] + " { " + s[1] + " " + s[2] + " { get; } }\nstatic class " + s[3] + "\n{\n    public static string Say(" + s[0] + " w) => " + s[4] + lim + " ? \"" + s[5] + "\" : \"" + s[6] + "\";\n}\n";
+        return { prompt: "Write the stand-in `" + cls + "`: an `" + s[0] + "` that always gives the number it was made with. The starter uses it to try `" + s[3] + ".Say`.",
+          label: cls + " for " + s[0], params: [cls, s[0]], starter: top,
+          cases: [{ stdin: String(lim - 1), out: s[5] }, { stdin: String(lim), out: s[6] }],
+          hint: "class " + cls + "(int value) : " + s[0] + ", and one property that returns value.",
+          answer: top + "\nclass " + cls + "(int value) : " + s[0] + "\n{\n    public int " + s[2] + " => value;\n}" };
+      } },
+    "uD43-facade": { title: "What does the desk do?", lesson: "D4.3", concepts: ["facade"], kind: "predict",
+      vary: function (r, n) {
+        var have = 3 + r(4), a = 1 + r(3), b = Math.max(1, have - a + r(3)), price = pick(r, [5, 10, 20]);
+        return { prompt: "What does this print?", label: "one door, two classes behind it", params: [],
+          src: "var desk = new Desk();\nConsole.WriteLine(desk.Sell(" + a + "));\nConsole.WriteLine(desk.Sell(" + b + "));\nConsole.WriteLine(desk.Takings);\n\nclass Desk\n{\n    private readonly Store store = new();\n    private readonly Till till = new();\n    public int Takings => till.Total;\n    public string Sell(int n)\n    {\n        if (!store.Take(n)) return \"sold out\";\n        till.Add(n * " + price + ");\n        return $\"{n} sold\";\n    }\n}\nclass Store\n{\n    private int left = " + have + ";\n    public bool Take(int n) { if (n > left) return false; left -= n; return true; }\n}\nclass Till { public int Total { get; private set; } public void Add(int p) => Total += p; }",
+          hint: "Follow left in the store first. The till only hears about a sale that worked." };
+      } }
+  } });
 })();
