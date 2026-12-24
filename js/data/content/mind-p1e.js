@@ -551,5 +551,102 @@
       } }
   });
 
+  /* ================= P1.23 Who answers for a machine's choice? ================= */
+  C({ id: "moral-responsibility", name: "Moral responsibility", lesson: "P1.23", gist: "Being somebody who can fairly be asked to answer for what was done.",
+    keyPoints: ["Causing something isn't enough: a storm causes damage, and nobody blames it", "Two old tests: was it up to you, and did you know what you were doing?", "Not knowing is no excuse if you should have found out", "It can be shared among many people, and then each of them may point at the next", "Some say that machines that learn leave a gap, where nobody passes both tests"],
+    cards: [["What are the two old tests for whether you are responsible for something?", "Control: was it up to you? Knowledge: did you know what you were doing, or should you have known?"],
+      ["Causing a thing and being to blame for it: what is the difference?", "Causing means that it happened because of you. Blame also needs control and knowledge. A sleepwalker can cause a mess without being to blame.", "distinction"],
+      ["When does \"I didn't know\" fail as an excuse?", "When you could and should have found out."],
+      ["What is the \"responsibility gap\"?", "The claim that a machine that learns may do harm that no human being could control or foresee, so that nobody is to blame."]],
+    links: [{ to: "acts-and-omissions", type: "covers both" }, { to: "habituation", type: "reaches back to" }, { to: "moral-status", type: "is different from" }, { to: "facts-and-values", type: "is settled partly by" }] });
+  R("moral-responsibility", {
+    explain: { q: "Explain to a friend the difference between causing something and being to blame for it." } });
+  L({ id: "P1.23", n: 6, unit: "P1.U3", title: "Who answers for a machine's choice?", kind: "contested",
+    can: "Say what makes somebody responsible, and take a position on who answers when a machine gets it wrong.",
+    concepts: ["moral-responsibility"], main: "moral-responsibility", sittings: [2],
+    prompt: { q: "A machine that learns makes a bad choice that nobody expected. Who is responsible?", options: ["The people who built it", "The people who chose to rely on it", "All of them, each for a part", "Sometimes nobody: there can be a gap"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren's birthday cake has gone to a house four streets away. The baker says that it was the app. The app's makers say that it teaches itself, and nobody knows why it does what it does. The app says that it is very sorry. \"It isn't,\" says Ren. \"It doesn't know what a cake is.\" \"So nobody did it,\" says Kurenai. \"Somebody ate it,\" says Ren." },
+        { vote: { q: "Who should put this right?", options: ["The baker", "The people who made the app", "Both of them", "Nobody: it was bad luck"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "One word, three questions" },
+        { p: "\"Who's responsible?\" can be asking three different things. Many quarrels are only a muddle between them." },
+        { table: { head: ["The question", "What it asks", "A storm brings down your fence"], rows: [["Who caused it?", "What made it happen?", "The storm"], ["Who is to blame?", "Who did wrong here?", "Nobody. Unless you knew that the post was rotten"], ["Who puts it right?", "Whose job is it now?", "You, probably. It's your fence"]] } },
+        { h: "Two old tests for blame" },
+        { p: "Aristotle asks when somebody acts voluntarily, since that is when we praise and blame. It is when the act starts from you, and you know what you are doing:" },
+        { callout: { t: "Nicomachean Ethics III.1, trans. W. D. Ross", body: "\"…the voluntary would seem to be that of which the moving principle is in the agent himself, he being aware of the particular circumstances of the action.\"" } },
+        { list: ["Control: was it up to you? If somebody pushes you into a vase, it isn't you who broke it.", "Knowledge: did you know what you were doing? If the salt was in the sugar jar, you didn't mean to ruin the tea.", "But not every \"I didn't know\" will do. We blame a person \"for his very ignorance, if he is thought responsible for the ignorance\" (III.5). If the jar said \"SALT\", you should have looked."] },
+        { h: "The gap" },
+        { p: "Now take a machine that learns from examples. Nobody writes out what it will do. Andreas Matthias (2004) saw a problem coming:" },
+        { std: { premises: ["You are to blame only for what you could control and foresee.", "Nobody can control or foresee everything that a learning machine will do."], conclusion: "For some of what it does, nobody is to blame." } },
+        { concepts: ["moral-responsibility"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The last place on the trip" },
+        { p: "An invented school lets a program choose who goes on a trip. It learned from ten years of teachers' choices. It turns down Rowan, and nobody can say why. Later it comes out that it was marking down pupils who had changed school. Ms Bell had approved its list: 200 names, in one hour." },
+        { table: { head: ["Who", "Control?", "Could they have known?"], rows: [["The makers", "They chose how it learned, and what it was tested on", "Not about Rowan. But a test for unfair patterns was possible"], ["The head teacher", "She bought it, and could have said no", "She could have asked how it had been checked"], ["Ms Bell", "She could refuse a name, on paper", "In an hour she had 18 seconds for each one"], ["Teachers of the past", "They made the choices it learned from", "They never knew that it would copy them"], ["The program", "It produced the answer", "It doesn't know that there is a Rowan"]] } },
+        { list: ["Nobody planned this, and nobody is quite in the clear. Helen Nissenbaum (1994) wrote about computers and \"many hands\": when so many people do a part, each can point at the next.", "Look at Ms Bell. She was there, so she looks like the one to blame. Madeleine Elish (2019) compares people in her place to the part of a car that is built to crumple. They take the blow, and the system is protected.", "\"A human checked it\" is a comfort only if the human had the time, the facts and the power to say no."] },
+        { h: "Whom do people blame?" },
+        { evidence: { tag: "debated", t: "The person or the machine?", body: "People read made-up stories about car crashes. In one set of studies, a human and a machine shared the driving. When both of them made a mistake, the machine got less of the blame than the human did. In another, the car was driven either by a person or by a machine, and the machine was blamed more for the same mistake. So the answer seems to depend on how the story is set up. None of this shows who deserves it.", src: "Awad and others 2020; Franklin, Awad & Lagnado 2021" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case that there is a gap" },
+        { list: ["Blaming somebody who couldn't have known is unfair, however much we want a name.", "The makers can do everything well, and it may still surprise them. That is what learning means.", "It is honest to say that some harms have no culprit. We say it about storms."] },
+        { h: "The best case that there isn't" },
+        { list: ["You can't foresee which mistake it will make. You can foresee that it will make some. Letting it loose on people anyway is a choice, and somebody made it.", "Suppose that your dog does something new, and digs up the garden next door. You still go round and say sorry. Taking it on needn't mean that you were wicked.", "If \"nobody could have known\" always works, it pays not to look. A gap like that would be made on purpose."] },
+        { h: "Why not the machine?" },
+        { p: "P. F. Strawson (1962) tied blame to how we feel about one another: resentment, gratitude, forgiveness. They answer to somebody's good or ill will. You can be cross with an oven. Can you resent it? Could it be sorry?" },
+        { p: "If one day a machine could understand a reason, care about it and answer for itself, then this would have to be asked again. Whether that could ever happen is disputed. Blaming today's machines has one clear result: it lets people off." },
+        { callout: { t: "Where they really disagree", body: "Everyone agrees that somebody should help Rowan. They disagree about whether there is always somebody to blame, or whether we can owe a remedy with nobody at fault. Go back to the three questions. Which of them are you answering?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "A sleepwalker knocks over a lamp. Which is the fairest thing to say?", options: ["She caused it, but she isn't to blame for it", "She is to blame for it, because she caused it", "She didn't cause it, since she was asleep"], a: 0,
+        why: ["It happened because of her. But it wasn't up to her, and she didn't know. (If she always leaves lamps by the stairs, ask again.)", "This runs two questions together. Blame needs control and knowledge as well.", "The lamp fell because she walked into it. Being asleep doesn't change what caused what."] },
+      { q: "What does the argument for a responsibility gap say?", options: ["That machines will soon be able to answer for themselves", "That harm may be done which nobody could have foreseen", "That the makers of a machine have to answer for it all"], a: 1,
+        why: ["It needn't say anything about that. It is about what the humans could control.", "If blame needs control and foresight, and nobody had them, then it seems that nobody is to blame.", "That is one way to close the gap. The argument says that it may be unfair."] },
+      { q: "Apply · Kit's app waters the school greenhouse. It warned him twice that a sensor was broken. He was busy, and didn't open the messages. The seedlings die. \"I had no idea,\" he says. What is the best answer?", options: ["\"Then you aren't to blame: you have to know.\"", "\"Then it's the app's fault, and not yours.\"", "\"You could have known, and it was your job.\""], a: 2, apply: true, concept: "moral-responsibility",
+        why: ["Knowledge is one of the tests. But not knowing excuses you only if you couldn't be expected to find out.", "The app did what it should have done: it told him. Nor can it answer for anything.", "The messages were there. He is responsible for not knowing, so his ignorance doesn't clear him."] },
+      { q: "Apply · A shop's program flags customers as thieves. The guard must stop everyone it flags, and may not ask why. It is wrong about Ines. The shop dismisses the guard. What has gone wrong?", options: ["The blame was put where there was little control", "The guard was to blame, as he was the one who acted", "Nobody can be blamed, because a program chose her"], a: 0, apply: true, concept: "moral-responsibility",
+        why: ["He was the nearest person, and the one with the least say. Those who wrote the rule and bought the program had far more.", "He did stop her. But he wasn't allowed to question it, and he couldn't know that it was wrong.", "People chose the program, and the rule about never asking why. That can be blamed."] },
+      { q: "\"It's my dog, so I'll pay for your fence.\" What does this show about responsibility?", options: ["That an owner is always to blame for what a dog does", "That you can take on a harm without being to blame", "That a dog is able to be responsible for a fence"], a: 1,
+        why: ["The speaker may have done nothing wrong. She is offering to put it right.", "Who is to blame and who puts it right are separate questions. She answers the second.", "The dog caused it. It can't answer for it, and nobody here says that it can."] }
+    ],
+    stories: "Let the machine be polite, and let it be nobody's fault. Then follow one person from desk to desk with the same question. The scene turns when somebody at last says \"that was me\", although it was only a part of it.",
+    ref: "Three questions: who caused it, who is to blame, who puts it right? Blame needs control and knowledge, and \"I didn't know\" fails if you should have known. Learning machines: a gap (Matthias 2004), or people who chose to let them loose? Beware of blaming whoever stood nearest.",
+    dialogue: { id: "P1.23", title: "The tulips", start: "a",
+      nodes: {
+        a: q("ren", "conceding", "I set our robot mower going, and went in to make toast. It found a gap in the hedge. It has mown Mrs Adeyemi's tulips.", [
+          c("You switched it on. It's down to you.", ["switch", "down to you"], "b1", "You said that whoever switches it on answers for it."),
+          c("The makers should have thought of hedges.", ["maker", "hedge", "thought"], "b2", "You looked to the makers."),
+          c("It was an accident. Nobody's to blame.", ["accident", "nobody"], "b3", "You called it an accident, with nobody to blame.")],
+          c("", [], "b3", "You gave your own account of the tulips.")),
+        b1: q("kurenai", "curious", "Did he know that there was a gap in the hedge?", [
+          c("No, but he could have looked.", ["looked", "could"], "c", "You said that he could have looked first."),
+          c("No. Then it's hardly his fault.", ["hardly", "fault"], "c", "You eased the blame when you heard that he hadn't known.")],
+          c("", [], "c", "You asked what he knew.")),
+        b2: q("kurenai", "curious", "Page two of the booklet says, \"Check your hedges.\" Ren used it to prop up the toaster.", [
+          c("Then it's mostly his doing.", ["mostly", "his"], "c", "The booklet moved the weight back to Ren."),
+          c("Nobody reads those. They knew that too.", ["reads", "knew"], "c", "You said that the makers could have foreseen an unread booklet.")],
+          c("", [], "c", "You shared it out between Ren and the makers.")),
+        b3: q("ren", "thinking", "That's what I'd like to tell her. How do you think it will go?", [
+          c("Badly. She's lost her tulips.", ["badly", "lost"], "c", "You saw that \"nobody's fault\" does nothing for Mrs Adeyemi."),
+          c("Fine, if you say it kindly and help.", ["fine", "kindly", "help"], "c", "You kept \"no blame\", and added help.")],
+          c("", [], "c", "You pictured telling her.")),
+        c: q("kurenai", "thinking", "Say that nobody was careless at all. The hedge was whole when he looked. Who should be planting bulbs next autumn?", [
+          c("Ren. It was his mower.", ["ren", "mower"], "e1", "You said that it falls to Ren, even with nobody at fault."),
+          c("The makers. They earn money from it.", ["earn", "money", "makers"], "e2", "You said that whoever gains from the machine should carry the cost."),
+          c("Nobody has to. It would be kind, though.", ["kind", "nobody has"], "e3", "You held that with no fault there is no debt, only kindness.")],
+          c("", [], "e1", "You looked for who should put it right.")),
+        e1: end("kurenai", "pleased", "So you can owe something without having done wrong. It's an old idea, and learning machines may need it more than anything else has."),
+        e2: end("ren", "pleased", "I like this one. I'll plant the bulbs, and send them the bill. …I'll plant the bulbs."),
+        e3: end("kurenai", "thinking", "It's clean, and it is fair to Ren. Now stand on the other side of the hedge, and see whether it still looks complete.")
+      } }
+  });
+
   M.spine();
 })();
