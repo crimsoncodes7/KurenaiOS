@@ -947,7 +947,7 @@ Console.WriteLine(Scores.Total([10, 7, 9]));      // 26`),
         [["MAJOR", 110, 28, "danger"], ["MINOR", 280, 28, "accent2"], ["PATCH", 450, 28, "good"], ["your code may", 110, 100], ["have to change", 110, 118], ["something new;", 280, 100], ["the old still works", 280, 118], ["only mends;", 450, 100], ["nothing to learn", 450, 118], [".", 195, 66], [".", 365, 66]],
         "Version 2.4.1. When one number goes up, the ones to its right go back to 0: after 2.4.1 comes 2.4.2, 2.5.0 or 3.0.0."),
       { ul: [
-        "This is **semantic versioning**, SemVer for short. The rules are on semver.org, and nuget.org expects them.",
+        "This is **semantic versioning**, SemVer for short. The rules are on semver.org, and NuGet recommends them. No machine makes you keep them.",
         "`0.4.0`: before 1.0.0, anything may change at any time. 1.0.0 says: *you can rely on this now*.",
         "`2.0.0-beta.1` is a **pre-release**: older than 2.0.0, and only offered to those who ask for it.",
         "A version that is out **never changes**. A mistake is mended in the next one."
@@ -957,7 +957,8 @@ Console.WriteLine(Scores.Total([10, 7, 9]));      // 26`),
       { table: { head: ["You did this", "1.4.2 becomes", "Because"], rows: [
         ["mended a wrong sum", "1.4.3", "they get what the page promised all along"],
         ["made private code faster", "1.4.3", "nobody can tell"],
-        ["added a method", "1.5.0", "the old calls still work"],
+        ["added a method to a class", "1.5.0", "the old calls still work"],
+        ["added a method to an `interface`", "2.0.0", "every class that implements it now lacks one"],
         ["renamed or removed a public method", "2.0.0", "their build breaks"],
         ["`Winners` now gives the names sorted", "2.0.0", "it builds, and does something else"],
         ["gave `Total` one more parameter, with a default", "2.0.0", "looks harmless and is not (Pitfalls)"],
@@ -993,7 +994,7 @@ bool IsNewer(string a, string b)
 public static List<string> Winners(Dictionary<string, int> totals)`),
       { ul: [
         "Type `///` above a method and Rider writes the frame. `GenerateDocumentationFile` puts the text into the package.",
-        "With it on, the compiler counts what is missing: `CS1591: Missing XML comment for publicly visible type or member`. Good: do it, or make the thing `internal`, so that only your own project sees it.",
+        "With it on, the compiler counts what is missing: `CS1591: Missing XML comment for publicly visible type or member`. With warnings as errors (D6.6) that stops the build. Good: do it, or make the thing `internal`, so that only your own project sees it.",
         "Say what the name cannot: what happens with an empty list, with a tie, with `null`."
       ] },
       { h: "Let a tool check your promise" },
@@ -1043,7 +1044,7 @@ public static List<string> Winners(Dictionary<string, int> totals)`),
       txt("Total(List<int> rounds, int bonus = 0): Ben's program, not rebuilt, meets the new library", "Unhandled exception. System.MissingMethodException: Method not found: 'Int32 QuizScoring.Scores.Total(System.Collections.Generic.List`1<Int32>)'."),
       { ul: [
         "If Ben rebuilds, all is well: the compiler fills the 0 in. But his built program asks for a method with **one** parameter, and that is gone.",
-        "It happens when a third library was built against yours. Add an **overload** instead, a second `Total` with two parameters, and leave the first alone. Then 1.1.0 is honest."
+        "It happens when a third library was built against yours. Package validation finds it (`CP0002`). Add an **overload** instead, a second `Total` with two parameters, and leave the first alone. Then 1.1.0 is honest."
       ] },
       { h: "The wrong .NET — NU1202" },
       txt("Ben's project says net9.0", "error NU1202: Package AyaSato.QuizScoring 1.1.0 is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Package AyaSato.QuizScoring 1.1.0 supports: net10.0 (.NETCoreApp,Version=v10.0)"),
@@ -1128,21 +1129,28 @@ void Install(string name, string content)
 }`, why: "The second 1.0.0 is never looked at, so its users keep the bug. Only a new number reaches them.", concepts: ["nuget-packing"] }
       ],
       fill: [
-        { id: "f1", q: "Compare the public methods of two versions, as package validation does. Fill the gap so that a removed method makes a major version.", src: C`List<string> before = ["Total(rounds)", "Winners(totals)"];
-List<string> now    = ["Total(rounds)", "Leaders(totals)", "Total(rounds, bonus)"];
+        { id: "f1", q: "Compare the public methods of two versions, as package validation does. Fill the gap so that a removed method makes a major version.", src: C`List<string> first  = ["Total(rounds)", "Winners(totals)"];
+List<string> second = ["Total(rounds)", "Winners(totals)", "Leaders(totals)"];
+List<string> third  = ["Total(rounds)", "Leaders(totals)", "Ties(totals)"];
 
-string change = "patch";
-foreach (string method in now)
-    if (!before.Contains(method)) change = "minor";
-foreach (string method in before)
-    if (@@) change = "major";
-Console.WriteLine(change);`, answer: "!now.Contains(method)", out: "major", why: "Something new asks for a minor version. Winners is gone, so a program that calls it breaks, and that outweighs the rest.", concepts: ["semantic-versions"] }
+Console.WriteLine(Change(first, second));
+Console.WriteLine(Change(second, third));
+
+string Change(List<string> before, List<string> now)
+{
+    string change = "patch";
+    foreach (string method in now)
+        if (!before.Contains(method)) change = "minor";
+    foreach (string method in before)
+        if (@@) change = "major";
+    return change;
+}`, answer: "!now.Contains(method)", out: "minor\nmajor", why: "Something new asks for a minor version. In the third, Winners is gone, so a program that calls it breaks, and that outweighs the rest.", concepts: ["semantic-versions"] }
       ]
     },
     flashcards: [
       ["What do the three numbers of a semantic version promise?", "Major: your code may have to change. Minor: something new, the old still works. Patch: only mends."],
       ["You rename a public method in version 1.4.2. Which version comes next?", "2.0.0: programs that call the old name no longer build."],
-      ["You add a public method in version 1.4.2. Which version comes next?", "1.5.0. Something is new, and all the old calls still work."],
+      ["You add a public method to a class in version 1.4.2. Which version comes next?", "1.5.0. Something is new, and all the old calls still work."],
       ["How do you try out your own package without publishing it?", "dotnet pack into a folder, and add that folder as a source in nuget.config."],
       ["Why must a changed package get a new version number?", "Machines keep each version in a cache and never fetch it again, so they would go on using the old one."],
       ["What is inside a .nupkg file?", "It is a zip: the built library for each .NET version, a name plate (.nuspec), the readme and the /// texts."],
@@ -1177,7 +1185,7 @@ Console.WriteLine(change);`, answer: "!now.Contains(method)", out: "major", why:
         var a = 1 + r(4), b = 2 + r(8), c = 1 + r(8), v = a + "." + b + "." + c;
         var q = pick(r, [
           ["Version " + v + " is out. You mended a wrong sum and changed nothing else. Write the next version.", a + "." + b + "." + (c + 1)],
-          ["Version " + v + " is out. You added a public method. Write the next version.", a + "." + (b + 1) + ".0"],
+          ["Version " + v + " is out. You added a public method to a class. Write the next version.", a + "." + (b + 1) + ".0"],
           ["Version " + v + " is out. You removed a public method. Write the next version.", (a + 1) + ".0.0"],
           ["Version " + v + " is out. You renamed a public method and mended two bugs. Write the next version.", (a + 1) + ".0.0"],
           ["Version " + v + " is out. A private method got faster, and nothing else changed. Write the next version.", a + "." + b + "." + (c + 1)],
