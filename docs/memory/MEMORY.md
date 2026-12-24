@@ -6,7 +6,7 @@
 - [CS Paper 1 + NEA](cs-paper1-nea.md) — branch feat/cs-p1-nea; NEA companion done (a06b106); Paper 1 + NEA + Paper 2 RELEASED 2026-10-02 (87ee60c, kos-cs-depth-1)
 - [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 and the core bank all RELEASED (bank in kos-bank-1); tracks on the further backlog
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
-- [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 are for the Christmas holiday
+- [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 written on feat/ja-f3-f6, waiting for 16 pictures and 1,232 voice lines (not merged)
 - [Branch and release state](project-branch-and-release-state.md) — prod kos-bank-1 (24 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone

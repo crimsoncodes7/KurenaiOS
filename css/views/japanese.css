@@ -283,6 +283,8 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-cplist { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--ja-insp-w) + var(--sp-24)), 1fr)); gap: var(--sp-16); }
 /* four stand two by two, never three and one */
 .k-ja-cplist:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* …and eight, Stage 0 and Stage 1: four and four on a wide page, four pairs below it */
+.k-ja-cplist:has(> :nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .k-ja-cp-card { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-ja-cp-card > .k-btn { margin-block-start: auto; }
 .k-ja-cp-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-10); }
@@ -437,6 +439,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 
 /* ================= narrower ================= */
 @media (max-width: 1240px) {
+.k-ja-cplist:has(> :nth-child(8):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-ja-chartrow { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1080px) {
@@ -461,6 +464,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-pad { inline-size: var(--ja-genko-md); block-size: var(--ja-genko-md); }
 }
 @media (max-width: 700px) {
+.k-ja-cplist:has(> :nth-child(8):last-child) { grid-template-columns: minmax(0, 1fr); }
 /* the phone shows the stages that have units, as a plain row */
 .k-ja-path, .k-ja-stage, .k-ja-stage-m { display: flex; gap: var(--sp-6); }
 .k-ja-stage { flex-direction: column; }
