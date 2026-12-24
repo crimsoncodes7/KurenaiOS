@@ -166,7 +166,7 @@
       ] },
       { t: "The idea", blocks: [
         { h: "Is a pleasure just a pleasure?" },
-        { p: "Push-pin was a simple children's game. Bentham was happy to follow his sum wherever it led:" },
+        { p: "Push-pin was a simple game, played with pins. Bentham was happy to follow his sum wherever it led:" },
         { callout: { t: "Bentham: only the amount counts", body: "\"Prejudice apart, the game of push-pin is of equal value with the arts and sciences of music and poetry.\" (Bentham, The Rationale of Reward, 1825, book III, ch. I) If the game gives more pleasure, he adds, it is worth more." } },
         { p: "John Stuart Mill (1806–1873) grew up on Bentham's ideas. He kept the view and changed the sum." },
         { callout: { t: "Mill: the kind counts too", body: "\"some kinds of pleasure are more desirable and more valuable than others\" (Mill, Utilitarianism, 1863, ch. II)" } },
