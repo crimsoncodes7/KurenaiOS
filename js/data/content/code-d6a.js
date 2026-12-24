@@ -91,7 +91,7 @@
       { h: "Open one up" },
       txt("git cat-file -p HEAD: the merge commit, exactly as it is stored", "tree 176d92f642211a5ee21e4b50c9cd944ff2ceb5f6\nparent a44af4c91aef6bf4605b9911f8a27cfd8a616149\nparent b7779530a132dc55c728e69a917a3d718523dae2\nauthor Aya Sato <aya@example.com> 1772568000 +0000\ncommitter Aya Sato <aya@example.com> 1772568000 +0000\n\nMerge branch 'joker'"),
       { ul: [
-        "The **id** is a hash of exactly this text: 40 hexadecimal digits. The first seven are usually enough to name it.",
+        "The **id** is a hash of this text, with its length in front: 40 hexadecimal digits. The first seven are usually enough to name it.",
         "So a commit **cannot change**. Another message, date or parent is another text, and so another id: a new commit. Remember this for D6.3.",
         "`tree` is the snapshot: a list of the files and the hash of each one's contents.",
         "Your own ids will differ from the ones here, even for the same files: your name and the time are part of the text."
@@ -218,7 +218,7 @@ void Walk(string id, List<string> seen)
       { h: "\"My commit is not in the log\"" },
       "`git log` starts at HEAD and goes back. A commit on another branch is not behind you, so it is not shown. Add `--all`, or name the branch.",
       { h: "Delete a branch with work on it" },
-      txt("-d refuses when commits would be left with no name", "$ git branch -d ties\nerror: the branch 'ties' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D ties'"),
+      txt("-d refuses while the branch has commits that yours has not", "$ git branch -d ties\nerror: the branch 'ties' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D ties'"),
       "Read this as a question, not as an obstacle. Look with `git log main..ties` first. `-D` deletes the name whatever it says.",
       page("Choosing"),
       { table: { head: ["You want to know", "Use"], rows: [
@@ -234,7 +234,7 @@ void Walk(string id, List<string> seen)
       { ul: [
         "**Back:** B.5 commits and branches; B.6 push and pull; 3.7 recursion walks the graph above.",
         "**Next:** D6.2 joins two lines of work. D6.3 makes new commits out of old ones, and needs *a commit cannot change*. D6.4 finds commits that no name reaches.",
-        "**A level:** this is a directed graph with no cycles (AQA 4.2.5), kept as adjacency lists, and its names come from hashing (4.2.6). Unit 12 walks graphs in earnest."
+        "**A level:** this is a directed graph with no cycles (AQA 4.2.4), kept as adjacency lists, and its names come from hashing (4.2.6). Unit 12 walks graphs in earnest."
       ] },
       page("Good practice"),
       { ul: [
@@ -260,7 +260,7 @@ void Walk(string id, List<string> seen)
         ["detached HEAD", "you are on a commit, not on a branch"],
         ["have diverged", "you and the remote each have commits the other lacks"],
         ["unknown revision or path", "that name leads to no commit here"],
-        ["not fully merged", "deleting this name would leave commits unnamed"]
+        ["not fully merged", "it has commits that the branch you are on has not"]
       ] } }
     ],
     practice: {
@@ -327,11 +327,11 @@ for (int i = 0; i < ids.Length; i++)
         var b = pick(r, ["joker", "ties", "faster-search"]), n = pick(r, [2, 3, 4]);
         var words = { 2: "two", 3: "three", 4: "four" }[n];
         var q = pick(r, [
-          ["Write the name for the commit " + words + " steps back from HEAD, through first parents.", "HEAD~" + n, ["^(HEAD|@)~" + n + "$"]],
+          ["Write the name for the commit " + words + " steps back from HEAD, through first parents.", "HEAD~" + n, ["^(HEAD|@)~" + n + "$", "^(HEAD|@)(\\^){" + n + "}$"]],
           ["HEAD is a merge commit. Write the name for its second parent.", "HEAD^2", ["^(HEAD|@)\\^2$"]],
           ["Type the command that lists, one line each, the commits " + b + " has and main has not.", "git log --oneline main.." + b, ["^git log --oneline main\\.\\." + b + "$", "^git log main\\.\\." + b + " --oneline$"]],
-          ["You have to visit the commit 94e5c09, without a branch. Type the command.", "git switch --detach 94e5c09", ["^git switch (--detach|-d) 94e5c09$", "^git checkout 94e5c09$"]],
-          ["Type the command that deletes the branch " + b + ", but only if none of its commits would lose their last name.", "git branch -d " + b, ["^git branch (-d|--delete) " + b + "$"]]
+          ["You have to visit the commit 94e5c09, without a branch. Type the command.", "git switch --detach 94e5c09", ["^git switch (--detach|-d) 94e5c09$", "^git checkout (--detach )?94e5c09$"]],
+          ["Type the command that deletes the branch " + b + ", but only if its commits are merged already.", "git branch -d " + b, ["^git branch (-d|--delete) " + b + "$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(b).join("a branch")), params: [b, n], answer: q[1], accept: q[2], hint: "~n steps back · ^2 the other parent · main..name · switch --detach · branch with a small letter." };
       } },
