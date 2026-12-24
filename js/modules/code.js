@@ -487,7 +487,7 @@
     var done = list.filter(function (v) { return v.done; }).length;
     var pick = C().weekendNext();
     main.appendChild(KOS.ui.pageHeader({ kicker: "Code", title: "Weekend projects",
-      sub: "1–2 hours each · they open as you learn their skills · " + done + " of " + list.length + " done" }));
+      sub: "1–3 hours each · they open as you learn their skills · " + done + " of " + list.length + " done" }));
     var wrap = el("div", { class: "k-cx-wk", "data-ui": "code.weekend-page" });
     main.appendChild(wrap);
     var ready = list.filter(function (v) { return v.open && !v.done; });
