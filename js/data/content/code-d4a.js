@@ -3354,4 +3354,698 @@ class Highest(string name) : IObserver<int>
           hint: "An observer hears the end or an error, never both, and nothing after it." };
       } }
   } });
+
+  /* ================================================================
+     D4.6 Command, and undo
+     ================================================================ */
+  K.add({ concepts: {
+    "command-object": { name: "An action as an object", lesson: "D4.6", about: "what to do, and on what, kept together so it can wait, be listed or be repeated" },
+    "command-undo": { name: "A command that can be taken back", lesson: "D4.6", about: "Do remembers what Undo will need" },
+    "command-history": { name: "Undo and redo", lesson: "D4.6", about: "two stacks, and a new change empties the second" },
+    "command-group": { name: "Several commands as one", lesson: "D4.6", about: "done in order, undone in reverse, all or nothing" }
+  } });
+  lesson("D4.6", {
+    aqa: "4.1.2.3",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A user presses undo and expects the last change to go away.",
+        "A method call cannot do that. It runs, it returns, and nothing is left that knows what happened."
+      ] },
+      run("lost", "undo remembers the kind of change, but not what it destroyed", C`var list = new List<string> { "tea", "milk" };
+string last = "";
+
+Add("jam"); Undo();
+Clear(); Undo();
+Console.WriteLine($"[{string.Join(", ", list)}]");
+
+void Add(string item) { list.Add(item); last = "add"; }
+void Clear() { list.Clear(); last = "clear"; }
+void Undo()
+{
+    if (last == "add") list.RemoveAt(list.Count - 1);
+    if (last == "clear") Console.WriteLine("the items are gone; nothing to put back");
+}`),
+      { ul: [
+        "`Undo` needs a branch for every kind of change, far from the method that makes it.",
+        "And it needs what the change **destroyed**. By then it is too late to ask.",
+        "The one who makes the change is the one who can take it back. So keep that somebody: as an object."
+      ] },
+      page("Core idea"),
+      run("undo", "each change is an object that knows both directions", C`var list = new List<string> { "tea", "milk" };
+var done = new Stack<ICommand>();
+
+Run(new Add(list, "jam"));
+Run(new Clear(list));
+Show();
+done.Pop().Undo();
+Show();
+done.Pop().Undo();
+Show();
+
+void Run(ICommand c) { c.Do(); done.Push(c); }
+void Show() => Console.WriteLine($"[{string.Join(", ", list)}]");
+
+interface ICommand { void Do(); void Undo(); }
+
+class Add(List<string> list, string item) : ICommand
+{
+    public void Do() => list.Add(item);
+    public void Undo() => list.RemoveAt(list.Count - 1);
+}
+
+class Clear(List<string> list) : ICommand
+{
+    private string[] before = [];
+    public void Do() { before = list.ToArray(); list.Clear(); }
+    public void Undo() => list.AddRange(before);
+}`),
+      { callout: { t: "def", h: "Command", body: ["An object that stands for **one action**: what to do, on which object, with which values. Because it is an object, it can be kept, put in a queue, written to a log, repeated and, if it knows how, **taken back**."] } },
+      { ul: [
+        "`Clear` copies the items just before it throws them away. Nobody else has to know that.",
+        "Undoing always takes the **newest** command first: that is a stack (4.5).",
+        "A new kind of change is one new class. The code that undoes stays as it is."
+      ] },
+      page("Rules"),
+      { ul: [
+        "A command holds everything it needs: the target and the values. `Do` takes no arguments, so anybody can run it at any time.",
+        "What `Undo` will need is recorded **in `Do`**, not in the constructor. Between the two, the world may change.",
+        "`Undo` puts the state back **exactly**, on the understanding that every later command has been undone already.",
+        "Doing it again must give the same result. A random number or the time is chosen once and kept.",
+        "Every change goes through the history. One change behind its back, and the undos no longer fit.",
+        "A command that failed changed nothing, and does not go into the history."
+      ] },
+      page("Variations"),
+      { h: "Undo and redo" },
+      run("history", "what is undone goes to a second stack; a new change empties it", C`int x = 0;
+var history = new History();
+void Step(int by) => history.Run(new Change(() => x += by, () => x -= by));
+
+Step(5); Step(3);
+history.Undo(); Console.Write(x + " ");
+history.Redo(); Console.Write(x + " ");
+history.Undo(); Step(10); Console.Write(x + " ");
+Console.WriteLine(history.Redo() ? "redone" : "nothing to redo");
+
+record Change(Action Do, Action Undo);
+
+class History
+{
+    private readonly Stack<Change> done = new(), undone = new();
+
+    public void Run(Change c) { c.Do(); done.Push(c); undone.Clear(); }
+
+    public bool Undo()
+    {
+        if (!done.TryPop(out var c)) return false;
+        c.Undo();
+        undone.Push(c);
+        return true;
+    }
+
+    public bool Redo()
+    {
+        if (!undone.TryPop(out var c)) return false;
+        c.Do();
+        done.Push(c);
+        return true;
+    }
+}`),
+      { ul: [
+        "After `Undo` and then a **new** step, the old future no longer fits. So `Run` empties the second stack.",
+        "Here a command is a pair of lambdas. This is enough when both directions are short and nothing must be shown or saved."
+      ] },
+      { h: "Several commands as one" },
+      run("group", "one press of undo takes back the whole group", C`var text = new List<string> { "b", "a" };
+var both = new Together(new Append(text, "c"), new Swap(text, 0, 1));
+both.Do();
+Console.WriteLine(string.Join("", text));
+both.Undo();
+Console.WriteLine(string.Join("", text));
+
+interface ICommand { void Do(); void Undo(); }
+
+class Together(params ICommand[] steps) : ICommand
+{
+    public void Do() { foreach (var s in steps) s.Do(); }
+    public void Undo() { foreach (var s in steps.Reverse()) s.Undo(); }
+}
+
+class Append(List<string> list, string item) : ICommand
+{
+    public void Do() => list.Add(item);
+    public void Undo() => list.RemoveAt(list.Count - 1);
+}
+class Swap(List<string> list, int i, int j) : ICommand
+{
+    public void Do() => (list[i], list[j]) = (list[j], list[i]);
+    public void Undo() => Do();
+}`),
+      { ul: [
+        "A group of commands is a command: a composite, as in D4.1.",
+        "Undo runs **backwards**. You take your shoes off before your socks.",
+        "`Swap` is its own opposite."
+      ] },
+      { h: "All or nothing" },
+      run("rollback", "the second step fails, so the first is taken back", C`var money = new Dictionary<string, int> { ["Ada"] = 100, ["Kai"] = 20 };
+Console.WriteLine(TryAll(Take("Ada", 50), Take("Kai", 50)));
+Console.WriteLine($"{money["Ada"]} {money["Kai"]}");
+
+(Action Do, Action Undo) Take(string who, int n) =>
+(
+    () => { if (money[who] < n) throw new InvalidOperationException($"{who} has too little"); money[who] -= n; },
+    () => money[who] += n
+);
+
+static string TryAll(params (Action Do, Action Undo)[] steps)
+{
+    var done = new Stack<Action>();
+    try
+    {
+        foreach (var step in steps) { step.Do(); done.Push(step.Undo); }
+        return "all done";
+    }
+    catch (InvalidOperationException e)
+    {
+        while (done.TryPop(out var undo)) undo();
+        return $"nothing done: {e.Message}";
+    }
+}`),
+      { ul: [ "Only the steps that **worked** are on the stack. The one that failed has nothing to take back. A database transaction does this job for data on disk (T1.8)." ] },
+      { h: "Commands that wait" },
+      run("queue", "decided now, done later, in the order they came", C`var jobs = new Queue<IJob>();
+jobs.Enqueue(new Print("report", 2));
+jobs.Enqueue(new Print("poster", 1));
+Console.WriteLine($"{jobs.Count} waiting, next: {jobs.Peek()}");
+while (jobs.TryDequeue(out var job)) job.Run();
+
+interface IJob { void Run(); }
+record Print(string What, int Copies) : IJob
+{
+    public void Run() => Console.WriteLine($"printing {Copies} x {What}");
+}`),
+      { ul: [
+        "The code that decides and the code that runs need not meet. One screen adds jobs; one loop does them.",
+        "A record shows itself (`Print { What = report, Copies = 2 }`), so a list of commands is also a **log** of what was asked.",
+        "Commands made of plain data can be saved as JSON (11.2) and run again later: start from the same state, and you arrive at the same state."
+      ] },
+      { h: "Small steps that belong together" },
+      run("merge", "five letters, one undo", C`var page = new Page();
+foreach (char c in "hello") page.Type(c.ToString());
+page.EndOfWord();
+page.Type("!");
+Console.Write($"{page.Text} ");
+page.Undo(); Console.Write($"{page.Text} ");
+page.Undo(); Console.WriteLine($"[{page.Text}]");
+
+class Page
+{
+    private readonly Stack<int> lengths = new();
+    private bool typing;
+    public string Text { get; private set; } = "";
+    public void Type(string s)
+    {
+        if (!typing) lengths.Push(Text.Length);
+        typing = true;
+        Text += s;
+    }
+    public void EndOfWord() => typing = false;
+    public void Undo()
+    {
+        typing = false;
+        if (lengths.TryPop(out int n)) Text = Text[..n];
+    }
+}`),
+      { ul: [ "Nobody wants to press undo five times for one word. A real editor **merges** a new command into the last one when both are typing." ] },
+      page("Under the hood"),
+      { h: "The .NET types that already are it" },
+      run("dotnet", "an Action is a command with no way back; a button takes an ICommand", C`using System.Windows.Input;
+
+string name = "";
+ICommand greet = new Greet(() => name);
+Press(greet);
+name = "Ada";
+Press(greet);
+
+static void Press(ICommand c)
+{
+    if (c.CanExecute(null)) c.Execute(null);
+    else Console.WriteLine("(the button is grey)");
+}
+
+class Greet(Func<string> name) : ICommand
+{
+    public event EventHandler? CanExecuteChanged;
+    public bool CanExecute(object? parameter) => name() != "";
+    public void Execute(object? parameter)
+    {
+        Console.WriteLine($"Hello, {name()}");
+        CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+    }
+}`),
+      { ul: [
+        "`System.Windows.Input.ICommand` is what a button or a menu item is given in a desktop app (T2.8). It has no undo; it adds \"can this run now?\".",
+        "`Action` is the smallest command. `Task.Run(…)` takes one and runs it elsewhere.",
+        "A delegate holds a method and the object it works on: the same two things a command class holds."
+      ] },
+      { h: "The other way to undo: keep the old versions" },
+      { table: { head: ["", "Commands", "Snapshots (D1.5)"], rows: [
+        ["You keep", "each change, both ways", "each whole version"],
+        ["Fits", "large state, small changes", "small or immutable state"],
+        ["You write", "an `Undo` for each command", "nothing: put the old version back"],
+        ["Danger", "an `Undo` that is not exact", "memory, when versions share nothing"],
+        ["Also gives", "names, a log, repeating", "any version at once"]
+      ] } },
+      page("Pitfalls"),
+      { h: "Running it instead of handing it over — CS1503" },
+      run("pit-call", "Save() is a call and gives void; Save, or () => Save(), is the action", C`var waiting = new Queue<Action>();
+waiting.Enqueue(Save());
+waiting.Dequeue()();
+
+static void Save() => Console.WriteLine("saved");`),
+      { h: "Remembering too early" },
+      run("pit-early", "the old name was read when the command was made, not when it ran", C`var pet = new Pet { Name = "Rex" };
+var first = new Rename(pet, "Max");
+var second = new Rename(pet, "Leo");
+first.Do(); second.Do();
+second.Undo();
+Console.WriteLine($"{pet.Name}, and it should be Max");
+
+class Pet { public string Name = ""; }
+class Rename(Pet pet, string to)
+{
+    private readonly string old = pet.Name;
+    public void Do() => pet.Name = to;
+    public void Undo() => pet.Name = old;
+}`),
+      "Write `old = pet.Name;` as the first line of `Do`.",
+      { h: "Undo with nothing done — InvalidOperationException" },
+      run("pit-empty", "a user will press undo once too often", C`var done = new Stack<Action>();
+done.Push(() => Console.WriteLine("undone"));
+done.Pop()();
+done.Pop()();`),
+      "Use `TryPop`, and let the button go grey when the stack is empty.",
+      { h: "Undoing a group forwards" },
+      run("pit-order", "the list should be back to a, b", C`var xs = new List<string> { "a", "b" };
+var undo = new List<Action>();
+xs.Insert(0, "x"); undo.Add(() => xs.RemoveAt(0));
+xs[0] = "y";       undo.Add(() => xs[0] = "x");
+foreach (Action u in undo) u();
+Console.WriteLine(string.Join(", ", xs));`),
+      "The first undo took `y` away, and the second then wrote over `a`. Each undo expects the state just after its own step, so go backwards.",
+      { h: "A change behind the history's back" },
+      run("pit-around", "somebody cleared the list directly", C`var list = new List<string>();
+var done = new Stack<Action>();
+list.Add("tea"); done.Push(() => list.RemoveAt(list.Count - 1));
+list.Clear();
+done.Pop()();`),
+      "Give out a read-only view (`IReadOnlyList<string>`), and let commands be the only ones that can change the list.",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["a plain method call", "do it now, once, and never take it back"],
+        ["an `Action`", "do it later, or let somebody else choose when"],
+        ["a command object", "it must be undone, named, listed, saved or repeated"],
+        ["snapshots", "the state is small or immutable: keep the old one"]
+      ] } },
+      run("plain", "nobody undoes a greeting", C`Greet("Ada");
+
+static void Greet(string name) => Console.WriteLine($"Hello, {name}");`),
+      { ul: [
+        "**What it costs:** a class for every action, and an `Undo` that must be tested as carefully as the `Do`.",
+        "Some things cannot be taken back: a sent message, a paid bill. Offer a second action that makes up for the first (a refund), and never call it undo."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 4.5 stacks and queues; 9.3 `Action`; 9.4 closures; D4.1, whose strategies answer *how* where a command says *what*.",
+        "**Next:** D4.7 to D4.10 use small command-like records to carry a request into the middle of a program.",
+        "**Elsewhere:** T2.8 commands on buttons; T1.8 and T1.11 transactions; D1.5 undo by keeping versions; D3.9 backtracking, which is do and undo in a search.",
+        "**AQA:** 4.2.3 stacks, whose textbook use is undo."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Test every command with one rule: do it, undo it, and compare the whole state with the start.",
+        "Then the second rule: do, undo, redo gives the same as do.",
+        "Give each command a `Name`, so the menu can say *Undo rename*.",
+        "Limit how many you keep, or a day's work stays in memory."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A playlist with undo and redo*, *Every payment or none* and *One undo for a word*." ] },
+      page("Quick reference"),
+      run("qr", "do, keep, take back", C`var light = new Light();
+var done = new Stack<Dim>();
+foreach (int level in new[] { 60, 20 })
+{
+    var c = new Dim(light, level);
+    c.Do();
+    done.Push(c);
+}
+while (done.TryPop(out var last)) { last.Undo(); Console.Write(light.Level + " "); }
+Console.WriteLine();
+
+class Light { public int Level = 100; }
+class Dim(Light light, int to)
+{
+    private int before;
+    public void Do() { before = light.Level; light.Level = to; }
+    public void Undo() => light.Level = before;
+}`),
+      { ul: [
+        "A command: target + values + `Do()`, and `Undo()` when it can be taken back.",
+        "Record the old state in `Do`. Undo newest first.",
+        "Two stacks: undo moves a command across, redo moves it back, a new change empties the second.",
+        "Already in .NET: `Action`, and `ICommand` for buttons."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1503", "you passed the result of a call, not the action", "Pitfalls"],
+        ["InvalidOperationException", "`Pop` on an empty history: use `TryPop`", "Pitfalls"],
+        ["ArgumentOutOfRangeException", "an undo no longer fits the state", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var later = new List<Action>();
+int n = 1;
+later.Add(() => n += 2);
+later.Add(() => n *= 5);
+Console.Write(n + " ");
+foreach (Action a in later) a();
+Console.Write(n + " ");
+later[0]();
+Console.WriteLine(n);`, why: "Adding an action runs nothing, so n is still 1. Then 3, then 15; running the first again gives 17.", concepts: ["command-object"] },
+        { id: "p2", src: C`int x = 10;
+var done = new Stack<Action>();
+Set(20); Set(50); Set(5);
+done.Pop()();
+done.Pop()();
+Console.WriteLine($"{x} {done.Count}");
+
+void Set(int to) { int old = x; x = to; done.Push(() => x = old); }`, why: "The values were 10, 20, 50, 5. Two undos go back to 50 and then 20, and one is left.", concepts: ["command-undo", "command-history"] },
+        { id: "p3", src: C`string s = "";
+(string Name, Action Undo)[] steps = { ("A", () => s += "a"), ("B", () => s += "b"), ("C", () => s += "c") };
+foreach (var step in steps.Reverse()) step.Undo();
+Console.WriteLine(s);`, why: "A group is undone from its last step to its first.", concepts: ["command-group"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that Undo can put the old volume back.", src: C`var radio = new Radio { Volume = 7 };
+var quiet = new SetVolume(radio, 1);
+quiet.Do();
+quiet.Undo();
+Console.WriteLine(radio.Volume);
+
+class Radio { public int Volume; }
+class SetVolume(Radio radio, int to)
+{
+    private int before;
+    public void Do() { @@; radio.Volume = to; }
+    public void Undo() => radio.Volume = before;
+}`, out: "7", answer: "before = radio.Volume", concepts: ["command-undo"] },
+        { id: "f2", q: "Fill the gap so that undo on an empty history does nothing.", src: C`int x = 1;
+var done = new Stack<Action>();
+x = 8; done.Push(() => x = 1);
+Undo(); Undo();
+Console.WriteLine(x);
+
+void Undo() { if (done.@@(out var back)) back(); }`, out: "1", answer: "TryPop", concepts: ["command-history"] }
+      ],
+      bug: [
+        { id: "b1", q: "After an undo and a new change there is nothing to redo. It should print 9 and then 9.", src: C`int x = 0;
+var done = new Stack<(int Old, int New)>();
+var undone = new Stack<(int Old, int New)>();
+Set(4); Undo(); Set(9);
+Console.WriteLine(x);
+Redo();
+Console.WriteLine(x);
+
+void Set(int to) { done.Push((x, to)); x = to; }
+void Undo() { if (done.TryPop(out var c)) { x = c.Old; undone.Push(c); } }
+void Redo() { if (undone.TryPop(out var c)) { x = c.New; done.Push(c); } }`, out: "9\n9", fixedText: "prints 9 twice", why: "The 4 belongs to a future that was given up. A new change must empty the second stack: undone.Clear() in Set.", concepts: ["command-history"] },
+        { id: "b2", q: "Undoing the whole group should give the start again: 10.", src: C`int x = 10;
+var undo = new List<Action>();
+x *= 2; undo.Add(() => x /= 2);
+x += 6; undo.Add(() => x -= 6);
+foreach (Action u in undo) u();
+Console.WriteLine(x);`, out: "10", fixedText: "prints 10", why: "26 / 2 - 6 is 7. The last step must be undone first: walk the list backwards, or keep it as a stack.", concepts: ["command-group"] }
+      ]
+    },
+    flashcards: [
+      ["What is a command object?", "One action kept as an object: what to do, on what, with which values."],
+      ["What can you do with a command that you cannot do with a method call?", "Keep it, queue it, log it, repeat it and take it back."],
+      ["When should a command record what Undo will need?", "In Do, just before the change. Earlier, the state may still be different."],
+      ["In which order are commands undone?", "Newest first, so the history is a stack."],
+      ["What happens to the redo stack when the user makes a new change?", "It is emptied: those commands belong to a future that no longer fits."],
+      ["How is a group of commands undone?", "From its last step to its first, as one step for the user."],
+      ["One step of a group fails. What must happen?", "The steps that had worked are undone in reverse, and the group is not put into the history."],
+      ["What is the smallest command in .NET?", "An Action: it can be kept and run later, but it has no undo."],
+      ["What does System.Windows.Input.ICommand add to an action?", "CanExecute, which says whether it may run now, and an event for when that changes."],
+      ["When are snapshots simpler than commands for undo?", "When the state is small or immutable: keep the old version and put it back."],
+      ["What two rules test an undoable command?", "Do then undo gives the start again; do, undo, redo gives the same as do."],
+      ["Why must a random choice inside a command be made only once?", "Redo runs it again, and must give the same result as the first time."]
+    ],
+    quiz: [
+      { q: "A `Delete` command removes a line from a page. What must it remember for its undo?", opts: ["the line's text and its place", "the time when it was deleted", "how many lines the page had", "the name of the next command"], ans: 0, why: "Undo has to put the same text back in the same position." },
+      { q: "The user does A, B and C, presses undo twice, then does D. What does redo do now?", opts: ["it does B again", "it does C again", "it does D again", "nothing"], ans: 3, why: "A new change empties the redo stack, so B and C are gone." },
+      { q: "`queue.Enqueue(Print());` does not build, and `Print` is a void method. What was meant?", opts: ["`queue.Enqueue(new Print());`", "`queue.Enqueue(Print);`", "`queue.Enqueue(await Print());`", "`queue.Enqueue(Print() as Action);`"], ans: 1, why: "Without the brackets the method itself is handed over as an Action, to be called later." },
+      { q: "An image of 50 megapixels gets a small red dot. Which way of undoing suits it?", opts: ["a copy of the whole image for each dot", "no undo, because images are too large", "a command that keeps the few pixels it covers", "a snapshot, made after the dot is drawn"], ans: 2, why: "The change is tiny beside the state, so keeping the difference costs almost nothing." },
+      { q: "Sending an e-mail is a command in your app. What should its undo be?", opts: ["a method that marks the message as unsent", "none: hold it back for a while, or send a correction", "removing it from the history stack only", "sending the same message a second time"], ans: 1, why: "What has left the program cannot be taken back, so do not promise that it can." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.6-playlist": { lesson: "D4.6", title: "A playlist with undo and redo", tier: "core", minutes: 35, concepts: ["command-undo", "command-history"],
+      statement: ["Keep a playlist in **one** `List<string>`, and make every change an object with a way to do it and a way to take it back. No copies of the whole list: each change keeps only what it needs.", "Read lines until the input ends. `add <song>` puts a song at the end; `remove <n>` takes out song n, counted from 1; `move <a> <b>` takes out song a and puts it in so that it becomes song b. `undo` and `redo` do what users expect: a new change throws away what could be redone.", "After each line print the songs with commas between them, or `(empty)`. When a number is not a song's place, or there is nothing to undo or redo, print `no` instead, and nothing changes. A song is one word."],
+      starter: C`var list = new List<string>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+`,
+      examples: [{ stdin: "add Sun\nadd Rain\nadd Fog\nmove 3 1\nremove 2\nundo\nundo\nredo\nadd Ice\nredo", out: "Sun\nSun,Rain\nSun,Rain,Fog\nFog,Sun,Rain\nFog,Rain\nFog,Sun,Rain\nSun,Rain,Fog\nFog,Sun,Rain\nFog,Sun,Rain,Ice\nno" }],
+      hidden: [{ stdin: "undo\nadd A\nundo\nundo\nredo\nremove 2\nremove 0\nremove 1\nundo", out: "no\nA\n(empty)\nno\nA\nno\nno\n(empty)\nA" }, { stdin: "add A\nadd B\nadd C\nmove 1 3\nundo\nmove 2 4\nredo", out: "A\nA,B\nA,B,C\nB,C,A\nA,B,C\nno\nB,C,A" }],
+      rules: [noUse(/ImmutableList|ToList\s*\(|ToArray\s*\(|new\s+List<string>\s*\(\s*\w|\[\.\.\s*list/, "No copies of the list: each change keeps only what it needs.", "copy"), uses(/Stack</, "Keep the changes in stacks.", "stack")],
+      hints: ["An interface with Do and Undo, or a record Change(Action Do, Action Undo). Remove remembers the song it took out, in Do.", "Moving is two steps on the list: string song = list[a]; list.RemoveAt(a); list.Insert(b, song); its undo is the same with a and b swapped.", "Check the numbers before you make the command. A refused line must not empty the redo stack."],
+      answer: C`var list = new List<string>();
+var history = new History();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    bool ok = p[0] switch
+    {
+        "undo" => history.Undo(),
+        "redo" => history.Redo(),
+        "add" => Try(true, () => new Add(list, p[1])),
+        "remove" => Try(Has(p[1]), () => new Remove(list, int.Parse(p[1]) - 1)),
+        _ => Try(Has(p[1]) && Has(p[2]), () => new Move(list, int.Parse(p[1]) - 1, int.Parse(p[2]) - 1))
+    };
+    Console.WriteLine(!ok ? "no" : list.Count == 0 ? "(empty)" : string.Join(",", list));
+}
+
+bool Has(string number) => int.Parse(number) >= 1 && int.Parse(number) <= list.Count;
+bool Try(bool allowed, Func<IChange> make)
+{
+    if (allowed) history.Run(make());
+    return allowed;
+}
+
+interface IChange { void Do(); void Undo(); }
+
+class Add(List<string> list, string song) : IChange
+{
+    public void Do() => list.Add(song);
+    public void Undo() => list.RemoveAt(list.Count - 1);
+}
+
+class Remove(List<string> list, int at) : IChange
+{
+    private string song = "";
+    public void Do() { song = list[at]; list.RemoveAt(at); }
+    public void Undo() => list.Insert(at, song);
+}
+
+class Move(List<string> list, int from, int to) : IChange
+{
+    public void Do() => Shift(from, to);
+    public void Undo() => Shift(to, from);
+    private void Shift(int a, int b)
+    {
+        string song = list[a];
+        list.RemoveAt(a);
+        list.Insert(b, song);
+    }
+}
+
+class History
+{
+    private readonly Stack<IChange> done = new(), undone = new();
+    public void Run(IChange c) { c.Do(); done.Push(c); undone.Clear(); }
+    public bool Undo()
+    {
+        if (!done.TryPop(out var c)) return false;
+        c.Undo();
+        undone.Push(c);
+        return true;
+    }
+    public bool Redo()
+    {
+        if (!undone.TryPop(out var c)) return false;
+        c.Do();
+        done.Push(c);
+        return true;
+    }
+}` },
+    "D4.6-payments": { lesson: "D4.6", title: "Every payment or none", tier: "core", minutes: 30, concepts: ["command-group", "command-object"],
+      statement: ["The first line gives the accounts, such as `Ada=100 Kai=20 Mo=0`. Each line after it is a **group** of payments with `;` between them: `Ada Kai 50;Kai Mo 60` moves 50 from Ada to Kai and then 60 from Kai to Mo.", "The payments of a group are done in order. When one asks for more than the payer has at that moment, everything the group has already done is taken back, by undoing those payments, newest first. Do not copy the accounts, and do not work out in advance whether the group will succeed.", "For each group print `done`, or `refused: <payer> has only <amount>` with what the payer had at that moment. Then print every account as `Ada=50 Kai=10 Mo=60`, in the order of the first line."],
+      starter: C`string[] accounts = (Console.ReadLine() ?? "").Split(' ');
+var names = accounts.Select(a => a.Split('=')[0]).ToArray();
+var money = accounts.ToDictionary(a => a.Split('=')[0], a => int.Parse(a.Split('=')[1]));
+
+while (Console.ReadLine() is string line && line != "")
+{
+    foreach (string payment in line.Split(';'))
+    {
+        string[] p = payment.Split(' ');
+    }
+}
+`,
+      examples: [{ stdin: "Ada=100 Kai=20 Mo=0\nAda Kai 50;Kai Mo 60\nMo Ada 10;Kai Ada 99", out: "done\nAda=50 Kai=10 Mo=60\nrefused: Kai has only 10\nAda=50 Kai=10 Mo=60" }],
+      hidden: [{ stdin: "A=10 B=0\nA B 10;B A 4;A B 5\nB A 10", out: "refused: A has only 4\nA=10 B=0\nrefused: B has only 0\nA=10 B=0" }, { stdin: "A=5 B=5 C=5\nA B 5;B C 10;C A 15\nB A 1\nA C 15", out: "done\nA=15 B=0 C=0\nrefused: B has only 0\nA=15 B=0 C=0\ndone\nA=0 B=0 C=15" }],
+      rules: [noUse(/new\s+Dictionary<\s*string\s*,\s*int\s*>\s*\(\s*\w|money\.ToDictionary|money\.ToArray|money\.ToList|ToImmutable/, "Do not copy the accounts: undo the payments that were done.", "copy"), uses(/Stack<|\.Reverse\s*\(|--\s*\)/, "Undo newest first: keep what was done in a stack.", "reverse")],
+      hints: ["A payment is an object: from, to and amount, with Do (which refuses when there is too little) and Undo.", "For each group: a new Stack of the payments that worked. Push a payment after its Do, never before.", "When Do throws, note the message, then while (done.TryPop(out var c)) c.Undo(); and print the accounts in both cases."],
+      answer: C`string[] accounts = (Console.ReadLine() ?? "").Split(' ');
+var names = accounts.Select(a => a.Split('=')[0]).ToArray();
+var money = accounts.ToDictionary(a => a.Split('=')[0], a => int.Parse(a.Split('=')[1]));
+
+while (Console.ReadLine() is string line && line != "")
+{
+    var group = line.Split(';').Select(payment => payment.Split(' '))
+        .Select(p => new Payment(money, p[0], p[1], int.Parse(p[2])));
+    Console.WriteLine(RunAll(group));
+    Console.WriteLine(string.Join(" ", names.Select(n => $"{n}={money[n]}")));
+}
+
+static string RunAll(IEnumerable<Payment> group)
+{
+    var done = new Stack<Payment>();
+    try
+    {
+        foreach (Payment p in group)
+        {
+            p.Do();
+            done.Push(p);
+        }
+        return "done";
+    }
+    catch (InvalidOperationException e)
+    {
+        while (done.TryPop(out var p)) p.Undo();
+        return $"refused: {e.Message}";
+    }
+}
+
+class Payment(Dictionary<string, int> money, string from, string to, int amount)
+{
+    public void Do()
+    {
+        if (money[from] < amount) throw new InvalidOperationException($"{from} has only {money[from]}");
+        money[from] -= amount;
+        money[to] += amount;
+    }
+    public void Undo()
+    {
+        money[to] -= amount;
+        money[from] += amount;
+    }
+}` },
+    "D4.6-typing": { lesson: "D4.6", title: "One undo for a word", tier: "stretch", minutes: 35, concepts: ["command-history", "command-undo"],
+      statement: ["A small editor holds one line of text. Read lines until the input ends. `type <letters>` adds letters at the end; `back <n>` takes off the last n letters, or all of them when there are fewer; `undo` takes back one step; `redo` does it again.", "Letters typed **directly after** other typing join the same step, so one `undo` takes back the whole run. Any other line ends the run: after `back`, `undo` or `redo`, typing starts a new step. A new change throws away what could be redone, and `back` on an empty text is no change at all, though it still ends the run.", "After every `undo` and `redo` print the text between square brackets, or `nothing to undo` / `nothing to redo`. At the end print the text between square brackets."],
+      starter: C`string text = "";
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+Console.WriteLine($"[{text}]");
+`,
+      examples: [{ stdin: "type he\ntype llo\nback 1\ntype p\ntype s\nundo\nundo\nundo\nundo\nredo", out: "[hell]\n[hello]\n[]\nnothing to undo\n[hello]\n[hello]" }],
+      hidden: [{ stdin: "type a\nundo\ntype b\nredo\nundo", out: "[]\nnothing to redo\n[]\n[]" }, { stdin: "type ab\nredo\ntype cd\nundo\nback 5\nundo\nredo\nredo", out: "nothing to redo\n[ab]\n[ab]\n[]\nnothing to redo\n[]" }, { stdin: "back 2\nundo\ntype xy\nundo\nback 1\nredo", out: "nothing to undo\n[]\n[xy]\n[xy]" }],
+      rules: [uses(/Stack</, "Keep the steps in stacks.", "stack")],
+      hints: ["A step can hold two things: how many letters it took off, and which letters it put on. Undo and redo follow from them.", "Keep bool typing. A type line: when typing is true, change the newest step so that it holds the letters of both; otherwise run a new one. Every other line sets typing to false.", "back takes Math.Min(n, text.Length) letters and must remember them. When that is 0, make no step, and leave the redo stack alone."],
+      answer: C`string text = "";
+bool typing = false;
+var done = new Stack<Step>();
+var undone = new Stack<Step>();
+
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "type")
+    {
+        text += p[1];
+        undone.Clear();
+        done.Push(typing ? new Step("", done.Pop().On + p[1]) : new Step("", p[1]));
+        typing = true;
+        continue;
+    }
+
+    typing = false;
+    if (p[0] == "back")
+    {
+        int n = Math.Min(int.Parse(p[1]), text.Length);
+        if (n == 0) continue;
+        done.Push(new Step(text[^n..], ""));
+        undone.Clear();
+        text = text[..^n];
+    }
+    else if (p[0] == "undo") Console.WriteLine(Shift(done, undone, s => (s.On, s.Off)) ? $"[{text}]" : "nothing to undo");
+    else Console.WriteLine(Shift(undone, done, s => (s.Off, s.On)) ? $"[{text}]" : "nothing to redo");
+}
+Console.WriteLine($"[{text}]");
+
+bool Shift(Stack<Step> from, Stack<Step> to, Func<Step, (string Drop, string Add)> read)
+{
+    if (!from.TryPop(out var step)) return false;
+    var (drop, add) = read(step);
+    text = text[..^drop.Length] + add;
+    to.Push(step);
+    return true;
+}
+
+record Step(string Off, string On);` }
+  }, cards: {
+    "uD46-later": { title: "Kept now, run later", lesson: "D4.6", concepts: ["command-object"], kind: "predict",
+      vary: function (r, n) {
+        var x = 1 + r(5), a = 2 + r(4), b = 2 + r(3), stack = n % 2 === 0, T = stack ? "Stack" : "Queue", put = stack ? "Push" : "Enqueue", take = stack ? "TryPop" : "TryDequeue";
+        return { prompt: "What does this print?", label: stack ? "actions on a stack" : "actions in a queue", params: [],
+          src: "int x = " + x + ";\nvar waiting = new " + T + "<Action>();\nwaiting." + put + "(() => x += " + a + ");\nwaiting." + put + "(() => x *= " + b + ");\nConsole.Write(x + \" \");\nwhile (waiting." + take + "(out var act)) act();\nConsole.WriteLine(x);",
+          hint: "Putting an action away runs nothing. A queue gives back the oldest first, a stack the newest." };
+      } },
+    "uD46-undo": { title: "Write the way back", lesson: "D4.6", concepts: ["command-undo"], kind: "write",
+      vary: function (r, n) {
+        var sets = [["Rename", "Pet", "Name", "string", "\"Rex\"", ["Max", "Leo", "Tom"], "Rex"], ["Dim", "Lamp", "Level", "int", "100", ["60", "20", "5"], "100"], ["Reprice", "Item", "Pence", "int", "250", ["199", "300", "180"], "250"]];
+        var s = sets[n % 3], i = r(3), a = s[5][i], b = s[5][(i + 1) % 3], num = s[3] === "int";
+        var read = function (v) { return num ? v + " = int.Parse(Console.ReadLine() ?? \"0\");" : v + " = Console.ReadLine() ?? \"\";"; };
+        var top = "var x = new " + s[1] + "();\n" + s[3] + " " + read("a") + "\n" + s[3] + " " + read("b") + "\nvar first = new " + s[0] + "(x, a);\nvar second = new " + s[0] + "(x, b);\nfirst.Do();\nsecond.Do();\nsecond.Undo();\nConsole.WriteLine(x." + s[2] + ");\nfirst.Undo();\nConsole.WriteLine(x." + s[2] + ");\n\nclass " + s[1] + " { public " + s[3] + " " + s[2] + " = " + s[4] + "; }\n";
+        return { prompt: "Write the command `" + s[0] + "`: it is made with a `" + s[1] + "` and the new `" + s[2] + "`. `Do` sets it and `Undo` puts back what was there before. The starter makes **both** commands first and runs them afterwards.",
+          label: s[0] + " and back", params: [s[0], s[1]], starter: top,
+          cases: [{ stdin: a + "\n" + b, out: a + "\n" + s[6] }, { stdin: b + "\n" + a, out: b + "\n" + s[6] }],
+          hint: "Read the old value inside Do, just before you change it, and keep it in a field.",
+          answer: top + "\nclass " + s[0] + "(" + s[1] + " target, " + s[3] + " to)\n{\n    private " + s[3] + " old = " + (num ? "0" : "\"\"") + ";\n    public void Do() { old = target." + s[2] + "; target." + s[2] + " = to; }\n    public void Undo() => target." + s[2] + " = old;\n}" };
+      } },
+    "uD46-history": { title: "Undo, redo, or gone?", lesson: "D4.6", concepts: ["command-history"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = a + 1 + r(9), c = b + 1 + r(9);
+        var plays = [["Undo(); Undo(); Redo();", "two back, one forward"], ["Undo(); Set(" + (c + 5) + "); Redo();", "a new change after an undo"], ["Undo(); Undo(); Undo(); Undo(); Redo();", "one undo too many"]];
+        var p = plays[n % 3];
+        return { prompt: "What does this print?", label: p[1], params: [],
+          src: "int x = 0;\nvar done = new Stack<(int Old, int New)>();\nvar undone = new Stack<(int Old, int New)>();\nSet(" + a + "); Set(" + b + "); Set(" + c + ");\n" + p[0] + "\nConsole.WriteLine($\"{x} {done.Count} {undone.Count}\");\n\nvoid Set(int to) { done.Push((x, to)); x = to; undone.Clear(); }\nvoid Undo() { if (done.TryPop(out var c)) { x = c.Old; undone.Push(c); } }\nvoid Redo() { if (undone.TryPop(out var c)) { x = c.New; done.Push(c); } }",
+          hint: "Draw the two stacks. Undo moves one across, Redo moves it back, Set empties the second." };
+      } },
+    "uD46-group": { title: "Undo a whole group", lesson: "D4.6", concepts: ["command-group"], kind: "write",
+      vary: function (r, n) {
+        var x = 2 + r(5), m = 2 + r(3), a = 1 + r(6), name = pick(r, ["Together", "Group", "All"]);
+        var top = "int x = int.Parse(Console.ReadLine() ?? \"0\");\nIStep both = new " + name + "(new Step(() => x *= " + m + ", () => x /= " + m + "), new Step(() => x += " + a + ", () => x -= " + a + "));\nboth.Do();\nConsole.WriteLine(x);\nboth.Undo();\nConsole.WriteLine(x);\n\ninterface IStep { void Do(); void Undo(); }\nclass Step(Action run, Action back) : IStep { public void Do() => run(); public void Undo() => back(); }\n";
+        return { prompt: "Write `" + name + "`, an `IStep` made of any number of steps (`params IStep[]`). `Do` does them in order, and `Undo` takes them all back so that the number is what it was.",
+          label: name + ": × " + m + ", + " + a, params: [name], starter: top,
+          cases: [{ stdin: String(x), out: (x * m + a) + "\n" + x }, { stdin: String(x + 7), out: ((x + 7) * m + a) + "\n" + (x + 7) }],
+          hint: "The last step must be undone first.",
+          answer: top + "\nclass " + name + "(params IStep[] steps) : IStep\n{\n    public void Do() { foreach (var s in steps) s.Do(); }\n    public void Undo() { for (int i = steps.Length - 1; i >= 0; i--) steps[i].Undo(); }\n}" };
+      } }
+  } });
 })();
