@@ -3,7 +3,8 @@
    uses them, 179 KB. Each opens cold as it does warm: complete the first
    time, with no early read and no error.
 
-     A · what boot reads: the files moved, the budget only goes down
+     A · the files moved, each in one bundle and never at boot too (the cap on
+         what boot reads is smoke242 and smoke247)
      B · Creatives' pages (modules/creatives.js, page-creatives): the nav's
          page list is at boot, the desk and every page wait and then draw
          whole, a piece opens from Search or a report
@@ -23,7 +24,6 @@ const { boot, ROOT } = require("./lib/app-harness");
 const steps = [], step = (n, f) => steps.push([n, f]);
 function assert(c, m) { if (!c) throw new Error(m); }
 function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ": got " + String(JSON.stringify(a)).slice(0, 300) + ", want " + String(JSON.stringify(b)).slice(0, 300)); }
-const BOOT_MAX = 5140000;
 
 async function lazy(o) { const a = await boot(Object.assign({ lazy: true, lazyTrace: true }, o || {})); await a.settle(); return a; }
 const q = (a, ui) => a.document.querySelector(`[data-ui~='${ui}']`);
@@ -38,15 +38,14 @@ async function opens(a, view, arg, name) {
   assert(main.textContent.trim().length > 60, name + " has its page: " + main.textContent.trim().length);
 }
 
-step("A · boot reads 179 KB less, and each file rides one bundle", () => {
+step("A · each file rides one bundle, and boot has none of them", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), held = {};
   for (const m of html.matchAll(/<template data-lazy="([^"]+)">([\s\S]*?)<\/template>/g)) for (const x of m[2].matchAll(/src="([^"]+)"/g)) held[x[1]] = m[1];
   eq(["js/modules/creatives.js", "js/modules/dayreview.js", "js/data/exam-reports.js", "js/core/mindui.js", "js/core/mindtree.js"].map((f) => held[f]),
     ["page-creatives", "page-dayreview", "exam-index", "page-mind", "page-mind"], "their bundles");
   assert(!held["js/modules/reviewchip.js"], "the chip stays at boot");
-  const n = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^https?:/.test(s) && s !== "js/env.local.js" && !held[s])
-    .reduce((t, s) => t + fs.statSync(path.join(ROOT, s)).size, 0);
-  assert(n <= BOOT_MAX, "boot reads " + n + " B, over " + BOOT_MAX);
+  const tags = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]);
+  Object.keys(held).forEach((f) => eq(tags.filter((t) => t === f).length, 1, f + " has one tag, so it is never at boot too"));
 });
 
 step("B · Creatives opens whole the first time", async () => {

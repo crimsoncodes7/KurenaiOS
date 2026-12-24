@@ -514,9 +514,10 @@ Read this file before editing or testing anything in its domain.
     compares every key with lazy-index's eager counts). PAGE MODULES ride bundles too
     (W8, AP-01 stage 2): `exams-pages`, and `page-money`, `page-governor`,
     `page-code`, `page-mind`, `page-ja`, `page-help`, `page-shrine`,
-    `page-reports`, `page-sync`, `page-data` (Backup & Restore) and `page-creatives` (Creatives' Writing
-    Desk, Drills, References, Sketch and topic page; its router and nav stay
-    at boot, and Today's Daily Creative waits for the bundle before it
+    `page-reports`, `page-sync`, `page-data` (Backup & Restore) and `page-creatives` (Creatives' desk,
+    pages, Writing Desk, Drills, References, Sketch and topic page; the nav's
+    list of its pages stays at boot in `js/data/creatives.js`, `KOS.crOpenWork`
+    forwards, and Today's Daily Creative waits for the bundle before it
     starts a study), each named for its view in `lazy.js`'s
     `PAGES` (a study space's desk and Mind's and Creatives' topic pages by subject). A
     module goes into one only if nothing at boot runs or reads it: no
@@ -524,7 +525,10 @@ Read this file before editing or testing anything in its domain.
     by its own pages, by pages that wait for it, or behind a fallback.
     Until it is in, `KOS.views.<view>` is a stand-in that waits the same way
     (so a route to it is valid from the first moment) and `KOS.openShop`
-    forwards to the shop once `page-governor` is in. 1F (20 Nov 2026) moved
+    forwards to the shop once `page-governor` is in. The Daily Review's sheet
+    (`page-dayreview`, 24 Dec 2026) loads when a review first opens: its chip,
+    its auto-open and `placeControl` stay at boot (`reviewchip.js`), and an
+    auto-open asks every question again after the load (smoke269). 1F (20 Nov 2026) moved
     more page code to first use, each with a BOOT PART that stays: the labs
     (`labs`), the examiner's notes (`intel`), the Assistant's tools (`ai`,
     behind `KOS.ai.ready()`; a domain's tool registrations wait in

@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 248 / 248 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–268) — `npm test`;
+- Required smoke gate: 249 / 249 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–269) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups

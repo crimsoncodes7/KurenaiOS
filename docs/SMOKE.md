@@ -5,13 +5,15 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 248 / 248 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–268; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 249 / 249 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–269; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
 
 266 is Japanese on first use (invariant 168, `content-ja`): one account with work in both stages booted eager and lazy agrees on the spine, evidence, locks, stats, due queue, plan, timeline, badges and goals before the bundle is in, with nothing read early; the real units take their stand-ins' places; every page opened cold shows the eager words; the Assistant's `ja_lesson` waits for the bundle.
 267 is question-type mastery (invariant 130c): the catalogue's codes and questions, mixed sets rebuilt from their seeds, placement on proof only, the tag through edits, two devices and a restore, and the page.
+269 is the boot headroom of 24 December 2026: Creatives' pages, the Daily Review sheet, the examiner's reports and Mind's drawing kit load on first use, and each opens cold whole, with no early read; the review's chip and auto-open stay at boot.
+
 268 is the catch-up plan (invariant 111d): the offer, the exam-first order, a daily share that holds to the end, no card's schedule moved, HP only while the queue is really reviewed and never on a queue older than the first pull, two devices' plans merged whole and a restore, and Due today.
 
 265 is the full Companion for Edexcel Maths, Papers 1 to 3 (invariants 125, 127, 130): the per-leaf contract with Edexcel's marks (a dependent mark follows its method, "show that" ends in a starred mark); Papers 1 and 2 hold the same 62 Pure leaves and Paper 3 its 27, none partial; every formula sets in KaTeX (`npm install katex@0.16.11`; without it, braces are counted); eight predicted papers of 100 marks each, Paper 3's in two sections of 50; the parts of a question laid out as parts, and no stem left as bare text.
