@@ -230,6 +230,82 @@
     })
   ];
 
+  /* ================= 6.4 What are you doing? ================= */
+  var WARAU = g1("笑う", "わらう"), HASHIRU = g1("走る", "はしる"), HATARAKU = g1("働く", "はたらく"), SUMU = g1("住む", "すむ"), SHIRU = g1("知る", "しる"),
+    MATSU = g1("待つ", "まつ");
+  var L64 = [
+    word("笑う", "わらう", ["laugh", "smile"], { ruby: "{笑|わら}う", note: G1 }),
+    word("走る", "はしる", ["run"], { ruby: "{走|はし}る", note: "the dictionary form · group 1 (godan), against appearances" }),
+    word("働く", "はたらく", ["work"], { ruby: "{働|はたら}く", note: "at a job · " + G1 }),
+    word("住む", "すむ", ["live", "live in", "reside"], { ruby: "{住|す}む", note: "have your home somewhere · " + G1 }),
+    word("知る", "しる", ["know", "get to know", "find out", "learn"], { ruby: "{知|し}る", note: "“I know” is 知っています · the dictionary form · group 1 (godan), against appearances" }),
+    word("ふる", "ふる", ["fall", "rain", "come down"], { note: "of rain and snow · " + G1 + "; often written 降る" }),
+    word("電話する", "でんわする", ["phone", "call", "make a phone call", "make a call", "telephone"], { ruby: "{電話|でんわ}する", note: "the dictionary form · irregular, like する" }),
+    word("ねむい", "ねむい", ["sleepy"], { note: "an い-adjective; often written 眠い" }),
+    word("おなか", "おなか", ["stomach", "tummy", "belly"], { note: "often written お腹" }),
+    word("すく", "すく", ["get empty", "become empty", "be empty"], { note: "おなかがすく, get hungry · " + G1 }),
+    kanji("走", "はし", "w:走る", ["run"], "Earth 土 on top, and below it a foot kicking off: running."),
+    kanji("住", "す", "w:住む", ["live", "reside"], "A person 亻 beside the master of the house 主: living there."),
+    kanji("知", "し", "w:知る", ["know"], "An arrow 矢 and a mouth 口: an answer as quick as an arrow, from someone who knows."),
+    gram("te-imasu", "〜ています", "am, is, are doing (now)", {
+      note: "The て-form and います: in the middle of it at this moment. います changes as usual: 食べていません, 食べていました. In quick speech い drops: 食べてます.",
+      says: [now(s("{今|いま}、{朝|あさ}ごはんを{食|た}べています。", "いまあさごはんをたべています", "I'm having breakfast now."), ["あさごはんをいまたべています", "いまはあさごはんをたべています"]),
+        is(s("{何|なに}をしていますか。", "なにをしていますか", "What are you doing?"), ["いまなにをしていますか"]),
+        is(s("あかりさんは{今|いま}{電話|でんわ}しています。", "あかりさんはいまでんわしています", "Akari is on the phone now."), ["あかりさんはいまでんわをしています", "いまあかりさんはでんわしています", "あかりさんはいまでんわではなしています", "あかりさんはいまでんわちゅうです"]),
+        is(s("{雨|あめ}がふっています。", "あめがふっています", "It's raining."), ["いまあめがふっています"]),
+        is(s("{子|こ}どもが{公園|こうえん}で{走|はし}っています。", "こどもがこうえんではしっています", "Some children are running in the park."), ["こうえんでこどもがはしっています", "こどもたちがこうえんではしっています", "こうえんでこどもたちがはしっています", "こどもがこうえんをはしっています", "こうえんをこどもがはしっています"])],
+      particles: [
+        { before: "{雨|あめ}", after: "ふっています。", en: "It's raining.", target: "が", options: ["が", "を", "に", "で"],
+          wrong: { "を": "を marks what a verb acts on. Nobody does this to the rain: the rain itself falls, so が.", "に": "に marks a time or a place; the rain is what falls, so が.", "で": "雨で would be “because of the rain”." } },
+        { before: "{子|こ}どもが{公園|こうえん}", after: "{走|はし}っています。", en: "Some children are running in the park.", target: "で", options: ["で", "を", "に", "と"],
+          accept: { "を": "Also right: を is the ground they cover, running through the park or round it. で is simply where they do it." },
+          wrong: { "に": "に says where someone IS: 公園にいます. Running is something they do there, so で.", "と": "と would have the park running with them." } }],
+      conj: [form(WARAU, "teimasu", "she is laughing", "{笑|わら}う"), form(HASHIRU, "teimasu", "he is running", "{走|はし}る"), form(NOMU, "teimasu", "I'm drinking it", "{飲|の}む"), form(KAKU, "teimasu", "I'm writing", "{書|か}く"),
+        form(MATSU, "teimasu", "I'm waiting", "{待|ま}つ"), form(HANASU, "teimasu", "they are talking", "{話|はな}す"), form(TABERU, "teimasu", "I'm eating", "{食|た}べる"), form(SURU, "teimasu", "I'm doing it")],
+      builds: [build("Akari is reading a book now.", ["あかりさんは", "{今|いま}", "{本|ほん}を", "{読|よ}んでいます"], { lastWhy: "The verb, 読んでいます, comes last.", before: [["a", "c", "The topic (あかりさんは) comes before what she reads."]] }),
+        build("Some children are running in the park.", ["{子|こ}どもが", "{公園|こうえん}で", "{走|はし}っています"], { lastWhy: "The verb, 走っています, comes last." })]
+    }),
+    gram("mada-te", "まだ〜ています・まだ〜ていません", "still … / not … yet", {
+      note: "まだ with ています is “still”; with ていません it is “not yet”. The full answer to もう食べましたか is いいえ、まだ食べていません, not 食べませんでした.",
+      says: [is(s("ようたさんはまだ{寝|ね}ています。", "ようたさんはまだねています", "Yōta is still asleep."), ["まだようたさんはねています"]),
+        is(s("{雨|あめ}はまだふっていますか。", "あめはまだふっていますか", "Is it still raining?"), ["まだあめがふっていますか", "まだあめはふっていますか", "あめがまだふっていますか", "まだふっていますか"]),
+        now(s("まだバスを{待|ま}っています。", "まだばすをまっています", "I'm still waiting for the bus."), ["ばすをまだまっています"]),
+        now(s("まだ{朝|あさ}ごはんを{食|た}べていません。", "まだあさごはんをたべていません", "I haven't had breakfast yet."), ["あさごはんをまだたべていません", "あさごはんはまだたべていません", "まだあさごはんはたべていません"]),
+        now(s("しゅくだいはまだ{出|だ}していません。", "しゅくだいはまだだしていません", "I haven't handed in my homework yet."), ["まだしゅくだいをだしていません", "しゅくだいをまだだしていません", "まだしゅくだいはだしていません"])],
+      builds: [build("I haven't had breakfast yet.", ["まだ", "{朝|あさ}ごはんを", "{食|た}べていません"], { lastWhy: "The verb, 食べていません, comes last." }),
+        build("Yōta is still asleep.", ["ようたさんは", "まだ", "{寝|ね}ています"], { lastWhy: "The verb, 寝ています, comes last." })]
+    }),
+    gram("te-state", "住んでいます・働いています・知っています", "live, work, know: true for now", {
+      note: "ています is also for what goes on being true: your home, your job, what you know. “I know” is 知っています; “I don't know” is the odd one: 知りません.",
+      says: [now(s("{東京|とうきょう}に{住|す}んでいます。", "とうきょうにすんでいます", "I live in Tokyo.")),
+        is(s("どこに{住|す}んでいますか。", "どこにすんでいますか", "Where do you live?"), ["どちらにすんでいますか", "いまどこにすんでいますか"]),
+        is(s("{母|はは}は{銀行|ぎんこう}で{働|はたら}いています。", "はははぎんこうではたらいています", "My mother works at a bank."), ["わたしのはははぎんこうではたらいています"]),
+        is(s("あの{人|ひと}を{知|し}っていますか。", "あのひとをしっていますか", "Do you know that person over there?"), ["あのひとはしっていますか"]),
+        also(s("いいえ、{知|し}りません。", "いいえしりません", "No, I don't know them."), ["いいえわたしはしりません", "いいえあのひとはしりません", "いいえあのひとをしりません"])],
+      particles: [
+        { before: "{東京|とうきょう}", after: "{住|す}んでいます。", en: "I live in Tokyo.", target: "に", options: ["に", "で", "を", "が"],
+          wrong: { "で": "で is where you do something, such as 働く. 住む is about where your home is, so に.", "を": "を marks what a verb acts on; Tokyo is where you live.", "が": "が would make Tokyo the one who lives somewhere." } },
+        { before: "{母|はは}は{銀行|ぎんこう}", after: "{働|はたら}いています。", en: "My mother works at a bank.", target: "で", options: ["で", "に", "を", "が"],
+          wrong: { "に": "に goes with 住む and います. Working is something she does there, so で.", "を": "を marks what a verb acts on; the bank is where she works.", "が": "が would have the bank doing the work." } }],
+      conj: [form(SUMU, "teimasu", "I live there", "{住|す}む"), form(SHIRU, "teimasu", "I know it", "{知|し}る"), form(HATARAKU, "teimasu", "I work there", "{働|はたら}く"),
+        form(SHIRU, "masen", "I don't know it", "{知|し}る"), form(SUMU, "te", "live", "{住|す}む"), form(HATARAKU, "te", "work", "{働|はたら}く")],
+      builds: [build("My mother works at a bank.", ["{母|はは}は", "{銀行|ぎんこう}で", "{働|はたら}いています"], { lastWhy: "The verb, 働いています, comes last.", before: [["a", "b", "The topic (母は) comes first."]] }),
+        build("Where do you live?", ["どこに", "{住|す}んで", "いますか"], { lastWhy: "います and its か close the question.", before: [["a", "b", "The place comes before the verb."]] })]
+    }),
+    gram("onaka", "おなかがすきました・ねむいです", "I'm hungry; I'm sleepy", {
+      note: "Hunger is said of the stomach: it has emptied, おなかがすきました, or it is empty, おなかがすいています. Both are everyday. ねむい is an ordinary い-adjective.",
+      says: [now(s("おなかがすきました。", "おなかがすきました", "I'm hungry."), ["おなかがすいています", "おなかすきました"]),
+        is(s("おなかがすいていますか。", "おなかがすいていますか", "Are you hungry?"), ["おなかがすきましたか", "おなかはすいていますか"]),
+        me(s("{今日|きょう}はとてもねむいです。", "きょうはとてもねむいです", "I'm very sleepy today."), ["きょうとてもねむいです"]),
+        me(s("まだねむくないです。", "まだねむくないです", "I'm not sleepy yet."), ["まだねむくありません"])],
+      particles: [
+        { before: "おなか", after: "すきました。", en: "I'm hungry.", target: "が", options: ["が", "を", "に", "で"],
+          wrong: { "を": "You don't empty it: it is the stomach that has become empty, so が.", "に": "に marks a time or a place; the stomach is what has become empty, so が.", "で": "で marks a place or a means; the stomach is what has become empty, so が." } }],
+      builds: [build("I'm very sleepy today.", ["{今日|きょう}は", "とても", "ねむいです"], { lastWhy: "The adjective and です come last.", before: [["a", "b", "The topic (今日は) comes first."]] }),
+        build("Are you hungry?", ["おなかが", "すいて", "いますか"], { lastWhy: "います and its か close the question.", before: [["a", "b", "The stomach comes before the verb."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F6 = [
     lesson("6.1", "Please eat", "Make the て-form of group 2 verbs, する and 来る, and ask someone to do something with てください.",
@@ -237,7 +313,9 @@
     lesson("6.2", "Please write it here", "Make the て-form of group 1 verbs, say where something goes with に, and give and follow directions.",
       L62, ["w:使う", "w:立つ", "w:座る", "w:言う", "w:右", "w:左"]),
     lesson("6.3", "And then", "Join actions in order with て, say what comes after what with てから and それから, and get on and off a bus.",
-      L63, ["w:顔", "w:洗う", "w:着る", "w:出る", "w:乗る", "w:それから"])
+      L63, ["w:顔", "w:洗う", "w:着る", "w:出る", "w:乗る", "w:それから"]),
+    lesson("6.4", "What are you doing?", "Say what is happening now, what is still going on and what hasn't happened yet, and where you live, all with ています.",
+      L64, ["w:走る", "w:働く", "w:住む", "w:知る", "w:ねむい", "w:おなか"])
   ];
   J.addUnit("s1", { id: "F6", name: "The て-form", lessons: F6, checkpoint: "cp-F6",
     can: { R: "Read a request, a rule, a set of directions and a short recipe.", L: "Follow directions and instructions step by step, and catch what someone is doing now.",

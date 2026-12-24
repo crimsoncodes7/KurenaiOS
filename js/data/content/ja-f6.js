@@ -204,4 +204,69 @@
     shadow: [L(Y, "{七時|しちじ}に{起|お}きて、シャワーをあびます。", "I get up at seven and take a shower."), L(A, "{手|て}を{洗|あら}ってから、{食|た}べます。", "I'll eat after I've washed my hands."), L(M, "{駅|えき}でバスに{乗|の}ります。", "I get on the bus at the station.")],
     go: "words, three kanji, three ways to say “and then”, and the bus · about 19 minutes"
   });
+
+  /* ================= 6.4 ================= */
+  page("6.4", {
+    media: { panel: {
+      img: "ja.panel.class.1", w: 1800, h: 1344,
+      alt: "Manga panel in the classroom: on the right, Yōta sits bolt upright behind a textbook standing on its end, startled, with a cookery book full of pictures of omelettes open behind it; on the left, Akari leans over from the next desk and looks straight at the pictures.",
+      bubbles: [
+        { who: Y, ja: "{今|いま}、\n{勉強|べんきょう}を\nしています！", en: "I'm studying at the moment!", x: 85, y: 18, rx: 11, ry: 15, tail: [76, 38], size: 2.6 },
+        { who: A, ja: "…おなかが\nすいて\nいますか。", en: "…Are you hungry?", x: 14, y: 18, rx: 10, ry: 15, tail: [25, 37], size: 2.6 }
+      ] } },
+    hook: [{ p: "Yōta's secret has followed him to school, and Akari has only asked {何|なに}をしていますか, what are you doing? ています is what you are in the middle of. It is even true, in a way." }],
+    core: [
+      { p: "Put います after a て-form and you are in the middle of it. {食|た}べます: I eat, or I'm going to eat. {食|た}べています: I'm eating." },
+      { p: "It has other uses, and they all come from the same idea, something that goes on:" },
+      { table: { head: ["Use", "Example", "Means"], rows: [
+        ["happening now", "{雨|あめ}がふっています。", "It's raining."],
+        ["these days, as a habit", "{毎朝|まいあさ}{走|はし}っています。", "I run every morning."],
+        ["a home, a job, what you know", "{東京|とうきょう}に{住|す}んでいます。", "I live in Tokyo."],
+        ["still", "まだ{寝|ね}ています。", "He's still asleep."],
+        ["not yet", "まだ{食|た}べていません。", "I haven't eaten yet."]] } },
+      { p: "まだです was the short “not yet” in 4.5. This is the long one: まだ{食|た}べていません." },
+      { p: "{知|し}る means “get to know”. Once you know, {知|し}っています. If you don't, {知|し}りません." },
+      { p: "{走|はし}る and {知|し}る are two of the group 1 verbs in disguise from 4.1: {走|はし}って, {知|し}って." }
+    ],
+    patterns: [
+      pt("〜ています。", "I'm doing … now.", "{今|いま}、{図書館|としょかん}で{本|ほん}を{読|よ}んでいます。", "I'm reading a book at the library now."),
+      pt("{何|なに}を　していますか。", "What are you doing?", "{今|いま}{何|なに}をしていますか。", "What are you doing now?"),
+      pt("Ｐに　{住|す}んでいます。", "I live in P.", "{山|やま}の{近|ちか}くに{住|す}んでいます。", "I live near the mountains."),
+      pt("まだ　〜ていません。", "I haven't … yet.", "まだ{映画|えいが}を{見|み}ていません。", "I haven't seen the film yet."),
+      pt("おなかが　すきました。", "I'm hungry.", "もうおなかがすきました。", "I'm hungry already.")
+    ],
+    listen: "Listen for the い of います. In quick speech it slips away: してます, {食|た}べてます.",
+    lines: [
+      L(A, "もしもし、ようたさん。{今|いま}{何|なに}をしていますか。", "Hello, Yōta. What are you doing just now?"),
+      L(Y, "え？…{家|いえ}で{勉強|べんきょう}しています！", "Me? …I'm at home, studying!"),
+      L(A, "…まことさんが{笑|わら}っていますね。", "…That's Makoto laughing, isn't it?"),
+      L(Y, "あ、{今|いま}はカフェにいます。おなかがすきました！", "Oh, right now I'm at the café. I'm hungry!"),
+      L(A, "まだ{雨|あめ}がふっていますか。", "Is it still raining?"),
+      L(Y, "はい、まだふっています。", "Yes, it still is."),
+      L(M, "{父|ちち}もこの{町|まち}に{住|す}んでいます。{今|いま}も{毎朝|まいあさ}{走|はし}っていますよ。", "My father lives in this town too. He still goes running every morning, you know."),
+      L(N, "あの{人|ひと}を{知|し}っていますか。", "Do you know that person over there?"),
+      L(A, "いいえ、{知|し}りません。", "No, I don't."),
+      L(Y, "ゆうべは{二時|にじ}に{寝|ね}ました。とてもねむいです…。", "I went to bed at two last night. I'm very sleepy…")
+    ],
+    pitfalls: [
+      ["Plans are not ています", "“I'm going to Tokyo tomorrow” is あした{東京|とうきょう}に{行|い}きます. {東京|とうきょう}に{行|い}っています says that someone has gone to Tokyo and is there now."],
+      ["住んでいます, not 住みます", "{住|す}みます is about the future: I'm going to live there. Where you live now is {住|す}んでいます."],
+      ["知りません for no", "はい、{知|し}っています, but いいえ、{知|し}りません. Said sharply, it can sound like “no idea, and I don't care”; すみません、ちょっとわかりません, “sorry, I'm not sure”, is kinder."],
+      ["住む takes に, 働く takes で", "{東京|とうきょう}に{住|す}んでいます, but {東京|とうきょう}で{働|はたら}いています. The verb decides, not the place."],
+      ["“Not yet” is not ませんでした", "もう{食|た}べましたか. — いいえ、まだ{食|た}べていません. {食|た}べませんでした closes the matter: I didn't, and I won't now."],
+      ["Having it with you", "{持|も}っています is “I have it”: ペンを{持|も}っていますか, do you have a pen on you?"]
+    ],
+    culture: [
+      ["Quiet on the train", "In trains people set their phones to silent and don't usually talk on them; announcements ask for it. If someone calls, a quick message will do: {今|いま}でんしゃに{乗|の}っています."],
+      ["今何してる？", "The message friends send all day long: {今|いま}{何|なに}をしていますか, worn down to its casual form. Read it now; casual forms are for Stage 2."]
+    ],
+    passage: { title: "Where is Yōta?", lines: [
+      L(M, "いらっしゃいませ。あ、あかりさん！まだ{雨|あめ}がふっていますか。", "Welcome. Oh, Akari! Is it still raining?"), L(A, "はい。ようたさんはいますか。", "Yes. Is Yōta here?"),
+      L(M, "ようたさんは…{家|いえ}で{寝|ね}ています。", "Yōta is… at home, asleep."), L(A, "でも、ようたさんのかさがありますね。", "But his umbrella is here, isn't it?"),
+      L(M, "あ、{外|そと}を{見|み}てください！コーヒーが{走|はし}っていますよ！", "Oh, look outside! Coffee is running!"), L(A, "コーヒーはここで{寝|ね}ています。", "Coffee is asleep right here."),
+      L(M, "…{紅茶|こうちゃ}をどうぞ。", "…Here, have some tea.")
+    ], q: { q: "What is Coffee really doing?", options: ["running outside", "sleeping in the café", "sleeping at Yōta's house", "waiting in the rain"], a: 1, why: "コーヒーはここで{寝|ね}ています — asleep, right there in the café. The running cat is Makoto's way of changing the subject." } },
+    shadow: [L(A, "{何|なに}をしていますか。", "What are you doing?"), L(Y, "おなかがすきました。", "I'm hungry."), L(N, "{雨|あめ}がふっています。", "It's raining.")],
+    go: "words, three kanji, ています in all its uses, and hunger · about 19 minutes"
+  });
 })();
