@@ -852,7 +852,7 @@ static string Decode(string code)
     { edge: ["S", "E"], dir: true }
   ], cap: "Generate and check until an input breaks the rule. Then make that input smaller." } };
   K.add({ concepts: {
-    "properties": { name: "Properties", lesson: "D5.2", about: "a rule that is true for every input, checked on hundreds of generated ones" },
+    "test-properties": { name: "Properties of code", lesson: "D5.2", about: "a rule that is true for every input, checked on hundreds of generated ones" },
     "property-shapes": { name: "Where properties come from", lesson: "D5.2", about: "there and back, nothing lost, twice is once, a slow twin, a known change" },
     "generators": { name: "Generators and seeds", lesson: "D5.2", about: "inputs made from a seed, so the same run can be had again" },
     "shrinking": { name: "Shrinking", lesson: "D5.2", about: "from a messy failing input to the smallest one that still fails" }
@@ -1210,7 +1210,7 @@ foreach (int n in inputs)
     Console.WriteLine($"broken by {n} at test {tests}");
     return;
 }
-Console.WriteLine("ok");`, why: "The rule holds for 4, 0 and 7. The first input to break it is -3, the fourth, and the run stops there.", concepts: ["properties"] },
+Console.WriteLine("ok");`, why: "The rule holds for 4, 0 and 7. The first input to break it is -3, the fourth, and the run stops there.", concepts: ["test-properties"] },
         { id: "p2", src: C`Func<string, string> tidy = s => s.Replace("aa", "a");
 foreach (string s in new[] { "aa", "aba", "aaa" })
     Console.WriteLine(tidy(tidy(s)) == tidy(s) ? "same" : $"{tidy(s)} then {tidy(tidy(s))}");`, why: "Replace goes through once: the first two letters of aaa become a, and the third stays, so aaa gives aa. A second go gives a.", concepts: ["property-shapes"] },
@@ -1346,7 +1346,7 @@ static List<int> With(List<int> xs, int at, int value)
     next[at] = value;
     return next;
 }` },
-    "D5.2-sort": { lesson: "D5.2", title: "What is true of every sort?", tier: "core", minutes: 20, concepts: ["properties", "property-shapes"],
+    "D5.2-sort": { lesson: "D5.2", title: "What is true of every sort?", tier: "core", minutes: 20, concepts: ["test-properties", "property-shapes"],
       statement: ["Write `Holds(before, after)`: is `after` a right sort, smallest first, of `before`? The program runs your property on 400 generated lists for each sort it is asked about, and prints `ok` or `broken`.", "Your property must pass the right sort and break every faulty one. Do not sort anything yourself: say what is **true** of the result. Change only `Holds`."],
       starter: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
 {
@@ -1502,7 +1502,7 @@ static class Searches
     }
 }` + GEN }
   }, cards: {
-    "uD52-holds": { title: "Which input breaks the rule?", lesson: "D5.2", concepts: ["properties"], kind: "predict",
+    "uD52-holds": { title: "Which input breaks the rule?", lesson: "D5.2", concepts: ["test-properties"], kind: "predict",
       vary: function (r, n) {
         var m = 3 + r(4), k = n % 3;
         var P = [
