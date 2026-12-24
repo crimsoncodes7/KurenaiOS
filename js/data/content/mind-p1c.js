@@ -239,5 +239,109 @@
         e3: end("kurenai", "pleased", "You are writing an exception into the rule. A short one, and a sensible one. The hard part is knowing when to stop.")
       } }
   });
+
+  /* ================= P1.12 One to save five? (contested: a position) ================= */
+  C({ id: "rights-as-limits", name: "Rights as limits", lesson: "P1.12", gist: "A right marks what may not be done to you, even for a better total.",
+    keyPoints: ["A right limits what others may do to you", "It isn't one more thing to add up: it says which sums you may act on", "Behind it: people are separate, so nobody lives the gain that pays for another's loss", "Hard question: does the limit hold however much is at stake?"],
+    cards: [["What does it mean to treat a right as a limit?", "It rules some acts out, even when they would give a better total. It isn't weighed as one more plus or minus."],
+      ["Why can I accept pain at the dentist's for my own good, when you can't hurt one person for another's good?", "I get the gain that repays my pain. The other person never does: people are separate."],
+      ["What puzzle do rights as limits have to answer?", "If breaking a right is so bad, why not break one to stop five others being broken?"]],
+    links: [{ to: "consequentialism", type: "sets limits on" }, { to: "humanity-formula", type: "supported by" }, { to: "acts-and-omissions", type: "leans on" }] });
+  C({ id: "integrity-objection", name: "The integrity objection", lesson: "P1.12", gist: "If only totals count, your deepest commitments are just one more number.",
+    keyPoints: ["The objection comes from Bernard Williams (1973)", "Some commitments make you who you are", "Counting only totals treats them as one more item in the sum", "So it asks you to drop them whenever other people's plans tip the total", "It is about how you must see your own acts, not only about the answer"],
+    cards: [["What does the integrity objection say is wrong with counting only totals?", "It treats the commitments that make you who you are as one more item in the sum, to be dropped when the total says so."],
+      ["In Williams's story, why is George told to take the weapons job?", "Because if he refuses, someone keener will take it and do more harm. The total comes out better with George in the post."]],
+    links: [{ to: "consequentialism", type: "objects to" }, { to: "demandingness", type: "a cousin of" }] });
+  R("rights-as-limits", {
+    explain: { q: "Explain to a friend why somebody might refuse to harm one person even to save five." } });
+  R("integrity-objection", {
+    explain: { q: "Explain to a friend why George might refuse the job, even if he agrees that the result will be worse." } });
+  L({ id: "P1.12", n: 3, unit: "P1.U2", title: "One to save five?", kind: "contested",
+    can: "Say why a better total might not be enough, and take a position on when it is.",
+    concepts: ["rights-as-limits", "integrity-objection"], main: "rights-as-limits", sittings: [2],
+    prompt: { q: "May you harm one person to save five?", options: ["Yes: five lives count for more than one", "No: a person has rights that no total can override", "Sometimes: turning a danger aside is not the same as using someone", "Only when the numbers are enormous"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren reads the puzzle aloud. \"Five patients will die without a transplant. A healthy visitor is a match for all five. The surgeon could save them, at the cost of one life. Nobody would ever find out.\" He puts the book down. \"Five is more than one. So why does it feel so wrong?\"" },
+        { vote: { q: "Should the surgeon do it, without the visitor's consent?", options: ["Yes: five lives against one", "No, and it isn't close", "No, but only because of what it would lead to", "I'm not sure"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "An argument that seems to work" },
+        { std: { premises: ["The right act is the one with the best results.", "Five saved and one lost is a better result than one saved and five lost."], conclusion: "The surgeon should do it." } },
+        { p: "It is valid. Nearly everyone rejects the conclusion. So something above the line has to go. Many philosophers say that it is the first premise. Here are three of their reasons." },
+        { h: "1. Rights are limits" },
+        { list: ["The visitor's body and life are his. They aren't there to be spent on others.", "On this view a right isn't a big number in the sum. It marks which sums you may act on at all (Robert Nozick, 1974)."] },
+        { h: "2. People are separate" },
+        { list: ["You sit through a filling now, so that your tooth won't hurt later. One person has the pain and the gain.", "Nobody lives six lives at once. The visitor loses everything, and nothing pays him back.", "Adding up across people treats them as if they were one big person (John Rawls, 1971)."] },
+        { h: "3. Integrity" },
+        { p: "Bernard Williams (1973) tells of George, a chemist who is against war. He needs work badly, and his family is struggling. He is offered a job making weapons. If he says no, somebody keener will take it, and will do more harm." },
+        { list: ["The total says: take the job.", "But being against war isn't a taste of George's. It is part of who he is.", "To Williams, asking George to weigh it like any other plus or minus cuts him off from his own acts."] },
+        { concepts: ["rights-as-limits", "integrity-objection"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The same numbers, different answers" },
+        { p: "Now a runaway wagon is heading for five workers. Philippa Foot (1967) and Judith Jarvis Thomson (1976, 1985) used cases like these to find out what we really object to." },
+        { table: { head: ["Case", "What you would do", "Chose to do it"], rows: [["Switch", "Send the wagon down a side track, where there is one worker", "81%"], ["Loop", "The same, but the side track loops back, and only that worker's body stops the wagon", "72%"], ["Footbridge", "Push a large stranger into its path", "51%"]] } },
+        { evidence: { tag: "robust", t: "The same order everywhere", body: "70,000 people in 42 countries said what should be done in all three cases. In every country Switch was chosen most and Footbridge least, though the numbers varied a great deal. They were volunteers on a website, and those who gave their details were mostly young men. The figures in the table are averages over the countries.", src: "Awad, Dsouza, Shariff, Rahwan & Bonnefon 2020" } },
+        { list: ["In each case one is lost and five are saved. The totals are the same.", "One suggestion: in Switch nobody is used. The five would be saved even if the side track were empty.", "On the footbridge, the stranger is the tool. So is the surgeon's visitor.", "Take care: this shows what people think. Whether they are right is another question."] },
+        { h: "It needn't be life and death" },
+        { p: "Thirty pupils laugh at a cruel nickname: +1 each, let's say. One boy goes home miserable: −20. Thirty take away twenty leaves +10. If only the total counts, the joke was a good thing. Is that the total going wrong, or our scoring?" }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case for counting" },
+        { list: ["Look further ahead. If hospitals did this, nobody would dare to visit one. Even counting only results, the rule must be: never.", "\"But nobody would find out.\" No real surgeon could be sure of that. Our feelings were trained on real life, so perhaps we shouldn't trust them on a case this strange.", "Refusing isn't free. Five people die, and each of them was separate too. Who speaks for them?", "If breaking a right is so terrible, why not break one to stop five others being broken?", "People have held to awful things as \"part of who I am\". Being deeply felt doesn't make a commitment right."] },
+        { h: "The best case for limits" },
+        { list: ["The surgeon is wrong even if nobody ever finds out. \"People might hear of it\" is the wrong reason.", "A right isn't a score to be kept high. It is something you owe to this person, in front of you.", "If any of us may be used whenever the total says so, none of us is safe, and none of us is quite our own."] },
+        { h: "And in between" },
+        { p: "Some think that rights hold until the stakes become vast, and then give way. That sounds sensible. The trouble is saying where. A thousand lives? A million? And why there?" },
+        { callout: { t: "Where they really disagree", body: "Both sides think that five deaths are worse than one. They disagree about whether \"which result is better?\" and \"what may I do?\" are the same question. Are they?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Somebody who sees rights as limits rejects one step of the argument for the surgeon. Which one?", options: ["That five saved is a better result than one saved", "That the best results always make an act right", "That the five patients need the transplants"], a: 1,
+        why: ["They can agree with this. Five deaths are worse than one.", "They say that some acts are ruled out before any adding up begins.", "That is part of the story. Doubting it dodges the puzzle."] },
+      { q: "\"People are separate.\" What is the point of saying this against adding up totals?", options: ["Nobody lives the gain that pays for another's loss", "People who live apart don't owe one another anything", "It is quite impossible to compare two people's pains"], a: 0,
+        why: ["At the dentist's, the pain and the gain are both yours. Between two people, one pays and the other is paid.", "It isn't about distance. The visitor and the patients are in the same building.", "That is a different worry, about measuring. This one would remain even if you could measure perfectly."] },
+      { q: "Apply · A clip of Freya tripping on stage would make 500 pupils laugh. She asks them not to post it. What would somebody who sees rights as limits say?", options: ["Post it: 500 laughs outweigh one bad evening", "Post it only if the laughs outlast the hurt", "Don't: her no holds, whatever the total"], a: 2, apply: true, concept: "rights-as-limits",
+        why: ["That is the sum. The limit is there to stop exactly this kind of sum.", "Still a sum, only a longer one.", "It is for her to say. More laughs would not change that, on this view."] },
+      { q: "Apply · Amira never helps anyone to cheat. A friend begs her to write his essay. \"If you won't, I'll pay someone, and I'll be worse off.\" How would Williams put her objection?", options: ["They would be caught, so it would turn out badly in the end", "Her honesty is made just one more number", "The friend is probably lying about paying"], a: 1, apply: true, concept: "integrity-objection",
+        why: ["That is an answer about results. Suppose they would never be caught: she still has an objection.", "Whatever her friend threatens to do next, she is asked to drop what she stands for as soon as the total tips.", "Perhaps he is. But then she would only be doubting the facts, and Williams's point grants them."] },
+      { q: "A utilitarian agrees that the surgeon must not do it. Which of these could be her reason?", options: ["If surgeons did this, people would fear hospitals", "His body is his own, whatever comes of using it", "A surgeon who cares about her work could never bring herself to do it"], a: 0,
+        why: ["That is about results: the harm that the practice would do. It can fit her view.", "That is a limit on sums, which she doesn't accept as the last word.", "That is close to the integrity objection. It is about who the surgeon is, not about how things turn out."] }
+    ],
+    stories: "\"One life for the whole city\" is an old bargain. Don't let your reader off with a third way out. Show the person who counted, the person who refused to count, and what each of them has to live with.",
+    ref: "Rights as limits: some acts are ruled out, whatever the total. People are separate: nobody lives the gain that pays for another's loss. Integrity (Williams): my deepest commitments aren't one more number. The reply: look at all the results, and at the five.",
+    dialogue: { id: "P1.12", title: "Five is more than one", start: "a",
+      nodes: {
+        a: q("ren", "serious", "Five is more than one. That's just counting! So why shouldn't the surgeon do it?", [
+          c("The visitor isn't his to use.", ["visitor", "use", "his"], "b1", "You said that the visitor isn't there to be used."),
+          c("Nobody would trust hospitals again.", ["trust", "hospital", "nobody"], "b2", "You pointed to what it would do to trust."),
+          c("Maybe he should. It's five lives.", ["maybe", "should", "five"], "b3", "You were ready to follow the numbers.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "thinking", "Then the wagon. You can turn it from five people towards one. Is he yours to use?", [
+          c("He isn't being used. He's just in the way.", ["used", "way", "just"], "c", "You drew a line between using someone and turning a danger aside."),
+          c("I wouldn't turn it either.", ["wouldnt", "either"], "c", "You kept your hands off the switch as well.")],
+          c("", [], "c", "You compared the switch with the surgeon.")),
+        b2: q("kurenai", "curious", "Suppose it stayed secret for ever. Would it be all right then?", [
+          c("No. So trust wasn't my real reason.", ["no", "real", "wasnt"], "c", "You found that trust wasn't your real reason."),
+          c("If it truly did, then yes.", ["truly", "yes"], "c", "You held on to results, even in the dark."),
+          c("Nothing stays secret for ever.", ["nothing", "stays"], "c", "You said that no surgeon could count on a secret.")],
+          c("", [], "c", "You tested your reason on a perfect secret.")),
+        b3: q("ren", "surprised", "Really? And if you were the visitor?", [
+          c("I'd hate it. But that isn't an argument.", ["hate", "argument"], "c", "You separated what you would feel from what is right."),
+          c("Then I'd say no. So I'd better say no now.", ["say no", "better", "now"], "c", "You changed your answer when the visitor was you.")],
+          c("", [], "c", "You put yourself in the visitor's place.")),
+        c: q("kurenai", "thinking", "Now make it a million, instead of five. Does your answer move?", [
+          c("Yes. At some point the numbers win.", ["point", "numbers", "yes"], "e1", "You let the numbers win in the end."),
+          c("No. A limit is a limit.", ["limit", "no"], "e2", "You held the limit, whatever the number."),
+          c("It was already yes at five.", ["already", "at five"], "e3", "You had said yes at five, so a million changed nothing.")],
+          c("", [], "e1", "You tried your answer on a million.")),
+        e1: end("kurenai", "thinking", "Many people land there. The work left to do is saying where the line is, and why it isn't one person further on."),
+        e2: end("ren", "thinking", "I respect that. I'd still want you to look at the million, and tell them why."),
+        e3: end("kurenai", "pleased", "You are consistent, and that is rarer than you think. Keep the visitor's side of it in view, though. He would like a word.")
+      } }
+  });
   M.spine();
 })();
