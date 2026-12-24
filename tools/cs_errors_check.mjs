@@ -19,7 +19,6 @@ const require = createRequire(import.meta.url);
 const { loadCode } = require("./lib/code-content.js");
 const { loadWasm } = require("./lib/cs-wasm-node.js");
 const { K, CSI } = loadCode();
-new Function("window", fs.readFileSync(new URL("../js/data/content/code-errors.js", import.meta.url), "utf8"))({ KOS_CODE: K });
 
 const P = {
   CS1513: 'int n = 3;\nif (n > 2)\n{\n    Console.WriteLine("big");\n',
