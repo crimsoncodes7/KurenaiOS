@@ -73,10 +73,73 @@
     })
   ];
 
+  /* ================= 3.2 On, under, next to ================= */
+  var L32 = [
+    word("上", "うえ", ["on top", "on", "above", "top", "up"], { ruby: "{上|うえ}" }),
+    word("下", "した", ["under", "below", "beneath", "underneath", "down"], { ruby: "{下|した}" }),
+    word("中", "なか", ["inside", "in", "middle"], { ruby: "{中|なか}" }),
+    word("前", "まえ", ["in front", "front", "before"], { ruby: "{前|まえ}", note: "a place here; in 午前 the same kanji reads ぜん" }),
+    word("後ろ", "うしろ", ["behind", "back"], { ruby: "{後|うし}ろ" }),
+    word("となり", "となり", ["next to", "next door", "beside"], { note: "the very next one; often written 隣" }),
+    word("近く", "ちかく", ["near", "nearby", "close by", "close"], { ruby: "{近|ちか}く" }),
+    word("外", "そと", ["outside", "out"], { ruby: "{外|そと}" }),
+    word("はこ", "はこ", ["box"], { note: "often written 箱" }),
+    word("ドア", "どあ", ["door"]),
+    kanji("上", "うえ", "w:上", ["on", "above", "up"], "A line with something standing on it: on top."),
+    kanji("下", "した", "w:下", ["under", "below", "down"], "The same line with something hanging from it: under."),
+    kanji("中", "なか", "w:中", ["inside", "middle"], "A box with a line straight through its middle: inside."),
+    kanji("外", "そと", "w:外", ["outside"], "Evening 夕 and a fortune-teller's stick 卜: someone reading fortunes out in the street at dusk."),
+    gram("ue-ni", "〜の上に", "on, under, in … something", {
+      note: "Thing, の, position, に: つくえの上に is “on the desk” — word for word, “at the desk's top”.",
+      says: [s("つくえの{上|うえ}に{本|ほん}があります。", "つくえのうえにほんがあります", "There's a book on the desk."), s("いすの{下|した}にかばんがあります。", "いすのしたにかばんがあります", "There's a bag under the chair."),
+        s("はこの{中|なか}にねこがいます。", "はこのなかにねこがいます", "There's a cat in the box."), s("{駅|えき}の{前|まえ}にカフェがあります。", "えきのまえにかふぇがあります", "There's a café in front of the station."),
+        s("ドアの{後|うし}ろにかさがあります。", "どあのうしろにかさがあります", "There's an umbrella behind the door.")],
+      particles: [
+        { before: "つくえ", after: "{上|うえ}に{本|ほん}があります。", en: "There's a book on the desk.", target: "の", options: ["の", "に", "は", "と"],
+          wrong: { "に": "に comes once, after the whole place: つくえの上に.", "は": "は marks a topic; the top belongs to the desk, so の joins them.", "と": "つくえと上 is “the desk and the top”." } },
+        { before: "はこの{中|なか}", after: "ねこがいます。", en: "There's a cat in the box.", target: "に", options: ["に", "で", "を", "の"],
+          wrong: { "で": "で is for where something is done. Where the cat IS takes に.", "を": "を marks what a verb acts on; います acts on nothing.", "の": "はこの中のねこ is “the cat in the box”: it names the cat, but doesn't say where it is." } }],
+      builds: [build("There's a bag under the chair.", ["いすの", "{下|した}に", "かばんがあります"], { lastWhy: "What is there, and the verb, come last.", before: [["a", "b", "The thing (いすの) comes before the position (下) — the reverse of English."]] }),
+        build("There's a café in front of the station.", ["{駅|えき}の", "{前|まえ}に", "カフェがあります"], { lastWhy: "What is there, and the verb, come last.", before: [["a", "b", "The landmark (駅の) comes before the position (前) — the reverse of English."]] })]
+    }),
+    gram("wa-ni", "〜は〜にあります・います", "… is in / on / at …", {
+      note: "For something you both know about: it is the topic, with は, and the place is the news. 〜は〜です can say the same: トイレはあそこです.",
+      says: [also(s("スマホはかばんの{中|なか}にあります。", "すまほはかばんのなかにあります", "The phone is in the bag."), ["すまほはかばんのなかです"]),
+        also(s("ねこはベッドの{下|した}にいます。", "ねこはべっどのしたにいます", "The cat is under the bed."), ["ねこはべっどのしたです"]),
+        also(s("トイレは{出口|でぐち}のとなりにあります。", "といれはでぐちのとなりにあります", "The toilet is next to the exit."), ["といれはでぐちのとなりです"]),
+        also(s("あかりさんは{外|そと}にいます。", "あかりさんはそとにいます", "Akari is outside."), ["あかりさんはそとです"]),
+        also(s("わたしの{学校|がっこう}は{駅|えき}の{近|ちか}くにあります。", "わたしのがっこうはえきのちかくにあります", "My school is near the station."), ["わたしのがっこうはえきのちかくです", "がっこうはえきのちかくにあります", "がっこうはえきのちかくです"])],
+      particles: [
+        { before: "スマホ", after: "かばんの{中|なか}にあります。", en: "The phone is in the bag.", target: "は", options: ["は", "が", "を", "に"],
+          accept: { "が": "Also grammatical: が puts the weight on the phone — it's the PHONE that is in the bag. For a phone you were both looking for, は." },
+          wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "に": "に marks the place, and the place here is the bag." } },
+        { before: "ねこはベッドの{下|した}", after: "います。", en: "The cat is under the bed.", target: "に", options: ["に", "で", "が", "を"],
+          wrong: { "で": "で is for where something is done. Where the cat IS takes に.", "が": "が marks who is there, and that is already said: ねこは. The place takes に.", "を": "を marks what a verb acts on; います acts on nothing." } }],
+      builds: [build("The cat is under the bed.", ["ねこは", "ベッドの", "{下|した}に", "います"], { lastWhy: "The verb, います, comes last.", before: [["a", "b", "The topic (ねこは) comes first."], ["b", "c", "The thing (ベッドの) comes before the position (下)."]] }),
+        build("My school is near the station.", ["わたしの", "{学校|がっこう}は", "{駅|えき}の", "{近|ちか}くに", "あります"], { lastWhy: "The verb, あります, comes last.",
+          before: [["a", "b", "わたしの says whose, so it comes before 学校."], ["b", "c", "The topic (わたしの学校は) comes first."], ["c", "d", "The landmark (駅の) comes before the position (近く)."]] })]
+    }),
+    gram("doko-ni", "〜はどこにありますか・いますか", "where is …?", {
+      note: "どこに asks for the place. どこですか is shorter and just as right. Match the verb to what you are looking for: あります or います.",
+      says: [also(s("スマホはどこにありますか。", "すまほはどこにありますか", "Where is the phone?"), ["すまほはどこですか"]), also(s("ねこはどこにいますか。", "ねこはどこにいますか", "Where is the cat?"), ["ねこはどこですか"]),
+        also(s("{入口|いりぐち}はどこにありますか。", "いりぐちはどこにありますか", "Where is the entrance?"), ["いりぐちはどこですか"]),
+        also(s("ようたさんは{今|いま}どこにいますか。", "ようたさんはいまどこにいますか", "Where is Yōta now?"), ["いまようたさんはどこにいますか", "ようたさんはいまどこですか"])],
+      particles: [
+        { before: "ねこはどこ", after: "いますか。", en: "Where is the cat?", target: "に", options: ["に", "で", "を", "は"],
+          wrong: { "で": "で is for where something is done. Where the cat IS takes に.", "を": "を marks what a verb acts on; います acts on nothing.", "は": "The topic is already ねこは, and a question word never takes は." } },
+        { before: "{入口|いりぐち}", after: "どこにありますか。", en: "Where is the entrance?", target: "は", options: ["は", "に", "を", "の"],
+          wrong: { "に": "に would make the entrance the place; here it is the thing you are looking for.", "を": "を marks what a verb acts on; あります acts on nothing.", "の": "入口のどこに asks “whereabouts in the entrance?” — a question about something else." } }],
+      builds: [build("Where is the entrance?", ["{入口|いりぐち}は", "どこに", "ありますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (入口は) comes before the question word."]] }),
+        build("Where is Yōta now?", ["ようたさんは", "{今|いま}", "どこに", "いますか"], { lastWhy: "The verb and its か come last.", before: [["a", "c", "The topic (ようたさんは) comes before the question word."], ["b", "c", "今 comes before どこに: the question word sits next to the verb."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F3 = [
     lesson("3.1", "There is, there are", "Say what there is, and who, with あります and います; say where with に, and join things with と.",
-      L31, ["w:あります", "w:います", "w:部屋", "w:つくえ", "w:いす", "w:かばん"])
+      L31, ["w:あります", "w:います", "w:部屋", "w:つくえ", "w:いす", "w:かばん"]),
+    lesson("3.2", "On, under, next to", "Say exactly where something is — on, under, in, next to — and ask where with どこに.",
+      L32, ["w:上", "w:下", "w:中", "w:前", "w:となり", "w:近く"])
   ];
   J.addUnit("s1", { id: "F3", name: "Things and places", lessons: F3, checkpoint: "cp-F3",
     can: { R: "Read what is where in a room or a town, and a short description of a place.", L: "Catch where something is, whether there is any, and what a place is like.",

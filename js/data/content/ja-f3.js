@@ -66,4 +66,59 @@
     shadow: [L(A, "{部屋|へや}につくえがあります。", "There's a desk in the room."), L(Y, "ねこがいます。", "There's a cat."), L(A, "つくえといすがあります。", "There's a desk and a chair.")],
     go: "words, three kanji and four patterns · about 15 minutes"
   });
+
+  /* ================= 3.2 ================= */
+  page("3.2", {
+    media: { panel: {
+      img: "ja.panel.room.1", w: 1800, h: 1344,
+      alt: "Manga panel in Akari's room: on the right, Yōta is on his hands and knees by the bed, searching in a panic; on the left, Akari points down at an open cardboard box where a white cat sits on top of a smartphone.",
+      bubbles: [
+        { who: Y, ja: "スマホは\nどこに\nありますか！？", en: "Where's my phone!?", x: 85, y: 18, rx: 11, ry: 15, tail: [76, 38], size: 2.6 },
+        { who: A, ja: "ねこの\n{下|した}に\nあります。", en: "It's under the cat.", x: 14, y: 18, rx: 10, ry: 14, tail: [24, 34], size: 2.7 }
+      ] } },
+    hook: [{ p: "Yōta's phone is missing, and the visitor is sitting on it. One pattern pins down where anything is: thing, の, position, に." }],
+    core: [
+      { p: "English puts the position first: “ON the desk”. Japanese puts it last: つくえの{上|うえ}, “the desk's top”." },
+      { table: { head: ["Position", "Reading", "Where"], rows: [["{上|うえ}", "うえ", "on, above"], ["{下|した}", "した", "under, below"], ["{中|なか}", "なか", "in, inside"], ["{前|まえ}", "まえ", "in front of"],
+        ["{後|うし}ろ", "うしろ", "behind"], ["となり", "となり", "next to"], ["{近|ちか}く", "ちかく", "near"], ["{外|そと}", "そと", "outside"]] } },
+      { p: "Then に, as after any place: つくえの{上|うえ}に{本|ほん}があります — there's a book on the desk." },
+      { p: "To say where something you both know about is, make it the topic: {本|ほん}はつくえの{上|うえ}にあります — the book is on the desk." },
+      { p: "Ask with どこに: {本|ほん}はどこにありますか. For a person or an animal: どこにいますか." }
+    ],
+    patterns: [
+      pt("Ｘの{上|うえ}に　Ｙが　あります。", "There is a Y on X. Any position can stand where 上 does.", "つくえの{上|うえ}に{本|ほん}があります。", "There's a book on the desk."),
+      pt("Ｙは　Ｘの{上|うえ}に　あります。", "The Y is on X: you know the Y, and the place is the news.", "スマホはかばんの{中|なか}にあります。", "The phone is in the bag."),
+      pt("Ｙは　どこに　ありますか。", "Where is the Y (a thing)?", "スマホはどこにありますか。", "Where is the phone?"),
+      pt("Ａは　どこに　いますか。", "Where is A (a person or an animal)?", "ねこはどこにいますか。", "Where is the cat?")
+    ],
+    listen: "Listen for の: the word before it is the landmark, the word after it is the position.",
+    lines: [
+      L(Y, "スマホはどこにありますか。", "Where is my phone?"),
+      L(A, "つくえの{上|うえ}にありますか。", "Is it on the desk?"),
+      L(Y, "つくえの{上|うえ}に{本|ほん}があります。", "There's a book on the desk."),
+      L(A, "ベッドの{下|した}にはこがあります。", "There's a box under the bed."),
+      L(Y, "はこの{中|なか}にねこがいます！", "There's a cat in the box!"),
+      L(N, "かばんはドアの{後|うし}ろにあります。", "The bag is behind the door."),
+      L(N, "カフェは{駅|えき}の{前|まえ}にあります。", "The café is in front of the station."),
+      L(A, "もしもし、{今|いま}{学校|がっこう}の{外|そと}にいます。", "Hello? I'm outside the school now.")
+    ],
+    pitfalls: [
+      ["The order turns round", "“On the desk” is つくえの上. 上のつくえ means “the desk above”, the upper one."],
+      ["Keep the の", "Landmark and position are two nouns, so の joins them: つくえの上に, not つくえ上に."],
+      ["が or は?", "New to your listener: {部屋|へや}にねこがいます, there's A cat in the room. Already known: ねこは{部屋|へや}にいます, THE cat is in the room."],
+      ["となり or 近く", "となり is the very next one, side by side. {近|ちか}く is anywhere around: a few minutes' walk still counts."],
+      ["あります or います, still", "The verb must match what you look for: スマホはどこにありますか, but ねこはどこにいますか."]
+    ],
+    culture: [
+      ["Directions by landmark", "Most streets in Japan have no name, so people give directions by what you can see: {駅|えき}の{前|まえ}, カフェのとなり."],
+      ["駅前", "The area in front of a station has its own word, {駅前|えきまえ}. It is often the busiest part of a town: shops, buses, taxis and rows of bicycles."]
+    ],
+    passage: { title: "Where is the phone?", lines: [
+      L(Y, "わたしのスマホはどこにありますか。", "Where is my phone?"), L(A, "つくえの{上|うえ}にありますか。", "Is it on the desk?"),
+      L(Y, "いいえ。つくえの{上|うえ}に{本|ほん}と{花|はな}があります。", "No. There's a book and some flowers on the desk."), L(A, "ベッドの{下|した}にはこがあります。", "There's a box under the bed."),
+      L(Y, "はこの{中|なか}に…ねこがいます！", "In the box… there's a cat!"), L(A, "スマホは？", "And the phone?"), L(Y, "…ねこの{下|した}にあります。", "…It's under the cat.")
+    ], q: { q: "Where is the phone?", options: ["on the desk", "in the bag", "under the cat", "behind the door"], a: 2, why: "ねこの{下|した}にあります — it's under the cat." } },
+    shadow: [L(A, "つくえの{上|うえ}に{本|ほん}があります。", "There's a book on the desk."), L(Y, "スマホはどこにありますか。", "Where is the phone?"), L(A, "ねこはベッドの{下|した}にいます。", "The cat is under the bed.")],
+    go: "words, four kanji and three patterns · about 15 minutes"
+  });
 })();
