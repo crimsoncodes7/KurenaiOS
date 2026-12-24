@@ -172,7 +172,7 @@
     kanji("国", "くに", "w:国", ["country"], "A border 囗 with a jewel 玉 inside it: a country and what it treasures."),
     gram("iku-kuru", "行きます・来ます・帰ります", "go, come, go home", {
       note: "行く leaves here, 来る comes here, 帰る goes back to where you belong. 来る is irregular: 来ます is read きます. 帰る is group 1: 帰ります.",
-      says: [s("あした{来|き}ますか。", "あしたきますか", "Are you coming tomorrow?"),
+      says: [also(s("あした{来|き}ますか。", "あしたきますか", "Are you coming tomorrow?"), ["あしたはきますか"]),
         me(s("{今日|きょう}は{早|はや}く{帰|かえ}ります。", "きょうははやくかえります", "I'm going home early today."), ["きょうはやくかえります"]),
         me(s("いつもおそく{帰|かえ}ります。", "いつもおそくかえります", "I always go home late.")),
         also(s("{先生|せんせい}は{今日|きょう}{来|き}ません。", "せんせいはきょうきません", "The teacher isn't coming today."), ["きょうせんせいはきません", "きょうはせんせいはきません", "せんせいはきょうはきません", "きょうはせんせいがきません"]),
@@ -202,7 +202,7 @@
       note: "で marks the means: バスで, by bus. On foot you simply walk: 歩きます, with まで for how far.",
       says: [me(s("{自転車|じてんしゃ}で{学校|がっこう}に{行|い}きます。", "じてんしゃでがっこうにいきます", "I go to school by bike."), ["じてんしゃでがっこうへいきます", "がっこうにじてんしゃでいきます", "がっこうへじてんしゃでいきます", "がっこうにはじてんしゃでいきます"]),
         me(s("バスで{帰|かえ}ります。", "ばすでかえります", "I'll go home by bus."), ["ばすでいえにかえります", "ばすでうちにかえります", "ばすでいえへかえります"]),
-        also(s("{先生|せんせい}は{車|くるま}で{来|き}ます。", "せんせいはくるまできます", "The teacher comes by car."), ["くるまでせんせいはきます"]),
+        s("{先生|せんせい}は{車|くるま}で{来|き}ます。", "せんせいはくるまできます", "The teacher comes by car."),
         me(s("でんしゃで{会社|かいしゃ}へ{行|い}きます。", "でんしゃでかいしゃへいきます", "I go to the office by train."), ["でんしゃでかいしゃにいきます", "かいしゃにでんしゃでいきます", "かいしゃへでんしゃでいきます"])],
       particles: [
         { before: "バス", after: "{帰|かえ}ります。", en: "I'll go home by bus.", target: "で", options: ["で", "に", "を", "と"],
@@ -222,7 +222,9 @@
           ["とうきょうまでなんでいきますか", "とうきょうになにでいきますか", "とうきょうへなにでいきますか", "なにでとうきょうにいきますか", "なにでとうきょうへいきますか", "なにでとうきょうまでいきますか", "とうきょうにはなにでいきますか"])],
       particles: [
         { before: "{先生|せんせい}は{何|なに}", after: "{帰|かえ}りますか。", en: "How does the teacher go home? (By bus? By train?)", target: "で", options: ["で", "を", "が", "も"],
-          wrong: { "を": "を marks what a verb acts on; here you are asking about the means.", "が": "何が asks what it is that goes home.", "も": "何も needs a negative verb, and means “nothing”." } }],
+          wrong: { "を": "を marks what a verb acts on; here you are asking about the means.", "が": "何が asks what it is that goes home.", "も": "何も needs a negative verb, and means “nothing”." } },
+        { before: "{毎日|まいにち}{何|なに}", after: "{学校|がっこう}に{来|き}ますか。", en: "How do you come to school every day?", target: "で", options: ["で", "に", "の", "は"],
+          wrong: { "に": "に marks where you are going, and that is the school.", "の": "何の学校 asks “what kind of school?”.", "は": "A question word doesn't take は." } }],
       builds: [build("How does the teacher go home?", ["{先生|せんせい}は", "{何|なに}で", "{帰|かえ}りますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (先生は) comes before the question word."]] }),
         build("How do you come to school every day?", ["{毎日|まいにち}", "{何|なに}で", "{学校|がっこう}に", "{来|き}ますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "毎日 comes before the question word."]] })]
     })

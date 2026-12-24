@@ -136,7 +136,7 @@
       F(Y, "いいえ、わたしはいつも{自転車|じてんしゃ}で{帰|かえ}ります！", "No, I always go home by bike!", "happy"),
       F(A, "…{自転車|じてんしゃ}はどこにありますか。", "…Where is your bike?", "thinking"),
       F(Y, "え？…あ。{学校|がっこう}にあります。", "Hm? …Oh. It's at school.", "surprised", { akari: "surprised" }),
-      F(Y, "…{学校|がっこう}まで{歩|ある}きます。", "…I'll walk to school.", "troubled", { akari: "happy" })
+      F(Y, "…{学校|がっこう}まで{歩|ある}きます。", "…I'll walk back to school.", "troubled", { akari: "happy" })
     ] } },
     hook: [{ p: "Yōta has come to the station with Akari. Something of his has not. で says how you travel. Press the text box to move through the scene." }],
     core: [
@@ -163,9 +163,9 @@
       L(M, "{今日|きょう}は{早|はや}く{帰|かえ}りますか。", "Are you going home early today?"),
       L(Y, "いいえ、おそく{帰|かえ}ります。", "No, I'm going home late."),
       L(N, "{会社|かいしゃ}の{人|ひと}はでんしゃで{来|き}ます。", "The people from the company come by train."),
-      L(A, "{先生|せんせい}はあした{国|くに}へ{帰|かえ}ります。", "The teacher is going back to his own country tomorrow."),
-      L(Y, "{旅行|りょこう}ですか。", "On a trip?"),
-      L(A, "いいえ。{四月|しがつ}に{来|き}ますよ。", "No. He'll be back in April.")
+      L(A, "{先生|せんせい}はあした{国|くに}へ{帰|かえ}ります。", "The teacher is going back to her own country tomorrow."),
+      L(Y, "{先生|せんせい}の{国|くに}はどこですか。", "Which country is she from?"),
+      L(A, "イギリスです。{四月|しがつ}にまた{来|き}ますよ。", "Britain. She'll be here again in April.")
     ],
     pitfalls: [
       ["帰る is group 1", "It ends in える and looks like group 2, but it is {帰|かえ}ります and {帰|かえ}りません, never {帰|かえ}ます."],
