@@ -756,7 +756,7 @@ public sealed class PlannerOptions { public int MostDays { get; set; } = 30; }`)
       cs("what a member promises, written where Rider can show it", "/// <summary>Scores one topic. Weak topics come first; at the same confidence,\n/// the one left longest.</summary>\n/// <param name=\"confidence\">From 1 (shaky) to 5 (solid).</param>\n/// <param name=\"days\">Whole days since it was last studied.</param>\n/// <returns>Confidence times 100, less the days, with at most\n/// <see cref=\"MostDays\"/> of them counted.</returns>\n/// <exception cref=\"ArgumentOutOfRangeException\">The confidence is not from 1 to 5.</exception>\npublic static int Score(int confidence, int days)"),
       { ul: [
         "Say what the signature cannot: the units, the limits, what happens at the edge, what is thrown. `Gets the score` above `GetScore` is noise.",
-        "`<see cref=\"…\"/>` is a link the compiler checks and a rename follows.",
+        "`<see cref=\"…\"/>` is a link: a rename follows it, and the compiler checks it once the next setting is on.",
         "Set `<GenerateDocumentationFile>true</GenerateDocumentationFile>` in the project file. The compiler then writes the comments to an XML file beside the DLL, and warns about each public member with none."
       ] },
       page("Pitfalls"),
@@ -768,7 +768,7 @@ ILogger log = factory.CreateLogger("Planner");
 for (int i = 0; i < 1000; i++) log.LogInformation("Line {Number}", i);
 Environment.Exit(0);`),
       { ul: [
-        "It should print 1000 lines. Some of the last ones never appear, and how many is different each run.",
+        "It should print 1000 lines. The last ones often go missing, and how many changes from run to run.",
         "The console logger puts lines in a queue, and another thread writes them. Disposing the factory (or the host) waits for the queue to empty, so put a `using` on it and let `Main` end by `return`."
       ] },
       { h: "Settings that are not found" },
