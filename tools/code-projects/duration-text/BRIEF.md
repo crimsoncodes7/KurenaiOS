@@ -19,6 +19,10 @@ The validator reads two things that Git keeps on **your** machine:
 A fresh clone has no diary of the old folder. So validate in the folder you
 worked in.
 
+The validator reads both as plain files. Git can also keep them in one packed
+form, *reftable*, and Git 3.0 is going to do that by itself. If your folder has no
+`.git/logs` after the first commit, run `git refs migrate --ref-format=files` once.
+
 ## Milestones
 
 ### 1. The library, to its tests
@@ -43,6 +47,7 @@ Start with `git switch -c library`. Then fill in `src/DurationText/Duration.cs`.
 - A number has one to six of the digits 0 to 9. `90m` is fine, and so is `007m`.
 - The order is hours, minutes, seconds: each at most once, and at least one.
 - Spaces may stand before, between and after the parts, or not at all: `1h25m`.
+  A tab is not a space.
 - Everything else is `false`: `null`, `""`, `25`, `1 h`, `25m 1h`, `1.5h`, `-5m`.
 
 **`Parse`** gives the time. For a text that `TryParse` refuses, it throws a
@@ -61,13 +66,15 @@ Add a file `src/Directory.Build.props` for everything below `src`:
 - `AnalysisMode` is `Recommended`, and `EnforceCodeStyleInBuild` is on.
 - `TreatWarningsAsErrors` is on for `Release`.
 
-Add an `.editorconfig` beside the solution: `root = true`, and
-`csharp_style_namespace_declarations = file_scoped:warning`. More is up to you.
+Add an `.editorconfig` beside the solution: `root = true` and, below a line
+`[*.cs]`, `csharp_style_namespace_declarations = file_scoped:warning`. More is up
+to you.
 
 Now `dotnet build` has something to say about `Durations.cs`. Read each
 message. Then mend: `dotnet format src/DurationText` does part of it, you do
 the rest. `NoWarn`, `#pragma warning disable` and `SuppressMessage` are not
-allowed in `src` this time.
+allowed in `src` this time, and neither is a line in `.editorconfig` that turns
+one of these rules down.
 
 Last, an experiment, and its undoing (D6.4):
 
@@ -90,8 +97,8 @@ asks for:
 - `GenerateDocumentationFile`, and `///` text on everything public.
 - `IncludeSymbols` `true` and `SymbolPackageFormat` `snupkg`. That makes a second
   file beside the package. In it is the `.pdb`, which tells a debugger the
-  file and line of each instruction. With it, a user's stack trace can name
-  your lines.
+  file and line of each instruction. From nuget.org, a user's debugger can fetch
+  it. From a folder like ours, nobody does.
 
 Start a `CHANGELOG.md` beside the solution, with a heading `## 1.0.0` and a
 line about what the library can do.
@@ -152,8 +159,10 @@ Then the release:
 - Everything is committed.
 - `git tag -a v1.0.0 -m "The first release"`, on that last commit.
 
-Run the workflow's commands yourself in a fresh clone (D6.8). That is
-as near as you get to GitHub's machine without GitHub.
+Run the workflow's commands yourself in a fresh clone (D6.8). First delete the
+package from `~/.nuget/packages`, as in milestone 4: GitHub's machine does not have
+it, and yours would hide that you forgot to commit it. That is as near as you get
+to GitHub's machine without GitHub.
 
 ## What is checked, and what is not
 

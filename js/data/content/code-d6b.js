@@ -1479,8 +1479,9 @@ foreach (var (id, message) in commits)
         checks: [{ type: "tests", class: "Milestone1" }, { type: "owntests", prefix: "DurationText.Tests.", min: 5 }, { type: "source", path: ".git/logs/HEAD", contains: ["checkout: moving from main to "] }] },
       { id: "m2", title: "Zero warnings, by one rule for all", lessons: ["D6.4", "D6.6", "D6.7"], about: "A shared settings file for src and an .editorconfig turn the analyzers on; you mend what they find, silence nothing, and take one experiment back with git revert.",
         checks: [
-          { type: "source", path: "src/Directory.Build.props", contains: ["<Import\\s+Project=", "<AnalysisMode>\\s*Recommended\\s*<", "<EnforceCodeStyleInBuild>\\s*true\\s*<", "<TreatWarningsAsErrors[^>]*>\\s*true\\s*<"], forbids: ["<NoWarn>"] },
-          { type: "source", path: ".editorconfig", contains: ["(?m)^\\s*root\\s*=\\s*true", "(?m)^\\s*csharp_style_namespace_declarations\\s*=\\s*file_scoped\\s*:\\s*(warning|error)"] },
+          { type: "source", path: "src/Directory.Build.props", contains: ["<Import\\s+Project=", "<AnalysisMode>\\s*Recommended\\s*<", "<EnforceCodeStyleInBuild>\\s*true\\s*<", "<TreatWarningsAsErrors[^>]*>\\s*true\\s*<"], forbids: ["<NoWarn\\b"] },
+          { type: "source", path: "src/DurationText/DurationText.csproj", forbids: ["<NoWarn\\b"] },
+          { type: "source", path: ".editorconfig", contains: ["(?m)^\\s*root\\s*=\\s*true", "(?ms)^\\s*\\[[^\\n]*\\].*^\\s*csharp_style_namespace_declarations\\s*=\\s*file_scoped\\s*:\\s*(warning|error)"], forbids: ["(?m)^\\s*dotnet_(analyzer_diagnostic(\\.category-\\w+)?|diagnostic\\.(CA1305|CA1507|CA1829|IDE0161))\\.severity\\s*=\\s*(none|silent|suggestion)"] },
           { type: "source", path: "src", forbids: ["#pragma\\s+warning\\s+disable", "SuppressMessage"] },
           { type: "source", path: ".git/logs/HEAD", contains: ["\\trevert: "] },
           { type: "warnings", max: 0 }
@@ -1488,21 +1489,21 @@ foreach (var (id, message) in commits)
       { id: "m3", title: "A package that says who it is", lessons: ["D6.3", "D6.9", "D6.10"], about: "Id, version, author, description, licence, readme, help for the editor and symbols: Kurenai's tests pack the library and open the package. The branch was rebased onto a main that had moved.",
         checks: [
           { type: "tests", class: "Milestone3" },
-          { type: "source", path: "src/DurationText/DurationText.csproj", contains: ["<Version>\\s*\\d+\\.\\d+\\.\\d+\\s*<"], forbids: ["<NoWarn>"] },
-          { type: "source", path: "LICENSE" },
+          { type: "source", path: "src/DurationText/DurationText.csproj", contains: ["<Version>\\s*\\d+\\.\\d+\\.\\d+\\s*<"], forbids: ["<NoWarn\\b"] },
+          { type: "source", path: "LICENSE", contains: ["(?i)copyright|licen[cs]e"] },
           { type: "source", path: ".git/logs/HEAD", contains: ["\\trebase[^\\n]*\\(finish\\)"] },
           { type: "warnings", max: 0 }
         ] },
       { id: "m4", title: "Use it, as a stranger would", lessons: ["D6.9"], about: "Kitchen takes the package from the folder feed, reads one duration a line, and prints the total and the longest.",
         checks: [
           { type: "tests", class: "Milestone4" },
-          { type: "run", project: "src/Kitchen", stdin: "1h 25m\nsoon\n40M\n\n", contains: ["soon is not a duration.", "Total: 2h 5m", "Longest: 1h 25m"] },
+          { type: "run", project: "src/Kitchen", stdin: "1h 25m\nsoon\n40M\n\n5h\n", contains: ["soon is not a duration.", "Total: 2h 5m", "Longest: 1h 25m"] },
           { type: "run", project: "src/Kitchen", stdin: "later\n", contains: ["later is not a duration.", "Nothing to add up."] }
         ] },
       { id: "m5", title: "Checked on every push, and released", lessons: ["D6.1", "D6.2", "D6.8"], about: "A workflow that builds, checks the style, tests and packs (its text is read, it is not run); a conflict settled with both sides kept; everything committed, and the tag v1.0.0.",
         checks: [
           { type: "source", path: ".github/workflows/ci.yml", contains: ["(?m)^[^#\\n]*\\bpush\\b", "(?m)^[^#\\n]*\\bpull_request\\b", "(?m)^[^#\\n]*runs-on:", "(?ms)^[^#\\n]*uses:\\s*actions/checkout@.*^[^#\\n]*dotnet build", "(?m)^[^#\\n]*uses:\\s*actions/setup-dotnet@", "(?m)^[^#\\n]*dotnet format[^\\n]*--verify-no-changes", "(?ms)^[^#\\n]*dotnet build.*^[^#\\n]*dotnet test", "(?m)^[^#\\n]*dotnet pack"], forbids: ["\\t"] },
-          { type: "source", path: "CHANGELOG.md", contains: ["(?m)^## .*1\\.0\\.0", "Kitchen", "[Ww]orkflow"], forbids: ["(?m)^(<<<<<<<|=======|>>>>>>>)"] },
+          { type: "source", path: "CHANGELOG.md", contains: ["(?m)^## .*1\\.0\\.0", "Kitchen", "[Ww]orkflow"], forbids: ["(?m)^(<<<<<<< |=======\\r?$|>>>>>>> )"] },
           { type: "source", path: ".git/logs/HEAD", contains: ["\\t(commit \\(merge\\)|rebase[^\\n]*\\(continue\\)): "] },
           { type: "source", path: ".git/refs/tags/v1.0.0" },
           { type: "tests", class: "Milestone1" }, { type: "warnings", max: 0 }, { type: "git" }

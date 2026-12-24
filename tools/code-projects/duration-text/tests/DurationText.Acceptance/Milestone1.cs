@@ -22,9 +22,11 @@ public class Milestone1
     public void Format_cuts_off_part_of_a_second(int milliseconds, string expected) =>
         Assert.Equal(expected, Duration.Format(TimeSpan.FromMilliseconds(milliseconds)));
 
-    [Fact]
-    public void Format_refuses_a_time_below_zero() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Duration.Format(TimeSpan.FromMinutes(-5)));
+    [Theory]
+    [InlineData(-300_000)]
+    [InlineData(-1)]            // less than a second below, and still below
+    public void Format_refuses_a_time_below_zero(int milliseconds) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Duration.Format(TimeSpan.FromMilliseconds(milliseconds)));
 
     [Theory]
     [InlineData("1h 25m", 5100)]
@@ -52,6 +54,7 @@ public class Milestone1
     [InlineData("25m 1h")]      // the wrong order
     [InlineData("1h 2h")]       // twice
     [InlineData("1 h")]         // a space before the letter
+    [InlineData("1h\t25m")]     // a tab is not a space
     [InlineData("1d")]
     [InlineData("-5m")]
     [InlineData("1.5h")]

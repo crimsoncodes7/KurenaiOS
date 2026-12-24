@@ -14,8 +14,8 @@
     "arch": "arm64"
   },
   "source": {
-    "treeSha256": "0ef95cd46d6c7d1ff1e77bd7360ffc48b9fcbe842e61299b101eaf72bd1f1e6b",
-    "gitCommit": "06c5bb1c29ea45e38a159df0260664e32d90341c",
+    "treeSha256": "d0f3f77ebf155296565b09356a8563c73814c5de98bab5bda682db5e5673659d",
+    "gitCommit": "79865df30c477dfe0bdbbd87f846e561268b1b74",
     "dirty": false
   },
   "protected": {
@@ -25,7 +25,7 @@
       "Directory.Build.props": "20ba05de9808e2347b49b7fec883a9847080f2f7a7a85d95151b7f839711968e",
       "tests/DurationText.Acceptance/DurationText.Acceptance.csproj": "4b1fcdac0b4899e3e95cfa55d8a0bcca919e7b8bde0787699301556fccf56303",
       "tests/DurationText.Acceptance/Package.cs": "b957b5b94b76474c503d74eb36ab9864a306f69476329488254092b21bfc1c13",
-      "tests/DurationText.Acceptance/Milestone1.cs": "5ff2c7a29721407151be50a5130ac308c3f08e19188c863d96c6d845728d802b",
+      "tests/DurationText.Acceptance/Milestone1.cs": "8620ea6c3415d89da7eea7068765d4cd4bc1c144db7581ce06cc3138e2fa23c4",
       "tests/DurationText.Acceptance/Milestone3.cs": "07f47d7f8e7d284b67713af727f660a1bade4896b9c5885d3395a03658541261",
       "tests/DurationText.Acceptance/Milestone4.cs": "082623e2d92c1fc4c1a9239aedcbbb5f5a919756a3a61eb162669cb431a46bd2",
       ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
@@ -36,20 +36,20 @@
       "id": "preflight",
       "ran": true,
       "exit": 0,
-      "ms": 75,
+      "ms": 93,
       "sdk": "10.0.302"
     },
     {
       "id": "restore",
       "ran": true,
       "exit": 0,
-      "ms": 413
+      "ms": 450
     },
     {
       "id": "build",
       "ran": true,
       "exit": 0,
-      "ms": 460,
+      "ms": 539,
       "errors": 0,
       "warnings": 0
     },
@@ -57,8 +57,8 @@
       "id": "test",
       "ran": true,
       "exit": 0,
-      "ms": 1167,
-      "passed": 54,
+      "ms": 1414,
+      "passed": 56,
       "failed": 0,
       "skipped": 0
     }
@@ -71,7 +71,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "40 passed, 0 failed"
+          "note": "42 passed, 0 failed"
         },
         {
           "type": "owntests",
@@ -89,6 +89,11 @@
       "id": "m2",
       "ok": true,
       "checks": [
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
         {
           "type": "source",
           "ok": true,
@@ -195,7 +200,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "40 passed, 0 failed"
+          "note": "42 passed, 0 failed"
         },
         {
           "type": "warnings",
@@ -211,7 +216,7 @@
     }
   ],
   "failures": [],
-  "startedAt": "2026-12-24T06:18:57Z",
-  "finishedAt": "2026-12-24T06:19:00Z",
-  "reportSha256": "e733c49d38d9d10cb512c5194af32c68252e64c37fee874df33fd8c73a4becc6"
+  "startedAt": "2026-12-24T06:35:48Z",
+  "finishedAt": "2026-12-24T06:35:51Z",
+  "reportSha256": "68a55850f05c46f8245a51b77b234dd4a69d099b352dad4ee1ab981983cef619"
 }
