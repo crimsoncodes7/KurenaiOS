@@ -69,4 +69,122 @@
     shadow: [L(A, "ごはんを{食|た}べます。", "I eat rice."), L(Y, "{何|なに}を{飲|の}みますか。", "What will you have to drink?"), L(A, "{毎日|まいにち}{本|ほん}を{読|よ}みます。", "I read books every day.")],
     go: "words, five kanji, three patterns and the ます form · about 17 minutes"
   });
+
+  /* ================= 4.2 ================= */
+  page("4.2", {
+    media: { panel: {
+      img: "ja.panel.morning.1", w: 1800, h: 1344,
+      alt: "Manga panel on a quiet street in the morning: on the right, Yōta runs to school with wild hair, his bag flying and a half-eaten slice of toast in his hand; on the left, Akari, neat and unhurried, looks at the toast.",
+      bubbles: [
+        { who: Y, ja: "{朝|あさ}ごはんは\nぜんぜん\n{食|た}べません！", en: "I never eat breakfast!", x: 85, y: 18, rx: 11, ry: 16, tail: [76, 38], size: 2.6 },
+        { who: A, ja: "…それは\nパンですね。", en: "…That's bread, isn't it?", x: 14, y: 17, rx: 10, ry: 14, tail: [25, 34], size: 2.7 }
+      ] } },
+    hook: [{ p: "Half past eight, more or less, on an ordinary morning. ぜんぜん with ません is “never”. The toast disagrees." }],
+    core: [
+      { p: "に pins an action to a point on the clock or the calendar: {七時|しちじ}に{起|お}きます — I get up at seven." },
+      { table: { head: ["Time word", "に?", "Example"], rows: [
+        ["a clock time, a date", "yes", "{七時|しちじ}に, {四月|しがつ}{十日|とおか}に"],
+        ["a day of the week", "yes, though it can drop", "{土曜日|どようび}に"],
+        ["{朝|あさ}, {昼|ひる}, {夜|よる}", "usually not", "{朝|あさ}、コーヒーを{飲|の}みます。"],
+        ["{今日|きょう}, あした, {毎朝|まいあさ}, {毎日|まいにち}, いつ", "no", "{毎朝|まいあさ}コーヒーを{飲|の}みます。"]] } },
+      { p: "For “don't” and “won't”, ます becomes ません. No exceptions: {食|た}べません, {飲|の}みません, しません." },
+      { p: "How often? The word goes before the verb, with no particle:" },
+      { table: { head: ["Word", "Means", "Example"], rows: [["いつも", "always, usually", "いつも{見|み}ます。"], ["ときどき", "sometimes", "ときどき{見|み}ます。"], ["ぜんぜん", "never, not at all", "ぜんぜん{見|み}ません。"]] } }
+    ],
+    patterns: [
+      pt("Ｔに　{起|お}きます。", "I get up at T.", "{七時|しちじ}に{起|お}きます。", "I get up at seven."),
+      pt("Ｘを　{食|た}べません。", "I don't eat X. は is just as common as を here.", "{肉|にく}を{食|た}べません。", "I don't eat meat."),
+      pt("いつも　〜ます。", "I always …", "いつも{十時|じゅうじ}に{寝|ね}ます。", "I always go to bed at ten."),
+      pt("ぜんぜん　〜ません。", "I never …; I don't … at all.", "ぜんぜん{勉強|べんきょう}しません。", "I don't study at all.")
+    ],
+    listen: "Listen to the end again: ます is yes, ません is no. ぜんぜん warns you early that a no is coming.",
+    lines: [
+      L(Y, "あかりさんは{何時|なんじ}に{起|お}きますか。", "What time do you get up, Akari?"),
+      L(A, "いつも{六時|ろくじ}に{起|お}きます。", "I always get up at six."),
+      L(Y, "わたしは{八時|はちじ}に{起|お}きます。", "I get up at eight."),
+      L(A, "{朝|あさ}ごはんを{食|た}べますか。", "Do you have breakfast?"),
+      L(Y, "ときどきパンを{食|た}べます。", "I sometimes have some bread."),
+      L(M, "{朝|あさ}はコーヒー、{昼|ひる}はコーヒー、{夜|よる}もコーヒーです。", "Coffee in the morning, coffee at midday, and coffee at night too."),
+      L(A, "{毎晩|まいばん}{九時|くじ}から{十一時|じゅういちじ}まで{勉強|べんきょう}します。", "I study from nine to eleven every night."),
+      L(Y, "わたしは{日曜日|にちようび}はぜんぜん{勉強|べんきょう}しません。", "I never study on Sundays.")
+    ],
+    pitfalls: [
+      ["No に after 毎朝", "{毎朝|まいあさ}に is wrong, and so are あしたに and {今日|きょう}に. Words that move with the day you say them, and words with {毎|まい}, take no に."],
+      ["Not じゃないです", "{食|た}べますじゃないです is a mix of two rules. A verb makes its own negative: {食|た}べません."],
+      ["ぜんぜん needs ません", "ぜんぜん{食|た}べます won't do for “I never eat”. In casual talk you will hear ぜんぜん with a positive, for “totally fine”; keep it with ません for now."],
+      ["Get up, wake up; go to bed, sleep", "{起|お}きる and {寝|ね}る each do both jobs. {十時|じゅうじ}に{寝|ね}ます is “I go to bed at ten”."],
+      ["に is not only “at”", "It is “on” for days, {土曜日|どようび}に, and “in” for a month: {四月|しがつ}に. One particle for them all."]
+    ],
+    culture: [
+      ["Radio exercises", "ラジオ{体操|たいそう} is a few minutes of simple exercises to piano music, on the radio early every morning. In the summer holidays many children do them together in a park."],
+      ["Good night", "おやすみなさい is what you say when someone goes to bed, or when you part late in the evening. おやすみ is enough for family and friends."]
+    ],
+    passage: { title: "Akari's day", lines: [
+      L(Y, "あかりさんは{何時|なんじ}に{起|お}きますか。", "What time do you get up, Akari?"), L(A, "{毎朝|まいあさ}{六時|ろくじ}に{起|お}きます。", "I get up at six every morning."),
+      L(Y, "{六時|ろくじ}ですか！？{夜|よる}は{何|なに}をしますか。", "Six!? What do you do at night?"), L(A, "いつも{勉強|べんきょう}します。ときどき{本|ほん}を{読|よ}みます。テレビは{見|み}ません。", "I always study. Sometimes I read a book. I don't watch TV."),
+      L(Y, "{何時|なんじ}に{寝|ね}ますか。", "What time do you go to bed?"), L(A, "{十一時|じゅういちじ}に{寝|ね}ます。ようたさんは？", "At eleven. And you?"), L(Y, "わたしは…{夜|よる}はいつもまんがを{読|よ}みます。", "Me? …At night I always read manga.")
+    ], q: { q: "What does Akari sometimes do at night?", options: ["study", "watch TV", "read a book", "read manga"], a: 2, why: "ときどき{本|ほん}を{読|よ}みます — she sometimes reads a book. Studying is いつも, and the manga is Yōta's." } },
+    shadow: [L(A, "{六時|ろくじ}に{起|お}きます。", "I get up at six."), L(Y, "{何時|なんじ}に{寝|ね}ますか。", "What time do you go to bed?"), L(Y, "ぜんぜん{勉強|べんきょう}しません。", "I don't study at all.")],
+    go: "words, three kanji, two patterns and the ません form · about 16 minutes"
+  });
+
+  /* ================= 4.3 ================= */
+  page("4.3", {
+    media: { scene: { title: "The bicycle", bg: "ja.bg.station", left: Y, right: A, alt: "A station platform under a clear blue sky, after school.", lines: [
+      F(Y, "あかりさんは{何|なに}で{帰|かえ}りますか。", "How do you get home, Akari?", "happy"),
+      L(A, "でんしゃで{帰|かえ}ります。ようたさんもでんしゃですか。", "By train. Are you taking the train too?"),
+      F(Y, "いいえ、わたしはいつも{自転車|じてんしゃ}で{帰|かえ}ります！", "No, I always go home by bike!", "happy"),
+      F(A, "…{自転車|じてんしゃ}はどこにありますか。", "…Where is your bike?", "thinking"),
+      F(Y, "え？…あ。{学校|がっこう}にあります。", "Hm? …Oh. It's at school.", "surprised", { akari: "surprised" }),
+      F(Y, "…{学校|がっこう}まで{歩|ある}きます。", "…I'll walk to school.", "troubled", { akari: "happy" })
+    ] } },
+    hook: [{ p: "Yōta has come to the station with Akari. Something of his has not. で says how you travel. Press the text box to move through the scene." }],
+    core: [
+      { p: "Three verbs of moving, seen from where you are:" },
+      { table: { head: ["Verb", "ます form", "Which way"], rows: [
+        ["{行|い}く", "{行|い}きます", "away from here"],
+        ["{来|く}る", "{来|き}ます", "to here"],
+        ["{帰|かえ}る", "{帰|かえ}ります", "back to where you belong: home, your country"]] } },
+      { p: "{来|く}る is the second irregular verb, and the last. Its kanji stays, but the reading changes: {来|く}る, {来|き}ます, {来|き}ません." },
+      { p: "Where you are going takes に or へ: {東京|とうきょう}に{行|い}きます, {東京|とうきょう}へ{行|い}きます. The meaning is the same." },
+      { p: "How you travel takes で: バスで{行|い}きます — I'm going by bus." },
+      { p: "Put them together, and any of the pieces before the verb can go first: {自転車|じてんしゃ}で{学校|がっこう}に{行|い}きます." }
+    ],
+    patterns: [
+      pt("Ｐに　{行|い}きます。", "I go to P. へ works too.", "あした{東京|とうきょう}に{行|い}きます。", "I'm going to Tokyo tomorrow."),
+      pt("Ｖで　{行|い}きます。", "I go by V (a vehicle).", "バスで{行|い}きます。", "I'll go by bus."),
+      pt("Ｐまで　{歩|ある}きます。", "I walk to P, as far as P.", "{駅|えき}まで{歩|ある}きます。", "I walk to the station."),
+      pt("{何|なに}で　{行|い}きますか。", "How will you get there?", "{学校|がっこう}に{何|なに}で{行|い}きますか。", "How do you get to school?")
+    ],
+    listen: "Listen for the small word before the verb: に or へ is where to, で is how.",
+    lines: [
+      L(Y, "{毎朝|まいあさ}{自転車|じてんしゃ}で{学校|がっこう}に{行|い}きます。", "I go to school by bike every morning."),
+      L(A, "わたしは{駅|えき}まで{歩|ある}きます。", "I walk to the station."),
+      L(M, "{今日|きょう}は{早|はや}く{帰|かえ}りますか。", "Are you going home early today?"),
+      L(Y, "いいえ、おそく{帰|かえ}ります。", "No, I'm going home late."),
+      L(N, "{会社|かいしゃ}の{人|ひと}はでんしゃで{来|き}ます。", "The people from the company come by train."),
+      L(A, "{先生|せんせい}はあした{国|くに}へ{帰|かえ}ります。", "The teacher is going back to his own country tomorrow."),
+      L(Y, "{旅行|りょこう}ですか。", "On a trip?"),
+      L(A, "いいえ。{四月|しがつ}に{来|き}ますよ。", "No. He'll be back in April.")
+    ],
+    pitfalls: [
+      ["帰る is group 1", "It ends in える and looks like group 2, but it is {帰|かえ}ります and {帰|かえ}りません, never {帰|かえ}ます."],
+      ["来ます is きます", "The dictionary form reads くる, and every form in this unit reads き: {来|き}ます, {来|き}ません."],
+      ["Going home is 帰る", "To go to your own home, say {家|いえ}に{帰|かえ}ります. {家|いえ}に{行|い}きます sounds like a visit to someone else's."],
+      ["Not 歩くで", "で follows a noun. For “on foot” people say {歩|ある}いて{行|い}きます, with a form from unit F6; until then, use まで: {駅|えき}まで{歩|ある}きます."],
+      ["へ is said え", "Written へ, spoken え, just as は is spoken わ when it is a particle."]
+    ],
+    culture: [
+      ["ただいま", "Coming in at the front door, people call ただいま, “I'm home”, and whoever is in answers おかえりなさい, “welcome back”. Many say it to an empty house too."],
+      ["Off you go", "Leaving in the morning has its own pair: いってきます from the one who goes, いってらっしゃい from the one who stays."]
+    ],
+    passage: { title: "A day in Tokyo", lines: [
+      L(Y, "あかりさん、{土曜日|どようび}はどこへ{行|い}きますか。", "Where are you going on Saturday, Akari?"), L(A, "{東京|とうきょう}に{行|い}きます。", "I'm going to Tokyo."),
+      L(Y, "いいですね。バスで{行|い}きますか。", "Nice! Are you going by bus?"), L(A, "いいえ、でんしゃで{行|い}きます。{朝|あさ}{早|はや}く{起|お}きます。", "No, I'm going by train. I'm getting up early in the morning."),
+      L(Y, "{何時|なんじ}に{帰|かえ}りますか。", "What time are you coming home?"), L(A, "おそく{帰|かえ}ります。{夜|よる}の{十時|じゅうじ}ごろです。", "Late. About ten at night."),
+      L(Y, "わたしは{土曜日|どようび}も{日曜日|にちようび}も{家|いえ}にいます…。", "I'll be at home on Saturday, and on Sunday too…")
+    ], q: { q: "How is Akari going to Tokyo?", options: ["by bus", "by car", "by train", "by bike"], a: 2, why: "いいえ、でんしゃで{行|い}きます — not by bus, but by train." } },
+    shadow: [L(A, "{駅|えき}まで{歩|ある}きます。", "I walk to the station."), L(Y, "{自転車|じてんしゃ}で{学校|がっこう}に{行|い}きます。", "I go to school by bike."), L(A, "{今日|きょう}は{早|はや}く{帰|かえ}ります。", "I'm going home early today.")],
+    go: "words, four kanji, three patterns and the verbs of coming and going · about 17 minutes"
+  });
 })();
