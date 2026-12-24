@@ -58,7 +58,7 @@
   /* a form to recognise: the right one among the slips the engine knows (KOS.jaConj.mistakes), so
      every wrong option comes with its reason */
   function formPick(key, it, t, h) {
-    var want = KOS.jaConj.conj(t.verb, t.target).surface, also = KOS.jaConj.also(t.verb, t.target), seen = [want], slips = [], others = [], later = [], met = formsMet(key);
+    var want = KOS.jaConj.conj(t.verb, t.target).surface, also = KOS.jaConj.also(t.verb, t.target), seen = [want], slips = [], others = [], later = [], met = formsMet(it.key);
     KOS.jaConj.mistakes(t.verb, t.target).forEach(function (m) {
       var f = m.form.surface;
       if (!f || seen.indexOf(f) >= 0 || also.indexOf(f) >= 0) return;
@@ -66,7 +66,8 @@
     });
     return { key: key, kind: "form-pick", skill: "R", item: it, t: t, options: shuffle([want].concat(slips.slice(0, 3), shuffle(others, h), shuffle(later, h)).slice(0, 4), h >>> 1), family: "the right form" };
   }
-  /* the forms taught by the end of this point's lesson: another form is offered from these first */
+  /* the forms taught by the end of this point's lesson (`key` is the item's, without its skill): another
+     form is offered from these first */
   function formsMet(key) {
     var met = { desu: 1, masu: 1 }, here = false;
     (window.KOS_JA.STAGES || []).forEach(function (st) { st.units.forEach(function (u) { u.lessons.forEach(function (id) {

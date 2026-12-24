@@ -145,7 +145,7 @@
     media: { scene: { title: "The first lesson", bg: "ja.bg.kitchen", left: Y, right: M, alt: "The café's small kitchen: a steel worktop with eggs in a bowl, a hob, pans on hooks, and a white cat sitting by the door.", lines: [
       F(Y, "すみません、{料理|りょうり}を{教|おし}えてください！", "Excuse me, please teach me to cook!", "happy", { makoto: "surprised" }),
       F(M, "いいですよ。{何|なに}を{作|つく}りますか。", "Of course. What are you going to make?", "happy"),
-      F(Y, "オムライスです。あかりさんは…いいえ、わたしはオムライスが{好|す}きです！", "Omurice. Akari lov… no, I love omurice!", "surprised"),
+      F(Y, "オムライスです。あかりさんは…あ、いえ、わたしはオムライスが{好|す}きです！", "Omurice. Akari lov… no, I love omurice!", "surprised"),
       F(M, "…そうですか。じゃあ、{手|て}を{洗|あら}ってから、ここに{来|き}てください。", "…I see. Well then, wash your hands first and come over here.", "happy"),
       F(Y, "{手|て}を{洗|あら}って、{顔|かお}を{洗|あら}って、{来|き}ました！", "I've washed my hands, washed my face, and here I am!", "happy", { makoto: "surprised" }),
       F(M, "それから、コーヒーを{外|そと}に{出|だ}してください。", "Next, please put Coffee outside.", "thinking"),
@@ -180,7 +180,7 @@
       L(A, "ようたさん、ゆうべは{何|なに}をしましたか。", "What did you do last night, Yōta?"),
       L(Y, "カフェに{行|い}きました。それから…{勉強|べんきょう}しました！", "I went to the café. After that… I studied!"),
       L(A, "カフェで{何|なに}を{勉強|べんきょう}しましたか。", "What did you study at the café?"),
-      L(Y, "{手|て}を{洗|あら}って、たまごを…いいえ、{本|ほん}を{読|よ}みました！", "I washed my hands, and the eggs… no, I read a book!"),
+      L(Y, "{手|て}を{洗|あら}って、たまごを…あ、いえ、{本|ほん}を{読|よ}みました！", "I washed my hands, and the eggs… no, I read a book!"),
       L(N, "{夏|なつ}は、ゆかたを{着|き}て、まつりに{行|い}きます。", "In summer people put on a yukata and go to a festival.")
     ],
     pitfalls: [
@@ -331,7 +331,7 @@
       L(Y, "この{図書館|としょかん}で{本|ほん}を{借|か}りてもいいですか。", "May I borrow books from this library?"), L(A, "はい。でも、{来週|らいしゅう}{返|かえ}してください。", "Yes. But please bring them back next week."),
       L(Y, "ここでおにぎりを{食|た}べてもいいですか。", "May I eat a rice ball here?"), L(A, "いいえ、{食|た}べてはいけません。{水|みず}は{大丈夫|だいじょうぶ}です。", "No, you mustn't eat. Water is fine."),
       L(Y, "じゃあ、{寝|ね}てもいいですか。", "Then may I sleep?"), L(A, "…{静|しず}かに{寝|ね}てください。ようたさん、それは{何|なん}の{本|ほん}ですか。", "…Please sleep quietly. Yōta, what is that book about?"),
-      L(Y, "え？{料理|りょうり}の…いいえ、まんがです！", "Eh? It's a cookery… no, it's a manga!")
+      L(Y, "え？{料理|りょうり}の…あ、いえ、まんがです！", "Eh? It's a cookery… no, it's a manga!")
     ], q: { q: "What must Yōta not do in the library?", options: ["drink water", "borrow a book", "eat a rice ball", "sleep"], a: 2, why: "{食|た}べてはいけません — eating. Water is {大丈夫|だいじょうぶ}, and even sleeping is allowed, as long as it is quiet." } },
     shadow: [L(A, "{入|はい}ってもいいですか。", "May I come in?"), L(M, "はい、どうぞ。", "Yes, go ahead."), L(N, "ここでたばこをすってはいけません。", "You must not smoke here.")],
     go: "words, two kanji, asking, allowing and forbidding · about 18 minutes"
