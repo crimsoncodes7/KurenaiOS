@@ -16,8 +16,8 @@
       F(A, "どうぞ。わたしの{部屋|へや}です。", "Come in. This is my room.", "happy"),
       F(Y, "あ、テレビがあります！", "Oh, there's a TV!", "happy"),
       L(A, "はい。つくえとベッドもあります。", "Yes. There's a desk and a bed too."),
-      F(Y, "まどに{花|はな}があります。", "There are flowers at the window.", "thinking"),
-      F(Y, "…ねこもいます。", "…There's a cat too.", "surprised"),
+      F(Y, "{花|はな}もあります。", "There are flowers too.", "thinking"),
+      F(Y, "…あ、まどにねこがいます。", "…Oh, there's a cat at the window.", "surprised"),
       F(A, "え？わたしのねこじゃないです！", "What? That's not my cat!", "surprised")
     ] } },
     hook: [{ p: "Yōta lists what he sees: あります for the furniture, います for the visitor. Press the text box to move through the scene." }],
@@ -50,7 +50,7 @@
     pitfalls: [
       ["People are not things", "{先生|せんせい}があります turns the teacher into furniture. People and animals take います, down to the smallest insect."],
       ["Flowers take あります", "Plants are alive, but they count as things here: {花|はな}があります."],
-      ["に, not で", "Where a thing or a person IS takes に. で comes later (4.4), for where something is done."],
+      ["に, not で", "Where a thing or a person IS takes に. で comes later (4.4), for where something is done, and for where an event, such as a class, takes place."],
       ["も takes が's place", "Just as it does with は: テレビもあります, never テレビがもあります."],
       ["何 reads なに here", "Before が, {何|なに} is なに: {何|なに}がありますか. Before です it is なん."]
     ],
@@ -60,9 +60,9 @@
     ],
     passage: { title: "In Akari's room", lines: [
       L(Y, "ここはあかりさんの{部屋|へや}ですか。", "Is this your room, Akari?"), L(A, "はい、そうです。", "Yes, it is."),
-      L(Y, "つくえに{本|ほん}とペンがあります。", "There's a book and a pen on the desk."), L(A, "いすにかばんがあります。", "There's a bag on the chair."),
+      L(Y, "つくえに{本|ほん}とペンがあります。", "There's a book and a pen on the desk."), L(A, "いすとベッドもあります。", "There's a chair and a bed too."),
       L(Y, "まどにねこがいます。あかりさんのねこですか。", "There's a cat at the window. Is it your cat?"), L(A, "いいえ、ちがいます。", "No, it isn't.")
-    ], q: { q: "What is on the chair?", options: ["a book", "a pen", "a bag", "a cat"], a: 2, why: "いすにかばんがあります — there's a bag on the chair." } },
+    ], q: { q: "What is on the desk?", options: ["a bag", "a book and a pen", "a cat", "flowers"], a: 1, why: "つくえに{本|ほん}とペンがあります — there's a book and a pen on the desk." } },
     shadow: [L(A, "{部屋|へや}につくえがあります。", "There's a desk in the room."), L(Y, "ねこがいます。", "There's a cat."), L(A, "つくえといすがあります。", "There's a desk and a chair.")],
     go: "words, three kanji and four patterns · about 15 minutes"
   });
@@ -81,7 +81,7 @@
       { p: "English puts the position first: “ON the desk”. Japanese puts it last: つくえの{上|うえ}, “the desk's top”." },
       { table: { head: ["Position", "Reading", "Where"], rows: [["{上|うえ}", "うえ", "on, above"], ["{下|した}", "した", "under, below"], ["{中|なか}", "なか", "in, inside"], ["{前|まえ}", "まえ", "in front of"],
         ["{後|うし}ろ", "うしろ", "behind"], ["となり", "となり", "next to"], ["{近|ちか}く", "ちかく", "near"], ["{外|そと}", "そと", "outside"]] } },
-      { p: "Then に, as after any place: つくえの{上|うえ}に{本|ほん}があります — there's a book on the desk." },
+      { p: "Then に, as in 3.1: つくえの{上|うえ}に{本|ほん}があります — there's a book on the desk." },
       { p: "To say where something you both know about is, make it the topic: {本|ほん}はつくえの{上|うえ}にあります — the book is on the desk." },
       { p: "Ask with どこに: {本|ほん}はどこにありますか. For a person or an animal: どこにいますか." }
     ],
@@ -117,7 +117,7 @@
       L(Y, "わたしのスマホはどこにありますか。", "Where is my phone?"), L(A, "つくえの{上|うえ}にありますか。", "Is it on the desk?"),
       L(Y, "いいえ。つくえの{上|うえ}に{本|ほん}と{花|はな}があります。", "No. There's a book and some flowers on the desk."), L(A, "ベッドの{下|した}にはこがあります。", "There's a box under the bed."),
       L(Y, "はこの{中|なか}に…ねこがいます！", "In the box… there's a cat!"), L(A, "スマホは？", "And the phone?"), L(Y, "…ねこの{下|した}にあります。", "…It's under the cat.")
-    ], q: { q: "Where is the phone?", options: ["on the desk", "in the bag", "under the cat", "behind the door"], a: 2, why: "ねこの{下|した}にあります — it's under the cat." } },
+    ], q: { q: "What is on the desk?", options: ["the phone", "a book and some flowers", "a box", "a cat"], a: 1, why: "つくえの{上|うえ}に{本|ほん}と{花|はな}があります — there's a book and some flowers on the desk." } },
     shadow: [L(A, "つくえの{上|うえ}に{本|ほん}があります。", "There's a book on the desk."), L(Y, "スマホはどこにありますか。", "Where is the phone?"), L(A, "ねこはベッドの{下|した}にいます。", "The cat is under the bed.")],
     go: "words, four kanji and three patterns · about 15 minutes"
   });
@@ -166,13 +166,13 @@
       ["人: ひと or じん", "On its own it is {人|ひと}. After a country it is じん: イギリス{人|じん}."]
     ],
     culture: [
-      ["More than a shop", "Many コンビニ are open day and night, and they do far more than sell snacks: people pay bills, send parcels, print documents and take out cash there."],
+      ["More than a shop", "コンビニ is short for コンビニエンスストア. Many are open day and night, and they do far more than sell snacks: people pay bills, send parcels, print documents and take out cash there."],
       ["Asking a stranger", "Begin with すみません, then ask whether there is one: すみません、{近|ちか}くにトイレはありますか. It is softer than going straight to どこですか."],
       ["〒", "The mark 〒 means the post: look for it on post offices and red post boxes, and in front of a postcode in an address."]
     ],
     passage: { title: "Lunch, somehow", lines: [
       L(Y, "すみません、{近|ちか}くにスーパーがありますか。", "Excuse me, is there a supermarket nearby?"), L(N, "スーパーはありません。{駅|えき}の{前|まえ}にコンビニがあります。", "There's no supermarket. There's a convenience store in front of the station."),
-      L(Y, "おべんとうもありますか。", "Do they have boxed lunches too?"), L(N, "はい、おべんとうとおにぎりがあります。", "Yes, there are boxed lunches and rice balls."),
+      L(Y, "おべんとうはありますか。", "Do they have boxed lunches?"), L(N, "はい、おべんとうとおにぎりがあります。", "Yes, there are boxed lunches and rice balls."),
       L(Y, "お{金|かね}がありません。{銀行|ぎんこう}はどこにありますか。", "I have no money. Where is the bank?"), L(N, "コンビニのとなりにあります。", "It's next to the convenience store.")
     ], q: { q: "What is next to the convenience store?", options: ["a supermarket", "a bank", "a post office", "a park"], a: 1, why: "{銀行|ぎんこう}はどこにありますか。— コンビニのとなりにあります。 The bank is next to it." } },
     shadow: [L(Y, "{近|ちか}くに{銀行|ぎんこう}がありますか。", "Is there a bank nearby?"), L(A, "いいえ、ありません。", "No, there isn't."), L(A, "{部屋|へや}にだれもいません。", "There's nobody in the room.")],
@@ -257,7 +257,7 @@
       pt("この　Ｘは　〜です。", "This X is …", "この{店|みせ}は{安|やす}いです。", "This shop is cheap."),
       pt("Ｘは　しずかです。", "X is quiet: a な-adjective, as it is, before です.", "この{町|まち}はしずかです。", "This town is quiet."),
       pt("Ｘは　しずかじゃないです。", "X isn't quiet: just like a noun.", "わたしの{町|まち}はにぎやかじゃないです。", "My town isn't lively."),
-      pt("しずかな　Ｘ", "a quiet X: な joins it to its noun.", "ここはゆうめいな{店|みせ}です。", "This place is a famous shop.")
+      pt("しずかな　Ｘ", "a quiet X: な joins it to its noun.", "ここはゆうめいな{店|みせ}です。", "This (place) is a famous shop.")
     ],
     listen: "Listen for な: it tells you that the noun is coming next.",
     lines: [
@@ -286,7 +286,7 @@
       L(Y, "あかりさんの{町|まち}は{大|おお}きいですか。", "Is your town big, Akari?"), L(A, "いいえ、{小|ちい}さい{町|まち}です。{山|やま}と{川|かわ}があります。", "No, it's a small town. There are mountains and a river."),
       L(Y, "しずかな{町|まち}ですか。", "Is it a quiet town?"), L(A, "はい、{毎日|まいにち}しずかです。{海|うみ}も{近|ちか}くにあります。", "Yes, it's quiet every day. The sea is nearby too."),
       L(Y, "ゆうめいな{店|みせ}がありますか。", "Is there a famous shop?"), L(A, "いいえ、ありません。いいカフェがあります。", "No, there isn't. There's a good café.")
-    ], q: { q: "What is Akari's town like?", options: ["big and lively", "small and quiet", "new and convenient", "big and famous"], a: 1, why: "{小|ちい}さい{町|まち}です and {毎日|まいにち}しずかです — small, and quiet every day." } },
+    ], q: { q: "What is Akari's town like?", options: ["big and quiet", "small and quiet", "small and lively", "big and famous"], a: 1, why: "{小|ちい}さい{町|まち}です and {毎日|まいにち}しずかです — small, and quiet every day." } },
     shadow: [L(A, "この{町|まち}はしずかです。", "This town is quiet."), L(Y, "きれいな{海|うみ}です。", "It's a beautiful sea."), L(Y, "あの{人|ひと}はだれですか。", "Who is that person over there?")],
     go: "words, four kanji, three patterns and the な of な-adjectives · about 17 minutes"
   });
@@ -294,12 +294,12 @@
   /* ================= 3.6 ================= */
   page("3.6", {
     media: { scene: { title: "Whose cat?", bg: "ja.bg.cafe", left: Y, right: M, alt: "The café in the afternoon; Makoto has come out from behind the counter, looking for something.", lines: [
-      F(M, "わたしのねこがいません…。", "I can't find my cat…", "troubled"),
+      F(M, "うちのねこがいません…。", "I can't find my cat…", "troubled"),
       F(Y, "どんなねこですか。", "What kind of cat is it?", "thinking"),
       L(M, "{白|しろ}いねこです。{名前|なまえ}は「コーヒー」です。", "A white cat. Its name is “Coffee”."),
-      F(Y, "{白|しろ}いですが、「コーヒー」ですか！？", "It's white, but it's called “Coffee”!?", "surprised"),
-      F(M, "はい。いい{名前|なまえ}ですね。", "Yes. A good name, isn't it?", "happy"),
-      F(Y, "…あの、ドアの{外|そと}にいますよ。", "…Um, it's right outside the door, you know.", "happy", { makoto: "surprised" }),
+      F(Y, "{白|しろ}いですが、{名前|なまえ}は「コーヒー」ですか！？", "It's white, but its name is “Coffee”!?", "surprised"),
+      F(M, "はい、「コーヒー」です。", "Yes, “Coffee”.", "happy"),
+      F(Y, "いい{名前|なまえ}ですね。…あ、ドアの{外|そと}にいますよ。", "That's a nice name. …Oh, it's just outside the door, you know.", "happy", { makoto: "surprised" }),
       F(M, "あ、コーヒー！", "Ah — Coffee!", "happy")
     ] } },
     hook: [{ p: "The white cat has a home after all. どんな asks what something is like, が turns the sentence round, and よ breaks the news. Press the text box to move through the scene." }],
@@ -323,7 +323,7 @@
       L(Y, "あかりさんの{家|いえ}はどんな{家|いえ}ですか。", "What kind of house is yours, Akari?"),
       L(A, "{古|ふる}いですが、{明|あか}るい{家|いえ}です。", "It's old, but it's a bright house."),
       L(Y, "いいですね。", "That's nice."),
-      L(Y, "わたしの{部屋|へや}は{暗|くら}いです。でも、{広|ひろ}いですよ。", "My room is dark. But it's spacious, you know."),
+      L(M, "わたしの{家|いえ}は{暗|くら}いです。でも、{広|ひろ}いですよ。", "My house is dark. But it's spacious, you know."),
       L(M, "{今日|きょう}はあたたかいですね。", "It's warm today, isn't it?"),
       L(A, "そうですね。", "It is, isn't it."),
       L(M, "この{赤|あか}いかさはだれのかさですか。", "Whose is this red umbrella?"),
@@ -338,7 +338,7 @@
       ["どんな or どの", "どの picks one out of several: どの{部屋|へや}ですか, which room? どんな asks what it is like."]
     ],
     culture: [
-      ["いえ or うち", "{家|いえ} is the building. うち is “my place”, home and the people in it, and you'll hear it more in conversation. Both can be written 家."],
+      ["いえ or うち", "{家|いえ} is the building. うち is “my place”, home and the people in it, and you'll hear it more in conversation: うちのねこ is “our cat”. Both can be written 家."],
       ["Weather first", "Many conversations open with {今日|きょう}はあたたかいですね. No answer is easier: そうですね."],
       ["The colour of a green light", "A green traffic light is called {青|あお}, “blue”: the old word covered both blue and green."]
     ],
