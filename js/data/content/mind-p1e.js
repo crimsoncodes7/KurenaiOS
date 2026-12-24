@@ -648,5 +648,71 @@
       } }
   });
 
+  /* ================= P1.24 Checkpoint: the argument you would defend ================= */
+  L({ id: "P1.24", n: 7, unit: "P1.U3", title: "Checkpoint: the argument you would defend", kind: "checkpoint",
+    can: "Build an argument about one real-looking case, meet the best case against it, and say where you stand.",
+    concepts: [], main: null,
+    pages: [
+      { t: "The £900", blocks: [
+        { h: "Friday, room 12" },
+        { story: "The winter fair made £900, and the committee has to spend it by five o'clock. \"Easy,\" says Ren. \"We give it to whoever needs it most.\" Kurenai lays three sheets of paper on the table. \"Then tell me who that is,\" she says. \"And tell them.\"" },
+        { h: "The three sheets" },
+        { table: { head: ["Who", "What the money would do", "What else we know"], rows: [
+          ["The dog shelter", "Mend the roof before the winter", "In September the committee promised it the money. The shelter has already ordered the timber"],
+          ["A health charity far away", "Pay for medicines for children the committee will never meet", "It says that £900 would reach a great many of them. Nobody has checked"],
+          ["Mr Oduya, the caretaker", "Replace what he lost when his flat flooded", "He has unlocked the school at six every morning for nineteen years. He hasn't asked twice"]] } },
+        { h: "What came out on Friday" },
+        { list: [
+          "Mr Oduya wrote to the fund three weeks ago. A free app sorts the committee's messages. It put his letter with the adverts, and nobody saw it.",
+          "The app had warned them on its first day that it makes mistakes, and that somebody should look through what it throws out. Jude had set it up. He meant to look.",
+          "On Tuesday Priti found the letter. She wants the money to go to the dogs, so she told nobody until today.",
+          "The builder thinks that half of the roof could be mended for £450."] },
+        { h: "What people are saying" },
+        { list: [
+          "\"They're only dogs.\"",
+          "\"You can't walk past the man who opens the door for you.\"",
+          "\"A child is a child, wherever she lives.\"",
+          "\"We gave our word.\""] },
+        { p: "You won't be marked on which sheet you choose. You have to give an argument that you would defend to the people on the other two." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "P1.U3", title: "Applied cases checkpoint · The £900",
+    concepts: ["facts-and-values", "argument-by-analogy", "care-ethics", "moral-status", "speciesism", "demandingness", "acts-and-omissions", "prima-facie-duty", "moral-responsibility"],
+    cards: ["facts-and-values:0", "argument-by-analogy:1", "care-ethics:0", "moral-status:0", "speciesism:1", "demandingness:1", "acts-and-omissions:1", "prima-facie-duty:0", "prima-facie-duty:2", "moral-responsibility:0", "moral-responsibility:2"],
+    apply: [
+      { q: "The committee is stuck. Which question could be settled this afternoon by finding something out?", options: ["Whether a promise should beat a greater need", "Whether a caretaker's need should matter more to them", "Whether the shelter could manage with half a roof"], a: 2, concept: "facts-and-values",
+        why: ["Knowing more about the shelter won't tell you how much a promise weighs. That is a question of value.", "\"Matters more\" asks for reasons, not for a phone call.", "Ring the builder. If half would do, a good deal of the quarrel may melt away."] },
+      { q: "\"Giving this to the charity is like posting it through a stranger's door and hoping,\" says Jude. Which reply attacks the analogy best?", options: ["\"A charity reports what it does. A stranger's door doesn't.\"", "\"A charity has got an office, and a stranger has got a letterbox.\"", "\"Plenty of people give to charities, so it must be all right.\""], a: 0, concept: "argument-by-analogy",
+        why: ["The analogy works because you would never know what happened. If you can find out, its main point has gone.", "That is a difference, and nothing hangs on it.", "This leaves the analogy alone, and leans on what everybody does."] },
+      { q: "\"You can't walk past the man who opens the door for you.\" How would a care ethicist fill out that thought?", options: ["He has earned it, as nineteen years is a very long time", "We are tied to him, and he has a need that we can meet", "If everyone helped their caretaker, more good would be done"], a: 1, concept: "care-ethics",
+        why: ["That is about what he deserves. Ross would list it under gratitude or justice.", "It begins with the tie and the need. Next it asks what he would want, and how he would like to be helped.", "That is a sum about rules. It has no special place for him."] },
+      { q: "Somebody says: \"If the dogs get wet, the only one wronged is the shelter's owner.\" What does that take for granted?", options: ["That a dog can't feel the cold as badly as we do", "That it is the owner who ought to mend the roof", "That dogs don't matter for their own sake"], a: 2, concept: "moral-status",
+        why: ["It could grant that they feel it just as badly. It says that this wrongs nobody but the owner.", "It says nothing about who should pay.", "It gives them no moral status. A cold dog is then like a wet carpet: a loss to somebody else."] },
+      { q: "Which of these remarks would Singer call speciesist?", options: ["\"Their cold nights count for less. They're only dogs.\"", "\"The flood has cost him more than the leak costs them.\"", "\"Dogs have thick coats, so they feel the cold less.\""], a: 0, concept: "speciesism",
+        why: ["It marks the interest down because of the species, and gives no other reason.", "This compares what is at stake for each. It could be true, and it would matter.", "This is about how much they feel. If it is true, it is just the sort of difference that he thinks should count."] },
+      { q: "\"Give the £900 to the charity,\" says Ola. \"Then run another fair next week, and the week after that.\" Which reply is the demandingness objection?", options: ["\"The charity might not spend the money at all well.\"", "\"No one can owe so much that she has no life left.\"", "\"We owe more to those we know than to strangers.\""], a: 1, concept: "demandingness",
+        why: ["That is a worry about facts. It would go away if the charity were a good one.", "It grants that the giving does good, and says that there is a limit to what can be asked.", "That is about whom we owe, not about how much."] },
+      { q: "Priti found the letter on Tuesday and said nothing. \"I didn't hide it,\" she says. \"I only didn't mention it.\" How could you test whether that makes a difference?", options: ["Ask whether most of the committee would have done what she did", "Ask whether Mr Oduya himself ever found out about what she did", "Picture her hiding it, with the same aim and the same result"], a: 2, concept: "acts-and-omissions",
+        why: ["That tells you what is common. It doesn't tell you what is right.", "What he knows doesn't change what she did, or didn't do.", "Now only the act and the omission differ. If the two seem equally bad, \"I only didn't mention it\" won't help her much."] },
+      { q: "They decide, for good reasons, to give it all to Mr Oduya. What would Ross say about the promise to the shelter?", options: ["It has gone, since something weightier has beaten it", "It still counts, so the shelter is owed something", "It shows that they were wrong, as a promise is binding"], a: 1, concept: "prima-facie-duty",
+        why: ["It was outweighed. That doesn't mean that it was never there.", "An early phone call, an apology, some help with the timber: the losing duty shapes what they do next.", "For Ross a promise can be outweighed. He only says that it takes a good deal to do it."] },
+      { q: "\"The app threw his letter out,\" says Jude, \"so it isn't my fault.\" What is the best answer?", options: ["\"You were told to check, and you could have.\"", "\"You set it up, so all of this is your fault.\"", "\"That's right: an app can't ever be blamed.\""], a: 0, concept: "moral-responsibility",
+        why: ["He had been warned, and looking was up to him. Not knowing is no excuse if you should have found out.", "He has a part in it. But Priti kept quiet, and others used the app without asking.", "It's true that the app can't answer for anything. That doesn't clear Jude: it leaves the question with people."] },
+      { q: "\"The rule is: always keep your word,\" says Ren. Which is the strongest counter-case for him to face?", options: ["A promise to a friend that was easy to keep, and that he kept", "A promise that he broke because he had simply forgotten it", "A promise to meet for lunch, when somebody needs a doctor"], a: 2, concept: "argument-by-analogy",
+        why: ["His rule gets this one right. It is no test.", "The rule says that this was wrong, and most of us agree.", "His rule covers it, and tells him to go to lunch. Either he mends the rule, or he has to defend that."] }
+    ],
+    map: { claims: ["The committee should give the £900 to the shelter.", "It promised the money, and the shelter relied on that.", "Ordering timber on somebody's word is like buying a ticket on it.", "Mr Oduya's need is more urgent than a leaking roof.", "His flat has flooded already, and the winter hasn't reached the shelter yet.", "Dogs that are cold and wet matter for their own sake."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 5, j: "because", d: 1 }, { t: 3, j: "but", d: 1 }, { t: 4, j: "because", d: 2 }] },
+    synthesis: { q: "What should the committee do with the £900? Give the argument that you would defend, in a few bullets. Which fact would you check first? Which duties pull apart, and what is owed to those who lose? What principle or analogy carries your answer, and which case troubles it most? Who answers for the lost letter? Finish with what would change your mind.",
+      rubric: [
+        { t: "Separates a fact that could be checked from a question about what matters", concept: "facts-and-values", rung: "Explain" },
+        { t: "Names two duties that pull apart here, and says what is still owed to whoever loses", concept: "prima-facie-duty", rung: "Explain" },
+        { t: "Gives a principle or an analogy, and says which feature of the case it rests on", concept: "argument-by-analogy", rung: "Explain" },
+        { t: "Faces the case or objection that troubles your answer most, and mends it, accepts the cost or changes your mind", concept: "argument-by-analogy", rung: "Evaluate" },
+        { t: "Says who should answer for the lost letter, and why that person and not only the app", concept: "moral-responsibility", rung: "Evaluate" },
+        { t: "Says where you stand, whichever sheet that is, and names something that would change your mind", concept: "prima-facie-duty", rung: "Evaluate" }] }
+  });
+
   M.spine();
 })();
