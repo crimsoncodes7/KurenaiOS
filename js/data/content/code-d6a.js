@@ -580,7 +580,7 @@ Console.WriteLine($"@@");`, answer: "{team,-8} {points} points", out: "Foxes    
       ["How do you get out of a merge you do not want to finish?", "git merge --abort: everything is as it was before the merge."],
       ["What does merge.conflictStyle zdiff3 add to a conflict?", "The base's version, between the two sides, so you can see what each side changed."],
       ["A merge had no conflicts. What do you still not know?", "Whether it builds and is right. Git fits text together; two good changes can still break each other."],
-      ["What does error CS8300 say?", "A merge conflict marker is still in the C# file."]
+      ["After a merge, the build says it met a merge conflict marker. What was missed?", "A marker line is still in the C# file. Settle that conflict and delete its marker lines."]
     ],
     quiz: [
       { q: "The base says `{team,-6} {points}`. Ours says `{team,-8} {points}`, theirs says `{team,-6} {points} pts`. What should the settled line be?", opts: ["`{team,-8} {points}`", "`{team,-6} {points} pts`", "`{team,-8} {points} pts`", "`{team,-6} {points}`"], ans: 2, why: "We changed the width and they added a word; only this line holds both changes." },
