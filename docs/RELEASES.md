@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-practice-1` (24 December 2026, main MAINSHA; immutable
-  IMMUTABLE). Branch `feat/exam-features-and-creatives`;
+- Latest release: sw `kos-practice-1` (24 December 2026, main 3f1a19a7; immutable
+  https://be2b71c8.kurenai-os.pages.dev). Branch `feat/exam-features-and-creatives`;
   smoke267–268, gate 248, invariants 37, 111d and 130c:
   **question-type mastery, a catch-up plan, updates that download only what
   changed, and Creatives' Writing and Graphic design complete.** Question types

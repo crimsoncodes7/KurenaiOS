@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-companions-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-practice-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**23 Dec 2026 (newest): kos-companions-1 RELEASED** (main 174095b1 + docs, tag kos-companions-1, immutable https://51fa5047.kurenai-os.pages.dev, gate 246, boot JS 5,209,537 B). Every exam's full Companion, Mind Y1, Code D2 + D3, Japanese lessons lazy. New suites from 267. The user then put T5 on hold (no storage for Unity) and Mind P1/X3 and Japanese F3–F6 on the backlog. feat/phase-6 still waits for the user's W10 checklist. smoke75 takes ~700 s alone.
+**24 Dec 2026 (newest): kos-practice-1 RELEASED** (main 3f1a19a7 + docs, tag kos-practice-1, immutable https://be2b71c8.kurenai-os.pages.dev, gate 248, boot JS 5,237,072 B). Question-type mastery, the catch-up plan, delta updates (2.6 MB from the last version), Writing 9 and Design 5–8. New suites from 269. For some seconds after a deploy the main address can serve old and new files mixed to a first visit: check again before worrying. Next: branch feat/code-d4-d6-and-mind (Code D4–D6, then Mind P1 and X3), stopping before a merge or deploy.
+
+**23 Dec 2026 (earlier): kos-companions-1 RELEASED** (main 174095b1 + docs, tag kos-companions-1, immutable https://51fa5047.kurenai-os.pages.dev, gate 246, boot JS 5,209,537 B). Every exam's full Companion, Mind Y1, Code D2 + D3, Japanese lessons lazy. New suites from 267. The user then put T5 on hold (no storage for Unity) and Mind P1/X3 and Japanese F3–F6 on the backlog. feat/phase-6 still waits for the user's W10 checklist. smoke75 takes ~700 s alone.
 
 **22 Dec 2026 (earlier): kos-inksync-1 RELEASED** (main c699ed93 + docs, tag kos-inksync-1, immutable https://c06a26f3.kurenai-os.pages.dev, gate 240). Handwriting sync looped: Postgres jsonb reorders keys, so never compare a cloud record as JSON text. New suites from 261. A new worktree needs js/env.local.js and assets/code/runtime + python copied in (smoke75/76, deploy). Open: a doc's `logged`/`item`/`marks` do not sync. Baseline to check the fix on the live account: kos_ink upserts 125,609 calls at 22 Dec 22:39 (Supabase > Query Performance); should barely rise once every device has updated.
 
@@ -217,4 +219,4 @@ Related: [[money-goals]], [[code-study-space]], [[japanese-study-space]], [[two-
 
 DECIDED 2026-12-23: the state document moves from localStorage to IndexedDB only AFTER Phase 6 (kos-qol-22) is merged, in this Christmas holiday. feat/phase-6 stays untouched while the user works through the W10 checklist.
 
-BUILT 2026-12-23 on `feat/exam-features-and-creatives` (cut from main 394ccade; stopped before merging or deploying at the user's word): question-type mastery, the catch-up plan, delta updates (sw.js copies unchanged files from the last version), Writing 9 and Design 5–8.
+BUILT 2026-12-23 on `feat/exam-features-and-creatives` (RELEASED 2026-12-24 as kos-practice-1): question-type mastery, the catch-up plan, delta updates (sw.js copies unchanged files from the last version), Writing 9 and Design 5–8.

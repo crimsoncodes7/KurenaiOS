@@ -43,8 +43,7 @@ record of what was asked for and decided. **What is left:**
    Happiness (5.9); Japanese F3 to F6 (5.5); Creatives' Art 4 to 13 and Editing (5.7; Writing and
    Graphic design are complete). The full Companions (5.8) are
    all built: F201, CS Papers 1 and 2, Maths Papers 1 to 3.
-   Built on `feat/exam-features-and-creatives` on 23 December 2026 and waiting
-   for a release: question-type mastery (invariant 130c), the catch-up plan
+   Released on 24 December 2026 (`kos-practice-1`): question-type mastery (invariant 130c), the catch-up plan
    (111d), updates that download only what changed (37), and Writing 9 with
    Graphic design 5 to 8.
 3. **The backlog:** 5.18, 5.19's remainder, 5.20 and 5.23. Editing's lessons will
@@ -1298,8 +1297,8 @@ current .NET before it ships (as CS Paper 1's 100 listings were).
    Design 3–4 (grids, colour), 21 lessons and 7 projects, each unit
    checked by a second agent; 45 lessons in all. The lessons load on first
    use (invariant 168).
-   **BUILT 23 December 2026** (on `feat/exam-features-and-creatives`, not yet
-   released): Writing 9 (forms: flash fiction, the visual novel script, the
+   **RELEASED 24 December 2026** (`kos-practice-1`):
+   Writing 9 (forms: flash fiction, the visual novel script, the
    short story finished) and Design 5–8 (logos, covers and posters, screens,
    export), 15 lessons and 5 projects, each unit checked by a second agent; 60
    lessons in all. **Writing and Graphic design are complete.** Next: Art 4–13

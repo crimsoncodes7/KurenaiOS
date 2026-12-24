@@ -35,4 +35,4 @@ The order the user agreed for later work (roadmap 5.7): server runner + Web Push
 
 Related: [[japanese-study-space]], [[code-study-space]], [[project-branch-and-release-state]].
 
-BUILT 2026-12-23 on `feat/exam-features-and-creatives` (not merged or released): the catch-up plan (`KOS.catchup`, invariant 111d, smoke268) spreads a big queue over days and moves no card.
+RELEASED 2026-12-24 (kos-practice-1): the catch-up plan (`KOS.catchup`, invariant 111d, smoke268) spreads a big queue over days and moves no card.
