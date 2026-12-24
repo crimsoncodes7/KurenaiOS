@@ -654,6 +654,7 @@ color-scheme: dark;
 --cx-set-min: 280px;
 --cx-when-w: 104px;
 --cx-cap-side-w: 360px;      /* a capstone step's side panel (26l) */
+--cx-part-col: 380px;       /* a two-part module's lessons, a column each */
 --cx-ws-ms-w: 360px;        /* the workspace's Milestones window (26k) */
 --cx-ws-ms-max-h: 560px;
 --cx-capwrite-h: 220px;
