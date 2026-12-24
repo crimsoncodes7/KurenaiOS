@@ -72,22 +72,22 @@
     {
       "n": 9,
       "title": "Stage 1 · unit F3: Things and places",
-      "why": "To be written with the unit."
+      "why": "Akari's room and a convenience store to stand in, and panels for lessons 3.2 (where is it?) and 3.5 (this quiet town). The same small white cat, with no collar, is in all four: draw the two backgrounds first, then the panels from them. Leave the marked space empty: the speech bubbles are added in the app."
     },
     {
       "n": 10,
       "title": "Stage 1 · unit F4: Doing things",
-      "why": "To be written with the unit."
+      "why": "A park to stand in, and panels for lessons 4.2 (every day), 4.5 (what did you do?) and 4.6 (shall we?). The small white cat in the park is the one from unit F3's bedroom, so make that background first. Leave the marked space empty: the speech bubbles are added in the app."
     },
     {
       "n": 11,
       "title": "Stage 1 · unit F5: Describing",
-      "why": "To be written with the unit."
+      "why": "The summer festival, a food stall there, and panels for lessons 5.2 (after the fireworks) and 5.5 (the family photo). The white cat is the one from unit F3's bedroom, so make that background first, and make the festival street before the stall. Leave the marked space empty: the speech bubbles are added in the app."
     },
     {
       "n": 12,
       "title": "Stage 1 · unit F6: The て-form",
-      "why": "To be written with the unit."
+      "why": "The café's kitchen, where Yōta learns to cook, and panels for lessons 6.2 (directions), 6.4 (what are you doing?) and 6.6 (the recipe). The small white cat in the kitchen and in 6.6 is the one from unit F3's bedroom, so make that background first. Leave the marked space empty: the speech bubbles are added in the app."
     }
   ],
   "assets": [
@@ -439,8 +439,10 @@
       "kind": "background",
       "style": "bg",
       "aspect": "16:9",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "refs/style-anchor.png"
+      ],
+      "prompt": "Background art: a high-school girl's tidy bedroom in a Japanese house in the afternoon. A wooden desk with a chair against the left wall, one closed book and a pen on the desk; a neat single bed with a plain cover on the right, open space visible underneath it; a small television on a low shelf beside the desk; a brown school bag on the seat of the chair; in the back wall a wide window with light curtains and warm sunlight, and a glass vase of fresh flowers on its inner sill. Outside the window, on the ledge behind the glass, sits a small, slim, pure white cat with no collar, looking in; it is clearly visible but small. A wooden floor with a round rug. Camera at standing eye level, horizon at about 45% of the height, the floor area in the centre left open so characters can stand there. No people. No posters. The book, the television screen and everything else are blank. No text anywhere."
     },
     {
       "id": "ja.bg.konbini",
@@ -449,8 +451,11 @@
       "kind": "background",
       "style": "bg",
       "aspect": "16:9",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "refs/style-anchor.png",
+        "inbox/ja.bg.room.png"
+      ],
+      "prompt": "Background art: the inside of a small Japanese convenience store at midday, bright and clean. On the left, an open chilled cabinet for rice balls and boxed lunches whose shelves are almost completely empty, with one last triangular rice ball just visible behind a few plain green tea bottles; in the centre, a wide clear aisle; on the right, low shelves of colourful snacks and drinks in plain packets with no lettering; at the back, wide glass automatic doors with a quiet sunny street beyond. On the pavement just outside the doors sits the same small white cat as in the attached bedroom background, seen through the glass, small but clearly visible. Use the bedroom only for the cat, not for the setting. Every packet, bottle, price rail and sign is blank coloured shapes only. Invented shop design, no real chain's colours or stripes. Camera at standing eye level, horizon at about 45% of the height, the floor in the centre left open so characters can stand there. No people. No text anywhere, no numbers, no logos."
     },
     {
       "id": "ja.panel.room.1",
@@ -459,8 +464,12 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.room.png"
+      ],
+      "prompt": "A wide panel inside the bedroom from the attached background. Yōta (right, from his sheet) is on his hands and knees beside the bed, just lifting his head from looking under it, panicked, a sweat drop on his temple, one hand patting the floor. Akari (left, from her sheet) stands about two metres from him, calm and amused, and points down with an open hand at an open cardboard box on the floor between them. In the box sits a small, slim, pure white cat with no collar, perfectly content, sitting right on top of a smartphone: one end of the phone sticks out clearly from under the cat. The cat, the box and the phone must all be easy to read at a glance, in the lower middle of the panel. There is no cat at the window. The box is plain, and the phone's screen is dark. Leave the top 35% of the panel above each character as plain empty wall for speech bubbles, with both heads below that line. No speech bubbles, no text, no sound effects."
     },
     {
       "id": "ja.panel.town.1",
@@ -469,8 +478,12 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.room.png"
+      ],
+      "prompt": "A wide panel on a hillside path above a small, peaceful Japanese seaside town on a clear day. Beyond a low wooden fence the view opens out: small tiled roofs, a river winding through them, mountains on one side and the calm sea on the horizon, all clearly recognisable. Yōta (right, from his sheet) leans out over the fence with both hands cupped round his mouth, eyes shut, shouting happily at the view, with a few short speed lines around his mouth. Akari (left, from her sheet) stands about one and a half metres from him, shown from the knees up, looking at him sideways with a wry, patient smile. On the fence between them, the small white cat from the attached bedroom background jumps in fright, back arched and fur on end. Use the bedroom only for the cat, not for the setting. Leave the top 35% of the panel as plain empty sky for speech bubbles, with both heads below that line. No speech bubbles, no text, no sound effects, no signs with writing."
     },
     {
       "id": "ja.bg.park",
@@ -479,8 +492,11 @@
       "kind": "background",
       "style": "bg",
       "aspect": "16:9",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "refs/style-anchor.png",
+        "inbox/ja.bg.room.png"
+      ],
+      "prompt": "Background art: a small neighbourhood park in Japan on a sunny afternoon. A wide, pale gravel path runs from the foreground into the park; on the right, a wooden bench under a large leafy tree; in the middle distance on the left, a pair of swings and a low slide; behind them a hedge, a few tiled roofs and a clear blue sky. On the path, at about 38% of the width from the left edge and fairly close to the viewer, sits the same small, slim, pure white cat with no collar as in the attached bedroom background, looking towards the viewer; it is small but clearly visible, and nothing stands in front of it. Use the bedroom only for the cat, not for the setting. Camera at standing eye level, horizon at about 45% of the height, the ground at the far left, in the centre and at the far right left open so characters can stand there without hiding the cat. No people. No signs, no notice boards. No text anywhere."
     },
     {
       "id": "ja.panel.morning.1",
@@ -489,8 +505,11 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png"
+      ],
+      "prompt": "A wide panel on a quiet residential street in the morning, on the way to school: low garden walls, a telephone pole, long soft morning shadows. Yōta (right, from his sheet) comes running up, his hair even wilder than usual, his school bag flying out behind him on its strap, a few short speed lines behind him, his mouth wide open as he calls out cheerfully; in his raised hand he holds a thick slice of toast with one big bite missing, and there are crumbs on his cheek. Akari (left, from her sheet) stands about one and a half metres from him, neat and unhurried, her bag held in both hands in front of her, turned towards him and looking straight at the toast with one eyebrow raised. The toast must be easy to read at a glance, between the two of them. Both are shown from the knees up. Leave the top 35% of the panel as plain empty sky for speech bubbles, with both heads and the toast below that line. No speech bubbles, no text, no sound effects, no signs with writing."
     },
     {
       "id": "ja.panel.weekend.1",
@@ -499,8 +518,12 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.classroom.png"
+      ],
+      "prompt": "A wide panel in the classroom from the attached background, on a bright Monday morning. Yōta (right, from his sheet) stands with his chest out and a proud, innocent grin, holding up a closed exercise book with a blank cover in one hand. His whole face is sunburnt, shown with an even screentone, except for a clean pale shape around both eyes exactly like a pair of swimming goggles: this goggle-shaped tan line is the joke of the panel and must be easy to read at a glance. From the top of his open school bag, on the desk beside him, a striped inflatable swimming ring sticks out. Akari (left, from her sheet) sits at a desk about one and a half metres from him, chin resting on one hand, looking up at his face with half-closed, quite unconvinced eyes and a small smile. Leave the top 38% of the panel above both characters as plain empty wall for speech bubbles, with both heads below that line. The blackboard and every book are blank. No speech bubbles, no text, no sound effects."
     },
     {
       "id": "ja.panel.invite.1",
@@ -509,8 +532,11 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png"
+      ],
+      "prompt": "A wide panel just outside a Japanese school gate in the late afternoon: a plain gate post, a low wall, a few trees behind it. Yōta (right, from his sheet) bows forward from the waist, eyes shut tight, very nervous, a sweat drop on his temple, and holds out two small blank cinema tickets towards Akari with both hands. Akari (left, from her sheet, standing at about 28% of the width) faces him about one and a half metres away, surprised and pleased: one hand is raised, palm open, in a small apologetic gesture, but she is smiling warmly and her head is tilted. The two tickets, plain rectangles with nothing printed on them, must be clearly visible between them. Both are shown from the knees up. Leave the top 38% of the panel, across its whole width, as plain empty sky for three speech bubbles, with both heads and the tickets below that line. No speech bubbles, no text, no sound effects, no school name on the gate, no signs with writing."
     },
     {
       "id": "ja.bg.festival",
@@ -519,8 +545,10 @@
       "kind": "background",
       "style": "bg",
       "aspect": "16:9",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "refs/style-anchor.png"
+      ],
+      "prompt": "Background art: a summer festival street in a small Japanese town just after sunset. A wide, flat paved lane runs from the foreground towards a wooded shrine hill with a plain stone torii gate, small in the distance at the centre. Down both sides stand wooden food stalls with plain striped cloth awnings and nothing written on them; strings of round paper lanterns, all plain and glowing warm, cross above the lane. The sky is deep blue with a last band of orange near the horizon and no fireworks. On the right, close to the viewer at about 85% of the width, a low wooden table holds three unpainted white paper lanterns, a jar of brushes and small pots of paint. Camera at standing eye level, horizon at about 45% of the height; the ground at the far left, in the centre and at the right in front of the table is open so characters can stand there. No people. The lanterns, awnings and stalls are completely blank. No text anywhere."
     },
     {
       "id": "ja.bg.stall",
@@ -529,8 +557,11 @@
       "kind": "background",
       "style": "bg",
       "aspect": "16:9",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "refs/style-anchor.png",
+        "inbox/ja.bg.festival.png"
+      ],
+      "prompt": "Background art: one food stall at the same summer festival as in the attached background, seen from the customer's side, a little later in the evening. The stall's wooden counter runs across the picture at about 62% of the height. On the counter, in the middle, a black iron plate with rows of round hollows holds small golden takoyaki balls, with a little steam rising; to its left a stack of empty paper trays shaped like small boats; to its right, at about 72% of the width, an old hand-cranked ice shaver with a glass bowl of white shaved ice beneath it, and three plain bottles of coloured syrup. Above hangs a plain striped cloth awning, the same kind as in the attached street, with four plain glowing paper lanterns under its edge. Behind the counter, a dark cloth and soft, blurred lights. The space behind the counter on the right and in front of it on the left is open so characters can stand there without hiding the iron plate. No people. The awning, the lanterns, the bottles and the trays are completely blank. No price cards, no signs. No text anywhere."
     },
     {
       "id": "ja.panel.festival.1",
@@ -539,8 +570,13 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.festival.png",
+        "inbox/ja.bg.room.png"
+      ],
+      "prompt": "A wide panel on a grassy river bank at night, just after the end of a fireworks show: a dark river behind, the small warm lights of the festival from the attached street far off on the other side, and in the sky only a few thin, fading trails of the last firework, low down and near the centre. Akari (right, from her sheet, face, hair and build unchanged, standing at about 72% of the width) wears a light summer yukata with a simple pattern of small flowers, closed with the left side over the right, and a plain sash; her hands are clasped in front of her and she looks up at the sky with a delighted smile. Yōta (left, from his sheet, standing at about 30% of the width, about one and a half metres from her) wears a plain dark yukata that is too short for him, ending well above his ankles and pulled crooked, also closed left over right; his hair stands on end, there are two small scratches on his cheek, and he stares straight ahead with wide, exhausted eyes. On top of his head clings the small, slim, pure white cat with no collar from the attached bedroom background, fur puffed up, ears flat, all four paws gripping his hair: this cat is the joke of the panel and must be easy to read at a glance. Use the bedroom only for the cat, not for the setting. Both people are shown from just above the feet up. Leave the top 38% of the panel, at least on the far left and the far right, as plain dark sky for speech bubbles, with both heads and the cat below that line. No speech bubbles, no text, no sound effects, no signs with writing."
     },
     {
       "id": "ja.panel.family.1",
@@ -549,8 +585,12 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.cafe.png"
+      ],
+      "prompt": "A wide panel at a table in the café from the attached background, in the afternoon. Yōta (right, from his sheet, sitting at about 78% of the width) beams with pride and holds up a large framed family photograph in both hands, its picture side turned towards the viewer, so that it fills the space in the middle between the two characters, from about 38% to 64% of the width. The photograph shows six people standing close together in two rows, and all six have exactly the same wild hair as Yōta and exactly the same wide, toothy grin: at the back a sturdy father, a mother and two tall sons of about twenty; in front Yōta himself in his school uniform and a daughter of nine holding a football. This row of identical grins is the joke of the panel, so the photograph must be large, sharp and easy to read at a glance. Akari (left, from her sheet, sitting at about 22% of the width) leans towards the photograph, one finger raised to her chin, eyebrows drawn together, her eyes on the faces in it, quite lost. Yōta and Akari are shown from the waist up. Leave the top 38% of the panel above both characters as plain, empty café wall for speech bubbles, with both heads and the photograph below that line. The menu board and every cup are blank. No speech bubbles, no text, no sound effects, no signs with writing."
     },
     {
       "id": "ja.bg.kitchen",
@@ -559,8 +599,12 @@
       "kind": "background",
       "style": "bg",
       "aspect": "16:9",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "refs/style-anchor.png",
+        "inbox/ja.bg.cafe.png",
+        "inbox/ja.bg.room.png"
+      ],
+      "prompt": "Background art: the small, tidy kitchen behind the café in the attached café background, in the same warm wood and cream colours and the same soft afternoon light. Along the back wall, a steel worktop with a round bowl of eggs, a wooden chopping board with a carrot and an onion on it, and two identical white lidded jars with no labels; next to it a gas hob with one frying pan and one saucepan; pans and ladles hanging from hooks above; a sink with a tap under a small window on the right. On the left of the back wall, a half-open wooden door through which a little of the café can be seen. On the floor in front of that door, at about 40% of the width from the left edge and fairly close to the viewer, sits the same small, slim, pure white cat with no collar as in the attached bedroom background, looking calmly at the viewer as if it has no intention of moving; it is small but clearly visible, and nothing stands in front of it. Use the bedroom only for the cat, not for the setting. Camera at standing eye level, horizon at about 45% of the height, the floor at the far left, in the centre and at the far right left open so characters can stand there without hiding the cat. No people. No labels, no calendar, no notes on the wall. No text anywhere."
     },
     {
       "id": "ja.panel.class.1",
@@ -569,8 +613,12 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.classroom.png"
+      ],
+      "prompt": "A wide panel in the classroom from the attached background, during quiet study time. Yōta (right, from his sheet) sits bolt upright at his desk, caught out: eyes wide, a sweat drop on his temple, a stiff grin. With both hands he holds a large textbook with a blank cover standing on its end in front of him like a screen. Behind the textbook, open flat on his desk and clearly visible to the viewer, lies a cookery book: its two pages show only pictures, a big omelette on a plate, eggs and a frying pan, with no writing at all. Akari (left, from her sheet) sits at the next desk, about one metre away, leaning over sideways to see behind the textbook, her eyes on the pictures of food, one eyebrow raised, more concerned than cross. The cookery book must be easy to read at a glance, between the two of them. Both are shown from the waist up. Leave the top 38% of the panel above both characters as plain empty wall for speech bubbles, with both heads below that line. The blackboard and every cover are blank. No speech bubbles, no text, no sound effects."
     },
     {
       "id": "ja.panel.street.1",
@@ -579,8 +627,11 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png"
+      ],
+      "prompt": "A wide panel at a T-junction in a quiet Japanese residential street in the afternoon: the road runs away from the viewer and ends at a plain garden wall, where it turns both left and right; low walls, a telephone pole, a small round traffic mirror on a post. Akari (right, in the foreground, from her sheet) is seen from behind at three-quarters, from the waist up, standing at about 72% of the width; her right arm is stretched out, pointing firmly to the RIGHT edge of the panel, and her face, half turned, is just beginning to look worried. Yōta (left, a few metres further on, from his sheet, shown full length, standing at about 28% of the width) strides cheerfully round the corner to the LEFT, a folded shopping bag over one arm, looking back at her over his shoulder with a big confident smile and one hand raised in a wave, a few short speed lines behind him. It must be clear at a glance that she points right and he is going left: this is the joke of the panel. Leave the top 38% of the panel, across its whole width, as plain empty sky for speech bubbles, with both heads, the arm and the mirror below that line. No speech bubbles, no text, no arrows, no sound effects, no street signs, no signs with writing."
     },
     {
       "id": "ja.panel.cook.1",
@@ -589,8 +640,13 @@
       "kind": "panel",
       "style": "manga",
       "aspect": "4:3",
-      "attach": [],
-      "prompt": ""
+      "attach": [
+        "inbox/ja.sheet.akari.png",
+        "inbox/ja.sheet.yota.png",
+        "inbox/ja.bg.cafe.png",
+        "inbox/ja.bg.kitchen.png"
+      ],
+      "prompt": "A wide panel at a small table in the café from the attached café background, in the early evening. Yōta (right, from his sheet, with a plain apron over his hoodie, a small sticking plaster on one finger and a smudge of flour on his cheek) stands beside the table with both arms held out in triumph towards the food, beaming. Akari (left, from her sheet) sits at the table, frozen, the spoon still in her mouth, her eyes wide and a small sweat drop on her temple, trying hard to stay polite; she is looking at two identical white lidded jars with no labels, the same jars as in the attached kitchen background, which stand side by side next to her plate. On the plate, a big smooth omelette over rice with one spoonful missing. Between them, on a chair at the back of the table, sits the same small, slim, pure white cat with no collar as in the kitchen background, looking at the plate. The plate and the two identical jars must be easy to read at a glance, in the middle of the panel. Both people are shown from the knees up, or as far as the table allows. Leave the top 38% of the panel above both characters as plain empty wall for speech bubbles, with both heads below that line. No speech bubbles, no text, no ketchup writing, no sound effects, no menu with writing."
     }
   ]
 }

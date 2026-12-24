@@ -39,7 +39,8 @@ record of what was asked for and decided. **What is left:**
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
 2. **Study space content for the Christmas holiday** (decided by the user on
    24 December 2026), and nothing else for the spaces:
-   - **Japanese:** the rest of Stage 1, F3 to F6 (5.5).
+   - **Japanese:** the rest of Stage 1, F3 to F6 (5.5): written and checked on
+     `feat/ja-f3-f6` (24 December 2026); sixteen pictures and the voices to come.
    - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
      Construction stage (5.7).
    - **Code:** done. The core bank ([code-plan.md](code-plan.md) §6) reached its

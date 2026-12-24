@@ -210,9 +210,13 @@ by the character (`j:本`), grammar by a slug (`g:kosoa`). Data:
 | **F5** | Describing | 5.1 It was good · 5.2 It was lively · 5.3 I like it · 5.4 Three, please · 5.5 My family · 5.6 The best one | adjectives past and negative, とても・あまり, が好き・上手, つ, 個・枚・本, 人 (にん), います for family, より・いちばん | the summer festival, a shop |
 | **F6** | The て-form | 6.1 Please eat · 6.2 Please write it here · 6.3 And then · 6.4 What are you doing? · 6.5 May I? · 6.6 A simple recipe | て-form of every group, てください, 〜て、〜て, ています, てもいいですか・ちょっと…, てから, まず・つぎに・さいごに | the classroom, the kitchen |
 
-F1 counts 57 words, 11 kanji and 17 grammar points; F3 to F6 aim at about 60 words, 15 to 18 kanji
-and 15 to 18 grammar points each, so Stage 1 closes near 350 words and 95 kanji: below the
-table's 800 and 120, which reviews of your own mined lines and Stage 2 make up.
+As written (24 December 2026), Stage 1 teaches 388 words, 128 kanji and 115 grammar points: F1 66,
+20 and 16; F2 54, 23 and 16; F3 65, 23 and 19; F4 67, 22 and 20; F5 74, 21 and 21; F6 62, 19 and 23.
+The kanji reach the table's 120; the words stay below its 800, which reviews of your own mined
+lines and Stage 2 make up. **F3 to F6 wait for their pictures** (batches 9 to 12 of
+`art-source/ja/manifest.json`, sixteen; ja.bg.room first, since others attach it for the cat) **and
+their voices** (`tools/bake_ja_audio.mjs`): until then a page shows "Picture to come" and speaks with
+the browser's voice. A unit leaves smoke82's `WRITTEN_FIRST` when both are in.
 
 **The syllabus of F3 to F6** (24 December 2026). A word is taught once, in the lesson named here;
 a later unit may use it freely. The writer may add a word a lesson needs, never move one. A word
