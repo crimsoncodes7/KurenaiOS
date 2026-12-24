@@ -661,4 +661,883 @@ class Sailing(int capacity)
           hint: "A refused party is not in the dictionary, so releasing it frees nothing." };
       } }
   } });
+
+  /* ================================================================
+     D4.8 Repositories: where data lives
+     ================================================================ */
+  /* the sailing the stores keep: the same one in every listing of D4.8 */
+  var SAILING = C`class Sailing(string code, int capacity, IEnumerable<int>? held = null)
+{
+    private readonly List<int> parties = [.. held ?? []];
+    public string Code { get; } = code;
+    public int Capacity { get; } = capacity;
+    public IReadOnlyList<int> Parties => [.. parties];
+    public int Free => Capacity - parties.Sum();
+
+    public bool Hold(int places)
+    {
+        if (places > Free) return false;
+        parties.Add(places);
+        return true;
+    }
+}`;
+  K.add({ concepts: {
+    "store-interface": { name: "Storage behind an interface", lesson: "D4.8", about: "find, change, save, in the domain's own words" },
+    "store-mapping": { name: "Rows and objects", lesson: "D4.8", about: "a plain row for the file, checked as it becomes a domain object again" },
+    "store-fakes": { name: "A stand-in that behaves", lesson: "D4.8", about: "it keeps copies and passes the same checks as the real store" },
+    "save-conflicts": { name: "Two people, one record", lesson: "D4.8", about: "a version number refuses a save made from an old copy" }
+  } });
+  lesson("D4.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "D4.7's sailing knows its rule. It also has to be there tomorrow, so somebody must write it down.",
+        "The first version usually does both jobs in one method. Look for the ferry's rule in here."
+      ] },
+      run("mixed", "one line is the rule; the rest is about a text file", C`File.WriteAllText("sailings.txt", "N0915 10 6\nS1830 4 0\n");
+Console.WriteLine(Hold("N0915", 3));
+Console.WriteLine(Hold("N0915", 3));
+Console.Write(File.ReadAllText("sailings.txt"));
+
+static bool Hold(string code, int places)
+{
+    string[] lines = File.ReadAllLines("sailings.txt");
+    for (int i = 0; i < lines.Length; i++)
+    {
+        string[] p = lines[i].Split(' ');
+        if (p[0] != code) continue;
+        int capacity = int.Parse(p[1]), taken = int.Parse(p[2]);
+        if (taken + places > capacity) return false;
+        lines[i] = $"{code} {capacity} {taken + places}";
+        File.WriteAllLines("sailings.txt", lines);
+        return true;
+    }
+    return false;
+}`),
+      { ul: [
+        "To test the rule you need a file. To move to a database you must rewrite the rule. To add *cancel* you copy the whole loop.",
+        "T1.11 put SQL behind an interface, and 10.5 used a stand-in for a test. This lesson is about doing that **well**: what belongs in the interface, how rows become objects, and what a stand-in must get right."
+      ] },
+      page("Core idea"),
+      { callout: { t: "def", h: "Repository", body: ["An object that acts like a **collection of domain objects**. You ask it for one, change it, and give it back. How and where it is kept is its own business."] } },
+      run("desk", "find it, ask it, save it", C`var sailings = new SailingsInMemory();
+sailings.Save(new Sailing("N0915", 10));
+var desk = new Desk(sailings);
+Console.WriteLine(desk.Hold("N0915", 6));
+Console.WriteLine(desk.Hold("N0915", 5));
+Console.WriteLine(desk.Hold("N0800", 1));
+
+class Desk(ISailings sailings)
+{
+    public string Hold(string code, int places)
+    {
+        if (sailings.Find(code) is not { } sailing) return "no such sailing";
+        if (!sailing.Hold(places)) return $"only {sailing.Free} left";
+        sailings.Save(sailing);
+        return $"held, {sailing.Free} left";
+    }
+}
+
+interface ISailings
+{
+    Sailing? Find(string code);
+    void Save(Sailing sailing);
+}
+
+class SailingsInMemory : ISailings
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.GetValueOrDefault(code);
+    public void Save(Sailing sailing) => all[sailing.Code] = sailing;
+}
+
+${SAILING}`),
+      { ul: [
+        "`Desk` reads like the job: **find** the sailing, **ask** it, **save** it. The rule stayed in `Sailing`.",
+        "`ISailings` speaks of sailings. It has no path, no line and no SQL, so any kind of storage can stand behind it.",
+        "`Find` returns null for *there is none*, because that is ordinary. The `?` says so, and the caller must deal with it."
+      ] },
+      run("swap", "the same desk over a file; not one line of Desk changed", C`File.WriteAllText("sailings.txt", "N0915|10|6\nS1830|4|\n");
+var sailings = new SailingsInFile("sailings.txt");
+Console.WriteLine(new Desk(sailings).Hold("N0915", 3));
+Console.WriteLine(new Desk(sailings).Hold("S1830", 4));
+Console.Write(File.ReadAllText("sailings.txt"));
+
+class Desk(ISailings sailings)
+{
+    public string Hold(string code, int places)
+    {
+        if (sailings.Find(code) is not { } sailing) return "no such sailing";
+        if (!sailing.Hold(places)) return $"only {sailing.Free} left";
+        sailings.Save(sailing);
+        return $"held, {sailing.Free} left";
+    }
+}
+
+interface ISailings { Sailing? Find(string code); void Save(Sailing sailing); }
+
+class SailingsInFile(string path) : ISailings
+{
+    public Sailing? Find(string code) => Load().Find(s => s.Code == code);
+
+    public void Save(Sailing sailing)
+    {
+        var all = Load();
+        all.RemoveAll(s => s.Code == sailing.Code);
+        all.Add(sailing);
+        File.WriteAllLines(path, all.OrderBy(s => s.Code, StringComparer.Ordinal)
+            .Select(s => $"{s.Code}|{s.Capacity}|{string.Join(",", s.Parties)}"));
+    }
+
+    private List<Sailing> Load() => File.ReadAllLines(path).Select(line =>
+    {
+        string[] p = line.Split('|');
+        return new Sailing(p[0], int.Parse(p[1]), p[2].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse));
+    }).ToList();
+}
+
+${SAILING}`),
+      page("Rules"),
+      { h: "What belongs in the interface" },
+      { table: { head: ["Write", "Not", "Because"], rows: [
+        ["`Sailing? Find(string code)`", "`Sailing? Find(string sql)`", "SQL is how, and the desk should not know it"],
+        ["`WithRoomFor(int places)`", "`IQueryable<Sailing> All()`", "a query handed out lets every caller depend on what this store can translate"],
+        ["`Save(Sailing sailing)`", "`UpdateTaken(string code, int n)`", "a change made in the store goes round the sailing's rule"],
+        ["one store for each **root** (D4.7)", "a store for parties too", "a party is saved with its sailing, or the rule has a second door"]
+      ] } },
+      { h: "Rows are not domain objects" },
+      "A file wants something flat with everything public. The domain wants private constructors and rules. Do not bend one to suit the other: use a plain **row** type, and translate at the border.",
+      run("rows", "a row out, a row in, and a check on the way back", C`using System.Text.Json;
+
+var before = new Sailing("N0915", 10, [4, 3]);
+string json = JsonSerializer.Serialize(Row.From(before));
+Console.WriteLine(json);
+Console.WriteLine($"{JsonSerializer.Deserialize<Row>(json)!.ToSailing().Free} free");
+
+try { JsonSerializer.Deserialize<Row>("{\"Code\":\"S1830\",\"Capacity\":4,\"Parties\":[3,3]}")!.ToSailing(); }
+catch (InvalidDataException e) { Console.WriteLine(e.Message); }
+
+record Row(string Code, int Capacity, int[] Parties)
+{
+    public static Row From(Sailing s) => new(s.Code, s.Capacity, [.. s.Parties]);
+
+    public Sailing ToSailing() => Parties.Sum() <= Capacity
+        ? new Sailing(Code, Capacity, Parties)
+        : throw new InvalidDataException($"{Code}: {Parties.Sum()} people stored for {Capacity} places");
+}
+
+${SAILING}`),
+      { ul: [
+        "`Row` has no behaviour. When the file's format must change, `Row` and its two methods change, and `Sailing` does not.",
+        "Files get edited by hand and written by older versions. A stored row that breaks a rule is **damaged data**: say which row, and stop."
+      ] },
+      page("Variations"),
+      { h: "Ask the store a question" },
+      "The store can often answer without waking every object. So the **question** belongs in the interface, not a loop outside it.",
+      run("questions", "both answers are right; count the objects made", C`var store = new Sailings(["N0915|10|9", "N1200|10|2", "S1000|40|40", "S1830|4|4"]);
+
+var slow = store.All().Where(s => s.Free >= 5).Select(s => s.Code).ToList();
+Console.WriteLine($"{string.Join(" ", slow)}: {store.Made} sailings made");
+
+store.Made = 0;
+var quick = store.WithRoomFor(5).Select(s => s.Code).ToList();
+Console.WriteLine($"{string.Join(" ", quick)}: {store.Made} sailing made");
+
+class Sailings(string[] rows)
+{
+    public int Made;
+    public List<Sailing> All() => rows.Select(Make).ToList();
+    public List<Sailing> WithRoomFor(int places) =>
+        rows.Where(r => r.Split('|') is [_, var cap, var taken] && int.Parse(cap) - int.Parse(taken) >= places).Select(Make).ToList();
+
+    private Sailing Make(string row)
+    {
+        Made++;
+        string[] p = row.Split('|');
+        return new Sailing(p[0], int.Parse(p[1]), int.Parse(p[2]));
+    }
+}
+record Sailing(string Code, int Capacity, int Taken) { public int Free => Capacity - Taken; }`),
+      { ul: [ "Over a database, `WithRoomFor` becomes a `WHERE`, and four thousand rows never leave the disk (T1.17). The price: the test for *room* now stands in two places, so give it a test of its own." ] },
+      { h: "A stand-in that behaves" },
+      "The in-memory store above has a flaw. It hands out **its own object**, so a change shows up even if nobody saves. A test over it passes, and the real program loses bookings.",
+      run("copies", "this desk forgets to save; only the second store notices", C`foreach (ISailings store in new ISailings[] { new Sharing(), new Copying() })
+{
+    store.Save(new Sailing("N0915", 10));
+    store.Find("N0915")!.Hold(6);                 // no Save
+    Console.WriteLine($"{store.GetType().Name}: {store.Find("N0915")!.Free} free");
+}
+
+interface ISailings { Sailing? Find(string code); void Save(Sailing sailing); }
+
+class Sharing : ISailings
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.GetValueOrDefault(code);
+    public void Save(Sailing sailing) => all[sailing.Code] = sailing;
+}
+
+class Copying : ISailings
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.TryGetValue(code, out var s) ? Copy(s) : null;
+    public void Save(Sailing sailing) => all[sailing.Code] = Copy(sailing);
+    private static Sailing Copy(Sailing s) => new(s.Code, s.Capacity, s.Parties);
+}
+
+${SAILING}`),
+      { h: "One contract for every store" },
+      "How do you know that a stand-in and the real store agree? Write the promises down once, as checks that take **any** store, and run them on each.",
+      run("contract", "two stores, the same four promises", C`(string Promise, Func<ISailings, bool> Holds)[] contract =
+[
+    ("an unknown code gives null", s => s.Find("X") is null),
+    ("what was saved is found", s => { s.Save(new("A", 5)); return s.Find("A")?.Free == 5; }),
+    ("saving again replaces", s => { s.Save(new("A", 5)); s.Save(new("A", 7)); return s.Find("A")?.Free == 7; }),
+    ("a change waits for Save", s => { s.Save(new("A", 5)); s.Find("A")!.Hold(2); return s.Find("A")?.Free == 5; })
+];
+
+foreach (var (name, make) in new (string, Func<ISailings>)[] { ("Sharing", () => new Sharing()), ("Copying", () => new Copying()) })
+    foreach (var (promise, holds) in contract)
+        Console.WriteLine($"{name}: {(holds(make()) ? "kept  " : "BROKEN")} {promise}");
+
+interface ISailings { Sailing? Find(string code); void Save(Sailing sailing); }
+
+class Sharing : ISailings
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.GetValueOrDefault(code);
+    public void Save(Sailing sailing) => all[sailing.Code] = sailing;
+}
+
+class Copying : ISailings
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.TryGetValue(code, out var s) ? Copy(s) : null;
+    public void Save(Sailing sailing) => all[sailing.Code] = Copy(sailing);
+    private static Sailing Copy(Sailing s) => new(s.Code, s.Capacity, s.Parties);
+}
+
+${SAILING}`),
+      "In xUnit (10.2) the promises go in an abstract class, and each store gets a class of one line. xUnit runs the inherited facts once for each.",
+      cs("one set of tests, one small class for each store", C`public abstract class SailingsContract
+{
+    protected abstract ISailings Make();
+
+    [Fact]
+    public void An_unknown_code_gives_null() => Assert.Null(Make().Find("X"));
+
+    [Fact]
+    public void A_change_waits_for_Save()
+    {
+        ISailings store = Make();
+        store.Save(new Sailing("A", 5));
+        store.Find("A")!.Hold(2);
+        Assert.Equal(5, store.Find("A")!.Free);
+    }
+}
+
+public class InMemoryStore : SailingsContract { protected override ISailings Make() => new Copying(); }
+public class FileStore : SailingsContract { protected override ISailings Make() => new SailingsInFile(Path.GetTempFileName()); }`),
+      txt("the same tests with Sharing added: it is caught (times left out)", C`  Passed InMemoryStore.An_unknown_code_gives_null
+  Passed InMemoryStore.A_change_waits_for_Save
+  Passed FileStore.An_unknown_code_gives_null
+  Passed FileStore.A_change_waits_for_Save
+  Passed SharingStore.An_unknown_code_gives_null
+  Failed SharingStore.A_change_waits_for_Save
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 5
+Actual:   3`),
+      { h: "Two people, one record" },
+      "Ada and Kai open the same sailing. Both see 10 places free. Ada saves 6 and Kai saves 7. If the last save simply wins, Ada's party has vanished: this is a **lost update**.",
+      run("versions", "the second save was made from an old copy, so it is refused", C`var store = new Sailings();
+store.Save(new Sailing("N0915", 10, 0, 0));
+
+var ada = store.Find("N0915");
+var kai = store.Find("N0915");
+Console.WriteLine($"Ada: {store.Save(ada with { Taken = ada.Taken + 6 })}");
+Console.WriteLine($"Kai: {store.Save(kai with { Taken = kai.Taken + 7 })}");
+
+var fresh = store.Find("N0915");
+Console.WriteLine($"Kai looks again: {fresh.Capacity - fresh.Taken} free (version {fresh.Version})");
+
+record Sailing(string Code, int Capacity, int Taken, int Version);
+
+class Sailings
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing Find(string code) => all[code];
+
+    public bool Save(Sailing s)
+    {
+        int now = all.TryGetValue(s.Code, out var kept) ? kept.Version : 0;
+        if (s.Version != now) return false;            // somebody saved since you looked
+        all[s.Code] = s with { Version = now + 1 };
+        return true;
+    }
+}`),
+      { ul: [
+        "Each save raises the **version**. A save must bring the version it read, and an old one is refused.",
+        "This is **optimistic concurrency**: nobody waits, and a clash is found at the end. Then look again, decide again, and save again.",
+        "In a database the test and the change are one statement: `UPDATE … SET version = 5 WHERE code = 'N0915' AND version = 4`. No row changed means a clash. EF Core can do this for you, and throws `DbUpdateConcurrencyException`."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "If the program stops halfway through writing the file, you are left with half a file. So write a **new** file, then rename it over the old one. On the usual file systems a rename on the same disk is one step, so a reader finds the old file or the new one, never half of one. (That is the file system's doing; .NET does not promise it.)",
+        "That care belongs inside the store. The desk calls `Save` and never hears of it."
+      ] },
+      run("safe", "the old file stays whole until the new one is ready", C`File.WriteAllText("sailings.txt", "N0915|10|6\n");
+Save("sailings.txt", ["N0915|10|9", "S1830|4|0"]);
+Console.Write(File.ReadAllText("sailings.txt"));
+Console.WriteLine(File.Exists("sailings.txt.new") ? "left behind" : "nothing left behind");
+
+static void Save(string path, string[] rows)
+{
+    File.WriteAllLines(path + ".new", rows);
+    File.Move(path + ".new", path, overwrite: true);
+}`),
+      page("Pitfalls"),
+      { h: "The interface grew, a store did not — CS0535" },
+      run("pit-member", "every store must keep every promise", C`ISailings store = new InMemory();
+Console.WriteLine(store.WithRoomFor(2).Count);
+
+interface ISailings
+{
+    string? Find(string code);
+    List<string> WithRoomFor(int places);
+}
+class InMemory : ISailings
+{
+    public string? Find(string code) => null;
+}`),
+      "*'InMemory' does not implement interface member 'ISailings.WithRoomFor(int)'*. Each method you add is work for every store, stand-ins included. That is a good reason to keep the interface small.",
+      { h: "Null was promised, an exception came — KeyNotFoundException" },
+      run("pit-key", "the signature says string?, the indexer throws", C`ISailings store = new InMemory();
+Console.WriteLine(store.Find("X") ?? "none");
+
+interface ISailings { string? Find(string code); }
+class InMemory : ISailings
+{
+    private readonly Dictionary<string, string> all = new();
+    public string? Find(string code) => all[code];
+}`),
+      "The types fit and the promise is broken (10.9, the L of SOLID). A contract test finds it at once. Use `GetValueOrDefault`.",
+      { h: "Reading straight into the domain type — NotSupportedException" },
+      run("pit-json", "a private constructor keeps the serializer out too", C`using System.Text.Json;
+
+Console.WriteLine(JsonSerializer.Deserialize<Places>("{\"Count\":4}"));
+
+sealed record Places
+{
+    public int Count { get; }
+    private Places(int count) => Count = count;
+    public static Places Of(int count) => new(count);
+}`),
+      "Do not make the constructor public to please the serializer. Read a row, and turn it into a `Places` through `Of`.",
+      { h: "Two saves, and a failure in between" },
+      run("pit-two", "a party moved off one ferry and never onto the other", C`var store = new Store { ["N0915"] = 6, ["S1830"] = 0 };
+try
+{
+    store.Save("N0915", store["N0915"] - 6);
+    store.Save("S1830", store["S1830"] + 6);
+}
+catch (IOException) { Console.WriteLine("the disk is full"); }
+Console.WriteLine($"N0915 has {store["N0915"]}, S1830 has {store["S1830"]}");
+
+class Store : Dictionary<string, int>
+{
+    private int saves;
+    public void Save(string code, int taken)
+    {
+        if (++saves == 2) throw new IOException();
+        this[code] = taken;
+    }
+}`),
+      "Changes that belong together need **one** save: a method that takes both sailings and writes them in one transaction (T1.11). A thing that collects changes and writes them all at once is called a **unit of work**. EF's `DbContext` is one.",
+      page("Choosing"),
+      { table: { head: ["Situation", "Do"], rows: [
+        ["a script that reads one file and prints an answer", "read the file. No interface"],
+        ["rules worth testing, and storage of your own", "a repository for each root"],
+        ["EF Core, in a small app", "use the `DbContext` directly. A `DbSet` already acts like a collection, and `SaveChanges` is one save"],
+        ["EF Core, and rules you want to test without it", "a small interface in the domain's words, with EF behind it"],
+        ["an `IRepository<T>` with the same five methods for everything", "seldom. It promises a delete that a ticket office must never do, and has no room for real questions"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 10.5 fakes; 10.9 the desk owns the interface it needs; T1.11 and T1.16 the same over SQL and EF Core.",
+        "**Next:** D4.10 shows which side of the border the interface belongs to; D5.7 runs a contract against a real database.",
+        "**Patterns:** a store that remembers its last answers is a decorator (D4.4) round another store."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Start with `Find` and `Save`. Add a question when a feature asks it.",
+        "Load a root, change it, save it: one root for each action if you can.",
+        "Make a stand-in as strict as the real store. A kind one hides bugs.",
+        "Keep the translation in one place, with a test that goes out and back."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A store for the ferry's log book*, *A desk that works on copies* and *Two clerks at one desk*." ] },
+      page("Quick reference"),
+      run("qr", "the interface, a strict stand-in, and its use", C`IPrices prices = new PricesInMemory();
+prices.Save(new Price("car", 2400));
+if (prices.Find("car") is { } p) prices.Save(p with { Pence = p.Pence + 100 });
+Console.WriteLine($"{prices.Find("car")?.Pence} {prices.Find("bus") is null}");
+
+interface IPrices { Price? Find(string what); void Save(Price price); }
+record Price(string What, int Pence);
+class PricesInMemory : IPrices
+{
+    private readonly Dictionary<string, Price> all = new();
+    public Price? Find(string what) => all.GetValueOrDefault(what);
+    public void Save(Price price) => all[price.What] = price;
+}`),
+      { ul: [
+        "Find, change, save. The rule stays in the object.",
+        "The interface speaks the domain's words: no path, no SQL, no `IQueryable`.",
+        "Row out, row in, checked on the way back.",
+        "Stand-ins keep **copies**, unless the object can never change, as here.",
+        "A version number turns a lost update into a refusal."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0535", "a store lacks a method of its interface", "Pitfalls"],
+        ["KeyNotFoundException", "a `Find` that throws where it promised null", "Pitfalls"],
+        ["NotSupportedException", "the serializer cannot build a domain type", "Pitfalls"],
+        ["InvalidDataException", "a stored row breaks a rule", "Rules"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var store = new Store();
+store.Save(new Box { Id = 1, Count = 5 });
+var box = store.Find(1)!;
+box.Count = 8;
+Console.Write(store.Find(1)!.Count + " ");
+store.Save(box);
+box.Count = 9;
+Console.WriteLine(store.Find(1)!.Count);
+
+class Box { public int Id; public int Count; }
+class Store
+{
+    private readonly Dictionary<int, Box> all = new();
+    public Box? Find(int id) => all.TryGetValue(id, out var b) ? new Box { Id = b.Id, Count = b.Count } : null;
+    public void Save(Box b) => all[b.Id] = new Box { Id = b.Id, Count = b.Count };
+}`, why: "The store copies on the way in and on the way out. The 8 counts only after Save, and the 9 is never saved.", concepts: ["store-fakes"] },
+        { id: "p2", src: C`var store = new Store();
+var a = store.Find();
+var b = store.Find();
+Console.Write(store.Save(a with { Text = "red" }) + " ");
+Console.Write(store.Save(b with { Text = "blue" }) + " ");
+b = store.Find();
+Console.Write(store.Save(b with { Text = "green" }) + " ");
+Console.WriteLine($"{store.Find().Text} {store.Find().Version}");
+
+record Page(string Text, int Version);
+class Store
+{
+    private Page kept = new("white", 1);
+    public Page Find() => kept;
+    public bool Save(Page p)
+    {
+        if (p.Version != kept.Version) return false;
+        kept = p with { Version = p.Version + 1 };
+        return true;
+    }
+}`, why: "blue brings version 1, but red made it 2, so blue is refused. After looking again, green brings 2 and is saved as 3.", concepts: ["save-conflicts"] },
+        { id: "p3", src: C`Console.WriteLine(Row.Read("S1830|4|3,1"));
+Console.WriteLine(Row.Read("S1830|4|"));
+
+record Row(string Code, int Capacity, int Taken)
+{
+    public static Row Read(string line)
+    {
+        string[] p = line.Split('|');
+        return new(p[0], int.Parse(p[1]), p[2].Split(',', StringSplitOptions.RemoveEmptyEntries).Sum(int.Parse));
+    }
+}`, why: "The parties 3 and 1 add up to 4. An empty last part has no entries, and their sum is 0.", concepts: ["store-mapping"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that Desk works with any store.", src: C`Console.WriteLine(new Desk(new OneFerry()).Room("N0915"));
+
+class Desk(@@ sailings) { public string Room(string code) => sailings.Free(code)?.ToString() ?? "unknown"; }
+interface ISailings { int? Free(string code); }
+class OneFerry : ISailings { public int? Free(string code) => code == "N0915" ? 4 : null; }`, out: "4", answer: "ISailings", concepts: ["store-interface"] },
+        { id: "f2", q: "Fill the gap so that a save made from an old copy is refused.", src: C`var store = new Store();
+var mine = store.Now;
+Console.Write(store.Save(new("first", mine.Version)));
+Console.WriteLine(" " + store.Save(new("second", mine.Version)));
+
+record Note(string Text, int Version);
+class Store
+{
+    public Note Now { get; private set; } = new("", 0);
+    public bool Save(Note n)
+    {
+        if (@@) return false;
+        Now = n with { Version = n.Version + 1 };
+        return true;
+    }
+}`, out: "True False", answer: "n.Version != Now.Version", concepts: ["save-conflicts"] }
+      ],
+      bug: [
+        { id: "b1", q: "Find promises null when there is no such sailing. It should print: none.", src: C`IStore store = new InMemory();
+Console.WriteLine(store.Find("N0800") ?? "none");
+
+interface IStore { string? Find(string code); }
+class InMemory : IStore
+{
+    private readonly List<string> codes = ["N0915", "S1830"];
+    public string? Find(string code) => codes.First(c => c == code);
+}`, out: "none", fixedText: "prints none", why: "First throws when nothing matches. FirstOrDefault gives null, which is what the interface promises.", concepts: ["store-interface", "store-fakes"] },
+        { id: "b2", q: "A name with the separator in it must survive the trip: it should print Smith|Lee 4.", src: C`string line = Write("Smith|Lee", 4);
+var (name, places) = Read(line);
+Console.WriteLine($"{name} {places}");
+
+static string Write(string name, int places) => $"{name}|{places}";
+static (string, int) Read(string line)
+{
+    string[] p = line.Split('|');
+    return (p[0], int.Parse(p[1]));
+}`, out: "Smith|Lee 4", fixedText: "prints Smith|Lee 4", why: "The name brings its own separator. Escape it, cut at the last | (LastIndexOf), or use a real format such as JSON.", concepts: ["store-mapping"] }
+      ]
+    },
+    flashcards: [
+      ["What is a repository?", "An object that acts like a collection of domain objects and hides how and where they are kept."],
+      ["What are the three steps of an action over a repository?", "Find the root, ask it to change, save it. The rule stays in the root."],
+      ["Why should a repository not return IQueryable?", "Every caller could then depend on what this particular store can translate, and storage leaks out."],
+      ["Which objects get a repository?", "One for each aggregate root. The parts are loaded and saved with it."],
+      ["Why use a separate row type for storage?", "The file's format and the domain's rules can change apart, and a row is checked as it comes back."],
+      ["What is wrong with a fake store that hands out its own object?", "A change shows without a save, so a forgotten Save passes the tests."],
+      ["What is a contract test for a store?", "One set of checks run against every implementation, so the fake and the real one keep the same promises."],
+      ["What is a lost update?", "Two people read the same record, both save, and the second save silently wipes out the first."],
+      ["How does optimistic concurrency find a clash?", "Each save brings the version it read. If the stored version has moved on, the save is refused."],
+      ["What is a unit of work?", "Something that collects changes and saves them all together or not at all, such as EF's DbContext."]
+    ],
+    quiz: [
+      { q: "Which method belongs in `ISailings`?", opts: ["`Sailing? Find(string code)`", "`void Execute(string sql)`", "`string Path { get; }`", "`IQueryable<Sailing> All()`"], ans: 0, why: "It asks for a sailing in the domain's words. The others tell the desk how sailings are stored." },
+      { q: "All tests pass over the in-memory store, yet the real program forgets bookings. What is the likeliest cause?", opts: ["the memory store is quicker than a disk", "the memory store hands out its own objects", "the real store writes its rows as JSON", "the tests run in parallel, one per core"], ans: 1, why: "A change to a shared object looks saved. The real store reads a fresh copy, so a missing Save shows only there." },
+      { q: "Two clerks load version 4 of a sailing. The first saves. What happens to the second clerk's save?", opts: ["it wins, because it is later", "it waits for the first clerk", "both changes are added together", "it is refused, and she must look again"], ans: 3, why: "The stored version is now 5, and her save still says 4. She reads the new state and decides again." },
+      { q: "A stored row says 6 people on a boat for 4. What should the store do as it reads the row?", opts: ["quietly set the number to 4", "skip the row and carry on", "refuse it and name the row", "load it, since it was saved"], ans: 2, why: "Damaged data must be seen by somebody. Fixing or skipping it hides the damage and may lose real bookings." },
+      { q: "A small app uses EF Core and has hardly any rules. Should you wrap the DbContext in repositories?", opts: ["Yes, EF cannot be used without them", "Usually not: DbSet and SaveChanges do that job", "Yes, it makes the queries run faster", "Only when the database is SQLite"], ans: 1, why: "A wrapper would repeat what EF already offers. It earns its place when there are rules to test apart from EF." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.8-log": { lesson: "D4.8", title: "A store for the ferry's log book", tier: "core", minutes: 30, concepts: ["store-interface", "store-mapping"],
+      statement: ["Write `LogStore`, an `ITrips` over the text in the starter's `book` list. Each row is `CODE;CREW;N,N,N`: a trip, its crew and the size of each party. A trip may have no parties.", "`Find` gives a `Trip` or null. `Save` replaces the row of a trip that is there, in its place, or adds a new row at the end. A row that does not have three parts, or whose crew is less than 1, is damaged: `Find` throws `InvalidDataException` with the message `row N is damaged`, N counting from 1, but only when it has to read that row. It reads from the top and stops when it finds the code.", "The starter has the rows, up to `--`, and then the commands `add CODE N` (add a party and save) and `new CODE CREW`. It prints the outcomes and then the book."],
+      starter: C`var book = new List<string>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "--") book.Add(line);
+ITrips trips = new LogStore(book);
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    try
+    {
+        if (p[0] == "new") { trips.Save(new Trip(p[1], int.Parse(p[2]), [])); Console.WriteLine("saved"); }
+        else if (trips.Find(p[1]) is { } trip)
+        {
+            trips.Save(trip with { Parties = [.. trip.Parties, int.Parse(p[2])] });
+            Console.WriteLine($"{trips.Find(p[1])!.Parties.Sum()} people");
+        }
+        else Console.WriteLine("no such trip");
+    }
+    catch (InvalidDataException e) { Console.WriteLine(e.Message); }
+}
+foreach (string row in book) Console.WriteLine(row);
+
+interface ITrips { Trip? Find(string code); void Save(Trip trip); }
+record Trip(string Code, int Crew, int[] Parties);
+
+class LogStore(List<string> rows) : ITrips
+{
+    public Trip? Find(string code) => null;
+    public void Save(Trip trip) => rows.Add(trip.Code);
+}
+`,
+      examples: [{ stdin: "N0915;3;4,2\nS1830;2;\n--\nadd N0915 5\nadd S1830 1\nadd N0800 1\nnew N1200 2", out: "11 people\n1 people\nno such trip\nsaved\nN0915;3;4,2,5\nS1830;2;1\nN1200;2;" }],
+      hidden: [{ stdin: "A;1;2\nB;0;3\nC;2;4\n--\nadd A 1\nadd B 1\nadd C 1", out: "3 people\nrow 2 is damaged\nrow 2 is damaged\nA;1;2,1\nB;0;3\nC;2;4" }, { stdin: "A;1\n--\nadd A 1", out: "row 1 is damaged\nA;1" }, { stdin: "--\nnew Q 1\nadd Q 9\nnew Q 4", out: "saved\n9 people\nsaved\nQ;4;" }],
+      rules: [uses(/class\s+LogStore[^{]*:\s*ITrips/, "LogStore is an ITrips."), uses(/InvalidDataException\s*\(/, "Throw InvalidDataException for a damaged row.", "damaged")],
+      hints: ["Two private translators: Trip Read(int i), which checks row i and throws, and string Write(Trip t) => $\"{t.Code};{t.Crew};{string.Join(\",\", t.Parties)}\".", "Read with a list pattern: rows[i].Split(';') is [var code, var crew, var parties] && int.TryParse(crew, out int n) && n >= 1. Split the parties with RemoveEmptyEntries.", "Save must not trip over a damaged row that is not its own: find its place by the first part of the row only, rows.FindIndex(r => r.Split(';')[0] == trip.Code)."],
+      answer: C`var book = new List<string>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "--") book.Add(line);
+ITrips trips = new LogStore(book);
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    try
+    {
+        if (p[0] == "new") { trips.Save(new Trip(p[1], int.Parse(p[2]), [])); Console.WriteLine("saved"); }
+        else if (trips.Find(p[1]) is { } trip)
+        {
+            trips.Save(trip with { Parties = [.. trip.Parties, int.Parse(p[2])] });
+            Console.WriteLine($"{trips.Find(p[1])!.Parties.Sum()} people");
+        }
+        else Console.WriteLine("no such trip");
+    }
+    catch (InvalidDataException e) { Console.WriteLine(e.Message); }
+}
+foreach (string row in book) Console.WriteLine(row);
+
+interface ITrips { Trip? Find(string code); void Save(Trip trip); }
+record Trip(string Code, int Crew, int[] Parties);
+
+class LogStore(List<string> rows) : ITrips
+{
+    public Trip? Find(string code)
+    {
+        for (int i = 0; i < rows.Count; i++)
+            if (Read(i) is var trip && trip.Code == code) return trip;
+        return null;
+    }
+
+    public void Save(Trip trip)
+    {
+        int at = rows.FindIndex(r => r.Split(';')[0] == trip.Code);
+        if (at < 0) rows.Add(Write(trip));
+        else rows[at] = Write(trip);
+    }
+
+    private Trip Read(int i) =>
+        rows[i].Split(';') is [var code, var crew, var parties] && int.TryParse(crew, out int n) && n >= 1
+            ? new Trip(code, n, parties.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray())
+            : throw new InvalidDataException($"row {i + 1} is damaged");
+
+    private static string Write(Trip t) => $"{t.Code};{t.Crew};{string.Join(",", t.Parties)}";
+}` },
+    "D4.8-copies": { lesson: "D4.8", title: "A desk that works on copies", tier: "core", minutes: 20, concepts: ["store-fakes", "store-interface"],
+      statement: ["The starter's stand-in store shares its objects, and a forgotten `Save` in the desk has slipped past every test. First make `InMemory` as strict as a real store: it keeps **its own copy** of what it is given and hands out a **new copy** each time. The desk's bug then shows. Mend that too: a booking that is cancelled must be saved.", "Do not change the lines above the interface or the `Sailing` class. Commands: `hold CODE ID N`, `cancel CODE ID`, `free CODE`."],
+      starter: C`IStore store = new InMemory();
+store.Save(new Sailing("N", 10));
+store.Save(new Sailing("S", 4));
+var desk = new Desk(store);
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    Console.WriteLine(p[0] switch
+    {
+        "hold" => desk.Hold(p[1], p[2], int.Parse(p[3])) ? "held" : "full",
+        "cancel" => desk.Cancel(p[1], p[2]) ? "cancelled" : "unknown",
+        _ => store.Find(p[1])!.Free.ToString()
+    });
+}
+var look = store.Find("N")!;
+look.Held["thief"] = 1;
+Console.WriteLine(store.Find("N")!.Held.ContainsKey("thief") ? "the store shares" : "the store copies");
+var given = new Sailing("X", 5);
+store.Save(given);
+given.Held["late"] = 5;
+Console.WriteLine($"X has {store.Find("X")!.Free} free");
+
+interface IStore { Sailing? Find(string code); void Save(Sailing sailing); }
+
+class Desk(IStore store)
+{
+    public bool Hold(string code, string id, int places)
+    {
+        var s = store.Find(code)!;
+        if (places > s.Free) return false;
+        s.Held[id] = places;
+        store.Save(s);
+        return true;
+    }
+
+    public bool Cancel(string code, string id)
+    {
+        var s = store.Find(code)!;
+        return s.Held.Remove(id);
+    }
+}
+
+class InMemory : IStore
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.GetValueOrDefault(code);
+    public void Save(Sailing sailing) => all[sailing.Code] = sailing;
+}
+
+class Sailing(string code, int capacity)
+{
+    public string Code { get; } = code;
+    public int Capacity { get; } = capacity;
+    public Dictionary<string, int> Held { get; init; } = new();
+    public int Free => Capacity - Held.Values.Sum();
+}
+`,
+      examples: [{ stdin: "hold N K1 6\nhold N K2 6\ncancel N K1\nfree N\nhold N K2 6\ncancel S K9", out: "held\nfull\ncancelled\n10\nheld\nunknown\nthe store copies\nX has 5 free" }],
+      hidden: [{ stdin: "free S\nhold S A 4\nfree S\ncancel S A\ncancel S A\nfree S", out: "4\nheld\n0\ncancelled\nunknown\n4\nthe store copies\nX has 5 free" }, { stdin: "", out: "the store copies\nX has 5 free" }],
+      rules: [uses(/class\s+InMemory\s*:\s*IStore/, "Keep InMemory behind IStore."), uses(/bool\s+Cancel[\s\S]{0,400}?store\.Save\s*\(/, "Cancel saves the sailing it changed.", "save")],
+      hints: ["A private helper in InMemory: static Sailing Copy(Sailing s) => new(s.Code, s.Capacity) { Held = new(s.Held) };", "new Dictionary<string, int>(s.Held) copies the entries. Sharing the dictionary would still share the bookings.", "Copy in both directions: Save keeps Copy(sailing), Find returns Copy(kept). In Cancel, save only when something was removed."],
+      answer: C`IStore store = new InMemory();
+store.Save(new Sailing("N", 10));
+store.Save(new Sailing("S", 4));
+var desk = new Desk(store);
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    Console.WriteLine(p[0] switch
+    {
+        "hold" => desk.Hold(p[1], p[2], int.Parse(p[3])) ? "held" : "full",
+        "cancel" => desk.Cancel(p[1], p[2]) ? "cancelled" : "unknown",
+        _ => store.Find(p[1])!.Free.ToString()
+    });
+}
+var look = store.Find("N")!;
+look.Held["thief"] = 1;
+Console.WriteLine(store.Find("N")!.Held.ContainsKey("thief") ? "the store shares" : "the store copies");
+var given = new Sailing("X", 5);
+store.Save(given);
+given.Held["late"] = 5;
+Console.WriteLine($"X has {store.Find("X")!.Free} free");
+
+interface IStore { Sailing? Find(string code); void Save(Sailing sailing); }
+
+class Desk(IStore store)
+{
+    public bool Hold(string code, string id, int places)
+    {
+        var s = store.Find(code)!;
+        if (places > s.Free) return false;
+        s.Held[id] = places;
+        store.Save(s);
+        return true;
+    }
+
+    public bool Cancel(string code, string id)
+    {
+        var s = store.Find(code)!;
+        if (!s.Held.Remove(id)) return false;
+        store.Save(s);
+        return true;
+    }
+}
+
+class InMemory : IStore
+{
+    private readonly Dictionary<string, Sailing> all = new();
+    public Sailing? Find(string code) => all.TryGetValue(code, out var kept) ? Copy(kept) : null;
+    public void Save(Sailing sailing) => all[sailing.Code] = Copy(sailing);
+    private static Sailing Copy(Sailing s) => new(s.Code, s.Capacity) { Held = new(s.Held) };
+}
+
+class Sailing(string code, int capacity)
+{
+    public string Code { get; } = code;
+    public int Capacity { get; } = capacity;
+    public Dictionary<string, int> Held { get; init; } = new();
+    public int Free => Capacity - Held.Values.Sum();
+}` },
+    "D4.8-clerks": { lesson: "D4.8", title: "Two clerks at one desk", tier: "stretch", minutes: 30, concepts: ["save-conflicts"],
+      statement: ["Several clerks work on one sailing at once. Each has a copy of it on a screen. Write `Store` and `Clerk` so that no booking is ever lost and the ferry is never oversold.", "The first line is the capacity. `look A` gives clerk A a fresh copy and prints `A sees F free`. `hold A N` saves N places from the copy A is looking at. It prints `saved, F free`, or `full` when they do not fit on that copy. When someone else has saved since A looked, print `clash`, take a fresh copy, and try once more on that, printing `saved, F free` or `full` for the second try. After a save or a `full` that came from a fresh copy, A's screen shows the store's latest state.", "`hold` by a clerk who has never looked prints `look first`. End with `taken T, version V`; the version starts at 1 and each save adds 1."],
+      starter: C`int capacity = int.Parse(Console.ReadLine() ?? "0");
+var store = new Store(new Sailing(capacity, 0, 1));
+var screens = new Dictionary<string, Sailing>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+}
+Console.WriteLine($"taken {store.Find().Taken}, version {store.Find().Version}");
+
+record Sailing(int Capacity, int Taken, int Version) { public int Free => Capacity - Taken; }
+
+class Store(Sailing kept)
+{
+    public Sailing Find() => kept;
+    public bool Save(Sailing changed)
+    {
+        kept = changed;
+        return true;
+    }
+}
+`,
+      examples: [{ stdin: "10\nlook A\nlook B\nhold A 6\nhold B 3\nhold A 2\nhold C 1", out: "A sees 10 free\nB sees 10 free\nsaved, 4 free\nclash\nsaved, 1 free\nclash\nfull\nlook first\ntaken 9, version 3" }],
+      hidden: [{ stdin: "4\nlook A\nhold A 5\nhold A 4\nhold A 1", out: "A sees 4 free\nfull\nsaved, 0 free\nfull\ntaken 4, version 2" }, { stdin: "8\nlook A\nlook B\nhold A 8\nhold B 1\nhold B 1\nlook B", out: "A sees 8 free\nB sees 8 free\nsaved, 0 free\nclash\nfull\nfull\nB sees 0 free\ntaken 8, version 2" }, { stdin: "6\nlook A\nlook B\nhold A 5\nhold B 7\nhold B 1", out: "A sees 6 free\nB sees 6 free\nsaved, 1 free\nfull\nclash\nsaved, 0 free\ntaken 6, version 3" }],
+      rules: [uses(/Version\s*(!=|==)\s*\w+/, "Compare versions in Save."), uses(/bool\s+Save\s*\(/, "Save says whether it saved.", "save")],
+      hints: ["Store.Save: if (changed.Version != kept.Version) return false; kept = changed with { Version = kept.Version + 1 }; return true;", "One try, as a local function that returns the text or null for a clash: if (n > s.Free) return \"full\"; return store.Save(s with { Taken = s.Taken + n }) ? $\"saved, {store.Find().Free} free\" : null;", "Hold: string? said = Try(screens[id], n); if (said is null) { print clash; screens[id] = store.Find(); said = Try(screens[id], n); } Print it, and after a save put store.Find() on the screen."],
+      answer: C`int capacity = int.Parse(Console.ReadLine() ?? "0");
+var store = new Store(new Sailing(capacity, 0, 1));
+var screens = new Dictionary<string, Sailing>();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    if (p[0] == "look")
+    {
+        screens[p[1]] = store.Find();
+        Console.WriteLine($"{p[1]} sees {store.Find().Free} free");
+        continue;
+    }
+    if (!screens.ContainsKey(p[1])) { Console.WriteLine("look first"); continue; }
+    string? said = Try(p[1], int.Parse(p[2]));
+    if (said is null)
+    {
+        Console.WriteLine("clash");
+        screens[p[1]] = store.Find();
+        said = Try(p[1], int.Parse(p[2]));
+    }
+    Console.WriteLine(said);
+}
+Console.WriteLine($"taken {store.Find().Taken}, version {store.Find().Version}");
+
+string? Try(string clerk, int places)
+{
+    Sailing s = screens[clerk];
+    if (places > s.Free) return "full";
+    if (!store.Save(s with { Taken = s.Taken + places })) return null;
+    screens[clerk] = store.Find();
+    return $"saved, {store.Find().Free} free";
+}
+
+record Sailing(int Capacity, int Taken, int Version) { public int Free => Capacity - Taken; }
+
+class Store(Sailing kept)
+{
+    public Sailing Find() => kept;
+    public bool Save(Sailing changed)
+    {
+        if (changed.Version != kept.Version) return false;
+        kept = changed with { Version = kept.Version + 1 };
+        return true;
+    }
+}` }
+  }, cards: {
+    "uD48-desk": { title: "Find, ask, save", lesson: "D4.8", concepts: ["store-interface"], kind: "write",
+      vary: function (r, n) {
+        var v = [["Shelf", "IShelves", "Take", "Stock"], ["Purse", "IPurses", "Spend", "Coins"], ["Tank", "ITanks", "Drain", "Litres"]][n % 3];
+        var a = 3 + r(6), b = 1 + r(3), least = r(3);
+        var starter = "I" + v[1].slice(1) + " store = new InMemory();\nstore.Save(new " + v[0] + "(\"a\", " + a + "));\nstring[] p = (Console.ReadLine() ?? \"\").Split(' ');\nConsole.WriteLine(new Work(store)." + v[2] + "(p[0], int.Parse(p[1])));\nConsole.WriteLine(store.Find(\"a\")!." + v[3] + ");\n\ninterface " + v[1] + " { " + v[0] + "? Find(string id); void Save(" + v[0] + " x); }\nrecord " + v[0] + "(string Id, int " + v[3] + ");\nclass InMemory : " + v[1] + "\n{\n    private readonly Dictionary<string, " + v[0] + "> all = new();\n    public " + v[0] + "? Find(string id) => all.GetValueOrDefault(id);\n    public void Save(" + v[0] + " x) => all[x.Id] = x;\n}\n";
+        var made = "class Work(" + v[1] + " store)\n{\n    public string " + v[2] + "(string id, int n)\n    {\n        if (store.Find(id) is not { } x) return \"none\";\n        if (x." + v[3] + " - n < " + least + ") return \"no\";\n        store.Save(x with { " + v[3] + " = x." + v[3] + " - n });\n        return \"ok\";\n    }\n}\n";
+        return { prompt: "Write `class Work` over the interface, with `string " + v[2] + "(string id, int n)`. It takes n away from " + v[3] + " and saves. Answer `none` for an unknown id, `no` when fewer than " + least + " would be left, and `ok` otherwise.", label: v[2] + ", at least " + least + " left", params: [v[2], String(least)], starter: starter,
+          cases: [["a " + b, a - b < least ? "no\n" + a : "ok\n" + (a - b)], ["a " + (a - least + 1), "no\n" + a], ["b 1", "none\n" + a]].map(function (c) { return { stdin: c[0], out: c[1] }; }),
+          rules: [{ id: "iface", test: function (s) { return new RegExp("class\\s+Work\\s*\\(\\s*" + v[1] + "|Work\\s*\\(\\s*" + v[1]).test(s); }, msg: "Work takes the interface, not InMemory." }],
+          hint: "if (store.Find(id) is not { } x) return \"none\"; … store.Save(x with { … });",
+          answer: starter + made };
+      } },
+    "uD48-rows": { title: "What does the row become?", lesson: "D4.8", concepts: ["store-mapping"], kind: "predict",
+      vary: function (r, n) {
+        var cap = 4 + r(5), ps = [], k = 1 + r(3);
+        for (var i = 0; i < k; i++) ps.push(1 + r(4));
+        var row = pick(r, ["N0915", "S1830", "N1200"]) + "|" + cap + "|" + (n % 4 === 0 ? "" : ps.join(","));
+        return { prompt: "What does this print?", label: row, params: [],
+          src: "try { Console.WriteLine(Read(\"" + row + "\")); }\ncatch (InvalidDataException e) { Console.WriteLine(\"damaged: \" + e.Message); }\n\nstatic string Read(string line)\n{\n    string[] p = line.Split('|');\n    int room = int.Parse(p[1]);\n    int[] parties = p[2].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();\n    if (parties.Sum() > room) throw new InvalidDataException($\"{parties.Sum()} of {room}\");\n    return $\"{p[0]}: {parties.Length} parties, {room - parties.Sum()} free\";\n}",
+          hint: "Add up the parties first. More than the capacity means the row is damaged." };
+      } },
+    "uD48-copies": { title: "Was it saved?", lesson: "D4.8", concepts: ["store-fakes"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 10 + r(9), c = 20 + r(9), copy = n % 2 === 0, save = r(2) === 1;
+        return { prompt: "What does this print?", label: (copy ? "a store of copies" : "a store that shares") + (save ? ", saved" : ", not saved"), params: [],
+          src: "var store = new Store();\nstore.Save(new Box(" + a + "));\nvar box = store.Find();\nbox.Count = " + b + ";\n" + (save ? "store.Save(box);\n" : "") + "Console.Write(store.Find().Count + \" \");\nbox.Count = " + c + ";\nConsole.WriteLine(store.Find().Count);\n\nclass Box(int count) { public int Count = count; }\nclass Store\n{\n    private Box kept = new(0);\n    public Box Find() => " + (copy ? "new Box(kept.Count)" : "kept") + ";\n    public void Save(Box b) => kept = " + (copy ? "new Box(b.Count)" : "b") + ";\n}",
+          hint: copy ? "The store has its own object. Only Save can change it." : "box and the store's kept are one object, so every change shows at once." };
+      } },
+    "uD48-versions": { title: "Which saves are refused?", lesson: "D4.8", concepts: ["save-conflicts"], kind: "predict",
+      vary: function (r, n) {
+        var x = 1 + r(5), y = 1 + r(5), z = 1 + r(5), again = r(2) === 1, first = n % 2 ? ["a", "b"] : ["b", "a"];
+        return { prompt: "What does this print?", label: first[0] + " saves first" + (again ? ", " + first[1] + " looks again" : ""), params: [],
+          src: "var store = new Store();\nvar a = store.Find();\nvar b = store.Find();\nConsole.Write(store.Save(" + first[0] + " with { Taken = " + first[0] + ".Taken + " + x + " }) + \" \");\n" + (again ? first[1] + " = store.Find();\n" : "") + "Console.Write(store.Save(" + first[1] + " with { Taken = " + first[1] + ".Taken + " + y + " }) + \" \");\nConsole.Write(store.Save(" + first[0] + " with { Taken = " + z + " }) + \" \");\nConsole.WriteLine($\"{store.Find().Taken} v{store.Find().Version}\");\n\nrecord Trip(int Taken, int Version);\nclass Store\n{\n    private Trip kept = new(0, 1);\n    public Trip Find() => kept;\n    public bool Save(Trip t)\n    {\n        if (t.Version != kept.Version) return false;\n        kept = t with { Version = t.Version + 1 };\n        return true;\n    }\n}",
+          hint: "Each saved change moves the version on. Whoever still holds the old number is refused, even the one who saved first." };
+      } }
+  } });
 })();
