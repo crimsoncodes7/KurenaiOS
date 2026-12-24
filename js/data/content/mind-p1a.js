@@ -120,5 +120,118 @@
         e3: end("ren", "thinking", "So it could be right and do nobody any good? Then you'll have to tell me why I'd bother. Put that in your position.")
       } }
   });
+
+  /* ================= P1.2 Eudaimonia ================= */
+  C({ id: "eudaimonia", name: "Eudaimonia", lesson: "P1.2", gist: "Living and doing well over a whole life. It is a way of living, not a mood.",
+    keyPoints: ["Eudaimonia means living well, or flourishing", "It is something you do, not only something you feel", "It is judged over a whole life, not over one day", "You can be mistaken about whether you have it"],
+    cards: [["What does Aristotle mean by eudaimonia?", "Living well and doing well over a whole life. It is often translated \"happiness\" or \"flourishing\"."],
+      ["Feeling happy and eudaimonia: what is the difference?", "Feeling happy is a state of mind that comes and goes. Eudaimonia is how well you are living, over a whole life.", "distinction"],
+      ["Why does Aristotle say that one swallow doesn't make a summer?", "One good day doesn't make a good life. Eudaimonia has to be judged over a complete life."],
+      ["Does Aristotle think that being good is all you need for eudaimonia?", "No. You also need some things that luck can take away, such as friends, health and enough to live on."]],
+    links: [{ to: "final-end", type: "is Aristotle's" }, { to: "virtue", type: "is lived through" }, { to: "life-satisfaction", type: "is not the same as" }] });
+  C({ id: "final-end", name: "Final end", lesson: "P1.2", gist: "What you want for itself, and never only as a way to something else.",
+    keyPoints: ["Most things are wanted for the sake of something else", "If every want pointed to another, wanting would have no point", "A final end is wanted for itself, and never as a way to more", "Aristotle says that only eudaimonia fits"],
+    cards: [["What is a final end?", "Something wanted for itself, and never for the sake of anything further."],
+      ["Why can't money be the final end, according to Aristotle?", "Money is only useful for getting something else. Whatever you would spend it on matters more."],
+      ["Friendship is good in itself, and it also helps you to live well. Is it a final end in Aristotle's strictest sense?", "No. It is wanted for itself, but also as part of living well. The most final end is wanted only for itself."],
+      ["Every chain of \"what for?\" stops somewhere. Does it follow that they all stop at the same place?", "No. Different chains could stop at different ends. A single final end needs an argument of its own."]],
+    links: [{ to: "eudaimonia", type: "is filled by" }, { to: "ethics-question", type: "gives a shape to" }, { to: "validity", type: "is tested by" }] });
+  R("eudaimonia", {
+    evaluate: judge("Mr Hale has a small flat, a dull job and a good temper. He watches television every evening and wants nothing else. \"I'm perfectly happy,\" he says. His sister says, \"You're comfortable. You used to paint, and you used to have friends. That isn't the same as living well.\"",
+      "Could his sister be right, if he feels happy?",
+      "Takes a side, and separates how he feels from how his life is going",
+      "Gives the best point for the other side",
+      "Names something you would want to know about his life that could change your mind") });
+  R("final-end", {
+    explain: { q: "Explain to a friend why \"to earn money\" can't be the last answer to \"What is it all for?\"" },
+    evaluate: judge("\"I don't have one big aim,\" says Imani. \"I want to be a good sister, I want to play the cello well, and I want to understand the stars. None of them is for the sake of the others, or for anything else.\" Her teacher says, \"Then there is one thing behind them all: you want to live well.\"",
+      "Does Imani have a single final end?",
+      "Takes a side, and says whether \"living well\" is a further aim or only a name for her three",
+      "Gives the best point for the other side",
+      "Says what would have to be different about Imani, or her aims, for your answer to change") });
+  L({ id: "P1.2", n: 2, unit: "P1.U1", title: "Eudaimonia: flourishing, not feeling good", kind: "explain",
+    can: "Say what Aristotle means by a good life, and why pleasure, honour and money are not the whole of it.",
+    concepts: ["eudaimonia", "final-end"], main: "eudaimonia", sittings: [2],
+    prompt: { q: "Explain to a friend what Aristotle means by eudaimonia, and why it isn't the same as feeling happy." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren's favourite game is about looking after a tiny village. He holds up the screen. One villager has sat in a locked room for a year, being fed cake. Over her head floats a big green face. \"Mood: one hundred per cent,\" Ren says proudly. \"Best life in the village.\" Kurenai looks at the locked door. \"Is it?\"" },
+        { vote: { q: "The villager feels wonderful all day, every day. Is she living well?", options: ["Yes: feeling good is what counts", "No: she isn't doing anything", "Better than most, but something is missing"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "A word that English doesn't quite have" },
+        { p: "Aristotle taught in Athens more than 2,300 years ago. He noticed that almost everybody gives the thing we want most the same name: eudaimonia. They mean by it \"living well and doing well\" (Nicomachean Ethics I.4, trans. Ross)." },
+        { p: "It is usually translated \"happiness\". That can mislead you, so many people now say \"flourishing\"." },
+        { table: { head: ["", "Feeling happy", "Eudaimonia"], rows: [["What is it?", "A state of mind", "A way of living"], ["How long does it take?", "It can last a minute", "It takes a whole life"], ["Who can tell?", "You usually know at once", "You can be wrong about it"], ["Can you have it asleep?", "Perhaps, in a good dream", "No: it is something you do"]] } },
+        { h: "What for?" },
+        { p: "Ask Ren why he gets up on a Monday, and keep asking." },
+        { list: ["\"I get up to catch the bus.\" What for?", "\"To get to school.\" What for?", "\"To learn to draw properly.\" What for?", "\"To make a comic that is really good.\" What for?", "\"Because that's a good way to live.\" What for? …"] },
+        { p: "The last question sounds odd. You don't want to live well in order to get something else. That is a final end: wanted for itself, and never only as a way to more." },
+        { callout: { t: "Why it has to stop", body: "If each thing were wanted only for the sake of the next, and the list never ended, there would be no point in wanting any of it. Aristotle says so near the start of his book (I.2)." } },
+        { concepts: ["eudaimonia", "final-end"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Three popular answers" },
+        { p: "Everyone wants to live well. People differ over what it is. Aristotle tests the favourites (I.5)." },
+        { table: { head: ["The answer", "What is right about it", "Where it falls short, he says"], rows: [["Pleasure", "A good life does have pleasure in it", "Animals enjoy themselves too. A life of nothing else leaves out what people can do"], ["Honour", "We want to be admired for being good", "It depends on whoever is doing the admiring, not on you"], ["Money", "You need some of it", "It is \"merely useful and for the sake of something else\""]] } },
+        { list: ["Notice the test in the last row. Money isn't bad. It just can't be where the questions stop.", "Honour fails in a more interesting way. We want it from people who know us, for something good in us. So the something good matters more."] },
+        { h: "So what is it?" },
+        { p: "Something you do. Aristotle thinks of the Olympic Games. The crown doesn't go to the most beautiful or the strongest person in the crowd, but to \"those who compete\" (I.8). In the same way, being able to live well isn't enough. You have to be doing it." },
+        { list: ["It isn't a grim duty. People who love doing good things enjoy them: \"Their life is also in itself pleasant\" (I.8).", "It takes time: \"one swallow does not make a summer, nor does one day\" (I.7)."] },
+        { p: "What exactly do you have to be doing? That is the next lesson, and it is where his argument gets risky." }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Does everything have to lead to one end?" },
+        { p: "Look closely at the chain. It shows that each \"what for?\" stops somewhere. It doesn't show that they all stop at the same place." },
+        { list: ["Every road ends somewhere. It doesn't follow that all roads end in one town.", "One reply: living well isn't a separate prize at the end. It is the whole made up of the things you want for themselves, fitted together.", "Readers of Aristotle still disagree about whether he meant that, or one best activity above the rest (Ackrill 1974 defends the first)."] },
+        { h: "\"Who are you to tell me I'm not happy?\"" },
+        { p: "Someone feels content, and a philosopher says that she isn't flourishing. That can sound rude, and it can be used to boss people about." },
+        { list: ["For Aristotle: we do say it about people we love. \"You've stopped seeing anyone. You're not doing well.\" We could be right even if they feel fine.", "Against him: nobody knows a life better than the person living it. Being able to be wrong isn't the same as somebody else knowing better."] },
+        { h: "What about bad luck?" },
+        { p: "Aristotle doesn't pretend that goodness is enough. It is \"impossible, or not easy, to do noble acts without the proper equipment\" (I.8): friends, health, something to live on. A great run of disasters can spoil even a good person's life. Some ancient philosophers thought that this gave luck far too much." },
+        { callout: { t: "Is that a weakness?", body: "It means that a good life isn't all in your hands. You could call that a hole in the theory. You could also call it honest." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Which of these is closest to eudaimonia?", options: ["A warm feeling after a really good meal", "Getting more of what you want than others do", "A life that is going well, and lived well"], a: 2,
+        why: ["That is a pleasant feeling. It could be over by bedtime.", "Aristotle isn't comparing you with anyone, and some wants aren't worth having.", "It covers the whole of a life, and what you do with it."] },
+      { q: "Apply · Tia wins a prize on Tuesday and is delighted all day. Her friend says, \"There: eudaimonia!\" What would Aristotle say?", options: ["A good day isn't yet a good life", "Prizes have no place in a good life", "He would agree, since she feels so happy"], a: 0, apply: true, concept: "eudaimonia",
+        why: ["One swallow doesn't make a summer. It might be part of a life that is going well.", "He never says that. Honour is a fine thing to have. It just isn't the whole of it.", "He is asking how she is living, not how she feels today."] },
+      { q: "Apply · Omar could be a wonderful friend. He is kind and funny, and he knows it. But he never calls anybody. What would Aristotle say about him?", options: ["He is living well, as he has what it takes", "He isn't living well until he uses it", "He is living well so long as he is content"], a: 1, apply: true, concept: "eudaimonia",
+        why: ["At the Games, the crown goes to those who compete, not to those who could have.", "Eudaimonia is an activity. A gift for friendship that is never used isn't friendship.", "Being content is a feeling. It doesn't tell you what he is doing with his life."] },
+      { q: "Apply · Ana is saving up. What for? \"A bike.\" What for? \"To ride with my friends.\" What for? \"Nothing. I just love riding with them.\" Where does her chain reach something wanted for itself?", options: ["Riding with them", "Having her savings", "Owning a new bike"], a: 0, apply: true, concept: "final-end",
+        why: ["That is where the questions stop. Aristotle would add that she also wants it as part of living well, which is the most final end of all.", "Saving comes first in the chain, and is only wanted for what comes after it.", "The bike is a step on the way. Without the friends, it would lose its point."] },
+      { q: "Apply · \"Every student wants something for its own sake. So there must be one thing that every student wants for its own sake.\" What is wrong?", options: ["It forgets that most students want money", "Nothing: the second follows from the first", "They may each want a different thing"], a: 2, apply: true, concept: "final-end",
+        why: ["Money is wanted for what it buys, so it wouldn't help either way.", "Try it with birthdays. Every student has one, but there isn't one that they all share.", "One each doesn't give you one for all. Aristotle needs more than the chain to get a single end."] }
+    ],
+    stories: "Give someone everything on their list, and let them feel fine. Then let an old friend visit for one afternoon and notice what they have stopped doing. Nobody has to be unhappy for the reader to be worried.",
+    ref: "Eudaimonia: living and doing well over a whole life. It is an activity, not a mood. Final end: wanted for itself, never as a way to more. Pleasure, honour and money fall short, and luck still matters.",
+    dialogue: { id: "P1.2", title: "The happiest villager", start: "a",
+      nodes: {
+        a: q("ren", "amused", "Look at that face. A hundred per cent, for a whole year! If that isn't the good life, what is she missing?", [
+          c("She never does anything.", ["never", "does", "doing", "anything"], "b1", "You said that the villager was missing something to do."),
+          c("Nothing. She feels wonderful.", ["nothing", "wonderful", "feels"], "b2", "You said that feeling wonderful was enough."),
+          c("She can't leave the room.", ["leave", "room", "locked", "free"], "b1", "You said that the villager was missing her freedom.")],
+          c("", [], "b1", "You told Ren what you thought was missing.")),
+        b1: q("ren", "sceptical", "But SHE doesn't mind! If she doesn't miss it, how can it be missing?", [
+          c("You can lack a thing and not know it.", ["lack", "know", "without"], "c", "You said that you can lack something without knowing it."),
+          c("Then maybe it isn't missing.", ["maybe", "isnt", "then"], "c", "You wondered whether it was missing at all.")],
+          c("", [], "c", "You answered for the villager.")),
+        b2: q("kurenai", "curious", "Then I'll offer you her place. Cake, a locked door and a green face, for life. You'd never want to come out. Will you take it?", [
+          c("No. I'd be giving up too much.", ["giving", "much", "no"], "c", "But you wouldn't take her place yourself."),
+          c("Yes. I'd be happy, after all.", ["yes", "happy", "after"], "c", "And you would have taken her place.")],
+          c("", [], "c", "You thought about taking her place.")),
+        c: q("kurenai", "thinking", "Say you could watch one day of a stranger's life, to find out whether they were living well. What would you look at?", [
+          c("What they do, and who with.", ["do", "who", "friends"], "e1", "To judge a life, you would look at what somebody does."),
+          c("Whether they smile.", ["smile", "laugh", "face", "whether"], "e2", "To judge a life, you would look for a smile."),
+          c("One day wouldn't be enough.", ["enough", "one day", "longer"], "e3", "You wouldn't judge a life by a single day.")],
+          c("", [], "e1", "You had your own way of telling.")),
+        e1: end("kurenai", "pleased", "So would Aristotle. Next he has to say which doings make a life a good one, and he thinks he can work it out from what we are."),
+        e2: end("ren", "conceding", "That's what I did, and I got a villager in a locked room. A smile tells you something. I'm just not sure it's the thing we wanted to know."),
+        e3: end("kurenai", "pleased", "Then you already agree with him about the swallow. One warm day tells you very little about the summer.")
+      } }
+  });
   M.spine();
 })();
