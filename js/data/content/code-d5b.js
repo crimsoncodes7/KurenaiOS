@@ -2026,4 +2026,297 @@ AppDomain.CurrentDomain.FirstChanceException += (_, e) => Console.WriteLine(e.Ex
       } }
   } });
 
+  /* ================================================================
+     D5.10 Measuring with BenchmarkDotNet and a profiler
+     ================================================================ */
+  K.add({ concepts: {
+    "benchmarks": { name: "Benchmarks", lesson: "D5.10", about: "BenchmarkDotNet: a baseline, parameters, memory, and reading Mean, Error and Ratio" },
+    "profiling": { name: "Profiling first", lesson: "D5.10", about: "where the time goes, total and self time, and what a cure can gain at most" }
+  } });
+
+  lesson("D5.10", {
+    notes: [
+      page("The problem it solves"),
+      "A report on a text of 20,000 words feels slow. Read the code, and say which part you would mend.",
+      cs("WordReport.cs", C`public static class WordReport
+{
+    /// <summary>How many different words, and the ten that come most often.</summary>
+    public static string Make(string text)
+    {
+        string[] words = text.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        List<string> different = Different(words);
+        return $"{different.Count} different words\n" + TopTen(words);
+    }
+
+    public static List<string> Different(string[] words)
+    {
+        var seen = new List<string>();
+        foreach (string word in words)
+            if (!seen.Contains(word)) seen.Add(word);
+        return seen;
+    }
+
+    public static string TopTen(string[] words)
+    {
+        string table = "";
+        foreach (var g in words.GroupBy(w => w).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Take(10))
+            table += $"{g.Key}: {g.Count()}\n";              // += in a loop: surely this is the slow part?
+        return table;
+    }
+
+    /// <summary>A text of made-up words, the same on every machine.</summary>
+    public static string Sample(int words)
+    {
+        uint x = 2026;
+        return string.Join(' ', Enumerable.Range(0, words).Select(_ =>
+        {
+            x = x * 1664525 + 1013904223;
+            return "w" + (x >> 16) % 8000;
+        }));
+    }
+}`),
+      { ul: [
+        "Nearly everyone points at the `+=` in the loop. *Building strings that way is slow*, every book says so.",
+        "So you spend an evening on `TopTen`. Here is what that could ever win: **under two per cent**. The time is somewhere else.",
+        "Two tools stop you guessing. A **profiler** says **where** the time goes. A **benchmark** says whether a change **helped**, and by how much. Use them in that order."
+      ] },
+      call("info", "Every figure in this lesson", ["Measured with BenchmarkDotNet 0.15.8 on an Apple M4 Mac, macOS 27, .NET 10.0.10, with other programs running. **Yours will differ.** Look at how the figures compare, not at the nanoseconds."]),
+      page("Core idea"),
+      { h: "First: where does the time go?" },
+      "A **sampling profiler** looks at the program many times a second and writes down which methods are running at that moment. Methods that are often there are where the time is.",
+      sh("a project for measuring", "dotnet new console -o Bench\ndotnet add Bench package BenchmarkDotNet --version 0.15.8"),
+      cs("Bench/Program.cs: runs the benchmarks you name on the command line", C`using BenchmarkDotNet.Running;
+
+BenchmarkSwitcher.FromAssembly(typeof(Joining).Assembly).Run(args);`),
+      cs("Bench/Reports.cs: run it, and take samples meanwhile", C`using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Diagnosers;
+
+[ShortRunJob, EventPipeProfiler(EventPipeProfile.CpuSampling)]
+public class Reports
+{
+    private readonly string _text = WordReport.Sample(20_000);
+
+    [Benchmark] public string Make() => WordReport.Make(_text);
+}`),
+      sh("always -c Release", "dotnet run -c Release --project Bench -- --filter '*Reports*'\n# Exported 1 trace file(s). Example:\n# BenchmarkDotNet.Artifacts/Reports.Make-….speedscope.json"),
+      txt("the samples added up (the site speedscope.app opens the file and draws it)", "method                       total    self\nWordReport.Make             100.0%    0.0%\n  WordReport.Different       97.8%   67.9%\n    SpanHelpers.SequenceEqual 27.2%  27.2%\n  WordReport.TopTen           1.8%    0.0%"),
+      { ul: [
+        "**Total** time: the method and all it calls. **Self** time: only its own lines. Follow the large totals down, until most of the time is self.",
+        "`Different` is 97.8%. It asks `List.Contains` for each word, and that compares with up to 7,000 words, one after another. `SequenceEqual` is the comparing of two strings.",
+        "`TopTen`, with its `+=`, is 1.8%. The loop goes round ten times. The books are right about long loops, and this one is short."
+      ] },
+      { h: "Then: did the change help?" },
+      cs("one line for four: a set finds a word without looking at the rest (12.10)", "public static List<string> Different(string[] words) => [.. new HashSet<string>(words)];"),
+      txt("a benchmark of the whole report, before and after; some columns left out", "| Method | Mean      | Error     | StdDev    | Ratio | Allocated |\n|------- |----------:|----------:|----------:|------:|----------:|\n| Before | 89.814 ms | 0.8876 ms | 0.8302 ms |  1.00 |   2.28 MB |\n| After  |  2.558 ms | 0.0165 ms | 0.0138 ms |  0.03 |   2.62 MB |"),
+      "Thirty-five times as fast, for a little more memory. And the change is one line.",
+      page("Rules"),
+      { h: "A benchmark, part by part" },
+      cs("Bench/Joining.cs: the += question, asked properly", C`using System.Text;
+using BenchmarkDotNet.Attributes;
+
+[MemoryDiagnoser]
+public class Joining
+{
+    [Params(10, 100, 1000)] public int Lines;
+    private string[] _lines = [];
+
+    [GlobalSetup]
+    public void Prepare() => _lines = [.. Enumerable.Range(1, Lines).Select(n => $"line {n}")];     // not measured
+
+    [Benchmark(Baseline = true)]
+    public string Plus()
+    {
+        string all = "";
+        foreach (string line in _lines) all += line + "\n";
+        return all;
+    }
+
+    [Benchmark]
+    public string Builder()
+    {
+        var all = new StringBuilder();
+        foreach (string line in _lines) all.Append(line).Append('\n');
+        return all.ToString();
+    }
+
+    [Benchmark]
+    public string Join() => string.Join('\n', _lines);
+}`),
+      txt("what it prints; three columns left out", "BenchmarkDotNet v0.15.8, macOS 27.0.1 [Darwin 27.0.0]\nApple M4, 1 CPU, 10 logical and 10 physical cores\n.NET SDK 10.0.302\n\n| Method  | Lines | Mean          | Error        | StdDev       | Ratio | Allocated |\n|-------- |------ |--------------:|-------------:|-------------:|------:|----------:|\n| Plus    | 10    |      71.64 ns |     0.304 ns |     0.238 ns |  1.00 |    1024 B |\n| Builder | 10    |      70.51 ns |     0.691 ns |     0.577 ns |  0.98 |     712 B |\n| Join    | 10    |      23.71 ns |     0.119 ns |     0.106 ns |  0.33 |     168 B |\n|         |       |               |              |              |       |           |\n| Plus    | 100   |   3,114.52 ns |    23.436 ns |    20.775 ns |  1.00 |   81664 B |\n| Builder | 100   |     351.14 ns |     0.527 ns |     0.440 ns |  0.11 |    4160 B |\n| Join    | 100   |     236.83 ns |     0.514 ns |     0.429 ns |  0.08 |    1608 B |\n|         |       |               |              |              |       |           |\n| Plus    | 1000  | 300,755.23 ns | 5,766.778 ns | 6,170.388 ns | 1.000 | 8827864 B |\n| Builder | 1000  |   3,847.83 ns |    80.471 ns |   225.650 ns | 0.013 |   50984 B |\n| Join    | 1000  |   2,367.65 ns |    46.982 ns |    46.143 ns | 0.008 |   17808 B |"),
+      { table: { head: ["Column", "Says", "How to use it"], rows: [
+        ["**Mean**", "the average time of one call", "1 ms = 1,000 μs = 1,000,000 ns"],
+        ["**Error**", "how far the mean may be off: half of a 99.9% confidence interval", "read *mean ± error*; if two of those overlap, you have not shown a difference"],
+        ["**StdDev**", "how much single runs were spread", "large beside the mean: a noisy machine, or work that varies"],
+        ["**Ratio**", "the time as a share of the baseline's", "the column to quote: it travels better than nanoseconds"],
+        ["**Allocated**", "bytes made on the heap by one call (D1.7)", "hardly changes from run to run, so trust it most"]
+      ] } },
+      { ul: [
+        "Ten lines: `Plus` and `Builder` are the same for every practical purpose. *Always use a StringBuilder* is not a law.",
+        "Now look **down** the table. Ten times the lines makes `Builder` 11 times slower, and `Plus` **97 times** slower. Each `+=` copies all the text so far, so it grows with the square (12.1).",
+        "That is why `[Params]` matters. One size is one point; three sizes show the shape.",
+        "`Join` leaves out the last line break, so it is not quite the same job. A fair race gives everybody the same work."
+      ] },
+      page("Variations"),
+      { h: "Why not a Stopwatch?" },
+      cs("the same report, six times, with a Stopwatch", C`using System.Diagnostics;
+
+string text = WordReport.Sample(20_000);
+for (int i = 0; i < 6; i++)
+{
+    var clock = Stopwatch.StartNew();
+    WordReport.Make(text);
+    Console.WriteLine($"{clock.Elapsed.TotalMilliseconds:F1} ms");
+}`),
+      txt("one run in Release", "101.4 ms\n101.2 ms\n100.7 ms\n87.8 ms\n87.8 ms\n89.6 ms"),
+      { ul: [
+        "Which one is *the* time? The first runs are slower: .NET compiles a method quickly at first, and again with more care once it is used a lot.",
+        "BenchmarkDotNet starts a **new process**, warms up until that has settled, repeats short work until a clock can see it, takes away the cost of its own loop, and does the statistics.",
+        "A Stopwatch is enough for *is it one second or one minute?* It is no judge between 88 and 85."
+      ] },
+      { h: "A quick look and a proper one" },
+      { ul: [
+        "`[ShortRunJob]` measures three times, not fifteen or more. The report came out as 91.94 ms with an **Error of 27.91**. Good enough to find your way; useless to compare 90 with 80.",
+        "The nine benchmarks of `Joining` took four and a half minutes. Name the ones you want: `--filter '*Joining.Plus*'`."
+      ] },
+      { h: "The profiler in Rider" },
+      { ol: [
+        "Choose the run configuration, then **Run | Switch Profiling Configuration**: *Sampling* to begin with.",
+        "**Run | Profile … with Sampling**. The **dotTrace Profiler** window opens.",
+        "Do the slow thing in your program, then press **Get Snapshot**.",
+        "Open the snapshot. **Top Methods** is the best place to start; **Call Tree** shows who called them. *Jump to Source* takes you to the code."
+      ] },
+      "This needs a licence that has dotTrace in it (dotUltimate or the All Products Pack), so your Rider may not have it. The profiler in BenchmarkDotNet above costs nothing and answers the same question.",
+      page("Under the hood"),
+      { h: "What a cure can win" },
+      { ul: [
+        "If a part takes a share *p* of the time, and you make it cost **nothing**, the whole becomes 1 ÷ (1 − p) times as fast. This is **Amdahl's law**; D2.9 met it with cores.",
+        "`TopTen`, 1.8%: at the very best **1.02 times**. `Different`, 97.8%: at the very best about **45 times**. We got 35.",
+        "Work it out **before** you start. A clever change to two per cent is a hobby."
+      ] },
+      { fig: { w: 560, h: 120, items: [
+        { line: [[20, 30], [529, 30]], c: "bad", w: 10 }, { line: [[531, 30], [540, 30]], c: "accent2", w: 10 },
+        { text: [250, 54], t: "Different: 97.8%", c: "bad" }, { text: [480, 54], t: "TopTen: 1.8%", c: "accent2" },
+        { line: [[20, 90], [35, 90]], c: "good", w: 10 }, { text: [130, 94], t: "after: 2.6 ms of 89.8", c: "good" }
+      ], cap: "The whole report as one bar, before and after. The small end is where everybody wanted to start." } },
+      { ul: [
+        "The compiler may **join** a small method into the one that calls it. So `Contains` hardly shows in the profile: most of it is counted as *self* time of `Different`. When a method has more self time than its lines explain, look at what it calls."
+      ] },
+      page("Pitfalls"),
+      { h: "A Debug build" },
+      txt("dotnet run, without -c Release", "// Validating benchmarks:\n//    * Assembly Bench which defines benchmarks is non-optimized\nBenchmark was built without optimization enabled (most probably a DEBUG configuration). Please, build it in RELEASE."),
+      "In Debug the compiler keeps your code easy to step through and does not make it fast. BenchmarkDotNet refuses. A Stopwatch does not: it just gives you the wrong answer.",
+      { h: "Work that nobody uses" },
+      cs("the same four square roots, twice", C`[Benchmark] public void RootsLost() => Math.Sqrt(Math.Sqrt(Math.Sqrt(Math.Sqrt(_x))));
+[Benchmark] public double RootsKept() => Math.Sqrt(Math.Sqrt(Math.Sqrt(Math.Sqrt(_x))));`),
+      txt("one of them was hardly done at all", "| Method    | Mean      | Error     | StdDev    |\n|---------- |----------:|----------:|----------:|\n| RootsLost | 0.1165 ns | 0.0272 ns | 0.0544 ns |\n| RootsKept | 1.0122 ns | 0.0493 ns | 0.1272 ns |"),
+      "The first throws its result away, so the compiler may leave the work out. **Return the result** from every benchmark. A time close to 0 ns is a warning, never good news.",
+      { h: "The first run spoils the second" },
+      cs("Prepare fills _numbers with 10,000 mixed numbers, once", C`[Benchmark] public void SortTheSame() => Array.Sort(_numbers);
+[Benchmark] public int[] SortACopy() { int[] copy = [.. _numbers]; Array.Sort(copy); return copy; }`),
+      txt("does copying make sorting four times slower?", "| Method      | Mean          | Error        | StdDev        |\n|------------ |--------------:|-------------:|--------------:|\n| SortTheSame |  43,046.28 ns |    846.65 ns |   1,318.13 ns |\n| SortACopy   | 175,903.05 ns |  6,032.49 ns |  17,786.93 ns |"),
+      "No. After its very first call, `SortTheSame` sorts numbers that are **already sorted**. If a benchmark changes its data, give it a fresh copy each time.",
+      { h: "The set-up inside the measurement" },
+      "Read a file, or build the list, in `[GlobalSetup]`. Otherwise you measure the disk, and both methods look alike.",
+      { h: "Quick, and wrong" },
+      "Nothing in the table says that the answers are right. Keep the tests, run them on the new version, and compare it with the old one on made-up data (D5.2).",
+      page("Choosing"),
+      { table: { head: ["You ask", "Use", "Not"], rows: [
+        ["what is slow in this program?", "a profiler, with real data", "a benchmark of what you suspect"],
+        ["is A faster than B?", "BenchmarkDotNet", "a Stopwatch in Debug"],
+        ["how does it grow?", "`[Params]` with three sizes, or count the steps (D3.1)", "one size"],
+        ["does it make rubbish for the collector?", "`[MemoryDiagnoser]`", "a guess"],
+        ["is this page of the site slow for users?", "times in the log (D4.12), and the queries (T1.17)", "nanoseconds on your own machine"],
+        ["is it quick enough already?", "then stop", "any of these"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 12.1 Big O; 12.10 hash tables; D1.7 the heap and the collector; D2.9 what splitting work can win; T1.17 slow queries, where the time is often the number of round trips; D5.9 halving.",
+        "**Next:** this ends Module D5. D6 is Git with other people.",
+        "**The project:** *Test the Lending Library's API* asks for a BenchmarkDotNet project with a result you can explain."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write down the goal first: *under 100 ms for 20,000 words*. When you reach it, stop.",
+        "Change one thing, measure, keep it or put it back.",
+        "Quote a figure with its machine, its .NET version and its Error. A bare *35 times faster* is an advertisement.",
+        "Close other programs, plug the laptop in, and do not run benchmarks as tests: a build server is noisy, and the red would mean nothing (D5.8).",
+        "The clear version stays, unless a measurement says that it matters here."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Build Bench** and run `Joining`. Which method wins at 10 lines on your machine? Is *mean ± error* apart from the next one?",
+        "**Guess first:** in `Different`, how much slower is 40,000 words than 20,000, with the list and with the set? Write it down, add `[Params]`, and compare.",
+        "**Your own:** take the slowest thing in one of your projects. Profile it, work out the most a cure can win, and only then decide."
+      ] },
+      page("Quick reference"),
+      cs("a benchmark class", C`[MemoryDiagnoser]                                   // bytes made by each call
+// [ShortRunJob]                                    // a quick look: large Error
+// [EventPipeProfiler(EventPipeProfile.CpuSampling)]   // where does the time go?
+public class Joining
+{
+    [Params(10, 100, 1000)] public int Lines;       // one row for each
+    [GlobalSetup] public void Prepare() { }         // not measured
+    [Benchmark(Baseline = true)] public string Plus() => "";      // Ratio 1.00
+    [Benchmark] public string Builder() => "";      // return the result
+}
+// dotnet run -c Release -- --filter '*Joining*'`),
+      { ul: [
+        "Profile, work out what can be won, change one thing, benchmark, test.",
+        "Read *mean ± error*, then the ratio, then down the sizes.",
+        "Most that a part can win: 1 ÷ (1 − its share)."
+      ] },
+      { table: { head: ["You see", "Means"], rows: [
+        ["Benchmark was built without optimization enabled", "add `-c Release`"],
+        ["a mean close to 0 ns, or *ZeroMeasurement*", "the work was left out: return the result"],
+        ["an Error as large as the difference", "nothing was shown: measure longer, on a quiet machine"],
+        ["a sort, or a remove, that is strangely quick", "the data was changed by the first call"]
+      ] } }
+    ],
+    flashcards: [
+      ["Profiler or benchmark: which comes first, and why?", "The profiler: it says where the time goes. A benchmark then says whether your change helped."],
+      ["What is the difference between total time and self time in a profile?", "Total counts the method and everything it calls. Self counts only its own lines."],
+      ["In a BenchmarkDotNet table, what does Error tell you?", "How far the mean may be off: half of a 99.9% confidence interval. Overlapping ranges show no clear difference."],
+      ["Why must a benchmark return its result?", "If nobody uses the result, the compiler may leave the work out, and you measure nothing."],
+      ["What does [Params(10, 100, 1000)] show that one size cannot?", "How the time grows. Ten times the data and a hundred times the time points to n squared."],
+      ["A part takes 2% of the time. What is the most you can win by mending it?", "About 1.02 times as fast: 1 divided by 0.98, even if the part becomes free."],
+      ["Why does BenchmarkDotNet refuse a Debug build?", "Debug code is not optimised, so its times say little about the program you ship."],
+      ["What belongs in [GlobalSetup]?", "Making or loading the data. It runs before the measuring and is not counted."],
+      ["Why is a first Stopwatch reading often too slow?", "Methods are compiled when first used, and again with more care once they are used a lot."]
+    ],
+    quiz: [
+      { q: "Two rows say 250 ns with Error 40, and 230 ns with Error 35. What have you shown?", opts: ["the second is 8% faster", "nothing clear, as the ranges overlap", "the first makes more rubbish", "the machine is broken"], ans: 1, why: "The means may be off by more than the 20 ns between them, so measure longer." },
+      { q: "From 100 items to 1,000, method A goes from 3 μs to 300 μs and B from 9 μs to 90 μs. For large data…", opts: ["A, as it is quicker at 100", "either, as both are slower", "neither can be judged from two sizes", "B, as it grows in step with the data"], ans: 3, why: "A grows with the square, a hundred times for ten; B grows ten times for ten." },
+      { q: "A profile: `Load` 5% total, `Match` 90% total and 88% self, `Print` 4% total. Where do you look?", opts: ["at the lines of `Match` itself", "at what `Match` calls", "at `Load`, as it comes first", "at `Print`, as output is slow"], ans: 0, why: "Nearly all the time is self time of Match, so it is in its own lines or in small methods joined into it." },
+      { q: "A benchmark sorts the same array field on every call and looks four times as quick as one that sorts a copy. Why?", opts: ["copying takes most of the time", "the copy is on another heap", "the array is sorted after one call", "the baseline is always quicker"], ans: 2, why: "The benchmark changed its own data, so all later calls measured an easier job." },
+      { q: "A step takes 10% of a program's time. Someone makes that step 100 times faster. The program is now…", opts: ["100 times faster", "about 1.1 times faster", "10 times faster", "about 2 times faster"], ans: 1, why: "The other 90% is untouched, so the whole can never be more than 1 divided by 0.9 times as fast." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d5b-benchmark": { title: "Write a benchmark", lesson: "D5.10", concepts: ["benchmarks"], kind: "command",
+      vary: function (r) {
+        var m = pick(r, ["Joining", "Sorting", "Parsing"]), a = pick(r, [[10, 100], [100, 1000], [50, 5000]]);
+        var q = pick(r, [
+          ["Run only the benchmarks of the class " + m + ", from the Bench folder. Type the whole dotnet command.", "dotnet run -c Release -- --filter '*" + m + "*'", ["^dotnet run (-c|--configuration) Release -- (--filter|-f) ['\"]?\\*" + m + "\\*['\"]?$"]],
+          ["Write the attribute that runs a benchmark class with the sizes " + a[0] + " and " + a[1] + ".", "[Params(" + a[0] + ", " + a[1] + ")]", ["^\\[Params\\(" + a[0] + ", ?" + a[1] + "\\)\\]$"]],
+          ["Write the attribute for the method that the others are compared with.", "[Benchmark(Baseline = true)]", ["^\\[Benchmark\\(Baseline ?= ?true\\)\\]$"]],
+          ["Which attribute on the class adds the Allocated column?", "[MemoryDiagnoser]", ["^\\[?MemoryDiagnoser(\\(\\))?\\]?$"]],
+          ["Which attribute marks the method that makes the data and is not measured?", "[GlobalSetup]", ["^\\[?GlobalSetup\\]?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(m).join("one").replace(/\d+/g, "n")), params: [m, a[0]], answer: q[1], accept: q[2], hint: "-c Release -- --filter '*Name*' · Params · Baseline = true · MemoryDiagnoser · GlobalSetup." };
+      } },
+    "d5b-profile": { title: "Read the numbers", lesson: "D5.10", concepts: ["profiling", "benchmarks"], kind: "command",
+      vary: function (r) {
+        var s = pick(r, [[50, "2"], [75, "4"], [80, "5"], [90, "10"]]), p = s[0], w = s[1], t = 20 + 10 * r(6), self = 5 + r(10);
+        var q = pick(r, [
+          ["A part takes " + p + "% of the time. If it cost nothing at all, how many times as fast would the program be?", w, ["^(about )?" + w + "( ?times)?( as fast)?$"]],
+          ["A method has " + t + "% total and " + self + "% self time. How many per cent are spent in what it calls?", String(t - self), ["^" + (t - self) + " ?(%|per ?cent)?$"]],
+          ["Which column says how far the mean may be off?", "Error", ["^Error$"]],
+          ["Before you change anything: which tool says where the time goes, a benchmark or a profiler?", "a profiler", ["^(a |the )?profiler$"]],
+          ["Which build configuration must you measure?", "Release", ["^(-c )?Release$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].replace(/\d+/g, "n").replace(", a benchmark or a profiler", "")), params: [p, t], answer: q[1], accept: q[2], ci: true, hint: "1 ÷ (1 − share) · total less self · half of a confidence interval · where, before how much · not the one you debug." };
+      } }
+  } });
+
 })();
