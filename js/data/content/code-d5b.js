@@ -445,4 +445,462 @@ texts.When(t => t.Send("000", Arg.Any<string>())).Do(_ => throw new InvalidOpera
       } }
   } });
 
+  /* ================================================================
+     D5.6 Integration tests with WebApplicationFactory
+     ================================================================ */
+  K.add({ concepts: {
+    "api-seams": { name: "Swapping one part of an API", lesson: "D5.6", about: "ConfigureTestServices, Replace, a recorded reply behind HttpClient, a test sign-in" },
+    "test-host": { name: "The app inside a test", lesson: "D5.6", about: "what WebApplicationFactory runs, what it leaves out, one app for each test" }
+  } });
+
+  lesson("D5.6", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Here is an API with tests for its store, its rules and its handlers. All green. Then it is started, and it does not start."
+      ] },
+      txt("one line was missing in Program.cs: AddSingleton<BookingStore>()", "System.InvalidOperationException : Body was inferred but the method does not allow inferred body parameters.\nBelow is the list of parameters that we found:\n\nParameter           | Source\n---------------------------------------------------------------------------------\nstore               | Body (Inferred)\n\nDid you mean to register the \"Body (Inferred)\" parameter(s) as a Service or apply the [FromServices] or [FromBody] attribute?"),
+      { ul: [
+        "It compiled. No class was wrong. The fault was in the **wiring**: routes, registrations, settings, the order of the middleware, the names in the JSON.",
+        "T1.28 started the whole app in memory with **`WebApplicationFactory`** and gave each test its own database. That finds this bug at the first request.",
+        "This lesson asks the next question. The app talks to a weather service, reads the clock and asks who is signed in. How do you run **all of it except one part**?"
+      ] },
+      page("Core idea"),
+      sh("an API and its tests", "dotnet new web -o Courts.Api\ndotnet new xunit -o Courts.ApiTests\ndotnet add Courts.ApiTests reference Courts.Api\ndotnet add Courts.ApiTests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16\ndotnet add Courts.ApiTests package Microsoft.Extensions.TimeProvider.Testing --version 10.11.1\ndotnet add Courts.ApiTests package NSubstitute --version 6.2.0"),
+      cs("Courts.Api/Program.cs: book a court, and be told if rain is likely", C`using Courts.Api;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<BookingStore>();
+builder.Services.AddHttpClient<IForecast, HttpForecast>(c => c.BaseAddress = new Uri("https://forecast.example/"));
+
+var app = builder.Build();
+
+app.MapGet("/bookings", (BookingStore store) => store.All());
+
+app.MapPost("/bookings", async (BookingIn input, BookingStore store, IForecast forecast, TimeProvider clock, CancellationToken stop) =>
+{
+    if (input.Day < DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime))
+        return Results.ValidationProblem(new Dictionary<string, string[]> { ["day"] = ["That day is over."] });
+
+    if (store.Add(input) is not { } booking) return Results.Conflict();
+    double chance = await forecast.RainChanceAsync(input.Day, stop);
+    return Results.Created($"/bookings/{booking.Id}", new BookingOut(booking.Id, booking.Court, booking.Day, chance >= 0.6));
+});
+
+app.Run();`),
+      cs("Courts.Api/Bookings.cs: the store, and the forecast over HTTP", C`namespace Courts.Api;
+
+public record BookingIn(int Court, DateOnly Day);
+public record Booking(int Id, int Court, DateOnly Day);
+public record BookingOut(int Id, int Court, DateOnly Day, bool RainLikely);
+
+public class BookingStore
+{
+    private readonly List<Booking> _all = [];
+
+    public IReadOnlyList<Booking> All() { lock (_all) return [.. _all]; }
+
+    /// <summary>The new booking, or null when that court is taken that day.</summary>
+    public Booking? Add(BookingIn input)
+    {
+        lock (_all)
+        {
+            if (_all.Any(b => b.Court == input.Court && b.Day == input.Day)) return null;
+            var booking = new Booking(_all.Count + 1, input.Court, input.Day);
+            _all.Add(booking);
+            return booking;
+        }
+    }
+}
+
+public interface IForecast { Task<double> RainChanceAsync(DateOnly day, CancellationToken stop = default); }
+
+public class HttpForecast(HttpClient http) : IForecast
+{
+    private record Reply(double Rain);
+
+    public async Task<double> RainChanceAsync(DateOnly day, CancellationToken stop = default) =>
+        (await http.GetFromJsonAsync<Reply>($"days/{day:O}", stop))!.Rain;
+}`),
+      cs("Courts.ApiTests/CourtsApp.cs: the real app, with two parts swapped", C`using Courts.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
+
+namespace Courts.ApiTests;
+
+public sealed class CourtsApp : WebApplicationFactory<Program>
+{
+    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 5, 1, 9, 0, 0, TimeSpan.Zero));
+    public IForecast Forecast { get; } = Substitute.For<IForecast>();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.ConfigureTestServices(services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+            services.Replace(ServiceDescriptor.Singleton(Forecast));
+        });
+    }
+}`),
+      cs("Courts.ApiTests/BookingTests.cs", C`using System.Net;
+using System.Net.Http.Json;
+using Courts.Api;
+using NSubstitute;
+
+namespace Courts.ApiTests;
+
+public class BookingTests
+{
+    private static readonly DateOnly Saturday = new(2026, 5, 2);
+
+    [Fact]
+    public async Task A_wet_day_is_booked_with_a_warning()
+    {
+        await using var app = new CourtsApp();
+        app.Forecast.RainChanceAsync(Saturday, Arg.Any<CancellationToken>()).Returns(0.8);
+        HttpClient client = app.CreateClient();
+
+        HttpResponseMessage response = await client.PostAsJsonAsync("/bookings", new BookingIn(1, Saturday));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("/bookings/1", response.Headers.Location!.OriginalString);
+        BookingOut? made = await response.Content.ReadFromJsonAsync<BookingOut>();
+        Assert.Equal(new BookingOut(1, 1, Saturday, RainLikely: true), made);
+    }
+
+    [Fact]
+    public async Task Yesterday_is_refused_and_nothing_is_saved()
+    {
+        await using var app = new CourtsApp();
+        app.Clock.Advance(TimeSpan.FromDays(2));                 // now it is Sunday
+        HttpClient client = app.CreateClient();
+
+        HttpResponseMessage response = await client.PostAsJsonAsync("/bookings", new BookingIn(1, Saturday));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty((await client.GetFromJsonAsync<Booking[]>("/bookings"))!);
+    }
+}`),
+      sh("run them", "dotnet test Courts.ApiTests\n# Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2"),
+      { ul: [
+        "`ConfigureTestServices` runs **after** everything in `Program.cs`, so what it does wins.",
+        "`Replace` takes the old registration out and puts yours in (D4.11). The clock now stands at 9 am on 1 May 2026, and the forecast says what the test says.",
+        "Everything else is real: the route, the JSON both ways, the rule, the status, the header, the store."
+      ] },
+      page("Rules"),
+      { fig: { w: 560, h: 175, items: [
+        { node: "T", at: [60, 60], t: "test", shape: "box", w: 80, h: 40, c: "muted" },
+        { node: "P", at: [205, 60], t: "pipeline", shape: "box", w: 100, h: 40, c: "good" },
+        { node: "H", at: [350, 60], t: "handler", shape: "box", w: 90, h: 40, c: "good" },
+        { node: "F", at: [500, 60], t: "forecast", shape: "box", w: 100, h: 40, c: "accent2" },
+        { node: "S", at: [350, 135], t: "store", shape: "box", w: 90, h: 40, c: "good" },
+        { edge: ["T", "P"], dir: true }, { edge: ["P", "H"], dir: true }, { edge: ["H", "F"], dir: true }, { edge: ["H", "S"], dir: true },
+        { text: [500, 100], t: "swapped", c: "accent2" }, { text: [120, 25], t: "no network", c: "muted" }, { text: [205, 100], t: "your real app", c: "good" }
+      ], cap: "Requests go in at the front door, in memory. Only the part at the far edge is a stand-in." } },
+      { table: { head: ["In the test", "Real?"], rows: [
+        ["`Program.cs`, routes, filters, middleware, JSON, your services", "yes"],
+        ["the server", "no: a **TestServer** passes the request in memory; there is no port"],
+        ["ports, HTTPS, limits on request size, a proxy in front", "not tested at all"],
+        ["`HttpClient`s your app makes for itself", "yes, and they **do** go out to the internet, unless you swap them"]
+      ] } },
+      { ul: [
+        "The app starts when you first ask for a client (or for `app.Services`). Say what you want swapped before that.",
+        "Swap at the **outer edge**, and as little as you can. Every part you swap is a part you are not testing.",
+        "Make a new `CourtsApp` in each test, with `await using`. Then no test sees another's bookings."
+      ] },
+      page("Variations"),
+      { h: "Keep your HTTP code, swap the network" },
+      "The substitute above replaced `HttpForecast` too, so nothing tested its address or its JSON. Go one step further out: keep the class and give its `HttpClient` a saved reply.",
+      cs("Courts.ApiTests/ForecastTests.cs", C`using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using Courts.Api;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Courts.ApiTests;
+
+public class ForecastTests
+{
+    /// <summary>Answers every request with a reply saved from the real service.</summary>
+    private sealed class Recorded(string json) : HttpMessageHandler
+    {
+        public string? Asked { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+        {
+            Asked = request.RequestUri!.ToString();
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            });
+        }
+    }
+
+    [Fact]
+    public async Task The_services_own_reply_is_understood()
+    {
+        var service = new Recorded("""{ "day": "2126-05-02", "rain": 0.8, "wind": 12 }""");
+        await using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.ConfigureHttpClientDefaults(
+                http => http.ConfigurePrimaryHttpMessageHandler(() => service))));
+
+        var response = await app.CreateClient().PostAsJsonAsync("/bookings", new BookingIn(1, new DateOnly(2126, 5, 2)));
+
+        Assert.True((await response.Content.ReadFromJsonAsync<BookingOut>())!.RainLikely);
+        Assert.Equal("https://forecast.example/days/2126-05-02", service.Asked);
+    }
+}`),
+      { ul: [
+        "`ConfigureHttpClientDefaults` touches **every** client the app makes. So this is also a promise: no test here can reach the real internet.",
+        "The reply is copied from the real service once, and kept in the tests. It holds what the service **does** say, not what you think it says. D5.5's last pitfall (80 or 0.8) is caught here.",
+        "When the service changes, the copy does not. Run one small test against the real one from time to time, apart from the rest."
+      ] },
+      { h: "Someone who is signed in" },
+      cs("Courts.Api/Program.cs: an endpoint that needs to know who you are", C`builder.Services.AddAuthentication().AddCookie();      // before Build()
+builder.Services.AddAuthorization();
+
+app.MapGet("/me", (HttpContext http) => http.User.Identity!.Name).RequireAuthorization();`),
+      cs("Courts.ApiTests/SignedIn.cs: a way to sign in that only the tests have", C`using System.Security.Claims;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Courts.ApiTests;
+
+/// <summary>Signs in whoever the X-Test-User header names. No header: not signed in.</summary>
+public class SignedIn(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logs, UrlEncoder encoder)
+    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logs, encoder)
+{
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        string? name = Request.Headers["X-Test-User"];
+        if (name is null) return Task.FromResult(AuthenticateResult.NoResult());
+        var who = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], Scheme.Name));
+        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(who, Scheme.Name)));
+    }
+}`),
+      cs("Courts.ApiTests/MeTests.cs: swapped for these tests only, with WithWebHostBuilder", C`using System.Net;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Courts.ApiTests;
+
+public class MeTests
+{
+    [Theory]
+    [InlineData("aya", HttpStatusCode.OK)]
+    [InlineData(null, HttpStatusCode.Unauthorized)]
+    public async Task Me_needs_someone_signed_in(string? user, HttpStatusCode expected)
+    {
+        await using var app = new CourtsApp().WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services
+                .AddAuthentication("Test")
+                .AddScheme<AuthenticationSchemeOptions, SignedIn>("Test", null)));
+        HttpClient client = app.CreateClient();
+        if (user is not null) client.DefaultRequestHeaders.Add("X-Test-User", user);
+
+        Assert.Equal(expected, (await client.GetAsync("/me")).StatusCode);
+    }
+}`),
+      { ul: [
+        "ASP.NET Core calls a way of proving who you are a **scheme**. The test adds one named *Test* and makes it the default.",
+        "Your rules still run: the `null` row proves that `RequireAuthorization` is there. **Never** switch authorisation off to make a test easier."
+      ] },
+      { h: "Break a part on purpose" },
+      cs("Courts.ApiTests/FailTests.cs: what is left behind when the forecast is down?", C`using System.Net.Http.Json;
+using Courts.Api;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+
+namespace Courts.ApiTests;
+
+public class FailTests
+{
+    private static readonly DateOnly Saturday = new(2026, 5, 2);
+
+    [Fact]
+    public async Task When_the_forecast_fails_nothing_is_booked()
+    {
+        await using var app = new CourtsApp();
+        app.Forecast.RainChanceAsync(Saturday, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new HttpRequestException("no answer"));
+        HttpClient client = app.CreateClient();
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => client.PostAsJsonAsync("/bookings", new BookingIn(1, Saturday)));
+
+        Assert.Empty((await client.GetFromJsonAsync<Booking[]>("/bookings"))!);
+    }
+}`),
+      txt("a real bug, in the code you read above", "Assert.Empty() Failure: Collection was not empty\nCollection: [Booking { Id = 1, Court = 1, Day = … }]"),
+      { ul: [
+        "The booking is saved, **then** the forecast fails. The customer sees an error, tries again, and is told the court is taken.",
+        "The cure is one line, moved: ask for the forecast first, then `store.Add`. The test goes green.",
+        "No unit test of the store or the forecast could show this. It is about the order of two right pieces."
+      ] },
+      { h: "A real port, when a browser must come in" },
+      cs("Courts.ApiTests/PortTests.cs: new in .NET 10", C`namespace Courts.ApiTests;
+public class PortTests
+{
+    [Fact]
+    public async Task It_answers_on_a_real_port()
+    {
+        await using var app = new CourtsApp();
+        app.UseKestrel(0);                                       // any free port
+        app.StartServer();
+
+        using var http = new HttpClient { BaseAddress = app.ClientOptions.BaseAddress };
+        Assert.Equal("[]", await http.GetStringAsync("/bookings"));
+    }
+}`),
+      "`UseKestrel` starts the server you ship, on this machine. Use it when something outside the test must call the app, such as a browser. For everything else the TestServer is simpler.",
+      page("Under the hood"),
+      { ul: [
+        "`HttpClient` never sends anything itself. It gives the request to an `HttpMessageHandler`, and by default that one opens a connection.",
+        "`app.CreateClient()` gives you an ordinary `HttpClient` whose handler calls your app's pipeline directly, as a method. That is why no port is open, and why a debugger can step from the test into the endpoint.",
+        "So the host in the address does not matter: `client.GetAsync(\"https://anything.example/bookings\")` also reaches your app.",
+        "Both halves of this lesson are the same trick. The test's client has a handler that leads **into** your app, and your app's client has a handler that leads to a saved reply."
+      ] },
+      page("Pitfalls"),
+      { h: "One app for the whole class" },
+      cs("two tests, each fine alone", C`public class SharedTests(CourtsApp app) : IClassFixture<CourtsApp>
+{
+    [Fact] public async Task Court_1_can_be_booked() => Assert.Equal(HttpStatusCode.Created, await Book());
+    [Fact] public async Task A_free_court_can_be_booked() => Assert.Equal(HttpStatusCode.Created, await Book());
+    // Book() posts court 1 on 2 May
+}`),
+      txt("run together", "Assert.Equal() Failure: Values differ\nExpected: Created\nActual:   Conflict"),
+      "`IClassFixture` starts the app once and shares it, with its singletons and its database. It is faster. Use it for tests that only read, or give each test data of its own (another court, another day).",
+      { h: "An exception, not a 500" },
+      txt("the forecast throws; this comes out of client.PostAsJsonAsync", "System.Net.Http.HttpRequestException : no answer"),
+      "The TestServer hands an exception nobody caught straight back to your test, with its stack trace. A real server would answer 500. Once the app has an exception handler (`app.UseExceptionHandler(…)`), the test sees its answer too.",
+      { h: "A status you never wrote" },
+      txt("GET /me with the cookie scheme, and nobody signed in", "Assert.Equal() Failure: Values differ\nExpected: OK\nActual:   NotFound"),
+      "The app answered *go to the sign-in page*, and the client **followed the redirect** to a page this API does not have. To see the first answer: `app.CreateClient(new() { AllowAutoRedirect = false })`.",
+      { h: "The environment you did not choose" },
+      { ul: [
+        "Name no environment and the factory runs the app as **Development**: it reads your user secrets, and passes on your machine only (T1.28).",
+        "With `\"Testing\"` you lose something too. A host checks its container only in Development (D4.11), so a scoped service inside a singleton goes unnoticed.",
+        "Ask for the check yourself, in `ConfigureWebHost`:"
+      ] },
+      cs("now a captive dependency stops every test", "builder.UseDefaultServiceProvider(o => { o.ValidateScopes = true; o.ValidateOnBuild = true; });"),
+      { h: "A substitute nobody prepared" },
+      "`Substitute.For<IForecast>()` says 0 until told otherwise (D5.5): no rain, ever, and no error. If a test is about the forecast, set the answer in that test, where the reader can see it.",
+      page("Choosing"),
+      { table: { head: ["The app needs", "Swap", "Still tested"], rows: [
+        ["the time", "`TimeProvider`, for a `FakeTimeProvider`", "every rule about dates"],
+        ["a service over HTTP", "the handler behind `HttpClient`", "the address, the JSON, the time limits"],
+        ["the same, in tests about something else", "the interface, for a substitute", "less, in one line"],
+        ["a signed-in user", "the scheme, never the rules", "who may do what"],
+        ["its own database", "the connection, not the database code (D5.7)", "the SQL"],
+        ["a payment, a real text message", "the interface, always", "that you asked for it once"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** T1.26 minimal APIs; T1.28 the factory, its settings, a database for each test; D4.11 registrations and scopes; T1.19 `HttpMessageHandler`; D5.1 a test for the joins.",
+        "**Next:** D5.7 puts a real database behind it.",
+        "**The project:** *Test the Lending Library's API* is mostly this lesson: you write the tests, and bugs are planted in the API for them to catch."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "For each endpoint: one success, one refusal, one *not found*, one *not allowed*. The rule's own edges belong in unit tests (D5.1).",
+        "After a refusal, look at the state as well: **nothing was saved** is half of the rule.",
+        "Check status, headers and body. Send plain JSON at least once, not your own record: if a property is renamed, a record on both ends hides it.",
+        "Put the swapping in one class like `CourtsApp`, and let each test say only what is special about it."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Build Courts.Api** and its first two tests. Then take out `AddSingleton<BookingStore>()` and read the message for yourself.",
+        "**Add three tests:** a court booked twice is a 409; today is allowed; `{ \"court\": \"one\" }` is a 400. Move the clock, not the date in the request.",
+        "**Then:** a reply that says `\"rain\": null`. What should the API do? Decide, write the test, and make it so."
+      ] },
+      page("Quick reference"),
+      cs("the shapes", C`public sealed class CourtsApp : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.ConfigureTestServices(services =>
+        {
+            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+            services.ConfigureHttpClientDefaults(http => http.ConfigurePrimaryHttpMessageHandler(() => recorded));
+        });
+    }
+}
+
+await using var app = new CourtsApp();
+HttpClient client = app.CreateClient();                                  // or new() { AllowAutoRedirect = false }
+using IServiceScope scope = app.Services.CreateScope();                  // look inside the running app
+var oneOff = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => …));   // one test's own change`),
+      { ul: [
+        "The whole app is real. The network and the port are not.",
+        "Swap the outermost thing you can, and only that.",
+        "A new app for each test, or shared data that nobody changes."
+      ] },
+      { table: { head: ["You see", "Means"], rows: [
+        ["Body was inferred but the method does not allow inferred body parameters", "a service in the endpoint is not registered"],
+        ["the app's own exception, from `client.…Async`", "nobody caught it; a real server would say 500"],
+        ["404 where you expected 401 or 302", "the client followed a redirect"],
+        ["409 or extra rows, only when all tests run", "two tests share one app"]
+      ] } }
+    ],
+    flashcards: [
+      ["What does WebApplicationFactory replace, and what does it keep?", "It replaces the server with one in memory, with no port. Your Program.cs, routes, middleware, JSON and services are the real ones."],
+      ["When does ConfigureTestServices run?", "After all the registrations in Program.cs, so what it replaces wins."],
+      ["Your app calls another service through HttpClient. How do you test everything but the network?", "Give the client a handler that answers with a saved reply. Your address and your JSON code still run."],
+      ["Which environment does WebApplicationFactory use when you name none?", "Development: the app reads your user secrets, so tests can pass on your machine only."],
+      ["What does a test see when an endpoint throws and nothing catches it?", "The exception itself, out of the client's call. A real server would answer 500."],
+      ["How do you test an endpoint that needs a signed-in user?", "Add a test authentication scheme and make it the default. Keep the authorisation rules on, and test the refusal too."],
+      ["A test expects 401 and gets 404. What may have happened?", "The client followed a redirect to a sign-in page that is not there. Turn AllowAutoRedirect off to see the first answer."],
+      ["What does IClassFixture<CourtsApp> share between tests?", "One running app, with its singletons and its data. Good for tests that only read."]
+    ],
+    quiz: [
+      { q: "An API forgets to register `BookingStore`. Which check finds it first?", opts: ["the compiler, as a missing-service error", "a unit test of the `BookingStore` class", "any request through `WebApplicationFactory`", "a coverage report on the endpoints"], ans: 2, why: "The wiring is only tried when the app starts, and the factory starts it." },
+      { q: "You want to test `HttpForecast`'s URL and JSON inside the whole API, with no network. Replace…", opts: ["the handler behind its `HttpClient`", "`IForecast` with a substitute", "`HttpForecast` with a list", "the `/bookings` route"], ans: 0, why: "Everything above the handler, the address and the parsing included, still runs." },
+      { q: "Two tests pass alone and one fails when the class runs, with 409 Conflict. The class uses `IClassFixture<CourtsApp>`. Why?", opts: ["the TestServer allows one request at a time", "both tests book the same court in one shared app", "the clock is not a `FakeTimeProvider`", "xUnit runs the two tests on one port"], ans: 1, why: "The fixture makes one app for the class, so the first test's booking is still there." },
+      { q: "The forecast call fails after the booking was saved. Which assertion finds the bug?", opts: ["the response is an error", "the forecast was asked once", "the store's own tests pass", "the list of bookings is still empty"], ans: 3, why: "The error is right; what was left behind is wrong, so the test must look at the state." },
+      { q: "Which fault can a test with the in-memory server **not** find?", opts: ["a route with the wrong method", "a filter that lets everyone in", "a wrong port or certificate", "a property with the wrong JSON name"], ans: 2, why: "There is no port and no HTTPS in memory; the other three are inside your app." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d5b-seams": { title: "Swap one part", lesson: "D5.6", concepts: ["api-seams"], kind: "command",
+      vary: function (r) {
+        var p = pick(r, [["ITexts", "texts"], ["IForecast", "forecast"], ["IPayments", "payments"]]), i = p[0], v = p[1];
+        var q = pick(r, [
+          ["Which IWebHostBuilder method changes the app's services after Program.cs has added its own?", "ConfigureTestServices", ["^(builder\\.)?ConfigureTestServices(\\(.*\\))?;?$"]],
+          ["On services, swap the registered " + i + " for the object " + v + " (as a singleton), taking the old one out.", "services.Replace(ServiceDescriptor.Singleton<" + i + ">(" + v + "));", ["^services\\.Replace\\(ServiceDescriptor\\.Singleton(<" + i + ">)?\\(" + v + "\\)\\);?$"]],
+          ["You want your own HTTP code to run, but not the network. Which .NET class do you write a stand-in for (its full name)?", "HttpMessageHandler", ["^(System\\.Net\\.Http\\.)?HttpMessageHandler$"]],
+          ["Which method on services changes every HttpClient the app makes?", "ConfigureHttpClientDefaults", ["^(services\\.)?ConfigureHttpClientDefaults(\\(.*\\))?;?$"]],
+          ["Which method on a factory gives one test its own changes, and leaves the factory as it was?", "WithWebHostBuilder", ["^(app\\.)?WithWebHostBuilder(\\(.*\\))?;?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(i).join("service").split("object " + v).join("object")), params: [i], answer: q[1], accept: q[2], hint: "ConfigureTestServices · Replace(ServiceDescriptor…) · the handler behind HttpClient · ConfigureHttpClientDefaults · WithWebHostBuilder." };
+      } },
+    "d5b-host": { title: "The app in a test", lesson: "D5.6", concepts: ["test-host"], kind: "command",
+      vary: function (r) {
+        var a = pick(r, ["CourtsApp", "LibraryApp", "PlannerApp"]), path = pick(r, ["/bookings", "/loans", "/topics"]);
+        var q = pick(r, [
+          ["Write the class header: a public sealed class " + a + " that is a factory for the app in Program.", "public sealed class " + a + " : WebApplicationFactory<Program>", ["^public sealed class " + a + " ?: ?WebApplicationFactory<Program>;?$"]],
+          ["app is a " + a + ". Write the expression that gives an HttpClient that talks to it.", "app.CreateClient()", ["^app\\.CreateClient\\(\\);?$"]],
+          ["Which client option do you set to false to see a redirect's own status?", "AllowAutoRedirect", ["^AllowAutoRedirect( ?= ?false)?$"]],
+          ["GET " + path + " throws, and nothing catches it. Through the in-memory server, does the test get a 500 or the exception?", "the exception", ["^(it gets )?(the |an )?exception$"]],
+          ["Which environment does the factory use when you name none (one word)?", "Development", ["^Development$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(a).join("a factory").split(path).join("a page").replace("or the exception", "or something else")), params: [a, path], answer: q[1], accept: q[2], ci: true, hint: "WebApplicationFactory<Program> · CreateClient · AllowAutoRedirect · what comes back is not a status · the one that reads your user secrets." };
+      } }
+  } });
+
 })();
