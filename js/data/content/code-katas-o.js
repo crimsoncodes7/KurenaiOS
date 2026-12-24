@@ -19,12 +19,15 @@
   function count(s, re) { return (bare(s).match(re) || []).length; }
   function uses(re, msg, id) { return { id: id || "uses", test: function (s) { return re.test(bare(s)); }, msg: msg }; }
   function bans(re, msg, id) { return { id: id || "bans", test: function (s) { return !re.test(bare(s)); }, msg: msg }; }
+  function atLeast(re, n, msg, id) { return { id: id || "at-least", test: function (s) { return count(s, re) >= n; }, msg: msg }; }
   function atMost(re, n, msg, id) { return { id: id || "at-most", test: function (s) { return count(s, re) <= n; }, msg: msg }; }
   /* loops written: for, foreach, while (a do…while counts once, by its while) */
   function loops(n, msg) { return atMost(/\b(for|foreach|while)\s*\(/g, n, msg || "Use no more than " + n + " loop" + (n === 1 ? "" : "s") + ".", "loops"); }
-  /* a public field, or a property anyone may set ({ get; private set; } and { get; init; } are fine) */
-  var OPEN = /\bpublic\s+(?!class\b|record\b|enum\b|struct\b|interface\b|const\b|static\b|readonly\b|event\b)[\w<>?\[\],.]+\s+\w+\s*(?:;|=(?!>)|\{\s*(?:get\s*(?:;|=>[^;]*;)\s*)?set\b)/;
+  /* a public or internal field, or a property anyone may set ({ get; private set; } and { get; init; } are fine) */
+  var OPEN = /\b(?:public|internal)\s+(?!class\b|record\b|enum\b|struct\b|interface\b|const\b|static\b|readonly\b|event\b)[\w<>?\[\],.]*[\w>?\]]\s+\w+\s*(?:;|,|=(?!>)|\{\s*(?:get\s*(?:;|=>[^;]*;)\s*)?set\b)/;
   function closed(msg) { return bans(OPEN, msg, "closed"); }
+  /* at least n types that name a base or an interface: one for each kind */
+  function kinds(n, msg) { return atLeast(/\b(?:class|record|struct)\s+\w+\s*(?:\([^)]*\)\s*)?:/g, n, msg, "kinds"); }
 
   K.add({ katas: {
 
@@ -78,10 +81,10 @@ class Meter
 `,
       examples: [{ stdin: "pay 10\nuse 12.50\nuse 3\npay 5", out: "credit 10.00\ncredit -2.50\nrefused\ncredit 2.50\npaid 15.00, used 12.50, credit 2.50\nin credit" }, { stdin: "use 1.20\npay 0", out: "credit -1.20\nrefused\npaid 0.00, used 1.20, credit -1.20\non loan" }],
       hidden: [{ stdin: "", out: "paid 0.00, used 0.00, credit 0.00\nin credit" }, { stdin: "use 5\nuse 0.01\npay 5\nuse 5.01", out: "credit -5.00\nrefused\ncredit 0.00\nrefused\npaid 5.00, used 5.00, credit 0.00\nin credit" }, { stdin: "pay -3\nuse -3\nuse 0\npay 0.05", out: "refused\nrefused\nrefused\ncredit 0.05\npaid 0.05, used 0.00, credit 0.05\nin credit" }, { stdin: "pay 20\nuse 7.35\nuse 7.35\nuse 7.35\nuse 7.35", out: "credit 20.00\ncredit 12.65\ncredit 5.30\ncredit -2.05\nrefused\npaid 20.00, used 22.05, credit -2.05\non loan" }],
-      rules: [closed("Only Meter may change its numbers: no public field and no public set."),
+      rules: [closed("Only Meter may change its numbers: no public or internal field, and no set that is open to all."),
         uses(/\bbool\s+TryPay\s*\(/, "Give Meter a method bool TryPay(decimal amount).", "try-pay"),
         uses(/\bbool\s+TryUse\s*\(/, "Give Meter a method bool TryUse(decimal amount).", "try-use"),
-        uses(/\bbool\s+OnLoan\b/, "Give Meter a computed property bool OnLoan.", "on-loan")],
+        uses(/\bbool\s+OnLoan\s*(?:=>|\{\s*get\s*(?:=>|\{))/, "Give Meter a computed property bool OnLoan: worked out from Credit, never stored, and not a method.", "on-loan")],
       hints: ["Start in the class: turn each field into a property such as { get; private set; }. The compiler then points at every line of the program that breaks the new rule.",
         "Each Try method tests first and leaves early: if the amount is not allowed, return false before anything changes. Then change both numbers and return true.",
         "public bool TryUse(decimal amount) { if (amount <= 0 || Credit - amount < -5m) return false; Credit -= amount; Used += amount; return true; } — and the program only picks a method: bool ok = p[0] == \"pay\" ? meter.TryPay(amount) : meter.TryUse(amount);"],
@@ -142,7 +145,9 @@ class Cloakroom
 `,
       examples: [{ stdin: "3\nin Ada\nin Bea\nout 1\nin Kai\nin Lin", out: "Ada: peg 1\nBea: peg 2\npeg 1: Ada\nKai: peg 1\nLin: peg 3\nleft: 1 Kai, 2 Bea, 3 Lin" }, { stdin: "1\nin Ada\nin Bea\nout 2\nout 1\nout 1", out: "Ada: peg 1\nBea: full\nno peg 2\npeg 1: Ada\npeg 1: empty\nleft: none" }],
       hidden: [{ stdin: "4", out: "left: none" }, { stdin: "2\nout 0\nout -1\nout 2\nout 3\nin Sam\nin Sam\nin Sam", out: "no peg 0\nno peg -1\npeg 2: empty\nno peg 3\nSam: peg 1\nSam: peg 2\nSam: full\nleft: 1 Sam, 2 Sam" }, { stdin: "3\nin A\nin B\nin C\nout 2\nout 3\nin D", out: "A: peg 1\nB: peg 2\nC: peg 3\npeg 2: B\npeg 3: C\nD: peg 2\nleft: 1 A, 2 D" }, { stdin: "3\nin A\nin B\nin C\nin D\nout 1\nout 2\nin D\nout 1\nin E\nout 3", out: "A: peg 1\nB: peg 2\nC: peg 3\nD: full\npeg 1: A\npeg 2: B\nD: peg 1\npeg 1: D\nE: peg 1\npeg 3: C\nleft: 1 E" }],
-      rules: [uses(/\bstring\s*\?\s*\[/, "Keep the pegs in an array of string?.", "nullable-array"), closed("Keep the pegs private: no public field and no public set.")],
+      rules: [uses(/\bclass\s+Cloakroom\b[\s\S]*\bstring\s*\?\s*\[/, "Keep the pegs in an array of string? inside the class Cloakroom.", "nullable-array"),
+        bans(/\b(?:public|internal)\s+(?:readonly\s+)?string\s*\?\s*\[\s*\]\s*\w+\b(?!\s*\()/, "Make the array of pegs private.", "private-pegs"),
+        closed("Only Cloakroom may change what it holds: no public or internal field, and no set that is open to all.")],
       hints: ["new string?[size] starts with every place null: a row of empty pegs. Peg P is place P - 1.",
         "Hang walks the pegs and stops at the first null; if the walk ends, the row is full. A result such as int? says peg or no peg.",
         "TakeBack(int peg) { string? name = pegs[peg - 1]; pegs[peg - 1] = null; return name; } — and the program prints cloaks.TakeBack(n) ?? \"empty\", after asking whether the row has that peg."],
@@ -218,8 +223,8 @@ while ((line = Console.ReadLine()) is not null && line != "")
 enum Days { None = 0 }
 `,
       examples: [{ stdin: "Ada Mon Wed\nBea weekend mon\nKai Sat", out: "Mon: Ada, Bea\nTue: nobody\nWed: Ada\nThu: nobody\nFri: nobody\nSat: Bea, Kai\nSun: Bea\nwhole weekend: Bea" }, { stdin: "Ada Tues Fri\nBea fri\nAda FRI Sun", out: "unknown day Tues\nMon: nobody\nTue: nobody\nWed: nobody\nThu: nobody\nFri: Ada, Bea\nSat: nobody\nSun: Ada\nwhole weekend: nobody" }],
-      hidden: [{ stdin: "", out: "Mon: nobody\nTue: nobody\nWed: nobody\nThu: nobody\nFri: nobody\nSat: nobody\nSun: nobody\nwhole weekend: nobody" }, { stdin: "Zed Sun\nAda Sat\nZed Thu Sat\nBo Weekend Weekend Sat", out: "Mon: nobody\nTue: nobody\nWed: nobody\nThu: Zed\nFri: nobody\nSat: Zed, Ada, Bo\nSun: Zed, Bo\nwhole weekend: Zed, Bo" }, { stdin: "Ada\nBea Mon Tue Wed Thu Fri Sat Sun\nCy never\nCy Tue", out: "unknown day never\nMon: Bea\nTue: Bea, Cy\nWed: Bea\nThu: Bea\nFri: Bea\nSat: Bea\nSun: Bea\nwhole weekend: Bea" }, { stdin: "Ed Mon Mon Tue\nFi Wed Wed\nEd Mon", out: "Mon: Ed\nTue: Ed\nWed: Fi\nThu: nobody\nFri: nobody\nSat: nobody\nSun: nobody\nwhole weekend: nobody" }],
-      rules: [uses(/\[\s*Flags\s*\]/, "Declare the days as a [Flags] enum.", "flags"), uses(/\|/, "Put days together with |.", "or")],
+      hidden: [{ stdin: "", out: "Mon: nobody\nTue: nobody\nWed: nobody\nThu: nobody\nFri: nobody\nSat: nobody\nSun: nobody\nwhole weekend: nobody" }, { stdin: "Zed Sun\nAda Sat\nZed Thu Sat\nBo Weekend Weekend Sat", out: "Mon: nobody\nTue: nobody\nWed: nobody\nThu: Zed\nFri: nobody\nSat: Zed, Ada, Bo\nSun: Zed, Bo\nwhole weekend: Zed, Bo" }, { stdin: "Ada\nCy never\nBea Mon Tue Wed Thu Fri Sat Sun\nCy Tue", out: "unknown day never\nMon: Bea\nTue: Cy, Bea\nWed: Bea\nThu: Bea\nFri: Bea\nSat: Bea\nSun: Bea\nwhole weekend: Bea" }, { stdin: "Ed Mon Mon Tue\nFi Wed Wed\nEd Mon", out: "Mon: Ed\nTue: Ed\nWed: Fi\nThu: nobody\nFri: nobody\nSat: nobody\nSun: nobody\nwhole weekend: nobody" }],
+      rules: [uses(/\[\s*(?:System\.)?Flags(?:Attribute)?\b/, "Declare the days as a [Flags] enum.", "flags"), uses(/(?:^|[^|])\|(?!\|)/, "Put days together with a single |, or |=.", "or")],
       hints: ["Each day needs a bit of its own: Mon = 1, Tue = 2, Wed = 4, up to Sun = 64. Weekend is not a new bit: Weekend = Sat | Sun.",
         "Enum.TryParse<Days>(word, true, out var d) reads a day in any case and says when the word is none of them. Add it to a person with |=, which is harmless if they have it already.",
         "HasFlag(Days.Weekend) is true only when both bits are set, so the last line is the same test as the other seven. Loop over your own array of the seven days: Enum.GetValues would also give None and Weekend."],
@@ -228,7 +233,11 @@ string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
 {
     string[] p = line.Split(' ');
-    Volunteer? who = people.Find(v => v.Name == p[0]);
+    Volunteer? who = null;
+    foreach (var v in people)
+    {
+        if (v.Name == p[0]) who = v;
+    }
     if (who is null)
     {
         who = new Volunteer(p[0]);
@@ -292,7 +301,9 @@ enum Doors { Closed, Open }
 `,
       examples: [{ stdin: "5\ngo 3\nopen\ngo 1\nclose\ngo 1", out: "up to 3\ndoors open\nclose the doors first\ndoors closed\ndown to 1\nfloor 1, doors closed, 5 travelled" }, { stdin: "2\ngo 3\ngo 0\nclose\nopen\nopen", out: "no floor 3\nalready at 0\nalready closed\ndoors open\nalready open\nfloor 0, doors open, 0 travelled" }],
       hidden: [{ stdin: "1", out: "floor 0, doors closed, 0 travelled" }, { stdin: "4\ngo 4\ngo -1\ngo 4\ngo 0\ngo 2", out: "up to 4\nno floor -1\nalready at 4\ndown to 0\nup to 2\nfloor 2, doors closed, 10 travelled" }, { stdin: "3\nopen\ngo 9\ngo 0\nclose\ngo 9", out: "doors open\nclose the doors first\nclose the doors first\ndoors closed\nno floor 9\nfloor 0, doors closed, 0 travelled" }, { stdin: "10\ngo 10\ngo 11\nopen\nclose\ngo 9\ngo 10", out: "up to 10\nno floor 11\ndoors open\ndoors closed\ndown to 9\nup to 10\nfloor 10, doors closed, 12 travelled" }],
-      rules: [uses(/\benum\s+Doors\b/, "Declare enum Doors for the doors.", "enum"), closed("Only the lift's own methods may change it: no public field and no public set.")],
+      rules: [uses(/\benum\s+Doors\b/, "Declare enum Doors for the doors.", "enum"),
+        uses(/\bclass\s+Lift\b[\s\S]*\bDoors\s*\.\s*(?:Open|Closed)\b/, "Let the class Lift hold its doors as a Doors value: Doors.Open or Doors.Closed.", "doors"),
+        closed("Only the lift's own methods may change it: no public or internal field, and no set that is open to all.")],
       hints: ["The lift needs T from its constructor, and three properties with a private set: Floor, Doors and Travelled.",
         "Write one method per command that tests, changes the lift and returns the text to print. In Go, the tests come in the order of the statement, and each one returns at once.",
         "string Go(int f) { if (Doors == Doors.Open) return \"close the doors first\"; if (f < 0 || f > top) return $\"no floor {f}\"; if (f == Floor) return $\"already at {f}\"; … } — then add Math.Abs(f - Floor) to Travelled BEFORE you change Floor."],
@@ -405,6 +416,7 @@ static string Advice(string kind)
       examples: [{ stdin: "drill 2\nmower 3\nsander 1", out: "drill, days 2: £16.00, deposit £30\nmower, days 3: £30.00, deposit £40, bring it back without petrol\nsander, days 1: £6.50, deposit £20, wear a mask\ntotal £52.50" }, { stdin: "ladder 2\nsander 4", out: "no tool called ladder\nsander, days 4: £25.00, deposit £20, wear a mask\ntotal £25.00" }],
       hidden: [{ stdin: "", out: "total £0.00" }, { stdin: "sander 3\nsander 5\nmower 1", out: "sander, days 3: £19.50, deposit £20, wear a mask\nsander, days 5: £25.00, deposit £20, wear a mask\nmower, days 1: £12.00, deposit £40, bring it back without petrol\ntotal £56.50" }, { stdin: "Drill 1\ndrill 1\ncrane 9\ndrill 6", out: "no tool called Drill\ndrill, days 1: £8.00, deposit £30\nno tool called crane\ndrill, days 6: £48.00, deposit £30\ntotal £56.00" }],
       rules: [uses(/\babstract\s+(?:class|record)\b|\binterface\s+\w+/, "Write a base type for a tool: an abstract class or an interface.", "base"),
+        kinds(3, "Write one class for each kind of tool, built on the base type."),
         { id: "one-place", test: function (s) { var b = String(s || "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " "); return ["drill", "mower", "sander"].every(function (k) { return b.split("\"" + k + "\"").length <= 3; }); }, msg: "Ask what kind of tool it is in one place only: each kind's word at most twice in the program." }],
       hints: ["Everything the three methods answer becomes a member of the base type: a Price for a number of days, Deposit, and Advice. Not every tool comes with advice, so that one can be virtual with an empty answer.",
         "class Sander : Tool then overrides them: its own price rule with the £25 limit, a deposit of £20 and its own advice. The program never asks for the kind again.",
@@ -463,7 +475,7 @@ class Sander : Tool
     "k-u8-vet": { unit: "U8", lesson: "8.4", kind: "algorithm", title: "The vet's waiting room", tier: "core", minutes: 25,
       concepts: ["icomparable", "interfaces"], requires: ["ctor", "properties"],
       statement: ["A vet sees the most urgent animal first, whoever came in first. Urgency is a whole number from 1 (the most urgent) to 5. Animals of equal urgency are seen in the order they ARRIVED. Read one command a line until the end:", { ol: [
-        "Write `Patient : IComparable<Patient>`. Its `CompareTo` alone decides the order, so the program never compares two patients itself.",
+        "Write `Patient : IComparable<Patient>`. Its `CompareTo` alone decides the order, so the program never compares two patients itself: no `OrderBy`, no `MinBy`, no `PriorityQueue`, and nothing in the brackets of `Sort()`.",
         "`arrive NAME U` adds an animal (every name is different) and prints nothing. `worse NAME U` gives an animal that is waiting a new urgency, and it keeps its place in the order of arrival.",
         "`next` prints `now seeing NAME` and that animal leaves the room, or `nobody waiting`.",
         "At the end print `still waiting: A, B`, in the order they would be seen, or `still waiting: none`."
@@ -481,8 +493,9 @@ class Patient
 `,
       examples: [{ stdin: "arrive Rex 3\narrive Tibbles 1\narrive Bun 3\nnext\nnext", out: "now seeing Tibbles\nnow seeing Rex\nstill waiting: Bun" }, { stdin: "arrive Rex 4\narrive Bun 2\nworse Rex 2\nnext\nnext\nnext", out: "now seeing Rex\nnow seeing Bun\nnobody waiting\nstill waiting: none" }],
       hidden: [{ stdin: "", out: "still waiting: none" }, { stdin: "next\narrive Zed 5\narrive Ada 5\narrive Moss 5\nnext\nnext\narrive Bo 2", out: "nobody waiting\nnow seeing Zed\nnow seeing Ada\nstill waiting: Bo, Moss" }, { stdin: "arrive a 2\narrive b 1\narrive c 3\nnext\nworse c 1\nworse a 1\narrive d 1", out: "now seeing b\nstill waiting: a, c, d" }, { stdin: "arrive t 3\narrive s 2\narrive r 3\narrive q 2\narrive p 3\narrive o 2\narrive n 3\narrive m 2\narrive l 3\narrive k 2\narrive j 3\narrive i 2\narrive h 3\narrive g 2\narrive f 3\narrive e 2\narrive d 3\narrive c 2\narrive b 3\narrive a 2\nnext", out: "now seeing s\nstill waiting: q, o, m, k, i, g, e, c, a, t, r, p, n, l, j, h, f, d, b" }],
-      rules: [uses(/:\s*IComparable\s*<\s*Patient\s*>/, "Let Patient implement IComparable<Patient>.", "icomparable"),
-        bans(/\b(?:OrderBy|OrderByDescending|PriorityQueue)\b/, "Let CompareTo decide the order: no OrderBy and no PriorityQueue.", "no-orderby")],
+      rules: [uses(/\b(?:class|record|struct)\s+Patient\b[^{]*:[^{]*\bIComparable\s*<\s*Patient\s*>/, "Let Patient implement IComparable<Patient>.", "icomparable"),
+        bans(/\b(?:OrderBy|OrderByDescending|MinBy|PriorityQueue)\b/, "Let CompareTo decide the order: no OrderBy, no MinBy and no PriorityQueue.", "no-orderby"),
+        bans(/\b(?!Array\b)\w+\s*\.\s*Sort\s*\(\s*[^)\s]/, "Call Sort() with nothing in the brackets, so that CompareTo decides.", "bare-sort")],
       hints: ["The name and the urgency are not enough to put two equal animals in order. Give each patient one more number when it is made: how many arrived before it.",
         "CompareTo compares the urgency first, and only when that comes out as 0 compares the arrival numbers. A smaller number comes first in both.",
         "int c = Urgency.CompareTo(other.Urgency); return c != 0 ? c : Arrived.CompareTo(other.Arrived); — call room.Sort() before you take room[0], and once more before the last line."],
@@ -532,7 +545,7 @@ class Patient : IComparable<Patient>
 
     public int CompareTo(Patient? other)
     {
-        if (other is null) return -1;
+        if (other is null) return 1;
         int c = Urgency.CompareTo(other.Urgency);
         return c != 0 ? c : Arrived.CompareTo(other.Arrived);
     }
@@ -633,8 +646,6 @@ while ((line = Console.ReadLine()) is not null && line != "")
 {
     string[] p = line.Split(' ');
 }
-
-record Train(string Time, string Place);
 `,
       examples: [{ stdin: "10:05 Leeds 4 0\n10:12 York - 7\n10:20 Hull 2 cancelled\n10:31 Crewe 1 delayed", out: "10:05 Leeds, platform 4: on time\n10:12 York, platform not known: expected 10:19\n10:20 Hull: cancelled\n10:31 Crewe, platform 1: delayed\n4 trains, 1 cancelled, 2 late" }, { stdin: "23:45 Derby 3 40", out: "23:45 Derby, platform 3: expected 00:25, claim for the delay\n1 trains, 0 cancelled, 1 late" }],
       hidden: [{ stdin: "", out: "0 trains, 0 cancelled, 0 late" }, { stdin: "09:31 Bath 5 29\n09:30 Truro 5 30\n09:59 Diss 12 1", out: "09:31 Bath, platform 5: expected 10:00\n09:30 Truro, platform 5: expected 10:00, claim for the delay\n09:59 Diss, platform 12: expected 10:00\n3 trains, 0 cancelled, 3 late" }, { stdin: "06:00 Ely - cancelled\n06:10 Ely - delayed\n06:20 Ely - 0", out: "06:00 Ely: cancelled\n06:10 Ely, platform not known: delayed\n06:20 Ely, platform not known: on time\n3 trains, 1 cancelled, 1 late" }, { stdin: "23:59 Oban 1 1\n00:00 Fort-William 1 0\n22:10 Wick 2 130", out: "23:59 Oban, platform 1: expected 00:00\n00:00 Fort-William, platform 1: on time\n22:10 Wick, platform 2: expected 00:20, claim for the delay\n3 trains, 0 cancelled, 2 late" }],
@@ -681,7 +692,7 @@ record Train(int Time, string Place, int? Platform, string News, int? Late);` },
       concepts: ["composition", "interfaces"], requires: ["polymorphism", "encapsulation"],
       statement: ["A greengrocer changes the offers through the day, so an offer has to be a part that a product HOLDS and can swap, not a kind of product. Write an interface `IOffer` that works out the price of a quantity from the shelf price, and a class for each offer. Read one command a line until the end:", { ol: [
         "`price ITEM P` puts an item on the shelf at £P each, with no offer. For an item already there it changes the price and keeps the offer.",
-        "`offer ITEM KIND` swaps the item's offer. KIND is `none`; `3for2` (of every three, one is free); `half` (every second one is half price, rounded DOWN to a whole penny); or `deal N P` (every full group of N costs £P, and the ones left over cost the shelf price).",
+        "`offer ITEM KIND` swaps the item's offer. KIND is `none`; `3for2` (of every three, one is free); `half` (every second one is half price, and EACH of those half prices is rounded DOWN to a whole penny); or `deal N P` (every full group of N costs £P, and the ones left over cost the shelf price).",
         "`buy ITEM Q` (Q is 1 or more) prints `ITEM x Q: £C` with the offer of that moment. An `offer` or a `buy` for an item that is not on the shelf prints `no ITEM here`.",
         "At the end print `to pay £T`."
       ] }],
@@ -698,7 +709,8 @@ interface IOffer
 `,
       examples: [{ stdin: "price apples 0.40\nbuy apples 4\noffer apples 3for2\nbuy apples 4\nbuy pears 1", out: "apples x 4: £1.60\napples x 4: £1.20\nno pears here\nto pay £2.80" }, { stdin: "price melon 1.75\noffer melon half\nbuy melon 2\nbuy melon 3\noffer melon deal 2 3.00\nbuy melon 5", out: "melon x 2: £2.62\nmelon x 3: £4.37\nmelon x 5: £7.75\nto pay £14.74" }],
       hidden: [{ stdin: "", out: "to pay £0.00" }, { stdin: "offer figs half\nprice figs 0.35\noffer figs half\nbuy figs 1\nbuy figs 5\noffer figs none\nbuy figs 2", out: "no figs here\nfigs x 1: £0.35\nfigs x 5: £1.39\nfigs x 2: £0.70\nto pay £2.44" }, { stdin: "price leeks 1.00\noffer leeks 3for2\nbuy leeks 2\nbuy leeks 3\nprice leeks 1.20\nbuy leeks 7", out: "leeks x 2: £2.00\nleeks x 3: £2.00\nleeks x 7: £6.00\nto pay £10.00" }, { stdin: "price a 0.50\nprice b 0.50\noffer a deal 3 1.00\nbuy a 2\nbuy a 3\nbuy a 8\nbuy b 3\nbuy A 1", out: "a x 2: £1.00\na x 3: £1.00\na x 8: £3.00\nb x 3: £1.50\nno A here\nto pay £6.50" }],
-      rules: [uses(/\binterface\s+IOffer\b/, "Write the interface IOffer.", "interface"), uses(/(?::|,)\s*IOffer\b/, "Write a class for each offer that implements IOffer.", "implements")],
+      rules: [uses(/\binterface\s+IOffer\b/, "Write the interface IOffer.", "interface"), uses(/(?::|,)\s*IOffer\b/, "Write a class for each offer that implements IOffer.", "implements"),
+        kinds(3, "Write one class for each kind of offer, not one class that asks which kind it is.")],
       hints: ["Four small classes, one interface. Only Deal needs a constructor, because it has its own N and P.",
         "A Product has a Price and an Offer, both of which can change, and its Cost(q) only asks the part it holds: Offer.Cost(q, Price). The words 3for2 and half appear once, where the new offer is made.",
         "3for2 charges for q - q / 3. Half price charges q - q / 2 at the full price and q / 2 at Math.Floor(each * 50) / 100. Deal is q / n * price + q % n * each."],
