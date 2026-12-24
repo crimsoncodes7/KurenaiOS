@@ -3522,7 +3522,8 @@ class Swap(List<string> list, int i, int j) : ICommand
       { ul: [
         "A group of commands is a command: a composite, as in D4.1.",
         "Undo runs **backwards**. You take your shoes off before your socks.",
-        "`Swap` is its own opposite."
+        "`Swap` is its own opposite.",
+        "`Together` trusts its steps. If the second one threw, the first would stay done, and nobody would take it back."
       ] },
       { h: "All or nothing" },
       run("rollback", "the second step fails, so the first is taken back", C`var money = new Dictionary<string, int> { ["Ada"] = 100, ["Kai"] = 20 };
@@ -3549,7 +3550,11 @@ static string TryAll(params (Action Do, Action Undo)[] steps)
         return $"nothing done: {e.Message}";
     }
 }`),
-      { ul: [ "Only the steps that **worked** are on the stack. The one that failed has nothing to take back. A database transaction does this job for data on disk (T1.8)." ] },
+      { ul: [
+        "Only the steps that **worked** are on the stack. The one that failed has nothing to take back, because `Take` checks **before** it changes anything.",
+        "This `catch` knows one refusal. After any other exception the steps would stay done: a general version undoes them in `catch`, and then says `throw;`.",
+        "A database transaction does this job for data on disk (T1.8)."
+      ] },
       { h: "Commands that wait" },
       run("queue", "decided now, done later, in the order they came", C`var jobs = new Queue<IJob>();
 jobs.Enqueue(new Print("report", 2));
@@ -3600,9 +3605,11 @@ class Page
       run("dotnet", "an Action is a command with no way back; a button takes an ICommand", C`using System.Windows.Input;
 
 string name = "";
-ICommand greet = new Greet(() => name);
+var greet = new Greet(() => name);
+greet.CanExecuteChanged += (_, _) => Console.WriteLine("(the button asks again)");
 Press(greet);
 name = "Ada";
+greet.NameChanged();
 Press(greet);
 
 static void Press(ICommand c)
@@ -3615,14 +3622,11 @@ class Greet(Func<string> name) : ICommand
 {
     public event EventHandler? CanExecuteChanged;
     public bool CanExecute(object? parameter) => name() != "";
-    public void Execute(object? parameter)
-    {
-        Console.WriteLine($"Hello, {name()}");
-        CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-    }
+    public void Execute(object? parameter) => Console.WriteLine($"Hello, {name()}");
+    public void NameChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }`),
       { ul: [
-        "`System.Windows.Input.ICommand` is what a button or a menu item is given in a desktop app (T2.8). It has no undo; it adds \"can this run now?\".",
+        "`System.Windows.Input.ICommand` is what a button or a menu item is given in a desktop app (T2.8). It has no undo; it adds \"can this run now?\", and an event that tells the button to ask again.",
         "`Action` is the smallest command. `Task.Run(…)` takes one and runs it elsewhere.",
         "A delegate holds a method and the object it works on: the same two things a command class holds."
       ] },
@@ -3695,7 +3699,7 @@ static void Greet(string name) => Console.WriteLine($"Hello, {name}");`),
       page("Connections"),
       { ul: [
         "**Back:** 4.5 stacks and queues; 9.3 `Action`; 9.4 closures; D4.1, whose strategies answer *how* where a command says *what*.",
-        "**Next:** D4.7 to D4.10 use small command-like records to carry a request into the middle of a program.",
+        "**Next:** D4.10 gives each thing a program can do its own class, such as `HoldPlaces`: a command that has no undo.",
         "**Elsewhere:** T2.8 commands on buttons; T1.8 and T1.11 transactions; D1.5 undo by keeping versions; D3.9 backtracking, which is do and undo in a search.",
         "**AQA:** 4.2.3 stacks, whose textbook use is undo."
       ] },
@@ -3829,7 +3833,7 @@ Console.WriteLine(x);`, out: "10", fixedText: "prints 10", why: "26 / 2 - 6 is 7
   });
   K.add({ tasks: {
     "D4.6-playlist": { lesson: "D4.6", title: "A playlist with undo and redo", tier: "core", minutes: 35, concepts: ["command-undo", "command-history"],
-      statement: ["Keep a playlist in **one** `List<string>`, and make every change an object with a way to do it and a way to take it back. No copies of the whole list: each change keeps only what it needs.", "Read lines until the input ends. `add <song>` puts a song at the end; `remove <n>` takes out song n, counted from 1; `move <a> <b>` takes out song a and puts it in so that it becomes song b. `undo` and `redo` do what users expect: a new change throws away what could be redone.", "After each line print the songs with commas between them, or `(empty)`. When a number is not a song's place, or there is nothing to undo or redo, print `no` instead, and nothing changes. A song is one word."],
+      statement: ["Keep a playlist in **one** `List<string>`, and make every change an object with a way to do it and a way to take it back. Keep the changes in stacks. No copies of the whole list: each change keeps only what it needs.", "Read lines until the input ends. `add <song>` puts a song at the end; `remove <n>` takes out song n, counted from 1; `move <a> <b>` takes out song a and puts it in so that it becomes song b. `undo` and `redo` do what users expect: a new change throws away what could be redone.", "After each line print the songs with commas between them, or `(empty)`. When a number is not a song's place, or there is nothing to undo or redo, print `no` instead, and nothing changes. A song is one word."],
       starter: C`var list = new List<string>();
 while (Console.ReadLine() is string line && line != "")
 {
@@ -3925,7 +3929,7 @@ while (Console.ReadLine() is string line && line != "")
 `,
       examples: [{ stdin: "Ada=100 Kai=20 Mo=0\nAda Kai 50;Kai Mo 60\nMo Ada 10;Kai Ada 99", out: "done\nAda=50 Kai=10 Mo=60\nrefused: Kai has only 10\nAda=50 Kai=10 Mo=60" }],
       hidden: [{ stdin: "A=10 B=0\nA B 10;B A 4;A B 5\nB A 10", out: "refused: A has only 4\nA=10 B=0\nrefused: B has only 0\nA=10 B=0" }, { stdin: "A=5 B=5 C=5\nA B 5;B C 10;C A 15\nB A 1\nA C 15", out: "done\nA=15 B=0 C=0\nrefused: B has only 0\nA=15 B=0 C=0\ndone\nA=0 B=0 C=15" }],
-      rules: [noUse(/new\s+Dictionary<\s*string\s*,\s*int\s*>\s*\(\s*\w|money\.ToDictionary|money\.ToArray|money\.ToList|ToImmutable/, "Do not copy the accounts: undo the payments that were done.", "copy"), uses(/Stack<|\.Reverse\s*\(|--\s*\)/, "Undo newest first: keep what was done in a stack.", "reverse")],
+      rules: [noUse(/new\s+Dictionary<\s*string\s*,\s*int\s*>\s*\(\s*\w|money\.ToDictionary|money\.ToArray|money\.ToList|ToImmutable/, "Do not copy the accounts: undo the payments that were done.", "copy"), uses(/Stack<|Reverse\s*\(|--|\[\^1\]/, "Undo newest first: keep what was done in a stack.", "reverse")],
       hints: ["A payment is an object: from, to and amount, with Do (which refuses when there is too little) and Undo.", "For each group: a new Stack of the payments that worked. Push a payment after its Do, never before.", "When Do throws, note the message, then while (done.TryPop(out var c)) c.Undo(); and print the accounts in both cases."],
       answer: C`string[] accounts = (Console.ReadLine() ?? "").Split(' ');
 var names = accounts.Select(a => a.Split('=')[0]).ToArray();
@@ -3973,7 +3977,7 @@ class Payment(Dictionary<string, int> money, string from, string to, int amount)
     }
 }` },
     "D4.6-typing": { lesson: "D4.6", title: "One undo for a word", tier: "stretch", minutes: 35, concepts: ["command-history", "command-undo"],
-      statement: ["A small editor holds one line of text. Read lines until the input ends. `type <letters>` adds letters at the end; `back <n>` takes off the last n letters, or all of them when there are fewer; `undo` takes back one step; `redo` does it again.", "Letters typed **directly after** other typing join the same step, so one `undo` takes back the whole run. Any other line ends the run: after `back`, `undo` or `redo`, typing starts a new step. A new change throws away what could be redone, and `back` on an empty text is no change at all, though it still ends the run.", "After every `undo` and `redo` print the text between square brackets, or `nothing to undo` / `nothing to redo`. At the end print the text between square brackets."],
+      statement: ["A small editor holds one line of text. Read lines until the input ends. `type <letters>` adds letters at the end; `back <n>` takes off the last n letters, or all of them when there are fewer; `undo` takes back one step; `redo` does it again. Keep the steps in stacks.", "Letters typed **directly after** other typing join the same step, so one `undo` takes back the whole run. Any other line ends the run: after `back`, `undo` or `redo`, typing starts a new step. A new change throws away what could be redone, and `back` on an empty text is no change at all, though it still ends the run.", "After every `undo` and `redo` print the text between square brackets, or `nothing to undo` / `nothing to redo`. At the end print the text between square brackets."],
       starter: C`string text = "";
 while (Console.ReadLine() is string line && line != "")
 {
