@@ -938,12 +938,12 @@ Console.WriteLine(string.Join(" ", old));`, why: "The first copy sits on main an
       { table: { head: ["`git reset … HEAD~1`", "The commit", "Its changes are then"], rows: [
         ["`--soft`", "off the branch", "still **staged**: one `git commit` away"],
         ["`--mixed` (or nothing)", "off the branch", "in your files, not staged"],
-        ["`--hard`", "off the branch", "**gone from your files**, with everything else that was not committed"]
+        ["`--hard`", "off the branch", "**gone from your files**, with every other change to a file Git knows"]
       ] } },
       { ul: [
         "Reset takes commits off a branch, so D6.3's rule holds: only commits that nobody else has.",
         "`--soft` is the friendly one: you committed too early, or in three pieces, and want to make the commit again.",
-        "Before `--hard`, look at `git status`. What is listed there is what you will never see again."
+        "Before `--hard`, look at `git status`. What it lists as staged or modified is what you will never see again. *Untracked* files stay where they are."
       ] },
       page("Variations"),
       { h: "The rescue: reflog" },
@@ -1037,8 +1037,8 @@ Console.WriteLine($"first bad: {commits[low]}");`),
       ] },
       { h: "One wrong answer to bisect" },
       "Say *bad* at a commit that was good, and Git accuses an innocent one, just as surely:",
-      txt("two steps later", "657daea5de2254cded2f92f1c6c50310f285bac4 is the first bad commit\n    Add the Hares"),
-      "So look at the commit it names: **can** this change do that? If not, `git bisect reset` and begin again. The same happens with `bisect run` when a commit does not build, since a failed build is not 0 either. A script can end with exit code **125** there, which means *skip this one*.",
+      txt("one answer later", "657daea5de2254cded2f92f1c6c50310f285bac4 is the first bad commit\n    Add the Hares"),
+      "So look at the commit it names: **can** this change do that? If not, `git bisect reset` and begin again. The same happens with `bisect run` when a commit does not build, since a failed build is not 0 either. A script can end with exit code **125** there, which means *skip this one*. A check that crashes with an exception stops the whole search (its code is not between 0 and 127): catch it, and return 1.",
       { h: "git clean" },
       txt("new files that Git never knew: ask with -n first", "$ git clean -n\nWould remove notes.txt"),
       "`git clean -f` then deletes them, past the recycle bin and past Git. `restore` and `reset --hard` leave such files alone.",
