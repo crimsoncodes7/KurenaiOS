@@ -132,7 +132,7 @@
     passage: { title: "After the festival", lines: [
       L(M, "あかりさん、{土曜日|どようび}のまつりはどうでしたか。", "How was Saturday's festival, Akari?"), L(A, "{楽|たの}しかったです。にぎやかでしたよ。", "It was fun. And lively!"),
       L(M, "{花火|はなび}はきれいでしたか。", "Were the fireworks beautiful?"), L(A, "はい！{去年|きょねん}は{雨|あめ}でしたが、{今年|ことし}はいい{天気|てんき}でした。", "Yes! Last year it rained, but this year the weather was lovely."),
-      L(M, "よかったですね。ようたさんも{元気|げんき}でしたか。", "I'm glad. And was Yōta full of energy, as always?"), L(A, "ようたさんはたいへんでした。コーヒーが…。", "Yōta had a hard time. Coffee was…"), L(M, "…わたしのねこですね。ごめんなさい。", "…My cat, you mean. I'm sorry.")
+      L(M, "よかったですね。ようたさんも{元気|げんき}でしたか。", "I'm glad. And was Yōta well too?"), L(A, "ようたさんはたいへんでした。コーヒーが…。", "Yōta had a hard time. Coffee was…"), L(M, "…わたしのねこですね。ごめんなさい。", "…My cat, you mean. I'm sorry.")
     ], q: { q: "What was different about last year's festival?", options: ["It rained.", "It was quiet.", "There were no fireworks.", "Yōta wasn't there."], a: 0, why: "{去年|きょねん}は{雨|あめ}でしたが、{今年|ことし}はいい{天気|てんき}でした — rain last year, good weather this year." } },
     shadow: [L(M, "まつりはどうでしたか。", "How was the festival?"), L(A, "{花火|はなび}はきれいでした。", "The fireworks were beautiful."), L(Y, "かんたんじゃなかったです。", "It wasn't simple.")],
     go: "words, three kanji, どうでしたか and the past of な-adjectives · about 16 minutes"
@@ -189,7 +189,7 @@
       ["Don't call yourself 上手", "わたしは{絵|え}が{上手|じょうず}です sounds like boasting. For yourself, {絵|え}が{好|す}きです says enough."],
       ["きらい is strong", "It is nearer “hate” than “don't like”. For food someone offers you, あまり{好|す}きじゃないです or ちょっと… is much kinder. And it is きらいじゃないです, never きらくないです."],
       ["とても and あまり don't swap", "とても{高|たか}くないです is not how you say “not very expensive”. That is あまり{高|たか}くないです."],
-      ["Two special readings", "{上手|じょうず} and {下手|へた} are read as whole words. The kanji say “upper hand” and “lower hand”, but not one by one."]
+      ["Two special readings", "{上手|じょうず} and {下手|へた} are read as whole words. The kanji mean “upper hand” and “lower hand”, but you can't work out the reading from them one by one."]
     ],
     culture: [
       ["日本語が上手ですね", "You may hear this after one sentence of Japanese. It is friendly encouragement rather than an exam mark. ありがとうございます is a good answer, and so is まだまだです, “I still have a long way to go”."],
@@ -247,7 +247,7 @@
       L(N, "りんごは{十一個|じゅういっこ}あります。", "There are eleven apples.")
     ],
     pitfalls: [
-      ["No を after the number", "りんご{三|みっ}つを is fine in some written sentences, but to order, say りんごを{三|みっ}つください: を after the thing, nothing after the number."],
+      ["No を after the number", "りんご{三|みっ}つを is fine in some written sentences, but to order, say りんごを{三|みっ}つください: を after the thing, nothing after the number. You will also see {三|みっ}つのりんご: with の, the number may stand before its noun."],
       ["よっつ, やっつ, むっつ", "Four, eight and six differ by one sound. If you are not sure you heard right, repeat it as a question: {四|よっ}つですか."],
       ["とお has no つ", "Ten is とお. In this set there is no じゅっつ."],
       ["Never for people", "People have their own counting word, and it comes in 5.5. {三|みっ}つ for three friends turns them into objects."],
@@ -282,7 +282,7 @@
       { p: "Your own family gets a plain, modest word. Someone else's gets a polite one, with さん:" },
       { table: { head: ["", "mine", "yours, or someone else's"], rows: [
         ["father", "{父|ちち}", "お{父|とう}さん"], ["mother", "{母|はは}", "お{母|かあ}さん"], ["older brother", "{兄|あに}", "お{兄|にい}さん"], ["older sister", "{姉|あね}", "お{姉|ねえ}さん"],
-        ["younger brother", "{弟|おとうと}", "{弟|おとうと}さん"], ["younger sister", "{妹|いもうと}", "{妹|いもうと}さん"], ["family", "{家族|かぞく}", "ご{家族|かぞく}"]] } },
+        ["younger brother", "{弟|おとうと}", "{弟|おとうと}さん"], ["younger sister", "{妹|いもうと}", "{妹|いもうと}さん"], ["child", "{子|こ}ども", "お{子|こ}さん"], ["family", "{家族|かぞく}", "ご{家族|かぞく}"]] } },
       { p: "At home the polite words come back: children call out お{母|かあ}さん! and お{兄|にい}さん! to their own. Younger ones are called by name." },
       { p: "People have their own counter. The first two are special, and four is よにん:" },
       { table: { head: ["", "{人|にん}: people", "{本|ほん}: long, thin things"], rows: [
@@ -302,7 +302,7 @@
       L(A, "{妹|いもうと}さんは{何|なん}さいですか。", "How old is your little sister?"),
       L(Y, "{九|きゅう}さいです。サッカーがとても{上手|じょうず}ですよ。", "She's nine. She's very good at football."),
       L(M, "わたしは{弟|おとうと}が{一人|ひとり}います。", "I have one younger brother."),
-      L(Y, "まことさんは{子|こ}どもがいますか。", "Do you have any children, Makoto?"),
+      L(Y, "まことさんはお{子|こ}さんがいますか。", "Do you have any children, Makoto?"),
       L(M, "いいえ。でも、コーヒーは{家族|かぞく}です。", "No. But Coffee is family."),
       L(N, "カフェに{人|ひと}が{四人|よにん}います。", "There are four people in the café."),
       L(A, "すみません、{水|みず}を{二本|にほん}ください。", "Excuse me, two bottles of water, please."),
