@@ -350,12 +350,12 @@ enum Doors { Closed, Open }` },
     /* ================================================================
        Unit 8 · Interfaces and inheritance
        ================================================================ */
-    "k-u8-boats": { unit: "U8", lesson: "8.6", kind: "refactor", title: "A class for each boat", tier: "core", minutes: 25,
+    "k-u8-tools": { unit: "U8", lesson: "8.6", kind: "refactor", title: "A class for each tool", tier: "core", minutes: 25,
       concepts: ["polymorphism", "abstract-class"], requires: ["virtual-override", "inheritance"],
-      statement: ["A park hires out boats on its lake. Each line is `KIND HOURS` (whole hours, 1 or more), and the starter prints the price, the seats and any advice. It works, but `Price`, `Seats` and `Advice` each ask again what kind of boat it is, so a new kind of boat means finding and changing three methods. Refactor it:", { ol: [
-        "Keep the output exactly the same, including the line for a kind the park does not have.",
-        "Write one base type for a boat (an abstract class or an interface) and one class for each kind. Each class holds its own price, seats and advice.",
-        "Decide what kind of boat it is in ONE place, where the object is made. Each kind's word, such as `\"canoe\"`, may appear at most twice in the program."
+      statement: ["A shop hires out tools. Each line is `KIND DAYS` (whole days, 1 or more), and the starter prints the price, the deposit and any advice. It works, but `Price`, `Deposit` and `Advice` each ask again what kind of tool it is, so a new kind of tool means finding and changing three methods. Refactor it:", { ol: [
+        "Keep the output exactly the same, including the line for a kind the shop does not have.",
+        "Write one base type for a tool (an abstract class or an interface) and one class for each kind. Each class holds its own price, deposit and advice.",
+        "Decide what kind of tool it is in ONE place, where the object is made. Each kind's word, such as `\"sander\"`, may appear at most twice in the program."
       ] }],
       starter: `decimal total = 0;
 string? line;
@@ -363,101 +363,101 @@ while ((line = Console.ReadLine()) is not null && line != "")
 {
     string[] p = line.Split(' ');
     string kind = p[0];
-    int hours = int.Parse(p[1]);
-    if (Seats(kind) == 0)
+    int days = int.Parse(p[1]);
+    if (Deposit(kind) == 0)
     {
-        Console.WriteLine($"no boat called {kind}");
+        Console.WriteLine($"no tool called {kind}");
         continue;
     }
-    decimal price = Price(kind, hours);
+    decimal price = Price(kind, days);
     total += price;
-    Console.WriteLine($"{kind} for {hours} h: £{price:F2}, seats {Seats(kind)}{Advice(kind)}");
+    Console.WriteLine($"{kind}, days {days}: £{price:F2}, deposit £{Deposit(kind)}{Advice(kind)}");
 }
 Console.WriteLine($"total £{total:F2}");
 
-static decimal Price(string kind, int hours)
+static decimal Price(string kind, int days)
 {
-    if (kind == "rowing") return 8m * hours;
-    else if (kind == "pedalo") return 12m + 9m * (hours - 1);
-    else if (kind == "canoe")
+    if (kind == "drill") return 8m * days;
+    else if (kind == "mower") return 12m + 9m * (days - 1);
+    else if (kind == "sander")
     {
-        decimal price = 6.50m * hours;
+        decimal price = 6.50m * days;
         return price > 25m ? 25m : price;
     }
     else return 0m;
 }
 
-static int Seats(string kind)
+static int Deposit(string kind)
 {
-    if (kind == "rowing") return 3;
-    else if (kind == "pedalo") return 4;
-    else if (kind == "canoe") return 2;
+    if (kind == "drill") return 30;
+    else if (kind == "mower") return 40;
+    else if (kind == "sander") return 20;
     else return 0;
 }
 
 static string Advice(string kind)
 {
-    if (kind == "canoe") return ", wear a buoyancy aid";
-    else if (kind == "pedalo") return ", stay inside the buoys";
+    if (kind == "sander") return ", wear a mask";
+    else if (kind == "mower") return ", bring it back without petrol";
     else return "";
 }
 `,
-      examples: [{ stdin: "rowing 2\npedalo 3\ncanoe 1", out: "rowing for 2 h: £16.00, seats 3\npedalo for 3 h: £30.00, seats 4, stay inside the buoys\ncanoe for 1 h: £6.50, seats 2, wear a buoyancy aid\ntotal £52.50" }, { stdin: "kayak 2\ncanoe 4", out: "no boat called kayak\ncanoe for 4 h: £25.00, seats 2, wear a buoyancy aid\ntotal £25.00" }],
-      hidden: [{ stdin: "", out: "total £0.00" }, { stdin: "canoe 3\ncanoe 5\npedalo 1", out: "canoe for 3 h: £19.50, seats 2, wear a buoyancy aid\ncanoe for 5 h: £25.00, seats 2, wear a buoyancy aid\npedalo for 1 h: £12.00, seats 4, stay inside the buoys\ntotal £56.50" }, { stdin: "Rowing 1\nrowing 1\nyacht 9\nrowing 6", out: "no boat called Rowing\nrowing for 1 h: £8.00, seats 3\nno boat called yacht\nrowing for 6 h: £48.00, seats 3\ntotal £56.00" }],
-      rules: [uses(/\babstract\s+(?:class|record)\b|\binterface\s+\w+/, "Write a base type for a boat: an abstract class or an interface.", "base"),
-        { id: "one-place", test: function (s) { var b = String(s || "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " "); return ["rowing", "pedalo", "canoe"].every(function (k) { return b.split("\"" + k + "\"").length <= 3; }); }, msg: "Ask what kind of boat it is in one place only: each kind's word at most twice in the program." }],
-      hints: ["Everything the three methods answer becomes a member of the base type: a Price for a number of hours, Seats, and Advice. Most boats give no advice, so that one can be virtual with an empty answer.",
-        "class Canoe : Boat then overrides them: its own price rule with the £25 limit, 2 seats and its own advice. The program never asks for the kind again.",
-        "Boat? boat = p[0] switch { \"rowing\" => new Rowing(), \"pedalo\" => new Pedalo(), \"canoe\" => new Canoe(), _ => null }; — null is the kind the park does not have."],
+      examples: [{ stdin: "drill 2\nmower 3\nsander 1", out: "drill, days 2: £16.00, deposit £30\nmower, days 3: £30.00, deposit £40, bring it back without petrol\nsander, days 1: £6.50, deposit £20, wear a mask\ntotal £52.50" }, { stdin: "ladder 2\nsander 4", out: "no tool called ladder\nsander, days 4: £25.00, deposit £20, wear a mask\ntotal £25.00" }],
+      hidden: [{ stdin: "", out: "total £0.00" }, { stdin: "sander 3\nsander 5\nmower 1", out: "sander, days 3: £19.50, deposit £20, wear a mask\nsander, days 5: £25.00, deposit £20, wear a mask\nmower, days 1: £12.00, deposit £40, bring it back without petrol\ntotal £56.50" }, { stdin: "Drill 1\ndrill 1\ncrane 9\ndrill 6", out: "no tool called Drill\ndrill, days 1: £8.00, deposit £30\nno tool called crane\ndrill, days 6: £48.00, deposit £30\ntotal £56.00" }],
+      rules: [uses(/\babstract\s+(?:class|record)\b|\binterface\s+\w+/, "Write a base type for a tool: an abstract class or an interface.", "base"),
+        { id: "one-place", test: function (s) { var b = String(s || "").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " "); return ["drill", "mower", "sander"].every(function (k) { return b.split("\"" + k + "\"").length <= 3; }); }, msg: "Ask what kind of tool it is in one place only: each kind's word at most twice in the program." }],
+      hints: ["Everything the three methods answer becomes a member of the base type: a Price for a number of days, Deposit, and Advice. Not every tool comes with advice, so that one can be virtual with an empty answer.",
+        "class Sander : Tool then overrides them: its own price rule with the £25 limit, a deposit of £20 and its own advice. The program never asks for the kind again.",
+        "Tool? tool = p[0] switch { \"drill\" => new Drill(), \"mower\" => new Mower(), \"sander\" => new Sander(), _ => null }; — null is the kind the shop does not have."],
       answer: `decimal total = 0;
 string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
 {
     string[] p = line.Split(' ');
-    int hours = int.Parse(p[1]);
-    Boat? boat = p[0] switch
+    int days = int.Parse(p[1]);
+    Tool? tool = p[0] switch
     {
-        "rowing" => new Rowing(),
-        "pedalo" => new Pedalo(),
-        "canoe" => new Canoe(),
+        "drill" => new Drill(),
+        "mower" => new Mower(),
+        "sander" => new Sander(),
         _ => null
     };
-    if (boat is null)
+    if (tool is null)
     {
-        Console.WriteLine($"no boat called {p[0]}");
+        Console.WriteLine($"no tool called {p[0]}");
         continue;
     }
-    decimal price = boat.Price(hours);
+    decimal price = tool.Price(days);
     total += price;
-    Console.WriteLine($"{p[0]} for {hours} h: £{price:F2}, seats {boat.Seats}{boat.Advice}");
+    Console.WriteLine($"{p[0]}, days {days}: £{price:F2}, deposit £{tool.Deposit}{tool.Advice}");
 }
 Console.WriteLine($"total £{total:F2}");
 
-abstract class Boat
+abstract class Tool
 {
-    public abstract int Seats { get; }
-    public abstract decimal Price(int hours);
+    public abstract int Deposit { get; }
+    public abstract decimal Price(int days);
     public virtual string Advice => "";
 }
 
-class Rowing : Boat
+class Drill : Tool
 {
-    public override int Seats => 3;
-    public override decimal Price(int hours) => 8m * hours;
+    public override int Deposit => 30;
+    public override decimal Price(int days) => 8m * days;
 }
 
-class Pedalo : Boat
+class Mower : Tool
 {
-    public override int Seats => 4;
-    public override decimal Price(int hours) => 12m + 9m * (hours - 1);
-    public override string Advice => ", stay inside the buoys";
+    public override int Deposit => 40;
+    public override decimal Price(int days) => 12m + 9m * (days - 1);
+    public override string Advice => ", bring it back without petrol";
 }
 
-class Canoe : Boat
+class Sander : Tool
 {
-    public override int Seats => 2;
-    public override decimal Price(int hours) => Math.Min(6.50m * hours, 25m);
-    public override string Advice => ", wear a buoyancy aid";
+    public override int Deposit => 20;
+    public override decimal Price(int days) => Math.Min(6.50m * days, 25m);
+    public override string Advice => ", wear a mask";
 }` },
 
     "k-u8-vet": { unit: "U8", lesson: "8.4", kind: "algorithm", title: "The vet's waiting room", tier: "core", minutes: 25,
