@@ -257,6 +257,59 @@
     })
   ];
 
+  /* ================= 3.5 This quiet town ================= */
+  function na(dict, kana) { return { dict: dict, kana: kana, cls: "na" }; }
+  var SHIZUKA = na("しずか", "しずか"), NIGIYAKA = na("にぎやか", "にぎやか"), KIREI = na("きれい", "きれい"), BENRI = na("べんり", "べんり"), YUUMEI = na("ゆうめい", "ゆうめい"), GENKI = na("元気", "げんき");
+  var L35 = [
+    word("町", "まち", ["town"], { ruby: "{町|まち}" }),
+    word("山", "やま", ["mountain", "hill"], { ruby: "{山|やま}" }),
+    word("川", "かわ", ["river"], { ruby: "{川|かわ}" }),
+    word("海", "うみ", ["sea", "ocean"], { ruby: "{海|うみ}" }),
+    word("きれい", "きれい", ["beautiful", "pretty", "clean"], { note: "a な-adjective, though it ends in い" }),
+    word("しずか", "しずか", ["quiet", "calm", "peaceful"], { note: "a な-adjective; often written 静か" }),
+    word("にぎやか", "にぎやか", ["lively", "busy", "bustling"], { note: "a な-adjective, of a place full of people" }),
+    word("べんり", "べんり", ["convenient", "handy", "useful"], { note: "a な-adjective; often written 便利" }),
+    word("ゆうめい", "ゆうめい", ["famous", "well known", "well-known"], { note: "a な-adjective; often written 有名" }),
+    word("元気", "げんき", ["well", "healthy", "full of energy", "energetic", "fine"], { ruby: "{元気|げんき}", note: "a な-adjective, of people and animals" }),
+    kanji("町", "まち", "w:町", ["town"], "A rice field 田 beside a street corner 丁: a town."),
+    kanji("山", "やま", "w:山", ["mountain"], "Three peaks, the tallest in the middle."),
+    kanji("川", "かわ", "w:川", ["river"], "Three lines of water flowing side by side."),
+    kanji("元", "げん", "w:元気", ["origin", "beginning"], "The source of something. 元気 is the spirit you start out with: being well."),
+    gram("kono", "この・その・あの・どの ＋ noun", "this … / that … / which …", {
+      note: "これ stands alone; この always has its noun: この本. The distances are the same: near me, near you, far from us both, which?",
+      says: [s("この{店|みせ}は{安|やす}いです。", "このみせはやすいです", "This shop is cheap."), s("そのかばんは{新|あたら}しいですか。", "そのかばんはあたらしいですか", "Is that bag (near you) new?"),
+        s("あの{山|やま}は{高|たか}いです。", "あのやまはたかいです", "That mountain over there is high."), s("あの{人|ひと}はだれですか。", "あのひとはだれですか", "Who is that person over there?"),
+        also(s("{先生|せんせい}の{車|くるま}はどの{車|くるま}ですか。", "せんせいのくるまはどのくるまですか", "Which car is the teacher's car?"), ["せんせいのくるまはどれですか"])],
+      builds: [build("That mountain over there is high.", ["あの", "{山|やま}は", "{高|たか}い", "です"], { before: [["a", "b", "あの comes straight before its noun."], ["b", "c", "The topic (あの山は) comes before what you say about it."]] }),
+        build("Who is that person over there?", ["あの", "{人|ひと}は", "だれ", "ですか"], { before: [["a", "b", "あの comes straight before its noun."], ["b", "c", "The topic (あの人は) comes before the question word."]] })]
+    }),
+    gram("na-desu", "〜です・〜じゃないです", "is …, is not … (な-adjective)", {
+      note: "Before です a な-adjective behaves like a noun: しずかです, しずかじゃないです. きれい and ゆうめい end in い but belong here.",
+      says: [s("この{町|まち}はしずかです。", "このまちはしずかです", "This town is quiet."), s("{海|うみ}はきれいです。", "うみはきれいです", "The sea is beautiful."),
+        s("このスマホはべんりです。", "このすまほはべんりです", "This phone is handy."), s("あの{店|みせ}はゆうめいですか。", "あのみせはゆうめいですか", "Is that shop over there famous?"),
+        also(s("わたしの{町|まち}はにぎやかじゃないです。", "わたしのまちはにぎやかじゃないです", "My town isn't lively."), ["わたしのまちはにぎやかじゃありません", "わたしのまちはにぎやかではありません", "わたしのまちはにぎやかではないです"])],
+      conj: [form(SHIZUKA, "neg", "it isn't quiet"), form(KIREI, "neg", "it isn't clean"), form(YUUMEI, "neg", "it isn't famous"), form(BENRI, "neg", "it isn't convenient"),
+        form(NIGIYAKA, "neg", "it isn't lively"), form(GENKI, "neg", "he isn't well", "{元気|げんき}")],
+      builds: [build("This town is quiet.", ["この", "{町|まち}は", "しずか", "です"], { before: [["a", "b", "この comes straight before its noun."], ["b", "c", "The topic (この町は) comes before what you say about it."]] }),
+        build("My town isn't lively.", ["わたしの", "{町|まち}は", "にぎやか", "じゃないです"], { lastWhy: "じゃないです takes the place of です at the end.", before: [["a", "b", "わたしの says whose, so it comes before 町."], ["b", "c", "The topic (わたしの町は) comes before what you say about it."]] })]
+    }),
+    gram("na-noun", "〜な ＋ noun", "a … (thing)", {
+      note: "な joins a な-adjective to its noun: しずかな町. It appears only there, never before です.",
+      says: [s("しずかな{町|まち}です。", "しずかなまちです", "It's a quiet town."), s("きれいな{花|はな}があります。", "きれいなはながあります", "There are some beautiful flowers."),
+        s("ここはゆうめいな{店|みせ}です。", "ここはゆうめいなみせです", "This place is a famous shop."), s("{元気|げんき}ないぬがいます。", "げんきないぬがいます", "There's a dog full of energy."),
+        s("これはべんりなかばんです。", "これはべんりなかばんです", "This is a handy bag.")],
+      particles: [
+        { before: "しずか", after: "{町|まち}です。", en: "It's a quiet town.", target: "な", options: ["な", "の", "に", "は"],
+          wrong: { "の": "の joins two nouns. A な-adjective joins with な.", "に": "しずかに is “quietly”: it goes with a verb, not a noun.", "は": "は would make “quiet” the topic of the sentence." } },
+        { before: "きれいな{花|はな}", after: "あります。", en: "There are some beautiful flowers.", target: "が", options: ["が", "を", "な", "に"],
+          wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "な": "な joins an adjective to a noun; 花 is the noun already.", "に": "に would make the flowers the place." } }],
+      conj: [form(SHIZUKA, "attr", "a quiet (town)"), form(KIREI, "attr", "a beautiful (sea)"), form(YUUMEI, "attr", "a famous (shop)"), form(BENRI, "attr", "a handy (bag)"),
+        form(NIGIYAKA, "attr", "a lively (town)"), form(GENKI, "attr", "an energetic (person)", "{元気|げんき}")],
+      builds: [build("There are some beautiful flowers.", ["きれいな", "{花|はな}が", "あります"], { lastWhy: "The verb, あります, comes last.", before: [["a", "b", "きれいな comes straight before the noun it describes."]] }),
+        build("This place is a famous shop.", ["ここは", "ゆうめいな", "{店|みせ}", "です"], { before: [["a", "b", "The topic (ここは) comes first."], ["b", "c", "ゆうめいな comes straight before the noun it describes."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F3 = [
     lesson("3.1", "There is, there are", "Say what there is, and who, with あります and います; say where with に, and join things with と.",
@@ -266,7 +319,9 @@
     lesson("3.3", "Around town", "Ask whether there is a shop or a bank nearby, say there isn't, and say there is nothing or nobody at all.",
       L33, ["w:コンビニ", "w:店", "w:お金", "w:公園", "w:銀行", "w:だれ"]),
     lesson("3.4", "Big, small, old, new", "Describe things with い-adjectives, before です and before a noun, and say they are not.",
-      L34, ["w:大きい", "w:小さい", "w:新しい", "w:高い", "w:安い", "w:いい"])
+      L34, ["w:大きい", "w:小さい", "w:新しい", "w:高い", "w:安い", "w:いい"]),
+    lesson("3.5", "This quiet town", "Point out this, that or which thing with この・その・あの・どの, and describe a place with な-adjectives.",
+      L35, ["w:町", "w:山", "w:川", "w:海", "w:きれい", "w:しずか"])
   ];
   J.addUnit("s1", { id: "F3", name: "Things and places", lessons: F3, checkpoint: "cp-F3",
     can: { R: "Read what is where in a room or a town, and a short description of a place.", L: "Catch where something is, whether there is any, and what a place is like.",

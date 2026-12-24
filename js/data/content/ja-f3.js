@@ -234,4 +234,60 @@
     shadow: [L(Y, "{新|あたら}しいくつです。", "They're new shoes."), L(Y, "{高|たか}くないです。", "They aren't expensive."), L(A, "{近|ちか}くにいい{店|みせ}がありますか。", "Is there a good shop nearby?")],
     go: "words, five kanji, three patterns and the くない form · about 17 minutes"
   });
+
+  /* ================= 3.5 ================= */
+  page("3.5", {
+    media: { panel: {
+      img: "ja.panel.town.1", w: 1800, h: 1344,
+      alt: "Manga panel on a hill path above a small town with a river, mountains and the sea: on the right, Yōta shouts out over the view with his hands cupped round his mouth; on the left, Akari watches him with a wry smile; a white cat on the fence has jumped in fright.",
+      bubbles: [
+        { who: Y, ja: "きれいな\n{海|うみ}です！\nやっほー！！", en: "What a beautiful sea! Yoo-hoo!!", x: 85, y: 18, rx: 11, ry: 15, tail: [75, 37], size: 2.6 },
+        { who: A, ja: "…しずかな\n{町|まち}でした。", en: "…It was a quiet town.", x: 14, y: 17, rx: 10, ry: 14, tail: [25, 34], size: 2.7 }
+      ] } },
+    hook: [{ p: "Akari shows Yōta her quiet town. It stays quiet for about a minute. Look at the な: きれいな{海|うみ}, しずかな{町|まち}." }],
+    core: [
+      { p: "この, その, あの and どの point at a noun, and never stand without one:" },
+      { table: { head: ["", "near me", "near you", "far from us both", "which?"], rows: [["alone", "これ", "それ", "あれ", "どれ"], ["with a noun", "この{町|まち}", "その{町|まち}", "あの{町|まち}", "どの{町|まち}"]] } },
+      { p: "Japanese has a second kind of adjective, the な-adjective: しずか, にぎやか, きれい, べんり, ゆうめい, {元気|げんき}." },
+      { p: "Before です it needs nothing: この{町|まち}はしずかです. Before a noun it takes な: しずかな{町|まち}." },
+      { p: "Side by side with the い-adjectives of 3.4:" },
+      { table: { head: ["", "い-adjective", "な-adjective"], rows: [["it is", "{高|たか}いです", "しずかです"], ["it isn't", "{高|たか}くないです", "しずかじゃないです"], ["before a noun", "{高|たか}い{山|やま}", "しずかな{町|まち}"]] } }
+    ],
+    patterns: [
+      pt("この　Ｘは　〜です。", "This X is …", "この{店|みせ}は{安|やす}いです。", "This shop is cheap."),
+      pt("Ｘは　しずかです。", "X is quiet: a な-adjective, as it is, before です.", "この{町|まち}はしずかです。", "This town is quiet."),
+      pt("Ｘは　しずかじゃないです。", "X isn't quiet: just like a noun.", "わたしの{町|まち}はにぎやかじゃないです。", "My town isn't lively."),
+      pt("しずかな　Ｘ", "a quiet X: な joins it to its noun.", "ここはゆうめいな{店|みせ}です。", "This place is a famous shop.")
+    ],
+    listen: "Listen for な: it tells you that the noun is coming next.",
+    lines: [
+      L(Y, "この{町|まち}はしずかです。", "This town is quiet."),
+      L(A, "{駅|えき}の{前|まえ}はにぎやかです。", "In front of the station, it's lively."),
+      L(Y, "あの{山|やま}は{高|たか}いですか。", "Is that mountain over there high?"),
+      L(A, "いいえ、{高|たか}くないです。きれいな{山|やま}です。", "No, it isn't. It's a beautiful mountain."),
+      L(Y, "{川|かわ}の{近|ちか}くに{公園|こうえん}がありますか。", "Is there a park near the river?"),
+      L(A, "はい。ゆうめいな{公園|こうえん}です。", "Yes. It's a famous park."),
+      L(Y, "あの{人|ひと}はだれですか。", "Who is that person over there?"),
+      L(M, "ようたさんは{今日|きょう}も{元気|げんき}です。", "Yōta is full of energy today, as always.")
+    ],
+    pitfalls: [
+      ["この can't stand alone", "このはいいです is missing its noun. Say これはいいです, or この{店|みせ}はいいです."],
+      ["これ can't take a noun", "これ{本|ほん} is wrong: この{本|ほん}. これ already means “this THING”."],
+      ["きれい and ゆうめい end in い", "They are な-adjectives all the same: きれいな{花|はな}, きれいじゃないです — never きれくないです."],
+      ["No な before です", "しずかなです is wrong. な is only for a noun that follows: しずかな{町|まち}です."],
+      ["No な after an い-adjective", "{高|たか}いな{山|やま} mixes the two kinds. い-adjectives go straight on: {高|たか}い{山|やま}."]
+    ],
+    culture: [
+      ["Mountains in view", "Most of Japan is mountainous, and its towns fill the flat land between the hills and the sea. From many towns you can see both."],
+      ["お元気ですか", "お{元気|げんき}ですか is “how are you?”, but people keep it for someone they haven't seen for a while, not for every morning. The answer: はい、{元気|げんき}です."],
+      ["やっほー", "The call people shout from a mountain or a hilltop, to hear the echo come back. Not for quiet towns."]
+    ],
+    passage: { title: "Akari's town", lines: [
+      L(Y, "あかりさんの{町|まち}は{大|おお}きいですか。", "Is your town big, Akari?"), L(A, "いいえ、{小|ちい}さい{町|まち}です。{山|やま}と{川|かわ}があります。", "No, it's a small town. There are mountains and a river."),
+      L(Y, "しずかな{町|まち}ですか。", "Is it a quiet town?"), L(A, "はい、{毎日|まいにち}しずかです。{海|うみ}も{近|ちか}くにあります。", "Yes, it's quiet every day. The sea is nearby too."),
+      L(Y, "ゆうめいな{店|みせ}がありますか。", "Is there a famous shop?"), L(A, "いいえ、ありません。いいカフェがあります。", "No, there isn't. There's a good café.")
+    ], q: { q: "What is Akari's town like?", options: ["big and lively", "small and quiet", "new and convenient", "big and famous"], a: 1, why: "{小|ちい}さい{町|まち}です and {毎日|まいにち}しずかです — small, and quiet every day." } },
+    shadow: [L(A, "この{町|まち}はしずかです。", "This town is quiet."), L(Y, "きれいな{海|うみ}です。", "It's a beautiful sea."), L(Y, "あの{人|ひと}はだれですか。", "Who is that person over there?")],
+    go: "words, four kanji, three patterns and the な of な-adjectives · about 17 minutes"
+  });
 })();
