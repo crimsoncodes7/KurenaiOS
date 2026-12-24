@@ -96,6 +96,7 @@ python3 tools/gen_exam_index.py        # the past-paper index, from ~/Downloads/
 node tools/gen_exam_reports.mjs        # js/data/exam-reports.js, after editing tools/exam-index/reports/*.md
 node tools/fsrs_check.mjs              # KOS.fsrs against py-fsrs (needs Python; after any change to js/core/fsrs.js)
 node tools/cs_diff.mjs                 # Code content against real .NET (needs the .NET 10 SDK; --only T3.1,11.8)
+node tools/cs_errors_check.mjs         # the error decoder's newest entries: each mistake's program really gives that error in .NET
 node tools/sql_diff.mjs                # Code's SQL against native SQLite (Python's sqlite3)
 node tools/fetch_pyodide.mjs           # Code's Python runtime, into the gitignored assets/code/python/ (once per machine)
 node tools/py_diff.mjs PY PA PB        # Code's Python against python3 3.14 (docs/python-plan.md)

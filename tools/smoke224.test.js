@@ -54,7 +54,7 @@ const weekendSessions = () => (K.store.state.sessions || []).filter((s) => s.typ
 
 step("boot", fresh);
 
-step("A · one project per unit 1–6 and Bridge B, well-formed, skills from its unit or earlier", () => {
+step("A · a project for every unit but 10, thirty in all, well-formed, skills from its unit or earlier", () => {
   const W = K.code.weekendList(), KC = app.window.KOS_CODE;
   const order = K.code.lessons().map((l) => l.ref);
   ["U1", "U2", "U3", "U4", "U5", "U6", "B", "U7", "U8", "U9", "U11", "U12"].forEach((u) => assert(W.some((w) => w.unit === u), "a project for " + u));

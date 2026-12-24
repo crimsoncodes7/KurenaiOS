@@ -42,8 +42,9 @@ record of what was asked for and decided. **What is left:**
    - **Japanese:** the rest of Stage 1, F3 to F6 (5.5).
    - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
      Construction stage (5.7).
-   - **Code:** the rest of the core bank ([code-plan.md](code-plan.md) §6):
-     about 9 weekend projects, 12 error-decoder entries and 20 katas.
+   - **Code:** done. The core bank ([code-plan.md](code-plan.md) §6) reached its
+     targets on 24 December 2026: 100 katas, 30 weekend projects, 158
+     error-decoder entries.
    All other study space content is in "Further backlog", below. **At the end of
    January 2027** the user gives feedback on the spaces after a month of using
    them (changes, features, pacing).

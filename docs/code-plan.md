@@ -745,6 +745,11 @@ the pool, and the weekend may offer a T2 project. You choose how much: in
 - Capstones: 4.
 - Error-decoder entries: about 150.
 
+**Reached on 24 December 2026:** 100 katas (49 over units 1–6 and Bridge B, 21
+over units 7–9, 11 and 12, and module D3's interview ladder of 30), 30 weekend
+projects and 158 decoder entries. Unit 10 has no kata or in-app project: testing
+is practised in Rider.
+
 **Why nothing is generated live.** A task is only as good as its hidden tests,
 and a test that is wrong teaches the wrong thing. Kurenai's jobs stay bounded
 and happen only on request, with "What is sent" shown:
