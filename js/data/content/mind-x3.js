@@ -144,5 +144,135 @@
       } }
   });
 
+  /* ================= X3.2 Do we get used to everything? ================= */
+  C({ id: "hedonic-adaptation", name: "Hedonic adaptation", lesson: "X3.2", gist: "A feeling fades while the thing that caused it stays the same.",
+    keyPoints: ["Hedonic adaptation is a feeling fading while its cause stays the same", "It works on good things and on bad ones", "People get used to some changes far more than to others", "Losing a job, or becoming disabled, often leaves a mark that lasts for years", "It is about feelings, so it doesn't show whether a life is going well"],
+    cards: [["What is hedonic adaptation?", "A feeling, good or bad, fades while the thing that caused it stays the same."],
+      ["Do people get used to everything?", "No. On average they drift back after marrying, but only part of the way after losing a job, and little after a long-term disability."],
+      ["What did the famous 1978 study of lottery winners not show?", "That everyone returns to where they began. It asked people once, with no \"before\", and those paralysed in accidents were less happy than the others."]],
+    confusables: ["set-point"], links: [{ to: "set-point", type: "leads back to" }, { to: "life-satisfaction", type: "can move" }, { to: "eudaimonia", type: "doesn't measure" }] });
+  C({ id: "set-point", name: "Set point", lesson: "X3.2", gist: "The level of well-being that a person tends to drift back to.",
+    keyPoints: ["A set point is the level of well-being that you tend to drift back to", "It differs from one person to the next", "For most people it is on the happy side of the middle", "It can move: some events shift it for years"],
+    cards: [["What is a set point for happiness?", "The level of well-being that a person tends to drift back to after good or bad events."],
+      ["Hedonic adaptation and set point: what is the difference?", "Adaptation is the fading of a feeling. The set point is the level that you drift back to.", "distinction"],
+      ["\"About a third of the differences in well-being go with genes.\" What does that not mean?", "That a third of your own happiness is fixed. The figure is about why people differ from one another."]],
+    confusables: ["hedonic-adaptation"], links: [{ to: "hedonic-adaptation", type: "is where it ends" }, { to: "subjective-wellbeing", type: "is a level of" }] });
+  R("hedonic-adaptation", {
+    evaluate: judge("Uma has saved for a year. She could buy a better phone, or go away for a week with two old friends. \"You'll get used to the phone,\" says her brother. \"The week will be over in a week,\" she says.",
+      "Is \"you'll get used to it\" a good reason not to buy the phone?",
+      "Takes a side, and uses what fades and what doesn't to back it up",
+      "Gives the other one's best point its due",
+      "Names something about Uma, or about the phone, that would change your answer") });
+  R("set-point", {
+    explain: { q: "Explain to a friend what a happiness set point is, and why it isn't a fixed score." },
+    evaluate: judge("\"I've always been a 6,\" says Gil. \"Good year, bad year, I end up at 6. So there's no point in changing jobs.\" He dreads most Mondays.",
+      "Is Gil's set point a good reason to stay where he is?",
+      "Takes a side, and says what a set point does, or doesn't, tell him about the future",
+      "Says what is right in the other answer",
+      "Says what you would ask Gil, and which reply would change your mind") });
+  L({ id: "X3.2", n: 2, unit: "X3", title: "Do we get used to everything?", kind: "explain",
+    can: "Say what people get used to and what they don't, and spot a famous study being told wrongly.",
+    concepts: ["hedonic-adaptation", "set-point"], main: "hedonic-adaptation", sittings: [2],
+    prompt: { q: "\"People get used to everything in the end.\" Explain to Ren what is right in that, and what is wrong." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Six weeks ago Ren got a drawing tablet. He had wanted it for a year. He carried it from room to room, and he said good night to it. Today Kurenai lifts a plate of toast and finds it underneath. \"I still like it,\" says Ren. \"I just stopped noticing.\"" },
+        { vote: { q: "Do people get used to everything in the end?", options: ["Yes, good or bad", "The good things, but not the bad ones", "Some things far more than others", "It depends on the person"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "The feeling fades and the thing stays" },
+        { p: "Nothing happened to the tablet. What changed is Ren's response to it. That is hedonic adaptation: a feeling fades while its cause stays the same. \"Hedonic\" just means \"to do with pleasure and pain\"." },
+        { list: ["It works on good things: the new room, the new phone, the pay rise.", "It works on bad things too: the noisy road, the lost match.", "It is useful. If every thrill and every worry stayed at full strength, you would notice nothing new."] },
+        { h: "Where do you drift back to?" },
+        { p: "Some researchers think that each of us has a set point: a level of well-being that we tend to return to. Picture a boat on a rope. Waves push it about, and the rope brings it back." },
+        { table: { head: ["People once said", "Later work says"], rows: [
+          ["Everybody drifts back to neutral", "Most people's usual level is on the happy side"],
+          ["The level is much the same for all", "It differs from one person to the next"],
+          ["The rope never moves", "Some events move it, and it can stay moved"]] } },
+        { note: "Those corrections come from Ed Diener, Richard Lucas and Christie Scollon (2006). Diener had helped to build the older picture himself." },
+        { evidence: { tag: "robust", t: "Genes matter, and don't decide", body: "Twin studies compare identical twins with other twins. Put together, they say that about 36% of the differences between people in well-being go with differences in their genes. That is about why people differ. It doesn't say that 36% of your own happiness is fixed.", src: "Bartels 2015, twin and family studies added up, 55,974 people" } },
+        { concepts: ["hedonic-adaptation", "set-point"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The lottery study that everyone quotes" },
+        { p: "In 1978 three researchers asked three groups how happy they were. You will hear it told like this: \"Lottery winners and people paralysed in accidents end up just as happy as each other.\" Here are the scores, out of 5." },
+        { table: { head: ["Who was asked", "How many", "Happiness now"], rows: [
+          ["People who had won a lottery", "22", "4.00"],
+          ["People who hadn't won", "22", "3.82"],
+          ["People paralysed in an accident", "29", "2.96"]] } },
+        { list: ["The winners were hardly ahead. The gap is small enough to be chance.", "The third group was lower, by more than chance would explain. They were still on the happy side of the middle.", "So the story is half right. The half that people love to repeat isn't what the numbers say."] },
+        { evidence: { tag: "debated", t: "Winners and accidents, 1978", body: "It was small, and it asked people once. Nobody knows how happy they had been before. A study like that can't show anyone \"going back\" to anything.", src: "Brickman, Coates & Janoff-Bulman 1978" } },
+        { h: "Better: follow the same people for years" },
+        { evidence: { tag: "robust", t: "Marriage: mostly back, on average", body: "More than 24,000 people in Germany were asked about their lives over 15 years. Satisfaction rose around a wedding and then, on average, drifted back towards where it had been. The average hides a lot. Some people stayed far above their old level, and some fell below it.", src: "Lucas, Clark, Georgellis & Diener 2003" } },
+        { evidence: { tag: "robust", t: "Losing a job: only part of the way", body: "In the same German study, people who lost their job became much less satisfied. They then moved back up, but on average not all the way, even after they had found work again.", src: "Lucas, Clark, Georgellis & Diener 2004" } },
+        { evidence: { tag: "robust", t: "Long-term disability: little change back", body: "679 people were followed for about seven years before and seven years after a disability began. On average, satisfaction fell by a moderate to a large amount, and it recovered little. An average isn't a verdict on anyone's life. People differed a great deal.", src: "Lucas 2007, the first of two studies" } },
+        { evidence: { tag: "robust", t: "The lottery again, done properly", body: "3,362 Swedish lottery players were asked between 5 and 22 years after a draw. Those who had won more were more satisfied with their lives, and there was no sign of it fading. The gain was small. For how happy they felt, it was smaller still.", src: "Lindqvist, Östling & Cesarini 2020" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "So is happiness a treadmill?" },
+        { list: ["The best case for it: you run and run, and the next phone leaves you where you were. Marriage, on average, looks much like that.", "The best case against: work, health and money can move people for years. A treadmill doesn't do that.", "Both sides can agree on this much. \"You'll get used to it\" is a guess about one thing, and not a law about everything."] },
+        { h: "What would Aristotle say?" },
+        { p: "He isn't surprised that feelings come and go. That is just why he doesn't build a good life out of them. If we judged it by each turn of luck, he says, we would be:" },
+        { callout: { t: "Nicomachean Ethics I.10, trans. W. D. Ross", body: "\"…making the happy man out to be chameleon and insecurely based.\" What holds steady is what you do. Ren's delight in the tablet has faded. His drawing hasn't." } },
+        { list: ["It is a real answer. If the good is in the doing, a faded thrill is no loss.", "A psychologist can reply that feelings matter too. Someone who does everything well and feels wretched is missing something, and Aristotle agrees that a good life is pleasant (I.8)."] },
+        { h: "Getting used to it isn't the same as being all right" },
+        { p: "This is the sharpest worry of all. People who have long had little may learn to expect little. Then they tell a survey that they are satisfied." },
+        { list: ["The economist and philosopher Amartya Sen has pressed this point since the 1980s. If you only count satisfaction, he argues, you can miss how badly somebody has been treated.", "So \"they've got used to it\" is never by itself a reason to leave someone in a bad place.", "The other side: be careful before you tell people that their contentment isn't real. They may know something that you don't."] },
+        { callout: { t: "Three questions for any claim about getting used to things", body: "Used to what? Compared with when? And was it the feeling that came back, or the life?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is hedonic adaptation?", options: ["Learning to want less than you did before", "Choosing whatever gives you most pleasure", "A feeling fading while its cause stays"], a: 2,
+        why: ["That may happen as well, but it is about what you want. Adaptation is about how much you feel.", "\"Hedonic\" does mean \"to do with pleasure\". But adaptation isn't a choice. It happens to you.", "The tablet is the same tablet. It is Ren's response that has faded."] },
+      { q: "Apply · Which of these is the clearest case of hedonic adaptation?", options: ["Mo sells his old bike, and is sad on the day it goes", "Mo loves his new bike in May, and hardly sees it by July", "Mo's bike breaks in June, and he stops enjoying the way to school"], a: 1, apply: true, concept: "hedonic-adaptation",
+        why: ["Something changed, and he felt it. That is a fresh feeling, and it hasn't had time to fade.", "The bike hasn't changed. He has got used to it.", "His feeling changed because the bike did. In adaptation, the cause stays and the feeling goes."] },
+      { q: "Apply · Hal has been out of work for a year, and has just found a job. \"You'll be back to normal by Friday,\" says a friend. \"People get used to everything.\" What do the studies suggest?", options: ["He may stay a little below his old level for years", "He is likely to end up happier than he ever was", "He'll be back to normal soon, as everybody is in the end"], a: 0, apply: true, concept: "hedonic-adaptation",
+        why: ["On average, people came back only part of the way, even with a new job. Hal may do better or worse than average.", "Some people might. It isn't what happened on average in the German study.", "That is the popular version. Losing a job is one of the things that people don't fully get used to."] },
+      { q: "Apply · Ana and Bea each win a school prize, and both are thrilled. Two months later Ana is back at her usual 6, and Bea is back at her usual 8. What would the idea of a set point say?", options: ["Bea must have won a much better prize than Ana did", "Ana has got a problem that she needs to put right", "Each drifted back to the level usual for her"], a: 2, apply: true, concept: "set-point",
+        why: ["They were at 6 and 8 before any prize. The gap between them isn't about the prizes.", "A usual level of 6 isn't a fault. Set points differ from person to person.", "The thrill faded for both of them. Where each one ended up depends on where she usually is."] },
+      { q: "Apply · Omar reads that about a third of the differences in well-being go with genes. \"So a third of my happiness is fixed,\" he says. What is his mistake?", options: ["The figure is much too small to matter to anybody", "It is about why people differ, not about one person", "Genes can't have anything to do with how people feel"], a: 1, apply: true, concept: "set-point",
+        why: ["A third is a good deal. The trouble is what it is a third of.", "It compares many people. It can't be cut out of one person's happiness like a slice of cake.", "Twin studies suggest that they do have something to do with it. He has misread how."] }
+    ],
+    stories: "Let your hero get the thing they longed for in chapter two. Then show the morning when they put a plate down on it. The reader will feel the fading without being told. Now ask what your hero has that doesn't fade.",
+    ref: "Hedonic adaptation: a feeling fades while its cause stays the same. The set point is the level you tend to drift back to. It differs between people, and it can move. On average people get used to marriage, only partly to losing a job, and little to a long-term disability. Fading feelings don't settle whether a life is good.",
+    dialogue: { id: "X3.2", title: "Under the toast", start: "a",
+      nodes: {
+        a: q("ren", "serious", "I waited a year for that tablet, and I loved it for a week. Now it's a tray. Is there something wrong with me?", [
+          c("No. Everybody's feelings fade.", ["everybody", "fade"], "b1", "You told Ren that everybody's feelings fade."),
+          c("You wanted the wrong thing.", ["wrong thing", "wanted"], "b2", "You told Ren that he had wanted the wrong thing."),
+          c("Do you still draw on it?", ["draw", "still"], "b3", "You asked Ren if he still draws on it.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("ren", "sceptical", "Then why want anything? I could save up for a year, and end up right back here with the toast.", [
+          c("Pick things that keep changing.", ["pick", "changing"], "c", "You looked for things that keep changing."),
+          c("Because the week was still good.", ["week", "good"], "c", "You said that the good week still counts."),
+          c("Because not everything fades.", ["not everything", "because"], "c", "You said that some things don't fade.")],
+          c("", [], "c", "You found a reason to go on wanting things.")),
+        b2: q("kurenai", "curious", "What would the right thing look like? How would he know before he bought it?", [
+          c("It's something he does, not something he has.", ["does", "something"], "c", "You put doing before having."),
+          c("He'd still want it if nobody saw it.", ["nobody", "saw"], "c", "You asked whether he'd want it unseen."),
+          c("He can't know. He has to try.", ["try", "cant"], "c", "You said that he can only find out by trying.")],
+          c("", [], "c", "You said how he could tell.")),
+        b3: q("ren", "surprised", "Every day, actually. I just don't think, \"Oh, a tablet!\" any more. I think about the drawing.", [
+          c("Then it's doing its job.", ["job", "doing"], "c", "You said that the tablet is doing its job."),
+          c("So the drawing is what lasts.", ["lasts", "so"], "c", "You saw that the drawing is what lasts."),
+          c("One day you'll be bored of that too.", ["bored", "too"], "b4", "You warned Ren that drawing may fade as well.")],
+          c("", [], "c", "You weighed the tablet against the drawing.")),
+        b4: q("ren", "thinking", "I've been bored of it lots of times. Then I get stuck on a hand or a foot, and I'm in it again.", [
+          c("So there's always something new in it.", ["new", "always"], "c", "You said that there is always something new in drawing."),
+          c("So it's the being stuck that you like.", ["stuck", "like"], "c", "You said that being stuck is part of what he likes.")],
+          c("", [], "c", "You looked for what brings him back.")),
+        c: q("kurenai", "thinking", "Now a harder one. Somebody has lived by a very loud road for ten years. \"I don't hear it any more,\" she says. Should the town still make it quieter?", [
+          c("Yes. Used to it isn't the same as fine.", ["yes", "fine", "same"], "e1", "You said that being used to something doesn't make it fine."),
+          c("Ask her first. She lives there.", ["ask", "lives"], "e2", "You wanted to ask her first."),
+          c("Not first. Others still suffer from theirs.", ["others", "suffer", "not first"], "e3", "You put people who still suffer first.")],
+          c("", [], "e1", "You answered Kurenai in your own words.")),
+        e1: end("kurenai", "pleased", "Then you don't trust fading to tell you what is good for someone. Remember that when you read a satisfaction score."),
+        e2: end("kurenai", "curious", "That respects her. Ask her two things, then: whether she minds, and what she stopped doing because of the noise."),
+        e3: end("ren", "conceding", "That's fair, I suppose. But then whoever puts up with the most gets helped last. That bothers me a bit.")
+      } }
+  });
+
   M.spine();
 })();
