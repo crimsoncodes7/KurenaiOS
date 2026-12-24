@@ -1951,7 +1951,7 @@ Console.WriteLine($"{seats.Count} seats left");`),
       ] },
       page("Practise"),
       { ul: [
-        "**Build Fares** in Rider and run the halving. Then set a breakpoint on the `if` in `Quick`, with the condition `tap.Card == 561 && tap.Minute == 1212`. Read `key` and `then`. Whose minute is `then`?",
+        "**Build Fares** in Rider and run the halving. Then set a breakpoint on the `if` in `Quick`, with the condition `tap.Card == 561 && tap.Minute == 1212`. Step over the `if` once, so that `then` is filled, and read `key` and `then`. Whose minute is `then`?",
         "**Swap it** for a logging breakpoint that logs `key`, and run again without stopping.",
         "**Mend it** with the tuple, and leave a unit test with two taps.",
         "**Plant your own:** ask a friend, or yourself a week ago, to change one character in a program of yours that has a slow twin. Find it by halving, and count the questions."
