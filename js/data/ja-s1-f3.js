@@ -7,6 +7,9 @@
   var J = window.KOS_JA, B = J.author, word = B.word, kanji = B.kanji, gram = B.gram, s = B.s, build = B.build, form = B.form, lesson = B.lesson;
   function also(sentence, alt) { sentence.alt = alt; return sentence; }
 
+  /* one everyday word for another inside a typed sentence (jarun.js sayCheck): w as printed, r its kana */
+  J.SAME = [{ w: "{店|みせ}", r: "みせ", also: "おみせ" }, { w: "スマホ", r: "すまほ", also: "けいたい" }];
+
   /* ================= 3.1 There is, there are ================= */
   var L31 = [
     word("あります", "あります", ["there is (a thing)", "there are (things)", "there is", "there are", "exists", "have"], { note: "for things, plants, places and events" }),
@@ -91,9 +94,9 @@
     kanji("外", "そと", "w:外", ["outside"], "Evening 夕 and a fortune-teller's stick 卜: someone reading fortunes out in the street at dusk."),
     gram("ue-ni", "〜の上に", "on, under, in … something", {
       note: "Thing, の, position, に: つくえの上に is “on the desk” — word for word, “at the desk's top”.",
-      says: [also(s("つくえの{上|うえ}に{本|ほん}があります。", "つくえのうえにほんがあります", "There's a book on the desk."), ["つくえにほんがあります", "ほんがつくえのうえにあります"]), also(s("いすの{下|した}にかばんがあります。", "いすのしたにかばんがあります", "There's a bag under the chair."), ["かばんがいすのしたにあります"]),
-        also(s("はこの{中|なか}にねこがいます。", "はこのなかにねこがいます", "There's a cat in the box."), ["はこにねこがいます", "ねこがはこのなかにいます"]), also(s("{駅|えき}の{前|まえ}にカフェがあります。", "えきのまえにかふぇがあります", "There's a café in front of the station."), ["えきまえにかふぇがあります", "かふぇがえきのまえにあります"]),
-        also(s("ドアの{後|うし}ろにかさがあります。", "どあのうしろにかさがあります", "There's an umbrella behind the door."), ["かさがどあのうしろにあります"])],
+      says: [also(s("つくえの{上|うえ}に{本|ほん}があります。", "つくえのうえにほんがあります", "There's a book on the desk."), ["つくえのうえにはほんがあります", "つくえにほんがあります", "ほんがつくえのうえにあります"]), also(s("いすの{下|した}にかばんがあります。", "いすのしたにかばんがあります", "There's a bag under the chair."), ["いすのしたにはかばんがあります", "かばんがいすのしたにあります"]),
+        also(s("はこの{中|なか}にねこがいます。", "はこのなかにねこがいます", "There's a cat in the box."), ["はこのなかにはねこがいます", "はこにねこがいます", "ねこがはこのなかにいます"]), also(s("{駅|えき}の{前|まえ}にカフェがあります。", "えきのまえにかふぇがあります", "There's a café in front of the station."), ["えきのまえにはかふぇがあります", "えきまえにかふぇがあります", "かふぇがえきのまえにあります"]),
+        also(s("ドアの{後|うし}ろにかさがあります。", "どあのうしろにかさがあります", "There's an umbrella behind the door."), ["どあのうしろにはかさがあります", "かさがどあのうしろにあります"])],
       particles: [
         { before: "つくえ", after: "{上|うえ}に{本|ほん}があります。", en: "There's a book on the desk.", target: "の", options: ["の", "に", "は", "と"],
           wrong: { "に": "に comes once, after the whole place: つくえの上に.", "は": "は marks a topic; the top belongs to the desk, so の joins them.", "と": "つくえと上 is “the desk and the top”." } },
@@ -186,7 +189,7 @@
     gram("nanimo", "何もありません・だれもいません", "there's nothing / there's nobody", {
       note: "A question word with も and a negative verb: 何も〜ません is “nothing”, だれも〜ません “nobody”. も takes the place of が.",
       says: [s("{何|なに}もありません。", "なにもありません", "There's nothing."), s("だれもいません。", "だれもいません", "There's nobody."),
-        also(s("はこの{中|なか}に{何|なに}もありません。", "はこのなかになにもありません", "There's nothing in the box."), ["はこのなかにはなにもありません"]),
+        also(s("はこの{中|なか}に{何|なに}もありません。", "はこのなかになにもありません", "There's nothing in the box."), ["はこのなかにはなにもありません", "はこになにもありません", "はこにはなにもありません"]),
         also(s("{部屋|へや}にだれもいません。", "へやにだれもいません", "There's nobody in the room."), ["へやにはだれもいません"]),
         also(s("{駅|えき}の{近|ちか}くに{何|なに}もありません。", "えきのちかくになにもありません", "There's nothing near the station."), ["えきのちかくにはなにもありません"])],
       particles: [
@@ -210,7 +213,7 @@
     word("古い", "ふるい", ["old"], { ruby: "{古|ふる}い", note: "of things, not of a person's age" }),
     word("高い", "たかい", ["expensive", "high", "tall"], { ruby: "{高|たか}い", note: "both a high price and a high place" }),
     word("安い", "やすい", ["cheap", "inexpensive"], { ruby: "{安|やす}い" }),
-    word("いい", "いい", ["good", "nice", "fine"], { note: "sometimes written 良い" }),
+    word("いい", "いい", ["good", "nice", "fine"], { forms: [{ w: "いい", r: "いい" }, { w: "よい", r: "よい" }], note: "also よい, a little more formal; sometimes written 良い" }),
     word("長い", "ながい", ["long"], { ruby: "{長|なが}い" }),
     word("みじかい", "みじかい", ["short"], { note: "in length or time; often written 短い" }),
     word("車", "くるま", ["car"], { ruby: "{車|くるま}" }),
@@ -238,7 +241,7 @@
       note: "Straight before the noun, with nothing between: 大きい車. No の, no な.",
       says: [s("{新|あたら}しいくつです。", "あたらしいくつです", "They're new shoes."), also(s("{大|おお}きい{車|くるま}があります。", "おおきいくるまがあります", "There's a big car."), ["おおきなくるまがあります"]),
         also(s("{小|ちい}さいいぬがいます。", "ちいさいいぬがいます", "There's a small dog."), ["ちいさないぬがいます"]), s("これは{古|ふる}い{本|ほん}です。", "これはふるいほんです", "This is an old book."),
-        also(s("{近|ちか}くにいい{店|みせ}がありますか。", "ちかくにいいみせがありますか", "Is there a good shop nearby?"), ["ちかくにいいみせはありますか", "いいみせがちかくにありますか", "いいみせはちかくにありますか"])],
+        also(s("{近|ちか}くにいい{店|みせ}がありますか。", "ちかくにいいみせがありますか", "Is there a good shop nearby?"), ["ちかくによいみせがありますか", "ちかくにいいみせはありますか", "いいみせがちかくにありますか", "いいみせはちかくにありますか"])],
       conj: [form(FURUI, "attr", "an old (book)", "{古|ふる}い"), form(ATARASHII, "attr", "a new (bag)", "{新|あたら}しい"), form(TAKAI, "attr", "an expensive (car)", "{高|たか}い"), form(II, "attr", "a good (shop)")],
       builds: [build("There's a big car.", ["{大|おお}きい", "{車|くるま}が", "あります"], { lastWhy: "The verb, あります, comes last.", before: [["a", "b", "The adjective comes straight before the noun it describes."]] }),
         build("Is there a good shop nearby?", ["{近|ちか}くに", "いい", "{店|みせ}がありますか"], { lastWhy: "What may be there, and the verb with its か, come last.", before: [["a", "b", "いい comes straight before the noun it describes, so 近くに comes first."]] })]

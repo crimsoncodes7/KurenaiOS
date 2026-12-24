@@ -341,7 +341,7 @@
       var w = ex.kind === "kanji-reading" ? ex.word : it;
       if (ex.kind === "meaning-word") {
         body.appendChild(el("p", { class: "k-ja-ex-q", text: "Say it in Japanese: type it" }));
-        body.appendChild(el("div", { class: "k-ja-word-big", "data-state": "en" }, [el("span", { text: it.en[0] }), it.note ? el("small", { class: "k-muted", text: it.note }) : null].filter(Boolean)));
+        body.appendChild(el("div", { class: "k-ja-word-big", "data-state": "en" }, [el("span", { text: it.en[0] }), it.note ? el("small", { class: "k-muted", text: hintOf(it) }) : null].filter(Boolean)));
       } else {
         body.appendChild(el("p", { class: "k-ja-ex-q", text: "Read it: type the reading" }));
         body.appendChild(el("div", { class: "k-ja-word-big" }, [el("span", { lang: "ja", text: w.w })]));
@@ -429,13 +429,49 @@
       body.appendChild(el("p", { class: "k-ja-ex-q", text: "Write it in Japanese" }));
       body.appendChild(el("div", { class: "k-ja-word-big", "data-state": "en" }, [el("span", { text: sw.en })]));
       typed("Type the Japanese for " + sw.en, "Type in kana or romaji", function (v) {
-        var r = v ? KOS.jaValid.check("dictation", particleSounds(v, sw.kana), { target: sw.kana, alt: sw.alt || [] }) : { verdict: "wrong" };
-        finish({ verdict: r.verdict, diagnosis: r.diagnosis || null, answer: sw.ja, note: sw.en });
+        var r = v ? sayCheck(it, sw, v) : { verdict: "wrong" };
+        finish({ verdict: r.verdict, diagnosis: r.diagnosis || null, answer: sw.ja, note: r.note || sw.en });
       }, { ja: true });
       return;
     }
     body.appendChild(el("p", { class: "k-muted", text: "This exercise isn't available yet." }));
     done({ key: ex.key, verdict: "wrong", selfMarked: true });
+  }
+
+  /* ---------------- a sentence typed (invariant 114) ---------------- */
+  function kanaOf(t) { return String(t).replace(/\{[^|}]+\|([^}]+)\}/g, "$1"); }
+  /* the sentence and its `alt`, each also with the other everyday word for a thing (KOS_JA.SAME: お店 for 店) */
+  function sayings(sw) {
+    return ((window.KOS_JA || {}).SAME || []).reduce(function (list, s) {
+      return sw.ja.indexOf(s.w) < 0 ? list : list.concat(list.filter(function (x) { return x.indexOf(s.r) >= 0 && x.indexOf(s.also) < 0; }).map(function (x) { return x.split(s.r).join(s.also); }));
+    }, [sw.kana].concat(sw.alt || []));
+  }
+  /* A pattern asks one sentence three ways, and the three agree: an order its tiles take, and a particle its
+     gap takes, are right when the sentence is typed too, with the same note. */
+  function sayCheck(it, sw, v) {
+    var V = KOS.jaValid, all = sayings(sw), r = V.check("dictation", particleSounds(v, sw.kana), { target: sw.kana, alt: all.slice(1) });
+    if (r.verdict === "correct") return r;
+    var found = null;
+    function is(ja, note) {
+      if (found) return;
+      var k = kanaOf(ja);
+      sayings({ ja: ja, kana: k }).forEach(function (x) { if (!found && V.normalise(particleSounds(v, x)) === V.normalise(x)) found = { verdict: "accepted", normalised: V.normalise(x), note: note }; });
+    }
+    (it.particles || []).forEach(function (p) { if (p.en === sw.en) Object.keys(p.accept || {}).forEach(function (k) { is(p.before + k + p.after, p.accept[k]); }); });
+    (it.builds || []).forEach(function (b) {
+      if (b.en !== sw.en) return;
+      (function walk(order, left) {
+        if (found) return;
+        if (left.length) { left.forEach(function (id) { walk(order.concat([id]), left.filter(function (x) { return x !== id; })); }); return; }
+        var o = V.check("order-graph", order, b);
+        if (o.verdict === "correct" || o.verdict === "accepted") is(o.normalised, o.note ? KOS.jaUI.plain(o.note) : null);
+      })([], b.chunks.map(function (c) { return c.id; }));
+    });
+    return found || r;
+  }
+  /* a word's note under "say it in Japanese", with the word itself blanked out */
+  function hintOf(it) {
+    return [it.w, it.r].sort(function (a, b) { return b.length - a.length; }).reduce(function (t, w) { return t.split(w).join("＿"); }, String(it.note));
   }
 
   /* ---------------- a session ---------------- */
@@ -691,5 +727,5 @@
     show();
   }
 
-  KOS.jaRun = { exercise: exercise, mount: mount, run: run, particleSounds: particleSounds, GRADE: GRADE };
+  KOS.jaRun = { exercise: exercise, mount: mount, run: run, particleSounds: particleSounds, sayCheck: sayCheck, GRADE: GRADE };
 })();

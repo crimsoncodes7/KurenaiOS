@@ -9,6 +9,9 @@
          reason, a near miss can be retried
      C · A PICTURE TO COME. A scene or a panel whose picture does not load
          leaves a described ground, never a broken image, and its balloons work
+     D · A SENTENCE TYPED agrees with the same sentence in tiles and with a
+         gap: what one takes, the others take, and a wrong one stays wrong
+     E · A NOTE never gives the word it is asked under
 
    Run: node tools/smoke270.test.js */
 "use strict";
@@ -34,6 +37,45 @@ function open(skill, t, kind) {
 }
 
 step("boot", async () => { app = await boot({ eager: true, clock: "2026-12-24T12:00:00" }); K = app.KOS; doc = app.document; await app.settle(); assert(!app.errors.length, "boot errors: " + app.errors); });
+
+const say = (g, en) => { const it = app.window.KOS_JA.ITEMS[g]; return [it, it.says.find((s) => s.en === en)]; };
+const typedAs = (g, en, v) => K.jaRun.sayCheck(...say(g, en), v).verdict;
+step("D · tiles, gaps and typing agree on every sentence they share", () => {
+  const J = app.window.KOS_JA, V = K.jaValid, kana = (t) => t.replace(/\{[^|}]+\|([^}]+)\}/g, "$1").replace(/[、。？！]/g, "");
+  let orders = 0, gaps = 0;
+  const perms = (a) => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map((r) => [x].concat(r)));
+  Object.values(J.ITEMS).filter((it) => it.kind === "grammar").forEach((it) => (it.says || []).forEach((sw) => {
+    (it.builds || []).filter((b) => b.en === sw.en).forEach((b) => perms(b.chunks.map((c) => c.id)).forEach((o) => {
+      const r = V.check("order-graph", o, b); if (!/correct|accepted/.test(r.verdict)) return;
+      const text = kana(o.map((id) => b.chunks.find((c) => c.id === id).t).join("")); orders++;
+      assert(/correct|accepted/.test(K.jaRun.sayCheck(it, sw, text).verdict), "tiles take it, typing refuses it: " + text);
+    }));
+    (it.particles || []).filter((p) => p.en === sw.en).forEach((p) => p.options.forEach((o) => {
+      const v = V.check("particle-slot", o, p).verdict, text = kana(p.before + o + p.after), typed = K.jaRun.sayCheck(it, sw, text).verdict; gaps++;
+      if (/correct|accepted/.test(v)) assert(/correct|accepted/.test(typed), "the gap takes it, typing refuses it: " + text);
+      else assert(!/correct|accepted/.test(typed), "the gap refuses it, typing takes it: " + text);
+    }));
+  }));
+  assert(orders > 100 && gaps > 100, "sentences compared: " + orders + " orders, " + gaps + " gaps");
+  [["g:kono", "This shop is cheap.", "このおみせはやすいです"], ["g:doko-ni", "Where is the phone?", "けいたいはどこにありますか"], ["g:nande", "How does the teacher go home?", "せんせいはなにでいえにかえりますか"],
+    ["g:mou", "The teacher has already gone home.", "せんせいはもういえにかえりました"], ["g:masenka", "Would you like to come to my house sometime?", "こんどいえへきませんか"], ["g:mashou", "Let's meet in front of the station.", "えきまえであいましょう"],
+    ["g:kono", "This shop is cheap.", "kono omise ha yasui desu"]]
+    .forEach(([g, en, v]) => assert(/correct|accepted/.test(typedAs(g, en, v)), v + " is right"));
+  [["g:kono", "This shop is cheap.", "このおみせはたかいです"], ["g:doko-ni", "Where is the phone?", "かばんはどこにありますか"], ["g:mashou", "Let's meet in front of the station.", "えきのまえにあいましょう"]]
+    .forEach(([g, en, v]) => assert(!/correct|accepted/.test(typedAs(g, en, v)), v + " is not"));
+});
+
+step("E · a word's note is shown without the word", () => {
+  const J = app.window.KOS_JA;
+  Object.keys(J.ITEMS).filter((k) => /^w:/.test(k) && J.ITEMS[k].note).forEach((k) => {
+    const it = J.ITEMS[k], host = doc.createElement("div"); doc.body.appendChild(host);
+    assert(!/[{}|]/.test(it.note), k + ": a note is plain text");
+    K.jaRun.mount(host, { kind: "meaning-word", key: k + "|W", item: it }, () => {});
+    const shown = q(".k-ja-word-big small", host).textContent;
+    assert(shown && shown.indexOf(it.w) < 0 && shown.indexOf(it.r) < 0, k + ": its note gives it away: " + shown);
+    host.remove();
+  });
+});
 
 step("A · a form to pick: four options, one right, a slip told why", () => {
   const t = app.window.KOS_JA.author.form(TAKAI, "past", "It was expensive.", "{高|たか}い");

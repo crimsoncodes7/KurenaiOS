@@ -358,7 +358,10 @@ Read this file before editing or testing anything in its domain.
     expected answers pass `tools/ja_valid_check.mjs`. A grammar item that teaches a form lists it
     (`conj`, `KOS_JA.author.form`): Reading asks it as a form to pick and Writing as one to type,
     both judged by `KOS.jaConj`, whose known slips (`mistakes`) are the wrong options and their
-    reasons, then the forms already taught (smoke270).
+    reasons, then the forms already taught (smoke270). A pattern's sentence is judged the SAME
+    way typed, in tiles and with a gap: `KOS.jaRun.sayCheck` takes what the other two take, with
+    their note, and `KOS_JA.SAME` holds the everyday twins of a word (お店 for 店). A word's note
+    is plain text and is shown under "Say it in Japanese" with the word blanked out.
 115. Personal media never leaves the device (saved lines in IndexedDB only; never synced or in a
     backup as binaries). Mined lines live in `kurenai-os-ja-mined` (`KOS.jaMined`; in the full
     backup); the state holds only each line's facet, added once the line is stored. A device

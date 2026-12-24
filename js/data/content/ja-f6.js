@@ -324,7 +324,7 @@
       ["Don't use てはいけません on people you serve", "It is for rules and for those in charge. From a waiter, or to a stranger on a train, it sounds like a telling-off."]
     ],
     culture: [
-      ["Where people smoke", "Since 2020 the law has banned smoking inside most restaurants and offices, except in separate smoking rooms, and many city streets don't allow it either. The sign to know is {禁煙|きんえん}, no smoking."],
+      ["Where people smoke", "Since 2020 the law has banned smoking inside offices and restaurants, except in separate smoking rooms. Some small, older bars and restaurants may still allow it, with a sign at the door, and many city streets don't. The sign to know is {禁煙|きんえん}, no smoking."],
       ["Ask before the photo", "Some shops, temples and museums don't allow photos. If you see no sign, ask: すみません、しゃしんをとってもいいですか."]
     ],
     passage: { title: "At the library", lines: [

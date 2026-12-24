@@ -173,7 +173,7 @@
     word("出る", "でる", ["leave", "go out", "come out", "get out"], { ruby: "{出|で}る", note: G2 }),
     word("乗る", "のる", ["get on", "ride", "take", "board", "get in"], { ruby: "{乗|の}る", note: "a bus, a train, a bike, a car · " + G1 }),
     word("おりる", "おりる", ["get off", "get out of", "go down"], { note: G2 + "; often written 降りる" }),
-    word("かける", "かける", ["make a phone call", "make a call", "call", "phone", "put on glasses", "put on"], { note: "{電話|でんわ}をかける, make a call; めがねをかける, put on glasses · " + G2 }),
+    word("かける", "かける", ["make a phone call", "make a call", "call", "phone", "put on glasses", "put on"], { forms: [{ w: "かける", r: "かける" }, { w: "電話をかける", r: "でんわをかける" }, { w: "でんわをかける", r: "でんわをかける" }, { w: "電話する", r: "でんわする" }, { w: "でんわする", r: "でんわする" }], note: "for calls and for glasses: でんわをかける, めがねをかける · " + G2 }),
     word("それから", "それから", ["after that", "and then", "then", "and also"]),
     word("オムライス", "おむらいす", ["omurice", "omelette rice", "rice omelette", "omelette over rice"], { note: "fried rice under a thin omelette" }),
     kanji("着", "き", "w:着る", ["wear", "put on", "arrive"], "A sheep 羊 over an eye 目: a woolly jumper going on over your eyes."),

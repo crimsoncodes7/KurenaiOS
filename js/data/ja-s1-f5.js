@@ -262,7 +262,7 @@
       says: [also(s("りんごを{三|みっ}つください。", "りんごをみっつください", "Three apples, please."), swap(["りんごをみっつください", "りんごみっつください", "みっつりんごをください", "みっつのりんごをください"], "みっつ", "さんこ")),
         me(s("ケーキを{二|ふた}つ{買|か}います。", "けーきをふたつかいます", "I'll buy two cakes."), swap(["けーきをふたつかいます", "ふたつけーきをかいます", "ふたつのけーきをかいます"], "ふたつ", "にこ")),
         me(s("たまごを{一|ひと}つ{食|た}べました。", "たまごをひとつたべました", "I ate one egg."), swap(["たまごをひとつたべました", "ひとつたまごをたべました", "ひとつのたまごをたべました"], "ひとつ", "いっこ")),
-        also(s("つくえの{上|うえ}にはこが{四|よっ}つあります。", "つくえのうえにはこがよっつあります", "There are four boxes on the desk."), swap(["つくえのうえにはこがよっつあります", "はこがつくえのうえによっつあります", "つくえのうえによっつはこがあります", "つくえのうえによっつのはこがあります", "つくえにはこがよっつあります", "つくえのうえにははこがよっつあります", "つくえにははこがよっつあります"], "よっつ", "よんこ")),
+        also(s("つくえの{上|うえ}にはこが{四|よっ}つあります。", "つくえのうえにはこがよっつあります", "There are four boxes on the desk."), swap(["つくえのうえにはこがよっつあります", "はこがよっつつくえのうえにあります", "はこがつくえのうえによっつあります", "つくえのうえによっつはこがあります", "つくえのうえによっつのはこがあります", "つくえにはこがよっつあります", "つくえのうえにははこがよっつあります", "つくえにははこがよっつあります"], "よっつ", "よんこ")),
         also(s("コーヒーを{二|ふた}つとケーキを{一|ひと}つください。", "こーひーをふたつとけーきをひとつください", "Two coffees and one cake, please."), ["こーひーふたつとけーきひとつください", "こーひーをふたつけーきをひとつください", "こーひーふたつとけーきをひとつください", "こーひーふたつとけーきひとつをください", "けーきをひとつとこーひーをふたつください", "けーきひとつとこーひーふたつください", "ふたつのこーひーとひとつのけーきをください"])],
       particles: [
         { before: "りんご", after: "{三|みっ}つください。", en: "Three apples, please.", target: "を", options: ["を", "の", "が", "に"],
@@ -270,7 +270,7 @@
         { before: "つくえの{上|うえ}にはこ", after: "{四|よっ}つあります。", en: "There are four boxes on the desk.", target: "が", options: ["が", "を", "と", "の"],
           wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "と": "と is “and”: a box and four of something else.", "の": "The number stands on its own, just before the verb: はこが四つ." } }],
       builds: [build("Three apples, please.", ["りんごを", "{三|みっ}つ", "ください"], { lastWhy: "ください closes the request." }),
-        build("There are four boxes on the desk.", ["つくえの{上|うえ}に", "はこが", "{四|よっ}つ", "あります"], { lastWhy: "The verb, あります, comes last." })]
+        build("There are four boxes on the desk.", ["つくえの{上|うえ}に", "はこが", "{四|よっ}つあります"], { lastWhy: "The verb, あります, comes last." })]
     }),
     gram("ko-mai", "〜個・〜枚", "so many small things, so many flat things", {
       note: "個 counts small, roundish things, and is just as good as つ for them. 枚 counts flat ones: tickets, photos, plates, slices of bread. 1, 6, 8 and 10 change before 個: いっこ, ろっこ, はっこ, じゅっこ. Before 枚 nothing changes.",
@@ -280,7 +280,8 @@
         me(s("{毎朝|まいあさ}パンを{一枚|いちまい}{食|た}べます。", "まいあさぱんをいちまいたべます", "I eat a slice of bread every morning."), ways(["まいあさ", "ぱんをいちまい"], "たべます").concat(["まいあさいちまいぱんをたべます", "まいあさいちまいのぱんをたべます"]))],
       particles: [
         { before: "きっぷ", after: "{二枚|にまい}ください。", en: "Two tickets, please.", target: "を", options: ["を", "と", "に", "は"],
-          wrong: { "と": "と is “and”: a ticket and two sheets of something.", "に": "に marks a time or a place; the tickets are what you ask for.", "は": "は would open a comparison with other things; what you ask for takes を." } }],
+          accept: { "は": "Also grammatical: は sets the tickets against the other things you are ordering. Plainly, use を." },
+          wrong: { "と": "と is “and”: a ticket and two sheets of something.", "に": "に marks a time or a place; the tickets are what you ask for." } }],
       builds: [build("I bought six eggs.", ["たまごを", "{六個|ろっこ}", "{買|か}いました"], { lastWhy: "The verb, 買いました, comes last." }),
         build("I took ten photos in the park.", ["{公園|こうえん}で", "しゃしんを", "{十枚|じゅうまい}", "とりました"], { lastWhy: "The verb, とりました, comes last." })]
     }),
@@ -334,7 +335,7 @@
         build("My mother is good at cooking.", ["{母|はは}は", "{料理|りょうり}が", "{上手|じょうず}", "です"], { before: [["a", "b", "The topic (母は) comes first."], ["b", "c", "The skill (料理が) comes before 上手."]] })]
     }),
     gram("nin", "一人・二人・三人", "one, two, three people", {
-      note: "People are counted with 人: ひとり and ふたり are special, and from three on it is さんにん, よにん, ごにん. Four is よにん, never よんにん; seven is しちにん or ななにん. Ask with 何人 (なんにん); read なんじん, it would ask someone's nationality.",
+      note: "People are counted with 人: ひとり and ふたり are special, and from three on it is さんにん, よにん, ごにん. Four is よにん, never よんにん; seven is しちにん or ななにん. Ask with 何人 (なんにん); read なにじん, it would ask someone's nationality.",
       says: [have(s("{兄|あに}が{二人|ふたり}います。", "あにがふたりいます", "I have two older brothers."), ["あにはふたりいます", "ふたりあにがいます", "ふたりのあにがいます"]),
         also(s("{公園|こうえん}に{子|こ}どもが{三人|さんにん}います。", "こうえんにこどもがさんにんいます", "There are three children in the park."), ["こどもがこうえんにさんにんいます", "こうえんにさんにんこどもがいます", "こうえんにさんにんのこどもがいます", "こうえんにはこどもがさんにんいます", "こどもがさんにんこうえんにいます"]),
         also(s("ともだちが{四人|よにん}{来|き}ました。", "ともだちがよにんきました", "Four friends came."), ["よにんともだちがきました", "よにんのともだちがきました"]),
@@ -378,7 +379,7 @@
   /* ================= 5.6 The best one ================= */
   var HAYAI = adj("速い", "はやい"), OSOI = adj("遅い", "おそい");
   /* “A is more … than B”: the three usual orders, each with より or よりも */
-  function than(a, b, end) { return [a + "は" + b + "より" + end, b + "より" + a + "のほうが" + end, a + "のほうが" + b + "より" + end, a + "は" + b + "よりも" + end, b + "よりも" + a + "のほうが" + end, a + "のほうが" + b + "よりも" + end]; }
+  function than(a, b, end) { return [a + "は" + b + "より" + end, b + "より" + a + "のほうが" + end, a + "のほうが" + b + "より" + end, a + "は" + b + "よりも" + end, b + "より" + a + "は" + end, b + "より" + a + "が" + end, b + "よりも" + a + "は" + end, b + "よりも" + a + "が" + end, a + "が" + b + "より" + end, b + "よりも" + a + "のほうが" + end, a + "のほうが" + b + "よりも" + end]; }
   /* “which, A or B?”: どちら or どっち, with と, や or a pause between the two */
   function which(a, b, end) {
     var out = [];
