@@ -360,5 +360,71 @@
       } }
   });
 
+  /* ================= P1.9 Checkpoint: does Aristotle explain what makes a life good? ================= */
+  L({ id: "P1.9", n: 9, unit: "P1.U1", title: "Checkpoint: does Aristotle explain what makes a life good?", kind: "checkpoint",
+    can: "Use Aristotle's ideas on one whole life, and say what they explain and what they leave out.",
+    concepts: [], main: null,
+    pages: [
+      { t: "Edda's last day at the boat club", blocks: [
+        { h: "Saturday, the boathouse" },
+        { story: "Edda Marlow has run the boat club for forty years, and today she hands over the keys. There is cake. There are speeches. \"So was it a good life?\" says Ren, with his mouth full. \"It isn't over,\" says Kurenai. \"But we can look at how it's going.\" She opens the club's old log book." },
+        { h: "What people say about her" },
+        { table: { head: ["Who", "What they say"], rows: [
+          ["Her great-nephew", "\"She was cold, wet and tired half the time. All that counts is whether she enjoyed it.\""],
+          ["Her brother", "\"Our family have always been lawyers. She had the mind for it, and she spent it on boats.\""],
+          ["Tobias, a friend", "\"I once told her that she'd been hard on a beginner. She was furious. Next morning she said sorry to him.\""],
+          ["A guest from abroad", "\"Where I come from, nobody would praise you for staying in one village.\""]] } },
+        { h: "What the log book shows" },
+        { list: [
+          "At nine she was afraid of the water. Her aunt took her out every morning until she wasn't.",
+          "She was offered a job in the city at twice the pay, and she turned it down.",
+          "Most weeks for forty years, she stayed late to teach whoever turned up.",
+          "The club has a rule: nobody rows in a flood. One night in a flood she stopped a man from going out for his empty boat. An hour later she went out herself, for a child on a raft. She was trained for it, and roped to the bank.",
+          "Every winter she decided to write to her brother. Every winter she put it off, and was sorry in the spring."] },
+        { p: "Nobody is asking you to give her a mark. You have to say what Aristotle would see in this life, and whether he sees enough." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "P1.U1", title: "Living well checkpoint · Edda's last day at the boat club",
+    concepts: ["ethics-question", "moral-disagreement", "eudaimonia", "final-end", "function-argument", "is-ought-gap", "virtue", "habituation", "golden-mean", "phronesis", "akrasia", "friendship-of-virtue", "action-guidance-problem", "cultural-relativism"],
+    cards: ["ethics-question:0", "moral-disagreement:0", "eudaimonia:0", "final-end:0", "function-argument:0", "is-ought-gap:0", "virtue:0", "habituation:0", "golden-mean:0", "phronesis:1", "akrasia:1", "friendship-of-virtue:0", "action-guidance-problem:0", "cultural-relativism:1"],
+    apply: [
+      { q: "\"She was cold, wet and tired half the time,\" says her great-nephew. \"That can't be a good life.\" What would Aristotle answer?", options: ["It was good only on the days that she enjoyed", "What counts is how she has lived, year on year", "He would agree, as a good life is one without pain"], a: 1, concept: "eudaimonia",
+        why: ["That would make it a feeling that comes and goes. He means something you do, over a whole life.", "Living and acting well is what he is asking about. Cold mornings don't settle that.", "He does think that a good life is pleasant to the person living it. He never says that it has no hard days."] },
+      { q: "\"A good boat floats and steers well,\" says Ren. \"So a good human being…\" How would Aristotle finish it?", options: ["…lives by reason, and does that well.", "…does a job better than others can.", "…stays strong and healthy for longest."], a: 0, concept: "function-argument",
+        why: ["He looks for what is special to human beings, and finds it in a life guided by reason.", "A job is one part of a life. He wants what a human being is for, not what a boat-keeper is for.", "Plants and animals grow and stay healthy too. He sets that aside, since it isn't special to us."] },
+      { q: "\"Our family have always been lawyers,\" says her brother. \"So she ought to have been one.\" What does his argument still need?", options: ["More examples of lawyers from the family's past", "Nothing more, as long as the first part is true", "A reason to do as the family has always done"], a: 2, concept: "is-ought-gap",
+        why: ["A longer list only makes the \"is\" surer. It never turns into an \"ought\".", "Even if every one of them was a lawyer, that is a fact about them. It doesn't say what she should do.", "That is the missing premise. Once it is said aloud, you can ask whether it is a good one."] },
+      { q: "Which fact is the best sign that Edda's generosity is a virtue, and not only one kind act?", options: ["She has gladly stayed late, year on year", "She once gave a beginner her own dry coat", "She taught more people than anyone else did"], a: 0, concept: "virtue",
+        why: ["A virtue is a settled part of a character. It shows in what someone does again and again, and is glad to do.", "It was kind. One act can come from a good mood, or from being watched.", "A large number could have other reasons, such as wanting to be admired. How and why she did it matters more."] },
+      { q: "At nine she was afraid of the water. Every morning she went out with her aunt, until she wasn't. How would Aristotle describe it?", options: ["She had been brave all along, and only found it out", "She learned what courage is, and the rest followed", "She became brave by doing what brave people do"], a: 2, concept: "habituation",
+        why: ["He says that nobody is born with the virtues. We are born able to gain them.", "Knowing what courage is doesn't make anyone brave, just as knowing music theory doesn't make a player.", "We learn it the way that we learn to play an instrument: by doing it, well, and often."] },
+      { q: "In the flood she stopped the man from going out for his boat. Then she went out herself for the child. Did she contradict herself?", options: ["Yes, since courage asks for the same act each time", "No, since each act fitted what was at stake", "Yes, since the mean is halfway between two dangers"], a: 1, concept: "golden-mean",
+        why: ["Courage is about the right amount of risk, for the right reason. That isn't one fixed act.", "Risking a life for an empty boat is rash. Taking a careful risk for a child isn't. The mean moves with the case.", "The mean isn't a midpoint you can measure. It is what is right for this person in this case."] },
+      { q: "\"Nobody rows in a flood\" is the club's rule. Which of these shows practical wisdom about it?", options: ["Seeing that the rule wasn't made for this case", "Keeping to it that night, because a rule is a rule", "Scrapping it next day, since she had to break it"], a: 0, concept: "phronesis",
+        why: ["The rule is there to save lives. She saw that this once, with her training, a rope and a child in danger, keeping it would do the opposite.", "That is safe from blame, and it stops looking. Somebody has to see what the rule is for.", "One rare case doesn't make it a bad rule. On most nights it is still the right thing to do."] },
+      { q: "Each winter she decided to write to her brother, and put it off, and was sorry. What is the best name for it?", options: ["A vice, as she no longer saw any reason to write", "Self-control, as she held back from writing to him", "Akrasia, as she went against her own judgement"], a: 2, concept: "akrasia",
+        why: ["She did see a reason. She decided to do it every year, and was sorry when she hadn't.", "Self-control is feeling a pull and doing what you judge best all the same. She did the other thing.", "She judged that writing was best, was free to do it, and didn't. Being sorry fits too."] },
+      { q: "Tobias told her that she'd been hard on a beginner. She was furious, and then she put it right. They are still friends. What does that suggest?", options: ["It rests on use, as he helps her to run the club", "It rests on character, and can bear the truth", "It rests on fun, so one quarrel couldn't end it"], a: 1, concept: "friendship-of-virtue",
+        why: ["We aren't told that he helps. And a friend for use has little reason to risk a quarrel over somebody else.", "He wanted her to be fair, for her own sake and the beginner's. She could take it from him.", "There was no fun in that week. If fun were all they had, it was a good moment to stop."] },
+      { q: "\"If I were Edda, I'd know what to do,\" says Ren. \"But I'm not.\" Which reply helps him most to decide something today?", options: ["\"Then do what she did, whatever the case is.\"", "\"Would it be cowardly? Would it be unkind?\"", "\"Wait until you've lived as long as she has.\""], a: 1, concept: "action-guidance-problem",
+        why: ["She did two opposite things in one night. Copying the act misses what she saw.", "The names of the vices are something he can use now, before he is wise.", "Experience does help. But he has to act today, and that is just his complaint."] },
+      { q: "\"Where I come from, nobody would praise you for staying in one village,\" says the guest. What has the guest shown so far?", options: ["That people there admire something different", "That a life can be good only in its own village", "That there is no such thing as a good life at all"], a: 0, concept: "cultural-relativism",
+        why: ["It is a report about what is praised. What follows from it is a further question.", "That is cultural relativism. It may be true, but it takes more than one report to show it.", "People can disagree about something that has an answer. Disagreement alone doesn't prove that there is none."] },
+      { q: "Two guests agree that she gave up the better-paid job, and that it did the village good. One says that she chose well. The other says that she owed more to her own talent. What is left between them?", options: ["A fact about her life, which the log book could settle", "A word that the two of them are using differently", "Which of two good things should have come first"], a: 2, concept: "moral-disagreement",
+        why: ["They agree on the facts. Another page of the log book wouldn't move either of them.", "Nothing suggests that. They mean the same by \"job\", \"village\" and \"good\".", "Serving others and using your gifts are both good. They weigh them differently, and that is the real quarrel."] }
+    ],
+    map: { claims: ["Aristotle can explain why Edda's life is going well.", "Her life shows virtues at work over many years.", "In the flood she saw when to hold back, and when to go.", "She has a friend who likes her for who she is.", "She was cold, wet and tired half the time.", "Eudaimonia is living well, and not feeling good all day."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 3, j: "because", d: 1 }, { t: 4, j: "but", d: 1 }, { t: 5, j: "but", d: 2 }] },
+    synthesis: { q: "Does Aristotle explain what makes Edda's life a good one? Answer in a few bullets. What is a good life, for him? Which facts about Edda fit, and how did she come to be like that? Is living by reason really what makes a human life good? Would his answer hold for someone whose people live quite differently? Finish with where you stand, and what would change your mind.",
+      rubric: [
+        { t: "Says what a good life is for Aristotle: living and acting well over a whole life, and not a feeling", concept: "eudaimonia", rung: "Explain" },
+        { t: "Uses a fact about Edda to show a virtue, and says that it grew through practice", concept: "habituation", rung: "Explain" },
+        { t: "Points to a moment when she had to judge the case, and says why a rule wasn't enough", concept: "phronesis", rung: "Explain" },
+        { t: "Weighs the function argument: says why living by reason might, or might not, be what makes a human life good", concept: "function-argument", rung: "Evaluate" },
+        { t: "Asks whether his answer would hold for people who live quite differently, and gives a reason either way", concept: "cultural-relativism", rung: "Evaluate" },
+        { t: "Says where you stand, whichever side that is, and names something that would change your mind", concept: "eudaimonia", rung: "Evaluate" }] }
+  });
+
   M.spine();
 })();
