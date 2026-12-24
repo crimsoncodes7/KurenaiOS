@@ -638,5 +638,69 @@
       } }
   });
 
+  /* ================= X3.6 Checkpoint: a good life, measured and lived ================= */
+  L({ id: "X3.6", n: 6, unit: "X3", title: "Checkpoint: a good life, measured and lived", kind: "checkpoint",
+    can: "Look at one life twice, as a psychologist and as Aristotle, and say what each of them sees.",
+    concepts: [], main: null,
+    pages: [
+      { t: "The happiest man in the valley", blocks: [
+        { h: "A prize, and a card to write" },
+        { story: "Idris Vane has driven the library van over the hills for years, and he retires on Friday. The council wants to give him a prize: THE HAPPIEST MAN IN THE VALLEY. It has his survey answers to prove it. \"We just need a line for the card,\" says the mayor, and he gives the file to Ren. Ren reads it twice. \"It's a good file,\" he says slowly. \"I'm not sure that it's about the right thing.\"" },
+        { h: "What the survey shows" },
+        { p: "Every few years the valley survey asked him for two scores from 0 to 10." },
+        { table: { head: ["Age", "What was going on", "My life", "Yesterday"], rows: [
+          ["45", "Office job in the city", "6", "5"],
+          ["46", "First month on the van", "8", "9"],
+          ["49", "Same job, same van", "8", "6"],
+          ["53", "Van scrapped, a year with no work", "4", "3"],
+          ["57", "Three years on a new van", "7", "6"],
+          ["61", "This spring", "8", "6"]] } },
+        { h: "What else is in the file" },
+        { list: [
+          "He left the city job for the van, and his pay went from £64,000 to £32,000.",
+          "Mrs Pell lives where the road ends. When her eyes failed, he began to stay an hour and read to her. That was nine years ago.",
+          "He has a quick temper. He used to shout at drivers on the narrow lanes. He has worked at it, and most days now he waves.",
+          "He and Tam have been friends since school. Tam once told him to his face that he was hiding from his family. Idris was furious, and then he rang his sister.",
+          "A firm lent him a headset last winter: the drive, the hills, the grateful faces, and none of the rain. He gave it back after one evening. \"It felt just the same,\" he said, \"and nobody got a book.\"",
+          "A leaflet is stuck to his dashboard. \"OUR APP LIFTS YOUR MOOD! PROVED ON 40,000 PEOPLE.\" He uses it to stop the window rattling."] },
+        { p: "You have two ways of looking at this life. Use both before you write the card." }
+      ] }
+    ]
+  });
+  M.checkpoint({ unit: "X3", title: "Happiness checkpoint · The happiest man in the valley",
+    concepts: ["subjective-wellbeing", "life-satisfaction", "hedonic-adaptation", "set-point", "experience-machine", "income-and-happiness", "diminishing-returns", "social-connection", "effect-size"],
+    cards: ["subjective-wellbeing:1", "life-satisfaction:0", "hedonic-adaptation:1", "set-point:0", "experience-machine:1", "income-and-happiness:0", "diminishing-returns:1", "social-connection:0", "effect-size:0"],
+    apply: [
+      { q: "\"His scores prove that he lives better than anyone in the valley,\" says the mayor. What do the scores really show?", options: ["How his life feels and looks to him", "How well he lives, as Aristotle meant it", "How much good he has done in the valley"], a: 0, concept: "subjective-wellbeing",
+        why: ["Both scores are his own report: one of a day, and one of his life. That is subjective well-being.", "He may well live well. But the survey asked how it seems to him, and not how he lives.", "Mrs Pell could tell you about that. Nobody asked her, and it isn't in the scores."] },
+      { q: "This spring he gave his life an 8, and yesterday a 6. Yesterday it rained, and the heater broke. How can both be honest?", options: ["They can't. He is one person, so one score is a slip", "The 8 is the average of all his days so far, wet and dry", "One judges the whole, and the other reports a day"], a: 2, concept: "life-satisfaction",
+        why: ["They answer two different questions. There is no need for them to match.", "Nobody adds up thousands of days to answer that. He was asked what he makes of his life as a whole.", "A wet day can be a small part of a life that he is glad of."] },
+      { q: "In his first month on the van, his \"yesterday\" was a 9. Three years later it was a 6, with the same job and the same hills. What is the likeliest reason?", options: ["He had come to dislike the van and the valley", "His first delight had faded as he got used to it", "He had stopped being honest with the people who ask"], a: 1, concept: "hedonic-adaptation",
+        why: ["Then his score for his life should have dropped too. It stayed at 8.", "The cause stayed the same and the feeling faded. What he thinks of his life didn't fade with it.", "Nothing in the file suggests it, and there is a much more ordinary reason."] },
+      { q: "Look down the \"Yesterday\" column. It jumps to 9 once and drops to 3 once. The other four times it is 5 or 6. What does that look like?", options: ["A usual level that he tends to drift back to", "A sign that nothing in life affects him at all", "Proof that his genes have fixed next year's score"], a: 0, concept: "set-point",
+        why: ["That is the idea of a set point. Six answers are only a hint of one, and set points can move.", "A new job and a lost one both moved him a long way. He came back, which is a different thing.", "Genes have something to do with why people differ. They don't write one man's score for next year."] },
+      { q: "\"It felt just the same, and nobody got a book.\" Which view is Idris taking when he gives the headset back?", options: ["That feeling good is a bad thing and ought to be avoided", "That if it feels the same, nothing can be missing", "That doing it matters, and not only the feeling"], a: 2, concept: "experience-machine",
+        why: ["He never says that. He liked the evening. He says that it wasn't enough.", "That is what somebody would say who kept the headset. The feelings were the same, and he still found something missing.", "He wants to bring books to people. The headset gave him the feeling of having done it."] },
+      { q: "His pay was halved, and his scores went up. \"So earning less makes you happier,\" says the mayor. What is the best reply?", options: ["\"Yes, and all of the large studies say the same.\"", "\"It's one life, and more than his pay changed.\"", "\"It can't be. People with more money are always happier.\""], a: 1, concept: "income-and-happiness",
+        why: ["They say the opposite, by a little: on average, higher pay goes with feeling better.", "He got work that he loves, and hills to drive over. One case with two changes can't tell you which one did it.", "Nobody found \"always\". It is a small difference between averages, with plenty of people on both sides."] },
+      { q: "The council has £1,000 left. It could go to Idris, who earns £34,000, or to the hall's cleaner, who earns £17,000. Where would diminishing returns say that it adds most to someone's well-being?", options: ["Idris, as he has earned it over all these years", "The same for both, as £1,000 is always £1,000", "The cleaner, as it's a bigger share of her pay"], a: 2, concept: "diminishing-returns",
+        why: ["That may be a good reason to give it to him. It is about what he deserves, not about what the money adds.", "The number is the same. What it changes in a life isn't.", "The same sum is twice as big a share for her. Whether that settles who should get it is a further question."] },
+      { q: "\"He's happy, and he has a friend like Tam,\" says the mayor. \"So friends are all you need.\" What does the evidence allow him to say?", options: ["Good friends go with happiness, but don't guarantee it", "Friends will make anyone happy, as long as there is at least one", "Friends have little to do with it, as he works alone all day"], a: 0, concept: "social-connection",
+        why: ["The happiest people nearly all have good relationships. So do plenty of people who are less happy.", "That turns \"needed\" into \"enough\". The studies don't support it.", "Working alone isn't having nobody. Tam and Mrs Pell are a large part of the file."] },
+      { q: "\"PROVED ON 40,000 PEOPLE,\" says the leaflet. What is the first thing about the app's effect that it leaves out?", options: ["How many people were in the test", "How large the difference was", "If the test was done on people"], a: 1, concept: "effect-size",
+        why: ["It is there in capital letters. It is also the easiest thing to be impressed by.", "With that many people, even a change too small to notice can look certain. \"Proved\" says nothing about size.", "It says so. What it doesn't say is what happened to them, and compared with whom."] }
+    ],
+    map: { claims: ["\"The happiest man in the valley\" is the wrong thing to put on the card.", "The scores show how his life seems to him, and not how he lives.", "He gave back a headset that felt just the same as the real thing.", "What is best in the file is what he does: the reading, the temper, the call to his sister.", "His own judgement of his life is high, and it counts for something.", "Nobody knows his life from the inside as he does."],
+      model: [{ t: 0, j: null, d: 0 }, { t: 1, j: "because", d: 1 }, { t: 2, j: "because", d: 2 }, { t: 3, j: "because", d: 1 }, { t: 4, j: "but", d: 1 }, { t: 5, j: "because", d: 2 }] },
+    synthesis: { q: "Is Idris's a good life, and what should the card say? Answer in a few bullets. What do his two scores show, and what do they leave out? What would Aristotle look at in the file, and what would he find? Bring in one finding from this unit, with how large or how sure it is. Where do the two ways of looking agree, and where do they part? Finish with where you stand, and what would change your mind.",
+      rubric: [
+        { t: "Says which kind of happiness the scores measure, and names something that they leave out", concept: "subjective-wellbeing", rung: "Explain" },
+        { t: "Says what Aristotle would look at, living and acting well over a whole life, and backs it with a fact from the file", concept: "eudaimonia", rung: "Explain" },
+        { t: "Uses a finding from this unit fairly, and says how large it is, how sure it is, or whom it doesn't cover", concept: "effect-size", rung: "Evaluate" },
+        { t: "Says where the psychologist and Aristotle agree about Idris, and where they part", concept: "life-satisfaction", rung: "Evaluate" },
+        { t: "Says whether feeling good would be enough on its own, with a reason: the headset is one way in", concept: "experience-machine", rung: "Evaluate" },
+        { t: "Says where you stand, whichever side that is, and names something that would change your mind", concept: "subjective-wellbeing", rung: "Evaluate" }] }
+  });
+
   M.spine();
 })();
