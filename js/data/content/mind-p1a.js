@@ -480,8 +480,8 @@
       ] },
       { t: "The idea", blocks: [
         { h: "Two ways to miss" },
-        { p: "Food keeps you alive. Too much harms you, and so does too little. Aristotle says that character works the same way (Nicomachean Ethics II.2). Most virtues have a fault on each side." },
-        { table: { head: ["It is about", "Too little", "The virtue", "Too much"], rows: [["Confidence in danger", "Cowardice", "Courage", "Rashness"], ["Giving", "Meanness", "Generosity", "Throwing money away"], ["What you say about yourself", "Mock modesty", "Truthfulness", "Boasting"], ["Joking", "Being a bore", "Wit", "Playing the clown"], ["Anger", "Letting anything pass", "Good temper", "A hot temper"]] } },
+        { p: "Food keeps you alive. Too much harms you, and so does too little. Aristotle says that character works the same way (Nicomachean Ethics II.2). Every virtue of character, he thinks, has a fault on each side." },
+        { table: { head: ["It is about", "Too little", "The virtue", "Too much"], rows: [["Confidence in danger", "Cowardice", "Courage", "Rashness"], ["Giving", "Meanness", "Generosity", "Throwing money away"], ["What you say about yourself", "Mock modesty", "Truthfulness", "Boasting"], ["Joking", "Having no sense of fun", "Wit", "Playing the clown"], ["Anger", "Letting anything pass", "Good temper", "A hot temper"]] } },
         { list: ["Each virtue has two opposites, not one.", "From one end, the middle looks like the other end. Cowards call the brave person rash, and rash people call her a coward (II.8)."] },
         { h: "The middle of what?" },
         { p: "Not the middle of the jar. Aristotle's own example is food for athletes. Say that ten pounds is too much for somebody, and two is too little." },
@@ -497,7 +497,7 @@
         { list: ["So \"how much\" is only one part of it.", "The mean can be strong. If Dan had done something far worse, much more anger would be right."] },
         { h: "Three tips for hitting it" },
         { p: "There are many ways to miss and few to hit, so he gives some practical advice (II.9)." },
-        { list: ["Steer away from the worse fault. Cowardice, he says, is further from courage than rashness is.", "Know which way you lean, and pull the other way, \"as people do in straightening sticks that are bent\".", "Be on your guard with what you enjoy. It is hard to judge a thing that is charming you."] },
+        { list: ["Steer away from the worse fault. Cowardice, he says, is further from courage than rashness is (II.8).", "Know which way you lean, and pull the other way, \"as people do in straightening sticks that are bent\".", "Be on your guard with what you enjoy. It is hard to judge a thing that is charming you."] },
         { callout: { t: "Try it on yourself", body: "Pick one row of the first table. Which side do you lean to? What would one small pull the other way look like this week? You don't have to tell anyone." } }
       ] },
       { t: "The pushback", blocks: [
@@ -508,7 +508,7 @@
         { p: "This is the strongest objection. \"Be as angry as you should be\" is true, and no help. It is like a map that says \"the treasure is in the right place\"." },
         { list: ["The reply: he never promised a rule. He tells you what to look at (who, when, why, how) and which two ways you can go wrong.", "He also hands the hard part to somebody: a person with good judgement. You can fairly ask how we would recognise one. That is the next lesson."] },
         { h: "\"Not everything is a matter of amount\"" },
-        { list: ["If you help a friend in order to show off, you haven't helped too much or too little. You have done it for the wrong reason. Rosalind Hursthouse (1981) argued that the wrong reason isn't an amount at all.", "Say that you have promised to be in two places at once. No middle point between them will help you.", "The reply: take \"the mean\" as a picture of getting it just right, in every respect. But then, some say, the picture of a line with two ends isn't doing much work."] }
+        { list: ["If you help a friend in order to show off, you haven't helped too much or too little. You have done it for the wrong reason. Rosalind Hursthouse (1981) argued that the wrong reason isn't an amount at all.", "The Stoics, a later school, thought that we would be better off with no anger at all. Before you look for the right amount, you have to show that there is one.", "Say that you have promised to be in two places at once. No middle point between them will help you.", "The reply: take \"the mean\" as a picture of getting it just right, in every respect. But then, some say, the picture of a line with two ends isn't doing much work."] }
       ] },
       { t: "Check", kind: "check" },
       { t: "Close", kind: "close" }
@@ -522,7 +522,7 @@
         why: ["That is about being caught. It says nothing about whether cheating can be done well.", "This still looks for a right amount. Aristotle would say that there isn't one to find.", "Its name already says that it is unfair. The mean is for things that can be done well or badly, such as giving or joking."] },
       { q: "Apply · Hana knows that she always gives in, just to keep the peace. What would Aristotle advise for this week?", options: ["Aim exactly at the middle, and go no further", "Lean towards speaking up, even too far", "Say yes to everything, and learn to like it"], a: 1, apply: true, concept: "golden-mean",
         why: ["If you always drift one way, aiming at the middle leaves you short of it.", "A bent stick is straightened by bending it past straight. She is likely to end up nearer the mean.", "That trains the fault. She would get even better at giving in."] },
-      { q: "What is the strongest complaint against the doctrine of the mean?", options: ["It asks us all to have no strong feelings at all", "It says that brave people never feel afraid", "It doesn't tell you what the right amount is"], a: 2,
+      { q: "Which of these is a fair complaint against the doctrine of the mean?", options: ["It asks us all to have no strong feelings at all", "It says that brave people never feel afraid", "It doesn't tell you what the right amount is"], a: 2,
         why: ["It doesn't. Strong feelings can be exactly right, if the situation calls for them.", "It says that they feel fear in the right way, and about the right things.", "You need good judgement to find it. His reply is that no rule could do that job for you."] }
     ],
     stories: "Give your hero a good quality, then turn it up one notch in every chapter. Generous, then careless, then ruined. Let nobody around them notice the chapter where it stopped being a virtue.",
