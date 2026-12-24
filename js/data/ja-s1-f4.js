@@ -377,6 +377,75 @@
     })
   ];
 
+  /* ================= 4.6 Shall we? ================= */
+  var UTAU = g1("歌う", "うたう");
+  var L46 = [
+    word("映画", "えいが", ["film", "movie"], { ruby: "{映画|えいが}" }),
+    word("こんど", "こんど", ["sometime", "next time", "some time", "this time", "another time", "soon"], { note: "a time to come, not fixed yet; often written 今度" }),
+    word("来週", "らいしゅう", ["next week"], { ruby: "{来週|らいしゅう}" }),
+    word("ひま", "ひま", ["free", "not busy", "free time"], { note: "of time, not of money; a な-adjective" }),
+    word("いそがしい", "いそがしい", ["busy"], { note: "an い-adjective; often written 忙しい" }),
+    word("ぜひ", "ぜひ", ["definitely", "by all means", "i'd love to", "certainly"], { note: "a warm yes, or a warm invitation" }),
+    word("いいですね", "いいですね", ["sounds good", "that sounds good", "that's nice", "how nice", "nice"], { note: "the easy way to say yes to an idea" }),
+    word("ごめんなさい", "ごめんなさい", ["sorry", "i'm sorry"], { note: "an apology, mostly to friends and family" }),
+    word("歌", "うた", ["song", "singing"], { ruby: "{歌|うた}" }),
+    word("歌う", "うたう", ["sing"], { ruby: "{歌|うた}う", note: G1 }),
+    word("カラオケ", "からおけ", ["karaoke"]),
+    kanji("歌", "うた", "w:歌", ["song", "sing"], "A mouth wide open 欠 on the right, singing for all it is worth."),
+    kanji("映", "えい", "w:映画", ["reflect", "project"], "The sun 日 beside 央, the centre: light thrown on to the middle of a screen."),
+    kanji("画", "が", "w:映画", ["picture"], "A field 田 inside a frame: a picture. 映画 is a “projected picture”, a film."),
+    gram("masenka", "〜ませんか", "would you like to …?", {
+      note: "Literally “won't you …?”, and a warm invitation. It leaves the other person free to say no. いっしょに makes it plain that you're coming too.",
+      says: [also(s("いっしょに{映画|えいが}を{見|み}ませんか。", "いっしょにえいがをみませんか", "Would you like to see a film together?"), ["えいがをいっしょにみませんか"]),
+        also(s("カフェでコーヒーを{飲|の}みませんか。", "かふぇでこーひーをのみませんか", "Would you like to have a coffee at the café?"), ["かふぇでいっしょにこーひーをのみませんか", "いっしょにかふぇでこーひーをのみませんか"]),
+        also(s("しゅうまつ、カラオケに{行|い}きませんか。", "しゅうまつからおけにいきませんか", "Would you like to go to karaoke at the weekend?"),
+          ["しゅうまつからおけへいきませんか", "しゅうまつにからおけにいきませんか", "しゅうまつにからおけへいきませんか", "しゅうまつはからおけにいきませんか", "しゅうまついっしょにからおけにいきませんか"]),
+        also(s("こんどわたしの{家|いえ}に{来|き}ませんか。", "こんどわたしのいえにきませんか", "Would you like to come to my house sometime?"), ["こんどうちにきませんか", "こんどいえにきませんか", "こんどわたしのうちにきませんか", "こんどうちへきませんか", "こんどわたしのいえへきませんか"]),
+        also(s("いっしょに{歌|うた}いませんか。", "いっしょにうたいませんか", "Would you like to sing with me?"), ["わたしといっしょにうたいませんか", "わたしとうたいませんか"])],
+      particles: [
+        { before: "いっしょに{映画|えいが}", after: "{見|み}ませんか。", en: "Would you like to see a film together?", target: "を", options: ["を", "に", "が", "で"],
+          wrong: { "に": "映画に行きませんか takes に, because you go TO a film. What you watch takes を.", "が": "が would ask whether the film itself will watch.", "で": "で marks a place or a means; the film is what you watch, so を." } },
+        { before: "しゅうまつ、カラオケ", after: "{行|い}きませんか。", en: "Would you like to go to karaoke at the weekend?", target: "に", options: ["に", "へ", "を", "と"],
+          accept: { "へ": "Just as right: へ points in the direction. In conversation に is the more common." },
+          wrong: { "を": "を marks what a verb acts on; karaoke is where you're going.", "と": "と is “with”, and karaoke isn't coming along: you're going to it." } }],
+      conj: [form(MIRU, "masenka", "would you like to watch it?", "{見|み}る"), form(IKU, "masenka", "would you like to go?", "{行|い}く"), form(TABERU, "masenka", "would you like to eat?", "{食|た}べる"), form(NOMU, "masenka", "would you like a drink?", "{飲|の}む"),
+        form(UTAU, "masenka", "would you like to sing?", "{歌|うた}う"), form(ASOBU, "masenka", "would you like to hang out?", "{遊|あそ}ぶ"), form(KAERU, "masenka", "would you like to go home?", "{帰|かえ}る"), form(KURU, "masenka", "would you like to come?", "{来|く}る")],
+      builds: [build("Would you like to see a film together?", ["いっしょに", "{映画|えいが}を", "{見|み}ませんか"], { lastWhy: "The verb and its か come last." }),
+        build("Would you like to go to karaoke at the weekend?", ["しゅうまつ", "カラオケに", "{行|い}きませんか"], { lastWhy: "The verb and its か come last." })]
+    }),
+    gram("mashou", "〜ましょう", "let's …", {
+      note: "For a plan you both want: 行きましょう, let's go. It is also the glad answer to ませんか. With か it checks: 何時に会いましょうか, what time shall we meet?",
+      says: [s("いっしょに{行|い}きましょう。", "いっしょにいきましょう", "Let's go together."),
+        s("はい、{見|み}ましょう。", "はいみましょう", "Yes, let's watch it."),
+        s("{駅|えき}の{前|まえ}で{会|あ}いましょう。", "えきのまえであいましょう", "Let's meet in front of the station."),
+        s("{何時|なんじ}に{会|あ}いましょうか。", "なんじにあいましょうか", "What time shall we meet?"),
+        also(s("{来週|らいしゅう}{図書館|としょかん}で{勉強|べんきょう}しましょう。", "らいしゅうとしょかんでべんきょうしましょう", "Let's study at the library next week."),
+          ["らいしゅうはとしょかんでべんきょうしましょう", "としょかんでらいしゅうべんきょうしましょう", "らいしゅうとしょかんでべんきょうをしましょう", "らいしゅういっしょにとしょかんでべんきょうしましょう"])],
+      particles: [
+        { before: "{駅|えき}の{前|まえ}", after: "{会|あ}いましょう。", en: "Let's meet in front of the station.", target: "で", options: ["で", "に", "を", "と"],
+          wrong: { "に": "会う takes に for the person. The place where you meet takes で.", "を": "を marks what a verb acts on; this is where you meet.", "と": "と is “with”, for a person: ともだちと会います." } },
+        { before: "{何時|なんじ}", after: "{会|あ}いましょうか。", en: "What time shall we meet?", target: "に", options: ["に", "で", "を", "は"],
+          wrong: { "で": "で marks a place or a means. A clock time takes に.", "を": "を marks what a verb acts on; the time is when.", "は": "A question word doesn't take は." } }],
+      conj: [form(IKU, "mashou", "let's go", "{行|い}く"), form(AU, "mashou", "let's meet", "{会|あ}う"), form(MIRU, "mashou", "let's watch it", "{見|み}る"), form(TABERU, "mashou", "let's eat", "{食|た}べる"),
+        form(UTAU, "mashou", "let's sing", "{歌|うた}う"), form(KAERU, "mashou", "let's go home", "{帰|かえ}る"), form(MATSU, "mashou", "let's wait", "{待|ま}つ"), form(BENKYOU, "mashou", "let's study", "{勉強|べんきょう}する")],
+      builds: [build("Let's meet in front of the station.", ["{駅|えき}の", "{前|まえ}で", "{会|あ}いましょう"], { lastWhy: "The verb, 会いましょう, comes last.", before: [["a", "b", "The landmark (駅の) comes before the position (前)."]] }),
+        build("Let's study at the library next week.", ["{来週|らいしゅう}", "{図書館|としょかん}で", "{勉強|べんきょう}しましょう"], { lastWhy: "The verb, 勉強しましょう, comes last." })]
+    }),
+    gram("chotto", "〜はちょっと…", "… is a bit difficult", {
+      note: "The gentle no. Say what doesn't suit you, with は, then ちょっと, “a little”, and stop. The rest is understood.",
+      says: [also(s("すみません、{土曜日|どようび}はちょっと…。", "すみませんどようびはちょっと", "Sorry, Saturday's a bit difficult…"), ["ごめんなさいどようびはちょっと"]),
+        s("カラオケはちょっと…。", "からおけはちょっと", "Karaoke's a bit… (not for me)"),
+        also(s("ごめんなさい、{来週|らいしゅう}はいそがしいです。", "ごめんなさいらいしゅうはいそがしいです", "Sorry, I'm busy next week."), ["すみませんらいしゅうはいそがしいです", "ごめんなさいらいしゅういそがしいです"]),
+        also(s("{日曜日|にちようび}はひまですか。", "にちようびはひまですか", "Are you free on Sunday?"), ["にちようびひまですか"]),
+        also(s("いいですね。ぜひ{行|い}きましょう。", "いいですねぜひいきましょう", "Sounds good! Let's definitely go."), ["いいですねぜひいっしょにいきましょう"])],
+      particles: [
+        { before: "すみません、{土曜日|どようび}", after: "ちょっと…。", en: "Sorry, Saturday's a bit difficult…", target: "は", options: ["は", "を", "に", "も"],
+          wrong: { "を": "を marks what a verb acts on, and there is no verb here.", "に": "に would need a verb to follow; は is what sets Saturday apart from days that do suit you.", "も": "Grammatical, but it says that Saturday is difficult TOO, after another day has been turned down." } }],
+      builds: [build("Sorry, Saturday's a bit difficult…", ["ごめんなさい、", "{土曜日|どようび}は", "ちょっと…"], { lastWhy: "ちょっと… trails off, so it comes last.", before: [["a", "b", "The apology comes first and softens what follows."]] }),
+        build("Are you free on Sunday?", ["{日曜日|にちようび}は", "ひま", "ですか"], { lastWhy: "です and its か come last.", before: [["a", "b", "The topic (日曜日は) comes first."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F4 = [
     lesson("4.1", "Eat, drink, read, watch", "Tell the two verb groups apart, make the polite ます form, and say what you eat, drink, read or watch with を.",
@@ -388,7 +457,9 @@
     lesson("4.4", "Where, and who with", "Say where you do something with で and who with と, and use 会う and 待つ with the right particle.",
       L44, ["w:会う", "w:買う", "w:話す", "w:遊ぶ", "w:待つ", "w:いっしょに"]),
     lesson("4.5", "What did you do?", "Say what you did and didn't do with ました and ませんでした, and whether it is done yet with もう and まだ.",
-      L45, ["w:しゅうまつ", "w:先週", "w:もう", "w:まだ", "w:作る", "w:しゅくだい"])
+      L45, ["w:しゅうまつ", "w:先週", "w:もう", "w:まだ", "w:作る", "w:しゅくだい"]),
+    lesson("4.6", "Shall we?", "Invite someone with ませんか, agree on a plan with ましょう, and turn an invitation down gently.",
+      L46, ["w:映画", "w:来週", "w:いそがしい", "w:ごめんなさい", "w:歌う", "w:いいですね"])
   ];
   J.addUnit("s1", { id: "F4", name: "Doing things", lessons: F4, checkpoint: "cp-F4",
     can: { R: "Read a short account of someone's day, their plans and their weekend.", L: "Catch what people do, when, where and with whom, and an invitation.",

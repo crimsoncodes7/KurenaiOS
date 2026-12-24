@@ -307,4 +307,66 @@
     shadow: [L(Y, "{海|うみ}でおよぎました。", "I swam in the sea."), L(A, "しゅくだいはもうしましたか。", "Have you done your homework yet?"), L(Y, "いいえ、まだです。", "No, not yet.")],
     go: "words, three kanji, もう and まだ, and the two past forms · about 17 minutes"
   });
+
+  /* ================= 4.6 ================= */
+  page("4.6", {
+    media: { panel: {
+      img: "ja.panel.invite.1", w: 1800, h: 1344,
+      alt: "Manga panel outside the school gate in the late afternoon: on the right, Yōta bows low, eyes shut tight, holding out two cinema tickets; on the left, Akari raises an apologetic hand, but she is smiling.",
+      bubbles: [
+        { who: Y, ja: "{土曜日|どようび}に\n{映画|えいが}を\n{見|み}ませんか。", en: "Would you like to see a film on Saturday?", x: 86, y: 18, rx: 11, ry: 16, tail: [77, 39], size: 2.6 },
+        { who: A, ja: "{土曜日|どようび}は\nちょっと…。", en: "Saturday's a bit difficult…", x: 42, y: 15, rx: 9, ry: 13, tail: [32, 34], size: 2.5 },
+        { who: A, ja: "{日曜日|にちようび}に\n{見|み}ましょう！", en: "Let's see it on Sunday!", x: 14, y: 18, rx: 10, ry: 15, tail: [23, 37], size: 2.6 }
+      ] } },
+    hook: [{ p: "An invitation, a gentle no and a happy yes, all in one panel: ませんか, ちょっと…, ましょう." }],
+    core: [
+      { p: "To invite someone, ask with a negative: {見|み}ませんか, “won't you watch it?”. It is warm, and it leaves room for a no." },
+      { p: "When you both want to, use ましょう: {行|い}きましょう — let's go." },
+      { table: { head: ["Step", "Say", "Means"], rows: [
+        ["Invite", "いっしょに{映画|えいが}を{見|み}ませんか。", "Would you like to see a film together?"],
+        ["Yes", "いいですね。{見|み}ましょう！", "Sounds good. Let's!"],
+        ["Not this time", "すみません、{土曜日|どようび}はちょっと…。", "Sorry, Saturday's a bit difficult…"],
+        ["Fix the plan", "{何時|なんじ}に{会|あ}いましょうか。", "What time shall we meet?"]] } },
+      { p: "ちょっと means “a little”. Here it stands for the rest of the sentence, the part nobody needs to hear." },
+      { p: "If you like the idea but not the day, say so: another day, or こんど, “another time”, keeps the door open." }
+    ],
+    patterns: [
+      pt("いっしょに　〜ませんか。", "Would you like to … with me?", "いっしょに{映画|えいが}を{見|み}ませんか。", "Would you like to see a film together?"),
+      pt("〜ましょう。", "Let's …", "{駅|えき}の{前|まえ}で{会|あ}いましょう。", "Let's meet in front of the station."),
+      pt("〜ましょうか。", "Shall we …?", "{何時|なんじ}に{会|あ}いましょうか。", "What time shall we meet?"),
+      pt("Ｘは　ちょっと…。", "X is a bit difficult…", "すみません、{土曜日|どようび}はちょっと…。", "Sorry, Saturday's a bit difficult…")
+    ],
+    listen: "Listen to how each one lands: ませんか goes up, ましょう settles it, and ちょっと… is left hanging.",
+    lines: [
+      L(Y, "あかりさん、{来週|らいしゅう}はひまですか。", "Akari, are you free next week?"),
+      L(A, "{来週|らいしゅう}はいそがしいです。でも、{日曜日|にちようび}はひまですよ。", "I'm busy next week. But I'm free on Sunday."),
+      L(Y, "いっしょに{映画|えいが}を{見|み}ませんか。", "Would you like to see a film together?"),
+      L(A, "しゅくだいはもうしましたか。", "Have you done your homework yet?"),
+      L(Y, "はい、ゆうべしました！まんがは{読|よ}みませんでした！", "Yes, I did it last night! I didn't read any manga!"),
+      L(A, "いいですね。ぜひ{行|い}きましょう。", "Sounds good. Yes, let's go."),
+      L(M, "{夜|よる}、カフェに{来|き}ませんか。", "Would you both like to come to the café in the evening?"),
+      L(M, "{魚|さかな}のサンドイッチを{作|つく}ります。", "I'll make fish sandwiches."),
+      L(Y, "{魚|さかな}ですか。コーヒーも{来|き}ますよ。", "Fish? Then Coffee will come too, you know.")
+    ],
+    pitfalls: [
+      ["ませんか, not ますか", "{映画|えいが}を{見|み}ますか only asks for information: do you watch films? To invite, use ませんか."],
+      ["Don't open with ましょう", "It takes the yes for granted. Ask first with ませんか; once they agree, ましょう."],
+      ["A bare いいえ is blunt", "Answering an invitation with いいえ、{行|い}きません shuts the door hard. すみません、… はちょっと… says the same and hurts nobody."],
+      ["ちょっと… is a no", "It sounds unfinished, but it isn't “maybe”. Don't ask why; suggest another day, or leave it."],
+      ["Two kinds of adjective", "いそがしい is an い-adjective: いそがしくないです. ひま is a な-adjective: ひまじゃないです, ひまな{人|ひと}."],
+      ["こんど or つぎ", "つぎの{土曜日|どようび} is the very next one. こんど is looser: “sometime”, or “this time”."]
+    ],
+    culture: [
+      ["Karaoke in a small room", "カラオケ is から, “empty”, plus オーケストラ, “orchestra”. Most places rent you a private room by the hour, so you sing only to your friends."],
+      ["こんど…", "こんど{遊|あそ}びましょう can be a real plan or just a friendly thing to say when you part. A day and a time turn it into a plan."],
+      ["Asking ひまですか", "Fine between friends. To a teacher or someone older it can sound as if they had nothing to do, so ask about the day instead."]
+    ],
+    passage: { title: "A phone call", lines: [
+      L(Y, "もしもし、ようたです。こんど、いっしょにカラオケに{行|い}きませんか。", "Hello, it's Yōta. Would you like to go to karaoke sometime?"), L(A, "いいですね！いつ{行|い}きますか。", "Sounds good! When?"),
+      L(Y, "{来週|らいしゅう}の{水曜日|すいようび}はひまですか。", "Are you free next Wednesday?"), L(A, "ごめんなさい、{水曜日|すいようび}はちょっと…。でも、{金曜日|きんようび}はひまです。", "Sorry, Wednesday's a bit difficult… But I'm free on Friday."),
+      L(Y, "じゃあ、{金曜日|きんようび}に{行|い}きましょう！{五時|ごじ}に{駅|えき}で{会|あ}いませんか。", "Then let's go on Friday! Shall we meet at the station at five?"), L(A, "はい。ねこのコーヒーも{来|き}ますか。", "Yes. Is Coffee the cat coming too?"), L(Y, "コーヒーは…{歌|うた}いませんよ。", "Coffee… doesn't sing.")
+    ], q: { q: "When are they going to karaoke?", options: ["on Wednesday", "on Friday", "on Saturday", "on Sunday"], a: 1, why: "{水曜日|すいようび}はちょっと… was the no; {金曜日|きんようび}に{行|い}きましょう is the plan." } },
+    shadow: [L(Y, "いっしょに{映画|えいが}を{見|み}ませんか。", "Would you like to see a film together?"), L(A, "すみません、{土曜日|どようび}はちょっと…。", "Sorry, Saturday's a bit difficult…"), L(A, "{駅|えき}の{前|まえ}で{会|あ}いましょう。", "Let's meet in front of the station.")],
+    go: "words, three kanji, ませんか and ましょう, and a gentle no · about 17 minutes"
+  });
 })();
