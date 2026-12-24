@@ -248,5 +248,117 @@
       } }
   });
 
+  /* ================= P1.8 Whose virtues? The objections ================= */
+  C({ id: "action-guidance-problem", name: "The action-guidance problem", lesson: "P1.8", gist: "Virtue ethics says what sort of person to be. Does it ever say what to do?",
+    keyPoints: ["It is an objection to building ethics on virtues", "\"Be a good person\" doesn't tell you what to do today", "\"Do what a wise person would do\" is little help if you aren't wise", "One reply: words like honest and cruel already guide you", "The hard cases left are the ones where virtues clash"],
+    cards: [["What is the action-guidance problem?", "The objection that virtue ethics says what sort of person to be, and doesn't tell you what to do."],
+      ["How does Rosalind Hursthouse reply to the action-guidance problem?", "Each virtue and vice gives a rule: do what is honest, don't do what is cruel, and so on."],
+      ["When does \"do what is honest, do what is kind\" stop helping?", "When the two pull apart. Then you need judgement about this very case."]],
+    links: [{ to: "virtue", type: "is an objection to" }, { to: "phronesis", type: "is one reason for" }] });
+  C({ id: "cultural-relativism", name: "Cultural relativism", lesson: "P1.8", gist: "The claim that right and wrong hold only within a culture, with no standard above them all.",
+    keyPoints: ["It says that right and wrong hold only within a culture", "It says more than \"cultures disagree\", which is only a report", "Disagreement alone doesn't prove it", "It warns us not to take our own habits for the truth", "It makes it hard to say that your own culture is wrong"],
+    cards: [["What does cultural relativism claim?", "That right and wrong hold only within a culture, and that no standard stands above all cultures to settle it."],
+      ["\"Cultures disagree about right and wrong\" and cultural relativism: what is the difference?", "The first reports what people think. The second says that no view is right beyond its own culture.", "distinction"],
+      ["Why is a reformer a problem for cultural relativism?", "If right means what your culture approves, then anyone who calls its customs wrong is mistaken by definition. That seems too quick."]],
+    confusables: ["moral-disagreement"], links: [{ to: "moral-disagreement", type: "starts from" }, { to: "is-ought-gap", type: "has to cross" }] });
+  R("action-guidance-problem", {
+    explain: { q: "Explain to a friend why some people say that virtue ethics doesn't tell you what to do, and how it can answer." } });
+  R("cultural-relativism", {
+    explain: { q: "Explain to a friend what cultural relativism says, and why \"people disagree\" isn't enough to prove it." } });
+  L({ id: "P1.8", n: 8, unit: "P1.U1", title: "Whose virtues? The objections", kind: "contested",
+    can: "State the two strongest objections to virtue ethics, answer each at its best, and say where you stand.",
+    concepts: ["action-guidance-problem", "cultural-relativism"], main: "cultural-relativism", sittings: [2],
+    prompt: { q: "Can Aristotle's way of doing ethics guide people everywhere?", options: ["Yes: human lives have enough in common", "Partly: the virtues are shared, but not their local shape", "No: each society has virtues of its own", "No: even at home, it doesn't tell you what to do"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "The boat club gives one cup a year, for good character. It's down to two. \"I was the best rower here,\" says Halle, \"and I worked for it.\" It's true. Jonah was every bit as good. \"It was nothing,\" he says. \"Anybody could have done it.\" Half the committee wants to give it to Halle because of what she said. The other half wants Jonah, for the same reason." },
+        { vote: { q: "Going by those words, who shows the better character?", options: ["Halle, who knows what she is worth", "Jonah, who doesn't claim it", "It depends on where they grew up", "Words like that can't tell us"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Objection one: what do I actually do?" },
+        { p: "Virtue ethics starts with \"What sort of person should I be?\" But you came with a different question. You have to do something, and it is nearly nine o'clock." },
+        { list: ["\"Do what a good and wise person would do.\" You aren't sure that you are one.", "\"Then copy somebody who is.\" You would need to be wise to pick the right person.", "\"Then be brave, honest and kind.\" Today, honest and kind point in different directions."] },
+        { p: "This is the action-guidance problem. The complaint isn't that virtue doesn't matter. It is that virtue isn't an answer." },
+        { h: "Objection two: whose list is it?" },
+        { p: "Aristotle would give the cup to Halle. He counts a true sense of your own great worth as a virtue. Ross translates it as \"pride\"." },
+        { callout: { t: "Aristotle, Nicomachean Ethics IV.3, trans. W. D. Ross", body: "\"Now the man is thought to be proud who thinks himself worthy of great things, being worthy of them…\" Someone who claims less than they deserve he calls \"unduly humble\"." } },
+        { p: "Many other traditions, religious ones among them, put humility near the top of the list. So is there one list for everybody, or one for each place?" },
+        { table: { head: ["The claim", "What kind of claim it is"], rows: [["\"Cultures disagree about what is good.\"", "A report. You can go and check it"], ["\"So nothing is good beyond its own culture.\"", "Cultural relativism. No survey can show it by itself"]] } },
+        { p: "People have disagreed about the shape of the Earth too. A disagreement may mean that nobody is right, or only that somebody is wrong." },
+        { concepts: ["action-guidance-problem", "cultural-relativism"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "A reply to the first: the words are the rules" },
+        { p: "Rosalind Hursthouse (1999) says that virtue ethics has plenty of rules. Every virtue gives one: do what is honest. Every vice gives one too: don't do what is cruel. And our list of vices is very long." },
+        { p: "Try it. Halle's friend Bea missed training, and asks Halle to tell the coach that she was there." },
+        { table: { head: ["Halle asks", "What it tells her"], rows: [["Would it be honest?", "No. That is a strong reason against"], ["Would refusing be disloyal?", "Not if she tells Bea first, and to her face"], ["Would it be unfair to the others?", "Yes. They got up at six"], ["Am I only afraid that she'll be cross?", "A little. That is a poor reason to lie"]] } },
+        { list: ["That is a good deal of guidance, and she didn't have to be a saint to use it.", "It didn't come as one line to obey. She still had to weigh the answers."] },
+        { h: "A reply to the second: the same lives, the same needs" },
+        { p: "Martha Nussbaum (1988) starts somewhere else. Forget the lists. Look at what every human life has in it." },
+        { table: { head: ["Everybody has to deal with", "So everybody needs a way to do it well", "It may look like"], rows: [["Danger and fear", "Courage", "Fighting here, refusing to fight there"], ["Food, drink and comfort", "Self-control", "A fast here, a shared feast there"], ["Things to share out", "Justice", "Equal shares here, larger shares for elders there"]] } },
+        { p: "On this view the question is shared, and people can argue about the best answer. Nussbaum allows that there may sometimes be more than one good answer." },
+        { evidence: { tag: "debated", t: "Seven kinds of helping, in 60 societies", body: "Three researchers went through written descriptions of 60 societies. They looked for seven kinds of behaviour, such as helping family, returning favours, being brave and sharing fairly. Of the 962 times that the texts judged such behaviour, they called it good 961 times. That doesn't settle the matter. Not every society's texts mentioned all seven, and visiting researchers wrote them. And what people call good may still not be good.", src: "Curry, Mullins & Whitehouse 2019" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case for relativism" },
+        { list: ["The labels match because they say so little. \"Be brave\" is shared. Who must be brave, and for whom, is the whole quarrel.", "Aristotle took his own city's habits for human nature. In the Politics (Book I) he argued that some people are slaves by nature, and that men are by nature fitter to lead than women.", "Many others have \"found\" that their own way was everybody's. A little doubt would have saved a lot of harm."] },
+        { h: "The best case against it" },
+        { list: ["If \"right\" only means \"what my culture approves\", then everyone who first said that slavery was wrong was mistaken, by definition. James Rachels (1986) presses this point.", "Which culture is yours? Your family, your town, your faith and your friends may not agree.", "\"So we should respect every culture\" is a rule for everybody. Relativism can't give you that rule. You have to bring it with you."] },
+        { h: "What about Aristotle's mistakes?" },
+        { p: "Both sides use them. One side says: see what comes of trusting one man's list. The other says: we can call it a mistake only if there is something to be mistaken about. And his own question, what a human life needs to go well, is a good tool for finding it." },
+        { h: "And the first objection?" },
+        { p: "A defender can say that every theory needs judgement in the end. A rule doesn't tell you when it applies. A critic can answer that a clear rule at least lets others see when you have broken it, and \"I judged it best\" doesn't." },
+        { callout: { t: "Where they really disagree", body: "Not about whether cultures differ. They do. The question is whether, when two people disagree about how to live, there is anything for one of them to be wrong about." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Which of these is cultural relativism, and not only a report?", options: ["People in different places praise different things", "What is right is right only within a culture", "Most people grow up with their parents' values"], a: 1,
+        why: ["That is a report about people. Someone who believes in one right answer for all can agree with it.", "It says something about right itself: that nothing makes it so beyond a culture.", "That is a report too, about how values are passed on. It doesn't say whether they are right."] },
+      { q: "Apply · Nadia knows that a teammate cheated in a race. \"I just ask what a good person would do,\" she says, \"and I get nowhere.\" Which question would move her on most?", options: ["What would Aristotle have done about a race like this?", "Which kind of person do I want to be when I'm older?", "Is staying quiet loyal here, or is it only cowardly?"], a: 2, apply: true, concept: "action-guidance-problem",
+        why: ["That is \"copy a wise person\" again. She would have to guess what he would say.", "It's a fine question, but it's the one that left her stuck. She has to act this week.", "The names of virtues and vices are sharper than \"good\". This one gives her something to look at."] },
+      { q: "Apply · \"Every culture has its own right and wrong,\" says Rui. \"So everyone, everywhere, must respect every culture.\" What is the trouble?", options: ["His last step is a rule for all cultures", "Cultures don't really differ in what they value", "Respect isn't a value that anyone shares"], a: 0, apply: true, concept: "cultural-relativism",
+        why: ["If nothing holds beyond a culture, \"everyone must respect\" doesn't either. He may be right about respect, but not for this reason.", "They do differ, at least in part. That isn't where his argument goes wrong.", "Plenty of people value it. The trouble is that his first line doesn't allow him to demand it of everyone."] },
+      { q: "Apply · \"Two honest, kind people can still disagree about what to do,\" says a critic. \"So virtue ethics is no use.\" What is the best reply?", options: ["People who are truly good never disagree about anything", "So can two people who follow the same rule", "Then one of them can't be as kind as they seem"], a: 1, apply: true, concept: "action-guidance-problem",
+        why: ["Nobody can show that, and it doesn't look true. Good people do disagree.", "Rules need reading as well. This doesn't remove the problem, but it shows that everybody has it.", "That saves the theory by blaming a person. We have been told nothing against either of them."] },
+      { q: "Apply · In one village the host gives a guest the best food. In the next, a guest brings food to the host. Both villages call it generous. What does this show most clearly?", options: ["That generosity is only a word, with nothing behind it", "That one village has got generosity the wrong way round", "That one value can be shown in more than one way"], a: 2, apply: true, concept: "cultural-relativism",
+        why: ["Both of them mean something by it: giving to others gladly. The word has the same job in each.", "Nothing here shows a mistake. Either custom can be a way to give gladly.", "They differ in the custom and agree on the value. That is a difference, and it isn't yet relativism."] }
+    ],
+    stories: "When you build a people for a story, don't give them strange virtues. Give them yours, in a different order. A place where loyalty always beats honesty will feel foreign, and it will make sense.",
+    ref: "Objection one: \"be good\" doesn't say what to do. Reply: \"honest\", \"cruel\" and \"cowardly\" say a lot, and judgement does the rest. Objection two: whose list? Cultures differ, but that is a report. Relativism adds that nothing is right beyond a culture, and that needs an argument of its own.",
+    dialogue: { id: "P1.8", title: "What do I do on Monday?", start: "a",
+      nodes: {
+        a: q("ren", "sceptical", "\"Do what a wise person would do.\" I'm not wise yet, so it's no help. What do I do on Monday?", [
+          c("Name the vice, and avoid it.", ["vice", "avoid", "name"], "b1", "You told Ren to name the vice and avoid it."),
+          c("Ask somebody wiser than you.", ["ask", "wiser"], "b2", "You sent Ren to somebody wiser."),
+          c("You're right. It gives you nothing.", ["right", "nothing"], "b3", "You agreed with Ren that it gives him nothing.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Good. Don't be cruel, and don't be a coward. Now suppose the truth would be cruel, and saying nothing would be cowardly.", [
+          c("Find a way that's neither.", ["find", "neither"], "c", "You looked for a way to avoid both vices."),
+          c("Then the words have run out.", ["words", "run out"], "c", "You said that the words can run out."),
+          c("Tell the truth, even so.", ["truth", "tell"], "c", "You put the truth first.")],
+          c("", [], "c", "You faced two vices at once.")),
+        b2: q("ren", "thinking", "My grandmother is the wisest person I know. A friend of mine has one too, and she'd tell him the opposite. Who's right?", [
+          c("Listen to the reasons they give.", ["reasons", "listen"], "c", "You wanted to hear the reasons first."),
+          c("Yours. She knows your life.", ["yours", "life"], "c", "You trusted the one who knows Ren's life."),
+          c("Both, each in their own home.", ["both", "home"], "c", "You said that each could be right at home.")],
+          c("", [], "c", "You weighed one wise person against another.")),
+        b3: q("kurenai", "thinking", "Would a rule give him more? \"Never lie.\" Somebody still has to see what counts as a lie.", [
+          c("Yes. A rule is clearer, at least.", ["clearer", "yes"], "c", "You held that a rule is clearer."),
+          c("So everybody needs judgement.", ["everybody", "judgement"], "c", "You saw that every rule needs judgement."),
+          c("Then no theory is any help.", ["theory", "no"], "c", "You doubted that any theory helps.")],
+          c("", [], "c", "You compared virtues with rules.")),
+        c: q("kurenai", "curious", "Now go further from home. Somewhere, people praise what you were taught to be ashamed of. Is one of you wrong?", [
+          c("Yes, one of us could be.", ["could be", "yes"], "e1", "You said that one side could be wrong."),
+          c("No. Each place has its own right.", ["each", "place", "own"], "e2", "You said that each place has its own right."),
+          c("Perhaps it's one virtue, shown two ways.", ["perhaps", "virtue", "ways"], "e3", "You looked for one virtue under two customs.")],
+          c("", [], "e1", "You answered Kurenai in your own words.")),
+        e1: end("kurenai", "pleased", "Then there is something to be wrong about. The harder question is how you would find out, and whether you'd notice if it was you."),
+        e2: end("kurenai", "thinking", "That is generous, and it has a price. You can't call your own place wrong either, and one day you may need to."),
+        e3: end("ren", "amused", "One virtue in two coats. I like that. But when the coats don't match the weather, somebody still has to say so.")
+      } }
+  });
+
   M.spine();
 })();
