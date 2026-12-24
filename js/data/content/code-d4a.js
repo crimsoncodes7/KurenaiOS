@@ -326,7 +326,7 @@ class Round(IBonus bonus) { public int Score(int points) => bonus.Apply(points) 
 Console.WriteLine($"{Count("abcd", rule)} {Count("ab", rule)} {Count("abcd", s => s.Length > 0)}");
 
 static int Count(string text, Func<string, bool> ok) => ok(text) ? 1 : 0;
-static Func<string, bool> Limit(int most) => s => s.Length <= most;`, why: "abcd is longer than 3, ab is not, and the last rule accepts any text with a letter in it.", concepts: ["strategy-lambda"] },
+static Func<string, bool> Limit(int most) => s => s.Length <= most;`, why: "abcd is longer than 3, ab is not, and the last rule accepts any text that is not empty.", concepts: ["strategy-lambda"] },
         { id: "p3", src: C`var words = new List<string> { "bb", "a", "ccc", "aa" };
 words.Sort(new Longest());
 Console.WriteLine(string.Join(" ", words));
@@ -492,7 +492,7 @@ class LeastBusy : IShare
     }
 }` },
     "D4.1-sort-by": { lesson: "D4.1", title: "Sort by anything", tier: "stretch", minutes: 35, concepts: ["strategy-comparers", "strategy-lambda"],
-      statement: ["The first line names how to sort, in order of importance: `name` (ordinal), `mark` (lowest first) or `length` (of the name, shortest first). A `-` in front turns a key round. So `-mark name` puts the highest mark first, and people with the same mark in name order.", "Read that line, then lines of a name and a mark until the input ends. Build **one** `IComparer<Row>` from the keys, call `Sort` once with it, and print the names on one line. When every key says two rows are equal, go by name, ordinal. A key that is not known prints only `cannot sort by <key>`."],
+      statement: ["The first line names how to sort, in order of importance: `name` (ordinal), `mark` (lowest first) or `length` (of the name, shortest first). A `-` in front turns a key round. So `-mark name` puts the highest mark first, and people with the same mark in name order.", "Read that line, then lines of a name and a mark until the input ends. Build **one** `IComparer<Row>` from the keys, call `Sort` once with it, and print the names on one line. When every key says two rows are equal, go by name, ordinal. A key that is not known prints only `cannot sort by <key>`, without its `-`."],
       starter: C`string[] keys = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 var rows = new List<Row>();
 while (Console.ReadLine() is string line && line != "")
@@ -594,7 +594,7 @@ class InOrder(IReadOnlyList<IComparer<Row>> rules) : IComparer<Row>
         var sets = [["fig", "apple", "kiwi", "yam"], ["tea", "cocoa", "milk", "ale"], ["sun", "cloud", "rain", "fog"]];
         var w = pick(r, sets), rev = r(2), byLen = n % 2 === 0;
         var l = rev ? "b" : "a", m = rev ? "a" : "b";
-        return { prompt: "What does this print?", label: byLen ? "by length, then by letter" : "one comparison turned round", params: [],
+        return { prompt: "What does this print?", label: byLen ? "by length, then by letter" : "one ordinal comparison", params: [],
           src: "var words = new List<string> { \"" + w.join("\", \"") + "\" };\nwords.Sort(Comparer<string>.Create((a, b) =>\n{\n" + (byLen
             ? "    int first = " + l + ".Length.CompareTo(" + m + ".Length);\n    return first != 0 ? first : string.CompareOrdinal(a, b);\n"
             : "    return string.CompareOrdinal(" + l + ", " + m + ");\n") + "}));\nConsole.WriteLine(string.Join(\" \", words));",
