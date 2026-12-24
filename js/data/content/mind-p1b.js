@@ -144,5 +144,109 @@
       } }
   });
 
+  /* ================= P1.7 Friendship ================= */
+  C({ id: "friendship-of-virtue", name: "Friendship of virtue", lesson: "P1.7", gist: "Friends who like each other for who they are, and want good things for each other for the other's sake.",
+    keyPoints: ["You like your friend for their character, not for what you get", "You each want good things for the other, for the other's sake", "It takes time and trust, so you can't have many", "It lasts while your characters do; use and fun can stop sooner", "It is useful and pleasant too, but it doesn't rest on that"],
+    cards: [["What are Aristotle's three kinds of friendship?", "Friendship for use, friendship for pleasure, and friendship of virtue, which rests on each other's character."],
+      ["What does a friendship of virtue rest on?", "On each other's character. Each wants good things for the other, for the other's own sake."],
+      ["Why do friendships for use or pleasure end more easily?", "They rest on something that can stop. When the use or the fun goes, so does the reason for the friendship."],
+      ["Friendship of virtue and friendship for pleasure: both are fun, so what is the difference?", "In one, the fun is why you are friends. In the other it comes along with liking who the person is.", "distinction"]],
+    links: [{ to: "virtue", type: "rests on" }, { to: "eudaimonia", type: "is part of" }, { to: "phronesis", type: "is helped by" }] });
+  R("friendship-of-virtue", {
+    explain: { q: "Explain to a friend what makes a friendship of virtue different from Aristotle's other two kinds." } });
+  L({ id: "P1.7", n: 7, unit: "P1.U1", title: "Friendship", kind: "contested",
+    can: "Tell Aristotle's three kinds of friendship apart, and take a position on which of them are real.",
+    concepts: ["friendship-of-virtue"], main: "friendship-of-virtue", sittings: [2],
+    prompt: { q: "Is a friendship that rests on good character the only real kind?", options: ["Yes: the other two are only useful or pleasant company", "It is the best kind, but the other two are real as well", "No: a shared history matters more than good character", "No: no kind is better, as long as both people want it"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "The exams are over, and the study group's chat has gone quiet. Ren scrolls back. Mika sent him her notes every single week. Theo made him laugh at every lunch. And Sana told him, one wet Tuesday, that he had been unfair to someone. Then she waited for him while he put it right." },
+        { vote: { q: "Suppose Ren moves to another town. Who will still be a friend in a year?", options: ["Mika, who shared her notes", "Theo, who made him laugh", "Sana, who told him off", "Nobody could tell from this"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Ask what it rests on" },
+        { p: "Aristotle gives friendship two whole books of the Nicomachean Ethics. His question is simple. What do you like this person for? He finds three answers." },
+        { table: { head: ["A friendship for", "You like them for", "It ends when"], rows: [["Use", "The help you get", "You no longer need it"], ["Pleasure", "The fun you have", "It stops being fun"], ["Virtue", "Who they are", "One of you stops being that person"]] } },
+        { list: ["In all three, both people wish each other well, and both know it. Liking somebody from a distance isn't friendship yet.", "Use and pleasure aren't bad reasons. They are only easy to lose.", "The third kind is useful and pleasant as well. That isn't what holds it up."] },
+        { h: "What the third kind is like" },
+        { callout: { t: "Aristotle, Nicomachean Ethics VIII.3, trans. W. D. Ross", body: "\"Now those who wish well to their friends for their sake are most truly friends…\"" } },
+        { list: ["You want things to go well for them, even when you gain nothing.", "You can trust each other, because you have seen each other tested.", "It is slow: \"a wish for friendship may arise quickly, but friendship does not\" (VIII.3).", "It is rare. It takes time, and it takes two people worth it."] },
+        { note: "Aristotle's word, philia, is wider than ours. It covers family, business partners and fellow citizens, so \"a friend for use\" sounded less odd in Greek." },
+        { concepts: ["friendship-of-virtue"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Take away the reason" },
+        { p: "Here is a way to find out what a friendship rests on. Take the reason away in your head, and look at what is left." },
+        { table: { head: ["Ren's friend", "Take away", "What might be left"], rows: [["Mika", "The notes", "A polite nod, unless there was more to it"], ["Theo", "The jokes", "Not much to say on a bad day"], ["Sana", "Any use or fun she brings", "Someone who still wants him to be fair, and to be well"]] } },
+        { list: ["It is only a guess. One wet Tuesday doesn't prove a character.", "Friendships move. Mika's could grow into the third kind, if they stay long enough to find out who the other is."] },
+        { h: "What goes wrong between friends" },
+        { p: "Aristotle doesn't blame people for ending a friendship of use when the use ends. The harm comes from pretending." },
+        { callout: { t: "Nicomachean Ethics IX.3, trans. W. D. Ross", body: "\"…most differences arise between friends when they are not friends in the spirit in which they think they are.\"" } },
+        { list: ["If I like you for your notes and let you think it is for yourself, you have a real complaint.", "If a good friend starts to go wrong, help first, he says. You may let go if they can't be helped.", "Even then, remember what you were to each other."] },
+        { h: "Is it true that it takes time?" },
+        { evidence: { tag: "debated", t: "Hours, not days", body: "Jeffrey Hall asked 355 adults who had just moved home about somebody new they had met, and followed 112 first-year students for some weeks. By his estimate, it took about 50 hours together to become casual friends, and more than 200 to become close ones. Hours spent working together counted for less. It is one researcher's estimate, and it rests on people's own guesses at the hours.", src: "Hall 2019, two studies" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Would anybody just as good do?" },
+        { p: "Suppose I like you for your good character. Then along comes someone with the same character, or a better one. Shouldn't I swap? That sounds wrong. A friend isn't a post to be filled." },
+        { list: ["David Brink (1999) thinks that the missing piece is history. What counts isn't only what you are like, but what we have been through.", "A defender of Aristotle can answer that he saw this. Friends must live side by side and learn to trust each other. You can't swap in someone you haven't done that with."] },
+        { h: "The best case that the other two are real" },
+        { list: ["The friend who makes you laugh in a hard week has done you real good.", "We are all mixed. If only good people have friends, most of us have none.", "John Cooper (1977) reads Aristotle himself more gently: even friends for use or fun can want good things for each other, for the other's sake."] },
+        { h: "The best case that only the third is" },
+        { list: ["Ask who would tell you a hard truth, and stay afterwards.", "If somebody goes when the fun goes, then it was the fun they liked, and not you.", "Calling all three \"real\" hides the one difference you will most need to know."] },
+        { h: "And is it always good to be a good friend?" },
+        { p: "Dean Cocking and Jeanette Kennett (2000) think not. You can be a perfectly good friend to someone while helping them to do something wrong. If so, being a good friend and being a good person can come apart, and Aristotle's best kind isn't what makes a friendship close." },
+        { callout: { t: "Where they really disagree", body: "Everyone here can agree that Sana is a good friend to have. The question is what makes her one: her character, the years, or how much the two of them want it. Decide that, and you have your position." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What makes a friendship of virtue last longer than the others, on Aristotle's view?", options: ["Good people never have quarrels with one another", "Good people are of more use to one another", "Character changes less than use or fun does"], a: 2,
+        why: ["He doesn't say that. He says that they trust each other, so slander and doubt do less harm.", "They are useful to each other, but the friendship doesn't rest on it.", "It rests on who the two of them are. That is steadier than what they need or enjoy this year."] },
+      { q: "Apply · Two neighbours share lifts to work. One changes jobs. They wave, and stop calling. Both seem content. What would Aristotle say?", options: ["It was for use, and nobody has been wronged", "One of them must have been pretending all along", "It was a friendship of virtue that went wrong"], a: 0, apply: true, concept: "friendship-of-virtue",
+        why: ["The use ended, and so did the friendship. He finds nothing strange in that, as long as nobody pretended.", "Nothing here suggests it. Both knew what it was, and that is why neither feels cheated.", "It never rested on character. We only hear about the lifts."] },
+      { q: "Apply · Ife finds out that her friend only ever rang her to get concert tickets. He had always said, \"It's you I like, not the tickets.\" What is her complaint?", options: ["He used her, and use has no place in friendship", "He let her think it was about who she is", "He should have liked her for longer than he did"], a: 1, apply: true, concept: "friendship-of-virtue",
+        why: ["Use can be a fair basis if both of them know it. Plenty of friends start that way.", "That is Aristotle's point: the trouble comes when friends aren't friends in the way they think they are.", "Nobody owes a feeling for a set time. What hurts is that the feeling was never what he said."] },
+      { q: "Apply · Which of these is the best sign of a friendship of virtue?", options: ["They've spoken every day for years, mostly about the same game", "They agree on everything, and neither has ever upset the other", "She lost a prize to him, and was glad for him all the same"], a: 2, apply: true, concept: "friendship-of-virtue",
+        why: ["Time is needed, but it isn't enough. This could rest on the game.", "That may be good luck, or it may be that hard things never get said. It doesn't show what either is liked for.", "She wanted good things for him when it cost her something. That is wishing him well for his own sake."] },
+      { q: "Apply · Ola's old friend has begun to lie to people for money. Ola doesn't know what to do. What comes first, for Aristotle?", options: ["To help him change, if he still can", "To end it, since it can't be real now", "To stay whatever happens, as a friend would"], a: 0, apply: true, concept: "friendship-of-virtue",
+        why: ["Helping a friend's character matters more than helping with money, he says. Letting go comes later, if it comes.", "He says that there would be nothing strange in it, but only when the friend can't be saved.", "His view is that nobody has to go on loving what is bad, or become like it."] }
+    ],
+    stories: "Give your hero one friend of each kind, and don't say which is which. Then take something away: the money, the fame, the jokes. The reader learns who was who at the same moment as the hero does.",
+    ref: "Ask what a friendship rests on: use, pleasure or character. The first two end when the use or the fun does. The third wants good things for you, for your sake, and takes time. The hard question is whether character is enough, or whether it is your history that makes this friend this friend.",
+    dialogue: { id: "P1.7", title: "Take away the jokes", start: "a",
+      nodes: {
+        a: q("ren", "thinking", "Theo stopped being funny last week. His dog is ill. I noticed that I didn't want to sit with him. So was he ever my friend?", [
+          c("Yes. You had fun, and that's real.", ["fun", "real", "yes"], "b1", "You said that fun was enough to make it real."),
+          c("Not much of one, it seems.", ["not much", "seems"], "b2", "You told Ren that it wasn't much of a friendship."),
+          c("Go and sit with him, then ask.", ["sit", "go and"], "b3", "You sent Ren to sit with him first.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "Real while it lasted. What did Ren like, then: Theo, or laughing?", [
+          c("Laughing. Any joker would have done.", ["laughing", "joker", "any"], "c", "You said that it was the laughing that Ren liked."),
+          c("Theo. Those jokes are who he is.", ["theo", "who he is"], "c", "You said that the jokes are part of who Theo is."),
+          c("Both. You can't split them.", ["both", "split"], "c", "You said that the person and the fun can't be split.")],
+          c("", [], "c", "You looked for what Ren really liked.")),
+        b2: q("kurenai", "thinking", "That's a hard thing to say of someone after one bad week. What would change your mind?", [
+          c("If Ren goes to him anyway.", ["goes", "anyway"], "c", "You would change your mind if Ren went to him anyway."),
+          c("Nothing. It rested on jokes.", ["nothing", "rested"], "c", "You held that it only ever rested on jokes."),
+          c("If Theo would do it for Ren.", ["would do", "for ren"], "c", "You wanted to know what Theo would do for Ren.")],
+          c("", [], "c", "You looked for a better test.")),
+        b3: q("ren", "conceding", "Fine. Say I go, and he's no fun at all, and I stay. What does that make us?", [
+          c("On the way to the better kind.", ["way", "better"], "c", "You saw one kind of friendship turning into another."),
+          c("What you always were: friends.", ["always", "were"], "c", "You said that they had been friends all along."),
+          c("It makes you kind. That's not the same.", ["kind", "same"], "c", "You kept kindness and friendship apart.")],
+          c("", [], "c", "You named what staying would make them.")),
+        c: q("kurenai", "curious", "Now suppose that somebody else has Theo's heart and better jokes. Should Ren swap?", [
+          c("No. They haven't got the years.", ["years", "history"], "e1", "You wouldn't swap, because of the years between them."),
+          c("No. You don't rank your friends.", ["rank", "dont"], "e2", "You wouldn't swap, because friends aren't for ranking."),
+          c("If character is all, why not?", ["character", "why not"], "e3", "You followed the argument all the way to a swap.")],
+          c("", [], "e1", "You answered Kurenai in your own words.")),
+        e1: end("kurenai", "pleased", "Then history is part of the answer, and good character isn't the whole of it. See whether your position says so."),
+        e2: end("kurenai", "thinking", "Then something about this one person matters, beyond any list of good points. Try to say what it is. That is the hard part."),
+        e3: end("ren", "sceptical", "I followed that too, and I don't like where it stops. Either the argument has a hole in it, or friendship isn't about being good.")
+      } }
+  });
+
   M.spine();
 })();
