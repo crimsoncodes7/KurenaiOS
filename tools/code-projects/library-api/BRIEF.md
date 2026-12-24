@@ -9,7 +9,8 @@ what D5.9 asks: say **why** that would be wrong before you write the test. Then
 plant it yourself, see your test go red, and take it out again.
 
 Leave the code in `src` as it is, except `Popular.cs` in milestone 5: a planted
-bug needs its line to be there.
+bug needs its line to be there. Keep the namespaces `Library.Tests` and
+`Library.ApiTests`: the validator counts your tests by them.
 
 ## Milestones
 
@@ -51,12 +52,13 @@ bug needs its line to be there.
    When it fails, CsCheck shows a small case and a `seed`. `Sample(…, seed: "…")`
    starts with that case again. Keep the case as a `[Fact]` of its own.
 
-4. **The mutation score.** Stryker.NET makes the bugs now, more than a hundred
+4. **The mutation score.** Stryker.NET makes the bugs now, about a hundred
    of them, in all of `src/Library` (D5.4). Its version is fixed in
    `.config/dotnet-tools.json`. Read the survivors in the HTML report, and
    write the tests that are missing, until the score is **80% or more**. Not
    100: some mutants are equivalent, and some only change the words of a
-   message.
+   message. The validator also wants at least eight tests in
+   `tests/Library.Tests`; each row of a `[Theory]` counts as one.
 
    ```sh
    dotnet tool restore
@@ -71,7 +73,7 @@ bug needs its line to be there.
    every title. Copy it into `bench/Library.Bench` as the **baseline**, and
    write a benchmark with at least two sizes and the memory column (D5.10).
    Then make `Popular.Top` itself quicker: the same answers, and no item looked
-   at more than five times. Your tests from milestone 4 watch over you.
+   at more than five times. Looks at a copy of the list count too. Your tests from milestone 4 watch over you.
 
    ```sh
    dotnet run -c Release --project bench/Library.Bench -- --filter '*'

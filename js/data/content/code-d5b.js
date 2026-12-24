@@ -2349,7 +2349,7 @@ public class Joining
     { id: "old-town", find: "loan.Due.ToString(\"yyyy-MM-dd\", CultureInfo.InvariantCulture)", replace: "loan.Due.ToString(\"yyyy-MM-dd\")" }
   ];
   /* nothing in a test may sleep, wait a guessed time or read the real clock */
-  var NO_LUCK = ["Thread\\.Sleep", "Task\\.Delay", "DateTime(Offset)?\\.(Now|UtcNow|Today)"];
+  var NO_LUCK = ["Thread\\.Sleep", "Task\\.Delay", "DateTime(Offset)?\\.(Now|UtcNow|Today)", "TimeProvider\\.System"];
   K.project("rp-d5b-library-api", {
     unit: "D5B", title: "Test the Lending Library's API", folder: "library-api", solution: "LibraryApi.sln",
     scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
@@ -2367,12 +2367,12 @@ public class Joining
       { id: "m1", title: "The whole app in a test", lessons: ["D5.6", "D5.7"], about: "Start the real app in at least six tests, each with its own SQLite database and a clock you set. They catch seven of eight bugs planted in LoanEndpoints.cs.",
         checks: [
           { type: "owntests", prefix: "Library.ApiTests.", min: 6 },
-          { type: "source", path: "tests/Library.ApiTests", contains: ["WebApplicationFactory<Program>"], forbids: ["UseInMemoryDatabase"] },
+          { type: "source", path: "tests/Library.ApiTests", contains: ["WebApplicationFactory<Program>", "TimeProvider", "ConnectionStrings(:|__)Library|UseSqlite"], forbids: ["UseInMemoryDatabase"] },
           { type: "mutants", file: "src/Library.Api/LoanEndpoints.cs", tests: "tests/Library.ApiTests/Library.ApiTests.csproj", min: 7, mutants: API_BUGS }
         ] },
       { id: "m2", title: "One substitute", lessons: ["D5.5"], about: "Test Reminders with a substitute for INotifier: who was sent what, and who was sent nothing. Four of five planted bugs.",
         checks: [
-          { type: "source", path: "tests/Library.Tests", contains: ["Substitute\\.For<INotifier>", "\\.Received(WithAnyArgs)?\\(", "\\.DidNotReceive(WithAnyArgs)?\\("] },
+          { type: "source", path: "tests/Library.Tests", contains: ["Substitute\\.For<INotifier>", "\\.Received(WithAnyArgs)?\\(", "\\.(DidNotReceive(WithAnyArgs)?\\(|Received(WithAnyArgs)?\\(0\\)|ReceivedCalls\\()"] },
           { type: "mutants", file: "src/Library/Reminders.cs", tests: "tests/Library.Tests/Library.Tests.csproj", min: 4, mutants: REMINDER_BUGS }
         ] },
       { id: "m3", title: "A rule for every night file", lessons: ["D5.2", "D5.9"], about: "Five messages about old versions, and no code. Work out what was wrong, and catch four of the five with a CsCheck property and an example or two.",
@@ -2380,14 +2380,14 @@ public class Joining
           { type: "source", path: "tests/Library.Tests", contains: ["\\.Sample\\("] },
           { type: "mutants", file: "src/Library/NightFile.cs", tests: "tests/Library.Tests/Library.Tests.csproj", min: 4, mutants: NIGHT_BUGS }
         ] },
-      { id: "m4", title: "The mutation score", lessons: ["D5.4"], about: "Run Stryker.NET on src/Library, read the survivors and write the missing tests, until reports/mutation.md says 80% or more.",
+      { id: "m4", title: "The mutation score", lessons: ["D5.4"], about: "Run Stryker.NET on src/Library, read the survivors and write the missing tests, at least eight in all, until reports/mutation.md says 80% or more.",
         checks: [
           { type: "source", path: "reports/mutation.md", contains: ["final mutation score is (100|[89]\\d)([.,]\\d+)? ?%", "LateFees\\.cs", "Loan\\.cs", "NightFile\\.cs", "Popular\\.cs", "Reminders\\.cs"] },
           { type: "owntests", prefix: "Library.Tests.", min: 8 }
         ] },
       { id: "m5", title: "Measure, then mend", lessons: ["D5.10"], about: "Benchmark Popular.Top as it was against a quicker one, at two sizes or more, with the memory column. The answers stay the same.",
         checks: [
-          { type: "source", path: "bench/Library.Bench", contains: ["Baseline\\s*=\\s*true", "MemoryDiagnoser", "\\[Params\\([^)]*,"] },
+          { type: "source", path: "bench/Library.Bench", contains: ["Baseline\\s*=\\s*true", "MemoryDiagnoser", "\\[Params(\\([^)]*,|Source\\()"] },
           { type: "source", path: "reports/benchmark.md", contains: ["BenchmarkDotNet v", "\\| *Method", "\\| *Ratio", "\\| *Allocated"] },
           { type: "tests", class: "Milestone5" }
         ] },
@@ -2395,6 +2395,9 @@ public class Joining
         checks: [
           { type: "source", path: "tests/Library.Tests", forbids: NO_LUCK },
           { type: "source", path: "tests/Library.ApiTests", forbids: NO_LUCK },
+          { type: "owntests", prefix: "Library.ApiTests.", min: 6 },
+          { type: "source", path: "reports/mutation.md", contains: ["final mutation score"] },
+          { type: "source", path: "reports/benchmark.md", contains: ["BenchmarkDotNet v"] },
           { type: "warnings", max: 0 }, { type: "git" }
         ] }
     ],

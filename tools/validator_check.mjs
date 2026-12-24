@@ -5001,7 +5001,7 @@ if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n(fold
 expect(["m1", "m2", "m3"].every((id) => /caught (\d+) of \1 /.test(v.rep.milestones.find((m) => m.id === id).checks.find((c) => c.type === "mutants").note)), "library API solved: all 18 planted bugs caught");
 fs.writeFileSync(path.join(ROOT, "tools/fixtures/library-api-report-solved.json"), v.text);
 /* weakened, one kind of mistake a milestone: the renewal is read from the answer and never from the database, and five loans
-   are not checked; nobody asks who was left out; the property has only plain words; a score of 74%; the old Popular.Top; a wait */
+   are not checked; nobody asks who was left out; the property has only plain words; a score of 74%; the old Popular.Top on a copy of the list; a wait */
 { const edit = (rel, a, b) => { const f = path.join(d, rel), t = fs.readFileSync(f, "utf8"); if (!t.includes(a)) throw new Error("edit anchor missing in " + rel + ": " + a); fs.writeFileSync(f, t.split(a).join(b)); };
   edit("tests/Library.ApiTests/LoanTests.cs", 'await _client.PostAsync($"/loans/{loan.Id}/renew", null);\n\n        Assert.Equal(new DateOnly(2026, 4, 14), (await _client.GetFromJsonAsync<LoanOut>($"/loans/{loan.Id}"))!.Due);',
     'HttpResponseMessage answer = await _client.PostAsync($"/loans/{loan.Id}/renew", null);\n\n        Assert.Equal(new DateOnly(2026, 4, 14), (await answer.Content.ReadFromJsonAsync<LoanOut>())!.Due);');
@@ -5014,7 +5014,7 @@ fs.writeFileSync(path.join(ROOT, "tools/fixtures/library-api-report-solved.json"
   edit("tests/Library.Tests/NightFileTests.cs", "    [Theory]", "    [Fact]\n    public async Task It_waits() => await Task.Delay(50);\n\n    [Theory]");
   const score = fs.readFileSync(path.join(d, "reports/mutation.md"), "utf8");
   fs.writeFileSync(path.join(d, "reports/mutation.md"), score.replace(/(final mutation score is )[\d.,]+/, (_, s) => s + "74.19"));
-  put("src/Library/Popular.cs", files["src/Library/Popular.cs"]); }
+  put("src/Library/Popular.cs", files["src/Library/Popular.cs"].replace("        var different", "        titles = titles.ToArray();\n        var different")); }
 v = validate(d);
 { const at = (id) => v.rep.milestones.find((m) => m.id === id);
   expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "library API weakened, a mistake for each milestone: none passes (" + ["m1", "m2", "m3", "m4", "m5", "m6"].map((id) => at(id).checks.filter((c) => !c.ok).map((c) => c.note).join(" · ")).join(" / ") + ")"); }

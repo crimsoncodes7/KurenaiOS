@@ -37,4 +37,14 @@ public class Milestone5
         Assert.Equal([new PopularTitle("title 0", 4), new PopularTitle("title 1", 4)], top);
         Assert.True(titles.Looks <= 5 * titles.Count, $"{titles.Looks:N0} looks at a list of {titles.Count:N0}: it is walked through again and again.");
     }
+
+    /// <summary>A copy of the list cannot count its looks. But walking 200,000 different titles once for each takes more than a minute, and once in all well under a second.</summary>
+    [Fact]
+    public async Task A_copy_of_the_list_is_not_walked_through_again_and_again_either()
+    {
+        string[] titles = [.. Enumerable.Range(0, 200_000).Select(n => $"title {n}")];
+        Task<List<PopularTitle>> top = Task.Run(() => Popular.Top(titles, 1));
+        Assert.True(await Task.WhenAny(top, Task.Delay(TimeSpan.FromSeconds(10))) == top, "Still busy with 200,000 titles after ten seconds: something is walked through once for every title.");
+        Assert.Equal([new PopularTitle("title 0", 1)], await top);
+    }
 }
