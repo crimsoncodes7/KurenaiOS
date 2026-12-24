@@ -337,5 +337,121 @@
         e3: end("kurenai", "curious", "Then your work is to defend him. Start with the forged banknotes: only we make them. Why isn't that part of living well?")
       } }
   });
+
+  /* ================= P1.4 Virtue as a trained character ================= */
+  C({ id: "virtue", name: "Virtue", lesson: "P1.4", gist: "A settled excellence of character: feeling, choosing and acting well, and not by accident.",
+    keyPoints: ["A virtue is a settled state of character, not a single act or a mood", "It covers what you feel and why you act, as well as what you do", "You know what you are doing, and choose it for its own sake", "Nobody is born with it: it is trained"],
+    cards: [["What is a virtue, for Aristotle?", "A settled state of character that makes you feel, choose and act well: courage, fairness and generosity, for example."],
+      ["Two people give the same amount to charity. Why might only one of them be generous?", "One gives gladly, for the sake of giving. The other wants to be seen. The act is the same, and the character isn't."],
+      ["Which three things must be true of you, for a fair act to come from the virtue of fairness?", "You know what you are doing. You choose it for its own sake. It comes from a settled character."],
+      ["You do the right thing, but have to fight yourself all the way. Would Aristotle say that you have the virtue?", "Not yet. You have self-control, which is good. With the virtue, your feelings would be on the same side."]],
+    links: [{ to: "habituation", type: "is made by" }, { to: "eudaimonia", type: "is lived in" }, { to: "golden-mean", type: "lies in" }, { to: "phronesis", type: "needs" }] });
+  C({ id: "habituation", name: "Habituation", lesson: "P1.4", gist: "Becoming good by doing good things, until you do them readily and gladly.",
+    keyPoints: ["You get a virtue by practising it, as you learn an instrument", "Bad habits are made in the same way as good ones", "Practice trains what you enjoy, not only what you do", "At first you copy or are told, and later you see the point for yourself"],
+    cards: [["How do you become brave, according to Aristotle?", "By doing brave things. We become what we repeatedly do, as a harpist becomes a harpist by playing."],
+      ["How can you do fair things before you are fair?", "In the way that a beginner writes a correct sentence with help. The act is right, but it doesn't yet come from you."],
+      ["How is habituation different from drill?", "Drill only repeats a movement. Habituation also trains what you notice, what you enjoy and why you choose it."]],
+    links: [{ to: "virtue", type: "makes" }, { to: "deliberate-practice", type: "is a cousin of" }, { to: "akrasia", type: "works against" }] });
+  R("virtue", {
+    evaluate: judge("Edie can't stand her neighbour. He is ill, so every evening she takes him some soup. She dreads it, and she never lets it show. Her brother Max likes everyone. He would take the soup with a smile, if he remembered. He usually forgets.",
+      "Which of the two is closer to having the virtue of kindness?",
+      "Picks one, and says what counts for more: the feeling, the choice, or doing it every time",
+      "Gives the best point for the other one",
+      "Says what change in Edie, in Max or in the case would alter your answer") });
+  R("habituation", {
+    explain: { q: "A friend says, \"I'm just not a patient person.\" Explain how Aristotle thinks that somebody becomes one." },
+    evaluate: judge("A school wants its pupils to become generous. It makes a rule: everyone must do ten hours of helping each term, and have a form signed. A teacher objects: \"You'll teach them to collect signatures.\"",
+      "Will the rule help to make the pupils generous?",
+      "Takes a side, and says what the rule trains: the act, the reason for it, or both",
+      "Gives the best point for the other side",
+      "Names a change to the rule, or a kind of pupil, that would alter your answer") });
+  L({ id: "P1.4", n: 4, unit: "P1.U1", title: "Virtue as a trained character", kind: "explain",
+    can: "Say what makes a person brave or fair, beyond doing one brave or fair thing, and how they get that way.",
+    concepts: ["virtue", "habituation"], main: "virtue", sittings: [2],
+    prompt: { q: "Explain to a friend why doing one brave thing doesn't make you a brave person, and what would." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Three people each find a wallet on the same train on different days. All three hand it in. The first saw the camera. The second wanted the money badly, argued with himself for four stops, and gave it up. The third had handed it in before she had thought about it, and was pleased all day. \"Same act,\" says Ren. \"Same marks.\"" },
+        { vote: { q: "Who is the most honest of the three?", options: ["The second: it cost him the most", "The third: it came easily", "All the same: each wallet was returned", "You can't tell from one wallet"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Not what you did, but how you are" },
+        { p: "A virtue is a settled excellence of character: courage, fairness, generosity, a good temper. One act doesn't prove that you have it. Aristotle asks for three things more (Nicomachean Ethics II.4)." },
+        { table: { head: ["You have to", "So this isn't enough"], rows: [["Know what you are doing", "You gave him the right change by mistake"], ["Choose it, and for its own sake", "You gave him the right change because the boss was watching"], ["Do it from \"a firm and unchangeable character\"", "You gave him the right change today, but tomorrow who knows"]] } },
+        { h: "What you enjoy gives you away" },
+        { p: "Look at the wallets again." },
+        { table: { head: ["", "Does it", "Wants to", "Aristotle's verdict"], rows: [["The first", "Yes, for fear of the camera", "No", "Not honesty at all"], ["The second", "Yes, after a fight", "Half of him", "Self-control: good, but not yet the virtue"], ["The third", "Yes, gladly", "Yes", "This is what the virtue looks like"]] } },
+        { p: "He says that what we enjoy, and what pains us, are the sign of our character (II.3). The brave person feels fear too. But she isn't miserable about standing firm." },
+        { h: "Where it comes from" },
+        { list: ["Not from birth. You can throw a stone up ten thousand times, he says, and it will never learn to rise (II.1). People do learn.", "Not from being told. That helps with geometry. It won't make you patient.", "From doing it: \"we become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts\" (II.1, trans. Ross)."] },
+        { p: "That is habituation. \"Temperate\" means able to enjoy things without being ruled by them." },
+        { concepts: ["virtue", "habituation"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Learning to be patient" },
+        { p: "Leila teaches her small brother to read. She snaps at him, and hates it." },
+        { table: { head: ["", "What she does", "What she feels"], rows: [["At first", "Counts to ten, because her aunt told her to", "Furious"], ["After some weeks", "Waits without counting", "Cross, now and then"], ["Later", "Sees that he is tired, and stops for the day", "Interested in how he is getting on"]] } },
+        { list: ["The act came first. The feeling followed.", "She didn't only learn to wait. She learned to see what he needed.", "It runs both ways. If she had practised snapping, she would have got good at that. Playing the harp makes bad harpists as well as good ones."] },
+        { h: "A puzzle, and his answer" },
+        { p: "How can you do fair things if you aren't fair yet? It sounds like a circle." },
+        { p: "Think of writing. A child can produce a correct sentence by luck, or because someone helps. A writer produces one because she knows how. The first is how you get to the second." },
+        { h: "How long does a habit take?" },
+        { evidence: { tag: "debated", t: "There is no magic number of days", body: "People picked one small thing to do every day, such as eating fruit or drinking water. The typical time before it was about as automatic as it would get was 66 days. But that ran from 18 days for one person to a projected 254 for another. A later review found times from 4 to 335 days, and rated this study low in quality. Among other things, it had no comparison group.", src: "Lally, van Jaarsveld, Potts & Wardle 2010; review, Singh and colleagues 2024" } },
+        { callout: { t: "A habit isn't yet a virtue", body: "Eating an apple without thinking is a habit. Being generous without thinking would often go wrong: the wrong gift, or the wrong day. A virtue is awake. It sees what this moment needs." } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Is there any such thing as character?" },
+        { evidence: { tag: "debated", t: "In a hurry", body: "Students training for the church walked past a man slumped in a doorway. Of those who had been told that they were late, 10% stopped to help. Of those with time to spare, 63% did. It is one small study. Another well-known one, in which finding a coin made people far more helpful, has had trouble when repeated.", src: "Darley & Batson 1973; the coin, Isen & Levin 1972" } },
+        { p: "Two philosophers, John Doris and Gilbert Harman, drew a bold conclusion. If something so small matters so much, perhaps nobody has \"settled\" kindness at all. There are only situations." },
+        { p: "The best replies:" },
+        { list: ["Aristotle never said that virtue was common. A study of ordinary people in a hurry is just what he would expect.", "One afternoon can't show what somebody is like. Character shows over years, and in many kinds of situation.", "Some did stop, even when they were late. Why them?"] },
+        { p: "Even if the replies work, there is a lesson here. If you want to be kind, don't only train yourself. Leave the house ten minutes early." },
+        { h: "Is it fair to praise people for their training?" },
+        { p: "Aristotle says that the habits we form when we are young make \"a very great difference, or rather all the difference\" (II.1). But you didn't choose who brought you up." },
+        { list: ["One answer: you didn't choose your start, but you go on training yourself every day after it.", "The worry that remains: some people start a long way behind, and wanting to change is partly trained too."] }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does Aristotle add to \"she did the right thing\" before he will call it virtue?", options: ["She knew it, chose it for itself, and is like that", "She found it hard, and had to force herself to do it", "She did more good than anybody else could have"], a: 0,
+        why: ["Knowledge, choice and a settled character: the same act without them isn't yet virtue.", "Having to fight herself shows self-control. With the virtue, her feelings would be on her side.", "He isn't adding up results. He is asking where the act came from."] },
+      { q: "Apply · Kit tells the truth to his teacher because he is sure to be found out. Does this show that he is honest?", options: ["Yes: what he said was perfectly true", "No: honest people never stop to think at all", "No: he didn't choose it for its own sake"], a: 2, apply: true, concept: "virtue",
+        why: ["The act was the right one. But a liar who feared being caught would have done the same.", "Honest people do think. It is what they think about that matters.", "Take away the risk, and we have no idea what he would do."] },
+      { q: "Apply · Two nurses are equally gentle with a rude patient. One has to bite her tongue. The other isn't even annoyed, as she can see that he is frightened. Which one has the virtue, for Aristotle?", options: ["The first, since she had to try so much harder", "The second, whose feelings fit the situation", "Both, since the patient was treated the same"], a: 1, apply: true, concept: "virtue",
+        why: ["Her effort is admirable. But he would call it self-control, one step short.", "She sees more, and feels accordingly. That is a trained character, not just good behaviour.", "The act was the same. Virtue is also about what goes on behind it."] },
+      { q: "Apply · Jonah wants to become more generous. Which plan would Aristotle choose?", options: ["Share something small every day, and notice what helps", "Read the best books on generosity until he feels ready to start", "Wait until he feels generous, so that his gifts are sincere"], a: 0, apply: true, concept: "habituation",
+        why: ["We become generous by doing generous things. Noticing what helps is part of the training.", "He compares such people to patients who listen carefully to the doctor and then do nothing they were told.", "The feeling comes from the practice. If he waits for it, he may wait for ever."] },
+      { q: "Apply · A father laughs whenever his son makes fun of people. \"He'll grow out of it.\" What would Aristotle say?", options: ["He will, since cruelty isn't in our nature", "He is learning to enjoy it, and that sticks", "It doesn't matter until he is old enough to choose"], a: 1, apply: true, concept: "habituation",
+        why: ["Nothing in our nature settles it. We can be trained either way.", "Habits are made whether or not we mean to make them, and this one comes with a reward.", "By then his tastes will have been trained. What happens early makes a very great difference."] }
+    ],
+    stories: "Don't tell us that she has become brave. Show the same small moment three times: a phone ringing, a door, a dog. Change nothing but how long she waits, and what she is thinking about.",
+    ref: "Virtue: a settled character that feels, chooses and acts well. Know it, choose it for itself, do it from a firm character. Habituation: you become what you practise, for good or bad. Self-control is one step short of virtue.",
+    dialogue: { id: "P1.4", title: "Same act, same marks", start: "a",
+      nodes: {
+        a: q("ren", "sceptical", "Three wallets, all handed in. The owners are equally happy. Why should I care what was going on in anyone's head?", [
+          c("Because next time there's no camera.", ["camera", "next", "time"], "b1", "You told Ren that the next time might go differently."),
+          c("You're right. Only the act counts.", ["right", "act", "only", "counts"], "b2", "You agreed with Ren that only the act counts."),
+          c("Because it shows what they're like.", ["shows", "like", "person"], "b1", "You said that it shows what sort of person each one is.")],
+          c("", [], "b1", "You gave Ren a reason to care.")),
+        b1: q("ren", "thinking", "Fine. But then the second one is my hero. He wanted that money and he still gave it back. The third one didn't even have to try!", [
+          c("Yes. Hard things deserve more credit.", ["hard", "credit", "deserve", "effort"], "c", "You gave the most credit to the one who had to fight himself."),
+          c("I'd still rather be the third.", ["rather", "third"], "c", "You would still rather be the one for whom it was easy."),
+          c("Perhaps the third did try, years ago.", ["years", "ago", "perhaps", "practice"], "c", "You thought that the easy one might have done her trying long ago.")],
+          c("", [], "c", "You compared the second with the third.")),
+        b2: q("kurenai", "curious", "Then I'll ask you something. You may lend your diary to one of the three. Does it matter which?", [
+          c("Yes. I'd lend it to the third.", ["third", "yes", "lend"], "c", "But when it was your own diary, you chose the third."),
+          c("No. They all gave the wallet back.", ["all", "wallet", "gave"], "c", "And you would have trusted any of them with your diary.")],
+          c("", [], "c", "You thought about whom you would trust.")),
+        c: q("kurenai", "thinking", "Suppose that you're the first one, and you'd like to be the third. Where would you begin?", [
+          c("Hand in small things when nobody's looking.", ["small", "nobody", "hand", "practise"], "e1", "You would begin by practising on small things."),
+          c("Find out why I'd want to keep it.", ["why", "find", "understand"], "e2", "You would begin by understanding what you want."),
+          c("You can't. People are what they are.", ["cant", "people are", "born"], "e3", "You thought that people don't change much.")],
+          c("", [], "e1", "You found a place of your own to begin.")),
+        e1: end("kurenai", "pleased", "Aristotle's answer exactly. You act like the person you want to be, until it isn't acting. How much to do, and when, is the next lesson."),
+        e2: end("kurenai", "pleased", "He would add one thing: don't stop there. Understanding tells you which way to go. Only the doing gets you there."),
+        e3: end("ren", "surprised", "Then who taught you to queue? I've met four-year-olds. Nobody is born like that!")
+      } }
+  });
   M.spine();
 })();
