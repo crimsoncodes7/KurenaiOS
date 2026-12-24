@@ -1258,7 +1258,7 @@ string Three(uint seed)
     return s;
 }
 
-uint Next() { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return state; }`, out: "6 0 3\n6 0 3", fixedText: "prints the same three numbers twice", why: "The seed is never used, so the second run carries on where the first stopped. Start each run with state = seed.", concepts: ["generators"] }
+uint Next() { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return state; }`, out: "5 9 7\n5 9 7", fixedText: "prints the same three numbers twice", why: "The seed is never used, so the second run carries on where the first stopped. Start each run with state = seed.", concepts: ["generators"] }
       ]
     },
     flashcards: [
