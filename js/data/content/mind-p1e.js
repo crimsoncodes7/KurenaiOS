@@ -236,5 +236,112 @@
       } }
   });
 
+  /* ================= P1.20 Do animals count? ================= */
+  C({ id: "moral-status", name: "Moral status", lesson: "P1.20", gist: "To have it is to matter for your own sake, so that you can be wronged.",
+    keyPoints: ["A being with moral status matters for its own sake, not only for its use to others", "If it has it, you can wrong that very being, and not only its owner", "Suggested grounds: being able to suffer, having a life of your own, reason, or being human", "Each ground lets somebody in and leaves somebody out", "Having some status needn't mean having the same as everybody else"],
+    cards: [["What does it mean to have moral status?", "To matter for your own sake. If you are hurt, you are the one who is wronged, and not just your owner or your friends."],
+      ["Breaking a vase and kicking a cat: what does moral status say is different?", "The vase isn't wronged, only its owner is. If the cat has moral status, the cat itself is wronged."],
+      ["Name three things that could give a being moral status.", "Any three of these: being able to suffer, having a life that goes well or badly for you, being able to reason, being human."]],
+    links: [{ to: "speciesism", type: "is argued over in" }, { to: "humanity-formula", type: "is limited to reason by" }, { to: "rights-as-limits", type: "decides who has" }, { to: "consequentialism", type: "decides who is counted by" }] });
+  C({ id: "speciesism", name: "Speciesism", lesson: "P1.20", gist: "Counting a being's interests for less just because of its species.",
+    keyPoints: ["It gives less weight to an interest because of the species of whoever has it", "The word was made up to compare it with racism and sexism", "Singer asks for equal weight for equal interests, not for the same treatment", "A difference that really matters, such as what a being can feel, isn't speciesism", "Critics say that siding with your own kind isn't always a prejudice"],
+    cards: [["What is speciesism?", "Giving a being's interests less weight simply because of the species it belongs to."],
+      ["Does Singer say that animals and people should be treated the same?", "No. He says that equal interests should get equal weight. A pig has no interest in voting, but it has one in not being hurt."],
+      ["How do Singer and Regan differ about animals?", "Singer weighs animals' interests along with everyone's. Regan gives them rights, which no total can override.", "distinction"]],
+    links: [{ to: "moral-status", type: "is a mistake about, for Singer" }, { to: "consequentialism", type: "comes out of" }, { to: "argument-by-analogy", type: "is argued by" }] });
+  R("moral-status", {
+    explain: { q: "Explain to a friend what it means to have moral status, and two rival ideas about what gives it to you." },
+    evaluate: judge("A museum owns a robot dog. It whimpers when it is kicked, because it was built to. A boy kicks it again and again, for fun. \"It can't feel anything,\" he says. \"So nobody is being wronged.\"",
+      "Is the boy right that nobody is wronged?",
+      "Takes a side, and says what you need in order to be wronged",
+      "Gives the best point for the other side",
+      "Names something you could learn about the robot, or the boy, that would change your answer") });
+  R("speciesism", {
+    explain: { q: "Explain to a friend what Singer means by equal weight for equal interests, and why it isn't the same as equal treatment." } });
+  L({ id: "P1.20", n: 3, unit: "P1.U3", title: "Do animals count?", kind: "contested",
+    can: "Say what might make a being matter for its own sake, and take a position on whether animals do.",
+    concepts: ["moral-status", "speciesism"], main: "moral-status", sittings: [2],
+    prompt: { q: "Does an animal's pain matter as much as the same pain in a human being?", options: ["Yes: pain is pain, whoever feels it", "It matters, but less than ours does", "Animals have rights, so weighing isn't the point", "It matters only because of what cruelty does to us"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren gives half his sausage roll to Biscuit, who is a dog. \"Who's a good boy?\" Kurenai watches it go down. \"What did the pig do wrong?\" Ren looks at the other half. \"…It wasn't called Biscuit?\"" },
+        { vote: { q: "What is the real difference between Biscuit and the pig?", options: ["None that matters", "We have a tie to Biscuit, and not to the pig", "Neither counts the way a person does", "I've never thought about it"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Who can be wronged?" },
+        { p: "Kick a friend's bicycle and you wrong your friend. Kick her cat, and whom have you wronged? If your answer includes the cat, you think that the cat has moral status: it matters for its own sake." },
+        { p: "So what gives a being that? Jeremy Bentham put his answer in a footnote, in 1789:" },
+        { callout: { t: "Bentham on where to draw the line", body: "\"the question is not, Can they reason? nor, Can they talk? but, Can they suffer?\" (Bentham, An Introduction to the Principles of Morals and Legislation, 1789, ch. XVII, note)" } },
+        { h: "Singer: equal weight" },
+        { std: { premises: ["If two pains are equal, they matter equally, whoever has them.", "Many animals can feel pain."], conclusion: "An animal's pain matters as much as an equal pain in a human being." } },
+        { list: ["Peter Singer (1975) doesn't ask for equal treatment. A pig has no use for a vote.", "He asks for equal weight for equal interests. And one act can hurt two beings unequally: a slap that a horse shrugs off would badly hurt a baby.", "To count a pain for less because of its owner's species is speciesism. Richard Ryder made up the word in 1970, to sound like racism and sexism."] },
+        { h: "Regan: rights" },
+        { p: "Tom Regan (1983) thinks that weighing is the wrong idea from the start. Some animals want things, remember, and expect. Their lives go well or badly for them. He calls them subjects of a life, and says that no such being may be treated as a mere tool, whatever the total." },
+        { concepts: ["moral-status", "speciesism"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "A farm with a choice" },
+        { p: "An invented farm keeps 1,000 hens in small cages. It could give them a barn to walk about in. Eggs would cost each customer a little more." },
+        { table: { head: ["Who", "What they look at", "What they say"], rows: [["Singer", "The hens' suffering and the customers' pennies, on one scale", "Build the barn, at the very least. The hens lose far more in the cages than anybody gains"], ["Regan", "Whether the hens are being used as tools", "A bigger room doesn't answer that. If they are subjects of a life, ask whether to farm them at all"], ["Kant", "What we owe to people", "Hens can't be wronged. But cruelty to animals makes us harder on one another"], ["Someone who puts humans first", "Humans' needs, and then the hens'", "Build the barn: they do suffer. But feeding people comes first"]] } },
+        { list: ["Three of the four want the barn. They want it for different reasons, and the reasons part company at the next question.", "How far down does \"subject of a life\" go? Regan was surest about grown mammals. Hens, fish and bees are harder.", "Here the facts matter as well. What a hen can feel is a question for science."] },
+        { h: "Do we learn to put humans first?" },
+        { evidence: { tag: "robust", t: "Children draw the line lower than adults", body: "Children of 5 to 9 and adults were asked whom to save: some people, or some dogs or pigs. The children were less ready to put humans first. Many of them saved several dogs over one person, which few adults did. The studies were done in the United States. Putting humans first so firmly may be something that we pick up as we grow. That doesn't show whether it is a prejudice or a piece of wisdom.", src: "Wilks, Caviola, Kahane & Bloom 2021" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case for humans first" },
+        { list: ["Rights live among beings who can make claims and be held to duties. A lion does no wrong to a zebra. Carl Cohen (1986) thinks that animals can suffer, and that we owe them kindness, but that rights belong to our kind of being.", "People can have long plans, promises and regrets. So, it is said, more can be taken from them.", "Bernard Williams (2006) asks why we need a reason from outside the human point of view. Caring first for our own kind needn't be a prejudice like racism. And it is no licence for cruelty."] },
+        { h: "The best case for animals" },
+        { list: ["A newborn baby can't reason, promise or claim. Nobody thinks that her pain counts for less. So reason can't be what makes pain matter.", "\"But she belongs to a reasoning kind.\" Why should you be judged by what others of your kind can do, and not by how things are for you?", "\"We are on our own side\" has been said before, by people who drew the \"we\" more tightly. What makes this line different?"] },
+        { h: "And in between" },
+        { p: "Many people think that animals matter for their own sake, but less than we do. It is a comfortable place to stand. It owes two answers: how much less, and why?" },
+        { callout: { t: "Where they really disagree", body: "Everyone on this page is against cruelty. They disagree about whom it wrongs, and about what may be weighed against it. Notice which of your own habits your answer would touch. That is a reason to check it twice, whichever way it goes." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does Singer ask us to give animals?", options: ["The same rights that people have in law", "Equal weight for interests that are equal", "The same treatment, whatever they are like"], a: 1,
+        why: ["He argues from interests, and doesn't rest his case on rights.", "A pain counts for as much as an equal pain, whoever has it.", "Different beings need different things. A pig has no use for a school."] },
+      { q: "How would Regan object to Singer, although both are on the animals' side?", options: ["Rights shouldn't depend on how the total comes out", "Pain in an animal is never as bad as pain in a person", "Only beings that can reason have any value at all"], a: 0,
+        why: ["If the total ever favoured using an animal as a tool, Singer would have to allow it. Regan won't.", "Neither of them says so.", "He says the opposite. Having a life of your own is enough, whether or not you can reason like a grown human being."] },
+      { q: "Apply · A boy breaks a stranger's drone, and pulls a crab about by its claw. \"The drone cost more,\" he says, \"so that's worse.\" What does he leave out, if crabs have moral status?", options: ["That the crab may well have belonged to somebody as well", "That a wild crab can be harder to replace than a drone is", "That the crab may itself be wronged, and a drone can't"], a: 2, apply: true, concept: "moral-status",
+        why: ["That would make its owner the one who is wronged. Moral status is about the crab.", "That is still about its worth to other people.", "Price measures what a thing is worth to us. Moral status asks whether there is somebody there to be wronged."] },
+      { q: "Apply · Which of these reasons for not letting a dog into a theatre is speciesism, as Singer uses the word?", options: ["\"Its fear of the noise doesn't matter. It's a dog.\"", "\"It would bark, and nobody would hear the play.\"", "\"It wouldn't enjoy a play, so it isn't missing out.\""], a: 0, apply: true, concept: "speciesism",
+        why: ["An interest is set aside only because of the species of the one who has it.", "A crying baby would be asked to leave too. The reason is the noise.", "This looks at what the dog's interests are. That is just what Singer asks for."] },
+      { q: "\"Only beings that can reason have moral status.\" Why is a newborn baby a problem for this?", options: ["She can reason already, but nobody has managed to test it", "Her parents would never agree to such a principle", "She can't reason yet, and we're sure that she counts"], a: 2,
+        why: ["Nobody needs to claim that. The puzzle is that she can't, and still counts.", "That is true, and it isn't the point. The principle has to be right, not popular.", "It is a counter-case. Either the principle must be mended, or it has to say something very hard to believe."] }
+    ],
+    stories: "Write a scene from the side of somebody who isn't being counted, and knows it. Keep the villain polite. The most chilling line is a kind one: \"Oh, they don't mind.\"",
+    ref: "Moral status: mattering for your own sake. Singer: equal interests, equal weight (not equal treatment); less weight because of species is speciesism. Regan: a subject of a life has rights, whatever the total. Replies: rights belong to our kind (Cohen); siding with humans isn't mere prejudice (Williams).",
+    dialogue: { id: "P1.20", title: "Only a mouse", start: "a",
+      nodes: {
+        a: q("ren", "thinking", "There's a mouse in our kitchen. We've got a trap. It's only a mouse… isn't it?", [
+          c("Only a mouse. People matter more.", ["only", "people", "matter"], "b1", "You put people first."),
+          c("It can suffer. So it counts.", ["suffer", "counts"], "b2", "You began with the fact that it can suffer."),
+          c("Can't you just let it out?", ["let", "out"], "b3", "You looked for a way in which nobody is hurt.")],
+          c("", [], "b1", "You thought about the mouse in your own way.")),
+        b1: q("kurenai", "curious", "More than a mouse. Would you hurt one for fun, then?", [
+          c("No. So it counts for something.", ["something", "counts"], "c", "You found that \"less\" doesn't mean \"nothing\"."),
+          c("No, but only because it would make me cruel.", ["cruel", "make me"], "c", "You said, as Kant does, that cruelty harms the one who is cruel.")],
+          c("", [], "c", "You tested what \"more\" means.")),
+        b2: q("kurenai", "curious", "As much as you count?", [
+          c("Its pain does, if it's the same pain.", ["same", "pain"], "c", "You gave equal weight to equal pain."),
+          c("No. Less than me, but not nothing.", ["less", "nothing"], "c", "You gave it some weight, but not as much as your own.")],
+          c("", [], "c", "You asked how much a mouse counts.")),
+        b3: q("ren", "amused", "We did. It was back before I'd shut the door. What now?", [
+          c("Block the hole it comes in by.", ["block", "hole"], "c", "You kept looking for the way that hurts nobody."),
+          c("Then a trap, but one that's quick.", ["trap", "quick"], "c", "You allowed the trap, and minded how much it hurts.")],
+          c("", [], "c", "You kept trying after the easy answer failed.")),
+        c: q("kurenai", "thinking", "Now a newborn baby. She can't reason or talk, and neither can the mouse. Does she count for more?", [
+          c("Yes. She's one of us.", ["us", "one of"], "e1", "You said that being one of us is reason enough."),
+          c("Yes. Think of what she will become.", ["become", "will"], "e2", "You pointed to the life that is ahead of her."),
+          c("Her pain counts the same. Her life may not.", ["same", "life"], "e3", "You split two questions: whose pain, and whose life.")],
+          c("", [], "e1", "You put the mouse beside a baby.")),
+        e1: end("kurenai", "thinking", "Williams would stand beside you. Singer would ask who else has said \"one of us\", and whom they left outside. You'll need an answer for him."),
+        e2: end("ren", "thinking", "So it's about what's still to come. Then what about someone very old? …I'm not asking the mouse."),
+        e3: end("kurenai", "pleased", "That's a careful line, and Singer draws one much like it. Now you have to say what makes a life count for more. Take your time.")
+      } }
+  });
+
   M.spine();
 })();
