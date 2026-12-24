@@ -42,7 +42,8 @@
         "You still need T1A's SQL — to read what EF sends, and to spot when it sends something slow. EF is a power tool, not a way to avoid knowing databases."
       ] },
       page("Core idea"),
-      sh("add EF Core for SQLite to a project", "dotnet add src/Library.Data package Microsoft.EntityFrameworkCore.Sqlite"),
+      sh("add EF Core for SQLite to a project", "dotnet add src/Library.Data package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11"),
+      "The version is named to match .NET 10. Without it you get the newest package, made for a later .NET, and the command stops with NU1202: not compatible with net10.0.",
       cs("entities: plain classes", 'public class Book\n{\n    public int Id { get; set; }            // the key: named Id, so EF knows\n    public string Title { get; set; } = "";\n    public string Author { get; set; } = "";\n    public int Year { get; set; }\n}'),
       cs("the context: one DbSet per table", 'using Microsoft.EntityFrameworkCore;\n\npublic class LibraryContext(DbContextOptions<LibraryContext> options) : DbContext(options)\n{\n    public DbSet<Book> Books => Set<Book>();\n\n    protected override void OnModelCreating(ModelBuilder model)\n    {\n        model.Entity<Book>().Property(b => b.Title).IsRequired().HasMaxLength(200);\n    }\n}'),
       cs("save and read without writing SQL", 'var options = new DbContextOptionsBuilder<LibraryContext>()\n    .UseSqlite("Data Source=library.db").Options;\nusing var db = new LibraryContext(options);\ndb.Database.EnsureCreated();          // tables from the model (migrations come in T1.14)\n\nvar dune = new Book { Title = "Dune", Author = "Frank Herbert", Year = 1965 };\ndb.Books.Add(dune);\ndb.SaveChanges();                     // INSERT … RETURNING "Id"\nConsole.WriteLine(dune.Id);           // 1: filled in from the database\n\nforeach (var b in db.Books.OrderBy(b => b.Title))\n    Console.WriteLine($"{b.Title} ({b.Year})");'),
@@ -89,7 +90,7 @@
       { ul: [ "**The Lending Library on EF Core, milestone 1:** configure `Book.Title`; write `AddBook`, `AddMember` and `Shelf`." ] },
       page("Quick reference"),
       cs("the shape", 'public class LibraryContext(DbContextOptions<LibraryContext> o) : DbContext(o)\n{ public DbSet<Book> Books => Set<Book>(); }\n\ndb.Books.Add(book); db.SaveChanges();\nvar list = db.Books.OrderBy(b => b.Title).ToList();'),
-      { ul: [ "`dotnet add package Microsoft.EntityFrameworkCore.Sqlite`.", "An entity per table, `Id` the key, a `DbSet<T>` per table.", "`Add` marks, `SaveChanges` writes; one short-lived context per unit of work." ] },
+      { ul: [ "`dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.11` (a 10.x version, for .NET 10).", "An entity per table, `Id` the key, a `DbSet<T>` per table.", "`Add` marks, `SaveChanges` writes; one short-lived context per unit of work." ] },
       { table: { head: ["Message", "Means", "Page"], rows: [["No database provider has been configured", "the context has no options", "Pitfalls"], ["no such table: Books", "EnsureCreated or Migrate never ran", "Pitfalls"]] } }
     ],
     flashcards: [

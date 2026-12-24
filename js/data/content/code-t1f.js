@@ -250,7 +250,8 @@ bool ok = key.Length > 0 && CryptographicOperations.FixedTimeEquals(Encoding.UTF
         "So a test is T1D's client code against your own server: send a request, check the status, the headers and the JSON."
       ] },
       page("Core idea"),
-      sh("the package, in the test project", "dotnet add tests/Planner.Tests package Microsoft.AspNetCore.Mvc.Testing"),
+      sh("the package, in the test project", "dotnet add tests/Planner.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.11"),
+      "The version is named to match .NET 10. Without it you get the newest package, made for a later .NET, and the command stops with NU1202: not compatible with net10.0.",
       cs("a factory with the test's own settings", C`public sealed class App : WebApplicationFactory<Program>
 {
     public string DbFile { get; } = Path.Combine(Path.GetTempPath(), $"planner-{Guid.NewGuid():N}.db");

@@ -232,7 +232,9 @@ publishing it to nuget.org is the learner's choice, never required. A workflow
 file is checked for its shape, not run by the app.
 
 **D1, D2 and D3 are written** (D1 released 22 December 2026 as `kos-code-25`;
-D2 and D3 on 23 December 2026 as `kos-companions-1`). D4–D6 are not.
+D2 and D3 on 23 December 2026 as `kos-companions-1`). **D4, D5 and D6 were
+written on 24 December 2026** on `feat/code-d4-d6-and-mind`, not yet released:
+the deepening path is then complete.
 
 ### 3.3 Specialisation tracks (optional; each has a taster project that opens early)
 
@@ -455,7 +457,7 @@ Lending Library come back — so a later project changes something you know.
 | **D3** Algorithms | **The interview ladder** (30 graded problems, kata-style) and **a timetable solver**: lessons and rooms by topological sort, backtracking and a greedy first pass | in-app | acceptance cases with hidden large inputs and a step budget (complexity matters) |
 | **D4** Design | **The Revision Planner, re-architected**: layers, a DI container, `ILogger`, the options pattern, a repository, results instead of exceptions at the edges | Rider (capstone 4's code) | its acceptance tests unchanged and green; source checks for the layering; no warnings |
 | **D5** Testing | **Test the Lending Library's API**: a shipped minimal API over unit 10's code; integration tests with `WebApplicationFactory`, NSubstitute, a property-based test, a Stryker.NET score, a BenchmarkDotNet run | Rider | owntests; mutation score from Stryker's report; the benchmark file present |
-| **D6** Tooling | **Publish a NuGet package**: a small library (suggested: the Gacha Lab's odds engine, T5), analyzers and `.editorconfig`, CI on GitHub Actions, semantic-version tags, a pull request reviewed on your own repository | Rider + GitHub | package metadata check; analyzers at zero warnings; a version tag; CI evidence |
+| **D6** Tooling | **Publish a NuGet package**: a small library that reads and writes durations such as `1h 25m`, analyzers and `.editorconfig`, CI on GitHub Actions, semantic-version tags, a pull request reviewed on your own repository | Rider + GitHub | package metadata check; analyzers at zero warnings; a version tag; the workflow file's shape (it is never run by the app) |
 
 #### Tracks
 

@@ -1491,8 +1491,8 @@ private async Task FindAsync(string text)
       { fig: { w: 560, h: 170, items: [
         { text: [60, 40], t: "typed d", c: "accent2" }, { line: [[110, 40], [520, 40]], c: "accent2", w: 3 }, { text: [470, 58], t: "answer for d", c: "accent2" },
         { text: [175, 90], t: "typed du", c: "accent3" }, { line: [[225, 90], [360, 90]], c: "accent3", w: 3 }, { text: [330, 108], t: "answer for du", c: "accent3" },
-        { line: [[360, 22], [360, 128]], c: "good", w: 1.5 }, { line: [[520, 22], [520, 128]], c: "bad", w: 1.5 },
-        { text: [360, 146], t: "right", c: "good" }, { text: [515, 146], t: "wrong again", c: "bad" }
+        { line: [[360, 22], [360, 128]], c: "good", w: 1.5 }, { line: [[520, 22], [520, 128]], c: "danger", w: 1.5 },
+        { text: [360, 146], t: "right", c: "good" }, { text: [515, 146], t: "wrong again", c: "danger" }
       ], cap: "Two questions are out at once. Nothing says that the first answer comes first." } },
       { table: { head: ["Where flakes come from", "Example", "Take it away by"], rows: [
         ["**waiting for a time**", "`await Task.Delay(40)`, then assert", "waiting for the result, or holding it (above)"],
@@ -1819,10 +1819,10 @@ foreach (Tap other in taps[..1212].Where(t => bad.Minute - t.Minute < 60))
       ] },
       page("Rules"),
       { fig: { w: 560, h: 165, items: [
-        { line: [[20, 25], [540, 25]], c: "bad", w: 6 }, { text: [280, 45], t: "10,000 taps: wrong", c: "muted" },
-        { line: [[20, 70], [280, 70]], c: "bad", w: 6 }, { line: [[280, 70], [540, 70]], c: "muted", w: 2 }, { text: [410, 90], t: "never looked at again", c: "muted" },
-        { line: [[20, 115], [150, 115]], c: "bad", w: 6 }, { line: [[150, 115], [540, 115]], c: "muted", w: 2 },
-        { line: [[20, 150], [52, 150]], c: "good", w: 6 }, { line: [[52, 150], [85, 150]], c: "bad", w: 6 }, { line: [[85, 150], [540, 150]], c: "muted", w: 2 }
+        { line: [[20, 25], [540, 25]], c: "danger", w: 6 }, { text: [280, 45], t: "10,000 taps: wrong", c: "muted" },
+        { line: [[20, 70], [280, 70]], c: "danger", w: 6 }, { line: [[280, 70], [540, 70]], c: "muted", w: 2 }, { text: [410, 90], t: "never looked at again", c: "muted" },
+        { line: [[20, 115], [150, 115]], c: "danger", w: 6 }, { line: [[150, 115], [540, 115]], c: "muted", w: 2 },
+        { line: [[20, 150], [52, 150]], c: "good", w: 6 }, { line: [[52, 150], [85, 150]], c: "danger", w: 6 }, { line: [[85, 150], [540, 150]], c: "muted", w: 2 }
       ], cap: "Keep the half that still goes wrong. When a half comes out right, the fault is in the rest." } },
       { table: { head: ["You can halve", "The question"], rows: [
         ["the **input**", "does it still go wrong with half the rows?"],
@@ -2196,8 +2196,8 @@ for (int i = 0; i < 6; i++)
         "Work it out **before** you start. A clever change to two per cent is a hobby."
       ] },
       { fig: { w: 560, h: 120, items: [
-        { line: [[20, 30], [529, 30]], c: "bad", w: 10 }, { line: [[531, 30], [540, 30]], c: "accent2", w: 10 },
-        { text: [250, 54], t: "Different: 97.8%", c: "bad" }, { text: [480, 54], t: "TopTen: 1.8%", c: "accent2" },
+        { line: [[20, 30], [529, 30]], c: "danger", w: 10 }, { line: [[531, 30], [540, 30]], c: "accent2", w: 10 },
+        { text: [250, 54], t: "Different: 97.8%", c: "danger" }, { text: [480, 54], t: "TopTen: 1.8%", c: "accent2" },
         { line: [[20, 90], [35, 90]], c: "good", w: 10 }, { text: [130, 94], t: "after: 2.6 ms of 89.8", c: "good" }
       ], cap: "The whole report as one bar, before and after. The small end is where everybody wanted to start." } },
       { ul: [
