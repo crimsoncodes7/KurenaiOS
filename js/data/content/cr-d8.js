@@ -66,7 +66,7 @@
       { t: "Which one? Ask in this order", blocks: [
         { steps: ["Will it be printed as a page? PDF.", "Is it a mark or an icon that will be used at many sizes? SVG.", "Is it a photo, or mostly a photo? JPG.", "Anything else, or something see-through? PNG."] },
         { p: "Stop at the first yes. The first two are about the place, the last two about the picture." },
-        { ex: { label: "Noon Bread's list", text: "The menu cards, from a printing firm: PDF\nThe mark, for the bread van and for the paper bags: SVG\nA photo of a rye loaf, for a food magazine's web page: JPG\nThe word SOLD OUT on a flat red square, to post online: PNG\nThe mark, to lay over a video in an app that can't open SVG: PNG, see-through", note: "One mark, two types, because it is going to two places." } },
+        { ex: { label: "Noon Bread's list", text: "The menu cards, from a printing firm: PDF\nThe mark, for the bread van and for the paper bags: SVG\nA photo of a rye loaf, for a food magazine's web page: JPG\nThe word SOLD OUT on a flat red square, to post online: PNG\nThe mark, to lay over a video in an app that can't open SVG: PNG, see-through", note: "One mark, two types, because the video app can't open the first one." } },
         { callout: { t: "The place has the last word", body: "If a website or a print shop tells you which types it takes, give it one of those. Then choose the best of what is allowed." } }
       ] },
       { t: "What a free plan gives you", blocks: [
@@ -175,9 +175,9 @@
         { h: "Figma" },
         { p: "Figma has no millimetres. In its PDFs, 72 units make one inch. So the poster from Design 6, 1080 wide, comes out 381 mm wide: bigger than A3. Make the page the right size before you export:" },
         { ex: { label: "Page sizes for a PDF from Figma", text: "A4: 595 by 842\nA4 with 3 mm of bleed: 612 by 859\nA5: 420 by 595\nA5 with 3 mm of bleed: 437 by 612", note: "Millimetres ÷ 25.4 × 72. Figma has no bleed setting, so the bleed is simply part of the page. Tell the shop that it is included." } },
-        { steps: ["Copy your page. Use the Scale tool to make the copy the finished size, 420 wide for A5. It shrinks words, corners and lines together.", "No bleed? Export it as a PDF. You are done.", "With bleed: make a new page at the size with bleed, and put the small design in the middle of it.", "Pull only the background out to the edges of the new page. Export that."] },
+        { steps: ["Copy your page. Use the Scale tool to make the copy the finished size, 420 wide for A5. It shrinks words, corners and lines together.", "For your own printer: put a copy 510 wide in the middle of a white A4 page, 595 by 842. That leaves 15 mm or more all round. Export it as a PDF, and you are done.", "For a print shop, with bleed: make a new page at the size with bleed, and put the copy from step 1 in the middle of it.", "Pull only the background out to the edges of the new page. Export that."] },
         { h: "Canva" },
-        { p: "Start a new page in millimetres, with the bleed already in its size: 154 by 216 for A5. Copy your design in as one group, make it 148 wide and put it in the middle. Pull the background out to the edges. Download it as a print PDF." },
+        { p: "Start a new page in millimetres, with the bleed already in its size: 154 by 216 for A5. Copy your design in as one group, make it 148 wide and put it in the middle. Pull the background out to the edges. Download it as a print PDF. For your own printer, use an A4 page and make the group 180 wide." },
         { p: "Canva also has a switch called \"Crop marks and bleed\". Crop marks are thin lines outside the corners that show where to cut. Use it only if the shop asks for them, and then start from the FINISHED size, because Canva adds its own bleed. The PDF comes out bigger, to make room for the lines: an A4 is about 222 by 309 mm." },
         { callout: { t: "Trust the file, not the app", body: "Open the PDF and look up its page size in the document's properties or information. If it isn't the size you meant, go back." } }
       ] },
