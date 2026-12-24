@@ -248,4 +248,63 @@
     shadow: [L(A, "{図書館|としょかん}で{勉強|べんきょう}します。", "I study at the library."), L(Y, "ともだちと{遊|あそ}びます。", "I'll hang out with my friends."), L(A, "{駅|えき}でともだちに{会|あ}います。", "I'm meeting a friend at the station.")],
     go: "words, four kanji and four patterns · about 18 minutes"
   });
+
+  /* ================= 4.5 ================= */
+  page("4.5", {
+    media: { panel: {
+      img: "ja.panel.weekend.1", w: 1800, h: 1344,
+      alt: "Manga panel in the classroom on Monday morning: on the right, Yōta proudly holds up an exercise book, his face sunburnt except for the pale shape of swimming goggles around his eyes, a rubber ring sticking out of his bag; on the left, Akari looks at him, quite unconvinced.",
+      bubbles: [
+        { who: Y, ja: "しゅうまつは\n{勉強|べんきょう}を\nしました！", en: "I studied at the weekend!", x: 85, y: 18, rx: 11, ry: 16, tail: [76, 38], size: 2.6 },
+        { who: A, ja: "…{海|うみ}に\n{行|い}きましたね。", en: "…You went to the sea, didn't you?", x: 14, y: 19, rx: 10, ry: 17, tail: [25, 38], size: 2.6 }
+      ] } },
+    hook: [{ p: "Monday morning. ました says what you did over the weekend, and Yōta's face says the rest." }],
+    core: [
+      { p: "The past is one change at the very end, and every verb makes it the same way:" },
+      { table: { head: ["", "do, will do", "did"], rows: [
+        ["yes", "{食|た}べます", "{食|た}べました"],
+        ["no", "{食|た}べません", "{食|た}べませんでした"]] } },
+      { p: "The irregular verbs behave too: しました, しませんでした; {来|き}ました, {来|き}ませんでした." },
+      { p: "Words such as きのう, ゆうべ and {先週|せんしゅう} take no に. しゅうまつ can go with it or without." },
+      { p: "もう with ました is “already”: もう{食|た}べました — I've already eaten. In a question it is “yet?”: もう{食|た}べましたか." },
+      { p: "If it isn't done, answer いいえ、まだです — no, not yet." }
+    ],
+    patterns: [
+      pt("〜ました。", "I did …", "きのうまんがを{読|よ}みました。", "I read manga yesterday."),
+      pt("〜ませんでした。", "I didn't …", "きのうは{勉強|べんきょう}しませんでした。", "I didn't study yesterday."),
+      pt("{何|なに}を　しましたか。", "What did you do?", "しゅうまつは{何|なに}をしましたか。", "What did you do at the weekend?"),
+      pt("もう　〜ましたか。　— まだです。", "Have you … yet? — Not yet.", "しゅくだいはもうしましたか。", "Have you done your homework yet?")
+    ],
+    listen: "Listen to the last beats: ました is done, ませんでした is not. The でした only ever follows ません.",
+    lines: [
+      L(M, "{先週|せんしゅう}、{新|あたら}しいケーキを{作|つく}りました。", "I made a new kind of cake last week."),
+      L(Y, "もう{食|た}べましたか。", "Have you eaten it yet?"),
+      L(M, "はい。コーヒーと{食|た}べました。…ねこじゃないですよ。", "Yes. I had it with coffee. …Not the cat, mind you."),
+      L(A, "ゆうべは{何時|なんじ}に{寝|ね}ましたか。", "What time did you go to bed last night?"),
+      L(Y, "{一時|いちじ}に{寝|ね}ました。{本|ほん}を{読|よ}みました。", "At one. I read a book."),
+      L(A, "…まんがですね。", "…You mean manga."),
+      L(Y, "{今週|こんしゅう}はおべんとうを{買|か}いませんでした。", "I didn't buy any boxed lunches this week."),
+      L(N, "{学生|がくせい}は{川|かわ}の{近|ちか}くでしゃしんをとりました。", "The students took photos near the river."),
+      L(A, "でんしゃはまだですか。", "Isn't the train here yet?")
+    ],
+    pitfalls: [
+      ["Not ますでした", "でした belongs to です. A verb has its own past: {食|た}べました, never {食|た}べますでした. Only ませんでした ends in でした."],
+      ["“Not yet” is まだです", "Not まだ{食|た}べませんでした: that would mix “not yet” with “didn't”. The long answer uses a form from unit F6; まだです is always enough."],
+      ["No に after 先週", "Words that move with today take no に: きのう, ゆうべ, {先週|せんしゅう}, {今週|こんしゅう}. A date still does: {七月|しちがつ}{二日|ふつか}に{行|い}きました."],
+      ["One past for two in English", "{食|た}べました is “I ate” and “I have eaten”. もう makes it the second."],
+      ["とります or 作ります", "A photo is taken, しゃしんをとります. Food is made, ケーキを{作|つく}ります; {作|つく}る also does the work of “cook”."]
+    ],
+    culture: [
+      ["Homework for the holidays", "Japanese schools set homework for the summer holidays: workbooks, a book report, often a project. Doing it all in the last few days of August is a running joke."],
+      ["The sea has a season", "Many beaches are open for swimming only in summer, from a day called {海開|うみびら}き until about the end of August. Outside those weeks few people go in."]
+    ],
+    passage: { title: "At the café on Monday", lines: [
+      L(M, "ようたさん、しゅうまつは{何|なに}をしましたか。", "What did you do at the weekend, Yōta?"), L(Y, "{土曜日|どようび}は{海|うみ}でおよぎました。しゃしんもとりましたよ。", "On Saturday I swam in the sea. I took some photos too."),
+      L(M, "いいですね。{日曜日|にちようび}は？", "Nice! And on Sunday?"), L(Y, "{家|いえ}でケーキを{作|つく}りました。", "I made a cake at home."),
+      L(M, "どんなケーキですか。", "What kind of cake?"), L(Y, "…{黒|くろ}いケーキです。", "…A black one."),
+      L(A, "しゅくだいはもうしましたか。", "Have you done your homework yet?"), L(Y, "…まだです。", "…Not yet.")
+    ], q: { q: "What has Yōta not done yet?", options: ["swum in the sea", "taken any photos", "made a cake", "his homework"], a: 3, why: "しゅくだいはもうしましたか。— まだです。 The homework is still to do. The cake is done — rather too well done." } },
+    shadow: [L(Y, "{海|うみ}でおよぎました。", "I swam in the sea."), L(A, "しゅくだいはもうしましたか。", "Have you done your homework yet?"), L(Y, "いいえ、まだです。", "No, not yet.")],
+    go: "words, three kanji, もう and まだ, and the two past forms · about 17 minutes"
+  });
 })();

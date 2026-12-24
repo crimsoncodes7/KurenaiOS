@@ -313,6 +313,70 @@
     })
   ];
 
+  /* ================= 4.5 What did you do? ================= */
+  var TORU = g1("とる", "とる"), TSUKURU = g1("作る", "つくる"), OYOGU = g1("およぐ", "およぐ");
+  var L45 = [
+    word("しゅうまつ", "しゅうまつ", ["weekend"], { note: "often written 週末" }),
+    word("先週", "せんしゅう", ["last week"], { ruby: "{先週|せんしゅう}" }),
+    word("今週", "こんしゅう", ["this week"], { ruby: "{今週|こんしゅう}" }),
+    word("ゆうべ", "ゆうべ", ["last night", "yesterday evening"], { note: "sometimes written 昨夜" }),
+    word("もう", "もう", ["already", "yet", "by now"], { note: "in this unit, with a past form" }),
+    word("まだ", "まだ", ["not yet", "still", "yet"], { note: "with です, a whole answer" }),
+    word("しゃしん", "しゃしん", ["photo", "photograph", "picture"], { note: "often written 写真" }),
+    word("とる", "とる", ["take", "take a photo"], { note: "of a photo · the dictionary form · group 1 (godan); often written 撮る" }),
+    word("作る", "つくる", ["make", "cook"], { ruby: "{作|つく}る", note: G1 }),
+    word("およぐ", "およぐ", ["swim"], { note: "the dictionary form · group 1 (godan); often written 泳ぐ" }),
+    word("しゅくだい", "しゅくだい", ["homework"], { note: "often written 宿題" }),
+    kanji("先", "せん", "w:先週", ["previous", "ahead"], "A person's legs 儿 striding out in front: ahead, before. 先生 is someone born ahead of you."),
+    kanji("週", "しゅう", "w:先週", ["week"], "The road 辶 going all the way round 周 and back to the start: a week."),
+    kanji("作", "つく", "w:作る", ["make"], "A person 亻 beside a tool at work: making something."),
+    gram("mashita", "〜ました", "did", {
+      note: "ます becomes ました, for every verb: 食べました, 行きました. 先週, きのう and ゆうべ take no に.",
+      says: [me(s("きのうまんがを{読|よ}みました。", "きのうまんがをよみました", "I read manga yesterday."), ["まんがをきのうよみました", "きのうはまんがをよみました"]),
+        also(s("ゆうべ{何|なに}を{食|た}べましたか。", "ゆうべなにをたべましたか", "What did you eat last night?"), ["ゆうべはなにをたべましたか"]),
+        me(s("しゅうまつ、{海|うみ}でおよぎました。", "しゅうまつうみでおよぎました", "I swam in the sea at the weekend."), ["しゅうまつにうみでおよぎました", "しゅうまつはうみでおよぎました", "うみでしゅうまつにおよぎました"]),
+        me(s("{先週|せんしゅう}ケーキを{作|つく}りました。", "せんしゅうけーきをつくりました", "I made a cake last week."), ["けーきをせんしゅうつくりました", "せんしゅうはけーきをつくりました"]),
+        me(s("{公園|こうえん}でしゃしんをとりました。", "こうえんでしゃしんをとりました", "I took some photos in the park."), ["しゃしんをこうえんでとりました"])],
+      particles: [
+        { before: "{公園|こうえん}", after: "しゃしんをとりました。", en: "I took some photos in the park.", target: "で", options: ["で", "に", "が", "と"],
+          wrong: { "に": "に says where something IS. Taking photos is something you did there, so で.", "が": "が would have the park taking the photos.", "と": "公園と would be “with the park”." } },
+        { before: "{先週|せんしゅう}ケーキ", after: "{作|つく}りました。", en: "I made a cake last week.", target: "を", options: ["を", "が", "に", "で"],
+          wrong: { "が": "が would have the cake doing the baking.", "に": "に marks a time or a place; the cake is what you made, so を.", "で": "で marks a place or a means; the cake is what you made, so を." } }],
+      conj: [form(TSUKURU, "mashita", "I made", "{作|つく}る"), form(TORU, "mashita", "I took (a photo)"), form(OYOGU, "mashita", "I swam"), form(IKU, "mashita", "I went", "{行|い}く"),
+        form(KURU, "mashita", "she came", "{来|く}る"), form(KAERU, "mashita", "I went home", "{帰|かえ}る"), form(MIRU, "mashita", "I watched", "{見|み}る"), form(SURU, "mashita", "I did")],
+      builds: [build("I swam in the sea at the weekend.", ["しゅうまつ", "{海|うみ}で", "およぎました"], { lastWhy: "The verb, およぎました, comes last." }),
+        build("What did you eat last night?", ["ゆうべ", "{何|なに}を", "{食|た}べましたか"], { lastWhy: "The verb and its か come last." })]
+    }),
+    gram("masendeshita", "〜ませんでした", "did not", {
+      note: "ません plus でした: 食べませんでした. “Nothing” is still 何も, now with ませんでした.",
+      says: [me(s("きのうは{勉強|べんきょう}しませんでした。", "きのうはべんきょうしませんでした", "I didn't study yesterday."), ["きのうべんきょうしませんでした", "きのうはべんきょうをしませんでした", "きのうべんきょうをしませんでした", "きのうはべんきょうはしませんでした"]),
+        me(s("しゅくだいをしませんでした。", "しゅくだいをしませんでした", "I didn't do my homework."), ["しゅくだいはしませんでした"]),
+        me(s("ゆうべは{何|なに}も{食|た}べませんでした。", "ゆうべはなにもたべませんでした", "I didn't eat anything last night."), ["ゆうべなにもたべませんでした"]),
+        me(s("{今週|こんしゅう}はアルバイトをしませんでした。", "こんしゅうはあるばいとをしませんでした", "I didn't do my part-time job this week."), ["こんしゅうあるばいとをしませんでした", "こんしゅうはあるばいとはしませんでした", "こんしゅうはあるばいとしませんでした"]),
+        also(s("ようたさんは{来|き}ませんでした。", "ようたさんはきませんでした", "Yōta didn't come."), ["ようたさんがきませんでした"])],
+      particles: [
+        { before: "ゆうべは{何|なに}", after: "{食|た}べませんでした。", en: "I didn't eat anything last night.", target: "も", options: ["も", "を", "は", "と"],
+          wrong: { "を": "何を asks “what?”. “Nothing” is 何も, and the を drops out.", "は": "A question word doesn't take は.", "と": "と is “and” or “with”; “nothing” is 何も." } },
+        { before: "しゅくだい", after: "しませんでした。", en: "I didn't do my homework.", target: "を", options: ["を", "は", "に", "が"],
+          accept: { "は": "Just as natural in a negative: the homework, no — but perhaps something else." },
+          wrong: { "に": "に marks a time or a place; the homework is what you didn't do.", "が": "が would say that the homework itself didn't do something." } }],
+      conj: [form(TABERU, "masendeshita", "I didn't eat", "{食|た}べる"), form(KAU, "masendeshita", "I didn't buy", "{買|か}う"), form(HANASU, "masendeshita", "I didn't talk", "{話|はな}す"), form(KAERU, "masendeshita", "I didn't go home", "{帰|かえ}る"),
+        form(KURU, "masendeshita", "she didn't come", "{来|く}る"), form(OYOGU, "masendeshita", "I didn't swim"), form(BENKYOU, "masendeshita", "I didn't study", "{勉強|べんきょう}する"), form(NERU, "masendeshita", "I didn't sleep", "{寝|ね}る")],
+      builds: [build("I didn't eat anything last night.", ["ゆうべは", "{何|なに}も", "{食|た}べませんでした"], { lastWhy: "The verb, 食べませんでした, comes last.", before: [["a", "b", "The topic (ゆうべは) comes first."]] }),
+        build("I didn't do my part-time job this week.", ["{今週|こんしゅう}は", "アルバイトを", "しませんでした"], { lastWhy: "The verb, しませんでした, comes last.", before: [["a", "b", "The topic (今週は) comes first."]] })]
+    }),
+    gram("mou", "もう〜ました・まだです", "already / not yet", {
+      note: "もう with ました is “already”, and in a question “yet?”. “Not yet” is まだです: a whole answer, whatever the verb was.",
+      says: [me(s("もう{朝|あさ}ごはんを{食|た}べました。", "もうあさごはんをたべました", "I've already had breakfast."), ["あさごはんはもうたべました", "あさごはんをもうたべました", "もうあさごはんはたべました"]),
+        also(s("しゅくだいはもうしましたか。", "しゅくだいはもうしましたか", "Have you done your homework yet?"), ["もうしゅくだいをしましたか", "しゅくだいをもうしましたか", "もうしゅくだいはしましたか"]),
+        s("いいえ、まだです。", "いいえまだです", "No, not yet."),
+        also(s("{先生|せんせい}はもう{帰|かえ}りました。", "せんせいはもうかえりました", "The teacher has already gone home."), ["もうせんせいはかえりました"]),
+        also(s("バスはもう{来|き}ましたか。", "ばすはもうきましたか", "Has the bus come yet?"), ["もうばすはきましたか", "もうばすがきましたか"])],
+      builds: [build("The teacher has already gone home.", ["{先生|せんせい}は", "もう", "{帰|かえ}りました"], { lastWhy: "The verb, 帰りました, comes last." }),
+        build("Have you done your homework yet?", ["しゅくだいは", "もう", "しましたか"], { lastWhy: "The verb and its か come last." })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F4 = [
     lesson("4.1", "Eat, drink, read, watch", "Tell the two verb groups apart, make the polite ます form, and say what you eat, drink, read or watch with を.",
@@ -322,7 +386,9 @@
     lesson("4.3", "Going home", "Say where you go, come and go home to with に or へ, and how you travel with で.",
       L43, ["w:行く", "w:来る", "w:帰る", "w:歩く", "w:自転車", "w:早く"]),
     lesson("4.4", "Where, and who with", "Say where you do something with で and who with と, and use 会う and 待つ with the right particle.",
-      L44, ["w:会う", "w:買う", "w:話す", "w:遊ぶ", "w:待つ", "w:いっしょに"])
+      L44, ["w:会う", "w:買う", "w:話す", "w:遊ぶ", "w:待つ", "w:いっしょに"]),
+    lesson("4.5", "What did you do?", "Say what you did and didn't do with ました and ませんでした, and whether it is done yet with もう and まだ.",
+      L45, ["w:しゅうまつ", "w:先週", "w:もう", "w:まだ", "w:作る", "w:しゅくだい"])
   ];
   J.addUnit("s1", { id: "F4", name: "Doing things", lessons: F4, checkpoint: "cp-F4",
     can: { R: "Read a short account of someone's day, their plans and their weekend.", L: "Catch what people do, when, where and with whom, and an invitation.",
