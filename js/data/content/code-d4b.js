@@ -148,7 +148,7 @@ class Booking(string reference, string name)
       page("Variations"),
       { h: "A type for each state" },
       "Two bools give four combinations. *Paid and cancelled*: did the money go back, or not? Nobody can tell. With a type for each state, a method can ask for **the state it needs**.",
-      boxes({ Held: [70, 40], Paid: [235, 40], Boarded: [395, 40], Cancelled: [152, 108] }, ["Held>Paid:pay", "Paid>Boarded:board", "Held>Cancelled:cancel", "Paid>Cancelled:refund"], "Each arrow is a method on the state it leaves. There is no arrow from Held to Boarded, so there is no such method.", { height: 135 }),
+      boxes({ Held: [70, 36], Paid: [235, 36], Boarded: [395, 36], Cancelled: [152, 136] }, ["Held>Paid:pay", "Paid>Boarded:board", "Held>Cancelled:cancel", "Paid>Cancelled:refund"], "Each arrow is a method on the state it leaves. There is no arrow from Held to Boarded, so there is no such method.", { height: 170 }),
       run("states", "Pay exists only on a held booking, Board only on a paid one", C`var held = new Held("K7", 3);
 Paid paid = held.Pay(new DateOnly(2026, 6, 1));
 Boarded aboard = paid.Board("14:02");
@@ -180,7 +180,7 @@ sealed record Cancelled(string Ref, string Why) : Booking(Ref);`),
       { ul: [
         "`held.Board(…)` does not compile: there is no such method. No `if (!paid) throw` is needed, and no test for it.",
         "`Paid` always has a date and `Held` never does. No property is null \"for now\".",
-        "The cost: three small types in place of two bools, and a `switch` wherever you must treat them together. It pays when the states hold different data or allow different actions."
+        "The cost: four small types in place of a few bools, and a `switch` wherever you must treat them together. It pays when the states hold different data or allow different actions."
       ] },
       { h: "One object keeps the rule" },
       "Some rules are about several things at once. *A sailing is never oversold* cannot be checked by one booking: it takes the sailing and all its bookings.",
@@ -2539,6 +2539,14 @@ Bookings/Cancel.cs
 Sailings/Open.cs
 Domain/Sailing.cs       the rules they share`),
       { ul: [ "These are **vertical slices**. A change to *cancel* touches one file. The arrow rule can hold inside a slice as well. Many programs use slices for the use cases and one shared domain." ] },
+      { h: "What a change now touches" },
+      { table: { head: ["The change", "Touches"], rows: [
+        ["the biggest party becomes 12", "one line in the domain"],
+        ["keep sailings in SQLite", "one new adapter, and one line of wiring"],
+        ["a web page beside the desk", "a new front end"],
+        ["no holding after departure", "one use case, a new port and its adapter"],
+        ["a phone number on each booking, on every screen", "**all of them**. Layers do not help when the change itself runs through everything"]
+      ] } },
       page("Under the hood"),
       { h: "The wiring is the only magic, and it is a few lines of new" },
       run("wiring", "from the inside out: the store, what wraps it, and who uses it", C`using Application;
@@ -2628,27 +2636,19 @@ class Sailing { public int Capacity { get; set; } public int Taken { get; set; }
       "Folders called Domain and Application do not help if the domain is only data. Rules about a sailing belong **in** `Sailing`. A use case asks; it does not decide.",
       { h: "Layers that only pass things on" },
       "`Controller.Get` calls `Service.Get`, which calls `Repository.Get`, and each has one line. Such a layer costs a file and gives nothing. Let the outside call what it needs directly, as long as the arrow still points inwards.",
-      page("Choosing"),
       { h: "When layers are too much" },
       { ul: [
         "Say it plainly: **most small programs should not have them.** The first program of this lesson does its job in fifteen lines. The layered one needs about four times as many, and does the same job.",
         "Layers are paid for in files, names and jumps between them. They pay back when **rules** are many, when the outside **changes**, or when the program must live for years.",
         "You can start flat and still keep the door open: write the rule as a method with no `Console` and no `File` in it (T2.3). That one habit gives you most of the benefit, and moving it into a layer later is cut and paste."
       ] },
+      page("Choosing"),
       { table: { head: ["The program", "Its shape"], rows: [
         ["a script, a one-off report", "one file"],
         ["a small tool with one or two real rules", "one project; the rules in a class of their own, with tests"],
         ["mostly forms over tables, hardly any rules", "a web framework and EF Core, used directly"],
         ["real rules, more than one way in, or storage that may change", "domain, application, outside, as projects"],
         ["a large program with several teams", "slices or modules first, and layers inside each"]
-      ] } },
-      { h: "What a change now touches" },
-      { table: { head: ["The change", "Touches"], rows: [
-        ["the biggest party becomes 12", "one line in the domain"],
-        ["keep sailings in SQLite", "one new adapter, and one line of wiring"],
-        ["a web page beside the desk", "a new front end"],
-        ["no holding after departure", "one use case, a new port and its adapter"],
-        ["a phone number on each booking, on every screen", "**all of them**. Layers do not help when the change itself runs through everything"]
       ] } },
       page("Connections"),
       { ul: [
