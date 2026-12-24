@@ -269,4 +269,71 @@
     shadow: [L(A, "{何|なに}をしていますか。", "What are you doing?"), L(Y, "おなかがすきました。", "I'm hungry."), L(N, "{雨|あめ}がふっています。", "It's raining.")],
     go: "words, three kanji, ています in all its uses, and hunger · about 19 minutes"
   });
+
+  /* ================= 6.5 ================= */
+  page("6.5", {
+    media: { scene: { title: "Behind the door", bg: "ja.bg.cafe", left: A, right: M, alt: "The café in the afternoon sun. Makoto is standing between Akari and the kitchen.", lines: [
+      F(A, "すみません、ここに{座|すわ}ってもいいですか。", "Excuse me, may I sit here?", "happy"),
+      F(M, "はい、どうぞ。", "Yes, please do.", "happy"),
+      F(A, "…あ、ようたさんのかばんです。ようたさんはどこですか。", "…Oh, that's Yōta's bag. Where is he?", "thinking"),
+      F(M, "え？ようたさんは…いませんよ。", "Hm? Yōta… isn't here.", "troubled"),
+      F(A, "その{部屋|へや}に{入|はい}ってもいいですか。", "May I go into that room behind you?", "thinking"),
+      F(M, "すみません、ここはちょっと…。", "I'm sorry, in here is a bit difficult…", "troubled"),
+      F(A, "でも、コーヒーは{入|はい}りましたよ。", "But Coffee has just gone in, you know.", "surprised", { makoto: "surprised" }),
+      F(M, "コーヒー！{入|はい}ってはいけません！", "Coffee! You're not allowed in there!", "surprised", { akari: "happy" })
+    ] } },
+    hook: [{ p: "Akari asks twice, politely, with てもいいですか. She gets one はい、どうぞ and one ちょっと…. The cat asks nobody. Press the text box to move through the scene." }],
+    core: [
+      { p: "To ask whether you may, take the て-form and add もいいですか: {入|はい}ってもいいですか — may I come in?" },
+      { p: "The answers matter as much as the question:" },
+      { table: { head: ["", "Say", "When"], rows: [
+        ["yes", "はい、どうぞ。", "nearly always"],
+        ["yes", "はい、{大丈夫|だいじょうぶ}です。", "it's no trouble"],
+        ["no, gently", "すみません、しゃしんはちょっと…。", "to a customer, a guest, anyone you don't know well"],
+        ["no, firmly", "だめです。", "for a rule, a small child or a cat"]] } },
+      { p: "A rule that forbids turns も into は: {入|はい}ってはいけません — you must not go in. This は is said わ." },
+      { p: "Often a request is enough. {静|しず}かにしてください, please be quiet, tells people the rule without the ban." },
+      { p: "{借|か}りる is borrow, {返|かえ}す is give back. The person takes に for both, and から also works for borrowing." }
+    ],
+    patterns: [
+      pt("〜ても　いいですか。", "May I …?", "まどを{開|あ}けてもいいですか。", "May I open the window?"),
+      pt("はい、どうぞ。／　すみません、〜はちょっと…。", "Yes, go ahead. / I'm sorry, … is a bit difficult.", "すみません、{今日|きょう}はちょっと…。", "I'm sorry, today's a bit difficult…"),
+      pt("〜ては　いけません。", "You must not …", "ここで{走|はし}ってはいけません。", "You must not run here."),
+      pt("〜は　だめです。", "… is not allowed.", "この{部屋|へや}は、ペットはだめです。", "Pets are not allowed in this room."),
+      pt("Ａに　Ｘを　{借|か}ります・{返|かえ}します。", "I borrow X from A. I give X back to A.", "あかりさんにペンを{返|かえ}しました。", "I gave Akari her pen back.")
+    ],
+    listen: "Listen for one small sound: ても opens the door, ては closes it.",
+    lines: [
+      L(Y, "すみません、{自転車|じてんしゃ}をここに{止|と}めてもいいですか。", "Excuse me, may I leave my bike here?"),
+      L(M, "すみません、そこはちょっと…。{店|みせ}の{後|うし}ろに{止|と}めてください。", "I'm sorry, that spot's a bit difficult… Please leave it behind the shop."),
+      L(N, "ここでたばこをすってはいけません。", "You must not smoke here."),
+      L(A, "このいすを{使|つか}ってもいいですか。", "May I use this chair?"),
+      L(M, "はい、どうぞ。…あ、コーヒーが{寝|ね}ていますね。", "Yes, go ahead. …Oh, Coffee is asleep on it."),
+      L(A, "ようたさん、ペンを{借|か}りてもいいですか。", "Yōta, may I borrow a pen?"),
+      L(Y, "はい、どうぞ。…あ、それはあかりさんのペンです。", "Yes, here you are. …Oh, that one's yours."),
+      L(A, "{先週|せんしゅう}{借|か}りて、まだ{返|かえ}していませんね。", "You borrowed it last week, and you still haven't given it back."),
+      L(M, "この{店|みせ}は、ペットも{大丈夫|だいじょうぶ}ですよ。", "Pets are fine in this café too, you know."),
+      L(N, "{図書館|としょかん}の{中|なか}では、{静|しず}かに{話|はな}してください。", "Please talk quietly in the library.")
+    ],
+    pitfalls: [
+      ["Answer with どうぞ", "はい、{入|はい}ってもいいです is grammatical, but it sounds as if you were in charge. はい、どうぞ is warmer, and right for anyone."],
+      ["入る is group 1", "It looks like group 2, but it is {入|はい}って, {入|はい}ります. And you go in with に: {部屋|へや}に{入|はい}ります."],
+      ["大丈夫です can be a no", "When you are offered something, {大丈夫|だいじょうぶ}です often means “I'm fine, thank you”: no. Watch the face and the hand."],
+      ["借りる goes one way only", "It is borrow, never lend. Lend is {貸|か}す: ペンを{貸|か}してください, please lend me a pen."],
+      ["帰る and 返す", "You go back home: {家|いえ}に{帰|かえ}ります. You give a book back: {本|ほん}を{返|かえ}します. かえって or かえして tells them apart."],
+      ["Don't use てはいけません on people you serve", "It is for rules and for those in charge. From a waiter, or to a stranger on a train, it sounds like a telling-off."]
+    ],
+    culture: [
+      ["Where people smoke", "Since 2020 the law has banned smoking inside most restaurants and offices, except in separate smoking rooms, and many city streets don't allow it either. The sign to know is {禁煙|きんえん}, no smoking."],
+      ["Ask before the photo", "Some shops, temples and museums don't allow photos. If you see no sign, ask: すみません、しゃしんをとってもいいですか."]
+    ],
+    passage: { title: "At the library", lines: [
+      L(Y, "この{図書館|としょかん}で{本|ほん}を{借|か}りてもいいですか。", "May I borrow books from this library?"), L(A, "はい。でも、{来週|らいしゅう}{返|かえ}してください。", "Yes. But please bring them back next week."),
+      L(Y, "ここでおにぎりを{食|た}べてもいいですか。", "May I eat a rice ball here?"), L(A, "いいえ、{食|た}べてはいけません。{水|みず}は{大丈夫|だいじょうぶ}です。", "No, you mustn't eat. Water is fine."),
+      L(Y, "じゃあ、{寝|ね}てもいいですか。", "Then may I sleep?"), L(A, "…{静|しず}かに{寝|ね}てください。ようたさん、それは{何|なん}の{本|ほん}ですか。", "…Please sleep quietly. Yōta, what is that book about?"),
+      L(Y, "え？{料理|りょうり}の…いいえ、まんがです！", "Eh? It's a cookery… no, it's a manga!")
+    ], q: { q: "What must Yōta not do in the library?", options: ["drink water", "borrow a book", "eat a rice ball", "sleep"], a: 2, why: "{食|た}べてはいけません — eating. Water is {大丈夫|だいじょうぶ}, and even sleeping is allowed, as long as it is quiet." } },
+    shadow: [L(A, "{入|はい}ってもいいですか。", "May I come in?"), L(M, "はい、どうぞ。", "Yes, go ahead."), L(N, "ここでたばこをすってはいけません。", "You must not smoke here.")],
+    go: "words, two kanji, asking, allowing and forbidding · about 18 minutes"
+  });
 })();

@@ -306,6 +306,89 @@
     })
   ];
 
+  /* ================= 6.5 May I? ================= */
+  var HAIRU = g1("入る", "はいる"), SUU = g1("すう", "すう"), TOMERU = g2("止める", "とめる"), KARIRU = g2("借りる", "かりる"), KAESU = g1("返す", "かえす"), TORU = g1("とる", "とる");
+  /* 〜てもいいですか as people also ask it: without も, or more formally */
+  function ii(list) { return ["もいいですか", "いいですか", "もよろしいですか"].reduce(function (out, e) { return out.concat(list.map(function (x) { return x.replace("もいいですか", e); })); }, []); }
+  /* the other ways to say “must not”: 〜てはだめです, and ては said ちゃ */
+  function ban(list) {
+    return list.reduce(function (out, x) {
+      var short = x.replace(/ではいけません$/, "じゃいけません").replace(/てはいけません$/, "ちゃいけません");
+      return out.concat([x, x.replace(/いけません$/, "だめです"), short, short.replace(/いけません$/, "だめです")]);
+    }, []);
+  }
+  var L65 = [
+    word("入る", "はいる", ["go in", "enter", "come in", "get in"], { ruby: "{入|はい}る", note: "the dictionary form · group 1 (godan), against appearances" }),
+    word("止める", "とめる", ["stop", "park", "turn off"], { ruby: "{止|と}める", note: "make something stop; of a car or a bike, park · " + G2 }),
+    word("借りる", "かりる", ["borrow", "rent"], { ruby: "{借|か}りる", note: G2 }),
+    word("返す", "かえす", ["give back", "return", "pay back"], { ruby: "{返|かえ}す", note: G1 }),
+    word("すう", "すう", ["smoke", "breathe in", "inhale"], { note: "smoke a cigarette, breathe in air · " + G1 + "; often written 吸う" }),
+    word("たばこ", "たばこ", ["cigarette", "cigarettes", "tobacco"], { note: "also written タバコ" }),
+    word("ペット", "ぺっと", ["pet"]),
+    word("大丈夫", "だいじょうぶ", ["all right", "fine", "ok", "okay", "no problem"], { ruby: "{大丈夫|だいじょうぶ}", note: "a な-adjective" }),
+    word("だめ", "だめ", ["not allowed", "no good", "not ok", "not okay", "no"], { note: "a な-adjective; direct, so take care with it" }),
+    word("静かに", "しずかに", ["quietly"], { ruby: "{静|しず}かに", note: "how something is done, from しずか" }),
+    kanji("止", "と", "w:止める", ["stop"], "A footprint, planted on the ground: stopped."),
+    kanji("借", "か", "w:借りる", ["borrow"], "A person 亻 beside 昔, “long ago”: something borrowed so long ago that it is time to give it back."),
+    gram("te-mo-ii", "〜てもいいですか", "may I …?", {
+      note: "Word for word: “even if I do it, is it all right?”. In conversation も often drops: 入っていいですか. Start with すみません to someone you don't know.",
+      says: [also(s("{入|はい}ってもいいですか。", "はいってもいいですか", "May I come in?"), ii(["はいってもいいですか"])),
+        also(s("ここに{座|すわ}ってもいいですか。", "ここにすわってもいいですか", "May I sit here?"), ii(["ここにすわってもいいですか", "ここすわってもいいですか"])),
+        also(s("しゃしんをとってもいいですか。", "しゃしんをとってもいいですか", "May I take a photo?"), ii(["しゃしんをとってもいいですか", "しゃしんとってもいいですか"])),
+        also(s("すみません、トイレを{使|つか}ってもいいですか。", "すみませんといれをつかってもいいですか", "Excuse me, may I use the toilet?"), ii(["すみませんといれをつかってもいいですか", "すみませんといれをかりてもいいですか"])),
+        also(s("このペンを{借|か}りてもいいですか。", "このぺんをかりてもいいですか", "May I borrow this pen?"), ii(["このぺんをかりてもいいですか", "このぺんをつかってもいいですか"]))],
+      particles: [
+        { before: "しゃしんをとって", after: "いいですか。", en: "May I take a photo?", target: "も", options: ["も", "は", "を", "が"],
+          wrong: { "は": "ては is how a ban begins: とってはいけません. To ask whether you may, ても.", "を": "を marks what a verb acts on, and しゃしん already has it.", "が": "が can't follow the て-form here. “Even if I do” is ても." } },
+        { before: "すみません、ここ", after: "{座|すわ}ってもいいですか。", en: "Excuse me, may I sit here?", target: "に", options: ["に", "で", "を", "が"],
+          wrong: { "で": "The seat you end up on takes に. で is where you do something else, once you're sitting: ここで食べてもいいですか.", "を": "を marks what a verb acts on; the seat is where you end up, so に.", "が": "が would have the seat sitting down." } }],
+      conj: [form(HAIRU, "temoii", "you may go in", "{入|はい}る"), form(SUWARU, "temoii", "you may sit down", "{座|すわ}る"), form(TSUKAU, "temoii", "you may use it", "{使|つか}う"), form(TORU, "temoii", "you may take a photo"),
+        form(KARIRU, "temoii", "you may borrow it", "{借|か}りる"), form(KAERU, "temoii", "you may go home", "{帰|かえ}る"), form(NOMU, "temoii", "you may drink it", "{飲|の}む"), form(TABERU, "temoii", "you may eat it", "{食|た}べる")],
+      builds: [build("Excuse me, may I use the toilet?", ["すみません、", "トイレを", "{使|つか}っても", "いいですか"], { lastWhy: "いいですか asks the question, so it closes the sentence.", before: [["a", "b", "すみません comes first."], ["b", "c", "What you want to use comes before the verb."]] }),
+        build("May I sit here?", ["ここに", "{座|すわ}っても", "いいですか"], { lastWhy: "いいですか asks the question, so it closes the sentence.", before: [["a", "b", "The place comes before the verb."]] })]
+    }),
+    gram("yes-no-may", "はい、どうぞ・すみません、ちょっと…", "answering “may I?”", {
+      note: "Yes: はい、どうぞ, or はい、大丈夫です. No: say sorry, name the thing with は, and let ちょっと… do the rest. A bare だめです is for rules, children and cats.",
+      says: [also(s("はい、どうぞ。", "はいどうぞ", "Yes, go ahead."), ["どうぞ"]),
+        also(s("はい、{大丈夫|だいじょうぶ}です。", "はいだいじょうぶです", "Yes, that's fine."), ["はいだいじょうぶですよ", "はいいいです", "はいいいですよ"]),
+        also(s("すみません、しゃしんはちょっと…。", "すみませんしゃしんはちょっと", "I'm sorry, photos are a bit difficult…"), ["ごめんなさいしゃしんはちょっと"]),
+        also(s("いいえ、{今日|きょう}はだめです。", "いいえきょうはだめです", "No, not today. (it isn't allowed)"), ["いいえきょうはいけません"])],
+      builds: [build("I'm sorry, photos are a bit difficult…", ["すみません、", "しゃしんは", "ちょっと…"], { lastWhy: "ちょっと… trails off, so it comes last.", before: [["a", "b", "The apology comes first and softens what follows."]] }),
+        build("No, not today. (it isn't allowed)", ["いいえ、", "{今日|きょう}は", "だめです"], { lastWhy: "だめです closes the sentence.", before: [["a", "b", "いいえ comes first."]] })]
+    }),
+    gram("te-wa-ikemasen", "〜てはいけません", "must not …", {
+      note: "は here is said わ. It is the voice of rules, teachers and parents. To a guest or a stranger use a request, 静かにしてください, or すみません、ちょっと….",
+      says: [also(s("ここでたばこをすってはいけません。", "ここでたばこをすってはいけません", "You must not smoke here."), ban(["ここでたばこをすってはいけません", "ここではたばこをすってはいけません", "たばこをここですってはいけません"])),
+        also(s("この{部屋|へや}に{入|はい}ってはいけません。", "このへやにはいってはいけません", "You must not go into this room."), ban(["このへやにはいってはいけません", "このへやにははいってはいけません"])),
+        also(s("{店|みせ}の{前|まえ}に{車|くるま}を{止|と}めてはいけません。", "みせのまえにくるまをとめてはいけません", "You must not park your car in front of the shop."), ban(["みせのまえにくるまをとめてはいけません", "くるまをみせのまえにとめてはいけません"])),
+        also(s("ここで{電話|でんわ}してはいけません。", "ここででんわしてはいけません", "You must not phone here."), ban(["ここででんわしてはいけません", "ここででんわをしてはいけません", "ここででんわをかけてはいけません", "ここではでんわしてはいけません"])),
+        also(s("{図書館|としょかん}では{静|しず}かにしてください。", "としょかんではしずかにしてください", "Please be quiet in the library."), ["としょかんでしずかにしてください", "としょかんのなかではしずかにしてください"])],
+      particles: [
+        { before: "ここでたばこをすって", after: "いけません。", en: "You must not smoke here.", target: "は", options: ["は", "も", "を", "が"],
+          wrong: { "も": "ても begins a permission: すってもいいです. A ban takes ては.", "を": "を marks what a verb acts on, and たばこ already has it.", "が": "が can't follow the て-form here. A ban takes ては." } },
+        { before: "この{部屋|へや}", after: "{入|はい}ってはいけません。", en: "You must not go into this room.", target: "に", options: ["に", "を", "で", "が"],
+          wrong: { "を": "English enters a room, but in Japanese you go IN TO it, so に. を is for the place you leave: 部屋を出ます.", "で": "で is where you do something. The place you end up in takes に.", "が": "が would forbid the room itself to go in." } }],
+      conj: [form(SUU, "te", "smoke"), form(HAIRU, "te", "go in", "{入|はい}る"), form(TOMERU, "te", "stop, park", "{止|と}める"), form(HASHIRU, "te", "run", "{走|はし}る"), form(KARIRU, "te", "borrow", "{借|か}りる"), form(KAESU, "te", "give back", "{返|かえ}す")],
+      builds: [build("You must not go into this room.", ["この", "{部屋|へや}に", "{入|はい}っては", "いけません"], { lastWhy: "いけません, the ban, closes the sentence.", before: [["a", "b", "この goes straight before its noun."], ["b", "c", "The place comes before the verb."]] }),
+        build("You must not smoke here.", ["ここで", "たばこを", "すっては", "いけません"], { lastWhy: "いけません, the ban, closes the sentence.", before: [["a", "c", "The place comes before the verb."], ["b", "c", "What you smoke comes before the verb."]] })]
+    }),
+    gram("kariru-kaesu", "〜に借ります・〜に返します", "borrow from, give back to", {
+      note: "The person takes に both ways: ともだちに借ります, ともだちに返します. For borrowing, から is right too. A library or a shop you borrow from is a place: で.",
+      says: [me(s("ともだちにまんがを{借|か}りました。", "ともだちにまんがをかりました", "I borrowed a manga from a friend."), ["ともだちからまんがをかりました", "まんがをともだちにかりました", "まんがをともだちからかりました"]),
+        me(s("{図書館|としょかん}で{本|ほん}を{借|か}ります。", "としょかんでほんをかります", "I'll borrow some books from the library."), ["としょかんからほんをかります", "ほんをとしょかんでかります"]),
+        also(s("あした{先生|せんせい}にその{本|ほん}を{返|かえ}してください。", "あしたせんせいにそのほんをかえしてください", "Please give that book (near you) back to the teacher tomorrow."), ways(["あした", "せんせいに", "そのほんを"], "かえしてください").concat(["そのほんはあしたせんせいにかえしてください"])),
+        now(s("まだお{金|かね}を{返|かえ}していません。", "まだおかねをかえしていません", "I haven't paid the money back yet."), ["おかねをまだかえしていません", "おかねはまだかえしていません", "まだおかねはかえしていません"])],
+      particles: [
+        { before: "ともだち", after: "まんがを{借|か}りました。", en: "I borrowed a manga from a friend.", target: "に", options: ["に", "から", "を", "で"],
+          accept: { "から": "Just as right: “from a friend”. に is the shorter, everyday choice." },
+          wrong: { "を": "を marks what you borrow, and まんが already has it.", "で": "で is for a place: 図書館で借ります. A person takes に or から." } },
+        { before: "{先生|せんせい}", after: "{本|ほん}を{返|かえ}してください。", en: "Please give the book back to the teacher.", target: "に", options: ["に", "から", "を", "で"],
+          wrong: { "から": "から is where it comes from. The book is going TO the teacher, so に.", "を": "を marks what you give back, and 本 already has it.", "で": "で marks a place or a means. The person who gets it back takes に." } }],
+      builds: [build("I borrowed a manga from a friend.", ["ともだちに", "まんがを", "{借|か}りました"], { lastWhy: "The verb, 借りました, comes last." }),
+        build("I haven't paid the money back yet.", ["お{金|かね}は", "まだ", "{返|かえ}していません"], { lastWhy: "The verb, 返していません, comes last." })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F6 = [
     lesson("6.1", "Please eat", "Make the て-form of group 2 verbs, する and 来る, and ask someone to do something with てください.",
@@ -315,7 +398,9 @@
     lesson("6.3", "And then", "Join actions in order with て, say what comes after what with てから and それから, and get on and off a bus.",
       L63, ["w:顔", "w:洗う", "w:着る", "w:出る", "w:乗る", "w:それから"]),
     lesson("6.4", "What are you doing?", "Say what is happening now, what is still going on and what hasn't happened yet, and where you live, all with ています.",
-      L64, ["w:走る", "w:働く", "w:住む", "w:知る", "w:ねむい", "w:おなか"])
+      L64, ["w:走る", "w:働く", "w:住む", "w:知る", "w:ねむい", "w:おなか"]),
+    lesson("6.5", "May I?", "Ask whether you may do something, say yes or gently no, and understand a rule that says you must not.",
+      L65, ["w:入る", "w:止める", "w:借りる", "w:返す", "w:大丈夫", "w:静かに"])
   ];
   J.addUnit("s1", { id: "F6", name: "The て-form", lessons: F6, checkpoint: "cp-F6",
     can: { R: "Read a request, a rule, a set of directions and a short recipe.", L: "Follow directions and instructions step by step, and catch what someone is doing now.",
