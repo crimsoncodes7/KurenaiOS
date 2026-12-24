@@ -343,5 +343,113 @@
       } }
   });
 
+  /* ================= P1.21 How much should you give? ================= */
+  C({ id: "demandingness", name: "Demandingness", lesson: "P1.21", gist: "The worry that a moral theory asks for more than anyone could owe.",
+    keyPoints: ["It objects that a theory asks for too much of your time, money or life", "The pond principle can be used again and again, so the cost keeps growing", "Some limit it with a fair share, others by letting you give your own life extra weight", "The reply: \"it's hard\" doesn't show that it's false", "It is about what is owed, not about what would be admirable"],
+    cards: [["What is the demandingness objection?", "A theory that asks for so much, again and again, must be wrong about what we owe."],
+      ["What does a fair-share view say about how much you should give?", "Give what would be enough if everyone did their part. You needn't make up for the people who don't."],
+      ["Why isn't \"that would be very hard\" enough to refute a duty?", "Being hard and being false are different things. You also need a reason to think that morality leaves room for your own life."]],
+    links: [{ to: "acts-and-omissions", type: "depends partly on" }, { to: "consequentialism", type: "is a complaint about" }, { to: "integrity-objection", type: "is close to" }, { to: "care-ethics", type: "is answered in one way by" }] });
+  C({ id: "acts-and-omissions", name: "Acts and omissions", lesson: "P1.21", gist: "Doing harm, or letting it happen: is one worse than the other?",
+    keyPoints: ["An act does the harm; an omission lets it happen", "Many people think that doing harm is worse than letting the same harm happen", "In real cases other things differ too: what you meant, how sure it was, what helping would cost", "To test it, compare two cases that are alike in everything else", "Even if it is worse to do harm, letting it happen can still be very wrong"],
+    cards: [["What is the difference between an act and an omission?", "With an act you bring the harm about. With an omission you let it happen when you could have stopped it."],
+      ["How can you test whether doing harm is worse than letting it happen?", "Compare two cases that match in everything else: the same aim, the same knowledge, the same harm, the same cost to you."],
+      ["If doing harm is worse than allowing it, does that excuse standing by?", "No. It could still be very wrong to stand by. \"Not as bad as\" doesn't mean \"all right\"."]],
+    links: [{ to: "demandingness", type: "helps to limit" }, { to: "rights-as-limits", type: "lies behind" }, { to: "consequentialism", type: "is denied by" }, { to: "argument-by-analogy", type: "is tested by" }] });
+  R("demandingness", {
+    explain: { q: "Explain to a friend why some people think that Singer's principle asks too much, and how somebody could defend it." } });
+  R("acts-and-omissions", {
+    explain: { q: "Explain to a friend the difference between doing harm and letting it happen, and how you could test whether it matters." },
+    evaluate: judge("A shop gives Lena £20 too much in change. She notices, and says nothing. Her friend Max takes £20 out of the same shop's till. \"We're both £20 up, and they're £20 down,\" says Max. \"So you're no better than me.\"",
+      "Is Max right?",
+      "Takes a side, and says whether taking and keeping quiet are different here",
+      "Gives the best point for the other side",
+      "Changes one detail so that your answer would change too") });
+  L({ id: "P1.21", n: 4, unit: "P1.U3", title: "How much should you give?", kind: "contested",
+    can: "Follow Singer from the pond to the other side of the world, and say where you would stop, and why.",
+    concepts: ["demandingness", "acts-and-omissions"], main: "demandingness", sittings: [2],
+    prompt: { q: "How much does a person who has plenty owe to strangers in serious need?", options: ["Keep giving until it costs something that matters nearly as much", "A fair share: what would be enough if everyone gave", "Something real, but your own life may come first", "Nothing is owed: giving is kind, and not a duty"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "\"A small child is stuck in a shallow pond, and there's no one else about,\" says Kurenai. \"You're wearing new shoes.\" \"I go in,\" says Ren. \"Obviously.\" \"The shoes cost £60.\" \"Who cares about shoes?\" \"Good. Now, there's a child a long way off, whom £60 would help just as much.\" Ren looks down at his shoes." },
+        { vote: { q: "Is it as wrong to do nothing about the child far away?", options: ["Yes: far away is only far away", "No: the pond is different", "It's wrong, but not as wrong"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Singer's argument" },
+        { p: "Peter Singer used a pond like this one in 1972. Written out, his argument looks like this." },
+        { std: { premises: ["If you can stop something bad from happening without giving up anything that matters nearly as much, you ought to.", "Hunger, and illness that could be prevented, are very bad.", "Many of us could stop some of it, by giving up things that matter far less."], conclusion: "We ought to give. It isn't a kind extra, and it is wrong not to." } },
+        { list: ["Look at what is missing. It says nothing about how near the child is, or how many others could help.", "It is strong. It goes on asking until giving more would cost you something that matters nearly as much.", "Singer offers a weaker version too: give until it costs you something that matters morally at all. Even that would change a great many lives."] },
+        { h: "Doing and letting happen" },
+        { p: "\"I didn't put her in the pond.\" Quite true. You would only be letting something happen. Many people feel that doing harm is worse than failing to stop it. Is it? To find out, keep everything else the same:" },
+        { list: ["Act: Ravi hides his rival's running shoes, so that he will win the race.", "Omission: Ravi sees a cleaner about to throw them away by mistake. He says nothing, so that he will win the race."] },
+        { p: "It is the same aim, the same missing shoes and the same race. If the two seem equally bad to you, then the bare difference between doing and letting may weigh very little. James Rachels (1975) argued with a pair of this kind." },
+        { concepts: ["demandingness", "acts-and-omissions"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Is the pond like the world?" },
+        { p: "Singer's argument is an analogy as well. So attack it as you have learned to: find a difference, and then ask whether it matters." },
+        { table: { head: ["In the pond…", "Far away…", "Does it matter?"], rows: [["She is in front of you", "You will never meet him", "It changes how you feel. Does it change what he needs?"], ["You are the only one there", "Millions could help", "If ten people stood round the pond doing nothing, might you leave too?"], ["You can see that it works", "You must trust somebody else to do it", "A real difference. It is a question of fact, and you can look into it"], ["It happens once", "It never stops", "This is the one that bites"]] } },
+        { h: "A pond every week" },
+        { p: "Suppose that there is a pond on your way every Monday, and a £60 pair of shoes each time. That comes to £3,120 in a year. When may you walk past? If your answer is \"never\", you have accepted Singer's strong principle. If it is \"at some point\", you need to say what the point is." },
+        { h: "What people feel" },
+        { evidence: { tag: "robust", t: "Doing seems worse than letting", body: "A review put 21 samples together. On average, people judged harm done by an act as worse than the same harm let happen. How large the gap is stays unsure, since different checks for missing studies disagreed. The review tells you what people judge, and not whether they should.", src: "Yeung, Yay & Feldman 2022" } },
+        { evidence: { tag: "failed", t: "One face or a million?", body: "A well-known study found that people gave more to one named child than to a cause described in numbers. A later test, with its plan fixed beforehand and made-up gifts in place of real ones, found no such effect. So don't lean on \"we only care when there's a face\" as if it were settled.", src: "Small, Loewenstein & Slovic 2007; Maier, Wong & Feldman 2023" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case that it asks too much" },
+        { list: ["Follow the principle, and there is always one more pond. Your music, your friends and your spare evenings all have to go.", "Susan Wolf (1982) pictures somebody who is as good as can be in every hour of the day. She isn't sure that we should want to be that person, or to have him for a friend.", "Samuel Scheffler (1982) thinks that you may give your own life and plans extra weight. You may do the best thing. You needn't always.", "Liam Murphy (2000) asks for a fair share. Why should I do more because others do less?"] },
+        { h: "The best case for Singer" },
+        { list: ["\"It's hard\" isn't the same as \"it's false\". Ending slavery cost the slave owners a great deal, and it was still owed.", "Who is asking too much? Think of what doing nothing asks of the child.", "Fair shares sound fine until somebody else walks off. There are two children in the pond, and the other passer-by has gone home. You have done your half. Do you leave?"] },
+        { h: "And in between" },
+        { p: "Perhaps you owe a good deal, but not everything. That is the view that most people live by. The work is in saying how much, for a reason that isn't simply \"what I give now\"." },
+        { callout: { t: "This isn't about your pocket money", body: "The question is what is owed by somebody who has plenty. You may not be that person now. It isn't advice about money, either. Time and attention can be given too, and the same puzzle comes with them." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What is the pond doing in Singer's argument?", options: ["It is a clear case, from which he argues to a less clear one", "It shows that most people would refuse to help a stranger", "It shows that one child near you matters more than one far off"], a: 0,
+        why: ["We all agree about the pond. He then says that distance changes nothing that matters.", "It relies on the opposite. Nearly everybody says that they would go in.", "That is what he argues against."] },
+      { q: "\"Even if you gave a lot, Singer's principle could ask for more next week.\" Which objection is this?", options: ["That giving rarely does any good", "That distance matters", "That it is too demanding"], a: 2,
+        why: ["That would be a point about facts. This one grants that the giving works.", "Nothing here is about near and far.", "The principle can be used again each time, and it sets no limit of its own until the cost is very high."] },
+      { q: "Apply · Ten neighbours agree to clear an old man's path of snow. Only Bo and Tess turn up. Bo clears one tenth of it and goes home. \"That was my part.\" Whose view is he using?", options: ["Singer's: help until the cost gets close to the good", "Murphy's: do what would be enough if all did theirs", "Wolf's: don't try to be as good as anyone could be"], a: 1, apply: true, concept: "demandingness",
+        why: ["Singer would ask what another ten minutes would cost Bo, and what they would do for the old man.", "He did a fair share, and doesn't think that he must make up for the eight who stayed at home. Does it satisfy you?", "Wolf's worry is about a whole life given up to being good. This is ten minutes with a shovel."] },
+      { q: "Apply · Ada sees Jon about to sit on wet paint, and says nothing. Bea told him that it was dry. Both of them wanted his coat to be ruined. Who thinks that the two are equally bad?", options: ["Someone who thinks that breaking trust adds a wrong of its own", "Someone who thinks that letting is as bad as doing", "Someone who thinks that doing harm is always worse"], a: 1, apply: true, concept: "acts-and-omissions",
+        why: ["For him Bea did something more: she lied to him.", "They had the same aim, and the coat is ruined either way. One acted and one kept quiet, and on this view that alone makes no difference.", "For her, Bea is worse, because she brought it about."] },
+      { q: "Why does Ravi want to win the race in both of the stories about the shoes?", options: ["So that only the act and the omission differ", "So that we can see he is a bad sort of person", "So that the race seems worth the trouble to him"], a: 0,
+        why: ["If the aim changed as well, you couldn't tell which difference was moving your verdict.", "He is, but that isn't what the pair is for.", "The story doesn't need that. The two cases have to match."] }
+    ],
+    stories: "Give a decent character one more request, and then another. Don't make any of them unreasonable. The reader should be able to feel the exact page on which she stops opening the door.",
+    ref: "Singer (1972): if you can stop something bad without giving up anything nearly as important, you ought to. Distance and other people don't change that. Too demanding? Your own life may get extra weight (Scheffler); a fair share is enough (Murphy). Doing or letting: test it with matched cases.",
+    dialogue: { id: "P1.21", title: "The second pond", start: "a",
+      nodes: {
+        a: q("ren", "serious", "All right, I go into the pond. Everyone does. But I'm not a bad person for buying a sandwich while somebody far away is hungry. Am I?", [
+          c("No. You didn't make them hungry.", ["make", "didnt"], "b1", "You said that he hadn't caused the harm."),
+          c("Singer would say it's wrong.", ["singer", "wrong"], "b2", "You put Singer's answer to him."),
+          c("The sandwich is fine. The tenth coat isn't.", ["sandwich", "coat", "tenth"], "b3", "You looked for a line between a sandwich and a tenth coat.")],
+          c("", [], "b1", "You answered Ren's worry in your own way.")),
+        b1: q("kurenai", "curious", "He didn't put the child in the pond, either.", [
+          c("True. So that can't be the difference.", ["true", "cant", "difference"], "c", "You saw that he hadn't caused the pond either."),
+          c("At the pond he's the only one who can help.", ["only", "help", "can"], "c", "You said that at the pond there is nobody else.")],
+          c("", [], "c", "You compared causing harm with not stopping it.")),
+        b2: q("ren", "sceptical", "So I skip lunch. And then dinner?", [
+          c("No. You need to eat in order to help.", ["need", "eat"], "c", "You said that Singer's sum has to keep the helper on his feet."),
+          c("That's where I stop following him.", ["stop", "follow"], "c", "You left Singer at the point where it takes your dinner.")],
+          c("", [], "c", "You asked how far Singer would go.")),
+        b3: q("kurenai", "thinking", "And the second coat? The fourth?", [
+          c("The line is blurred, but it's there.", ["blur", "line"], "c", "You said that a blurred line is still a line."),
+          c("I'd rather ask what a fair share is.", ["fair", "share"], "c", "You changed the question to what a fair share would be.")],
+          c("", [], "c", "You tried to say where the line falls.")),
+        c: q("kurenai", "thinking", "Two children in the pond now, and two of you on the bank. You bring one out. The other person walks away. Is your part done?", [
+          c("No. I go back in.", ["back", "go"], "e1", "You went back in for the second child."),
+          c("I go back, but he has wronged me too.", ["wronged", "me too", "he has"], "e2", "You went back in, and said that he had wronged you as well."),
+          c("Yes, and the blame is his.", ["blame", "his"], "e3", "You held that your share was done.")],
+          c("", [], "e1", "You thought about the other person on the bank.")),
+        e1: end("kurenai", "pleased", "Then \"a fair share\" wasn't your limit after all. Something else is. What is it? That's the hard part of this lesson, and you've found it."),
+        e2: end("ren", "conceding", "Yes. That's it. I'd go back in, and I'd be furious. Both of those can be true."),
+        e3: end("kurenai", "thinking", "It holds together, I'll grant you that. But say it again while you are looking at the pond. If it still sounds right, you have your view.")
+      } }
+  });
+
   M.spine();
 })();
