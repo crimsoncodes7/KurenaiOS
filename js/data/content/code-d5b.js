@@ -1330,4 +1330,385 @@ await server.StartAsync();                                            // server.
       } }
   } });
 
+  /* ================================================================
+     D5.8 Interface tests, and tests that flake
+     ================================================================ */
+  K.add({ concepts: {
+    "window-tests": { name: "Driving a window", lesson: "D5.8", about: "headless input, a stand-in that answers on command, waiting for the result and not for a time" },
+    "flaky-tests": { name: "Tests that flake", lesson: "D5.8", about: "the causes, how to make one fail on purpose, and why a retry is not a cure" }
+  } });
+
+  lesson("D5.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A search box asks for results at every key. Type *d*, then *du*: the list shows what fits *du*.",
+        "Its test is green. An hour later it is red. You run it again, and it is green. Nobody touched anything.",
+        "A test that passes and fails on the same code is called **flaky**. People learn to press *run again*, and soon they do it for real bugs too."
+      ] },
+      txt("the same hundred runs of one test, three times, on an Apple M4 Mac; your numbers will differ", "Failed!  - Failed:     4, Passed:    96, Skipped:     0, Total:   100\nFailed!  - Failed:     9, Passed:    91, Skipped:     0, Total:   100\nFailed!  - Failed:     6, Passed:    94, Skipped:     0, Total:   100"),
+      { ul: [
+        "Interface tests flake more than most, because windows, timers and answers from far away all move at their own speed.",
+        "T2.11 drove a window with no screen. This lesson drives one that **waits for something**, and then hunts the flake. It turns out to be a bug that real users meet."
+      ] },
+      page("Core idea"),
+      sh("the app and its tests (the templates are from T2.1)", "dotnet new avalonia.app -o Finder\nfor p in Avalonia Avalonia.Desktop Avalonia.Themes.Fluent Avalonia.Fonts.Inter; do dotnet add Finder package $p --version 12.2.2; done\ndotnet add Finder package CommunityToolkit.Mvvm --version 8.4.2\ndotnet new xunit -o Finder.Tests\ndotnet add Finder.Tests reference Finder\ndotnet remove Finder.Tests package xunit\ndotnet add Finder.Tests package xunit.v3 --version 3.2.2\ndotnet add Finder.Tests package Avalonia.Headless.XUnit --version 12.2.2"),
+      "Name the version of `xunit.v3`. Avalonia.Headless.XUnit 12.2.2 asks for 3.2.2 or later, and **below 4.0**.",
+      cs("Finder/FinderViewModel.cs: it looks right", C`using System.Collections.Generic;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace Finder;
+
+public interface ISearch { Task<IReadOnlyList<string>> FindAsync(string text); }
+
+public partial class FinderViewModel(ISearch search) : ObservableObject
+{
+    [ObservableProperty] public partial string Text { get; set; } = "";
+    [ObservableProperty] public partial IReadOnlyList<string> Found { get; set; } = [];
+    [ObservableProperty] public partial bool Busy { get; set; }
+
+    partial void OnTextChanged(string value) => _ = FindAsync(value);     // runs at every key
+
+    private async Task FindAsync(string text)
+    {
+        Busy = true;
+        Found = await search.FindAsync(text);
+        Busy = false;
+    }
+}`),
+      { code: { lang: "xaml", cap: "Finder/MainWindow.axaml", src: C`<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Finder"
+        x:Class="Finder.MainWindow" x:DataType="vm:FinderViewModel"
+        Title="Finder" Width="400" Height="300">
+    <DockPanel Margin="12">
+        <TextBox x:Name="Query" DockPanel.Dock="Top" Text="{Binding Text}" />
+        <TextBlock x:Name="Waiting" DockPanel.Dock="Top" Text="Looking…" IsVisible="{Binding Busy}" />
+        <ListBox x:Name="Found" ItemsSource="{Binding Found}" />
+    </DockPanel>
+</Window>` } },
+      cs("Finder.Tests/TestApp.cs: the app with no screen (T2.11)", C`using Avalonia;
+using Avalonia.Headless;
+
+[assembly: AvaloniaTestApplication(typeof(Finder.Tests.TestApp))]
+
+namespace Finder.Tests;
+
+public static class TestApp
+{
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+}`),
+      cs("Finder.Tests/FinderTests.cs: the test holds the answers in its hand", C`using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+
+namespace Finder.Tests;
+
+/// <summary>A search that answers when the test says so, and not before.</summary>
+public class HeldSearch : ISearch
+{
+    private readonly Dictionary<string, TaskCompletionSource<IReadOnlyList<string>>> _asked = [];
+
+    public Task<IReadOnlyList<string>> FindAsync(string text) => (_asked[text] = new()).Task;
+
+    public void Answer(string text, params string[] found)
+    {
+        _asked[text].SetResult(found);
+        Dispatcher.UIThread.RunJobs();                    // let the window catch up
+    }
+}
+
+public class FinderTests
+{
+    private readonly HeldSearch _search = new();
+    private readonly MainWindow _window;
+
+    public FinderTests()
+    {
+        _window = new MainWindow { DataContext = new FinderViewModel(_search) };
+        _window.Show();
+        Query.Focus();
+    }
+
+    private TextBox Query => _window.FindControl<TextBox>("Query")!;
+    private TextBlock Waiting => _window.FindControl<TextBlock>("Waiting")!;
+    private IEnumerable<string> Found => _window.FindControl<ListBox>("Found")!.Items.Cast<string>();
+
+    private void Type(string text)
+    {
+        _window.KeyTextInput(text);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void It_says_that_it_is_looking_until_the_answer_comes()
+    {
+        Type("d");
+        Assert.True(Waiting.IsVisible);
+
+        _search.Answer("d", "Dune", "Dracula");
+
+        Assert.False(Waiting.IsVisible);
+        Assert.Equal(["Dune", "Dracula"], Found);
+    }
+
+    [AvaloniaFact]
+    public void The_last_thing_typed_wins_however_late_the_first_answer_is()
+    {
+        Type("d");
+        Type("u");                                        // the box now says "du"
+
+        _search.Answer("du", "Dune");
+        _search.Answer("d", "Dune", "Dracula");           // the slow one, at last
+
+        Assert.Equal(["Dune"], Found);
+    }
+}`),
+      txt("the second test is red, every single time", "Assert.Equal() Failure: Collections differ\nExpected: <generated>                     [\"Dune\"]\nActual:   CastICollectionIterator<string> [\"Dune\", \"Dracula\"]\n                                                   ↑ (pos 1)"),
+      { ul: [
+        "`HeldSearch` gives out a task that is not finished. A `TaskCompletionSource` is the other end of that task: `SetResult` finishes it, when **the test** decides (D2.2).",
+        "So the test can put the answers in the unlucky order. A fault that came one time in twenty now comes every time.",
+        "Here is the bug: the answer for *d* arrives last, and wipes out the answer for *du*. The box says one thing and the list another."
+      ] },
+      cs("the cure: an old answer is dropped", C`private int _latest;
+
+private async Task FindAsync(string text)
+{
+    int mine = ++_latest;
+    Busy = true;
+    IReadOnlyList<string> found = await search.FindAsync(text);
+    if (mine != _latest) return;                      // somebody typed on: this answer is old
+    Found = found;
+    Busy = false;
+}`),
+      sh("and the flaky one too, a hundred times over", "dotnet test Finder.Tests\n# Passed!  - Failed:     0, Passed:   102, Skipped:     0, Total:   102"),
+      page("Rules"),
+      { fig: { w: 560, h: 170, items: [
+        { text: [60, 40], t: "typed d", c: "accent2" }, { line: [[110, 40], [520, 40]], c: "accent2", w: 3 }, { text: [470, 58], t: "answer for d", c: "accent2" },
+        { text: [175, 90], t: "typed du", c: "accent3" }, { line: [[225, 90], [360, 90]], c: "accent3", w: 3 }, { text: [330, 108], t: "answer for du", c: "accent3" },
+        { line: [[360, 22], [360, 128]], c: "good", w: 1.5 }, { line: [[520, 22], [520, 128]], c: "bad", w: 1.5 },
+        { text: [360, 146], t: "right", c: "good" }, { text: [515, 146], t: "wrong again", c: "bad" }
+      ], cap: "Two questions are out at once. Nothing says that the first answer comes first." } },
+      { table: { head: ["Where flakes come from", "Example", "Take it away by"], rows: [
+        ["**waiting for a time**", "`await Task.Delay(40)`, then assert", "waiting for the result, or holding it (above)"],
+        ["**the clock**", "a test at midnight, on 29 February", "`FakeTimeProvider` (T2.13)"],
+        ["**shared things**", "one file, one static list, one database", "each test makes its own (D5.7)"],
+        ["**order**", "it needs another test to have run first", "the same"],
+        ["**chance**", "`Random`, a new `Guid`, `GetHashCode` of a string", "a seed that is printed (D5.2); an `OrderBy`"],
+        ["**the machine**", "the culture, the time zone, the path, the network", "say it in the test; swap the network (D5.6)"]
+      ] } },
+      { ul: [
+        "A flaky test is telling you one of two things: the **test** guesses, or the **program** has a race. Find out which before you touch it.",
+        "In a window test, do what a person does (type, press, click), then `Dispatcher.UIThread.RunJobs()`, then look at what a person sees."
+      ] },
+      page("Variations"),
+      { h: "Make it fail: repeat it" },
+      cs("one test, a hundred times, in one run", C`public class SlowSearch : ISearch
+{
+    public async Task<IReadOnlyList<string>> FindAsync(string text)
+    {
+        await Task.Delay(Random.Shared.Next(1, 25));
+        return text == "d" ? ["Dune", "Dracula"] : ["Dune"];
+    }
+}
+
+public static IEnumerable<object[]> Hundred => Enumerable.Range(1, 100).Select(n => new object[] { n });
+
+[Theory, MemberData(nameof(Hundred))]
+public async Task The_last_thing_typed_wins(int run)
+{
+    _ = run;
+    var finder = new FinderViewModel(new SlowSearch());
+    finder.Text = "d";
+    await Task.Delay(15);                             // the user types on
+    finder.Text = "du";
+    await Task.Delay(40);                             // long enough… surely
+    Assert.Equal(["Dune"], finder.Found);
+}`),
+      sh("or repeat the whole run until it breaks (zsh or bash)", "for i in {1..50}; do dotnet test Finder.Tests --no-build --filter FinderTests || break; done"),
+      { ul: [
+        "In Rider: select the tests in the Unit Tests window, then **Tests | Run Selected Tests Until Failure**.",
+        "Repeating **finds** a flake. It does not explain it. Once you have a guess, write the test that forces that order, as `HeldSearch` does."
+      ] },
+      { h: "How many greens are enough?" },
+      { table: { head: ["A test that fails 1 time in 10", "Chance that it is all green anyway"], rows: [
+        ["10 runs", "35%"], ["20 runs", "12%"], ["50 runs", "0.5%"]
+      ] } },
+      "Each run is green with a chance of 0.9, so ten in a row have 0.9 × 0.9 × …, ten times over: 0.35. Ten greens after a \"fix\" prove very little. A test that forces the order proves it in one.",
+      { h: "When you cannot hold the answer" },
+      cs("ask again and again, with a limit", C`static async Task UntilAsync(Func<bool> ready)
+{
+    var clock = Stopwatch.StartNew();
+    while (!ready())
+    {
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), "still not ready after 5 seconds");
+        await Task.Delay(10);                         // let other work run, then look again
+        Dispatcher.UIThread.RunJobs();
+    }
+}
+
+window.KeyTextInput("d");
+await UntilAsync(() => window.FindControl<ListBox>("Found")!.ItemCount == 2);`),
+      { ul: [
+        "It goes on the moment the result is there, so the usual run is quick. The five seconds matter only when something is broken.",
+        "Compare `Task.Delay(40)`: too short on a busy machine, and wasted time on a quick one."
+      ] },
+      { h: "A clock read twice" },
+      cs("a clock that moves one second at each reading makes the rare moment certain", C`using Microsoft.Extensions.Time.Testing;
+
+// each time the clock is read, it moves on by one second
+var clock = new FakeTimeProvider(new DateTimeOffset(2026, 5, 2, 23, 59, 59, TimeSpan.Zero))
+{
+    AutoAdvanceAmount = TimeSpan.FromSeconds(1)
+};
+Console.WriteLine(Label(clock));
+
+static string Label(TimeProvider clock)
+{
+    string day = clock.GetUtcNow().ToString("yyyy-MM-dd");          // read once…
+    string time = clock.GetUtcNow().ToString("HH:mm");              // …and again
+    return $"{day} {time}";
+}`),
+      txt("what it prints: a whole day early", "2026-05-02 00:00"),
+      "With a real clock this fails for an instant each night. Read the clock **once**, keep it in a variable, and use that. (`FakeTimeProvider` is in the package Microsoft.Extensions.TimeProvider.Testing, 10.11.1.)",
+      { h: "A machine that writes numbers another way" },
+      cs("the same line, on a British and on a German computer", C`using System.Globalization;
+
+foreach (string name in new[] { "en-GB", "de-DE" })
+{
+    CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
+    Console.WriteLine($"{name}: {2.5m} or {2.5m.ToString(CultureInfo.InvariantCulture)}");
+}`),
+      txt("what it prints", "en-GB: 2.5 or 2.5\nde-DE: 2,5 or 2.5"),
+      "*Works on my machine* is a flake as well: it only changes when the machine does. Set the culture in the test, or format with `InvariantCulture` when the text is for a program.",
+      page("Under the hood"),
+      { ul: [
+        "`[AvaloniaFact]` runs the test on the headless app's **UI thread**, the constructor of the class included. That is why the test may touch controls directly.",
+        "`KeyTextInput` sends a real input event to the focused control. The text goes through the box, then the binding, then the view model.",
+        "Bindings, layout and the lines after an `await` are **jobs in a queue** on that thread. While your test runs, nobody works through the queue. `RunJobs()` does all that is waiting, and returns.",
+        "xUnit runs the tests of **one class** one after another, and **different classes at the same time**. Two classes that write one file are a race that you did not mean to start."
+      ] },
+      page("Pitfalls"),
+      { h: "Retrying until it is green" },
+      "Some tools can run a red test again and report only the last try. For the search box that would have hidden a real bug. If a flake must wait, **take the test out in plain sight**: `[Fact(Skip = \"flaky: #214\")]`, with a task to repair it, and a date.",
+      { h: "A longer delay" },
+      "`Delay(40)` becomes `Delay(400)`. For the search box it changes nothing: the wrong answer is still the last to arrive. Where a slow answer **was** the cause, the red now comes less often, so it is harder to find, and every run is slower.",
+      { h: "Looking for something that was never drawn" },
+      cs("a thousand books in the list; how many rows exist?", "var list = window.FindControl<ListBox>(\"Found\")!;\nint items = list.ItemCount;\nint drawn = list.GetVisualDescendants().OfType<ListBoxItem>().Count();"),
+      txt("in this small window", "1000 items, 7 drawn"),
+      "A list makes controls only for the rows you can see. Check the **items**, or call `list.ScrollIntoView(999)` and then `RunJobs()`, before you look for row 999.",
+      { h: "An answer that never comes" },
+      { ul: [
+        "`_ = FindAsync(value);` starts work and forgets it. If the search **throws**, nobody hears of it (11.8).",
+        "In the window, *Looking…* then stays for ever. No test above asks about it. Give `HeldSearch` a `Fail(text)` that calls `SetException`, and see it red."
+      ] },
+      { h: "Turning everything off to make it pass" },
+      cs("no two classes at the same time, in the whole project", "[assembly: CollectionBehavior(DisableTestParallelization = true)]"),
+      "A good **question**: does the flake stop? Then two classes share something. A poor **answer**: the shared thing is still there, and every run is slower.",
+      page("Choosing"),
+      { table: { head: ["You want to know", "Test", "Because"], rows: [
+        ["a rule of the view model", "`[Fact]`, no window", "quick, and it says where (T2.11)"],
+        ["that a key or a button reaches it", "`[AvaloniaFact]`", "bindings and focus are real"],
+        ["what happens when answers come late or out of order", "either, with a held answer", "you choose the order"],
+        ["how it looks", "your eyes, or a picture to compare", "fonts and edges differ between machines"],
+        ["that the installed program starts", "one end-to-end check (T2.22)", "headless has no screen, no menus and no files of the system"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** T2.11 the headless kit; T2.13 async view models and `FakeTimeProvider`; D2.2 what `await` does; D2.3 races, step by step; D5.1 tests that share something; D5.7 a database each.",
+        "**Next:** D5.9 is for the bug that you can repeat but not explain.",
+        "**The project:** no test in *Test the Lending Library's API* may flake."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "No `Task.Delay` and no `Thread.Sleep` in a test, except inside one waiting helper with a limit.",
+        "A red test that turns green by itself is written down the first time, not the tenth.",
+        "Print what chance or the clock decided (a seed, a time) in the failure message. Then the red run can be repeated.",
+        "Find controls by name (`x:Name`), not by where they stand. Moving a button should not break a test."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Build Finder.** See the second test red, then add `_latest` and see it green.",
+        "**One more test:** type *d*, let the search fail, and expect *Looking…* to go away. Mend the view model with a `try` and a `finally`, and take care that an old answer does not end a new wait.",
+        "**Hunt:** take a test of your own that has ever failed for no reason. Name its row in the table of causes, then make it fail on purpose."
+      ] },
+      page("Quick reference"),
+      cs("the shapes", C`// hold the answer
+var answer = new TaskCompletionSource<string>();          // hand out answer.Task
+answer.SetResult("Dune");                                 // or SetException(…): now
+Dispatcher.UIThread.RunJobs();
+
+// drive the window
+window.Show();
+window.FindControl<TextBox>("Query")!.Focus();
+window.KeyTextInput("du");
+window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+Dispatcher.UIThread.RunJobs();
+
+// one clock reading, one culture
+DateTimeOffset now = clock.GetUtcNow();
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;`),
+      { ul: [
+        "Wait for a result, never for a time.",
+        "Repeat to find it; force the order to prove it.",
+        "A flake is a bug in the test or in the program. A retry mends neither."
+      ] },
+      { table: { head: ["It fails…", "Look at"], rows: [
+        ["one time in twenty, anywhere", "a delay, or two answers in a race"],
+        ["only when all tests run", "something shared between tests"],
+        ["only on the build server", "culture, time zone, paths, a slower machine"],
+        ["only at night, or at the month's end", "the clock"],
+        ["never, when you step through it", "a race: the debugger changes the timing (D5.9)"]
+      ] } }
+    ],
+    flashcards: [
+      ["What is a flaky test?", "One that both passes and fails on the same code. Either the test guesses, or the program has a race."],
+      ["Why is await Task.Delay(40) before an assert a bad wait?", "It guesses how long the work takes. A busy machine is slower, and a quick one waits for nothing."],
+      ["How do you make two async answers arrive in the order you choose?", "Hand out tasks from a TaskCompletionSource, and call SetResult on each when the test decides."],
+      ["In a headless window test, what does Dispatcher.UIThread.RunJobs() do?", "It works through everything waiting on the UI thread: bindings, layout, and the lines after an await."],
+      ["Name four causes of flaky tests.", "Waiting for a time, reading the real clock, sharing data or files, and chance. Order and the machine's settings are two more."],
+      ["A test fails one time in ten. How sure are you after ten green runs?", "Not very: it would do that about one time in three by luck, as 0.9 to the power 10 is 0.35."],
+      ["Which tests does xUnit run at the same time?", "Those in different classes. The tests of one class run one after another."],
+      ["What is wrong with retrying a flaky test until it passes?", "It hides the cause, and the cause may be a real race in the program."],
+      ["A list holds 1,000 items, but the test finds 7 rows. Why?", "The list makes controls only for the rows in view. Check the items, or scroll the row into view first."]
+    ],
+    quiz: [
+      { q: "A test fails about once in fifteen runs with `await Task.Delay(50)` before its assert. The best first step:", opts: ["raise the delay to 500", "hold the answer and force the unlucky order", "let the build server retry it three times", "delete it, as it is not reliable"], ans: 1, why: "Forcing the order shows whether the program has a race, and gives a test that never guesses." },
+      { q: "Two searches are out. The answer to the **older** one arrives last. What should the view model do?", opts: ["show it, as it is the newest answer", "show both lists, one after the other", "wait until both have come", "drop it, as a later search was started"], ans: 3, why: "The list must fit what the box says now, and the older answer does not." },
+      { q: "Tests pass one class at a time and fail when the whole project runs. The likely cause:", opts: ["the clock passed midnight", "a missing `RunJobs()`", "two classes use the same file", "a delay that is too long"], ans: 2, why: "Different classes run at the same time, so a shared file is a race between them." },
+      { q: "A label is made from `clock.GetUtcNow()` twice: once for the day, once for the time. When is it wrong?", opts: ["when midnight falls between the two readings", "every time, since the readings differ", "only on a computer set to German", "never, as both use UTC"], ans: 0, why: "The day comes from before midnight and the time from after it, so the label is a day out." },
+      { q: "After `window.KeyTextInput(\"d\")` the view model has the text, but the list on screen has not changed yet. What is missing?", opts: ["a second `window.Show()`", "a real screen", "`Dispatcher.UIThread.RunJobs()`", "a `[Fact]` in place of `[AvaloniaFact]`"], ans: 2, why: "Bindings and layout wait in the UI thread's queue until something works through it." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d5b-window": { title: "Drive a window", lesson: "D5.8", concepts: ["window-tests"], kind: "command",
+      vary: function (r) {
+        var p = pick(r, [["Query", "du"], ["Title", "Plans"], ["Email", "aya"]]), b = p[0], t = p[1];
+        var q = pick(r, [
+          ["Type the text " + t + " into the focused control of window, headless.", "window.KeyTextInput(\"" + t + "\");", ["^window\\.KeyTextInput\\(\"" + t + "\"\\);?$"]],
+          ["Write the line that works through everything waiting on Avalonia's UI thread.", "Dispatcher.UIThread.RunJobs();", ["^Dispatcher\\.UIThread\\.RunJobs\\(\\);?$"]],
+          ["Write the expression that finds the TextBox named " + b + " in window (it may be null).", "window.FindControl<TextBox>(\"" + b + "\")", ["^window\\.FindControl<TextBox>\\(\"" + b + "\"\\)!?;?$"]],
+          ["Which attribute marks a test that needs a window (no brackets needed)?", "AvaloniaFact", ["^\\[?AvaloniaFact\\]?$"]],
+          ["Which .NET class hands out a task that finishes when your test says so?", "TaskCompletionSource", ["^TaskCompletionSource(<\\w+>)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(t).join("something").split(b).join("a box")), params: [b, t], answer: q[1], accept: q[2], hint: "KeyTextInput · Dispatcher.UIThread · FindControl<T>(name) · its own kind of Fact · SetResult belongs to it." };
+      } },
+    "d5b-flaky": { title: "Why does it flake?", lesson: "D5.8", concepts: ["flaky-tests"], kind: "command",
+      vary: function (r) {
+        var n = pick(r, [30, 50, 80]), f = pick(r, ["bookings.json", "test.db", "log.txt"]);
+        var q = pick(r, [
+          ["A test does await Task.Delay(" + n + "), then asserts. Should it wait for a time, or for the result?", "the result", ["^(for )?(the |a )?result$"]],
+          ["Two test classes write to " + f + ". Does xUnit run different classes one by one, or at the same time?", "at the same time", ["^at the same time$"]],
+          ["Write the assembly attribute's setting that stops tests of different classes running together, with its value.", "DisableTestParallelization = true", ["^DisableTestParallelization ?= ?true$"]],
+          ["Which TimeProvider from Microsoft's testing package gives a test its own clock?", "FakeTimeProvider", ["^FakeTimeProvider$"]],
+          ["A test compares \"" + (n / 20) + "\" with a formatted number and fails on a German machine. Which culture gives the same text everywhere?", "InvariantCulture", ["^(CultureInfo\\.)?Invariant(Culture)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(f).join("one file").replace(/\d[\d.]*/g, "n").replace(", or for the result", "").replace(", or at the same time", "")), params: [n], answer: q[1], accept: q[2], ci: true, hint: "Never guess how long · one class in order, several together · Disable… · the fake clock · the culture that belongs to no country." };
+      } }
+  } });
+
 })();
