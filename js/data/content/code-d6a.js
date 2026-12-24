@@ -1311,7 +1311,7 @@ string Winner(Dictionary<string, int> totals)
       "**Create draft pull request** shows the work early and asks nobody to approve. It cannot be merged until you mark it as ready for review. Good for *am I on the right road?*",
       { h: "Guard main" },
       { ul: [
-        "**Settings → Branches** (or **Rules**): a rule for `main` can demand a pull request, an approval and green checks (D6.8), and it blocks forced pushes.",
+        "**Settings → Branches** (or **Rules**): a rule for `main` can demand a pull request, an approval and green checks (D6.8), and it blocks forced pushes. A rule under **Branches** lets the owner past, and that is you: tick *Do not allow bypassing the above settings*.",
         "Free accounts get this for **public** repositories; private ones need a paid plan. In a private one the rule is a promise you keep yourselves.",
         "A file `.github/pull_request_template.md` on `main` fills every new description with your questions: *What? Why? How did you try it? Closes #*"
       ] },
@@ -1339,7 +1339,7 @@ string Winner(Dictionary<string, int> totals)
       { h: "Two things in one" },
       "*Name the winner, and tidy the README, and update .NET.* If the third goes wrong, the revert takes the first with it. One branch, one reason.",
       { h: "Working on after a squash" },
-      "You keep committing to the branch that was squashed. The next pull request lists the old commits again, and conflicts with their own copy on `main`. After a merge start afresh: `git switch main`, `git pull`, `git switch -c next-thing`.",
+      "You keep committing to the branch that was squashed. The next pull request lists the old commits again, and if you touch the same lines it conflicts with their own copy on `main`. After a merge start afresh: `git switch main`, `git pull`, `git switch -c next-thing`.",
       { h: "The branch grows old" },
       { ul: [
         "`This branch has conflicts that must be resolved`: `main` moved. Merge `main` into your branch on your machine, settle it there, build, push (D6.2). Then the page is green again.",
