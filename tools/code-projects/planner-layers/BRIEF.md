@@ -28,7 +28,8 @@ Work in small moves: move one thing, build, run the tests, commit.
 - **Planner.Core** references no project. It holds, all public: the record
   `Topic`, the interface `ITopicRepository` and the class `StudyPlanner` (add,
   rate, what is next). It does not use the console, the disk, JSON or the
-  computer's date: `StudyPlanner` is given a repository and a `TimeProvider`.
+  computer's date: `StudyPlanner` is given a repository and a `TimeProvider`,
+  and today is the **local** day, as it was.
 - **Planner.Storage** references Planner.Core only. A public class in it
   implements `ITopicRepository` with the JSON file.
 - **Planner.Cli** references both. It reads lines and prints answers. It

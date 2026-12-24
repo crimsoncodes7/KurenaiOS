@@ -16,7 +16,9 @@ public class Milestone4 : IDisposable
 
     public Milestone4()
     {
-        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 5, 1, 12, 0, 0, TimeSpan.Zero));
+        // eight in the evening in Greenwich, already the next morning here
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 5, 1, 20, 0, 0, TimeSpan.Zero));
+        clock.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("here", TimeSpan.FromHours(9), "here", "here"));
         _provider = Wiring.Services(("Planner:DataFile", DataFile)).With(clock).Checked();
         _scope = _provider.CreateScope();
         _planner = _scope.ServiceProvider.GetRequiredService(Solution.PublicType("Planner.Core", "StudyPlanner"));
@@ -75,7 +77,7 @@ public class Milestone4 : IDisposable
     {
         await _planner.AddAsync("cs", "Big O", CancellationToken.None);
         dynamic rated = await _planner.RateAsync(1, 4, CancellationToken.None);
-        Assert.Equal(new DateOnly(2026, 5, 1), (DateOnly)rated.Value.LastStudied);
+        Assert.Equal(new DateOnly(2026, 5, 2), (DateOnly)rated.Value.LastStudied);
     }
 
     [Fact]

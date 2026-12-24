@@ -29,9 +29,10 @@ static class Solution
     /// <summary>The NuGet packages this project references.</summary>
     public static string[] Packages(string project) => Items(project, "PackageReference").Order(StringComparer.Ordinal).ToArray();
 
-    /// <summary>A public type, by its simple name; the test fails when there is none.</summary>
+    /// <summary>A public type, by its simple name; the test fails when there is none.
+    /// A Result&lt;T&gt; may have a plain Result beside it: the generic one is meant.</summary>
     public static Type PublicType(string project, string name) =>
-        Assembly.Load(project).GetExportedTypes().SingleOrDefault(t => t.Name.Split('`')[0] == name)
+        Assembly.Load(project).GetExportedTypes().Where(t => t.Name.Split('`')[0] == name).OrderByDescending(t => t.IsGenericType).FirstOrDefault()
         ?? throw new Xunit.Sdk.XunitException($"{project} has no public type called {name}.");
 
     /// <summary>The names of the types this project declares.</summary>

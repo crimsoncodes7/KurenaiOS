@@ -14,8 +14,8 @@
     "arch": "arm64"
   },
   "source": {
-    "treeSha256": "d55973c0abfd34131d4d06281c5edff29627ff313d498e9226c9ea00512053a8",
-    "gitCommit": "79d603d05f8b1af0a512ed096687f7e9c3f47e7d",
+    "treeSha256": "0c8db69a6ad39374bdc024b4573a43de890698afec9b9d319df0c3e354e37e15",
+    "gitCommit": "c88a58992c1be601ca2ab9cd799f5be01943df42",
     "dirty": false
   },
   "protected": {
@@ -27,12 +27,12 @@
       "tests/Planner.Acceptance/Terminal.cs": "34fb440916e70ed56f5be1e1661a93cb2d18d388e085b223f33a9ac2578184ec",
       "tests/Planner.Acceptance/Milestone0.cs": "d8a23e9d9f6ae3e244db1503416d6d8a2bc7dc648fbbbc8b99545f115cb2f5fb",
       "tests/Planner.Layers/Planner.Layers.csproj": "e15ce252df41cedf864a6c7eeb20140087c9eba4b6e4c4d5751cb36fdd3a5622",
-      "tests/Planner.Layers/Solution.cs": "053fc330bbf31fdb2c81518582ceca623a877896edd7e54c9824c3186143b8e2",
+      "tests/Planner.Layers/Solution.cs": "c979879f1eae3dcf6c4d0d84c0e9728dac6a9465ffb4f8742e0c3c57207a0799",
       "tests/Planner.Layers/Wiring.cs": "ca20abc90661ca1ceb9de6aede9231c2358655f16d4897704aa9bc9b52c6479c",
       "tests/Planner.Layers/Milestone1.cs": "976e5db5605449e3419bc138ab3501e6934cf6cc78a0c883d645ddd6b524bf53",
       "tests/Planner.Layers/Milestone2.cs": "5c1fcaa3d1feec0848bd0e8d80e430591b98d5aee09ef14622dea896709fc858",
       "tests/Planner.Layers/Milestone3.cs": "3b05b2378e97e934f377f196013da61160e727833de7f794a323ab176cabca5d",
-      "tests/Planner.Layers/Milestone4.cs": "b25f60e92bb21fcaf196b0839ab773b03c9f9d0daddba5825bd1c953636a56ca",
+      "tests/Planner.Layers/Milestone4.cs": "2edb8e6f2b22a79043f6874163179ffed07fad480ae0146d007a644c27f59125",
       ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
     }
   },
@@ -41,20 +41,20 @@
       "id": "preflight",
       "ran": true,
       "exit": 0,
-      "ms": 131,
+      "ms": 123,
       "sdk": "10.0.302"
     },
     {
       "id": "restore",
       "ran": true,
       "exit": 0,
-      "ms": 1036
+      "ms": 749
     },
     {
       "id": "build",
       "ran": true,
       "exit": 0,
-      "ms": 1740,
+      "ms": 1143,
       "errors": 0,
       "warnings": 0
     },
@@ -62,7 +62,7 @@
       "id": "test",
       "ran": true,
       "exit": 0,
-      "ms": 6942,
+      "ms": 5916,
       "passed": 43,
       "failed": 0,
       "skipped": 0
@@ -196,7 +196,7 @@
     }
   ],
   "failures": [],
-  "startedAt": "2026-12-24T02:54:28Z",
-  "finishedAt": "2026-12-24T02:54:38Z",
-  "reportSha256": "a67429fd2004d8ab3103ee09830c3ed78386721f5b46fcaf6f9f070a12b87133"
+  "startedAt": "2026-12-24T02:57:36Z",
+  "finishedAt": "2026-12-24T02:57:44Z",
+  "reportSha256": "d19393813e328513706de680e97dada4c7c72f85535380ca95cbdc8169279bd8"
 }
