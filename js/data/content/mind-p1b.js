@@ -20,16 +20,16 @@
   /* ================= P1.6 Practical wisdom ================= */
   C({ id: "phronesis", name: "Practical wisdom (phronesis)", lesson: "P1.6", gist: "Judging well what to do, here and now, for the sake of a good life.",
     keyPoints: ["Practical wisdom is judging well what to do, here and now", "Rules aren't enough: you also have to see what this case is like", "It grows with experience, not only with lessons", "It needs good aims, while cleverness can serve any aim", "It ends in acting, not only in a good opinion"],
-    cards: [["What is practical wisdom (phronesis)?", "The skill of judging well what to do, here and now, for the sake of a good life, and then doing it."],
+    cards: [["What is practical wisdom (phronesis)?", "The virtue of judging well what to do, here and now, for the sake of a good life, and then doing it."],
       ["Practical wisdom and cleverness: what is the difference?", "Cleverness finds the way to any goal, good or bad. Practical wisdom needs a good goal as well.", "distinction"],
       ["Why did Aristotle think that young people don't yet have practical wisdom?", "It deals with particular cases, and those become familiar only through experience, which takes time."]],
-    links: [{ to: "virtue", type: "guides" }, { to: "golden-mean", type: "finds" }, { to: "akrasia", type: "can be beaten by" }] });
+    links: [{ to: "virtue", type: "guides" }, { to: "golden-mean", type: "finds" }, { to: "akrasia", type: "rules out" }] });
   C({ id: "akrasia", name: "Akrasia", lesson: "P1.6", gist: "Judging that one thing is best, and freely doing another.",
     keyPoints: ["Akrasia is acting against what you yourself judge best", "You do it freely: nobody makes you", "It can be weak: you decided, then gave way", "It can be hasty: you acted before you thought", "Someone who sees nothing wrong in the act isn't akratic"],
     cards: [["What is akrasia?", "Judging that one thing is best, and freely doing something else. It is often called weakness of will."],
       ["What two kinds of akrasia did Aristotle describe?", "Weakness: you think it through, then give way. Impetuosity: feeling moves you before you have thought."],
       ["Why did Socrates say that akrasia never happens?", "He held that nobody does what they judge to be worse. If they seem to, they are mistaken about what is best."]],
-    links: [{ to: "phronesis", type: "defeats" }, { to: "habituation", type: "is weakened by" }] });
+    links: [{ to: "phronesis", type: "falls short of" }, { to: "habituation", type: "is weakened by" }] });
   R("phronesis", {
     evaluate: judge("A school wants one rule for late homework: a mark off, and no excuses. \"Leave it to my judgement instead,\" says a teacher. \"I know my pupils.\"",
       "Should the school use the rule, or the teacher's judgement?",
@@ -55,14 +55,14 @@
       { t: "The idea", blocks: [
         { h: "Knowing the rule isn't knowing what to do" },
         { p: "Virtue gives you good aims. The mean tells you to avoid too much and too little. But how much is too much, today, with this person? Something has to read the moment." },
-        { p: "Aristotle calls that skill phronesis. In English it is usually \"practical wisdom\"." },
+        { p: "Aristotle calls it phronesis. In English it is usually \"practical wisdom\". He counts it as a virtue too, but one of thinking." },
         { list: ["It asks what a good life calls for, here and now.", "It sees which facts of the case matter.", "It ends in doing something, not in a fine opinion."] },
         { table: { head: ["What you have", "What it gives you", "What it can't do alone"], rows: [["Good rules", "What is true in general", "Tell you what this case is like"], ["Cleverness", "A way to reach any goal", "Tell you which goals are worth reaching"], ["Practical wisdom", "A good goal, and the act that fits", "Come quickly: it takes experience"]] } },
         { callout: { t: "Aristotle, Nicomachean Ethics VI.12, trans. W. D. Ross", body: "\"…it is impossible to be practically wise without being good.\" A clever thief finds the best way in. That is skill, and it isn't wisdom." } },
         { h: "When you know, and still don't" },
-        { p: "Good judgement can lose. You judge that one thing is best, and you freely do another. The Greek word is akrasia. Ross translates it as \"incontinence\"; people now often say \"weakness of will\"." },
+        { p: "Judging well isn't the end of it. You can judge that one thing is best, and freely do another. The Greek word is akrasia. Ross translates it as \"incontinence\"; people now often say \"weakness of will\"." },
         { fork: { from: "You act against your own judgement", to: ["Weak: you thought it through, then gave way", "Hasty: feeling moved first, and thinking came after"], caption: "Aristotle's two kinds (Nicomachean Ethics VII.7). Both leave you sorry." } },
-        { list: ["If you see nothing wrong in it, that isn't akrasia. You are doing what you think best.", "If you are tempted and hold on, that isn't akrasia either. That is self-control."] },
+        { list: ["If you see nothing wrong in it, that isn't akrasia. You are doing what you think best.", "If you are tempted and hold on, that isn't akrasia either. That is self-control.", "So someone who gives way isn't yet practically wise, he says (VII.10). To have that, you must be able to act on what you know."] },
         { concepts: ["phronesis", "akrasia"] }
       ] },
       { t: "The case", blocks: [
@@ -75,8 +75,8 @@
         { table: { head: ["Ren asks himself", "What he sees"], rows: [["What matters here?", "Honesty, kindness, and that Sora plays well"], ["What is this moment like?", "He goes back on in ten minutes. The first half can't be mended"], ["What is he really asking?", "Perhaps, \"Can I still do this?\""], ["So what fits?", "\"You lost your place twice, and you found it again both times. Do that.\""]] } },
         { list: ["It is true, it is kind, and he can use it now.", "Tomorrow, with an hour to spare, a wise friend would say more. Same rules, different moment."] },
         { h: "The gap between meaning to and doing" },
-        { evidence: { tag: "robust", t: "Meaning to changes more than doing does", body: "Two researchers put together 47 experiments that had made people mean more strongly to do something. What people did changed as well, but by less. A medium-to-large change in what they meant to do went with a small-to-medium change in what they did.", src: "Webb & Sheeran 2006, 47 experimental tests added up" } },
-        { evidence: { tag: "robust", t: "Deciding before the moment comes", body: "Some people don't only set a goal. They decide when, where and how: \"If I sit down on the bus, then I open my cards.\" Over 94 tests, people with a plan like that got further with their goals on average, and the effect was medium to large.", src: "Gollwitzer & Sheeran 2006, 94 tests added up" } },
+        { evidence: { tag: "robust", t: "Meaning to do it is only part of the way", body: "Two researchers put together 47 experiments that had made people mean more strongly to do something. What people did changed as well, but by less. A medium-to-large change in what they meant to do went with a small-to-medium change in what they did.", src: "Webb & Sheeran 2006, 47 experimental tests added up" } },
+        { evidence: { tag: "robust", t: "Deciding before the moment comes", body: "Some people don't only set a goal. They decide when, where and how: \"If I sit down on the bus, then I open my cards.\" People with a plan like that do get further on average. In 2006, 94 tests added up to a medium-to-large effect. By 2024 there were 642. Studies that find nothing often go unpublished, and once the reviewers allowed for that, the effect was small.", src: "Gollwitzer & Sheeran 2006; Sheeran, Listrom & Gollwitzer 2024" } },
         { note: "Not every gap is akrasia. People also forget, change their minds, or find the door locked." }
       ] },
       { t: "The pushback", blocks: [
