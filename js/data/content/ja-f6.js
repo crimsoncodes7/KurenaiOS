@@ -336,4 +336,81 @@
     shadow: [L(A, "{入|はい}ってもいいですか。", "May I come in?"), L(M, "はい、どうぞ。", "Yes, go ahead."), L(N, "ここでたばこをすってはいけません。", "You must not smoke here.")],
     go: "words, two kanji, asking, allowing and forbidding · about 18 minutes"
   });
+
+  /* ================= 6.6 ================= */
+  page("6.6", {
+    media: { panel: {
+      img: "ja.panel.cook.1", w: 1800, h: 1344,
+      alt: "Manga panel at a café table: on the right, Yōta, in an apron and with a plaster on one finger, holds out both arms in triumph over a plate of omurice; on the left, Akari sits with the spoon still in her mouth, eyes wide, looking at two identical jars; a white cat watches from the next chair.",
+      bubbles: [
+        { who: Y, ja: "できました！\n{食|た}べて\nください！", en: "It's ready! Please, eat!", x: 85, y: 18, rx: 11, ry: 16, tail: [76, 39], size: 2.6 },
+        { who: A, ja: "…これは\nしおですか。\nさとうですか。", en: "…Is this salt? Or sugar?", x: 15, y: 19, rx: 11, ry: 17, tail: [25, 41], size: 2.5 }
+      ] } },
+    hook: [{ p: "So that was the secret: omurice, by Yōta, to thank Akari for all her help. Every step was a て-form. Two of the jars look exactly the same." }],
+    core: [
+      { p: "A recipe is a row of verbs with signposts. まず starts it, つぎに and それから carry it on, さいごに ends it:" },
+      { table: { head: ["Step", "Say", "Means"], rows: [
+        ["first", "まず、{野菜|やさい}を{小|ちい}さく{切|き}ります。", "First, cut the vegetables up small."],
+        ["next", "つぎに、フライパンで{肉|にく}と{野菜|やさい}をやきます。", "Next, fry the meat and vegetables."],
+        ["after that", "それから、ごはんを{入|い}れて、まぜます。", "After that, add the rice and mix it in."],
+        ["last", "さいごに、しおを{入|い}れます。", "Last, add the salt."],
+        ["done", "できました！", "It's ready!"]] } },
+      { p: "What goes into the pan takes に, なべに{入|い}れます; what you cook with takes で, フライパンでやきます." },
+      { p: "You have now met every use of て in this unit. Here they are around one plate:" },
+      { table: { head: ["After て", "Example", "Means"], rows: [
+        ["〜、", "{切|き}って、やきます。", "I cut it and fry it."],
+        ["ください", "{食|た}べてください。", "Please eat."],
+        ["から", "{切|き}ってから、やきます。", "I fry it after cutting it."],
+        ["います", "やいています。", "I'm frying it."],
+        ["もいいですか", "{食|た}べてもいいですか。", "May I eat it?"],
+        ["はいけません", "まだ{食|た}べてはいけません。", "You mustn't eat it yet."]] } },
+      { p: "And this is all of Stage 1, at the same table:" },
+      { table: { head: ["Unit", "You can say", "Means"], rows: [
+        ["F1", "オムライスをください。いくらですか。", "Omurice, please. How much is it?"],
+        ["F2", "{昼|ひる}ごはんは{何時|なんじ}からですか。", "What time does lunch start?"],
+        ["F3", "しおはどこにありますか。", "Where is the salt?"],
+        ["F4", "いっしょに{食|た}べませんか。", "Would you like to eat with me?"],
+        ["F5", "とてもおいしかったです。", "It was delicious."],
+        ["F6", "もう{一度|いちど}{作|つく}ってください。", "Please make it again."]] } }
+    ],
+    patterns: [
+      pt("まず、〜。つぎに、〜。さいごに、〜。", "First … . Next … . Last … .", "まず、{手|て}を{洗|あら}います。つぎに、{野菜|やさい}を{切|き}ります。", "First, wash your hands. Next, cut up the vegetables."),
+      pt("Ｐに　Ｘを　{入|い}れます。", "Put X in P.", "なべに{肉|にく}と{野菜|やさい}を{入|い}れます。", "Put the meat and vegetables in the saucepan."),
+      pt("Ｔで　Ｘを　やきます。", "Fry X in T, using T.", "フライパンでたまごをやきます。", "Fry the eggs in the frying pan."),
+      pt("Ｘが　できました。", "X is ready.", "オムライスができました。", "The omurice is ready.")
+    ],
+    listen: "The whole stage is in these lines: numbers, places, invitations, the past, and every kind of て.",
+    lines: [
+      L(Y, "いらっしゃいませ！どうぞ、ここに{座|すわ}ってください。", "Welcome! Please, sit here."),
+      L(A, "え！？これはようたさんの{料理|りょうり}ですか。", "What!? Is this your cooking?"),
+      L(Y, "はい！{毎晩|まいばん}{勉強|べんきょう}してから、ここで{作|つく}りました。", "Yes! I cooked here every night, after studying."),
+      L(M, "たまごを{百|ひゃっ}{個|こ}{使|つか}いましたよ。", "He used a hundred eggs, you know."),
+      L(A, "{食|た}べてもいいですか。", "May I eat it?"),
+      L(Y, "はい、どうぞ！", "Yes, go ahead!"),
+      L(M, "あ、ちょっと{待|ま}ってください。それはしおじゃないです。さとうです。", "Oh, wait a moment, please. That isn't salt. It's sugar."),
+      L(A, "…でも、とてもおいしいです。ようたさん、ありがとうございます。", "…It's very good, though. Thank you, Yōta."),
+      L(Y, "もう{一度|いちど}{作|つく}ります！こんどは、しおを{入|い}れます！", "I'll make it again! With salt this time!"),
+      L(M, "コーヒーはもう{食|た}べていますよ。{魚|さかな}ですが。", "Coffee has started already, by the way. On fish, though.")
+    ],
+    pitfalls: [
+      ["切る or 着る", "Both are きる. {切|き}る, cut, is group 1: {切|き}って, {切|き}ります. {着|き}る, put on, is group 2: {着|き}て, {着|き}ます. きって is cutting; きて is getting dressed, or coming."],
+      ["入る or 入れる", "{入|はい}る is going in yourself: {部屋|へや}に{入|はい}って. {入|い}れる is putting something in: なべに{入|い}れて. One kanji, two readings."],
+      ["やく is not every kind of cooking", "It is for a pan, a grill or an oven: {肉|にく}, {魚|さかな}, パン, ケーキ. Boiling and deep-frying have verbs of their own. For cooking in general, say {作|つく}る."],
+      ["できました, not しました", "Food that is ready is できました. しました only says that you did something."],
+      ["まず is not いちばん", "まず is the first step. いちばん is the most, the best of all: いちばんおいしいです."]
+    ],
+    culture: [
+      ["オムライス", "The name joins オムレツ, omelette, and ライス, rice. It was invented in Japan, and it is a favourite at home and in cafés, often with ketchup on top."],
+      ["Salt or sugar", "On the packet, salt is {塩|しお} and sugar is {砂糖|さとう}. Both are white and are often sold in much the same bags, so these are kanji worth knowing early."],
+      ["Where you are now", "This is the end of Stage 1. In Stage 2 you will meet the forms friends use with each other; the て-forms you have just learnt stay exactly as they are."]
+    ],
+    passage: { title: "Omurice, the second time", lines: [
+      L(Y, "まず、{手|て}を{洗|あら}って、{野菜|やさい}を{小|ちい}さく{切|き}ります。", "First I wash my hands and cut the vegetables up small."), L(Y, "つぎに、フライパンで{肉|にく}と{野菜|やさい}をやいて、ごはんを{入|い}れて、まぜます。", "Next I fry the meat and vegetables in the frying pan, add the rice and mix it in."),
+      L(M, "ようたさん、しおはもう{入|い}れましたか。", "Have you put the salt in yet, Yōta?"), L(Y, "はい！…あ、まだ{入|い}れていません。", "Yes! …Oh. No, not yet."),
+      L(Y, "しおを{入|い}れてから、たまごを{三|みっ}つまぜて、やきます。", "I add the salt, then mix three eggs and fry them."), L(Y, "さいごに、ケチャップで{名前|なまえ}を{書|か}きます。できました！", "Last, I write a name in ketchup. It's ready!"),
+      L(A, "「あかり」ですね。…もう{食|た}べてもいいですか。", "It says “Akari”. …May I eat now?"), L(Y, "はい。いっしょに{食|た}べましょう！", "Yes. Let's eat together!")
+    ], q: { q: "What does Yōta do just before the eggs?", options: ["he washes his hands", "he adds the salt", "he writes a name", "he adds the rice"], a: 1, why: "しおを{入|い}れてから、たまごを{三|みっ}つまぜて… — the salt first, and only then the eggs. He had nearly forgotten it." } },
+    shadow: [L(Y, "まず、{野菜|やさい}を{切|き}ります。", "First, I cut up the vegetables."), L(Y, "オムライスができました。", "The omurice is ready."), L(A, "もう{食|た}べてもいいですか。", "May I eat now?")],
+    go: "words, three kanji, a recipe from first to last, and every use of て · about 20 minutes, and then the unit's checkpoint"
+  });
 })();

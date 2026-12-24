@@ -389,6 +389,76 @@
     })
   ];
 
+  /* ================= 6.6 A simple recipe ================= */
+  var KIRU_CUT = g1("切る", "きる"), MAZERU = g2("まぜる", "まぜる"), IRERU = g2("入れる", "いれる"), YAKU = g1("やく", "やく");
+  var L66 = [
+    word("切る", "きる", ["cut", "cut up", "slice", "chop"], { ruby: "{切|き}る", note: "the dictionary form · group 1 (godan), against appearances" }),
+    word("まぜる", "まぜる", ["mix", "stir", "blend"], { note: G2 + "; often written 混ぜる" }),
+    word("入れる", "いれる", ["put in", "add", "pour in", "insert"], { ruby: "{入|い}れる", note: "also make tea or coffee: コーヒーを入れる · " + G2 }),
+    word("やく", "やく", ["fry", "bake", "grill", "roast", "toast"], { note: "cook with dry heat or a little oil · " + G1 + "; often written 焼く" }),
+    word("しお", "しお", ["salt"], { note: "often written 塩" }),
+    word("さとう", "さとう", ["sugar"], { note: "often written 砂糖" }),
+    word("なべ", "なべ", ["saucepan", "pot", "pan"], { note: "often written 鍋" }),
+    word("フライパン", "ふらいぱん", ["frying pan", "pan"]),
+    word("野菜", "やさい", ["vegetables", "vegetable"], { ruby: "{野菜|やさい}" }),
+    word("できる", "できる", ["be ready", "be done", "be finished", "can do", "be able to"], { note: G2 }),
+    kanji("切", "き", "w:切る", ["cut"], "Seven 七 beside a sword 刀: cut into seven pieces."),
+    kanji("野", "や", "w:野菜", ["field"], "A village 里 and what lies beyond it 予: open fields."),
+    kanji("菜", "さい", "w:野菜", ["vegetable", "greens"], "Grass 艹 over a hand 爫 picking from a plant 木: greens."),
+    gram("mazu", "まず・つぎに・さいごに", "first, next, last", {
+      note: "Each opens its step. A recipe tells its steps in plain ます: 野菜を切ります. To guide a person, use てください. それから fits between つぎに and さいごに.",
+      says: [also(s("まず、{手|て}を{洗|あら}ってください。", "まずてをあらってください", "First, please wash your hands."), ["まずはてをあらってください", "はじめにてをあらってください", "さいしょにてをあらってください"]),
+        also(s("つぎに、たまごをまぜます。", "つぎにたまごをまぜます", "Next, you mix the eggs."), ["つぎはたまごをまぜます"]),
+        s("さいごに、しおを{入|い}れます。", "さいごにしおをいれます", "Last, you add the salt."),
+        also(s("まず{野菜|やさい}を{切|き}って、つぎに{肉|にく}をやきます。", "まずやさいをきってつぎににくをやきます", "First you cut up the vegetables, and next you fry the meat."), ["まずやさいをきりますつぎににくをやきます", "はじめにやさいをきってつぎににくをやきます"])],
+      particles: [{ before: "さいご", after: "、しおを{入|い}れます。", en: "Last, you add the salt.", target: "に", options: ["に", "を", "で", "が"],
+        wrong: { "を": "を marks what you add, and しお already has it.", "で": "さいごで is not how you name the last step: さいごに, like つぎに.", "が": "が would have the end adding the salt." } }],
+      builds: [build("First, please cut up the vegetables.", ["まず、", "{野菜|やさい}を", "{切|き}ってください"], { lastWhy: "The verb and its ください come last.", before: [["a", "b", "まず opens the step."]] }),
+        build("Last, you add the salt.", ["さいごに、", "しおを", "{入|い}れます"], { lastWhy: "The verb, 入れます, comes last.", before: [["a", "b", "さいごに opens the step."]] })]
+    }),
+    gram("ireru", "〜に入れる・〜でやく", "into the pan; in the pan", {
+      note: "Where a thing ends up takes に: なべに水を入れます. What you cook with takes で: フライパンでやきます. The same pan, two particles.",
+      says: [also(s("なべに{水|みず}を{入|い}れてください。", "なべにみずをいれてください", "Please put some water in the saucepan."), ["みずをなべにいれてください", "なべのなかにみずをいれてください"]),
+        me(s("フライパンで{魚|さかな}をやきます。", "ふらいぱんでさかなをやきます", "I'll fry the fish in the frying pan."), ["さかなをふらいぱんでやきます", "さかなはふらいぱんでやきます"]),
+        also(s("コーヒーにさとうを{入|い}れますか。", "こーひーにさとうをいれますか", "Do you put sugar in your coffee?"), ["さとうをこーひーにいれますか", "こーひーにさとうはいれますか", "こーひーにはさとうをいれますか"]),
+        also(s("{野菜|やさい}と{肉|にく}をまぜてください。", "やさいとにくをまぜてください", "Please mix the vegetables and the meat."), ["にくとやさいをまぜてください"]),
+        also(s("{野菜|やさい}を{小|ちい}さく{切|き}ってください。", "やさいをちいさくきってください", "Please cut the vegetables up small."), ["ちいさくやさいをきってください", "やさいはちいさくきってください"])],
+      particles: [
+        { before: "なべ", after: "{水|みず}を{入|い}れてください。", en: "Please put some water in the saucepan.", target: "に", options: ["に", "で", "を", "が"],
+          wrong: { "で": "で is what you cook with: なべで作ります. The water ends up in the pan, so に.", "を": "を marks what you put in, and 水 already has it.", "が": "が would ask the pan to do it." } },
+        { before: "フライパン", after: "{魚|さかな}をやきます。", en: "I'll fry the fish in the frying pan.", target: "で", options: ["で", "に", "を", "と"],
+          wrong: { "に": "に goes with 入れます, for what ends up in the pan. What you fry with takes で.", "を": "を marks what you fry, and 魚 already has it.", "と": "と would mean frying it together with the pan." } }],
+      conj: [form(KIRU_CUT, "te", "cut", "{切|き}る"), form(IRERU, "te", "put in", "{入|い}れる"), form(MAZERU, "te", "mix"), form(YAKU, "te", "fry"),
+        form(KIRU_CUT, "tekudasai", "please cut it", "{切|き}る"), form(IRERU, "tekudasai", "please put it in", "{入|い}れる"), form(MAZERU, "tekudasai", "please mix it"), form(YAKU, "tekudasai", "please fry it")],
+      builds: [build("Please put some water in the saucepan.", ["なべに", "{水|みず}を", "{入|い}れてください"], { lastWhy: "The verb and its ください come last." }),
+        build("I'll fry the fish in the frying pan.", ["フライパンで", "{魚|さかな}を", "やきます"], { lastWhy: "The verb, やきます, comes last." })]
+    }),
+    gram("dekita", "できました", "it's ready, it's done", {
+      note: "What is ready takes が: 朝ごはんができました. “Not yet” is まだできていません. できます is also “can do”: 料理ができます, I can cook.",
+      says: [also(s("{朝|あさ}ごはんができましたよ。", "あさごはんができましたよ", "Breakfast is ready!"), ["あさごはんができました", "あさごはんできましたよ", "あさごはんできました"]),
+        also(s("オムライスはもうできましたか。", "おむらいすはもうできましたか", "Is the omurice ready yet?"), ["もうおむらいすはできましたか", "もうおむらいすができましたか", "おむらいすはできましたか"]),
+        is(s("いいえ、まだできていません。", "いいえまだできていません", "No, it isn't ready yet."), ["いいえまだです"]),
+        also(s("ようたさんは{料理|りょうり}ができます。", "ようたさんはりょうりができます", "Yōta can cook."), ["ようたさんはりょうりできます"])],
+      particles: [
+        { before: "{朝|あさ}ごはん", after: "できましたよ。", en: "Breakfast is ready!", target: "が", options: ["が", "を", "に", "で"],
+          wrong: { "を": "作る takes を: 朝ごはんを作りました, I made breakfast. With できる the breakfast itself is ready, so が.", "に": "に marks a time or a place; breakfast is what is ready, so が.", "で": "で marks a place or a means; breakfast is what is ready, so が." } }],
+      builds: [build("Is the omurice ready yet?", ["オムライスは", "もう", "できましたか"], { lastWhy: "The verb and its か come last." }),
+        build("No, it isn't ready yet.", ["いいえ、", "まだ", "できていません"], { lastWhy: "The verb, できていません, comes last.", before: [["a", "b", "いいえ comes first."]] })]
+    }),
+    gram("te-all", "〜て ＋ …", "one form, many uses", {
+      note: "What follows て decides: nothing, and then; ください, please do; から, after; います, doing now; もいいですか, may I?; はいけません, you must not.",
+      says: [now(s("{今|いま}、{野菜|やさい}を{切|き}っています。", "いまやさいをきっています", "I'm cutting up the vegetables now."), ["やさいをいまきっています"]),
+        me(s("{野菜|やさい}を{切|き}ってから、{肉|にく}をやきます。", "やさいをきってからにくをやきます", "I'll fry the meat after cutting up the vegetables."), ["やさいをきったあとでにくをやきます"]),
+        also(s("もう{食|た}べてもいいですか。", "もうたべてもいいですか", "May I eat now?"), ii(["もうたべてもいいですか", "いまたべてもいいですか", "たべてもいいですか"])),
+        also(s("まだ{食|た}べてはいけません。", "まだたべてはいけません", "You mustn't eat yet."), ban(["まだたべてはいけません"])),
+        also(s("ここに{来|き}て、{見|み}てください。", "ここにきてみてください", "Please come here and have a look."), ["こちらにきてみてください", "ここへきてみてください"])],
+      conj: [form(KIRU_CUT, "teimasu", "I'm cutting it", "{切|き}る"), form(YAKU, "teimasu", "I'm frying it"), form(IKU, "te", "go", "{行|い}く"), form(KIRU_WEAR, "te", "put it on", "{着|き}る"),
+        form(KURU, "tekudasai", "please come", "{来|く}る"), form(TABERU, "temoii", "you may eat it", "{食|た}べる"), form(TSUKAU, "temoii", "you may use it", "{使|つか}う"), form(ISOGU, "tekudasai", "please hurry", "{急|いそ}ぐ")],
+      builds: [build("I'll fry the meat after cutting up the vegetables.", ["{野菜|やさい}を", "{切|き}ってから、", "{肉|にく}を", "やきます"], { lastWhy: "The verb, やきます, comes last.", before: [["a", "b", "What you cut comes before 切って."], ["b", "c", "First the cutting is finished; the meat comes after から."]] }),
+        build("I'm cutting up the vegetables now.", ["{今|いま}、", "{野菜|やさい}を", "{切|き}っています"], { lastWhy: "The verb, 切っています, comes last." })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F6 = [
     lesson("6.1", "Please eat", "Make the て-form of group 2 verbs, する and 来る, and ask someone to do something with てください.",
@@ -400,7 +470,9 @@
     lesson("6.4", "What are you doing?", "Say what is happening now, what is still going on and what hasn't happened yet, and where you live, all with ています.",
       L64, ["w:走る", "w:働く", "w:住む", "w:知る", "w:ねむい", "w:おなか"]),
     lesson("6.5", "May I?", "Ask whether you may do something, say yes or gently no, and understand a rule that says you must not.",
-      L65, ["w:入る", "w:止める", "w:借りる", "w:返す", "w:大丈夫", "w:静かに"])
+      L65, ["w:入る", "w:止める", "w:借りる", "w:返す", "w:大丈夫", "w:静かに"]),
+    lesson("6.6", "A simple recipe", "Follow and give a recipe step by step with まず, つぎに and さいごに, say it is ready, and use the て-form in every way you know.",
+      L66, ["w:切る", "w:入れる", "w:やく", "w:しお", "w:野菜", "w:できる"])
   ];
   J.addUnit("s1", { id: "F6", name: "The て-form", lessons: F6, checkpoint: "cp-F6",
     can: { R: "Read a request, a rule, a set of directions and a short recipe.", L: "Follow directions and instructions step by step, and catch what someone is doing now.",
