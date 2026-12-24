@@ -48,10 +48,10 @@
       L(M, "{新|あたら}しいケーキはおいしかったですか。", "Was the new cake good?"),
       L(A, "はい、おいしかったです。{高|たか}くなかったですよ。", "Yes, it was delicious. And it wasn't expensive."),
       L(N, "きのうのじゅぎょうはむずかしかったです。", "Yesterday's class was difficult."),
+      L(N, "でも、しゅくだいはやさしかったです。", "But the homework was easy."),
       L(Y, "この{本|ほん}はつまらなかったです。", "This book was boring."),
       L(A, "その{本|ほん}ですか。わたしはおもしろかったですよ。", "That one? I found it interesting."),
-      L(Y, "しゅくだいはやさしかったです！", "The homework was easy!"),
-      L(Y, "でも、わたしのケーキはまずかったです。", "But my cake was awful."),
+      L(Y, "わたしもケーキを{作|つく}りました。…まずかったです。", "I made a cake too. …It was awful."),
       L(M, "…{黒|くろ}かったですね。", "…It was black, wasn't it.")
     ],
     pitfalls: [
@@ -327,5 +327,64 @@
     ], q: { q: "Who is good at drawing?", options: ["Akari's father", "Akari's mother", "Akari's older sister", "Makoto"], a: 1, why: "{絵|え}は{母|はは}がとても{上手|じょうず}です. Her father likes photography, and her sister is good at singing." } },
     shadow: [L(A, "{四人|よにん}{家族|かぞく}です。", "There are four of us in my family."), L(Y, "{兄|あに}が{二人|ふたり}います。", "I have two older brothers."), L(M, "お{母|かあ}さんはお{元気|げんき}ですか。", "Is your mother well?")],
     go: "words, four kanji, two counters and four patterns · about 18 minutes"
+  });
+
+  /* ================= 5.6 ================= */
+  page("5.6", {
+    media: { scene: { title: "Takoyaki or sandwiches?", bg: "ja.bg.cafe", left: Y, right: M, alt: "Makoto's café on a quiet afternoon, the week after the festival.", lines: [
+      F(M, "ようたさん、サンドイッチとたこやきと、どちらが{好|す}きですか。", "Yōta, which do you like better, sandwiches or takoyaki?", "thinking"),
+      F(Y, "え…たこやきのほうが{好|す}きです。", "Er… I like takoyaki better.", "troubled"),
+      F(M, "そうですか。…サンドイッチのほうが{安|やす}いですよ。", "I see. …The sandwiches are cheaper, you know.", "troubled"),
+      F(Y, "でも、まことさんのコーヒーは{世界|せかい}でいちばんおいしいです！", "But your coffee is the best in the world!", "happy"),
+      F(M, "ありがとうございます。…{水|みず}ですよ、それは。", "Thank you. …That's water, though.", "happy", { yota: "surprised" })
+    ] } },
+    hook: [{ p: "Makoto went back to sandwiches after the festival, and wants to know if he was right. Which of two is どちら; the winner takes のほうが; the champion of them all is いちばん. Press the text box to move through the scene." }],
+    core: [
+      { p: "Japanese adjectives have no “-er” and no “-est”. The words around them do the comparing, and the adjective stays as it is." },
+      { table: { head: ["You want to say", "Pattern", "Example"], rows: [
+        ["A is faster than B", "ＡはＢより〜", "ひこうきはでんしゃより{速|はや}いです。"],
+        ["A is the faster of the two", "ＢよりＡのほうが〜", "でんしゃよりひこうきのほうが{速|はや}いです。"],
+        ["Which of the two is faster?", "ＡとＢと、どちらが〜か", "ひこうきとでんしゃと、どちらが{速|はや}いですか。"],
+        ["A is the fastest", "Ａがいちばん〜", "ひこうきがいちばん{速|はや}いです。"]] } },
+      { p: "より goes on the loser, のほうが on the winner. Keep that straight and the order hardly matters: でんしゃよりひこうきのほうが and ひこうきのほうがでんしゃより say the same." },
+      { p: "Two things or many? For two, always どちら. For three or more, the usual question words: {何|なに}, どれ, だれ, どこ, いつ." },
+      { p: "Where English says “in” or “of”, the group takes で: {世界|せかい}で, {日|に}{本|ほん}で, {家族|かぞく}の{中|なか}で." }
+    ],
+    patterns: [
+      pt("Ａは　Ｂより　〜です。", "A is more … than B.", "{今日|きょう}はきのうより{寒|さむ}いです。", "It's colder today than yesterday."),
+      pt("Ｂより　Ａのほうが　〜です。", "A is more … than B: A is the winner.", "{春|はる}より{秋|あき}のほうが{好|す}きです。", "I like autumn better than spring."),
+      pt("ＡとＢと、どちらが　〜ですか。", "Which is more …, A or B?", "{肉|にく}と{魚|さかな}と、どちらがいいですか。", "Which would you like, meat or fish?"),
+      pt("〜で　Ｘが　いちばん　〜です。", "X is the most … in the group.", "この{店|みせ}でケーキがいちばんおいしいです。", "The cake is the best thing in this shop.")
+    ],
+    listen: "Listen for what より is stuck to: that one is the loser, wherever it stands in the sentence.",
+    lines: [
+      L(Y, "{春|はる}と{秋|あき}と、どちらが{好|す}きですか。", "Which do you like better, spring or autumn?"),
+      L(A, "{秋|あき}のほうが{好|す}きです。{山|やま}がきれいです。", "I like autumn better. The mountains are beautiful."),
+      L(Y, "わたしは{夏|なつ}がいちばん{好|す}きです。", "I like summer best."),
+      L(M, "{東京|とうきょう}までしんかんせんで{行|い}きますか、ひこうきで{行|い}きますか。", "Will you go to Tokyo by bullet train or by plane?"),
+      L(A, "しんかんせんで{行|い}きます。ひこうきはあまり{好|す}きじゃないです。", "By bullet train. I'm not very fond of planes."),
+      L(M, "わたしの{自転車|じてんしゃ}はとても{遅|おそ}いです。バスのほうが{速|はや}いです。", "My bicycle is very slow. The bus is faster."),
+      L(A, "このケーキは{味|あじ}がいいですね。", "This cake tastes good, doesn't it?"),
+      L(M, "はい。きのうのケーキよりおいしいです。", "Yes. It's better than yesterday's."),
+      L(N, "この{町|まち}でいちばん{古|ふる}い{店|みせ}はカフェです。", "The oldest shop in this town is the café.")
+    ],
+    pitfalls: [
+      ["より on the wrong one", "ひこうきよりでんしゃは{速|はや}いです says that trains are faster than planes. The loser takes より, whichever comes first."],
+      ["Two takes どちら", "{春|はる}と{秋|あき}と、どれが… is wrong. どれ needs three or more to choose from."],
+      ["Don't say いちばんの…い", "いちばん goes straight before the adjective, with no の: いちばん{高|たか}い{山|やま}."],
+      ["速い and 早い", "Both are はやい. {速|はや}い is speed: a fast car. {早|はや}い is time: an early morning. {遅|おそ}い covers both “slow” and “late”."],
+      ["“Not as … as”", "より can't say it. きのうより{寒|さむ}くないです is not the usual way to say “not as cold as yesterday”: that takes another word, ほど, which comes later. Turn it round instead: きのうのほうが{寒|さむ}かったです."]
+    ],
+    culture: [
+      ["Four seasons", "The seasons are a favourite topic of small talk. {春|はる} brings the cherry blossom, {秋|あき} the red leaves, and people travel a long way to see both. {食欲|しょくよく}の{秋|あき}, “autumn, the season of appetite”, is a set phrase."],
+      ["どちらでもいいです", "Asked to choose, people often answer どちらでもいいです, “either is fine”. It is meant politely, but to a host who really wants to know, a clear 〜のほうがいいです is kinder."]
+    ],
+    passage: { title: "A trip in autumn", lines: [
+      L(A, "{秋|あき}に、{家族|かぞく}と{旅行|りょこう}をします。{山|やま}と{海|うみ}と、どちらがいいですか。", "I'm going on a trip with my family in the autumn. Which is better, the mountains or the sea?"), L(M, "{秋|あき}は{山|やま}のほうがいいですよ。とてもきれいです。", "In autumn the mountains are better. They're very beautiful."),
+      L(Y, "わたしは{海|うみ}のほうが{好|す}きです。{魚|さかな}がおいしいです。", "I like the sea better. The fish is delicious."), L(A, "ようたさんは、{何|なに}がいちばん{好|す}きですか。", "What do you like best, Yōta?"),
+      L(Y, "ごはんです！{母|はは}の{料理|りょうり}が{世界|せかい}でいちばんおいしいです。", "Food! My mother's cooking is the best in the world."), L(A, "…じゃあ、{山|やま}へ{行|い}きます。", "…Right, I'm going to the mountains.")
+    ], q: { q: "Why does Makoto recommend the mountains?", options: ["They are cheaper than the sea.", "They are beautiful in autumn.", "They are nearer than the sea.", "The food there is the best."], a: 1, why: "{秋|あき}は{山|やま}のほうがいいですよ。とてもきれいです. The food is Yōta's reason, and he prefers the sea." } },
+    shadow: [L(A, "{春|はる}より{秋|あき}のほうが{好|す}きです。", "I like autumn better than spring."), L(M, "どちらがいいですか。", "Which would you like?"), L(Y, "{世界|せかい}でいちばんおいしいです！", "It's the best in the world!")],
+    go: "words, three kanji and four patterns, and unit F5 is complete · about 18 minutes"
   });
 })();

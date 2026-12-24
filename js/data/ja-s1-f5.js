@@ -370,6 +370,88 @@
     })
   ];
 
+  /* ================= 5.6 The best one ================= */
+  var HAYAI = adj("速い", "はやい"), OSOI = adj("遅い", "おそい");
+  /* “A is more … than B”: the three usual orders, each with より or よりも */
+  function than(a, b, end) { return [a + "は" + b + "より" + end, b + "より" + a + "のほうが" + end, a + "のほうが" + b + "より" + end, a + "は" + b + "よりも" + end, b + "よりも" + a + "のほうが" + end, a + "のほうが" + b + "よりも" + end]; }
+  /* “which, A or B?”: どちら or どっち, with と, や or a pause between the two */
+  function which(a, b, end) {
+    var out = [];
+    [[a, b], [b, a]].forEach(function (p) {
+      ["と" + p[1] + "と", "と" + p[1] + "では", "と" + p[1]].forEach(function (j) { ["どちらが", "どっちが", "どちらのほうが", "どっちのほうが"].forEach(function (d) { out.push(p[0] + j + d + end); }); });
+    });
+    return out;
+  }
+  var L56 = [
+    word("いちばん", "いちばん", ["the most", "most", "best", "the best", "number one", "first"], { note: "goes before an adjective; often written 一番" }),
+    word("どちら", "どちら", ["which (of two)", "which", "which one", "which one of two"], { note: "of two only; a polite word that everyone uses", forms: [{ w: "どちら", r: "どちら" }, { w: "どっち", r: "どっち" }] }),
+    word("ひこうき", "ひこうき", ["plane", "aeroplane", "airplane", "aircraft"], { note: "often written 飛行機" }),
+    word("しんかんせん", "しんかんせん", ["bullet train", "shinkansen"], { note: "Japan's high-speed railway; often written 新幹線" }),
+    word("速い", "はやい", ["fast", "quick"], { ruby: "{速|はや}い", note: "of speed: a car, a runner" }),
+    word("遅い", "おそい", ["slow", "late"], { ruby: "{遅|おそ}い", note: "of speed, and of the hour" }),
+    word("春", "はる", ["spring"], { ruby: "{春|はる}", note: "the season" }),
+    word("秋", "あき", ["autumn", "fall"], { ruby: "{秋|あき}" }),
+    word("味", "あじ", ["taste", "flavour", "flavor"], { ruby: "{味|あじ}" }),
+    word("世界", "せかい", ["world", "the world"], { ruby: "{世界|せかい}" }),
+    kanji("春", "はる", "w:春", ["spring"], "Three 三 people 人 out in the sun 日: the first warm day of the year."),
+    kanji("秋", "あき", "w:秋", ["autumn"], "Grain 禾 beside fire 火: the harvest is in, and the stubble burns."),
+    kanji("速", "はや", "w:速い", ["fast"], "A bundle 束 on the road 辶: tie it up and be off, quickly."),
+    gram("yori", "ＡはＢより〜", "A is more … than B", {
+      note: "より is “than”, and stands after the thing you compare with. The adjective doesn't change; there is no “-er”: ひこうきはでんしゃより速いです.",
+      says: [also(s("ひこうきはでんしゃより{速|はや}いです。", "ひこうきはでんしゃよりはやいです", "Planes are faster than trains."), than("ひこうき", "でんしゃ", "はやいです")),
+        also(s("{今日|きょう}はきのうより{寒|さむ}いです。", "きょうはきのうよりさむいです", "It's colder today than yesterday."), than("きょう", "きのう", "さむいです").concat(["きのうよりさむいです", "きのうよりきょうはさむいです"])),
+        me(s("{夏|なつ}は{冬|ふゆ}より{好|す}きです。", "なつはふゆよりすきです", "I like summer better than winter."), than("なつ", "ふゆ", "すきです").concat(["なつがふゆよりすきです", "ふゆよりなつがすきです"])),
+        also(s("この{店|みせ}はあの{店|みせ}より{安|やす}いです。", "このみせはあのみせよりやすいです", "This shop is cheaper than that one (over there)."), than("このみせ", "あのみせ", "やすいです"))],
+      particles: [
+        { before: "ひこうきはでんしゃ", after: "{速|はや}いです。", en: "Planes are faster than trains.", target: "より", options: ["より", "と", "から", "に"],
+          wrong: { "と": "と is “and”, or “with”; “than” is より.", "から": "から is “from”; “than” is より.", "に": "に marks a time or a place; “than” is より." } },
+        { before: "{今日|きょう}", after: "きのうより{寒|さむ}いです。", en: "It's colder today than yesterday.", target: "は", options: ["は", "を", "の", "より"],
+          wrong: { "を": "を marks what a verb acts on, and there is no verb here.", "の": "の would tie today to yesterday: “today's yesterday”.", "より": "より goes after the thing you compare WITH, which is yesterday." } }],
+      conj: [form(HAYAI, "neg", "it isn't fast", "{速|はや}い"), form(HAYAI, "past", "it was fast", "{速|はや}い"), form(OSOI, "neg", "it isn't slow", "{遅|おそ}い"), form(OSOI, "pastneg", "it wasn't late", "{遅|おそ}い")],
+      builds: [build("Planes are faster than trains.", ["ひこうきは", "でんしゃより", "{速|はや}い", "です"], { before: [["a", "c", "The topic (ひこうきは) comes before what you say about it."], ["b", "c", "でんしゃより comes before the adjective."]] }),
+        build("This shop is cheaper than that one.", ["この", "{店|みせ}は", "あの{店|みせ}より", "{安|やす}いです"], { lastWhy: "The adjective, with です, comes last.", before: [["a", "b", "この comes straight before its noun."], ["b", "c", "The topic (この店は) comes first."], ["a", "c", "The topic (この店は) comes first."]] })]
+    }),
+    gram("nohouga", "ＢよりＡのほうが〜", "A is more … (of the two)", {
+      note: "のほうが puts the weight on the winner: the A side is the faster one. It answers “which?”. If it is clear what you compare with, leave Bより out: 秋のほうが好きです.",
+      says: [me(s("{春|はる}より{秋|あき}のほうが{好|す}きです。", "はるよりあきのほうがすきです", "I like autumn better than spring."), than("あき", "はる", "すきです").concat(["あきがはるよりすきです", "はるよりあきがすきです"])),
+        also(s("しんかんせんのほうが{速|はや}いです。", "しんかんせんのほうがはやいです", "The bullet train is faster. (of the two)"), ["しんかんせんがはやいです"]),
+        also(s("{肉|にく}より{魚|さかな}のほうが{高|たか}いです。", "にくよりさかなのほうがたかいです", "Fish is more expensive than meat."), than("さかな", "にく", "たかいです")),
+        also(s("{今年|ことし}より{去年|きょねん}のほうが{暑|あつ}かったです。", "ことしよりきょねんのほうがあつかったです", "It was hotter last year than this year."), than("きょねん", "ことし", "あつかったです"))],
+      particles: [
+        { before: "{春|はる}より{秋|あき}のほう", after: "{好|す}きです。", en: "I like autumn better than spring.", target: "が", options: ["が", "を", "に", "と"],
+          wrong: { "を": "好き is an adjective, not a verb: what you like takes が.", "に": "に marks a time or a place; what you like takes が.", "と": "と is “and”, or “with”; what you like takes が." } },
+        { before: "{秋|あき}", after: "ほうが{好|す}きです。", en: "I like autumn better.", target: "の", options: ["の", "が", "は", "より"],
+          wrong: { "が": "ほう is a noun, “side”, so a noun before it is joined with の.", "は": "ほう is a noun, “side”, so a noun before it is joined with の.", "より": "より marks the loser. The winner takes のほうが." } }],
+      builds: [build("I like autumn better than spring.", ["わたしは", "{春|はる}より", "{秋|あき}のほうが", "{好|す}きです"], { lastWhy: "The adjective, with です, comes last.", before: [["a", "b", "The topic (わたしは) comes first."], ["a", "c", "The topic (わたしは) comes first."]] }),
+        build("In this shop, fish is more expensive than meat.", ["この{店|みせ}は", "{肉|にく}より", "{魚|さかな}のほうが", "{高|たか}いです"], { lastWhy: "The adjective, with です, comes last.", before: [["a", "b", "The topic (この店は) comes first."], ["a", "c", "The topic (この店は) comes first."]] })]
+    }),
+    gram("dochira", "ＡとＢと、どちらが〜か", "which is more …, A or B?", {
+      note: "For two things ask どちら, whatever they are: things, people, places, times. と goes after both. Answer with のほうが, or どちらも好きです, I like both. Among friends, どっち.",
+      says: [also(s("{春|はる}と{秋|あき}と、どちらが{好|す}きですか。", "はるとあきとどちらがすきですか", "Which do you like better, spring or autumn?"), which("はる", "あき", "すきですか")),
+        also(s("ひこうきとしんかんせんと、どちらが{速|はや}いですか。", "ひこうきとしんかんせんとどちらがはやいですか", "Which is faster, the plane or the bullet train?"), which("ひこうき", "しんかんせん", "はやいですか")),
+        also(s("{肉|にく}と{魚|さかな}と、どちらがいいですか。", "にくとさかなとどちらがいいですか", "Which would you like, meat or fish?"), which("にく", "さかな", "いいですか")),
+        me(s("どちらも{好|す}きです。", "どちらもすきです", "I like both."), ["どっちもすきです"])],
+      particles: [
+        { before: "{春|はる}と{秋|あき}と、どちら", after: "{好|す}きですか。", en: "Which do you like better, spring or autumn?", target: "が", options: ["が", "は", "を", "も"],
+          wrong: { "は": "A question word doesn't take は: ask with どちらが.", "を": "好き is an adjective, not a verb: what you like takes が.", "も": "Grammatical, but どちらも is “both”: do you like both?" } }],
+      builds: [build("Which do you like better, spring or autumn?", ["{春|はる}と", "{秋|あき}と", "どちらが", "{好|す}きですか"], { lastWhy: "好きですか comes last.", before: [["a", "c", "Name the two first, then ask どちらが."], ["b", "c", "Name the two first, then ask どちらが."]] })]
+    }),
+    gram("ichiban", "〜がいちばん〜", "the most …, the best", {
+      note: "いちばん before an adjective makes it “the most”. The group takes で: 世界で, この中で. Among three or more ask with the word that fits, never どちら: 何, どれ, だれ, どこ or いつ, and が.",
+      says: [me(s("{夏|なつ}がいちばん{好|す}きです。", "なつがいちばんすきです", "I like summer best."), ["いちばんなつがすきです", "いちばんすきなのはなつです"]),
+        also(s("{世界|せかい}でいちばん{高|たか}い{山|やま}はどこですか。", "せかいでいちばんたかいやまはどこですか", "What's the highest mountain in the world?"), ["せかいでいちばんたかいやまはなんですか", "せかいでいちばんたかいやまはどれですか", "せかいでどのやまがいちばんたかいですか", "せかいのなかでいちばんたかいやまはどこですか"]),
+        also(s("{家族|かぞく}の{中|なか}で、だれがいちばん{料理|りょうり}が{上手|じょうず}ですか。", "かぞくのなかでだれがいちばんりょうりがじょうずですか", "Who is the best cook in your family?"), ["かぞくでだれがいちばんりょうりがじょうずですか", "かぞくのなかでいちばんりょうりがじょうずなのはだれですか", "かぞくのなかでだれがりょうりがいちばんじょうずですか", "かぞくでだれがりょうりがいちばんじょうずですか", "ごかぞくのなかでだれがいちばんりょうりがじょうずですか"]),
+        also(s("この{中|なか}で、どれがいちばん{安|やす}いですか。", "このなかでどれがいちばんやすいですか", "Which of these is the cheapest?"), ["このなかでいちばんやすいのはどれですか", "どれがいちばんやすいですか"])],
+      particles: [
+        { before: "{世界|せかい}", after: "いちばん{高|たか}い{山|やま}はどこですか。", en: "What's the highest mountain in the world?", target: "で", options: ["で", "に", "を", "と"],
+          wrong: { "に": "に says where something is. The group you choose from takes で.", "を": "を marks what a verb acts on, and there is no verb here.", "と": "と is “and”, or “with”; the group you choose from takes で." } },
+        { before: "この{中|なか}で、どれ", after: "いちばん{安|やす}いですか。", en: "Which of these is the cheapest?", target: "が", options: ["が", "は", "を", "も"],
+          wrong: { "は": "A question word doesn't take は: ask with どれが.", "を": "を marks what a verb acts on; 安い is an adjective.", "も": "どれも is “all of them”, and all of them can't be the cheapest." } }],
+      builds: [build("Which of these is the cheapest?", ["この{中|なか}で、", "どれが", "いちばん", "{安|やす}いですか"], { lastWhy: "The adjective, with ですか, comes last.", before: [["a", "b", "The group (この中で) comes first, then the question."], ["a", "c", "The group (この中で) comes first, then the question."], ["b", "c", "いちばん goes straight before the adjective."]] }),
+        build("I like summer best.", ["わたしは", "{夏|なつ}が", "いちばん", "{好|す}きです"], { lastWhy: "好きです comes last.", before: [["a", "b", "The topic (わたしは) comes first."], ["a", "c", "The topic (わたしは) comes first."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F5 = [
     lesson("5.1", "It was good", "Say what something was like, and what it wasn't, with い-adjectives: 楽しかったです, 楽しくなかったです and よかったです.",
@@ -381,7 +463,9 @@
     lesson("5.4", "Three, please", "Count things from one to ten with つ, small things with 個 and flat things with 枚, and ask how many, and how much altogether.",
       L54, ["w:一つ", "w:二つ", "w:三つ", "w:いくつ", "w:りんご", "w:全部で"]),
     lesson("5.5", "My family", "Talk about your own family and someone else's, count people with 人, and long, thin things with 本.",
-      L55, ["w:家族", "w:父", "w:母", "w:兄", "w:一人", "w:二人"])
+      L55, ["w:家族", "w:父", "w:母", "w:兄", "w:一人", "w:二人"]),
+    lesson("5.6", "The best one", "Compare two things with より and のほうが, ask which with どちら, and pick out the best with いちばん.",
+      L56, ["w:いちばん", "w:どちら", "w:速い", "w:遅い", "w:春", "w:秋"])
   ];
   J.addUnit("s1", { id: "F5", name: "Describing", lessons: F5, checkpoint: "cp-F5",
     can: { R: "Read what a day out, a family or a dish was like, and which of several is the best.", L: "Catch what someone thought of something, how many they want, and what they like best.",
