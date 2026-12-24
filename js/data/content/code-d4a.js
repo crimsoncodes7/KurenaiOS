@@ -1979,4 +1979,672 @@ class Loans
           hint: "Follow left in the store first. The till only hears about a sale that worked." };
       } }
   } });
+
+  /* ================================================================
+     D4.4 Decorator
+     ================================================================ */
+  K.add({ concepts: {
+    "decorator": { name: "Decorator", lesson: "D4.4", about: "a wrapper with the same interface as the thing it holds" },
+    "decorator-order": { name: "Which wrapper goes outside", lesson: "D4.4", about: "the outermost runs first, and the order changes the answer" },
+    "decorator-forward": { name: "Passing on every member", lesson: "D4.4", about: "a wrapper answers for the whole interface, not only the part it changes" },
+    "decorator-streams": { name: "Stream wrappers", lesson: "D4.4", about: "buffers, compression and writers stacked round one stream" }
+  } });
+  lesson("D4.4", {
+    aqa: "4.1.2.3",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "A class looks up prices. Then somebody wants a log. Then the answers should be remembered, because looking up is slow.",
+        "Each wish becomes a flag and another `if` in the same method."
+      ] },
+      run("flags", "one line of real work, inside four lines about something else", C`var prices = new Prices(log: true, remember: true);
+Console.WriteLine(prices.Of("tea"));
+Console.WriteLine(prices.Of("tea"));
+
+class Prices(bool log, bool remember)
+{
+    private readonly Dictionary<string, int> seen = new();
+    public int Of(string item)
+    {
+        if (log) Console.WriteLine($"asked for {item}");
+        if (remember && seen.TryGetValue(item, out int old)) return old;
+        int price = item.Length * 100;      // the real work
+        if (remember) seen[item] = price;
+        return price;
+    }
+}`),
+      { ul: [
+        "Two flags make four versions of one method, and a third makes eight. Most are never tried.",
+        "To test the price you must first switch everything else off.",
+        "And next week the log and the memory are wanted for exchange rates too. They are stuck inside `Prices`."
+      ] },
+      page("Core idea"),
+      run("stack", "three small classes, each with one job, stacked", C`IPrices prices = new Logged(new Remembering(new ShopPrices()));
+Console.WriteLine(prices.Of("tea"));
+Console.WriteLine(prices.Of("tea"));
+
+interface IPrices { int Of(string item); }
+
+class ShopPrices : IPrices
+{
+    public int Of(string item)
+    {
+        Console.WriteLine("  (looking it up)");
+        return item.Length * 100;
+    }
+}
+
+class Logged(IPrices inner) : IPrices
+{
+    public int Of(string item)
+    {
+        Console.WriteLine($"asked for {item}");
+        return inner.Of(item);
+    }
+}
+
+class Remembering(IPrices inner) : IPrices
+{
+    private readonly Dictionary<string, int> seen = new();
+    public int Of(string item)
+    {
+        if (!seen.TryGetValue(item, out int price)) seen[item] = price = inner.Of(item);
+        return price;
+    }
+}`),
+      { callout: { t: "def", h: "Decorator", body: ["A class that **implements** an interface and also **holds** an object with that same interface. It does something before or after passing the call on. From outside, the wrapped thing looks like the thing itself."] } },
+      { ul: [
+        "`ShopPrices` knows prices and nothing else. It was not changed, and need not know that it is wrapped.",
+        "The two wrappers know nothing about shops. Give them any `IPrices`.",
+        "8.12 wrapped a logger once, in passing. This lesson asks what makes a wrapper **correct**, and what order means."
+      ] },
+      page("Rules"),
+      { ul: [
+        "Hold the **interface**, not the class. Otherwise one wrapper cannot hold another.",
+        "Keep the promise of the interface. A user must not have to know whether the object is wrapped (substitution, 10.9).",
+        "Implement **every** member, and pass on those you do not change.",
+        "Take the inner object in the constructor and never offer it to others.",
+        "The caller builds the stack, once, in one place. Read it from the outside in: the outermost runs first."
+      ] },
+      { table: { head: ["A wrapper may call the inner object", "Example"], rows: [
+        ["once, and add something round it", "a log, a timer, a changed argument or answer"],
+        ["sometimes not at all", "a memory of old answers, a check that refuses"],
+        ["several times", "trying again after a failure"]
+      ] } },
+      page("Variations"),
+      { h: "The order changes the answer" },
+      run("order", "ten per cent off, and 300 for delivery: which comes first?", C`IBill a = new Delivery(new TenOff(new Basket(2000)));
+IBill b = new TenOff(new Delivery(new Basket(2000)));
+Console.WriteLine($"{a.Total()} {b.Total()}");
+
+interface IBill { int Total(); }
+class Basket(int pence) : IBill { public int Total() => pence; }
+class TenOff(IBill inner) : IBill { public int Total() => inner.Total() * 90 / 100; }
+class Delivery(IBill inner) : IBill { public int Total() => inner.Total() + 300; }`),
+      { ul: [
+        "`a` takes ten per cent off the basket and then adds delivery. `b` takes ten per cent off the delivery too.",
+        "Neither is wrong for a computer. Write the order down where the stack is built, and test it."
+      ] },
+      { h: "The same two wrappers, the other way round" },
+      run("order2", "a log inside the memory sees only the questions that get through", C`Ask(new Logged(new Remembering(new Length())), "log outside");
+Ask(new Remembering(new Logged(new Length())), "log inside");
+
+static void Ask(ISize size, string title)
+{
+    Console.WriteLine(title);
+    foreach (string w in new[] { "sky", "sky", "sky" }) size.Of(w);
+}
+
+interface ISize { int Of(string w); }
+class Length : ISize { public int Of(string w) => w.Length; }
+class Logged(ISize inner) : ISize
+{
+    public int Of(string w) { Console.WriteLine($"  asked {w}"); return inner.Of(w); }
+}
+class Remembering(ISize inner) : ISize
+{
+    private readonly Dictionary<string, int> seen = new();
+    public int Of(string w) => seen.TryGetValue(w, out int n) ? n : seen[w] = inner.Of(w);
+}`),
+      { h: "Try again" },
+      run("retry", "the caller sees one answer; the wrapper saw two failures", C`IFeed feed = new Retrying(new ShakyFeed(), times: 3);
+Console.WriteLine(feed.Read());
+
+interface IFeed { string Read(); }
+
+class ShakyFeed : IFeed
+{
+    private int calls;
+    public string Read()
+    {
+        calls++;
+        Console.WriteLine($"  call {calls}");
+        return calls < 3 ? throw new IOException("line lost") : "the news";
+    }
+}
+
+class Retrying(IFeed inner, int times) : IFeed
+{
+    public string Read()
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try { return inner.Read(); }
+            catch (IOException) when (attempt < times) { }
+        }
+    }
+}`),
+      { ul: [
+        "`when (attempt < times)` catches all failures but the last one, and that one goes on to the caller.",
+        "Only repeat what is safe to repeat. Reading twice is harmless; paying twice is not."
+      ] },
+      { h: "Decorating a function" },
+      run("function", "a function in, a function of the same shape out", C`int calls = 0;
+Func<int, int> square = n => { calls++; return n * n; };
+Func<int, int> quick = Remember(square);
+Console.WriteLine($"{quick(12)} {quick(12)} {quick(5)} after {calls} calls");
+
+static Func<int, int> Remember(Func<int, int> inner)
+{
+    var seen = new Dictionary<int, int>();
+    return n => seen.TryGetValue(n, out int old) ? old : seen[n] = inner(n);
+}`),
+      { ul: [ "With one method, a class is not needed. `Remember` keeps its table in a closure (9.4). ASP.NET Core's middleware is stacked in the same way: each piece calls the next." ] },
+      { h: "Several members: pass them all on" },
+      run("members", "Loud changes Say, and still answers for Name and Rest", C`IPet pet = new Loud(new Cat());
+pet.Rest();
+Console.WriteLine($"{pet.Name}: {pet.Say()}");
+
+interface IPet { string Name { get; } string Say(); void Rest(); }
+class Cat : IPet
+{
+    private string mood = "mew";
+    public string Name => "Tom";
+    public string Say() => mood;
+    public void Rest() => mood = "purr";
+}
+class Loud(IPet inner) : IPet
+{
+    public string Name => inner.Name;
+    public string Say() => inner.Say().ToUpper() + "!";
+    public void Rest() => inner.Rest();
+}`),
+      { ul: [ "Two of `Loud`'s three members are only there to pass a call on. This is the price of the pattern, and a good reason for **small** interfaces." ] },
+      page("Under the hood"),
+      { h: "In through every layer, and out again" },
+      run("layers", "calls nest like brackets", C`IWork work = new Layer("outer", new Layer("inner", new Core()));
+work.Do();
+
+interface IWork { void Do(); }
+class Core : IWork { public void Do() => Console.WriteLine("    work"); }
+class Layer(string name, IWork next) : IWork
+{
+    public void Do()
+    {
+        Console.WriteLine($"in {name}");
+        next.Do();
+        Console.WriteLine($"out {name}");
+    }
+}`),
+      { h: "The .NET type that already is it: Stream" },
+      run("streams", "text → letters to bytes → smaller bytes → memory", C`using System.IO.Compression;
+
+var memory = new MemoryStream();
+using (var zip = new GZipStream(memory, CompressionMode.Compress, leaveOpen: true))
+using (var writer = new StreamWriter(zip))
+{
+    for (int i = 0; i < 1000; i++) writer.Write("tea ");
+}
+Console.WriteLine($"4000 letters fit in under 200 bytes: {memory.Length < 200}");
+
+memory.Position = 0;
+using var reader = new StreamReader(new GZipStream(memory, CompressionMode.Decompress));
+Console.WriteLine(reader.ReadToEnd().Length);`),
+      { ul: [
+        "`GZipStream` **is** a `Stream` and **holds** a `Stream`: what you write to it is squeezed and passed on. `BufferedStream` and `CryptoStream` are built the same way.",
+        "`StreamWriter` at the end is an adapter (D4.3): it is not a stream, it turns letters into bytes for one.",
+        "Closing the outer one flushes it and then closes the inner one, unless you say `leaveOpen: true`.",
+        "LINQ does it with sequences: `xs.Where(…)` holds a sequence and is one."
+      ] },
+      page("Pitfalls"),
+      { h: "Holding the class instead of the interface — CS1503" },
+      run("pit-class", "Logged can wrap a Shop, but not a wrapped Shop", C`IPrices p = new Logged(new Doubled(new Shop()));
+Console.WriteLine(p.Of("tea"));
+
+interface IPrices { int Of(string item); }
+class Shop : IPrices { public int Of(string item) => 300; }
+class Doubled(IPrices inner) : IPrices { public int Of(string item) => inner.Of(item) * 2; }
+class Logged(Shop inner) : IPrices { public int Of(string item) => inner.Of(item); }`),
+      { h: "Wrapped, but still using the old one" },
+      run("pit-old", "the safe counter exists, and nobody calls it", C`ICounter counter = new Counter();
+ICounter safe = new AtMost(counter, 2);
+for (int i = 0; i < 5; i++) counter.Add();
+Console.WriteLine(safe.Count);
+
+interface ICounter { int Count { get; } void Add(); }
+class Counter : ICounter { public int Count { get; private set; } public void Add() => Count++; }
+class AtMost(ICounter inner, int most) : ICounter
+{
+    public int Count => inner.Count;
+    public void Add() { if (inner.Count < most) inner.Add(); }
+}`),
+      "A wrapper guards only the calls that go through it. Build the stack in one expression, so that no name is left for the inside.",
+      { h: "A member that was not passed on" },
+      run("pit-default", "the interface has a default Name, so the compiler says nothing", C`IShop plain = new TeaShop();
+IShop wrapped = new Logged(plain);
+Console.WriteLine($"{plain.Name}, {wrapped.Name}");
+
+interface IShop { string Name => "a shop"; int Price(); }
+class TeaShop : IShop { public string Name => "Tea and more"; public int Price() => 300; }
+class Logged(IShop inner) : IShop
+{
+    public int Price() { Console.WriteLine("asked"); return inner.Price(); }
+}`),
+      "A default member (8.4) is used when a class leaves it out. Normally a forgotten member is CS0535. Here you must notice it yourself: write `public string Name => inner.Name;`.",
+      { h: "Asking what is inside" },
+      run("pit-is", "a test for the class fails as soon as somebody wraps it", C`Report(new Shop());
+Report(new Logged(new Shop()));
+
+static void Report(IPrices p) => Console.WriteLine(p is Shop ? "our own shop" : "somebody else's");
+
+interface IPrices { int Of(string item); }
+class Shop : IPrices { public int Of(string item) => 300; }
+class Logged(IPrices inner) : IPrices { public int Of(string item) => inner.Of(item); }`),
+      { h: "Remembering something that changes" },
+      run("pit-stale", "the price went up; the memory did not hear of it", C`var shop = new Shop();
+IPrices prices = new Remembering(shop);
+Console.Write(prices.Of("tea") + " ");
+shop.Tea = 350;
+Console.WriteLine(prices.Of("tea"));
+
+interface IPrices { int Of(string item); }
+class Shop : IPrices { public int Tea = 300; public int Of(string item) => Tea; }
+class Remembering(IPrices inner) : IPrices
+{
+    private readonly Dictionary<string, int> seen = new();
+    public int Of(string item) => seen.TryGetValue(item, out int p) ? p : seen[item] = inner.Of(item);
+}`),
+      "A memory needs a rule for forgetting: after some time, or when told. Without one it breaks the promise of the interface.",
+      { h: "Calling yourself" },
+      "`public int Of(string item) => Of(item);` where you meant `inner.Of(item)` calls itself for ever. The program ends with a stack overflow (3.7), which no `catch` can stop.",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["one more line in the class", "the extra belongs to its job, and every user wants it"],
+        ["a flag or a parameter", "there are two versions, and it will stay at two"],
+        ["a function that wraps a function", "there is one method"],
+        ["a decorator", "the extra has its own reason to change, or comes and goes, or suits several classes"],
+        ["inheritance (8.2)", "you must change something **inside** the class, which a wrapper cannot see"]
+      ] } },
+      run("plain", "a count that every user wants belongs in the class", C`var till = new Till();
+till.Sell(300);
+till.Sell(150);
+Console.WriteLine($"{till.Total}p in {till.Sales} sales");
+
+class Till
+{
+    public int Total { get; private set; }
+    public int Sales { get; private set; }
+    public void Sell(int pence) { Total += pence; Sales++; }
+}`),
+      { ul: [
+        "**What it costs:** many small objects, a step through every layer when you debug, and an order that somebody must get right.",
+        "With a wide interface most of a decorator is passing on. When you write the tenth such line, ask whether the interface is too big."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 8.12 composition; 10.9 substitution; 11.1 streams; D4.3 an adapter also holds an object, but **changes** the interface.",
+        "**Next:** D4.2's factories are a good home for the stacking; D4.11 a container can do it for you.",
+        "**Elsewhere:** T1.20's retries and T3.8's approval step stand round a call in the same way. D1.8 explains who closes what.",
+        "**AQA:** 4.1.2.3 *favour composition over inheritance*."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Name a wrapper after what it adds: `Logged`, `Remembering`, `Retrying`.",
+        "One wrapper, one extra. If its name needs an \"and\", make it two.",
+        "Test a wrapper with a tiny inner object that counts its calls.",
+        "Write the stack in one place, with a comment that says why the order is what it is."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A polite dictionary*, *Extras on a coffee* and *Try again, and log it*." ] },
+      page("Quick reference"),
+      run("qr", "implement it, hold it, add something, pass it on", C`IText text = new Framed(new Shouting(new Plain("hello")));
+Console.WriteLine(text.Get());
+
+interface IText { string Get(); }
+class Plain(string s) : IText { public string Get() => s; }
+class Shouting(IText inner) : IText { public string Get() => inner.Get().ToUpper(); }
+class Framed(IText inner) : IText { public string Get() => $"[{inner.Get()}]"; }`),
+      { ul: [
+        "`class Extra(IThing inner) : IThing` — is one, holds one.",
+        "The outermost runs first. Order matters; say why.",
+        "Pass on every member, also those with a default.",
+        "Already in .NET: `GZipStream`, `BufferedStream`, LINQ's `Where`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS1503", "the wrapper wants a class, and was given another wrapper", "Pitfalls"],
+        ["CS0535", "a member was not passed on", "Pitfalls"],
+        ["stack overflow", "the wrapper calls itself instead of `inner`", "Pitfalls"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`IText t = new Star(new Twice(new Word("go")));
+Console.Write(t.Get() + " ");
+t = new Twice(new Star(new Word("go")));
+Console.WriteLine(t.Get());
+
+interface IText { string Get(); }
+class Word(string s) : IText { public string Get() => s; }
+class Star(IText inner) : IText { public string Get() => "*" + inner.Get(); }
+class Twice(IText inner) : IText { public string Get() => inner.Get() + inner.Get(); }`, why: "A star on the doubled word gives one star; doubling the starred word gives two.", concepts: ["decorator-order"] },
+        { id: "p2", src: C`var core = new Counting();
+IFind find = new Remembering(core);
+find.Get("a"); find.Get("b"); find.Get("a"); find.Get("a");
+Console.WriteLine(core.Calls);
+
+interface IFind { string Get(string key); }
+class Counting : IFind { public int Calls; public string Get(string key) { Calls++; return key; } }
+class Remembering(IFind inner) : IFind
+{
+    private readonly Dictionary<string, string> seen = new();
+    public string Get(string key) => seen.TryGetValue(key, out var v) ? v : seen[key] = inner.Get(key);
+}`, why: "Only the first a and the first b get through to the inner object.", concepts: ["decorator"] },
+        { id: "p3", src: C`var memory = new MemoryStream();
+var buffer = new BufferedStream(memory);
+buffer.Write(new byte[] { 1, 2, 3 });
+Console.Write(memory.Length + " ");
+buffer.Flush();
+Console.WriteLine(memory.Length);`, why: "Three bytes wait in the buffer, and Flush passes them on to the stream inside.", concepts: ["decorator-streams"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that any IGate can be wrapped, also one that is wrapped already.", src: C`IGate gate = new Not(new Not(new Open()));
+Console.WriteLine(gate.Lets(5));
+
+interface IGate { bool Lets(int n); }
+class Open : IGate { public bool Lets(int n) => true; }
+class Not(@@ inner) : IGate { public bool Lets(int n) => !inner.Lets(n); }`, out: "True", answer: "IGate", concepts: ["decorator"] },
+        { id: "f2", q: "Fill the gap so that the wrapped lamp still reports its own Watts.", src: C`ILamp lamp = new Dimmed(new Desk());
+Console.WriteLine($"{lamp.Light} of light from {lamp.Watts} watts");
+
+interface ILamp { int Light { get; } int Watts { get; } }
+class Desk : ILamp { public int Light => 800; public int Watts => 9; }
+class Dimmed(ILamp inner) : ILamp
+{
+    public int Light => inner.Light / 2;
+    public int Watts => @@;
+}`, out: "400 of light from 9 watts", answer: "inner.Watts", concepts: ["decorator-forward"] }
+      ],
+      bug: [
+        { id: "b1", q: "A voucher takes 500 off, and tax of 20% goes on what is left: (2500 - 500) and 20% is 2400. It prints 2500.", src: C`IBill bill = new Voucher(new Taxed(new Basket(2500)));
+Console.WriteLine(bill.Total());
+
+interface IBill { int Total(); }
+class Basket(int pence) : IBill { public int Total() => pence; }
+class Voucher(IBill inner) : IBill { public int Total() => inner.Total() - 500; }
+class Taxed(IBill inner) : IBill { public int Total() => inner.Total() * 120 / 100; }`, out: "2400", fixedText: "prints 2400", why: "The outermost wrapper works last on the answer. Tax must see the bill after the voucher: new Taxed(new Voucher(new Basket(2500))).", concepts: ["decorator-order"] },
+        { id: "b2", q: "Wrapping a door in a counter must not stop it from closing. It should print: closed, 1.", src: C`IDoor door = new Counted(new Door());
+door.Open();
+door.Close();
+Console.WriteLine(door.State);
+
+interface IDoor { string State { get; } void Open(); void Close(); }
+class Door : IDoor
+{
+    public string State { get; private set; } = "closed";
+    public void Open() => State = "open";
+    public void Close() => State = "closed";
+}
+class Counted(IDoor inner) : IDoor
+{
+    private int opened;
+    public string State => $"{inner.State}, {opened}";
+    public void Open() { opened++; inner.Open(); }
+    public void Close() { }
+}`, out: "closed, 1", fixedText: "prints closed, 1", why: "Close was left empty to satisfy the compiler. A wrapper passes on every member it does not change: inner.Close().", concepts: ["decorator-forward"] }
+      ]
+    },
+    flashcards: [
+      ["What is a decorator?", "A class that implements an interface and holds an object with the same interface, adding something round its calls."],
+      ["How does a decorator differ from an adapter?", "A decorator keeps the interface and adds behaviour. An adapter changes the interface."],
+      ["Why must a decorator hold the interface and not a class?", "So that it can wrap anything, including another decorator."],
+      ["In `new A(new B(core))`, which one runs first when a method is called?", "A, the outermost. It then calls B, which calls core."],
+      ["A log and a cache are stacked. Where must the log stand to see every question?", "Outside the cache. Inside, it sees only the questions the cache cannot answer."],
+      ["What must a decorator do with members it does not change?", "Pass each one on to the inner object, also members that have a default."],
+      ["How do you decorate a single function?", "Write a function that takes a Func and returns a Func of the same shape, which calls the first."],
+      ["Which .NET streams are decorators?", "GZipStream, BufferedStream and CryptoStream: each is a Stream and holds a Stream."],
+      ["What does closing an outer stream do to the inner one?", "It flushes and then closes it too, unless the outer one was made with leaveOpen: true."],
+      ["When is it unsafe to wrap something in a retry?", "When doing it twice has an effect twice, such as a payment."],
+      ["What does a stack of decorators cost?", "Many small objects, more steps when debugging, and an order somebody must get right."]
+    ],
+    quiz: [
+      { q: "`Slow` takes a second to answer. You stack `new Timed(new Remembering(slow))`, and ask the same question twice. What does `Timed` measure?", opts: ["about a second, both times", "about a second, then almost nothing", "almost nothing, both times", "nothing: the memory hides Timed"], ans: 1, why: "Timed is outside, so it measures the memory's quick answer the second time." },
+      { q: "You add a `Reset` method to an interface that has five decorators. What must happen?", opts: ["nothing, because the inner object has it", "only the outermost decorator needs a Reset", "each of the five must pass Reset on", "the five must now inherit from one class"], ans: 2, why: "Every wrapper stands between the caller and the inner object, so one that ignores Reset breaks the chain." },
+      { q: "A class has a private step that you want to change for one customer. Will a decorator do?", opts: ["no: a wrapper sees only the public calls", "yes: a wrapper replaces any method it likes", "yes, if the wrapper is built first", "no: decorators only work with streams"], ans: 0, why: "A decorator works round the interface; it cannot reach a step inside the class." },
+      { q: "Which code is a decorator of `IStore`?", opts: ["`class Backup : IStore` with a file inside", "`class Store2(OldStore old) : IStore`", "`class StoreList` with a `List<IStore>` inside", "`class Checked(IStore inner) : IStore`"], ans: 3, why: "It is an IStore and holds an IStore. The second one, round another type, is an adapter." },
+      { q: "`GZipStream` is made round a `FileStream`. Which sentence is true?", opts: ["the file stream must be told that it is wrapped", "the file stream receives fewer bytes than you write", "the file stream turns the letters into bytes", "the file stream must be closed before the outer one"], ans: 1, why: "The wrapper squeezes the bytes (for text that repeats) and passes them on; the inner stream only stores what it is given." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.4-polite": { lesson: "D4.4", title: "A polite dictionary", tier: "core", minutes: 25, concepts: ["decorator", "decorator-order"],
+      statement: ["The starter's `SlowBook` finds the meaning of a word, says when it is really asked, and must not be changed. It knows only small letters without spaces round them, and answers `null` for a word it does not have.", "Write two decorators of `IBook`. One **tidies** the question: it trims it and puts it in small letters. One **remembers** every answer, also a `null`, so that no word is looked up twice. Stack them so that `Tea`, `tea` and ` TEA ` are looked up **once** between them.", "Read lines until the input ends. For each, print the meaning or `not found`."],
+      starter: C`while (Console.ReadLine() is string line)
+{
+}
+
+interface IBook { string? Find(string word); }
+
+class SlowBook : IBook
+{
+    public string? Find(string word)
+    {
+        Console.WriteLine($"(looking up '{word}')");
+        return word switch { "tea" => "a hot drink", "kelp" => "a large seaweed", _ => null };
+    }
+}
+`,
+      examples: [{ stdin: "Tea\ntea\n TEA \nKelp", out: "(looking up 'tea')\na hot drink\na hot drink\na hot drink\n(looking up 'kelp')\na large seaweed" }],
+      hidden: [{ stdin: "zzz\nZzz\nkelp\nzzz", out: "(looking up 'zzz')\nnot found\nnot found\n(looking up 'kelp')\na large seaweed\nnot found" }, { stdin: "KELP\ntea\nkelp\nTea", out: "(looking up 'kelp')\na large seaweed\n(looking up 'tea')\na hot drink\na large seaweed\na hot drink" }],
+      rules: [uses(/class\s+\w+\s*\(\s*IBook\s+\w+\s*\)\s*:\s*IBook[\s\S]*class\s+\w+\s*\(\s*IBook\s+\w+\s*\)\s*:\s*IBook|(IBook\s+\w+\s*;[\s\S]*){2}/, "Write two classes that are an IBook and hold an IBook.", "two"), noUse(/switch\s*\{[^}]*"Tea"/, "Leave SlowBook as it was.", "book")],
+      hints: ["class Tidy(IBook inner) : IBook with Find(word) => inner.Find(word.Trim().ToLowerInvariant()).", "The memory is a Dictionary<string, string?>. TryGetValue tells \"seen, and it was null\" from \"never seen\".", "The tidying must happen before the memory is asked, so it stands outside: new Tidy(new Remembering(new SlowBook()))."],
+      answer: C`IBook book = new Tidy(new Remembering(new SlowBook()));
+while (Console.ReadLine() is string line)
+{
+    Console.WriteLine(book.Find(line) ?? "not found");
+}
+
+class Tidy(IBook inner) : IBook
+{
+    public string? Find(string word) => inner.Find(word.Trim().ToLowerInvariant());
+}
+
+class Remembering(IBook inner) : IBook
+{
+    private readonly Dictionary<string, string?> seen = new();
+    public string? Find(string word)
+    {
+        if (!seen.TryGetValue(word, out string? meaning))
+        {
+            meaning = inner.Find(word);
+            seen[word] = meaning;
+        }
+        return meaning;
+    }
+}
+
+interface IBook { string? Find(string word); }
+
+class SlowBook : IBook
+{
+    public string? Find(string word)
+    {
+        Console.WriteLine($"(looking up '{word}')");
+        return word switch { "tea" => "a hot drink", "kelp" => "a large seaweed", _ => null };
+    }
+}` },
+    "D4.4-coffee": { lesson: "D4.4", title: "Extras on a coffee", tier: "core", minutes: 25, concepts: ["decorator", "decorator-forward", "decorator-order"],
+      statement: ["A drink has a `Text` and a price in `Pence`. The first line is the drink and its price, such as `coffee 250`. Each line after it wraps the drink you have so far in one more decorator:", "`extra milk 40` adds `, milk` to the text and 40 to the price. `offer 10` takes 10 per cent off the price **so far**, in whole pence (`price * 10 / 100`, subtracted), and adds ` (10% off)`. `large` adds half of the price so far (`price / 2`) and puts `large ` in front of the text.", "At the end of the input print the text and the price: `large coffee, milk: 435p`. Work with the starter's `IDrink`; every line that is read becomes one wrapped object."],
+      starter: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+}
+
+interface IDrink { string Text { get; } int Pence { get; } }
+`,
+      examples: [{ stdin: "coffee 250\nextra milk 40\nlarge", out: "large coffee, milk: 435p" }, { stdin: "coffee 250\nlarge\nextra milk 40", out: "large coffee, milk: 415p" }],
+      hidden: [{ stdin: "tea 200", out: "tea: 200p" }, { stdin: "tea 200\noffer 10\nextra lemon 25", out: "tea (10% off), lemon: 205p" }, { stdin: "tea 200\nextra lemon 25\noffer 10\noffer 50", out: "tea, lemon (10% off) (50% off): 102p" }],
+      rules: [uses(/(\w+\s*\(\s*IDrink\s+\w+[^)]*\)\s*:\s*IDrink[\s\S]*){3}|(IDrink\s+\w+\s*;[\s\S]*){3}/, "Write three classes that hold an IDrink and are an IDrink.", "three"), uses(/(\w+)\s*=\s*[^;]*new\s+\w+\s*\(\s*\1\b/, "Wrap the drink you have: drink = new Extra(drink, …).", "wrap")],
+      hints: ["class Extra(IDrink inner, string what, int pence) : IDrink, with Text => $\"{inner.Text}, {what}\" and Pence => inner.Pence + pence.", "In the loop: drink = p[0] switch { \"extra\" => new Extra(drink, p[1], int.Parse(p[2])), \"offer\" => …, _ => new Large(drink) };", "Large: Pence => inner.Pence + inner.Pence / 2, and Text => \"large \" + inner.Text."],
+      answer: C`string[] first = (Console.ReadLine() ?? "").Split(' ');
+IDrink drink = new Plain(first[0], int.Parse(first[1]));
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    drink = p[0] switch
+    {
+        "extra" => new Extra(drink, p[1], int.Parse(p[2])),
+        "offer" => new Offer(drink, int.Parse(p[1])),
+        _ => new Large(drink)
+    };
+}
+Console.WriteLine($"{drink.Text}: {drink.Pence}p");
+
+interface IDrink { string Text { get; } int Pence { get; } }
+
+class Plain(string name, int pence) : IDrink
+{
+    public string Text => name;
+    public int Pence => pence;
+}
+
+class Extra(IDrink inner, string what, int pence) : IDrink
+{
+    public string Text => $"{inner.Text}, {what}";
+    public int Pence => inner.Pence + pence;
+}
+
+class Offer(IDrink inner, int percent) : IDrink
+{
+    public string Text => $"{inner.Text} ({percent}% off)";
+    public int Pence => inner.Pence - inner.Pence * percent / 100;
+}
+
+class Large(IDrink inner) : IDrink
+{
+    public string Text => $"large {inner.Text}";
+    public int Pence => inner.Pence + inner.Pence / 2;
+}` },
+    "D4.4-retry": { lesson: "D4.4", title: "Try again, and log it", tier: "stretch", minutes: 35, concepts: ["decorator", "decorator-order"],
+      statement: ["The starter's `Line` plays a script: each `Read()` takes the next item, answers with it, and throws `IOException` when it is `x` or when the script is over. It must not be changed.", "Write a decorator that **tries again**, up to a given number of tries for each read, and lets the last `IOException` through. Write one that **logs** every try as `  try: <answer>` or `  try: failed`, and lets the exception go on. Stack them so that the log shows **every** try.", "Read the number of tries allowed, then the script, then how many reads to make. For each read print `got <answer>` or `gave up`."],
+      starter: C`int tries = int.Parse(Console.ReadLine() ?? "1");
+string[] script = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+int reads = int.Parse(Console.ReadLine() ?? "1");
+
+interface ISource { string Read(); }
+
+class Line(string[] script) : ISource
+{
+    private int at;
+    public string Read()
+    {
+        string item = at < script.Length ? script[at] : "x";
+        at++;
+        return item == "x" ? throw new IOException("line lost") : item;
+    }
+}
+`,
+      examples: [{ stdin: "3\nx x 7 8 x x x\n3", out: "  try: failed\n  try: failed\n  try: 7\ngot 7\n  try: 8\ngot 8\n  try: failed\n  try: failed\n  try: failed\ngave up" }],
+      hidden: [{ stdin: "1\nx 5\n2", out: "  try: failed\ngave up\n  try: 5\ngot 5" }, { stdin: "2\nx x x 9\n2", out: "  try: failed\n  try: failed\ngave up\n  try: failed\n  try: 9\ngot 9" }],
+      rules: [uses(/class\s+\w+\s*\(\s*ISource\s+\w+[^)]*\)\s*:\s*ISource[\s\S]*class\s+\w+\s*\(\s*ISource\s+\w+[^)]*\)\s*:\s*ISource|(ISource\s+\w+\s*;[\s\S]*){2}/, "Write two classes that are an ISource and hold an ISource.", "two"), noUse(/throw\s+(e|ex|error)\s*;/, "Let the exception go on with throw; on its own, which keeps its stack trace.", "rethrow")],
+      hints: ["Retrying: for (int i = 1; ; i++) { try { return inner.Read(); } catch (IOException) when (i < tries) { } }", "Logged: in the try, string answer = inner.Read(); print it and return it. In the catch, print failed and then throw;", "Every try must pass the log, so the log is inside: new Retrying(new Logged(new Line(script)), tries). The gave up is printed by your loop."],
+      answer: C`int tries = int.Parse(Console.ReadLine() ?? "1");
+string[] script = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+int reads = int.Parse(Console.ReadLine() ?? "1");
+
+ISource source = new Retrying(new Logged(new Line(script)), tries);
+for (int i = 0; i < reads; i++)
+{
+    try { Console.WriteLine($"got {source.Read()}"); }
+    catch (IOException) { Console.WriteLine("gave up"); }
+}
+
+class Retrying(ISource inner, int tries) : ISource
+{
+    public string Read()
+    {
+        for (int i = 1; ; i++)
+        {
+            try { return inner.Read(); }
+            catch (IOException) when (i < tries) { }
+        }
+    }
+}
+
+class Logged(ISource inner) : ISource
+{
+    public string Read()
+    {
+        try
+        {
+            string answer = inner.Read();
+            Console.WriteLine($"  try: {answer}");
+            return answer;
+        }
+        catch (IOException)
+        {
+            Console.WriteLine("  try: failed");
+            throw;
+        }
+    }
+}
+
+interface ISource { string Read(); }
+
+class Line(string[] script) : ISource
+{
+    private int at;
+    public string Read()
+    {
+        string item = at < script.Length ? script[at] : "x";
+        at++;
+        return item == "x" ? throw new IOException("line lost") : item;
+    }
+}` }
+  }, cards: {
+    "uD44-wrap": { title: "Write the wrapper", lesson: "D4.4", concepts: ["decorator"], kind: "write",
+      vary: function (r, n) {
+        var ch = pick(r, ["!", "?", "."]), a = pick(r, ["tea", "go", "sun"]), b = pick(r, ["rain", "map", "yes"]);
+        var sets = [["Framed", "puts `[` in front of the text and `]` after it", function (x) { return "[" + x + "]"; }, "$\"[{inner.Get()}]\""], ["Ended", "adds `" + ch + "` at the end of the text", function (x) { return x + ch; }, "inner.Get() + \"" + ch + "\""], ["Doubled", "gives the text twice, with a space between", function (x) { return x + " " + x; }, "$\"{inner.Get()} {inner.Get()}\""]];
+        var s = sets[n % 3];
+        var top = "string word = Console.ReadLine() ?? \"\";\nIText text = new " + s[0] + "(new " + s[0] + "(new Plain(word)));\nConsole.WriteLine(text.Get());\n\ninterface IText { string Get(); }\nclass Plain(string s) : IText { public string Get() => s; }\n";
+        return { prompt: "Write the decorator `" + s[0] + "`, which " + s[1] + ". The starter wraps a text in it **twice**.",
+          label: s[0] + ", twice", params: [s[0]], starter: top,
+          cases: [{ stdin: a, out: s[2](s[2](a)) }, { stdin: b, out: s[2](s[2](b)) }],
+          hint: "class " + s[0] + "(IText inner) : IText. It is one, and it holds one.",
+          answer: top + "\nclass " + s[0] + "(IText inner) : IText\n{\n    public string Get() => " + s[3] + ";\n}" };
+      } },
+    "uD44-order": { title: "Which wrapper works first?", lesson: "D4.4", concepts: ["decorator-order"], kind: "predict",
+      vary: function (r, n) {
+        var add = 1 + r(5), x = 2 + r(6), times = 2 + r(3), outerAdd = n % 2 === 0;
+        return { prompt: "What does this print?", label: outerAdd ? "the sum stands outside" : "the product stands outside", params: [],
+          src: "INumber n = new " + (outerAdd ? "Plus(new Times(new Plain(" + x + ")))" : "Times(new Plus(new Plain(" + x + ")))") + ";\nConsole.WriteLine(n.Get());\n\ninterface INumber { int Get(); }\nclass Plain(int x) : INumber { public int Get() => x; }\nclass Plus(INumber inner) : INumber { public int Get() => inner.Get() + " + add + "; }\nclass Times(INumber inner) : INumber { public int Get() => inner.Get() * " + times + "; }",
+          hint: "The innermost answer comes back first. The outermost wrapper changes it last." };
+      } },
+    "uD44-forward": { title: "Did the wrapper pass it on?", lesson: "D4.4", concepts: ["decorator-forward"], kind: "predict",
+      vary: function (r, n) {
+        var name = pick(r, ["Ada", "Kai", "Mo"]), def = pick(r, ["nobody", "a guest", "unknown"]), passes = n % 2 === 0, k = 2 + r(5);
+        return { prompt: "What does this print?", label: passes ? "every member is passed on" : "a member with a default is left out", params: [],
+          src: "IUser user = new Bonus(new Member());\nConsole.WriteLine($\"{user.Name} {user.Points()}\");\n\ninterface IUser { string Name => \"" + def + "\"; int Points(); }\nclass Member : IUser { public string Name => \"" + name + "\"; public int Points() => " + k + "; }\nclass Bonus(IUser inner) : IUser\n{\n" + (passes ? "    public string Name => inner.Name;\n" : "") + "    public int Points() => inner.Points() + 10;\n}",
+          hint: "When a class says nothing about a member that has a default, the default answers." };
+      } },
+    "uD44-streams": { title: "Has it reached the inner stream?", lesson: "D4.4", concepts: ["decorator-streams"], kind: "predict",
+      vary: function (r, n) {
+        var k = 2 + r(6), m = n % 3;
+        var mid = m === 0 ? "" : m === 1 ? "outer.Flush();\n" : "outer.Dispose();\n";
+        var end = m === 2 ? "Console.WriteLine(memory.CanWrite);" : "Console.WriteLine(memory.Length);";
+        return { prompt: "What does this print?", label: m === 0 ? "written, and nothing more" : m === 1 ? "written, then flushed" : "the outer stream is closed", params: [],
+          src: "var memory = new MemoryStream();\nvar outer = new BufferedStream(memory);\nouter.Write(new byte[" + k + "]);\n" + mid + end,
+          hint: "A BufferedStream keeps small writes until it is full, flushed or closed. Closing it closes the stream inside." };
+      } }
+  } });
 })();
