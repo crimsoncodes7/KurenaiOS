@@ -68,6 +68,26 @@
       "n": 8,
       "title": "Stage 1 · unit F2: manga panels",
       "why": "Hooks for lessons 2.1 (what time is it?) and 2.6 (phone numbers). Leave the marked space empty — the speech bubbles are added in the app."
+    },
+    {
+      "n": 9,
+      "title": "Stage 1 · unit F3: Things and places",
+      "why": "To be written with the unit."
+    },
+    {
+      "n": 10,
+      "title": "Stage 1 · unit F4: Doing things",
+      "why": "To be written with the unit."
+    },
+    {
+      "n": 11,
+      "title": "Stage 1 · unit F5: Describing",
+      "why": "To be written with the unit."
+    },
+    {
+      "n": 12,
+      "title": "Stage 1 · unit F6: The て-form",
+      "why": "To be written with the unit."
     }
   ],
   "assets": [
@@ -411,6 +431,166 @@
         "inbox/ja.bg.station.png"
       ],
       "prompt": "One manga panel split down the middle by a single diagonal white gutter, a phone call between two places. Right half: Akari (from her sheet) at home in the evening in a tidy bedroom (a desk, a lamp, a window with curtains), sitting on her bed, holding a smartphone to her ear, smiling. Left half: Yōta (from his sheet) outside the station from the attached background, holding his smartphone to his ear, surprised and delighted, his free hand raised. Leave the top 25% of each half above the character's head as plain empty background for speech bubbles. No speech bubbles, no text, no screens showing writing, no sound effects."
+    },
+    {
+      "id": "ja.bg.room",
+      "batch": 9,
+      "unit": "F3",
+      "kind": "background",
+      "style": "bg",
+      "aspect": "16:9",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.bg.konbini",
+      "batch": 9,
+      "unit": "F3",
+      "kind": "background",
+      "style": "bg",
+      "aspect": "16:9",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.room.1",
+      "batch": 9,
+      "unit": "F3",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.town.1",
+      "batch": 9,
+      "unit": "F3",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.bg.park",
+      "batch": 10,
+      "unit": "F4",
+      "kind": "background",
+      "style": "bg",
+      "aspect": "16:9",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.morning.1",
+      "batch": 10,
+      "unit": "F4",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.weekend.1",
+      "batch": 10,
+      "unit": "F4",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.invite.1",
+      "batch": 10,
+      "unit": "F4",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.bg.festival",
+      "batch": 11,
+      "unit": "F5",
+      "kind": "background",
+      "style": "bg",
+      "aspect": "16:9",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.bg.stall",
+      "batch": 11,
+      "unit": "F5",
+      "kind": "background",
+      "style": "bg",
+      "aspect": "16:9",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.festival.1",
+      "batch": 11,
+      "unit": "F5",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.family.1",
+      "batch": 11,
+      "unit": "F5",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.bg.kitchen",
+      "batch": 12,
+      "unit": "F6",
+      "kind": "background",
+      "style": "bg",
+      "aspect": "16:9",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.class.1",
+      "batch": 12,
+      "unit": "F6",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.street.1",
+      "batch": 12,
+      "unit": "F6",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
+    },
+    {
+      "id": "ja.panel.cook.1",
+      "batch": 12,
+      "unit": "F6",
+      "kind": "panel",
+      "style": "manga",
+      "aspect": "4:3",
+      "attach": [],
+      "prompt": ""
     }
   ]
 }
