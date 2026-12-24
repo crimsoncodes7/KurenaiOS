@@ -1455,4 +1455,61 @@ foreach (var (id, message) in commits)
       } }
   } });
 
+  /* ================================================================
+     the module's project, built in Rider; its files are generated into
+     code-projects-files.js from tools/code-projects/duration-text/.
+     D6A's lessons are proven by what Git kept: the reflog and the tag.
+     ================================================================ */
+  K.project("rp-d6b-package", {
+    unit: "D6B", title: "Publish a NuGet package", folder: "duration-text", solution: "DurationText.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "A small library that writes and reads times such as 1h 25m, taken all the way: tests, analyzers, a package, a program that uses it from a folder, a workflow and a tag. No account needed. Built in Rider.",
+    brief: [
+      "`Duration.Format` turns 85 minutes into `1h 25m`, and `Duration.TryParse` reads it back. The library is short on purpose: most of the work is the project **around** it.",
+      { ul: [
+        "`src/DurationText/Duration.cs` is yours to write. `Durations.cs` beside it is finished, until the analyzers see it.",
+        "`src/Kitchen` is a small console program that takes your **package** from the folder `feed`, as a stranger would.",
+        "One branch for each milestone. On the way there are a revert, a rebase and a conflict: the brief says where, and the validator finds them in Git's own diary, the reflog.",
+        "Nothing is published. GitHub, a pull request and nuget.org are at the end of `BRIEF.md`, **optional**, for you to tick: Kurenai does not check them.",
+        "`Directory.Build.props`, `tests/DurationText.Acceptance/` and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "The library, to its tests", lessons: ["D6.5"], about: "Format, TryParse and Parse do what the brief says, written on a branch of their own, with five or more tests in your own project.",
+        checks: [{ type: "tests", class: "Milestone1" }, { type: "owntests", prefix: "DurationText.Tests.", min: 5 }, { type: "source", path: ".git/logs/HEAD", contains: ["checkout: moving from main to "] }] },
+      { id: "m2", title: "Zero warnings, by one rule for all", lessons: ["D6.4", "D6.6", "D6.7"], about: "A shared settings file for src and an .editorconfig turn the analyzers on; you mend what they find, silence nothing, and take one experiment back with git revert.",
+        checks: [
+          { type: "source", path: "src/Directory.Build.props", contains: ["<Import\\s+Project=", "<AnalysisMode>\\s*Recommended\\s*<", "<EnforceCodeStyleInBuild>\\s*true\\s*<", "<TreatWarningsAsErrors[^>]*>\\s*true\\s*<"], forbids: ["<NoWarn>"] },
+          { type: "source", path: ".editorconfig", contains: ["(?m)^\\s*root\\s*=\\s*true", "(?m)^\\s*csharp_style_namespace_declarations\\s*=\\s*file_scoped\\s*:\\s*(warning|error)"] },
+          { type: "source", path: "src", forbids: ["#pragma\\s+warning\\s+disable", "SuppressMessage"] },
+          { type: "source", path: ".git/logs/HEAD", contains: ["\\trevert: "] },
+          { type: "warnings", max: 0 }
+        ] },
+      { id: "m3", title: "A package that says who it is", lessons: ["D6.3", "D6.9", "D6.10"], about: "Id, version, author, description, licence, readme, help for the editor and symbols: Kurenai's tests pack the library and open the package. The branch was rebased onto a main that had moved.",
+        checks: [
+          { type: "tests", class: "Milestone3" },
+          { type: "source", path: "src/DurationText/DurationText.csproj", contains: ["<Version>\\s*\\d+\\.\\d+\\.\\d+\\s*<"], forbids: ["<NoWarn>"] },
+          { type: "source", path: "LICENSE" },
+          { type: "source", path: ".git/logs/HEAD", contains: ["\\trebase[^\\n]*\\(finish\\)"] },
+          { type: "warnings", max: 0 }
+        ] },
+      { id: "m4", title: "Use it, as a stranger would", lessons: ["D6.9"], about: "Kitchen takes the package from the folder feed, reads one duration a line, and prints the total and the longest.",
+        checks: [
+          { type: "tests", class: "Milestone4" },
+          { type: "run", project: "src/Kitchen", stdin: "1h 25m\nsoon\n40M\n\n", contains: ["soon is not a duration.", "Total: 2h 5m", "Longest: 1h 25m"] },
+          { type: "run", project: "src/Kitchen", stdin: "later\n", contains: ["later is not a duration.", "Nothing to add up."] }
+        ] },
+      { id: "m5", title: "Checked on every push, and released", lessons: ["D6.1", "D6.2", "D6.8"], about: "A workflow that builds, checks the style, tests and packs (its text is read, it is not run); a conflict settled with both sides kept; everything committed, and the tag v1.0.0.",
+        checks: [
+          { type: "source", path: ".github/workflows/ci.yml", contains: ["(?m)^[^#\\n]*\\bpush\\b", "(?m)^[^#\\n]*\\bpull_request\\b", "(?m)^[^#\\n]*runs-on:", "(?ms)^[^#\\n]*uses:\\s*actions/checkout@.*^[^#\\n]*dotnet build", "(?m)^[^#\\n]*uses:\\s*actions/setup-dotnet@", "(?m)^[^#\\n]*dotnet format[^\\n]*--verify-no-changes", "(?ms)^[^#\\n]*dotnet build.*^[^#\\n]*dotnet test", "(?m)^[^#\\n]*dotnet pack"], forbids: ["\\t"] },
+          { type: "source", path: "CHANGELOG.md", contains: ["(?m)^## .*1\\.0\\.0", "Kitchen", "[Ww]orkflow"], forbids: ["(?m)^(<<<<<<<|=======|>>>>>>>)"] },
+          { type: "source", path: ".git/logs/HEAD", contains: ["\\t(commit \\(merge\\)|rebase[^\\n]*\\(continue\\)): "] },
+          { type: "source", path: ".git/refs/tags/v1.0.0" },
+          { type: "tests", class: "Milestone1" }, { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", "tests/DurationText.Acceptance/DurationText.Acceptance.csproj", "tests/DurationText.Acceptance/Package.cs", "tests/DurationText.Acceptance/Milestone1.cs", "tests/DurationText.Acceptance/Milestone3.cs", "tests/DurationText.Acceptance/Milestone4.cs", ".kurenai/validate.cs"],
+    reward: { xp: 120, gold: 30, hp: 8 }
+  });
+
 })();
