@@ -199,6 +199,64 @@
     })
   ];
 
+  /* ================= 3.4 Big, small, old, new ================= */
+  function adj(dict, kana, o) { var v = { dict: dict, kana: kana, cls: "i" }; if (o) v.ii = true; return v; }
+  var OOKII = adj("大きい", "おおきい"), CHIISAI = adj("小さい", "ちいさい"), ATARASHII = adj("新しい", "あたらしい"), FURUI = adj("古い", "ふるい"),
+    TAKAI = adj("高い", "たかい"), YASUI = adj("安い", "やすい"), NAGAI = adj("長い", "ながい"), II = adj("いい", "いい", true);
+  var L34 = [
+    word("大きい", "おおきい", ["big", "large"], { ruby: "{大|おお}きい" }),
+    word("小さい", "ちいさい", ["small", "little"], { ruby: "{小|ちい}さい" }),
+    word("新しい", "あたらしい", ["new", "fresh"], { ruby: "{新|あたら}しい" }),
+    word("古い", "ふるい", ["old"], { ruby: "{古|ふる}い", note: "of things, not of a person's age" }),
+    word("高い", "たかい", ["expensive", "high", "tall"], { ruby: "{高|たか}い", note: "both a high price and a high place" }),
+    word("安い", "やすい", ["cheap", "inexpensive"], { ruby: "{安|やす}い" }),
+    word("いい", "いい", ["good", "nice", "fine"], { note: "sometimes written 良い" }),
+    word("長い", "ながい", ["long"], { ruby: "{長|なが}い" }),
+    word("みじかい", "みじかい", ["short"], { note: "in length or time; often written 短い" }),
+    word("車", "くるま", ["car"], { ruby: "{車|くるま}" }),
+    word("くつ", "くつ", ["shoes", "shoe"], { note: "often written 靴" }),
+    kanji("大", "おお", "w:大きい", ["big"], "A person 人 with both arms stretched wide: this big."),
+    kanji("小", "ちい", "w:小さい", ["small"], "A thin stroke with a crumb falling on each side: small."),
+    kanji("高", "たか", "w:高い", ["high", "expensive"], "A tall gatehouse, roof on top and a doorway below: high — and so is the price."),
+    kanji("安", "やす", "w:安い", ["cheap", "peaceful"], "A woman 女 under a roof 宀: at ease — and a price that lets you be."),
+    kanji("車", "くるま", "w:車", ["car", "wheel"], "A cart seen from above: a wheel at each end and the axle straight through."),
+    gram("i-desu", "〜いです", "is … (い-adjective)", {
+      note: "The adjective stands straight before です, just as it is: 新しいです. It never changes for one or many, or for who owns it.",
+      says: [s("ようたさんのくつは{新|あたら}しいです。", "ようたさんのくつはあたらしいです", "Yōta's shoes are new."), s("ケーキは{小|ちい}さいです。", "けーきはちいさいです", "The cake is small."),
+        also(s("わたしのかばんは{古|ふる}いです。", "わたしのかばんはふるいです", "My bag is old."), ["かばんはふるいです"]), s("コーヒーは{安|やす}いですか。", "こーひーはやすいですか", "Is the coffee cheap?"),
+        s("{昼休|ひるやす}みはみじかいです。", "ひるやすみはみじかいです", "The lunch break is short.")],
+      particles: [
+        { before: "ケーキ", after: "{小|ちい}さいです。", en: "The cake is small.", target: "は", options: ["は", "が", "を", "に"],
+          accept: { "が": "Also grammatical: が picks the cake out — it's the CAKE that is small. To describe something, は." },
+          wrong: { "を": "を marks what a verb acts on; there is no verb here.", "に": "に marks a place; the cake is what you are describing." } },
+        { before: "ようたさん", after: "くつは{新|あたら}しいです。", en: "Yōta's shoes are new.", target: "の", options: ["の", "は", "と", "に"],
+          wrong: { "は": "ようたさんは、くつは… sets up two topics. “Yōta's shoes” is ようたさんのくつ.", "と": "と is “and”: Yōta and the shoes, all new.", "に": "に marks a place; Yōta is the owner, so の." } }],
+      builds: [build("Yōta's shoes are new.", ["ようたさんの", "くつは", "{新|あたら}しい", "です"], { before: [["a", "b", "The owner (ようたさんの) comes before the thing."], ["b", "c", "The topic (くつは) comes before what you say about it."]] }),
+        build("My bag is old.", ["わたしの", "かばんは", "{古|ふる}い", "です"], { before: [["a", "b", "The owner (わたしの) comes before the thing."], ["b", "c", "The topic (かばんは) comes before what you say about it."]] })]
+    }),
+    gram("i-noun", "〜い ＋ noun", "a … (thing)", {
+      note: "Straight before the noun, with nothing between: 大きい車. No の, no な.",
+      says: [s("{新|あたら}しいくつです。", "あたらしいくつです", "They're new shoes."), s("{大|おお}きい{車|くるま}があります。", "おおきいくるまがあります", "There's a big car."),
+        s("{小|ちい}さいいぬがいます。", "ちいさいいぬがいます", "There's a small dog."), s("これは{古|ふる}い{本|ほん}です。", "これはふるいほんです", "This is an old book."),
+        also(s("{近|ちか}くにいい{店|みせ}がありますか。", "ちかくにいいみせがありますか", "Is there a good shop nearby?"), ["ちかくにいいみせはありますか"])],
+      conj: [form(FURUI, "attr", "an old (book)", "{古|ふる}い"), form(ATARASHII, "attr", "a new (bag)", "{新|あたら}しい"), form(TAKAI, "attr", "an expensive (car)", "{高|たか}い"), form(II, "attr", "a good (shop)")],
+      builds: [build("There's a big car.", ["{大|おお}きい", "{車|くるま}が", "あります"], { lastWhy: "The verb, あります, comes last.", before: [["a", "b", "The adjective comes straight before the noun it describes."]] }),
+        build("Is there a good shop nearby?", ["{近|ちか}くに", "いい", "{店|みせ}が", "ありますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The place (近くに) comes first here."], ["b", "c", "いい comes straight before the noun it describes."]] })]
+    }),
+    gram("i-neg", "〜くないです", "is not … (い-adjective)", {
+      note: "Take off the last い and add くないです: 高い → 高くないです. いい is the exception: よくないです. More formally, 〜くありません.",
+      says: [also(s("{車|くるま}は{安|やす}くないです。", "くるまはやすくないです", "Cars aren't cheap."), ["くるまはやすくありません"]),
+        also(s("くつは{新|あたら}しくないです。", "くつはあたらしくないです", "The shoes aren't new."), ["くつはあたらしくありません"]),
+        also(s("{今日|きょう}のじゅぎょうは{長|なが}くないです。", "きょうのじゅぎょうはながくないです", "Today's class isn't long."), ["きょうのじゅぎょうはながくありません"]),
+        also(s("かばんは{大|おお}きくないです。", "かばんはおおきくないです", "The bag isn't big."), ["かばんはおおきくありません"]),
+        also(s("よくないです。", "よくないです", "It's not good."), ["よくありません"])],
+      conj: [form(TAKAI, "neg", "it isn't expensive", "{高|たか}い"), form(OOKII, "neg", "it isn't big", "{大|おお}きい"), form(CHIISAI, "neg", "it isn't small", "{小|ちい}さい"), form(ATARASHII, "neg", "it isn't new", "{新|あたら}しい"),
+        form(FURUI, "neg", "it isn't old", "{古|ふる}い"), form(YASUI, "neg", "it isn't cheap", "{安|やす}い"), form(NAGAI, "neg", "it isn't long", "{長|なが}い"), form(II, "neg", "it isn't good")],
+      builds: [build("Today's class isn't long.", ["{今日|きょう}の", "じゅぎょうは", "{長|なが}く", "ないです"], { lastWhy: "ないです closes the sentence.", before: [["a", "b", "今日の says which class, so it comes first."], ["b", "c", "The topic (じゅぎょうは) comes before what you say about it."]] }),
+        build("The shoes aren't new.", ["くつは", "{新|あたら}しく", "ないです"], { lastWhy: "ないです closes the sentence.", before: [["a", "b", "The topic (くつは) comes before what you say about it."]] })]
+    })
+  ];
+
   /* ================= the unit ================= */
   var F3 = [
     lesson("3.1", "There is, there are", "Say what there is, and who, with あります and います; say where with に, and join things with と.",
@@ -206,7 +264,9 @@
     lesson("3.2", "On, under, next to", "Say exactly where something is — on, under, in, next to — and ask where with どこに.",
       L32, ["w:上", "w:下", "w:中", "w:前", "w:となり", "w:近く"]),
     lesson("3.3", "Around town", "Ask whether there is a shop or a bank nearby, say there isn't, and say there is nothing or nobody at all.",
-      L33, ["w:コンビニ", "w:店", "w:お金", "w:公園", "w:銀行", "w:だれ"])
+      L33, ["w:コンビニ", "w:店", "w:お金", "w:公園", "w:銀行", "w:だれ"]),
+    lesson("3.4", "Big, small, old, new", "Describe things with い-adjectives, before です and before a noun, and say they are not.",
+      L34, ["w:大きい", "w:小さい", "w:新しい", "w:高い", "w:安い", "w:いい"])
   ];
   J.addUnit("s1", { id: "F3", name: "Things and places", lessons: F3, checkpoint: "cp-F3",
     can: { R: "Read what is where in a room or a town, and a short description of a place.", L: "Catch where something is, whether there is any, and what a place is like.",

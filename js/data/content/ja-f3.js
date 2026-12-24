@@ -178,4 +178,60 @@
     shadow: [L(Y, "{近|ちか}くに{銀行|ぎんこう}がありますか。", "Is there a bank nearby?"), L(A, "いいえ、ありません。", "No, there isn't."), L(A, "{部屋|へや}にだれもいません。", "There's nobody in the room.")],
     go: "words, four kanji and three patterns · about 16 minutes"
   });
+
+  /* ================= 3.4 ================= */
+  page("3.4", {
+    media: { scene: { title: "New shoes", bg: "ja.bg.station", left: Y, right: A, alt: "A station platform on a clear morning.", lines: [
+      F(Y, "あかりさん、{新|あたら}しいくつです！", "Akari, look: new shoes!", "happy"),
+      F(A, "{高|たか}いくつですか。", "Are they expensive shoes?", "thinking"),
+      F(Y, "いいえ、{高|たか}くないです。{安|やす}いです！", "No, they're not expensive. They're cheap!", "happy"),
+      F(A, "…{大|おお}きくないですか。", "…Aren't they a bit big?", "troubled"),
+      F(Y, "{大|おお}きくないです。ちょうどいいです！", "They're not big. They're just right!", "surprised"),
+      F(A, "くつの{上|うえ}にねこがいます。", "There's a cat on your shoes.", "happy", { yota: "troubled" })
+    ] } },
+    hook: [{ p: "Words that end in い describe things: before です, or straight before a noun. Press the text box to move through the scene." }],
+    core: [
+      { p: "Every adjective in this lesson ends in い. It works in two places, and looks the same in both:" },
+      { table: { head: ["Where", "Example", "Means"], rows: [["before です", "くつは{新|あたら}しいです。", "The shoes are new."], ["before a noun", "{新|あたら}しいくつ", "new shoes"]] } },
+      { p: "Nothing goes between the adjective and its noun: no の, no な." },
+      { p: "For “not”, the adjective itself changes. Take off the last い and add くないです:" },
+      { table: { head: ["", "It is …", "It isn't …"], rows: [["expensive", "{高|たか}いです", "{高|たか}くないです"], ["big", "{大|おお}きいです", "{大|おお}きくないです"], ["long", "{長|なが}いです", "{長|なが}くないです"], ["good", "いいです", "よくないです"]] } },
+      { p: "いい is the one odd one. Its other forms come from its older twin, よい: よくないです." }
+    ],
+    patterns: [
+      pt("Ｘは　〜いです。", "X is …", "ようたさんのくつは{新|あたら}しいです。", "Yōta's shoes are new."),
+      pt("〜い　Ｘ", "a … X: the adjective goes straight before the noun.", "{大|おお}きい{車|くるま}があります。", "There's a big car."),
+      pt("〜くないです。", "It isn't …: い comes off, くないです goes on.", "{今日|きょう}のじゅぎょうは{長|なが}くないです。", "Today's class isn't long."),
+      pt("いい　→　よくないです。", "good → not good: the one exception.", "よくないです。", "It's not good.")
+    ],
+    listen: "Listen for く before ないです: it is the sign that the い has gone.",
+    lines: [
+      L(Y, "すみません、ケーキは{大|おお}きいですか。", "Excuse me, is the cake big?"),
+      L(M, "いいえ、{大|おお}きくないです。{小|ちい}さいケーキです。", "No, it isn't big. It's a small cake."),
+      L(A, "{駅|えき}の{近|ちか}くに{新|あたら}しい{店|みせ}があります。", "There's a new shop near the station."),
+      L(Y, "{安|やす}い{店|みせ}ですか。", "Is it a cheap shop?"),
+      L(A, "いいえ、{安|やす}くないです。", "No, it isn't cheap."),
+      L(Y, "あれはいい{車|くるま}です。", "That's a nice car over there."),
+      L(N, "{長|なが}いでんしゃです。", "It's a long train."),
+      L(Y, "{昼休|ひるやす}みはみじかいです。", "The lunch break is short.")
+    ],
+    pitfalls: [
+      ["Not 高いじゃないです", "“It isn't expensive” is {高|たか}くないです. じゃないです is for nouns, as in {本|ほん}じゃないです; an い-adjective changes its own ending."],
+      ["No の before the noun", "{新|あたら}しいのくつ is a common slip. The adjective needs no helper: {新|あたら}しいくつ. (You will also meet {大|おお}きな and {小|ちい}さな before a noun: two set forms, as right as {大|おお}きい and {小|ちい}さい.)"],
+      ["いい → よくないです", "People don't say いくないです. Only the form いい keeps its い: いいです, いい{店|みせ}, but よくないです."],
+      ["古い is for things", "An old bag is {古|ふる}い. An old person is not: {古|ふる}い{人|ひと} would be someone old-fashioned."],
+      ["高い does two jobs", "It means both “expensive” and “high”. The noun tells you which: a car's price, a mountain's height."]
+    ],
+    culture: [
+      ["大, 中, 小", "Menus and cups often mark sizes with one kanji each: {大|だい} large, {中|ちゅう} medium, {小|しょう} small. Many toilets also have a {大|だい} and a {小|しょう} flush."],
+      ["Aren't they big?", "Asking with a negative is a gentle way to give an opinion: {大|おお}きくないですか, “aren't they a bit big?”. It invites the other person to agree."]
+    ],
+    passage: { title: "At the shoe shop", lines: [
+      L(Y, "あ、いいくつがあります。", "Oh, there are some nice shoes."), L(A, "{高|たか}いですか。", "Are they expensive?"),
+      L(Y, "いいえ、{高|たか}くないです。{三千円|さんぜんえん}です。", "No, they aren't. They're 3,000 yen."), L(A, "{大|おお}きくないですか。", "Aren't they a bit big?"),
+      L(Y, "あ、{大|おお}きいです。…{小|ちい}さいくつはありますか。", "Oh, they are big… Are there any small ones?"), L(A, "{店|みせ}の{人|ひと}はあそこにいます。", "The shop assistant is over there.")
+    ], q: { q: "What is wrong with the shoes?", options: ["They're expensive.", "They're old.", "They're big.", "They're short."], a: 2, why: "{大|おお}きいです — they're big. At 3,000 yen, they aren't expensive." } },
+    shadow: [L(Y, "{新|あたら}しいくつです。", "They're new shoes."), L(Y, "{高|たか}くないです。", "They aren't expensive."), L(A, "{近|ちか}くにいい{店|みせ}がありますか。", "Is there a good shop nearby?")],
+    go: "words, five kanji, three patterns and the くない form · about 17 minutes"
+  });
 })();
