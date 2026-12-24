@@ -2264,6 +2264,7 @@ class Office
 
         public bool Hold(int places)
         {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(places);      // a bug outside (D4.9)
             if (places > Free) return false;
             Taken += places;
             return true;
@@ -2396,14 +2397,14 @@ namespace Files
       ] },
       page("Rules"),
       { ul: [
-        "**The inside owns the interface.** `ISailings` stands in `Application`, because `HoldPlaces` is the one that needs it. This is 10.9's dependency inversion, applied to a whole program.",
+        "**The inside owns the interface.** `ISailings` stands in `Application`, because `HoldPlaces` is the one that needs it. This is 10.9's dependency inversion, applied to a whole program. (Many programs keep a store's interface in `Domain`. That works too: the arrows still point inwards.)",
         "An interface owned by the inside is called a **port**. The class outside that fits a real thing to it is an **adapter** (D4.3).",
         "**Plain data crosses the border.** In come a code and a number, out goes an answer. No `HttpRequest`, no console colour, no database row.",
         "**The outside decides how things look.** A refusal is a type inside. Words, colours and status codes are chosen at the edge.",
         "**One place knows everybody**: the start of the program, where the objects are made. It is called the **composition root**."
       ] },
       { h: "The call goes out, the reference points in" },
-      run("directions", "at run time the use case talks to a file; in the code it has never heard of one", C`using Application;
+      run("directions", "at run time the use case talks to the store in memory; in the code it has never heard of it", C`using Application;
 using Memory;
 
 ISailings store = new SailingsInMemory();
@@ -2498,7 +2499,7 @@ namespace Outside
 }`),
       { ul: [ "That program is also its own test: a clock you can set, and a post box you can read (10.5). .NET has a ready-made clock port, `TimeProvider` (D2.6)." ] },
       { h: "Projects, so that the compiler guards the arrows" },
-      "In one project, nothing stops `Domain` from using `Files`. In a real solution each layer is a **project**, and a project sees only what it refers to.",
+      "In one project, nothing stops `Domain` from using `Files`. In a real solution each layer is a **project**. A project sees only the ones it refers to, and the ones those refer to: `Files` sees `Domain` through `Application`.",
       txt("who refers to whom", C`src/Ferry.Domain/           refers to nothing
 src/Ferry.Application/      Ferry.Domain
 src/Ferry.Files/            Ferry.Application
@@ -2537,7 +2538,7 @@ namespace Domain
 }
 namespace Application { interface IStore { void Save(Domain.Sailing s); } }
 namespace Files { class TextStore : Application.IStore { public void Save(Domain.Sailing s) { } } }`),
-      { ul: [ "Useful when the layers are only folders in one project. It reads fields, parameters and answers (D1.11). It does **not** see a type used only inside a method body. Separate projects see everything." ] },
+      { ul: [ "Useful when the layers are only folders in one project. It reads fields, parameters and answers (D1.11). It does **not** see a type used only inside a method body, or one inside a `List<…>`. With separate projects the compiler sees everything." ] },
       { h: "Another way to cut: by feature" },
       txt("each folder is one thing a user can do, from the door to the store", C`Bookings/Hold.cs        the request, the use case and its answer
 Bookings/Cancel.cs
@@ -2740,6 +2741,7 @@ class Hold(IBoat boat)
       ],
       fill: [
         { id: "f1", q: "The use case must not know the printer. Fill the gap with what it should ask for.", src: C`new Application.Sell(new Outside.Printer()).Run(3);
+new Application.Sell(new Outside.Phone()).Run(2);
 
 namespace Application
 {
@@ -2749,7 +2751,8 @@ namespace Application
 namespace Outside
 {
     class Printer : Application.ITickets { public void Print(int places) => Console.WriteLine($"{places} tickets"); }
-}`, out: "3 tickets", answer: "ITickets", concepts: ["ports-adapters", "inward-arrows"] },
+    class Phone : Application.ITickets { public void Print(int places) => Console.WriteLine($"{places} on a phone"); }
+}`, out: "3 tickets\n2 on a phone", answer: "ITickets", concepts: ["ports-adapters", "inward-arrows"] },
         { id: "f2", q: "Both use cases must see the same bookings. Fill the gap.", src: C`var book = new List<string>();
 var add = new Add(book);
 var count = new Count(@@);
@@ -2787,7 +2790,7 @@ class BoardLate(Boat boat) { public void Run(int n) => boat.On += n; }`, out: "5
       ["What does an adapter do in this design?", "It fits a real outside thing, such as a file or an email service, to a port."],
       ["What is the composition root?", "The one place, at the program's start, that makes the real objects and passes them to each other."],
       ["What should cross the border between layers?", "Plain data and answers. No web request, no console, no database row."],
-      ["How can the compiler enforce the layers?", "Make each layer a project. A project sees only those it refers to, and a circle of references does not build."],
+      ["How can the compiler enforce the layers?", "Make each layer a project. Without a reference to the outside, no name from it compiles, and a circle of references does not build."],
       ["What is wrong with a service locator?", "It hides what a class needs, so a missing part shows up while running instead of when compiling."],
       ["When are layers too much?", "In a small program with few rules. Keep one file, with the rules in methods that touch no screen or file."],
       ["What is an anaemic domain?", "Classes that hold data and no rules, so every use case has to remember the rules itself."]
@@ -2838,7 +2841,7 @@ namespace Outside
 `,
       examples: [{ stdin: "print\n5\nAda 3\nKai 3\nMei 2", out: "[receipt] Ada x3\nheld\nfull\n[receipt] Mei x2\nheld" }, { stdin: "quiet\n5\nAda 3\nKai 3\nMei 2", out: "held\nfull\nheld\nkept: Ada x3; Mei x2" }],
       hidden: [{ stdin: "quiet\n1\nAda 2", out: "full\nkept: none" }, { stdin: "print\n2\nNoor 2", out: "[receipt] Noor x2\nheld" }],
-      rules: [clean("Application", /\bOutside\b|\bConsole\b/, "The Application namespace mentions neither Outside nor Console."), { id: "port", test: function (s) { return /interface\s+IReceipts\b/.test(block(s, "Application") || ""); }, msg: "Declare interface IReceipts inside namespace Application." }, uses(/class\s+HoldPlaces\s*\([^)]*IReceipts/, "HoldPlaces is given an IReceipts.", "given")],
+      rules: [clean("Application", /\bOutside\b|\bConsole\b/, "The Application namespace mentions neither Outside nor Console."), { id: "port", test: function (s) { return /interface\s+IReceipts\b/.test(block(s, "Application") || ""); }, msg: "Declare interface IReceipts inside namespace Application." }, uses(/\bHoldPlaces\s*\([^)]*\bIReceipts\b/, "HoldPlaces is given an IReceipts.", "given")],
       hints: ["In Application: interface IReceipts { void Print(string text); } and class HoldPlaces(int capacity, IReceipts receipts).", "In Outside: class Printer : Application.IReceipts, and class Drawer : Application.IReceipts with a public List<string> Kept.", "The wiring, at the top: var drawer = new Outside.Drawer(); IReceipts receipts = mode == \"quiet\" ? drawer : new Outside.Printer(); After the loop print drawer.Kept when the mode is quiet."],
       answer: C`using Application;
 
@@ -2926,7 +2929,7 @@ while ((line = Console.ReadLine()) is not null && line != "")
     Console.WriteLine($"{line}: {(felt.Count == 0 ? "nobody" : string.Join(" ", felt.Order(StringComparer.Ordinal)))}");
 }` },
     "D4.10-desk": { lesson: "D4.10", title: "The booking desk, put together", tier: "stretch", minutes: 50, concepts: ["use-cases", "ports-adapters", "inward-arrows", "wiring-by-hand"],
-      statement: ["Build the ferry's desk from D4.7 to D4.10, in three block-scoped namespaces: `Domain` (a `Sailing` that keeps its own rules), `Application` (a port `ISailings` and a use case class for each command) and `Infrastructure` (an in-memory store). The top of the file wires them, reads the commands and chooses the words.", "`open CODE N` prints `CODE open, N places` or `no: CODE is open already`. `hold CODE ID N` prints `ID held, F left`. `cancel CODE ID` prints `ID cancelled, F left`. The refusals are `no: no sailing CODE`, `no: ID is used already`, `no: only F left` and `no: no booking ID`, checked in that order where they apply.", "`Domain` may not mention `Console`, `Application` or `Infrastructure`. `Application` may not mention `Console` or `Infrastructure`."],
+      statement: ["Build the ferry's desk from D4.7 to D4.10, in three block-scoped namespaces: `Domain` (a `Sailing` that keeps its own rules), `Application` (a port `ISailings` and a use case class for each command) and `Infrastructure` (an in-memory store). The top of the file wires them, reads the commands and chooses the words.", "`open CODE N` prints `CODE open, N places` or `no: CODE is open already`. `hold CODE ID N` prints `ID held, F left`. `cancel CODE ID` prints `ID cancelled, F left`. The refusals are `no: no sailing CODE`, `no: ID is used already`, `no: only F left` and `no: no booking ID`, checked in that order where they apply. An id belongs to its sailing: two sailings may both have a `K1`.", "`Domain` may not mention `Console`, `Application` or `Infrastructure`. `Application` may not mention `Console` or `Infrastructure`."],
       starter: C`string? line;
 while ((line = Console.ReadLine()) is not null && line != "")
 {
@@ -2947,7 +2950,7 @@ namespace Infrastructure
 `,
       examples: [{ stdin: "open N0915 5\nopen N0915 9\nhold N0915 K1 3\nhold N0915 K1 1\nhold N0915 K2 3\ncancel N0915 K1\nhold N0915 K2 5\ncancel N0915 K9\nhold S1830 K3 1", out: "N0915 open, 5 places\nno: N0915 is open already\nK1 held, 2 left\nno: K1 is used already\nno: only 2 left\nK1 cancelled, 5 left\nK2 held, 0 left\nno: no booking K9\nno: no sailing S1830" }],
       hidden: [{ stdin: "cancel A X\nopen A 1\nopen B 2\nhold B X 2\nhold A X 1\ncancel B X\ncancel B X", out: "no: no sailing A\nA open, 1 places\nB open, 2 places\nX held, 0 left\nX held, 0 left\nX cancelled, 2 left\nno: no booking X" }, { stdin: "open A 0\nhold A K 1", out: "A open, 0 places\nno: only 0 left" }],
-      rules: [clean("Domain", /\b(Console|Application|Infrastructure)\b/, "Domain mentions no Console, Application or Infrastructure."), clean("Application", /\b(Console|Infrastructure)\b/, "Application mentions no Console and no Infrastructure."), { id: "port", test: function (s) { return /interface\s+ISailings\b/.test(block(s, "Application") || ""); }, msg: "The port ISailings is declared in Application." }, { id: "adapter", test: function (s) { return /class\s+\w+[^{;]*:\s*(Application\.)?ISailings/.test(block(s, "Infrastructure") || ""); }, msg: "The store in Infrastructure implements ISailings." }, { id: "cases", test: function (s) { return ((block(s, "Application") || "").match(/class\s+\w+\s*\(\s*ISailings/g) || []).length >= 3; }, msg: "Three use case classes, each given an ISailings." }],
+      rules: [clean("Domain", /\b(Console|Application|Infrastructure)\b/, "Domain mentions no Console, Application or Infrastructure."), clean("Application", /\b(Console|Infrastructure)\b/, "Application mentions no Console and no Infrastructure."), { id: "port", test: function (s) { return /interface\s+ISailings\b/.test(block(s, "Application") || ""); }, msg: "The port ISailings is declared in Application." }, { id: "adapter", test: function (s) { return /class\s+\w+[^{;]*:[^{;]*\bISailings\b/.test(block(s, "Infrastructure") || ""); }, msg: "The store in Infrastructure implements ISailings." }, { id: "cases", test: function (s) { return ((block(s, "Application") || "").match(/\w\s*\(\s*ISailings\s+\w+/g) || []).length >= 3; }, msg: "Three use case classes, each given an ISailings." }],
       hints: ["Domain: class Sailing(string code, int capacity) with a private Dictionary<string, int>, Free, Has(id), bool Hold(id, n) and bool Cancel(id). A Result<T> (D4.9) may live there too.", "Each use case has one method Run that returns a Result<int> with the places left, or a No with the reason. The words `no: ` and `held` stay at the top of the file.", "The wiring: ISailings store = new SailingsInMemory(); var open = new OpenSailing(store); and so on, one store for all three. Then a switch on p[0] picks the use case and the words."],
       answer: C`using Application;
 using Domain;
@@ -2980,11 +2983,12 @@ static string Say(Result<int> answer, Func<int, string> words) => answer switch
 
 namespace Domain
 {
-    class Sailing(string code, int capacity)
+    class Sailing(string code, int capacity, Dictionary<string, int>? before = null)
     {
-        private readonly Dictionary<string, int> held = new();
+        private readonly Dictionary<string, int> held = new(before ?? []);
         public string Code { get; } = code;
         public int Free => capacity - held.Values.Sum();
+        public Sailing Copy() => new(Code, capacity, held);
 
         public Result<int> Hold(string id, int places)
         {
@@ -3050,8 +3054,8 @@ namespace Infrastructure
     class SailingsInMemory : ISailings
     {
         private readonly Dictionary<string, Sailing> all = new();
-        public Sailing? Find(string code) => all.GetValueOrDefault(code);
-        public void Save(Sailing sailing) => all[sailing.Code] = sailing;
+        public Sailing? Find(string code) => all.GetValueOrDefault(code)?.Copy();      // copies, as in D4.8
+        public void Save(Sailing sailing) => all[sailing.Code] = sailing.Copy();
     }
 }` }
   }, cards: {
