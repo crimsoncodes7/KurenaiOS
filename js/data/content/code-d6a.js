@@ -444,7 +444,7 @@ string Merge(string b, string o, string t)
       { h: "A list both sides added to" },
       txt("the commonest conflict of all", "    [\"Bears\"] = 18,\n<<<<<<< HEAD\n    [\"Hares\"] = 17,\n=======\n    [\"Otters\"] = 20,\n>>>>>>> otters\n};"),
       { ul: [
-        "Usually you want both. Take out the three marker lines and build.",
+        "Usually you want both. Take out the marker lines and build. (With `zdiff3` there is a fourth, `|||||||`, with nothing under it: the base had neither line.)",
         "A project file does the same when two people each add a package: keep both `<PackageReference>` lines, then `dotnet build`."
       ] },
       { h: "Changed here, deleted there" },
@@ -495,7 +495,7 @@ string Merge(string b, string o, string t)
       "No tool but a **test** can see this. It is the best argument for a check that runs on every push (D6.8), and for saying *I am on it* before two people mend one bug (D6.5).",
       { h: "A marker left in the file" },
       txt("dotnet build", "Program.cs(9,1): error CS8300: Merge conflict marker encountered"),
-      "In a `.cs` file the compiler finds it. In a README or a JSON file nobody does. `git diff --check` lists markers that are left, in every kind of file.",
+      "In a `.cs` file the compiler finds it. In a README or a JSON file nobody does. `git diff --check` lists markers that are left, in every kind of file. Run it **before** `git add`: afterwards it says nothing, and you need `git diff --cached --check`.",
       { h: "Committing too soon" },
       txt("Git will not make the commit while a file is unsettled", "error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict."),
       "But `git add .` marks **everything** as settled, markers and all. Add each file by name, once you have read it.",
@@ -513,7 +513,7 @@ string Merge(string b, string o, string t)
       ] } },
       page("Connections"),
       { ul: [
-        "**Back:** B.5 the markers; D6.1 parents, reach and the merge base; 2.x methods that return early.",
+        "**Back:** B.5 the markers; D6.1 parents, reach and the merge base; 2.8 guards, and 3.2 methods that return early.",
         "**Next:** D6.3 rebase meets the same conflicts one commit at a time. D6.4 undoes a merge.",
         "**Later:** D6.8 builds and tests every merge for you."
       ] },
