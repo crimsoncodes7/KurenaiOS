@@ -367,14 +367,14 @@
     pages: [
       { t: "Edda's last day at the boat club", blocks: [
         { h: "Saturday, the boathouse" },
-        { story: "Edda Marlow has run the boat club for forty years, and today she hands over the keys. There is cake. There are speeches. \"So was it a good life?\" says Ren, with his mouth full. \"It isn't over,\" says Kurenai. \"But we can look at how it's going.\" She opens the club's old log book." },
+        { story: "Edda Marlow has run the boat club for forty years, and today she hands over the keys. There is cake. There are speeches. \"So was it a good life?\" says Ren, with his mouth full. \"It isn't over,\" says Kurenai. \"But we can look at how it's going.\" She opens Edda's old log book." },
         { h: "What people say about her" },
         { table: { head: ["Who", "What they say"], rows: [
           ["Her great-nephew", "\"She was cold, wet and tired half the time. All that counts is whether she enjoyed it.\""],
           ["Her brother", "\"Our family have always been lawyers. She had the mind for it, and she spent it on boats.\""],
           ["Tobias, a friend", "\"I once told her that she'd been hard on a beginner. She was furious. Next morning she said sorry to him.\""],
           ["A guest from abroad", "\"Where I come from, nobody would praise you for staying in one village.\""]] } },
-        { h: "What the log book shows" },
+        { h: "What her log book shows" },
         { list: [
           "At nine she was afraid of the water. Her aunt took her out every morning until she wasn't.",
           "She was offered a job in the city at twice the pay, and she turned it down.",
@@ -395,7 +395,7 @@
         why: ["He looks for what is special to human beings, and finds it in a life guided by reason.", "A job is one part of a life. He wants what a human being is for, not what a boat-keeper is for.", "Plants and animals grow and stay healthy too. He sets that aside, since it isn't special to us."] },
       { q: "\"Our family have always been lawyers,\" says her brother. \"So she ought to have been one.\" What does his argument still need?", options: ["More examples of lawyers from the family's past", "Nothing more, as long as the first part is true", "A reason to do as the family has always done"], a: 2, concept: "is-ought-gap",
         why: ["A longer list only makes the \"is\" surer. It never turns into an \"ought\".", "Even if every one of them was a lawyer, that is a fact about them. It doesn't say what she should do.", "That is the missing premise. Once it is said aloud, you can ask whether it is a good one."] },
-      { q: "Which fact is the best sign that Edda's generosity is a virtue, and not only one kind act?", options: ["She has gladly stayed late, year on year", "She once gave a beginner her own dry coat", "She taught more people than anyone else did"], a: 0, concept: "virtue",
+      { q: "Which of these would be the best sign that Edda's generosity is a virtue, and not only one kind act?", options: ["She has gladly stayed late, year on year", "She once gave a beginner her own dry coat", "She taught more people than anyone else did"], a: 0, concept: "virtue",
         why: ["A virtue is a settled part of a character. It shows in what someone does again and again, and is glad to do.", "It was kind. One act can come from a good mood, or from being watched.", "A large number could have other reasons, such as wanting to be admired. How and why she did it matters more."] },
       { q: "At nine she was afraid of the water. Every morning she went out with her aunt, until she wasn't. How would Aristotle describe it?", options: ["She had been brave all along, and only found it out", "She learned what courage is, and the rest followed", "She became brave by doing what brave people do"], a: 2, concept: "habituation",
         why: ["He says that nobody is born with the virtues. We are born able to gain them.", "Knowing what courage is doesn't make anyone brave, just as knowing music theory doesn't make a player.", "We learn it the way that we learn to play an instrument: by doing it, well, and often."] },
@@ -404,7 +404,7 @@
       { q: "\"Nobody rows in a flood\" is the club's rule. Which of these shows practical wisdom about it?", options: ["Seeing that the rule wasn't made for this case", "Keeping to it that night, because a rule is a rule", "Scrapping it next day, since she had to break it"], a: 0, concept: "phronesis",
         why: ["The rule is there to save lives. She saw that this once, with her training, a rope and a child in danger, keeping it would do the opposite.", "That is safe from blame, and it stops looking. Somebody has to see what the rule is for.", "One rare case doesn't make it a bad rule. On most nights it is still the right thing to do."] },
       { q: "Each winter she decided to write to her brother, and put it off, and was sorry. What is the best name for it?", options: ["A vice, as she no longer saw any reason to write", "Self-control, as she held back from writing to him", "Akrasia, as she went against her own judgement"], a: 2, concept: "akrasia",
-        why: ["She did see a reason. She decided to do it every year, and was sorry when she hadn't.", "Self-control is feeling a pull and doing what you judge best all the same. She did the other thing.", "She judged that writing was best, was free to do it, and didn't. Being sorry fits too."] },
+        why: ["She did see a reason. She decided to do it every year, and was sorry when she hadn't.", "Self-control is feeling a pull and doing what you judge best all the same. She did the other thing.", "She judged that writing was best, was free to do it, and didn't. Someone fully wise, Aristotle thinks, would have written."] },
       { q: "Tobias told her that she'd been hard on a beginner. She was furious, and then she put it right. They are still friends. What does that suggest?", options: ["It rests on use, as he helps her to run the club", "It rests on character, and can bear the truth", "It rests on fun, so one quarrel couldn't end it"], a: 1, concept: "friendship-of-virtue",
         why: ["We aren't told that he helps. And a friend for use has little reason to risk a quarrel over somebody else.", "He wanted her to be fair, for her own sake and the beginner's. She could take it from him.", "There was no fun in that week. If fun were all they had, it was a good moment to stop."] },
       { q: "\"If I were Edda, I'd know what to do,\" says Ren. \"But I'm not.\" Which reply helps him most to decide something today?", options: ["\"Then do what she did, whatever the case is.\"", "\"Would it be cowardly? Would it be unkind?\"", "\"Wait until you've lived as long as she has.\""], a: 1, concept: "action-guidance-problem",
