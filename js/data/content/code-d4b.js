@@ -1540,4 +1540,707 @@ class Store(Sailing kept)
           hint: "Each saved change moves the version on. Whoever still holds the old number is refused, even the one who saved first." };
       } }
   } });
+
+  /* ================================================================
+     D4.9 Exceptions or results
+     ================================================================ */
+  /* the result type the lesson writes, and the two methods that chain it */
+  var RESULT = C`abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;`;
+  var CHAIN = C`static class Results
+{
+    public static Result<R> Then<T, R>(this Result<T> r, Func<T, Result<R>> next) => r switch
+    {
+        Ok<T>(var value) => next(value),
+        No<T>(var why) => new No<R>(why),
+        _ => throw new ArgumentException("not a result")
+    };
+
+    public static Result<R> Map<T, R>(this Result<T> r, Func<T, R> change) =>
+        r.Then<T, R>(value => new Ok<R>(change(value)));
+}`;
+  K.add({ concepts: {
+    "failure-kinds": { name: "Bug, ordinary no, broken world", lesson: "D4.9", about: "who can act on it decides whether to throw or to return" },
+    "result-type": { name: "A Result type", lesson: "D4.9", about: "Ok with a value or No with a reason, and the signature says so" },
+    "result-chains": { name: "Steps that stop at the first no", lesson: "D4.9", about: "Then runs the next step only on Ok; Map changes the value" },
+    "error-borders": { name: "Where failures change form", lesson: "D4.9", about: "catch the few exceptions you know at the border, and the rest once at the top" }
+  } });
+  lesson("D4.9", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "6.4 and 6.5 taught you to catch and to throw. 5.4 taught `TryParse`. This lesson is about choosing, across a whole program.",
+        "The ferry is full. How should `Hold` tell the desk? Here are the three usual ways, and what each one loses."
+      ] },
+      run("signals", "a silent no, a no that looks like a number, and a no in no signature", C`Console.WriteLine(HoldA(free: 4, places: 6));
+
+int left = HoldB(free: 4, places: 6);
+Console.WriteLine($"please give {left * 850} pence of tickets back");
+
+try { Console.WriteLine(HoldC(free: 4, places: 6)); }
+catch (InvalidOperationException e) { Console.WriteLine(e.Message); }
+
+static bool HoldA(int free, int places) => places <= free;                     // no: but why?
+static int HoldB(int free, int places) => places <= free ? free - places : -1; // -1 is an int like any other
+static int HoldC(int free, int places) =>                                      // "int" does not mention this
+    places <= free ? free - places : throw new InvalidOperationException($"only {free} left");`),
+      { ul: [
+        "`HoldA` drops the reason. `HoldB` lets a failure be used as an answer. `HoldC` keeps the reason, but a caller learns of it by reading the body, or in front of a customer.",
+        "A full ferry is not a fault. It happens every sunny Saturday. It deserves a place in the **signature**."
+      ] },
+      page("Core idea"),
+      { h: "Three kinds of failure" },
+      { table: { head: ["Kind", "Example", "Who can act on it", "So"], rows: [
+        ["**a bug**", "`Places.Of(0)`; an index past the end", "a programmer", "**throw**, and let it reach the top"],
+        ["**an ordinary no**", "the ferry is full; no such booking", "the caller, now", "**return** it, with the reason"],
+        ["**a broken world**", "the disk is full; the network is down", "perhaps nobody here", "it arrives as an exception; **catch it at the border**, if you can do something"]
+      ] } },
+      { h: "A type for *yes, or no and why*" },
+      run("result", "the signature now says that there may be a no", C`foreach (int places in new[] { 3, 6 })
+    Console.WriteLine(Hold(free: 4, places) switch
+    {
+        Ok<int>(var left) => $"held {places}, {left} left",
+        No<int>(var why) => $"sorry, {why}",
+        _ => throw new InvalidOperationException()
+    });
+
+static Result<int> Hold(int free, int places) =>
+    places <= free ? new Ok<int>(free - places) : new No<int>($"only {free} left");
+
+${RESULT}`),
+      { callout: { t: "def", h: "Result", body: ["A value that is **either** a success with its answer **or** a refusal with its reason. .NET 10 has no such type for general use, so you write one. Three lines do."] } },
+      { ul: [
+        "It is D4.7's idea again, a type for each state: `Ok` has a value and no reason, `No` has a reason and no value.",
+        "The caller cannot reach `Value` without asking which one it has.",
+        "The last arm is there because C# cannot know that these two are all there are (D4.7)."
+      ] },
+      page("Rules"),
+      run("three", "one action, and each kind of failure takes its own road", C`foreach (string typed in new[] { "3", "9", "many" })
+    Console.WriteLine($"{typed}: {Answer(typed)}");
+
+try { Console.WriteLine(Hold(free: -2, places: 1)); }
+catch (ArgumentOutOfRangeException e) { Console.WriteLine($"bug: {e.ParamName}"); }
+
+static string Answer(string typed)
+{
+    if (!int.TryParse(typed, out int places)) return "please type a number";
+    return Hold(free: 4, places) is No<int>(var why) ? why : "held";
+}
+
+static Result<int> Hold(int free, int places)
+{
+    ArgumentOutOfRangeException.ThrowIfNegative(free);              // no caller may ever do this
+    return places <= free ? new Ok<int>(free - places) : new No<int>($"only {free} left");
+}
+
+${RESULT}`),
+      { ul: [
+        "**Throw** when the program itself is wrong. Do not return a `No` for a bug: somebody would show it to a customer, and carry on with broken data.",
+        "**Return** when a caller who did everything right may still hear no.",
+        "Ask: *would I write a test for this no, with a sentence for the user?* Then it is a result. *Would I open the debugger?* Then it is an exception.",
+        "One action uses one way for one thing. Never return a `No` and throw for the same refusal.",
+        "The plainest result is `T?`. When there is only one possible no, null says it well (`Find` in D4.8)."
+      ] },
+      page("Variations"),
+      { h: "Reasons a program can act on" },
+      "A string is for people. If the caller must **do** something different for each reason, give the reasons types.",
+      run("reasons", "the desk offers a smaller party, or the next ferry", C`foreach (var (code, places) in new[] { ("N0915", 2), ("N0915", 6), ("N1200", 1), ("N9999", 1) })
+    Console.WriteLine(Hold(code, places) switch
+    {
+        null => "held",
+        Full { Left: > 0 } f => $"no room for {places}. Shall I hold {f.Left}?",
+        Full => "full. Shall I look at the next one?",
+        NoSuchSailing s => $"there is no {s.Code}",
+        var other => throw new InvalidOperationException($"no answer for {other}")
+    });
+
+static Refusal? Hold(string code, int places) => code switch
+{
+    "N0915" => places <= 4 ? null : new Full(4),
+    "N1200" => new Full(0),
+    _ => new NoSuchSailing(code)
+};
+
+abstract record Refusal;
+record Full(int Left) : Refusal;
+record NoSuchSailing(string Code) : Refusal;`),
+      { ul: [
+        "Here success has nothing to hand back, so *the reason, or null* is result enough.",
+        "The desk chooses the words. The domain says only **what** is wrong. That also makes a second language or a web page easy."
+      ] },
+      { h: "Several steps, stop at the first no" },
+      "Read the code, find the sailing, hold the places: any step may refuse. Written with `if` after `if`, the steps drown. Two small methods keep the line of steps in sight.",
+      boxes({ Read: [60, 36], Find: [175, 36], Hold: [290, 36], Reply: [400, 36], No: [232, 104] }, ["Read>Find:ok", "Find>Hold:ok", "Hold>Reply:ok", "Read>No", "Find>No", "Hold>No"], "Each step runs only if the one before said Ok. A No goes straight to the end, with its reason.", { height: 130 }),
+      run("chain", "Then is the only place that looks at Ok or No", C`foreach (string typed in new[] { "N0915 3", "N0915 7", "N0800 1", "N0915" })
+    Console.WriteLine($"{typed,-8} {Book(typed) switch { Ok<string>(var said) => said, No<string>(var why) => "no: " + why, _ => "?" }}");
+
+static Result<string> Book(string typed) =>
+    Read(typed)
+        .Then(ask => Find(ask.Code).Then(free => Hold(free, ask.Places)))
+        .Map(left => $"held, {left} left");
+
+static Result<(string Code, int Places)> Read(string s) =>
+    s.Split(' ') is [var code, var n] && int.TryParse(n, out int places)
+        ? new Ok<(string, int)>((code, places))
+        : new No<(string, int)>("write CODE PLACES");
+
+static Result<int> Find(string code) => code == "N0915" ? new Ok<int>(5) : new No<int>($"no sailing {code}");
+static Result<int> Hold(int free, int places) => places <= free ? new Ok<int>(free - places) : new No<int>($"only {free} left");
+
+${RESULT}
+
+${CHAIN}`),
+      { ul: [
+        "`Then` takes a step that may refuse. `Map` takes a step that cannot. LINQ has the same pair: `SelectMany` and `Select` (9.8).",
+        "The steps are **not** run after a No. No exception is thrown, and nothing is caught.",
+        "Use it for three steps or more. For two, a plain `if (r is No<int> no) return …` is easier to read and to debug."
+      ] },
+      { h: "Every fault at once" },
+      "A chain stops at the first no. A form should not: nobody wants to mend one field, press Send, and be told about the next. So **collect**.",
+      run("form", "three things wrong, one answer", C`Show(Check("Ada", "3", "N0915"));
+Show(Check(" ", "0", "9:15"));
+
+static void Show(List<string> faults) =>
+    Console.WriteLine(faults.Count == 0 ? "fine" : string.Join("; ", faults));
+
+static List<string> Check(string name, string places, string sailing)
+{
+    var faults = new List<string>();
+    if (string.IsNullOrWhiteSpace(name)) faults.Add("a name is needed");
+    if (!int.TryParse(places, out int n) || n is < 1 or > 9) faults.Add("1 to 9 places");
+    if (sailing is not ['N' or 'S', _, _, _, _]) faults.Add("a sailing looks like N0915");
+    return faults;
+}`),
+      { h: "At the border: an exception becomes a no" },
+      run("border", "one known failure is translated; the rest pass through", C`File.WriteAllText("fares.txt", "850");
+File.WriteAllText("odd.txt", "8,50 or so");
+foreach (string path in new[] { "fares.txt", "missing.txt", "odd.txt" })
+{
+    try { Console.WriteLine($"{path}: {Fare(path)}"); }
+    catch (FormatException) { Console.WriteLine($"{path}: this one went on to the caller"); }
+}
+
+static Result<int> Fare(string path)
+{
+    string text;
+    try { text = File.ReadAllText(path); }
+    catch (FileNotFoundException) { return new No<int>("no fares for today yet"); }
+    return new Ok<int>(int.Parse(text));
+}
+
+${RESULT}`),
+      { ul: [
+        "The `try` is round **one** call, and the `catch` names **one** exception: the one that has an ordinary meaning here.",
+        "A file that is there and makes no sense is damage. Nobody at the desk can answer it, so it stays an exception."
+      ] },
+      { h: "At the top: one last catch" },
+      run("top", "the bug is written down, the customer is told little, the next one is served", C`foreach (string code in new[] { "N0915", "N1200", "S1830" })
+{
+    try
+    {
+        Console.WriteLine(Hold(code) is No<int>(var why) ? $"{code}: sorry, {why}" : $"{code}: held");
+    }
+    catch (Exception e)
+    {
+        Console.WriteLine($"{code}: something went wrong here. We have made a note.");
+        Console.WriteLine($"  [log] {e.GetType().Name}: {e.Message}");
+    }
+}
+
+static Result<int> Hold(string code) => code switch
+{
+    "N0915" => new Ok<int>(3),
+    "N1200" => new No<int>("the ferry is full"),
+    _ => throw new InvalidOperationException("a sailing with no capacity")
+};
+
+${RESULT}`),
+      { ul: [
+        "`catch (Exception)` is right in **this** place and almost nowhere else: round one request, one command or one click, and with a log.",
+        "ASP.NET Core does this for each request and answers 500 (T1.26). D4.12 is about the log."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "A `return` goes to the caller. A `throw` first looks for a matching `catch`, frame by frame, and only then leaves the frames between, running each `finally` on the way (6.8)."
+      ] },
+      run("unwind", "one throw, two frames left behind, one catch", C`try { Desk(); }
+catch (InvalidOperationException e) { Console.WriteLine($"caught: {e.Message}"); }
+
+static void Desk()
+{
+    try { Sailing(); Console.WriteLine("the desk goes on"); }
+    finally { Console.WriteLine("leaving Desk"); }
+}
+
+static void Sailing()
+{
+    try { throw new InvalidOperationException("no engine"); }
+    finally { Console.WriteLine("leaving Sailing"); }
+}`),
+      { ul: [
+        "That is the strength of an exception: the code between needs no line about it, and **nobody can forget it**. A result can be forgotten.",
+        "It is also why throwing costs far more than returning: there is a stack trace to record and a handler to find. One a click does not matter. One for each line of a large file does. D5.10 shows how to measure it."
+      ] },
+      page("Pitfalls"),
+      { h: "The value without its wrapper — CS0029" },
+      run("pit-wrap", "an int is not a Result<int>", C`Console.WriteLine(Hold(4, 2));
+
+static Result<int> Hold(int free, int places) => free - places;
+
+${RESULT}`),
+      "*Cannot implicitly convert type 'int' to 'Result<int>'*. Write `new Ok<int>(free - places)`.",
+      { h: "A no that nobody read" },
+      run("pit-ignored", "the hold was refused and the ticket printed", C`Hold(free: 4, places: 6);
+Console.WriteLine("Here is your ticket");
+
+static Result<int> Hold(int free, int places) =>
+    places <= free ? new Ok<int>(free - places) : new No<int>($"only {free} left");
+
+${RESULT}`),
+      "Nothing warns you: a method's answer may be ignored in C#. The analyser rule IDE0058 can flag it (D6.7). This is the real price of results, so keep them for refusals that a caller will want.",
+      { h: "Taking it for granted — InvalidCastException" },
+      run("pit-cast", "a cast is a promise that it went well", C`var answer = Hold(free: 4, places: 6);
+Console.WriteLine(((Ok<int>)answer).Value);
+
+static Result<int> Hold(int free, int places) =>
+    places <= free ? new Ok<int>(free - places) : new No<int>($"only {free} left");
+
+${RESULT}`),
+      "Ask with `is` or `switch`. If a No is truly impossible here, throw your own exception that says why you thought so.",
+      { h: "Catching too much" },
+      run("pit-catch", "a bug, dressed up as a full ferry", C`Console.WriteLine(Hold(null, 2));
+
+static string Hold(int[]? parties, int places)
+{
+    try { return parties!.Sum() + places <= 10 ? "held" : "the ferry is full"; }
+    catch (Exception) { return "the ferry is full"; }
+}`),
+      "The ferry is empty, and the desk turns people away. Catch the narrowest type you can answer, round the smallest piece of code.",
+      { h: "Results all the way down" },
+      "If a private method can only fail through a bug, let it throw. A program in which every method returns a `Result` has lost the difference between *full* and *broken*.",
+      page("Choosing"),
+      { table: { head: ["Situation", "Use"], rows: [
+        ["an argument no caller should ever send", "throw: `ThrowIfNull`, `ThrowIfNegative` (6.5)"],
+        ["*there is none*, and nothing more to say", "`T?`, or a `TryGet…` method"],
+        ["a rule of the domain says no", "a result with a reason"],
+        ["the caller must act differently for each reason", "a type for each reason"],
+        ["a form", "a list of every fault"],
+        ["the disk, the network, a database", "let it throw; translate what you can answer at the border"],
+        ["a small script", "let it throw, and read the message"]
+      ] } },
+      { ul: [ ".NET offers both where only the caller can know: `int.Parse` and `int.TryParse`, `dict[key]` and `TryGetValue`. *I know it is there* throws; *is it there?* returns." ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 6.4 catch what you can answer; 6.5 which exception; D1.4 the patterns that take a result apart; D4.7 a type for each state.",
+        "**Next:** D4.10 puts the translation in the outer layer; D4.12 logs what reached the top.",
+        "**Elsewhere:** in a web API the outer edge turns *no such sailing* into 404, *full* into 409 and a bug into 500 (T1.21). Haskell's `Maybe` and `Either` are `T?` and `Result`."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Settle it for the whole program, and write it down: *bugs throw, domain refusals return, the edge translates.*",
+        "Name the reason after the rule (`Full`, `AlreadyPaid`), not after the screen.",
+        "Never put a stack trace or a file path in a message a customer sees.",
+        "Packages with a ready-made result type exist. Write the three lines first. You will know what you want from a package later."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *The desk says why*, *A fare in four steps* and *A shaky harbour office*." ] },
+      page("Quick reference"),
+      run("qr", "return the no, take it apart, throw for the bug", C`Console.WriteLine(Half(10) is Ok<int>(var h) ? h : -1);
+Console.WriteLine(Half(7) is No<int>(var why) ? why : "fine");
+try { Half(-2); } catch (ArgumentOutOfRangeException e) { Console.WriteLine(e.GetType().Name); }
+
+static Result<int> Half(int n)
+{
+    ArgumentOutOfRangeException.ThrowIfNegative(n);
+    return n % 2 == 0 ? new Ok<int>(n / 2) : new No<int>("odd");
+}
+
+${RESULT}`),
+      { ul: [
+        "Bug: throw. Ordinary no: return it. Broken world: catch it at the border.",
+        "`Ok(value)` or `No(why)`; ask with `is` or `switch`.",
+        "`Then`: the next step may refuse. `Map`: it cannot.",
+        "One `catch (Exception)`, at the top, with a log."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0029", "a bare value returned where a Result is promised", "Pitfalls"],
+        ["InvalidCastException", "a No treated as an Ok", "Pitfalls"],
+        ["ArgumentOutOfRangeException", "a bug in the caller. Do not catch it to answer", "Rules"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`foreach (int n in new[] { 8, 3, 12 })
+    Console.Write(Step(n) switch { Ok<int>(var v) => $"{v} ", No<int>(var why) => $"({why}) ", _ => "?" });
+Console.WriteLine();
+
+static Result<int> Step(int n) =>
+    n % 2 == 0 ? new Ok<int>(n / 2) : new No<int>($"{n} is odd");
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;`, why: "8 and 12 are even and come back halved in an Ok. 3 comes back as a No with its reason, and the loop goes on.", concepts: ["result-type"] },
+        { id: "p2", src: C`Console.WriteLine(First(6).Then(Second).Then(First));
+
+static Result<int> First(int n) { Console.Write("F"); return n > 5 ? new Ok<int>(n - 5) : new No<int>("small"); }
+static Result<int> Second(int n) { Console.Write("S"); return n > 5 ? new Ok<int>(n) : new No<int>("still small"); }
+
+static class Results
+{
+    public static Result<R> Then<T, R>(this Result<T> r, Func<T, Result<R>> next) =>
+        r is Ok<T>(var v) ? next(v) : new No<R>(((No<T>)r).Why);
+}
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;`, why: "First gives 1, Second refuses it, and the last First is never called: only F and S are written before the No.", concepts: ["result-chains"] },
+        { id: "p3", src: C`foreach (string s in new[] { "4", "x", "0" })
+{
+    try { Console.Write(Share(s) + " "); }
+    catch (DivideByZeroException) { Console.Write("top "); }
+}
+Console.WriteLine();
+
+static string Share(string s)
+{
+    try { return (12 / int.Parse(s)).ToString(); }
+    catch (FormatException) { return "border"; }
+}`, why: "The FormatException is caught inside and becomes an answer. The DivideByZeroException is not one that Share knows, so it goes on to the caller.", concepts: ["error-borders"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so that the caller gets the reason.", src: C`Console.WriteLine(Pay(purse: 5, price: 8) is No<int>(var why) ? why : "paid");
+
+static Result<int> Pay(int purse, int price) =>
+    price <= purse ? new Ok<int>(purse - price) : @@;
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;`, out: "3 short", answer: "new No<int>($\"{price - purse} short\")", concepts: ["result-type"] },
+        { id: "f2", q: "A missing file has an ordinary answer here; no other failure does. Fill the gap.", src: C`Console.WriteLine(Read("notes.txt"));
+
+static string Read(string path)
+{
+    try { return File.ReadAllText(path); }
+    catch (@@) { return "no notes yet"; }
+}`, out: "no notes yet", answer: "FileNotFoundException", concepts: ["error-borders", "failure-kinds"] }
+      ],
+      bug: [
+        { id: "b1", q: "No purse at all (null) is a bug in the caller, and must not be reported as a price that is too high. It should print: bug.", src: C`try { Console.WriteLine(Pay(null, 5)); }
+catch (ArgumentNullException) { Console.WriteLine("bug"); }
+
+static string Pay(List<int>? coins, int price)
+{
+    try { return coins.Sum() >= price ? "paid" : "too dear"; }
+    catch (Exception) { return "too dear"; }
+}`, out: "bug", fixedText: "prints bug", why: "The wide catch answers for a bug. Take the try away: Sum throws ArgumentNullException for a null list, and the caller sees it.", concepts: ["failure-kinds", "error-borders"] },
+        { id: "b2", q: "Two faults should both be reported: it should print name, places.", src: C`Console.WriteLine(string.Join(", ", Check("", 0)));
+
+static List<string> Check(string name, int places)
+{
+    var faults = new List<string>();
+    if (name == "") { faults.Add("name"); return faults; }
+    if (places < 1) { faults.Add("places"); return faults; }
+    return faults;
+}`, out: "name, places", fixedText: "prints name, places", why: "The early returns stop at the first fault. For a form, add to the list and go on, and return once at the end.", concepts: ["failure-kinds"] }
+      ]
+    },
+    flashcards: [
+      ["What are the three kinds of failure?", "A bug (throw), an ordinary no (return it), and a broken world such as a full disk (catch at the border)."],
+      ["What question separates a bug from an ordinary no?", "Can a caller who did everything right still hear it? If so it is an ordinary no: return it."],
+      ["What does a Result type hold?", "Either a success with its value or a refusal with its reason, never both."],
+      ["What does a Result put into a method's signature?", "That it may refuse. An exception is not visible there in C#."],
+      ["What is the main danger of returning results?", "The caller can ignore one, and nothing stops the program. An exception cannot be ignored by accident."],
+      ["How do Then and Map differ?", "Then takes a next step that may refuse and returns a Result. Map takes a plain function of the value."],
+      ["When should you collect faults instead of stopping?", "When a person will mend them all together, as on a form."],
+      ["Where is catch (Exception) the right thing?", "At the top, round one request or command, with a log. Hardly anywhere else."],
+      ["When is T? a good enough result?", "When there is only one possible no, such as not found, so no reason is needed."],
+      ["Why must you not turn a bug into a No?", "It would be shown as an ordinary refusal, the program would go on with bad data, and nobody would mend it."]
+    ],
+    quiz: [
+      { q: "A customer asks for a sailing that is full. What should `Hold` do?", opts: ["return -1", "throw an Exception", "return a refusal that says so", "write to the log and return"], ans: 2, why: "It is ordinary, and the caller can act on it now. The signature should show that a no is possible." },
+      { q: "`Places.Of(0)` is called with a number the program worked out itself. Why should it throw?", opts: ["The program is wrong, and a programmer should hear of it", "Exceptions are quicker than returning a value", "A record cannot return null from a method", "The customer needs to see the stack trace"], ans: 0, why: "No user typed the 0. Going on would hide the mistake that made it." },
+      { q: "`Read(x).Then(Find).Then(Hold)`: Find gives a No. What happens to Hold?", opts: ["it is called with null", "it is called and its answer dropped", "it throws an exception", "it is never called"], ans: 3, why: "Then calls the next step only for an Ok. A No is passed on, with its reason." },
+      { q: "Which `catch` is sensible inside a method that reads today's fares from a file?", opts: ["catch (Exception) { return 0; }", "catch (FileNotFoundException) { return new No<int>(\"no fares yet\"); }", "catch { }", "catch (NullReferenceException) { return new No<int>(\"no fares yet\"); }"], ans: 1, why: "It names one failure with an ordinary meaning. The others hide bugs or damage, or answer with a false fare." },
+      { q: "Which is a real advantage of an exception over a result?", opts: ["it shows in the method's signature", "it costs less when it happens", "nobody between can forget to pass it on", "the caller is made to handle it at once"], ans: 2, why: "It travels by itself, through code that says nothing about it. A result has to be read at every step." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.9-why": { lesson: "D4.9", title: "The desk says why", tier: "core", minutes: 25, concepts: ["result-type", "failure-kinds"],
+      statement: ["The starter's `Hold` answers with a bool, and the desk can only say `no`. Write a `Result<T>` with `Ok` and `No`, and let `Hold` return a `Result<int>`: the places left, or the reason.", "Lines are `CODE PLACES`. Print `held, F left`, or one of `no: no sailing CODE`, `no: 1 to 9 places` and `no: only F left`, checked in that order. The places are always a whole number. One more thing: a sailing whose capacity in the first line is negative is a **bug** in our own data. For it `Hold` throws `InvalidOperationException` with the message `CODE is broken`, before it looks at the places. Only the loop catches that, and it prints `bug: ` and the message."],
+      starter: C`/* first line: CODE=CAPACITY, separated by spaces */
+var free = (Console.ReadLine() ?? "").Split(' ').Select(s => s.Split('=')).ToDictionary(p => p[0], p => int.Parse(p[1]));
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    Console.WriteLine(Hold(p[0], int.Parse(p[1])) ? $"held, {free[p[0]]} left" : "no");
+}
+
+bool Hold(string code, int places)
+{
+    if (!free.ContainsKey(code) || places is < 1 or > 9 || places > free[code]) return false;
+    free[code] -= places;
+    return true;
+}
+`,
+      examples: [{ stdin: "N0915=10 S1830=-1\nN0915 6\nN0915 6\nN0915 0\nN0800 0\nS1830 0\nN0915 4", out: "held, 4 left\nno: only 4 left\nno: 1 to 9 places\nno: no sailing N0800\nbug: S1830 is broken\nheld, 0 left" }],
+      hidden: [{ stdin: "A=0\nA 1\nA 10", out: "no: only 0 left\nno: 1 to 9 places" }, { stdin: "A=-5 B=9\nA 2\nB 9\nB 1\nC 3", out: "bug: A is broken\nheld, 0 left\nno: only 0 left\nno: no sailing C" }],
+      rules: [uses(/Result<\s*int\s*>\s+Hold\s*\(/, "Hold returns a Result<int>."), uses(/InvalidOperationException\s*\(/, "Throw for the broken sailing.", "throw"), noUse(/catch\s*(\(\s*Exception\b|\{)/, "Catch only InvalidOperationException, in the loop.", "narrow")],
+      hints: ["abstract record Result<T>; sealed record Ok<T>(T Value) : Result<T>; sealed record No<T>(string Why) : Result<T>;", "In Hold: if (!free.TryGetValue(code, out int left)) return new No<int>($\"no sailing {code}\"); if (left < 0) throw …; then the two other refusals.", "In the loop: try { Console.WriteLine(Hold(…) switch { Ok<int>(var left) => …, No<int>(var why) => \"no: \" + why, _ => \"?\" }); } catch (InvalidOperationException e) { … }"],
+      answer: C`/* first line: CODE=CAPACITY, separated by spaces */
+var free = (Console.ReadLine() ?? "").Split(' ').Select(s => s.Split('=')).ToDictionary(p => p[0], p => int.Parse(p[1]));
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    string[] p = line.Split(' ');
+    try
+    {
+        Console.WriteLine(Hold(p[0], int.Parse(p[1])) switch
+        {
+            Ok<int>(var left) => $"held, {left} left",
+            No<int>(var why) => $"no: {why}",
+            var other => throw new ArgumentException($"no words for {other}")
+        });
+    }
+    catch (InvalidOperationException e) { Console.WriteLine($"bug: {e.Message}"); }
+}
+
+Result<int> Hold(string code, int places)
+{
+    if (!free.TryGetValue(code, out int left)) return new No<int>($"no sailing {code}");
+    if (left < 0) throw new InvalidOperationException($"{code} is broken");
+    if (places is < 1 or > 9) return new No<int>("1 to 9 places");
+    if (places > left) return new No<int>($"only {left} left");
+    return new Ok<int>(free[code] = left - places);
+}
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;` },
+    "D4.9-chain": { lesson: "D4.9", title: "A fare in four steps", tier: "stretch", minutes: 35, concepts: ["result-chains"],
+      statement: ["Each line asks for a fare: `ADULTS CHILDREN CODE`, such as `2 1 SUMMER`. The code may be missing. Work it out in steps, each of which may refuse, and join them with your own `Then` and `Map`:", "**read**: two whole numbers, not negative, with or without one word after them, else `write ADULTS CHILDREN [CODE]`. **party**: 1 to 9 people, else `1 to 9 people, not N`; a party with no adult is refused with `an adult must come too`, after the first check. **price**: 850 pence for an adult, 400 for a child. **discount**: no code leaves the price; `SUMMER` takes 10% off; `CREW` makes it 0; any other word gives `no offer called WORD`.", "Print `£F.FF` or `no: ` and the first reason. After the last line print how often each step ran: `read R, party P, price Q, discount D`."],
+      starter: C`int read = 0, party = 0, price = 0, discount = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+}
+Console.WriteLine($"read {read}, party {party}, price {price}, discount {discount}");
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;
+`,
+      examples: [{ stdin: "2 1 SUMMER\n2\n0 3\n5 5\n1 0 WINTER", out: "£18.90\nno: write ADULTS CHILDREN [CODE]\nno: an adult must come too\nno: 1 to 9 people, not 10\nno: no offer called WINTER\nread 5, party 4, price 2, discount 2" }],
+      hidden: [{ stdin: "0 0\n4 5 CREW\n1 1", out: "no: 1 to 9 people, not 0\n£0.00\n£12.50\nread 3, party 3, price 2, discount 2" }, { stdin: "-1 4\n1 x\n1 1 A B", out: "no: write ADULTS CHILDREN [CODE]\nno: write ADULTS CHILDREN [CODE]\nno: write ADULTS CHILDREN [CODE]\nread 3, party 0, price 0, discount 0" }],
+      rules: [uses(/\bThen\s*<\s*\w+\s*,\s*\w+\s*>\s*\(/, "Write Then<T, R>(…)."), uses(/\bMap\s*<\s*\w+\s*,\s*\w+\s*>\s*\(/, "Write Map<T, R>(…).", "map"), uses(/\.Then\s*\([\s\S]*?\.Then\s*\(|\.Then\s*\([\s\S]*?\.Map\s*\(/, "Join the steps in a chain.", "chain"), noUse(/\bcatch\b/, "No exceptions here: every no is ordinary.")],
+      hints: ["A record carries what the later steps need: record Ask(int Adults, int Children, string? Offer). Read gives a Result<Ask>.", "Read with patterns: line.Split(' ') is [var a, var c, ..] and { Length: <= 3 } parts && int.TryParse(a, out int adults) && adults >= 0 && …; the offer is parts.ElementAtOrDefault(2).", "The chain: Read(line).Then(Party).Then(ask => Price(ask).Then(pence => Discount(pence, ask.Offer))).Map(pence => $\"£{pence / 100m:F2}\"). Price cannot refuse, but it is a counted step, so it may return an Ok."],
+      answer: C`int read = 0, party = 0, price = 0, discount = 0;
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    var answer = Read(line)
+        .Then(Party)
+        .Then(ask => Discount(Price(ask), ask.Offer))
+        .Map(pence => $"£{pence / 100m:F2}");
+    Console.WriteLine(answer is No<string>(var why) ? $"no: {why}" : ((Ok<string>)answer).Value);
+}
+Console.WriteLine($"read {read}, party {party}, price {price}, discount {discount}");
+
+Result<Ask> Read(string text)
+{
+    read++;
+    string[] parts = text.Split(' ');
+    return parts.Length is 2 or 3 && int.TryParse(parts[0], out int a) && a >= 0 && int.TryParse(parts[1], out int c) && c >= 0
+        ? new Ok<Ask>(new Ask(a, c, parts.ElementAtOrDefault(2)))
+        : new No<Ask>("write ADULTS CHILDREN [CODE]");
+}
+
+Result<Ask> Party(Ask ask)
+{
+    party++;
+    int people = ask.Adults + ask.Children;
+    if (people is < 1 or > 9) return new No<Ask>($"1 to 9 people, not {people}");
+    return ask.Adults == 0 ? new No<Ask>("an adult must come too") : new Ok<Ask>(ask);
+}
+
+int Price(Ask ask)
+{
+    price++;
+    return ask.Adults * 850 + ask.Children * 400;
+}
+
+Result<int> Discount(int pence, string? offer)
+{
+    discount++;
+    return offer switch
+    {
+        null => new Ok<int>(pence),
+        "SUMMER" => new Ok<int>(pence * 90 / 100),
+        "CREW" => new Ok<int>(0),
+        _ => new No<int>($"no offer called {offer}")
+    };
+}
+
+record Ask(int Adults, int Children, string? Offer);
+
+static class Results
+{
+    public static Result<R> Then<T, R>(this Result<T> r, Func<T, Result<R>> next) => r switch
+    {
+        Ok<T>(var value) => next(value),
+        No<T>(var why) => new No<R>(why),
+        _ => throw new ArgumentException("not a result")
+    };
+
+    public static Result<R> Map<T, R>(this Result<T> r, Func<T, R> change) =>
+        r.Then<T, R>(value => new Ok<R>(change(value)));
+}
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;` },
+    "D4.9-office": { lesson: "D4.9", title: "A shaky harbour office", tier: "core", minutes: 25, concepts: ["error-borders", "failure-kinds"],
+      statement: ["`Office` in the starter stands for a far-away service that you cannot change. `Tide(code)` gives a height in centimetres, and throws in three ways: `TimeoutException` when the line is slow, `KeyNotFoundException` for a harbour it does not know, and `InvalidDataException` when its answer is damaged.", "Write `Tides(Office office)` with `Result<int> Height(string code)`, the border. A timeout is tried **once** more; a second one gives `the office does not answer`. An unknown harbour gives `no harbour CODE`. A damaged answer is not ours to explain, so it passes through.", "For each line print `CODE N cm`, `CODE: ` and the reason, or, from one catch in the loop, `CODE: something went wrong` followed by a line `[log] ` and the exception's type name. End with how many calls the office received."],
+      starter: C`var office = new Office();
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    try { Console.WriteLine($"{line} {office.Tide(line)} cm"); }
+    catch (Exception) { Console.WriteLine($"{line}: the office does not answer"); }
+}
+Console.WriteLine($"{office.Calls} calls");
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;
+
+/* do not change the office */
+class Office
+{
+    private readonly Dictionary<string, int> asked = new();
+    public int Calls { get; private set; }
+
+    public int Tide(string code)
+    {
+        Calls++;
+        int before = asked.GetValueOrDefault(code);
+        asked[code] = before + 1;
+        return code switch
+        {
+            "Slow" when before == 0 => throw new TimeoutException(),
+            "Dead" => throw new TimeoutException(),
+            "Torn" => throw new InvalidDataException("half an answer"),
+            "Oban" => 385,
+            "Slow" => 240,
+            "Mull" => 410,
+            _ => throw new KeyNotFoundException()
+        };
+    }
+}
+`,
+      examples: [{ stdin: "Oban\nSlow\nDead\nAtlantis\nTorn\nMull", out: "Oban 385 cm\nSlow 240 cm\nDead: the office does not answer\nAtlantis: no harbour Atlantis\nTorn: something went wrong\n[log] InvalidDataException\nMull 410 cm\n8 calls" }],
+      hidden: [{ stdin: "Slow\nSlow", out: "Slow 240 cm\nSlow 240 cm\n3 calls" }, { stdin: "Torn\nDead\nX", out: "Torn: something went wrong\n[log] InvalidDataException\nDead: the office does not answer\nX: no harbour X\n4 calls" }],
+      rules: [uses(/class\s+Tides\s*\(\s*Office/, "Write class Tides(Office office)."), uses(/catch\s*\(\s*TimeoutException/, "Catch TimeoutException at the border.", "timeout"), uses(/catch\s*\(\s*KeyNotFoundException/, "Catch KeyNotFoundException at the border.", "unknown"), { id: "one", test: function (s) { return (s.match(/catch\s*\(\s*Exception\b/g) || []).length === 1 && !/catch\s*\(\s*InvalidDataException/.test(s); }, msg: "One catch (Exception), in the loop; InvalidDataException is not named anywhere." }],
+      hints: ["Height is a loop of two tries: for (int go = 1; ; go++) { try { return new Ok<int>(office.Tide(code)); } catch … }", "catch (TimeoutException) when (go < 2) { } lets the loop go round again; a second catch (TimeoutException) returns the No.", "In the loop: try { … tides.Height(line) switch … } catch (Exception e) { two lines }. The damaged answer needs no line in Tides at all."],
+      answer: C`var office = new Office();
+var tides = new Tides(office);
+string? line;
+while ((line = Console.ReadLine()) is not null && line != "")
+{
+    try
+    {
+        Console.WriteLine(tides.Height(line) switch
+        {
+            Ok<int>(var cm) => $"{line} {cm} cm",
+            No<int>(var why) => $"{line}: {why}",
+            _ => throw new InvalidOperationException()
+        });
+    }
+    catch (Exception e)
+    {
+        Console.WriteLine($"{line}: something went wrong");
+        Console.WriteLine($"[log] {e.GetType().Name}");
+    }
+}
+Console.WriteLine($"{office.Calls} calls");
+
+class Tides(Office office)
+{
+    public Result<int> Height(string code)
+    {
+        for (int go = 1; ; go++)
+        {
+            try { return new Ok<int>(office.Tide(code)); }
+            catch (TimeoutException) when (go < 2) { }
+            catch (TimeoutException) { return new No<int>("the office does not answer"); }
+            catch (KeyNotFoundException) { return new No<int>($"no harbour {code}"); }
+        }
+    }
+}
+
+abstract record Result<T>;
+sealed record Ok<T>(T Value) : Result<T>;
+sealed record No<T>(string Why) : Result<T>;
+
+/* do not change the office */
+class Office
+{
+    private readonly Dictionary<string, int> asked = new();
+    public int Calls { get; private set; }
+
+    public int Tide(string code)
+    {
+        Calls++;
+        int before = asked.GetValueOrDefault(code);
+        asked[code] = before + 1;
+        return code switch
+        {
+            "Slow" when before == 0 => throw new TimeoutException(),
+            "Dead" => throw new TimeoutException(),
+            "Torn" => throw new InvalidDataException("half an answer"),
+            "Oban" => 385,
+            "Slow" => 240,
+            "Mull" => 410,
+            _ => throw new KeyNotFoundException()
+        };
+    }
+}` }
+  }, cards: {
+    "uD49-kinds": { title: "Thrown or returned?", lesson: "D4.9", concepts: ["failure-kinds"], kind: "predict",
+      vary: function (r, n) {
+        var free = 2 + r(6), asks = [1 + r(3), free + 1 + r(3), -(1 + r(3))], o = n % 3;
+        asks = [asks[o], asks[(o + 1) % 3], asks[(o + 2) % 3]];
+        return { prompt: "What does this print?", label: asks.join(", ") + " of " + free, params: [],
+          src: "foreach (int n in new[] { " + asks.join(", ") + " })\n{\n    try { Console.Write((Hold(" + free + ", n) ?? \"held\") + \"; \"); }\n    catch (ArgumentOutOfRangeException) { Console.Write(\"bug; \"); }\n}\nConsole.WriteLine(\"done\");\n\nstatic string? Hold(int free, int places)\n{\n    ArgumentOutOfRangeException.ThrowIfNegative(places);\n    return places <= free ? null : $\"only {free} left\";\n}",
+          hint: "A negative number is a bug and is thrown. Too many places is an ordinary no and is returned. Either way the loop goes on." };
+      } },
+    "uD49-result": { title: "Yes, or no and why", lesson: "D4.9", concepts: ["result-type"], kind: "write",
+      vary: function (r, n) {
+        var v = [["Spend", "purse", "price", "short by"], ["Pour", "jug", "cup", "missing"], ["Lend", "shelf", "copies", "lacking"]][n % 3], least = r(4);
+        var starter = "string[] p = (Console.ReadLine() ?? \"\").Split(' ');\nConsole.WriteLine(" + v[0] + "(int.Parse(p[0]), int.Parse(p[1])) switch\n{\n    Ok<int>(var left) => $\"ok {left}\",\n    No<int>(var why) => $\"no: {why}\",\n    _ => \"?\"\n});\n\nabstract record Result<T>;\nsealed record Ok<T>(T Value) : Result<T>;\nsealed record No<T>(string Why) : Result<T>;\n";
+        var body = "static Result<int> " + v[0] + "(int " + v[1] + ", int " + v[2] + ") =>\n    " + v[1] + " - " + v[2] + " >= " + least + " ? new Ok<int>(" + v[1] + " - " + v[2] + ") : new No<int>($\"" + v[3] + " {" + v[2] + " + " + least + " - " + v[1] + "}\");\n";
+        var out = function (a, b) { return a - b >= least ? "ok " + (a - b) : "no: " + v[3] + " " + (b + least - a); };
+        return { prompt: "Write `static Result<int> " + v[0] + "(int " + v[1] + ", int " + v[2] + ")`. It takes " + v[2] + " from " + v[1] + " and gives what is left, which must be at least " + least + ". Otherwise the reason is `" + v[3] + " K`, where K is how many more " + v[1] + " would need.", label: v[0] + ", at least " + least + " left", params: [v[0], String(least)], starter: starter,
+          cases: [[10, 3], [4, 9], [5, 5]].map(function (c) { return { stdin: c.join(" "), out: out(c[0], c[1]) }; }),
+          rules: [{ id: "sig", test: function (s) { return new RegExp("Result<\\s*int\\s*>\\s+" + v[0] + "\\s*\\(").test(s); }, msg: "Return a Result<int>." }],
+          hint: "… ? new Ok<int>(…) : new No<int>($\"" + v[3] + " {…}\")",
+          answer: starter.replace("\nabstract record", "\n" + body + "\nabstract record") };
+      } },
+    "uD49-chain": { title: "Which steps ran?", lesson: "D4.9", concepts: ["result-chains"], kind: "predict",
+      vary: function (r, n) {
+        var start = 4 + r(20), names = ["A", "B", "C"], ops = [0, 1, 2].map(function () { return pick(r, [["n % 2 == 0", "n / 2"], ["n > 6", "n - 3"], ["n < 12", "n + 5"]]); });
+        return { prompt: "What does this print?", label: "starting at " + start, params: [],
+          src: "var r = A(" + start + ").Then(B).Then(C);\nConsole.WriteLine(r is Ok<int>(var v) ? $\" {v}\" : $\" no from {((No<int>)r).Why}\");\n\n" +
+            names.map(function (m, i) { return "static Result<int> " + m + "(int n) { Console.Write(\"" + m + "\"); return " + ops[i][0] + " ? new Ok<int>(" + ops[i][1] + ") : new No<int>(\"" + m + "\"); }"; }).join("\n") +
+            "\n\nstatic class Results\n{\n    public static Result<R> Then<T, R>(this Result<T> r, Func<T, Result<R>> next) =>\n        r is Ok<T>(var v) ? next(v) : new No<R>(((No<T>)r).Why);\n}\nabstract record Result<T>;\nsealed record Ok<T>(T Value) : Result<T>;\nsealed record No<T>(string Why) : Result<T>;",
+          hint: "Each step writes its letter as it starts. After a No, no further step is called." };
+      } },
+    "uD49-borders": { title: "Who caught it?", lesson: "D4.9", concepts: ["error-borders"], kind: "predict",
+      vary: function (r, n) {
+        var kinds = ["FileNotFoundException", "FormatException", "TimeoutException"], a = kinds[n % 3], b = kinds[(n + 1 + r(2)) % 3], ok = 1 + r(9);
+        return { prompt: "What does this print?", label: "the border knows " + a.replace("Exception", ""), params: [],
+          src: "foreach (Exception? trouble in new Exception?[] { null, new " + a + "(), new " + b + "() })\n{\n    try { Console.Write(Border(trouble) + \" \"); }\n    catch (Exception e) { Console.Write($\"[{e.GetType().Name}] \"); }\n}\nConsole.WriteLine();\n\nstatic string Border(Exception? trouble)\n{\n    try { return Office(trouble); }\n    catch (" + a + ") { return \"no answer today\"; }\n}\n\nstatic string Office(Exception? trouble) => trouble is null ? \"" + ok + "\" : throw trouble;",
+          hint: "The border answers for one type of exception. Any other type passes it and is caught at the top." };
+      } }
+  } });
 })();
