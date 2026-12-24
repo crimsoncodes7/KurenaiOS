@@ -1134,10 +1134,10 @@ Console.WriteLine(change);`, answer: "!now.Contains(method)", out: "major", why:
       ["Why is a new optional parameter a breaking change?", "A program that is not rebuilt still asks for the method with the old parameters, and does not find it."]
     ],
     quiz: [
-      { q: "`Winners` gave the names in the order of the table. Now it gives them sorted. Its name and parameters are the same. Which version follows 1.3.0?", opts: ["1.3.1, as no method was added", "1.4.0, as sorting is something new", "2.0.0, as others may rely on it", "1.3.0, as the build finds no change"], ans: 2, why: "A promise is what the method does, too. A program that printed the first name now prints another." },
+      { q: "`Winners` gave the names in the order of the table. Now it gives them sorted. Its name and parameters are the same. Which version follows 1.3.0?", opts: ["1.3.1, as no method was added", "1.4.0, as sorting is something new", "2.0.0, as users may rely on it", "1.3.0, as the method is not a new one"], ans: 2, why: "A promise is what the method does, too. A program that printed the first name now prints another." },
       { q: "You mend a bug, pack `1.0.0` again and copy it over the old one. Ben still sees the bug. Why?", opts: ["his machine has a 1.0.0 in its cache", "the folder is read once a day", "packages from folders cannot be changed", "he must take out the readme first"], ans: 0, why: "A version never changes, so NuGet has no reason to fetch it again. Pack 1.0.1." },
       { q: "Which list is in order, oldest first?", opts: ["1.10.0, 1.2.0, 1.9.0", "1.2.0, 1.9.0, 1.10.0", "1.2.0, 1.10.0, 1.9.0", "1.9.0, 1.10.0, 1.2.0"], ans: 1, why: "Each part is compared as a number, and ten is more than nine." },
-      { q: "Package validation finds nothing, and you changed what `Total` returns for an empty list. Is a minor version right?", opts: ["yes, the tool has checked it", "yes, if the readme mentions it", "no, a new behaviour can break users too", "no, a tool must run twice"], ans: 2, why: "The tool compares names and parameters. What a method does is for you and your tests to judge." },
+      { q: "Package validation finds nothing, and you changed what `Total` returns for an empty list. Is a minor version right?", opts: ["yes, the tool has checked it", "yes, if the readme mentions it", "no, a new result can break users", "no, the readme must change first"], ans: 2, why: "The tool compares names and parameters. What a method does is for you and your tests to judge." },
       { q: "A pull request adds `int bonus = 0` to a public method, for version 1.1.0. What do you ask for?", opts: ["a second method with two parameters", "another default value than 0", "nothing, as all old calls still build", "a longer description in the package"], ans: 0, why: "An overload keeps the old method for programs that are not rebuilt, so 1.1.0 stays an honest number." }
     ]
   });
@@ -1167,6 +1167,261 @@ Console.WriteLine(change);`, answer: "!now.Contains(method)", out: "major", why:
           ["Mark this commit as release " + v + ", with the message Release. Type the command, with a v before the number.", "git tag -a v" + v + " -m \"Release\"", ["^git tag -a v" + v.replace(/\./g, "\\.") + " -m [\"']?Release[\"']?$", "^git tag -am [\"']?Release[\"']? v" + v.replace(/\./g, "\\.") + "$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(v).join("x.y.z").replace("Version x.y.z is out. ", "")), params: [a, b, c], answer: q[1], accept: q[2] || ["^v?" + q[1].replace(/\./g, "\\.") + "$"], hint: "major breaks · minor adds · patch mends; the numbers to the right go back to 0. A tag: git tag -a v… -m …" };
+      } }
+  } });
+  /* ================================================================
+     D6.10 Licences and open source
+     ================================================================ */
+  K.add({ concepts: {
+    "software-licences": { name: "Licences", lesson: "D6.10", about: "no licence means no permission; permissive and copyleft; what each asks for, and when; SPDX names; the licences of what you use" },
+    "open-source-contributions": { name: "Contributing to open source", lesson: "D6.10", about: "finding a task, CONTRIBUTING, fork and upstream, a signed-off commit, a small pull request, being a good guest" }
+  } });
+
+  lesson("D6.10", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Aya finds a word counter on GitHub: public, free to look at, just what *Quiz night* needs. There is no word about what one may do with it. Can she copy it into her program?",
+        "The answer is **no**. Not until its author says yes."
+      ] },
+      { ul: [
+        "Whatever you write is yours from the moment you write it. That is **copyright**. It holds for code as for a song, and you need not ask for it or write a © anywhere.",
+        "So *public* means that you can **read** it. Using, changing and passing it on need the owner's permission.",
+        "A **licence** is that permission, given once to everybody, with its conditions."
+      ] },
+      call("info", "Education, not legal advice", ["The facts here come from choosealicense.com and spdx.org, in December 2026. They are enough for a project of your own. If money or a contract hangs on it, ask somebody whose job it is."]),
+      page("Core idea"),
+      "You never write a licence yourself. You pick a known one, by its short name, and put its text into a file called `LICENSE`. They come in two families:",
+      flow(560, 200, [["n", 70, 50, 110, "no licence", "bad"], ["p", 215, 50, 120, "permissive", "good"], ["w", 355, 50, 120, "weak copyleft", "accent"], ["c", 495, 50, 110, "copyleft", "accent3"]],
+        [],
+        [["nobody may", 70, 92], ["use it", 70, 110], ["use it, close it,", 215, 92], ["sell it; keep", 215, 110], ["my name on it", 215, 128], ["show what you", 355, 92], ["changed in MY part", 355, 110], ["pass it on, and all", 495, 92], ["of it is open too", 495, 110], ["MIT, Apache-2.0", 215, 160, "good"], ["MPL-2.0, LGPL-3.0", 355, 160, "accent"], ["GPL-3.0, AGPL-3.0", 495, 160, "accent3"]],
+        "From left to right in what they ask. All but the first let anyone use, change and sell the code. They differ in what a user has to give back."),
+      { ul: [
+        "**Permissive**: do what you like, also in a program whose code you keep to yourself. Keep the author's notice with it.",
+        "**Copyleft**: if you pass on a program made with this, pass on **its** source as well, under the same licence. The word is a pun on *copyright*.",
+        "Neither is the better one. *Permissive* wants as many users as possible. *Copyleft* wants what grows out of the code to stay open."
+      ] },
+      page("Rules"),
+      { h: "What the common ones ask" },
+      { table: { head: ["Short name", "They may", "They must"], rows: [
+        ["`MIT`", "use, change, share, sell, keep their own code closed", "keep your copyright line and the licence text"],
+        ["`BSD-3-Clause`", "the same", "the same, and not advertise with your name"],
+        ["`Apache-2.0`", "the same, and use patents the authors hold on it", "keep the notices, and say what they changed"],
+        ["`MPL-2.0`", "the same", "publish changes to **your files**; their own files may stay closed"],
+        ["`LGPL-3.0-or-later`", "call your library from a closed program", "publish changes to the library itself"],
+        ["`GPL-3.0-or-later`", "use, change, share, sell", "give the **whole** program's source, under the GPL, to whoever gets it"],
+        ["`AGPL-3.0-or-later`", "the same", "do that also for people who use a changed version over a **network**: a website counts"],
+        ["none", "read it, and fork it on GitHub", "ask you for everything else"]
+      ] } },
+      { ul: [
+        "Every one of them says: **no warranty**. If your code does harm, the user cannot come to you. That is a good reason to have one even for a toy.",
+        "The names are **SPDX identifiers**, from a public list that tools understand. Write them exactly.",
+        "`CC-BY-4.0` and its family are for texts, pictures and music. Creative Commons licences are not meant for code."
+      ] },
+      { h: "When does \"must\" begin?" },
+      { ul: [
+        "When you **pass it on**: a download, an app, a package, a copy for a friend. For the AGPL, also when people use it on your server.",
+        "What stays on your own machine asks nothing of you, under any of these."
+      ] },
+      { h: "Put one on your project" },
+      { ol: [
+        "On GitHub: **Add file → Create new file**, type `LICENSE` as its name, and press **Choose a license template**. It fills in the year and your name.",
+        "In the `.csproj`: `<PackageLicenseExpression>MIT</PackageLicenseExpression>` (D6.9). nuget.org then shows it, with a link.",
+        "In the readme, one line: *Licensed under the MIT licence.*"
+      ] },
+      txt("the top of LICENSE; the text below stays exactly as it is", "MIT License\n\nCopyright (c) 2026 Aya Sato"),
+      page("Variations"),
+      { h: "Check what you use" },
+      "Your program is yours **and** everything it brings along. First, what is that?",
+      txt("dotnet list package --include-transitive (cut)", "   Top-level Package                Requested   Resolved\n   > Microsoft.NET.Test.Sdk         17.14.1     17.14.1\n   > xunit                          2.9.3       2.9.3\n\n   Transitive Package                        Resolved\n   > Newtonsoft.Json                         13.0.3\n   > xunit.assert                            2.9.3"),
+      "**Transitive** ones are the packages of your packages. You never chose them, and you pass them on all the same. Each has its licence on its page at nuget.org, and in the name plate that lies in your cache (D6.9):",
+      txt("grep -h '<license ' ~/.nuget/packages/{xunit/2.9.3,microsoft.net.test.sdk/17.14.1,newtonsoft.json/13.0.3}/*.nuspec", "<license type=\"expression\">Apache-2.0</license>\n<license type=\"expression\">MIT</license>\n<license type=\"expression\">MIT</license>"),
+      { ul: [
+        "All permissive, so any program may use them. (And these are for tests: they are not in what you give away.)",
+        "To keep the promise, ship a file `THIRD-PARTY-NOTICES.md` with each name, its copyright line and its licence text."
+      ] },
+      { h: "Can these go together?" },
+      "A first look can be a program. It knows only what you tell it, and stops at what it does not know:",
+      run("d6b-licences", "Before you give the program away", C`Dictionary<string, string> asks = new()
+{
+    ["MIT"] = "keep the notice",
+    ["Apache-2.0"] = "keep the notice",
+    ["MPL-2.0"] = "share changes to its files",
+    ["GPL-3.0-or-later"] = "open the whole program",
+};
+Dictionary<string, string> packages = new()
+{
+    ["WordStats"] = "MIT",
+    ["TableDraw"] = "GPL-3.0-or-later",
+    ["Shapes"] = "",
+};
+bool weKeepOurCodeClosed = true;
+
+foreach (var (package, licence) in packages)
+{
+    if (!asks.ContainsKey(licence)) { Console.WriteLine($"{package}: STOP, no licence we know"); continue; }
+    bool clash = weKeepOurCodeClosed && asks[licence] == "open the whole program";
+    Console.WriteLine($"{package}: {(clash ? "STOP, " : "fine, ")}{asks[licence]}");
+}`),
+      { h: "Code from a page" },
+      { ul: [
+        "Answers on Stack Overflow come under `CC-BY-SA`: name the author, link the answer, and share under the same terms. For three lines, better **understand it, close the page and write your own**.",
+        "For a whole file from a project: keep its header, add its licence to your notices, and write where it came from.",
+        "Is it work for a school or an employer? Then the rules there come first, and what you write for an employer may belong to them. Ask."
+      ] },
+      { h: "Your first contribution" },
+      "Open source is not only taking. A project you use has a slip in its readme, and you can mend it. You may not push to a stranger's repository, so there are **three** places:",
+      flow(560, 210, [["u", 130, 45, 170, "cleo/word-stats", "accent3"], ["f", 430, 45, 170, "aya/word-stats", "accent"], ["m", 280, 165, 150, "your machine", "good"]],
+        [["u", "f", "text2"], ["f", "m", "text2"], ["m", "f", "good"], ["u", "m", "text2"]],
+        [["upstream: the original", 130, 16], ["origin: your fork", 430, 16], ["1 fork", 280, 34], ["2 clone, 4 push", 430, 112], ["3 fetch upstream", 125, 112], ["5 pull request, from your fork to the original, on GitHub", 280, 200]],
+        "A fork is your own copy on GitHub. You push to it, and ask the owner to take the change from there."),
+      sh("after pressing Fork on GitHub", "git clone git@github.com:aya/word-stats.git\ncd word-stats\ngit remote add upstream git@github.com:cleo/word-stats.git\ngit fetch upstream\ngit switch -c readme-typo upstream/main"),
+      txt("change the one word, then", "$ git commit -s -am \"Fix a typo in the README\"\n$ git log -1\nAuthor: Aya Sato <aya@example.com>\n\n    Fix a typo in the README\n\n    Signed-off-by: Aya Sato <aya@example.com>\n\n$ git push -u origin readme-typo\n * [new branch]      readme-typo -> readme-typo"),
+      { ul: [
+        "Then the button **Compare & pull request**. GitHub offers it for the **original**, which is what you want. From here it is D6.5.",
+        "`-s` adds the last line. Some projects ask for it: with it you state that you may give this code. (The text you agree to is short: developercertificate.org.) If a project does not mention it, leave it out."
+      ] },
+      { h: "Keep up while you wait" },
+      sh("the original has moved on", "git fetch upstream\ngit rebase upstream/main                 # your branch, D6.3\ngit push --force-with-lease\n\ngit switch main                          # and your fork's main\ngit merge --ff-only upstream/main\ngit push"),
+      page("Under the hood"),
+      { ul: [
+        "A licence does not give the code away. **It stays yours**, and you may also sell it to somebody under other terms.",
+        "Each contributor owns their part. So changing a project's licence later means asking all of them. Choose with care on the first day; it is easy only then.",
+        "On GitHub, what you add to a repository that has a licence comes under that same licence, unless you agreed on something else. GitHub's terms say so.",
+        "**Open source** has a definition, kept by the Open Source Initiative, and a list of licences that meet it. *You can see the source* is not enough: `BUSL-1.1`, for one, is not on it.",
+        "`MIT OR Apache-2.0` means that the **user** picks one. `MIT AND Apache-2.0` means that both apply, to different parts."
+      ] },
+      page("Pitfalls"),
+      { h: "No licence, out of kindness" },
+      "*I don't mind, so I wrote nothing.* The law reads that as *no*. Careful people will not touch your code, and a company certainly will not. If you do not mind, `MIT` says so in 170 words.",
+      { h: "The name is nearly right — NU5032, NU5124" },
+      txt("PackageLicenseExpression, three times wrong", "GPL-3.0             error NU5032: … The identifier 'GPL-3.0' is deprecated.\nMIT or Apache-2.0   error NU5032: … Invalid element 'or'.\nMTI                 warning NU5124: The license identifier 'MTI' is not recognized by the current toolset."),
+      "Write `GPL-3.0-only` or `GPL-3.0-or-later`, so that it is clear, and `OR` in capitals. The third is only a warning, and the package goes out with a licence that does not exist.",
+      { h: "Copyleft, found on the last day" },
+      "A closed program ships tomorrow, and one of its packages is GPL. Now you must open your code, take the package out, or ask its author for other terms. Look at the licence **before** `dotnet add package`: it is on the same page as the download count.",
+      { h: "Deleting the header" },
+      "A file starts with `Copyright (c) 2019 Cleo Marsh` and you tidy it away. That line is the one thing MIT asks for. Leave it, and add your own below if you changed much.",
+      { h: "A pull request out of nowhere" },
+      { ul: [
+        "300 lines that nobody asked for, in your own style. A kind owner needs an evening to say no.",
+        "Ask in an issue first (*I would like to do this, would you take it?*), and read `CONTRIBUTING.md`. It says how to build, how to test, and what they do not want."
+      ] },
+      { h: "\"Any news???\"" },
+      "Most maintainers do this unpaid, after work. Wait a week or two, ask once, friendly. No answer is an answer too, and your fork works in the meantime.",
+      page("Choosing"),
+      { table: { head: ["You want", "Take"], rows: [
+        ["the simplest: anyone may do anything", "`MIT`"],
+        ["the same, with the matter of patents settled", "`Apache-2.0`"],
+        ["what is built on it to stay open", "`GPL-3.0-or-later`; for servers `AGPL-3.0-or-later`"],
+        ["only the library itself to stay open", "`MPL-2.0` or `LGPL-3.0-or-later`"],
+        ["to join a project or a community", "whatever they use"],
+        ["to share an article, a drawing, slides", "`CC-BY-4.0`"],
+        ["nobody to use it yet", "no licence, and a line in the readme that it is on purpose"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** D6.9 the package's name plate; D6.5 issues, pull requests, reviews; D6.1 to D6.3 fetch, conflicts, rebase; D6.8 the checks your pull request will meet.",
+        "**Next:** the module's project, *Publish a NuGet package*: a small library with a licence, a readme, checks and a version.",
+        "**A level:** copyright and licences belong to the legal and ethical questions of computing (AQA 4.8)."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Licence, readme, one example: three files that make a repository useful to others. A `CONTRIBUTING.md` is the fourth, if you want help.",
+        "Begin small as a guest: a typo, a missing example, a bug report that can be repeated. Search the issues for the label **good first issue**.",
+        "Contribute to something you **use**. You know what is wrong with it.",
+        "When strangers write to you: say thank you first, then the rest. You are free to say no."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Yours.** Which of your public repositories have a licence? Choose one, with a reason, and add the file.",
+        "**Theirs.** Take a project of yours with packages. List them with `--include-transitive`, and find three licences. What do they ask of you if you give the program to a friend?",
+        "**A rehearsal.** Fork any small project, clone it, add `upstream`, make a branch and a commit. Stop before the pull request. Now you know the way."
+      ] },
+      page("Quick reference"),
+      sh("being a guest", "git clone <your fork>\ngit remote add upstream <the original>\ngit fetch upstream\ngit switch -c small-thing upstream/main\ngit commit -s -am \"…\"                  # -s only if they ask for it\ngit push -u origin small-thing          # then: Compare & pull request\n\ndotnet list package --include-transitive # whose code do I pass on?"),
+      { ul: [
+        "No licence: no permission. Public only means readable.",
+        "Permissive: keep the notice. Copyleft: pass on the source too. AGPL: also over a network.",
+        "`LICENSE` file, `PackageLicenseExpression`, a line in the readme."
+      ] },
+      { table: { head: ["You see", "Means"], rows: [
+        ["`NU5032`", "the licence's name cannot be read, or is out of date"],
+        ["`NU5124`", "no licence of that name is known: a typing slip?"],
+        ["DCO check failed", "a commit has no `Signed-off-by`: `git commit --amend -s`"],
+        ["This branch is behind upstream", "`git fetch upstream`, then rebase"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`Console.WriteLine(MustOpen("GPL-3.0-or-later", passedOn: true, onServer: false));
+Console.WriteLine(MustOpen("GPL-3.0-or-later", passedOn: false, onServer: true));
+Console.WriteLine(MustOpen("AGPL-3.0-or-later", passedOn: false, onServer: true));
+Console.WriteLine(MustOpen("MIT", passedOn: true, onServer: true));
+
+// Your program is built on a library with this licence. Must you give out your source?
+bool MustOpen(string licence, bool passedOn, bool onServer)
+{
+    if (licence.StartsWith("AGPL")) return passedOn || onServer;
+    if (licence.StartsWith("GPL")) return passedOn;
+    return false;
+}`, why: "The GPL speaks when a program is passed on, and a website does not pass it on. The AGPL was made for that case. MIT never asks for source.", concepts: ["software-licences"] }
+      ],
+      fill: [
+        { id: "f1", q: "A project asks that each commit is signed off with git commit -s. Fill the gap so that its check names the ones that are not.", src: C`Dictionary<string, string> commits = new()
+{
+    ["fcd97d2"] = "Fix a typo in the README\n\nSigned-off-by: Aya Sato <aya@example.com>",
+    ["407d782"] = "Say which .NET you need",
+};
+
+foreach (var (id, message) in commits)
+    if (@@) Console.WriteLine($"{id} is not signed off");`, answer: "!message.Contains(\"Signed-off-by:\")", out: "407d782 is not signed off", why: "The sign-off is a plain line in the message, so a program can look for it. To mend the last commit: git commit --amend -s.", concepts: ["open-source-contributions"] }
+      ]
+    },
+    flashcards: [
+      ["A public repository has no licence. What may you do with its code?", "Read it, and fork it on GitHub. For using, changing or sharing it you need the owner's permission."],
+      ["What does the MIT licence ask of those who use your code?", "To keep your copyright line and the licence text with it. Nothing else."],
+      ["What does a copyleft licence such as the GPL ask for?", "Whoever passes on a program made with the code passes on the whole source too, under the same licence."],
+      ["What does the AGPL add to the GPL?", "People who use a changed version over a network must be able to get its source as well."],
+      ["What is an SPDX identifier?", "A licence's exact short name from a public list, such as MIT or Apache-2.0, which tools can read."],
+      ["What are transitive packages?", "The packages that your packages use. You pass them on too, so their licences count."],
+      ["What is upstream when you contribute to somebody's project?", "The name you give the remote of the original repository. origin is your own fork."],
+      ["What does git commit -s add, and why?", "A Signed-off-by line, which states that you may give this code. Some projects ask for it."],
+      ["You have a big idea for a stranger's project. What comes before the code?", "CONTRIBUTING.md, and an issue that asks whether they would take it."]
+    ],
+    quiz: [
+      { q: "You find a public repository without a licence. The code is just what you need. What is right?", opts: ["use it, since it is public on GitHub", "use it, and name the author", "ask the author to add a licence", "use it, if you change it enough"], ans: 2, why: "Without a licence nobody has given permission. A friendly issue often settles it in a day." },
+      { q: "Your program is not open and uses an `MIT` library. You give it to customers. What must you do?", opts: ["publish the source of your program", "ship the library's notice and licence text", "pay the author for each customer", "put your program under `MIT` as well"], ans: 1, why: "Permissive licences let you keep your code closed. The notice is the condition." },
+      { q: "A library is under `GPL-3.0-or-later`. You use it in a script on your own computer only. What do you owe?", opts: ["nothing, as you pass nothing on", "your source, on a public page", "a message to the library's author", "a copy of the GPL in your readme"], ans: 0, why: "The conditions begin when you give the program to somebody else." },
+      { q: "You forked a project last month, and the original has moved on. Which command gets its new commits?", opts: ["`git pull origin main`", "`git fetch upstream`", "`git push upstream main`", "`git clone` once more"], ans: 1, why: "origin is your own fork, which stands still by itself. upstream is the original." },
+      { q: "`<PackageLicenseExpression>MTI</PackageLicenseExpression>`, and `dotnet pack` writes the package. What is wrong?", opts: ["nothing, as the package was written", "the licence also needs a year", "it must be a file and not a name", "a warning says that no such licence is known"], ans: 3, why: "NU5124 is only a warning, so it is easy to miss. With warnings as errors it stops you." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6b-licence": { title: "Which licence?", lesson: "D6.10", concepts: ["software-licences"], kind: "command",
+      vary: function (r) {
+        var l = pick(r, ["MIT", "Apache-2.0", "MPL-2.0"]);
+        var q = pick(r, [
+          ["Write the line of the .csproj that puts a package under " + l + ".", "<PackageLicenseExpression>" + l + "</PackageLicenseExpression>", ["^<PackageLicenseExpression> ?" + l.replace(".", "\\.") + " ?</PackageLicenseExpression>$"]],
+          ["See all packages your program brings along, the ones you never chose included. Type the command.", "dotnet list package --include-transitive", ["^dotnet (list package|package list) --include-transitive$"]],
+          ["Anyone may use it, also in closed programs, if they keep your notice. One short, well known text. Write its SPDX name.", "MIT", ["^MIT$"]],
+          ["Like the GPL, but people who use the program over a network have a right to the source too. Write its short name, four letters.", "AGPL", ["^AGPL(-3\\.0(-only|-or-later)?)?$"]],
+          ["What is the usual name of the file with the licence's text, at the top of a repository?", "LICENSE", ["^(LICEN[SC]E|COPYING)(\\.(txt|md))?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(l).join("a licence")), params: [l], answer: q[1], accept: q[2], hint: "PackageLicenseExpression · list package --include-… · three letters, or four with a network · a file in capitals." };
+      } },
+    "d6b-guest": { title: "Be a guest", lesson: "D6.10", concepts: ["open-source-contributions"], kind: "command",
+      vary: function (r) {
+        var o = pick(r, ["cleo", "ravi", "nora"]), p = pick(r, ["word-stats", "tide-table", "bus-times"]), b = pick(r, ["readme-typo", "empty-input", "add-example"]);
+        var u = "git@github.com:" + o + "/" + p + ".git", ue = u.replace(/\./g, "\\.");
+        var q = pick(r, [
+          ["You cloned your fork. Add the original, " + u + ", as the remote upstream. Type the command.", "git remote add upstream " + u, ["^git remote add upstream " + ue + "$"]],
+          ["Get the newest commits of the original project, without changing a file. Type the command.", "git fetch upstream", ["^git fetch upstream( main)?$"]],
+          ["Start the branch " + b + " from the original's newest main. Type the command.", "git switch -c " + b + " upstream/main", ["^git switch (-c|--create) " + b + " upstream/main$", "^git checkout -b " + b + " upstream/main$"]],
+          ["Send your new branch " + b + " to your fork, and remember where it goes. Type the command.", "git push -u origin " + b, ["^git push (-u|--set-upstream) origin " + b + "$"]],
+          ["Your last commit lacks the sign-off that the project asks for. Type the command that adds it.", "git commit --amend -s", ["^git commit (?=.*--amend)(?=.*(-s|--signoff)( |$))(--amend|-s|--signoff|--no-edit)( (--amend|-s|--signoff|--no-edit)){1,2}$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(u).join("a repository").split(b).join("small")), params: [o, p, b], answer: q[1], accept: q[2], hint: "origin is your fork, upstream the original · remote add · fetch · switch -c name start · push -u · --amend -s." };
       } }
   } });
 
