@@ -2465,5 +2465,288 @@
         answer: u9p4 }
     ] };
 
+  /* ================================================================
+     Unit 9 (9.12) · beach survey data: an iterator, LINQ and a table of reports
+     ================================================================ */
+  var u9bBlock = [
+    'static IEnumerable<string> LinesUntil(string stop)',
+    '{',
+    '    string line = Console.ReadLine() ?? stop;',
+    '    while (line != stop)',
+    '    {',
+    '        yield return line;',
+    '        line = Console.ReadLine() ?? stop;',
+    '    }',
+    '}'];
+  var u9bBlock2 = [
+    '// Hands over each survey when its last line has been read.',
+    'static IEnumerable<Survey> ReadSurveys(IEnumerable<string> lines, List<string> skipped)',
+    '{',
+    '    Survey? now = null;',
+    '    foreach (string line in lines)',
+    '    {',
+    '        string[] f = line.Split(\',\');',
+    '        if (f[0] == "survey")',
+    '        {',
+    '            if (now is not null) yield return now;',
+    '            now = null;',
+    '            if (f.Length == 3 && int.TryParse(f[2], out int metres) && metres > 0) now = new Survey(f[1].Trim(), metres);',
+    '            else skipped.Add(line);',
+    '        }',
+    '        else if (now is not null && f.Length == 2 && int.TryParse(f[1], out int count) && count > 0)',
+    '            now.Add(f[0].Trim().ToLower(), count);',
+    '        else skipped.Add(line);',
+    '    }',
+    '    if (now is not null) yield return now;',
+    '}'];
+  var u9bBlock3 = [
+    'static void PrintHeadline(List<Survey> surveys, int skipped)',
+    '{',
+    '    var finds = surveys.SelectMany(s => s.Finds);',
+    '    Console.WriteLine($"Surveys {surveys.Count}, beaches {surveys.Select(s => s.Beach).Distinct().Count()}, metres {surveys.Sum(s => s.Metres)}");',
+    '    Console.WriteLine($"Items {finds.Sum(f => f.Count)}, kinds {finds.Select(f => f.Item).Distinct().Count()}, lines skipped {skipped}");',
+    '}'];
+  var u9bBlock4 = [
+    '// One stretch of beach walked once, and what was picked up there.',
+    'class Survey',
+    '{',
+    '    private readonly List<Find> finds = new();',
+    '',
+    '    public string Beach { get; }',
+    '    public int Metres { get; }',
+    '    public IEnumerable<Find> Finds => finds;',
+    '',
+    '    public Survey(string beach, int metres)',
+    '    {',
+    '        Beach = beach;',
+    '        Metres = metres;',
+    '    }',
+    '',
+    '    public void Add(string item, int count) => finds.Add(new Find(this, item, count));',
+    '}'];
+  var u9bBlock5 = [
+    'static List<Kind> CountKinds(List<Survey> surveys)',
+    '{',
+    '    int metres = surveys.Sum(s => s.Metres);',
+    '    return surveys',
+    '        .SelectMany(s => s.Finds)',
+    '        .GroupBy(f => f.Item)',
+    '        .Select(g => new Kind(',
+    '            g.Key,',
+    '            g.Sum(f => f.Count) * 100m / metres,',
+    '            g.Select(f => f.Survey).Distinct().Count() * 100m / surveys.Count))',
+    '        .OrderByDescending(k => k.Rate).ThenBy(k => k.Item, StringComparer.Ordinal)',
+    '        .ToList();',
+    '}'];
+  var u9bBlock6 = [
+    'var skipped = new List<string>();',
+    'List<Survey> surveys = ReadSurveys(LinesUntil("end"), skipped).ToList();',
+    'Dictionary<string, decimal> lastYear = LinesUntil("done")',
+    '    .Select(l => l.Split(\',\'))',
+    '    .ToDictionary(f => f[0], f => decimal.Parse(f[1]));',
+    'PrintHeadline(surveys, skipped.Count);'];
+  var u9bBlock7 = [
+    'static List<Place> RankBeaches(List<Survey> surveys) => surveys',
+    '    .GroupBy(s => s.Beach)',
+    '    .Select(g => new Place(',
+    '        g.Key,',
+    '        g.Sum(s => s.Finds.Sum(f => f.Count)) * 100m / g.Sum(s => s.Metres),',
+    '        CountKinds(g.ToList()).FirstOrDefault()?.Item ?? "nothing"))',
+    '    .OrderBy(p => p.Rate).ThenBy(p => p.Beach, StringComparer.Ordinal)',
+    '    .ToList();'];
+  var u9bBlock8 = [
+    'static string Change(Place p, Dictionary<string, decimal> lastYear)',
+    '{',
+    '    if (!lastYear.TryGetValue(p.Beach, out decimal then)) return "new this year";',
+    '    decimal percent = Math.Round((p.Rate - then) * 100 / then);',
+    '    return percent == 0 ? "no change" : percent > 0 ? $"up {percent}%" : $"down {-percent}%";',
+    '}'];
+  var u9b1 = all([
+    'var skipped = new List<string>();',
+    'List<Survey> surveys = ReadSurveys(LinesUntil("end"), skipped).ToList();',
+    'PrintHeadline(surveys, skipped.Count);',
+    ''], u9bBlock, [
+    ''], u9bBlock2, [
+    ''], u9bBlock3, [
+    ''], u9bBlock4, [
+    '',
+    'record Find(Survey Survey, string Item, int Count);']);
+  var u9b2 = all([
+    'var skipped = new List<string>();',
+    'List<Survey> surveys = ReadSurveys(LinesUntil("end"), skipped).ToList();',
+    'PrintHeadline(surveys, skipped.Count);',
+    '',
+    'List<Kind> kinds = CountKinds(surveys);',
+    'if (kinds.Count == 0)',
+    '{',
+    '    Console.WriteLine("Nothing found");',
+    '    return;',
+    '}',
+    'Console.WriteLine("Most common:");',
+    'for (int i = 0; i < kinds.Count && i < 5; i++)',
+    '    Console.WriteLine($"{i + 1}. {kinds[i].Item,-16} {kinds[i].Rate,6:F1} {kinds[i].Percent,4:F0}%");',
+    'if (kinds.Count > 5) Console.WriteLine($"and {kinds.Count - 5} more");',
+    ''], u9bBlock5, [
+    ''], u9bBlock, [
+    ''], u9bBlock2, [
+    ''], u9bBlock3, [
+    '',
+    '// Rate is the number for every 100 metres walked; Percent the share of surveys it was found in.',
+    'record Kind(string Item, decimal Rate, decimal Percent);',
+    ''], u9bBlock4, [
+    '',
+    'record Find(Survey Survey, string Item, int Count);']);
+  var u9b3 = all(u9bBlock6, [
+    '',
+    'List<Kind> kinds = CountKinds(surveys);',
+    'if (kinds.Count == 0) Console.WriteLine("Nothing found");',
+    'else',
+    '{',
+    '    Console.WriteLine("Most common:");',
+    '    for (int i = 0; i < kinds.Count && i < 5; i++)',
+    '        Console.WriteLine($"{i + 1}. {kinds[i].Item,-16} {kinds[i].Rate,6:F1} {kinds[i].Percent,4:F0}%");',
+    '    if (kinds.Count > 5) Console.WriteLine($"and {kinds.Count - 5} more");',
+    '}',
+    '',
+    'Console.WriteLine("Cleanest first:");',
+    'foreach (Place p in RankBeaches(surveys))',
+    '    Console.WriteLine($"{p.Beach}: {p.Rate:F1}, {Change(p, lastYear)}, worst {p.Worst}");',
+    'var missing = lastYear.Keys.Except(surveys.Select(s => s.Beach)).OrderBy(b => b, StringComparer.Ordinal).ToList();',
+    'if (missing.Count > 0) Console.WriteLine($"Not surveyed: {string.Join(", ", missing)}");',
+    ''], u9bBlock7, [
+    ''], u9bBlock8, [
+    ''], u9bBlock5, [
+    ''], u9bBlock, [
+    ''], u9bBlock2, [
+    ''], u9bBlock3, [
+    '',
+    '// Rate is the number for every 100 metres walked; Percent the share of surveys it was found in.',
+    'record Kind(string Item, decimal Rate, decimal Percent);',
+    '',
+    'record Place(string Beach, decimal Rate, string Worst);',
+    ''], u9bBlock4, [
+    '',
+    'record Find(Survey Survey, string Item, int Count);']);
+  var u9b4 = all(u9bBlock6, [
+    '',
+    'var reports = new Dictionary<string, Func<string, IEnumerable<string>>>',
+    '{',
+    '    ["top"] = n => TopReport(CountKinds(surveys), int.Parse(n)),',
+    '    ["chart"] = _ => ChartReport(CountKinds(surveys)),',
+    '    ["beaches"] = _ => BeachReport(surveys, lastYear),',
+    '    ["item"] = name => ItemReport(surveys, name.Trim().ToLower())',
+    '};',
+    'foreach (string ask in LinesUntil("quit"))',
+    '{',
+    '    string[] p = ask.Split(\' \', 2);',
+    '    Console.WriteLine($"== {ask}");',
+    '    if (!reports.TryGetValue(p[0], out var report))',
+    '    {',
+    '        Console.WriteLine("no such report");',
+    '        continue;',
+    '    }',
+    '    bool any = false;',
+    '    foreach (string line in report(p.Length > 1 ? p[1] : ""))',
+    '    {',
+    '        Console.WriteLine(line);',
+    '        any = true;',
+    '    }',
+    '    if (!any) Console.WriteLine("nothing found");',
+    '}',
+    '',
+    'static IEnumerable<string> TopReport(List<Kind> kinds, int most)',
+    '{',
+    '    int place = 1;',
+    '    foreach (Kind k in kinds.Take(most))',
+    '        yield return $"{place++}. {k.Item,-16} {k.Rate,6:F1} {k.Percent,4:F0}%";',
+    '    if (kinds.Count > most) yield return $"and {kinds.Count - most} more";',
+    '}',
+    '',
+    'static IEnumerable<string> ChartReport(List<Kind> kinds)',
+    '{',
+    '    var top = kinds.Take(5).ToList();',
+    '    if (top.Count == 0) yield break;',
+    '    int width = top.Max(k => k.Item.Length);',
+    '    foreach (Kind k in top)',
+    '    {',
+    '        int bar = Math.Max(1, (int)(k.Rate * 20 / top[0].Rate));',
+    '        yield return $"{k.Item.PadRight(width)} {new string(\'#\', bar)} {k.Rate:F1}";',
+    '    }',
+    '}',
+    '',
+    'static IEnumerable<string> BeachReport(List<Survey> surveys, Dictionary<string, decimal> lastYear)',
+    '{',
+    '    foreach (Place p in RankBeaches(surveys))',
+    '        yield return $"{p.Beach}: {p.Rate:F1}, {Change(p, lastYear)}, worst {p.Worst}";',
+    '    var missing = lastYear.Keys.Except(surveys.Select(s => s.Beach)).OrderBy(b => b, StringComparer.Ordinal).ToList();',
+    '    if (missing.Count > 0) yield return $"Not surveyed: {string.Join(", ", missing)}";',
+    '}',
+    '',
+    '// The surveys that found this item, the thickest first.',
+    'static IEnumerable<string> ItemReport(List<Survey> surveys, string name) => surveys',
+    '    .Select(s => (Survey: s, Count: s.Finds.Where(f => f.Item == name).Sum(f => f.Count)))',
+    '    .Where(x => x.Count > 0)',
+    '    .OrderByDescending(x => x.Count * 100m / x.Survey.Metres)',
+    '    .Select(x => $"{x.Survey.Beach}, {x.Survey.Metres} m: {x.Count}, {x.Count * 100m / x.Survey.Metres:F1} per 100 m");',
+    ''], u9bBlock7, [
+    ''], u9bBlock8, [
+    ''], u9bBlock5, [
+    ''], u9bBlock, [
+    ''], u9bBlock2, [
+    ''], u9bBlock3, [
+    '',
+    '// Rate is the number for every 100 metres walked; Percent the share of surveys it was found in.',
+    'record Kind(string Item, decimal Rate, decimal Percent);',
+    '',
+    'record Place(string Beach, decimal Rate, string Worst);',
+    ''], u9bBlock4, [
+    '',
+    'record Find(Survey Survey, string Item, int Count);']);
+  var U9BT1 = "survey,Whitby,200\nplastic piece,46\nWet wipe,14\ncrisp packet,3\nsurvey,Filey,100\nplastic piece,31\nbottle cap,12\nsurvey,Whitby,100\nwet wipe ,22\nplastic piece,9\nend";
+  var U9BT2 = "Surveys 3, beaches 2, metres 400\nItems 137, kinds 4, lines skipped 0";
+  var U9BT3 = "survey,Tenby,400\nrope,x\nrope,8\nsurvey,Barry,0\nrope,50\ncan,2\nsurvey,Barry,50\nsurvey,Tenby,100\ncan,5\nnet,1\nrope,2\nlolly stick,7\nstraw,1\nbottle,1\nend";
+  W["wp-u9-beach-clean"] = { unit: "U9", lesson: "9.12", title: "The beach clean", hours: "2–3 hours",
+    brief: [
+      "Every September volunteers walk a measured stretch of beach and write down everything they pick up. The local group has two years of these lists, typed in by different people, and the council wants to know three things by Friday: what is out there, which beach is worst, and whether it is getting better.",
+      "You are going to write the program that answers. It reads the surveys through an iterator, throws out the lines that make no sense, and turns the rest into rates, because 60 wet wipes on 100 metres is not the same news as 60 on a kilometre. By the end each report is a function in a dictionary, and the council can ask for the ones it wants."
+    ],
+    skills: ["yield", "deferred", "linq-basics", "linq-group", "linq-report", "higher-order", "records"],
+    reward: { xp: 140, gold: 18, hp: 0 },
+    reflect: ["`ReadSurveys` is lazy. What would happen if you left out `ToList()` and then counted the surveys twice?", "Whitby was walked twice, 200 metres and then 100. Why is its rate not the average of the two surveys' rates, and which is fairer?", "A new report is now one iterator and one line in the dictionary. Which part of the program from step 1 made that possible?"],
+    steps: [
+      { id: "wp-u9-beach-clean-1", title: "Read the lists", tier: "core", minutes: 35, concepts: ["yield", "deferred"], requires: ["linq-basics", "linq-group", "nullable-ops", "tryparse"],
+        statement: ["The input is a list of surveys until `end`. Each begins with a line `survey,Whitby,200` (the beach and the metres walked) and goes on with what was found, `wet wipe,14`, until the next survey. Capital letters and spaces round an item's name do not matter: `Wet wipe ` is `wet wipe`.", "A line is skipped and counted if it is", { ul: ["a survey without exactly three parts, or whose metres are not a whole number above 0;", "an item without exactly two parts, or whose number is not a whole number above 0;", "an item with no survey to belong to: one before the first survey, or after a survey line that was skipped."] }, "Write an iterator, `IEnumerable<Survey> ReadSurveys(IEnumerable<string> lines, List<string> skipped)`, that yields each survey when it is complete. A survey that found nothing still counts. Then print, with LINQ:", { code: { lang: "", src: "Surveys 3, beaches 2, metres 400\nItems 137, kinds 4, lines skipped 0" } }, "Beaches and kinds count different names, and Items is every single thing picked up."],
+        starter: "var skipped = new List<string>();\nList<Survey> surveys = ReadSurveys(LinesUntil(\"end\"), skipped).ToList();\n\n// Print the two lines of figures.\n\nstatic IEnumerable<string> LinesUntil(string stop)\n{\n    string line = Console.ReadLine() ?? stop;\n    while (line != stop)\n    {\n        yield return line;\n        line = Console.ReadLine() ?? stop;\n    }\n}\n\n// Hands over each survey when its last line has been read.\nstatic IEnumerable<Survey> ReadSurveys(IEnumerable<string> lines, List<string> skipped)\n{\n    yield break;\n}\n\n// One stretch of beach walked once, and what was picked up there.\nclass Survey\n{\n    private readonly List<Find> finds = new();\n\n    public string Beach { get; }\n    public int Metres { get; }\n    public IEnumerable<Find> Finds => finds;\n\n    public Survey(string beach, int metres)\n    {\n        Beach = beach;\n        Metres = metres;\n    }\n\n    public void Add(string item, int count) => finds.Add(new Find(this, item, count));\n}\n\nrecord Find(Survey Survey, string Item, int Count);\n",
+        examples: [{ stdin: U9BT1, out: U9BT2 }, { stdin: U9BT3, out: "Surveys 3, beaches 2, metres 550\nItems 25, kinds 6, lines skipped 4" }],
+        hidden: [{ stdin: "end", out: "Surveys 0, beaches 0, metres 0\nItems 0, kinds 0, lines skipped 0" }, { stdin: "survey,Filey,100\nsurvey,Whitby,300\nend", out: "Surveys 2, beaches 2, metres 400\nItems 0, kinds 0, lines skipped 0" }, { stdin: "rope,4\ncan,2\nsurvey,Tenby\nsurvey,Tenby,100,windy\nrope,3\nsurvey,Tenby,-5\nsurvey,Tenby,10\nrope,0\nrope,-2\nrope,3,4\nrope\nrope,2\nend", out: "Surveys 1, beaches 1, metres 10\nItems 2, kinds 1, lines skipped 10" }, { stdin: "survey,Tenby,10\ncan,1\nsurvey,Barry,ten\ncan,5\nend", out: "Surveys 1, beaches 1, metres 10\nItems 1, kinds 1, lines skipped 2" }],
+        rules: [uses(/IEnumerable\s*<\s*Survey\s*>\s+ReadSurveys/, "Write ReadSurveys as an iterator that returns IEnumerable<Survey>.", "iterator"), uses(/yield\s+return\s+(?!line\b)/, "Hand each survey over with yield return.", "yield")],
+        hints: ["Keep the survey being read in a `Survey? now = null;`. You only know it is complete when the next survey line comes, or when the lines run out, so there are two places that yield it.", "At a line that starts with `survey`: yield `now` if there is one, set it to null, and make a new one only if the line is good. Items that follow a bad survey line then find `now` null and are skipped.", "`surveys.SelectMany(s => s.Finds)` is every find of every survey in one sequence. `Select(...).Distinct().Count()` counts different names and `Sum(f => f.Count)` the items."],
+        answer: u9b1 },
+      { id: "wp-u9-beach-clean-2", title: "What is out there", tier: "core", minutes: 35, concepts: ["linq-group", "linq-report"], requires: ["yield", "records", "align"],
+        statement: ["Add the most common kinds. For each kind work out its **rate**, the number found for every 100 metres walked in ALL the surveys together (also the ones that did not find it), and the percentage of the surveys that found it at least once.", "Print the top five by rate, the highest first and ties in alphabetical order (ordinal), then how many kinds are left, if any:", { code: { lang: "", src: "Most common:\n1. plastic piece      21.5  100%\n2. wet wipe            9.0   67%" } }, "The name is 16 wide and set left, the rate 6 wide with one decimal place, and the percentage 4 wide, a whole number, with one space before each figure. After five kinds comes `and 2 more`.", "If nothing was found, or there were no surveys, print `Nothing found` instead of the table."],
+        starter: next(u9b1, "group the finds by item, work out a rate and a share for each kind, and print the five most common."),
+        examples: [{ stdin: U9BT1, out: "Surveys 3, beaches 2, metres 400\nItems 137, kinds 4, lines skipped 0\nMost common:\n1. plastic piece      21.5  100%\n2. wet wipe            9.0   67%\n3. bottle cap          3.0   33%\n4. crisp packet        0.8   33%" }, { stdin: U9BT3, out: "Surveys 3, beaches 2, metres 550\nItems 25, kinds 6, lines skipped 4\nMost common:\n1. rope                1.8   67%\n2. lolly stick         1.3   33%\n3. can                 0.9   33%\n4. bottle              0.2   33%\n5. net                 0.2   33%\nand 1 more" }],
+        hidden: [{ stdin: "end", out: "Surveys 0, beaches 0, metres 0\nItems 0, kinds 0, lines skipped 0\nNothing found" }, { stdin: "survey,Filey,100\nsurvey,Whitby,300\nend", out: "Surveys 2, beaches 2, metres 400\nItems 0, kinds 0, lines skipped 0\nNothing found" }, { stdin: "survey,Tenby,300\ncan,2\ncan,4\nBottle,6\nsurvey,Barry,300\nnet,1\nend", out: "Surveys 2, beaches 2, metres 600\nItems 13, kinds 3, lines skipped 0\nMost common:\n1. bottle              1.0   50%\n2. can                 1.0   50%\n3. net                 0.2   50%" }, { stdin: "survey,Tenby,100\na,5\nb,5\nc,4\nd,4\ne,3\nf,3\nend", out: "Surveys 1, beaches 1, metres 100\nItems 24, kinds 6, lines skipped 0\nMost common:\n1. a                   5.0  100%\n2. b                   5.0  100%\n3. c                   4.0  100%\n4. d                   4.0  100%\n5. e                   3.0  100%\nand 1 more" }, { stdin: "survey,Tenby,100\na,5\nb,1\nc,4\nd,4\ne,3\nend", out: "Surveys 1, beaches 1, metres 100\nItems 17, kinds 5, lines skipped 0\nMost common:\n1. a                   5.0  100%\n2. c                   4.0  100%\n3. d                   4.0  100%\n4. e                   3.0  100%\n5. b                   1.0  100%" }, { stdin: "survey,A,10\nrope,300\nsurvey,B,990\ncan,20\nsurvey,C,500\ncan,1\nend", out: "Surveys 3, beaches 3, metres 1500\nItems 321, kinds 2, lines skipped 0\nMost common:\n1. rope               20.0   33%\n2. can                 1.4   67%" }],
+        rules: [uses(/\.GroupBy\s*\(/, "Group the finds by item with GroupBy.", "groupby"), uses(/\.ThenBy\s*\(/, "Settle ties with ThenBy.", "thenby")],
+        hints: ["One group for each kind: `surveys.SelectMany(s => s.Finds).GroupBy(f => f.Item)`. Select a small record from each group, `Kind(Item, Rate, Percent)`, then order those.", "The metres are the same for every kind: the sum over all surveys, worked out once. `g.Sum(f => f.Count) * 100m / metres` is a decimal because of the `m`.", "A kind can be on two lines of one survey, so count surveys and not lines: `g.Select(f => f.Survey).Distinct().Count() * 100m / surveys.Count`. The line is `$\"{i + 1}. {k.Item,-16} {k.Rate,6:F1} {k.Percent,4:F0}%\"`."],
+        answer: u9b2 },
+      { id: "wp-u9-beach-clean-3", title: "Better or worse", tier: "core", minutes: 35, concepts: ["linq-group", "linq-report"], requires: ["linq-basics", "yield", "nullable-ops"],
+        statement: ["After `end` come last year's figures until `done`, one beach a line with its rate, `Whitby,24.5`: well formed, above 0, no beach twice. After what step 2 printed (or `Nothing found`), rank this year's beaches, the lowest rate of all items together first and ties in alphabetical order (ordinal):", { code: { lang: "", src: "Cleanest first:\nWhitby: 31.3, up 28%, worst plastic piece\nFiley: 43.0, new this year, worst plastic piece" } }, { ul: ["A beach's rate uses all its surveys together: its items over its metres.", "The change is a percentage of last year's rate, worked out from the exact rate and rounded to a whole number: `up 28%`, `down 5%`, or `no change` if it rounds to 0. A beach that is not in last year's figures is `new this year`.", "The worst kind is the one with the highest rate on that beach, the first in the alphabet on a tie, or `nothing` on a clean beach."] }, "If any of last year's beaches were not surveyed this year, finish with `Not surveyed: Barry, Tenby`, in alphabetical order (ordinal). With no surveys the heading is still printed."],
+        starter: next(u9b2, "read last year's rates until `done` into a dictionary, rank the beaches from the cleanest, and say how each has changed."),
+        examples: [{ stdin: "survey,Whitby,200\nplastic piece,46\nWet wipe,14\ncrisp packet,3\nsurvey,Filey,100\nplastic piece,31\nbottle cap,12\nsurvey,Whitby,100\nwet wipe ,22\nplastic piece,9\nend\nWhitby,24.5\nTenby,12\nBarry,80.5\ndone", out: "Surveys 3, beaches 2, metres 400\nItems 137, kinds 4, lines skipped 0\nMost common:\n1. plastic piece      21.5  100%\n2. wet wipe            9.0   67%\n3. bottle cap          3.0   33%\n4. crisp packet        0.8   33%\nCleanest first:\nWhitby: 31.3, up 28%, worst plastic piece\nFiley: 43.0, new this year, worst plastic piece\nNot surveyed: Barry, Tenby" }, { stdin: "survey,Tenby,400\nrope,x\nrope,8\nsurvey,Barry,0\nrope,50\ncan,2\nsurvey,Barry,50\nsurvey,Tenby,100\ncan,5\nnet,1\nrope,2\nlolly stick,7\nstraw,1\nbottle,1\nend\nTenby,5.0\ndone", out: "Surveys 3, beaches 2, metres 550\nItems 25, kinds 6, lines skipped 4\nMost common:\n1. rope                1.8   67%\n2. lolly stick         1.3   33%\n3. can                 0.9   33%\n4. bottle              0.2   33%\n5. net                 0.2   33%\nand 1 more\nCleanest first:\nBarry: 0.0, new this year, worst nothing\nTenby: 5.0, no change, worst rope" }],
+        hidden: [{ stdin: "survey,Zennor,100\ncan,2\nsurvey,Ayr,50\ncan,1\nend\ndone", out: "Surveys 2, beaches 2, metres 150\nItems 3, kinds 1, lines skipped 0\nMost common:\n1. can                 2.0  100%\nCleanest first:\nAyr: 2.0, new this year, worst can\nZennor: 2.0, new this year, worst can" }, { stdin: "survey,Filey,100\nsurvey,Whitby,300\nend\nFiley,10\ndone", out: "Surveys 2, beaches 2, metres 400\nItems 0, kinds 0, lines skipped 0\nNothing found\nCleanest first:\nFiley: 0.0, down 100%, worst nothing\nWhitby: 0.0, new this year, worst nothing" }, { stdin: "end\nTenby,4\ndone", out: "Surveys 0, beaches 0, metres 0\nItems 0, kinds 0, lines skipped 0\nNothing found\nCleanest first:\nNot surveyed: Tenby" }, { stdin: "survey,Whitby,200\nplastic piece,46\nWet wipe,14\ncrisp packet,3\nsurvey,Filey,100\nplastic piece,31\nbottle cap,12\nsurvey,Whitby,100\nwet wipe ,22\nplastic piece,9\nend\nFiley,43.1\nWhitby,62.7\ndone", out: "Surveys 3, beaches 2, metres 400\nItems 137, kinds 4, lines skipped 0\nMost common:\n1. plastic piece      21.5  100%\n2. wet wipe            9.0   67%\n3. bottle cap          3.0   33%\n4. crisp packet        0.8   33%\nCleanest first:\nWhitby: 31.3, down 50%, worst plastic piece\nFiley: 43.0, no change, worst plastic piece" }, { stdin: "survey,A,10\nrope,300\nsurvey,B,990\ncan,20\nsurvey,A,990\ncan,20\nend\ndone", out: "Surveys 3, beaches 2, metres 1990\nItems 340, kinds 2, lines skipped 0\nMost common:\n1. rope               15.1   33%\n2. can                 2.0   67%\nCleanest first:\nB: 2.0, new this year, worst can\nA: 32.0, new this year, worst rope" }, { stdin: "survey,B,100\ncan,3\nbottle,3\nsurvey,A,200\nrope,6\nend\nA,2\nB,4\ndone", out: "Surveys 2, beaches 2, metres 300\nItems 12, kinds 3, lines skipped 0\nMost common:\n1. rope                2.0   50%\n2. bottle              1.0   50%\n3. can                 1.0   50%\nCleanest first:\nA: 3.0, up 50%, worst rope\nB: 6.0, up 50%, worst bottle" }],
+        rules: [uses(/\.ToDictionary\s*\(/, "Keep last year's rates in a dictionary made with ToDictionary.", "todictionary")],
+        hints: ["`LinesUntil(\"done\").Select(l => l.Split(',')).ToDictionary(f => f[0], f => decimal.Parse(f[1]))` reads last year. Read it before you print anything, because the lines come in that order.", "Group the surveys by beach. A group is itself a list of surveys, so your step 2 method works on it: `CountKinds(g.ToList()).FirstOrDefault()?.Item ?? \"nothing\"` is the worst kind there.", "`Math.Round((rate - then) * 100 / then)` is the change; look at its sign after rounding. `lastYear.Keys.Except(surveys.Select(s => s.Beach))` leaves the beaches nobody walked."],
+        answer: u9b3 },
+      { id: "wp-u9-beach-clean-4", title: "Ask for a report", tier: "stretch", minutes: 45, concepts: ["higher-order", "yield", "linq-report"], requires: ["linq-group", "delegates", "dictionary"],
+        statement: ["Now only the two lines of figures are printed at once. After `done` the council asks for reports, one a line, until `quit`. For each print `== ` and the line as it was typed, then the report:", { ul: ["`top 3`: step 2's table without its heading, with that many kinds, and `and 2 more` if some are left;", "`beaches`: step 3's lines without their heading;", "`item wet wipe`: every survey that found it (the name in any case), the thickest first and in the order they were read on a tie: `Whitby, 100 m: 22, 22.0 per 100 m`;", "`chart`: the top five as bars. The names are as wide as the longest of them, the first bar is 20 `#`, and the others are in proportion, rounded down but never less than one:"] }, { code: { lang: "", src: "plastic piece #################### 21.5\nwet wipe      ######## 9.0" } }, "A report with no lines prints `nothing found`, and any other word `no such report`.", "Write each report as a method that returns `IEnumerable<string>`, and keep them in a dictionary by name. One loop asks for a report and prints its lines, and it must not know which report it has."],
+        starter: next(u9b3, "after `done`, read questions until `quit`. Each report becomes an iterator of lines, kept in a dictionary by its name."),
+        examples: [{ stdin: "survey,Whitby,200\nplastic piece,46\nWet wipe,14\ncrisp packet,3\nsurvey,Filey,100\nplastic piece,31\nbottle cap,12\nsurvey,Whitby,100\nwet wipe ,22\nplastic piece,9\nend\nWhitby,24.5\ndone\ntop 2\nchart\nitem Wet Wipe\nbeaches\nquit", out: "Surveys 3, beaches 2, metres 400\nItems 137, kinds 4, lines skipped 0\n== top 2\n1. plastic piece      21.5  100%\n2. wet wipe            9.0   67%\nand 2 more\n== chart\nplastic piece #################### 21.5\nwet wipe      ######## 9.0\nbottle cap    ## 3.0\ncrisp packet  # 0.8\n== item Wet Wipe\nWhitby, 100 m: 22, 22.0 per 100 m\nWhitby, 200 m: 14, 7.0 per 100 m\n== beaches\nWhitby: 31.3, up 28%, worst plastic piece\nFiley: 43.0, new this year, worst plastic piece" }, { stdin: "survey,Tenby,400\nrope,x\nrope,8\nsurvey,Barry,0\nrope,50\ncan,2\nsurvey,Barry,50\nsurvey,Tenby,100\ncan,5\nnet,1\nrope,2\nlolly stick,7\nstraw,1\nbottle,1\nend\ndone\nweather\ntop 9\nitem kite\nitem rope\nquit", out: "Surveys 3, beaches 2, metres 550\nItems 25, kinds 6, lines skipped 4\n== weather\nno such report\n== top 9\n1. rope                1.8   67%\n2. lolly stick         1.3   33%\n3. can                 0.9   33%\n4. bottle              0.2   33%\n5. net                 0.2   33%\n6. straw               0.2   33%\n== item kite\nnothing found\n== item rope\nTenby, 400 m: 8, 2.0 per 100 m\nTenby, 100 m: 2, 2.0 per 100 m" }],
+        hidden: [{ stdin: "end\nTenby,4\ndone\nchart\ntop 3\nbeaches\nitem can\nquit", out: "Surveys 0, beaches 0, metres 0\nItems 0, kinds 0, lines skipped 0\n== chart\nnothing found\n== top 3\nnothing found\n== beaches\nNot surveyed: Tenby\n== item can\nnothing found" }, { stdin: "survey,Filey,100\nsurvey,Whitby,300\nend\ndone\nbeaches\nchart\nquit", out: "Surveys 2, beaches 2, metres 400\nItems 0, kinds 0, lines skipped 0\n== beaches\nFiley: 0.0, new this year, worst nothing\nWhitby: 0.0, new this year, worst nothing\n== chart\nnothing found" }, { stdin: "survey,A,100\nrope,199\ncan,10\nnet,1\nbig yellow bucket,30\nstraw,9\nlid,1\nend\ndone\nchart\ntop 6\ntop 5\ntop 1\nquit", out: "Surveys 1, beaches 1, metres 100\nItems 250, kinds 6, lines skipped 0\n== chart\nrope              #################### 199.0\nbig yellow bucket ### 30.0\ncan               # 10.0\nstraw             # 9.0\nlid               # 1.0\n== top 6\n1. rope              199.0  100%\n2. big yellow bucket   30.0  100%\n3. can                10.0  100%\n4. straw               9.0  100%\n5. lid                 1.0  100%\n6. net                 1.0  100%\n== top 5\n1. rope              199.0  100%\n2. big yellow bucket   30.0  100%\n3. can                10.0  100%\n4. straw               9.0  100%\n5. lid                 1.0  100%\nand 1 more\n== top 1\n1. rope              199.0  100%\nand 5 more" }, { stdin: "survey,A,100\ncan,3\ncan,2\nsurvey,B,200\ncan,10\nsurvey,C,50\ncan,9\nsurvey,A,10\nnet,1\nend\nB,5\ndone\nitem can\nbeaches\nTop 1\nquit", out: "Surveys 4, beaches 3, metres 360\nItems 25, kinds 2, lines skipped 0\n== item can\nC, 50 m: 9, 18.0 per 100 m\nA, 100 m: 5, 5.0 per 100 m\nB, 200 m: 10, 5.0 per 100 m\n== beaches\nB: 5.0, no change, worst can\nA: 5.5, new this year, worst can\nC: 18.0, new this year, worst can\n== Top 1\nno such report" }, { stdin: "survey,Whitby,200\nplastic piece,46\nWet wipe,14\ncrisp packet,3\nsurvey,Filey,100\nplastic piece,31\nbottle cap,12\nsurvey,Whitby,100\nwet wipe ,22\nplastic piece,9\nend\nWhitby,24.5\nTenby,12\ndone\nquit", out: U9BT2 }],
+        rules: [uses(/Dictionary\s*<\s*string\s*,\s*Func\s*</, "Keep the reports in a dictionary of functions.", "reports"), uses(/yield\s+return\s+\$/, "Write the reports as iterators that yield their lines.", "yield-lines")],
+        hints: ["All four fit one type if each takes the rest of the line as text: `Func<string, IEnumerable<string>>`. The ones that do not need it ignore it: `[\"beaches\"] = _ => BeachReport(surveys, lastYear)`.", "An iterator that yields nothing is a report with no lines. Note in the loop whether anything came out: set a `bool any` inside the `foreach`, or test the lines with `Any()` after a `ToList()`.", "Bars: `Math.Max(1, (int)(k.Rate * 20 / top[0].Rate))`, and `k.Item.PadRight(width)` with `width = top.Max(k => k.Item.Length)`. `Max` of an empty list throws, so leave first with `yield break`."],
+        answer: u9b4 }
+    ] };
+
   K.add({ weekend: W });
 })();
