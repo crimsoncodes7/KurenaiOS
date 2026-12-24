@@ -2741,7 +2741,7 @@ class Subscription(Action leave) : IDisposable
         "Change your own state **first**, then tell. A listener may ask you questions at once.",
         "Tell facts that have happened (`MarkAdded`), not orders (`RedrawChart`).",
         "Walk a **copy** of the list: a listener may leave, or somebody may join, while you are telling.",
-        "Listeners run on your thread, one after another. `Add` does not return until the slowest has finished.",
+        "Listeners run on your thread, one after another. `Add` does not return until they have all finished.",
         "Do not promise an order. If B must run after A, let A call B.",
         "Whoever subscribes is the one who must leave."
       ] },
@@ -2932,10 +2932,16 @@ clock.Tick();
 class Clock { public event Action? Ticked; public void Tick() => Ticked?.Invoke(); }
 class Window
 {
-    public Window(int id, Clock clock) => clock.Ticked += () => Console.WriteLine($"window {id} redraws");
+    private readonly int id;
+    public Window(int id, Clock clock)
+    {
+        this.id = id;
+        clock.Ticked += Redraw;
+    }
+    private void Redraw() => Console.WriteLine($"window {id} redraws");
     public void Close() { }
 }`),
-      "The source holds its listeners, so they stay alive and keep working. `Close` must take the window off the list: keep the subscription in a field and dispose it there.",
+      "`Redraw` belongs to one window, so the clock's list holds that window: it stays in memory and keeps working. `Close` must take it off the list, with `clock.Ticked -= Redraw`, or by disposing a subscription kept in a field.",
       page("Choosing"),
       { table: { head: ["Use", "When"], rows: [
         ["a plain method call", "there is one listener, you know it, or you need its **answer**"],
@@ -2957,7 +2963,7 @@ class Order(Stock stock) { public string Place(int n) => stock.Take(n) ? "placed
       page("Connections"),
       { ul: [
         "**Back:** 9.7 events; 9.3 a delegate that holds several methods; 9.11 `IEnumerable<T>`, the pulling twin.",
-        "**Next:** D4.6 commands can announce that they ran; D4.10 a layer tells the one above it through this pattern.",
+        "**Next:** D4.6 commands can announce that they ran; D4.10 an inner layer may not name the outer one, and this pattern lets it speak all the same.",
         "**Elsewhere:** D1.8 tokens that put something back; D1.7 why a held listener is never collected; T2.7 change notification in a window.",
         "**AQA:** 4.1.2.3 *encapsulate what varies*: here, who is interested."
       ] },
@@ -3210,7 +3216,7 @@ class Topic
 `,
       examples: [{ stdin: "hi\nboom", out: "steady: hi\nonce: hi\nguest: hi\nfragile: hi\nlast: hi\n0 failed\nsteady: boom\nguest: boom\nlast: boom\nfriend: boom\n1 failed" }],
       hidden: [{ stdin: "boom\nboom", out: "steady: boom\nonce: boom\nguest: boom\nlast: boom\n1 failed\nsteady: boom\nguest: boom\nlast: boom\nfriend: boom\n1 failed" }, { stdin: "a", out: "steady: a\nonce: a\nguest: a\nfragile: a\nlast: a\n0 failed" }],
-      rules: [uses(/foreach|for\s*\(/, "Walk the listeners in a loop.", "loop"), uses(/topic\.Remove\s*\(\s*once!?\s*\)/, "Leave the listeners as they were.", "listeners")],
+      rules: [uses(/topic\.Remove\s*\(\s*once!?\s*\)/, "Leave the listeners as they were.", "listeners")],
       hints: ["foreach over listeners itself throws as soon as once leaves. Walk listeners.ToArray(): that is the list as it was when the call began.", "Inside the loop: try { tell(text); } catch (Exception) { failed++; }", "The friend joins the real list and not your copy, so it is first told by the next Publish."],
       answer: C`var topic = new Topic();
 topic.Add(t => Console.WriteLine($"steady: {t}"));
