@@ -891,10 +891,10 @@ Console.WriteLine(string.Join(" ", old));`, why: "The first copy sits on main an
         "And there is a safety net under nearly all of it: what was once **committed** is very hard to lose."
       ] },
       page("Core idea"),
-      { fig: { w: 570, h: 190, items: [
-        { node: "W", at: [80, 95], t: "your files", shape: "box", w: 110, h: 44, c: "accent3" },
-        { node: "S", at: [285, 95], t: "staging area", shape: "box", w: 120, h: 44, c: "accent2" },
-        { node: "C", at: [490, 95], t: "commits", shape: "box", w: 110, h: 44, c: "good" },
+      { fig: { w: 570, h: 150, items: [
+        { node: "W", at: [80, 75], t: "your files", shape: "box", w: 110, h: 44, c: "accent3" },
+        { node: "S", at: [285, 75], t: "staging area", shape: "box", w: 120, h: 44, c: "accent2" },
+        { node: "C", at: [490, 75], t: "commits", shape: "box", w: 110, h: 44, c: "good" },
         { edge: ["W", "S"], dir: true, bend: 34, label: "git add" }, { edge: ["S", "C"], dir: true, bend: 34, label: "git commit" },
         { edge: ["S", "W"], dir: true, bend: 34, label: "git restore", c: "accent" }, { edge: ["C", "S"], dir: true, bend: 34, label: "git restore --staged", c: "accent" }
       ], cap: "A change goes to the right, one step at a time. To undo, find out how far it has come and take it back from there." } },
@@ -1156,6 +1156,299 @@ Console.WriteLine($"git reset --hard HEAD@{{{back}}} brings back {reflog[back][0
           ["For git bisect run: with which exit code does a command say that a commit is good?", "0", ["^0$"]]
         ]);
         return { prompt: q[0], label: short(q[0].split(id).join("an id")), params: [id], answer: q[1], accept: q[2], hint: "bisect start bad good · good · bad · skip · reset · 0 means that all is well." };
+      } }
+  } });
+
+  /* ================================================================
+     D6.5 GitHub flow: issues, pull requests and reviews
+     ================================================================ */
+  K.add({ concepts: {
+    "pull-requests": { name: "Issues and pull requests", lesson: "D6.5", about: "issue, branch, push, pull request, checks, merge; Closes #12; what a pull request shows; three ways to merge" },
+    "code-review": { name: "Reviewing a change", lesson: "D6.5", about: "read, run, try a case; comments that help; approve or request changes; answering a review" }
+  } });
+
+  lesson("D6.5", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "D6.4 ended with a commit called *Describe Rounds.Total* that quietly stopped counting the first round. It was on `main` for days before anybody noticed.",
+        "Nobody but Ben had read it. There was no moment at which somebody should have.",
+        "And Aya had found the same bug on Thursday. She said so in a chat, where it scrolled away.",
+        "**GitHub flow** gives every change the same short road: **write down the problem, work on a branch, ask for it to be read, then merge**.",
+        "It needs nothing new from Git. The issue, the pull request and the review are GitHub's, built around the branches you know. (Other sites have the same under other names: GitLab calls it a *merge request*.)",
+        "It is worth it alone too. The best reader of your code is you, a day later, looking at the change and nothing else."
+      ] },
+      page("Core idea"),
+      { fig: { w: 580, h: 170, items: [
+        { node: "I", at: [55, 50], t: "issue", shape: "round", w: 82, h: 36, c: "muted" },
+        { node: "B", at: [165, 50], t: "branch", shape: "round", w: 82, h: 36, c: "accent2" },
+        { node: "P", at: [285, 50], t: "pull request", shape: "round", w: 106, h: 36, c: "accent" },
+        { node: "R", at: [410, 50], t: "review", shape: "round", w: 82, h: 36, c: "accent" },
+        { node: "M", at: [525, 50], t: "main", shape: "round", w: 82, h: 36, c: "good" },
+        { edge: ["I", "B"], dir: true }, { edge: ["B", "P"], dir: true }, { edge: ["P", "R"], dir: true }, { edge: ["R", "M"], dir: true },
+        { edge: ["R", "B"], dir: true, bend: 78, label: "more commits, same branch" }
+      ], cap: "A change's road to main. A review usually sends it round once more, and that is what it is for." } },
+      { ol: [
+        "**Issue.** Somebody writes down what is wrong, or what is wanted. It gets a number, `#12`.",
+        "**Branch.** One branch for one issue, from today's `main`.",
+        "**Pull request** (PR). You push the branch and ask: *please pull this into main*. The page shows the change, and a place to talk about it.",
+        "**Review.** Somebody reads and runs it, and comments. You answer with more commits; pushing them brings the page up to date.",
+        "**Merge.** The branch goes into `main`, the issue closes itself, and the branch is deleted."
+      ] },
+      txt("the Git part of it, from start to pull request", "$ git switch main\n$ git pull\n$ git switch -c total-first-round\n   … mend it, build, run …\n$ git commit -am \"Count the first round in Rounds.Total\"\n[total-first-round 3b38a81] Count the first round in Rounds.Total\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\n$ git push -u origin total-first-round\nTo github.com:aya/quiz-night.git\n * [new branch]      total-first-round -> total-first-round\nbranch 'total-first-round' set up to track 'origin/total-first-round'."),
+      "Then on github.com: a banner offers **Compare & pull request**. Check the *base* (`main`) and the *compare* branch (yours), write the description, press **Create pull request**.",
+      page("Rules"),
+      { h: "An issue someone can act on" },
+      txt("issue #12", "Totals leave out the first round\n\nWhat I did     dotnet run, with the Owls' rounds 7, 6, 8\nWhat I saw     Owls 14 points\nWhat I expected   Owls 21 points\nSince          some time after 1 April; it was right at 02b73b7"),
+      { ul: [
+        "The title names the **problem**. The rest lets a stranger see it on their own machine: what you did, what you saw, what you expected.",
+        "One issue, one problem. For a wish: who needs it, and how you will know that it is done.",
+        "**Assign** the issue to yourself when you start. That is how two people do not mend one bug twice (D6.2)."
+      ] },
+      { h: "A pull request someone can read" },
+      txt("pull request #15", "Count the first round in Rounds.Total\n\nThe loop started at 1, so the first round was never added.\nIt now uses foreach, as before 2f68765.\n\nTried: 7, 6, 8 gives 21; one round gives that round; no rounds gives 0.\n\nCloses #12"),
+      { ul: [
+        "**What, why, and how you know.** The how is in the change itself.",
+        "`Closes #12` (or *fixes*, *resolves*) links the issue, and closes it when the pull request is merged into the default branch.",
+        "Several issues: say the word each time. `Closes #12, closes #13`. In *Closes #12 and #13* only the first is closed.",
+        "Issues and pull requests share one row of numbers, so `#15` always means one thing."
+      ] },
+      { h: "What the page compares" },
+      txt("main got a new commit after the branch was made. Two dots, then three", "$ git diff --stat main pr-15\n README.md | 1 -\n Rounds.cs | 2 +-\n 2 files changed, 1 insertion(+), 2 deletions(-)\n\n$ git diff --stat main...pr-15\n Rounds.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"),
+      { ul: [
+        "The first compares the two snapshots. It seems to say that the branch deletes a line of the README, but `main` only added it later.",
+        "With **three** dots Git compares the branch with the **merge base** (D6.2): what did this branch do? *Files changed* on a pull request shows that too.",
+        "So before you ask anyone else, read it as they will: `git diff main...HEAD`."
+      ] },
+      { h: "Three merge buttons" },
+      { table: { head: ["Button", "What `main` gets", "Good when"], rows: [
+        ["**Create a merge commit**", "all your commits, and a merge commit with two parents", "each commit is worth keeping"],
+        ["**Squash and merge**", "**one new commit** with everything in it", "the branch is one idea in many small steps"],
+        ["**Rebase and merge**", "copies of your commits, in a line, with new ids", "the commits are already tidy"]
+      ] } },
+      "A project chooses which of the three it allows. After the merge press **Delete branch**: its work is on `main`, and the pull request keeps the conversation.",
+      page("Variations"),
+      { h: "How to review" },
+      { ol: [
+        "**Read the description and the issue.** What should this do?",
+        "**Is it the right change?** If not, say so now, before anything about names.",
+        "**Get it, build it, run it.** (Below.)",
+        "**Try the case nobody mentioned:** nothing, one, two the same, a very long one.",
+        "**Then the lines:** is it clear? Is there a test? Is anything missing that should have changed as well?",
+        "**Say it kindly, and decide.**"
+      ] },
+      txt("their change on your machine: number 15, in a branch you name", "$ git fetch origin pull/15/head:pr-15\nFrom github.com:aya/quiz-night\n * [new ref]         refs/pull/15/head -> pr-15\n\n$ git switch pr-15\n$ dotnet run\nQuiz night\nFoxes    24 points\nOwls     21 points\nHares    19 points\nBears    18 points"),
+      { h: "A change to review" },
+      "Ben's next pull request says: *Name the winner*. It builds and it works. Read it before you run it. Which two questions would you ask?",
+      run("d6e-winner", "Review this", C`Dictionary<string, int> april = new() { ["Foxes"] = 24, ["Owls"] = 21, ["Bears"] = 18 };
+Dictionary<string, int> may = new() { ["Foxes"] = 22, ["Owls"] = 22, ["Bears"] = 18 };
+Dictionary<string, int> notStarted = new() { ["Foxes"] = 0, ["Owls"] = 0 };
+
+Console.WriteLine($"April: {Winner(april)}");
+Console.WriteLine($"May: {Winner(may)}");
+Console.WriteLine($"Not started: '{Winner(notStarted)}'");
+
+string Winner(Dictionary<string, int> totals)
+{
+    string best = "";
+    int most = 0;
+    foreach (var (team, points) in totals)
+        if (points > most) { most = points; best = team; }
+    return best;
+}`),
+      { ul: [
+        "In May two teams have 22, and only one is named. Before the first round nobody is, and the page says nothing at all.",
+        "The compiler is happy, and April looked right. A reader who asks *what if two are equal?* finds it in a minute."
+      ] },
+      { h: "Comments that help" },
+      { table: { head: ["Little help", "Help"], rows: [
+        ["*This is wrong.*", "*With Foxes 22 and Owls 22 this names only one team. Should a tie name both?*"],
+        ["*Why would you do it like that?*", "*I expected the README to change too, since it lists what the program prints. Did I miss it?*"],
+        ["*Bad name.*", "*Small thing, your choice: `topScore` would tell me more than `most`.*"],
+        ["*Looks good!* (after two minutes, on 600 lines)", "*I ran it with a tie and with no teams; both are right. I did not look at the README part.*"]
+      ] } },
+      { ul: [
+        "Speak about the **code**, not the person. Name a case, not a feeling.",
+        "Say how much it matters: *must*, *question*, *small thing*. Otherwise every comment weighs the same.",
+        "Say what is good, when it is. People repeat what was noticed.",
+        "If the machine can say it (spaces, unused lines), let the machine say it: D6.7."
+      ] },
+      { h: "Suggest the exact words" },
+      txt("in a comment on a line of the change: GitHub draws a button under this", "With minus points this would find nobody. A rule of the quiz allows them:\n\n```suggestion\n    int most = int.MinValue;\n```"),
+      "**Commit suggestion** puts it on the branch as a commit. That commit is on GitHub and not on your machine, so `git pull` before you go on.",
+      { h: "Your decision" },
+      { table: { head: ["Submit the review as", "When"], rows: [
+        ["**Comment**", "questions and thoughts, no verdict"],
+        ["**Approve**", "you would be content to see this on `main`, small things and all"],
+        ["**Request changes**", "it must not be merged like this, and you have said why"]
+      ] } },
+      { ul: [
+        "Press **Start a review** at your first comment: your comments then wait, and go out together. Until you submit, only you see them.",
+        "You cannot approve your own pull request."
+      ] },
+      { h: "When you are the one being reviewed" },
+      { ul: [
+        "Answer every comment: with a commit, or with a reason. *Done in `c49993c`* is enough.",
+        "Add commits; do not rebase what they have read (D6.3). Then ask for another look with **re-request review**.",
+        "A good idea that does not belong here becomes a new issue. Say its number, and move on.",
+        "It is about the code. Everybody's gets comments, and most of them make you better."
+      ] },
+      { h: "Not ready yet" },
+      "**Create draft pull request** shows the work early and asks nobody to approve. It cannot be merged until you mark it as ready for review. Good for *am I on the right road?*",
+      { h: "Guard main" },
+      { ul: [
+        "**Settings → Branches** (or **Rules**): a rule for `main` can demand a pull request, an approval and green checks (D6.8), and it blocks forced pushes.",
+        "Free accounts get this for **public** repositories; private ones need a paid plan. In a private one the rule is a promise you keep yourselves.",
+        "A file `.github/pull_request_template.md` on `main` fills every new description with your questions: *What? Why? How did you try it? Closes #*"
+      ] },
+      { h: "Somebody else's project" },
+      "You may not push to a stranger's repository. So you make a **fork**, your own copy on GitHub, push your branch there, and open the pull request from it. D6.10 walks through a first one.",
+      { h: "Without leaving the editor" },
+      { ul: [
+        "Rider: **Git → GitHub → Create Pull Request…**, and the **Pull Requests** tool window to read, comment and check out.",
+        "GitHub's own command line, `gh` (a separate install): `gh pr create`, `gh pr checkout 15`, `gh pr view --web`."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "A pull request is not a copy of your work. It is a **page about a branch**. Push to the branch, and the page changes.",
+        "GitHub keeps a name for its newest commit: `refs/pull/15/head`. That is what the `fetch` above asked for, and it is there even when the branch is not.",
+        "**Squash and merge** joins your commits into one new commit whose only parent is `main`'s last. It has a new id, so Git does not know that your branch is in there:"
+      ] },
+      txt("on your machine, after the merge", "$ git switch main\n$ git pull\n$ git fetch --prune\n - [deleted]         (none)     -> origin/total-first-round\n$ git branch -d total-first-round\nerror: the branch 'total-first-round' is not fully merged"),
+      { ul: [
+        "`--prune` forgets remote branches that are gone. `-d` then refuses, though the work **is** on `main`.",
+        "You saw *Merged* on the page, so `git branch -D total-first-round` is right here. It is one of the few times."
+      ] },
+      page("Pitfalls"),
+      { h: "A thousand lines" },
+      "Ten lines get ten comments; a thousand get *looks good*. Aim for something that can be read in a quarter of an hour. Put renames and reformatting in a pull request of their own: they hide the one line that matters.",
+      { h: "Two things in one" },
+      "*Name the winner, and tidy the README, and update .NET.* If the third goes wrong, the revert takes the first with it. One branch, one reason.",
+      { h: "Working on after a squash" },
+      "You keep committing to the branch that was squashed. The next pull request lists the old commits again, and conflicts with their own copy on `main`. After a merge start afresh: `git switch main`, `git pull`, `git switch -c next-thing`.",
+      { h: "The branch grows old" },
+      { ul: [
+        "`This branch has conflicts that must be resolved`: `main` moved. Merge `main` into your branch on your machine, settle it there, build, push (D6.2). Then the page is green again.",
+        "Better, open pull requests that live a day or two, and not a month."
+      ] },
+      { h: "The issue did not close" },
+      "Closing words count in the **description** or in a commit message, and only for a pull request into the **default** branch. In a comment further down they do nothing.",
+      { h: "Approving what you did not read" },
+      "Your approval tells everyone else that they need not look. If you read only half, say which half.",
+      { h: "A secret, or somebody's data, in a pull request" },
+      "A public pull request is public at once, screenshots included, and deleting the branch does not take it back. Look through `git diff main...HEAD` before the first push. If it did happen: change the secret first (B.6, D6.4).",
+      page("Choosing"),
+      { table: { head: ["Situation", "Do"], rows: [
+        ["a slip in the README of your own project", "straight to `main` is fine"],
+        ["anything that could break the program", "a branch and a pull request, alone or not"],
+        ["you want to know if the idea is good", "an issue, or a draft: before the work"],
+        ["many small commits, one idea", "Squash and merge"],
+        ["a comment thread longer than five answers", "talk, then write down what you agreed"],
+        ["a merged change turns out bad", "the **Revert** button on its page: a new pull request with a `git revert`"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** B.6 remotes; D6.1 `main..branch`; D6.2 conflicts and the merge base; D6.3 tidy commits **before** the review; D6.4 revert.",
+        "**Next:** D6.7 lets tools make the small remarks. D6.8 builds and tests each pull request by itself. D6.10 sends one to a stranger.",
+        "**The project:** *Publish a NuGet package* goes out by this road, one pull request at a time."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Review yourself first. Open your own *Files changed* and read it from the top: you will find something, nearly every time.",
+        "Review others the same day. A waiting pull request grows conflicts, and its author has gone on to other things.",
+        "Name the branch after the work: `total-first-round`, not `ben-2`.",
+        "Leave `main` in a state that builds, always. Everybody starts from there."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**The whole road, alone.** In a private repository of your own: open an issue, make a branch, push it, open a pull request with `Closes #` and its number, read *Files changed*, merge it, delete the branch. Did the issue close?",
+        "**A review.** Go back to *Review this*. Write the two comments you would leave, each with a case in it. Then write the version you would approve.",
+        "**Read one.** Look at a merged pull request in a project you use. What did the reviewers ask? What did you learn about the code that the code does not say?"
+      ] },
+      page("Quick reference"),
+      sh("the road, in commands", "git switch main && git pull\ngit switch -c total-first-round\n# work · build · commit\ngit diff main...HEAD                    # what a reviewer will see\ngit push -u origin total-first-round    # then: Compare & pull request\n# review → more commits → git push\n# merged, branch deleted on GitHub:\ngit switch main && git pull && git fetch --prune\ngit branch -d total-first-round         # -D after a squash\n\ngit fetch origin pull/15/head:pr-15     # somebody else's, to try"),
+      { ul: [
+        "Issue: what I did, saw, expected. Pull request: what, why, how I know, `Closes #12`.",
+        "Review: right change? run it, try an odd case, then the lines.",
+        "One branch, one reason, a quarter of an hour to read."
+      ] },
+      { table: { head: ["You see", "Means"], rows: [
+        ["This branch has conflicts that must be resolved", "merge `main` into your branch, settle, push"],
+        ["Changes requested", "somebody said it must not go in like this"],
+        ["Draft", "shown, not offered yet"],
+        ["not fully merged, after a squash", "the commit on `main` has another id; `-D` is right"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`string text = "Fixes #12 and #13, closes #20. See #4.";
+List<string> closing = ["close", "closes", "closed", "fix", "fixes", "fixed", "resolve", "resolves", "resolved"];
+
+string[] words = text.ToLower().Split([' ', ',', '.'], StringSplitOptions.RemoveEmptyEntries);
+for (int i = 1; i < words.Length; i++)
+    if (words[i].StartsWith('#') && closing.Contains(words[i - 1]))
+        Console.Write(words[i] + " ");`, why: "The word has to stand before each number. #13 follows and, #4 follows see, so both stay open.", concepts: ["pull-requests"] }
+      ],
+      bug: [
+        { id: "b1", q: "A reviewer asks: what if two teams have the same points? The pull request should name them all. Find the line.", src: C`Dictionary<string, int> may = new() { ["Foxes"] = 22, ["Owls"] = 22, ["Bears"] = 18 };
+Console.WriteLine(Winners(may));
+
+string Winners(Dictionary<string, int> totals)
+{
+    int most = int.MinValue;
+    foreach (int points in totals.Values)
+        if (points > most) most = points;
+
+    foreach (var (team, points) in totals)
+        if (points == most) return team;
+    return "nobody";
+}`, out: "Foxes and Owls", fixedText: "prints Foxes and Owls", why: "return leaves the method at the first team with the top score. Collect the names in a list, then join them.", concepts: ["code-review"] }
+      ]
+    },
+    flashcards: [
+      ["What are the steps of GitHub flow?", "Issue, branch, push, pull request, review, merge into main, delete the branch."],
+      ["What does \"Closes #12\" in a pull request's description do?", "Links issue 12, and closes it when the pull request is merged into the default branch."],
+      ["What three things does a good bug report say?", "What you did, what you saw, and what you expected, so that someone else can see it too."],
+      ["What does git diff main...branch show?", "What the branch did since it left main: a comparison with the merge base, as a pull request shows it."],
+      ["What does Squash and merge put on main?", "One new commit with all of the branch's changes. The branch's own commits do not come along."],
+      ["How do you try pull request 15 on your own machine?", "git fetch origin pull/15/head:pr-15, then git switch pr-15, build and run."],
+      ["What makes a review comment helpful?", "It names a case and what happens, says how much it matters, and speaks about the code."],
+      ["When do you choose Request changes in a review?", "When the change must not be merged as it is, and you have said why."],
+      ["Reviewers have read your commits. How do you answer their comments?", "With new commits, not a rebase, so that they need to read only what is new."]
+    ],
+    quiz: [
+      { q: "`git diff main feature` shows a deleted line that you never touched. `git diff main...feature` does not. Why?", opts: ["the line was added to `main` after you branched", "three dots leave out every deleted line", "somebody deleted it on your branch", "the first command compares with the remote"], ans: 0, why: "Two snapshots differ in both directions; three dots look only at what your branch did." },
+      { q: "A pull request says *Fixes #12 and #13*. It is merged into `main`. Which issues close?", opts: ["both of them", "only #12", "only #13", "none, as the word is *closes*"], ans: 1, why: "Every number needs a closing word of its own in front of it." },
+      { q: "Which comment helps the author most?", opts: ["*Are you sure about this loop?*", "*I would have written this in another way.*", "*This method is hard to follow, please improve.*", "*With no teams this returns an empty name. Is that meant?*"], ans: 3, why: "It names an input, what happens and a question, so the author can act on it." },
+      { q: "Your branch was squashed into `main`. `git branch -d` says *not fully merged*. What is going on?", opts: ["the merge failed, so open the pull request again", "`main` was not pulled, so the work is missing", "`main` has the work in a commit with another id", "someone pushed to your branch after the merge"], ans: 2, why: "Squash makes one new commit, and Git looks for your own commits by their ids." },
+      { q: "In review you are asked for a big extra feature. It is a good idea. What now?", opts: ["add it, so that the review can end", "open an issue for it, and link it in your answer", "close the pull request and begin again", "ignore the comment until the merge"], ans: 1, why: "The change stays small enough to read, and the idea is not lost." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6a-pr": { title: "The road to main", lesson: "D6.5", concepts: ["pull-requests"], kind: "command",
+      vary: function (r) {
+        var b = pick(r, ["total-first-round", "name-the-winner", "tie-rule"]), n = pick(r, [15, 27, 42]);
+        var q = pick(r, [
+          ["Push the new branch " + b + " to origin and remember where it goes. Type the command.", "git push -u origin " + b, ["^git push (-u|--set-upstream) origin " + b + "$"]],
+          ["Type the command that shows what " + b + " did since it left main, as its pull request does.", "git diff main..." + b, ["^git diff (origin/)?main\\.\\.\\." + b + "$"]],
+          ["Get pull request " + n + " from origin into a new local branch pr-" + n + ". Type the command.", "git fetch origin pull/" + n + "/head:pr-" + n, ["^git fetch origin (refs/)?pull/" + n + "/head:pr-" + n + "$"]],
+          ["Write the words in a pull request's description that close issue " + n + " when it is merged.", "Closes #" + n, ["^([Cc]lose[sd]?|[Ff]ix(es|ed)?|[Rr]esolve[sd]?):? #" + n + "\\.?$"]],
+          ["Which merge button puts a whole branch on main as one new commit?", "Squash and merge", ["^[Ss]quash( and |[- ]?)?([Mm]erge)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(b).join("a branch").split("pr-" + n).join("one").split(String(n)).join("a number")), params: [b, n], answer: q[1], accept: q[2], hint: "push -u origin branch · diff main...branch · fetch origin pull/n/head:name · Closes #n · one of three buttons." };
+      } },
+    "d6a-review": { title: "Give a review", lesson: "D6.5", concepts: ["code-review"], kind: "command",
+      vary: function (r) {
+        var c = pick(r, ["a tie", "an empty list", "a very long name"]);
+        var q = pick(r, [
+          ["You ran the change with " + c + ", and it must not be merged like this. Which of the three verdicts do you give?", "Request changes", ["^[Rr]equest(ed)? changes$"]],
+          ["You have two questions and no verdict yet. Which of the three verdicts do you give?", "Comment", ["^[Cc]omment$"]],
+          ["You tried " + c + ", read it all, and would be content to see it on main. Which of the three verdicts do you give?", "Approve", ["^[Aa]pproved?$"]],
+          ["In a review comment, which word follows the three backticks, so that GitHub offers your lines as a commit?", "suggestion", ["^(```)?suggestion$"]],
+          ["What kind of pull request shows your work early and cannot be merged yet? (One word.)", "draft", ["^[Dd]raft( pull request)?$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(c).join("a case")), params: [c], answer: q[1], accept: q[2], hint: "Comment · Approve · Request changes; a block that suggests; a request that is not ready." };
       } }
   } });
 
