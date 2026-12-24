@@ -14,8 +14,8 @@
     "arch": "arm64"
   },
   "source": {
-    "treeSha256": "02ac306f2e78a2a6377e95099e4cdf7fa22576ba806849d17c86ebe6f22f8501",
-    "gitCommit": "e42b9425e8c5c9340e6c92126517623db0b4afe6",
+    "treeSha256": "d55973c0abfd34131d4d06281c5edff29627ff313d498e9226c9ea00512053a8",
+    "gitCommit": "79d603d05f8b1af0a512ed096687f7e9c3f47e7d",
     "dirty": false
   },
   "protected": {
@@ -31,8 +31,8 @@
       "tests/Planner.Layers/Wiring.cs": "ca20abc90661ca1ceb9de6aede9231c2358655f16d4897704aa9bc9b52c6479c",
       "tests/Planner.Layers/Milestone1.cs": "976e5db5605449e3419bc138ab3501e6934cf6cc78a0c883d645ddd6b524bf53",
       "tests/Planner.Layers/Milestone2.cs": "5c1fcaa3d1feec0848bd0e8d80e430591b98d5aee09ef14622dea896709fc858",
-      "tests/Planner.Layers/Milestone3.cs": "0121a2becf785727b2105ab8b7f9fb23c3ed7f647ade9f868dd3d3a15a10a9b3",
-      "tests/Planner.Layers/Milestone4.cs": "3a30a029c194492647c131206b8f508df7752e2a3b271746585fca72fb09451b",
+      "tests/Planner.Layers/Milestone3.cs": "3b05b2378e97e934f377f196013da61160e727833de7f794a323ab176cabca5d",
+      "tests/Planner.Layers/Milestone4.cs": "b25f60e92bb21fcaf196b0839ab773b03c9f9d0daddba5825bd1c953636a56ca",
       ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
     }
   },
@@ -41,20 +41,20 @@
       "id": "preflight",
       "ran": true,
       "exit": 0,
-      "ms": 82,
+      "ms": 131,
       "sdk": "10.0.302"
     },
     {
       "id": "restore",
       "ran": true,
       "exit": 0,
-      "ms": 604
+      "ms": 1036
     },
     {
       "id": "build",
       "ran": true,
       "exit": 0,
-      "ms": 810,
+      "ms": 1740,
       "errors": 0,
       "warnings": 0
     },
@@ -62,8 +62,8 @@
       "id": "test",
       "ran": true,
       "exit": 0,
-      "ms": 4280,
-      "passed": 42,
+      "ms": 6942,
+      "passed": 43,
       "failed": 0,
       "skipped": 0
     }
@@ -123,7 +123,7 @@
         {
           "type": "tests",
           "ok": true,
-          "note": "9 passed, 0 failed"
+          "note": "10 passed, 0 failed"
         },
         {
           "type": "source",
@@ -196,7 +196,7 @@
     }
   ],
   "failures": [],
-  "startedAt": "2026-12-24T02:39:57Z",
-  "finishedAt": "2026-12-24T02:40:03Z",
-  "reportSha256": "561326afd27131341535b7aebc607839da5ac3e2ed7e27292743191c02e64d91"
+  "startedAt": "2026-12-24T02:54:28Z",
+  "finishedAt": "2026-12-24T02:54:38Z",
+  "reportSha256": "a67429fd2004d8ab3103ee09830c3ed78386721f5b46fcaf6f9f070a12b87133"
 }

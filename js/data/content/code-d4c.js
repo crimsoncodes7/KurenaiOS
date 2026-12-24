@@ -969,7 +969,7 @@ public sealed class PlannerOptions { public int MostDays { get; set; } = 30; }`)
       { id: "m5", title: "Written down, tested and committed", lessons: ["D4.12"], about: "A decision record, XML docs on every public member of the core, eight or more of your own tests, no warnings, committed.",
         checks: [
           { type: "tests", class: "Milestone0" },
-          { type: "source", path: "docs/decisions/0001-layers.md", contains: ["(?m)^Status:\\s*\\w", "(?m)^## Context\\s+\\w", "(?m)^## Decision\\s+\\w", "(?m)^## Consequences\\s+[-+*\\w]"] },
+          { type: "source", path: "docs/decisions/0001-layers.md", contains: ["(?m)^Status:[ \\t]*[^\\s#]", "(?m)^## Context\\s+[^\\s#]", "(?m)^## Decision\\s+[^\\s#]", "(?m)^## Consequences\\s+[^\\s#]"] },
           { type: "source", path: "src/Planner.Core/Planner.Core.csproj", contains: ["<GenerateDocumentationFile>\\s*true"], forbids: ["NoWarn", "CS1591"] },
           { type: "source", path: "src/Planner.Core", forbids: ["#pragma\\s+warning\\s+disable"] },
           { type: "owntests", prefix: "Planner.Tests.", min: 8 }, { type: "warnings", max: 0 }, { type: "git" }

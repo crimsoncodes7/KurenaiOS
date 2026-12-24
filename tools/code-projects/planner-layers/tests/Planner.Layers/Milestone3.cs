@@ -51,6 +51,17 @@ public class Milestone3
     }
 
     [Fact]
+    public async Task Every_bad_setting_gets_a_line_of_its_own()
+    {
+        using var terminal = new Terminal();
+        var run = await terminal.RunWithAsync(["--Planner:DaysWhenNew=-1", "--Planner:MostDays=-5"], "quit");
+        Assert.Equal(2, run.ExitCode);
+        string[] faults = run.Error.Split('\n').Where(l => l.Contains("Planner:")).ToArray();
+        Assert.Single(faults, l => l.Contains("Planner:DaysWhenNew") && !l.Contains("Planner:MostDays"));
+        Assert.Single(faults, l => l.Contains("Planner:MostDays") && !l.Contains("Planner:DaysWhenNew"));
+    }
+
+    [Fact]
     public async Task By_default_the_log_is_quiet_from_any_folder()
     {
         using var terminal = new Terminal();

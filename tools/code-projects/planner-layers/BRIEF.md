@@ -33,6 +33,8 @@ Work in small moves: move one thing, build, run the tests, commit.
   implements `ITopicRepository` with the JSON file.
 - **Planner.Cli** references both. It reads lines and prints answers. It
   declares none of those types and does not touch `System.Text.Json`.
+- Each project's types are in the namespace of its name (`Planner.Core`,
+  `Planner.Storage`): the log names them by it.
 - Packages in Planner.Core: at most `Microsoft.Extensions.Logging.Abstractions`
   and `Microsoft.Extensions.Options`, which you need in milestone 3.
 
@@ -40,10 +42,18 @@ Work in small moves: move one thing, build, run the tests, commit.
 dotnet add src/Planner.Storage reference src/Planner.Core
 ```
 
+Name the version of every `Microsoft.Extensions` package you add: **10.0.11**,
+the one the tests use. Without it you get the newest one, and the build stops
+with NU1605, a package downgrade.
+
 The methods of `ITopicRepository` are your choice. Ask what the planner needs
 to say, not what a file can do.
 
 ### 2. The container
+
+```sh
+dotnet add src/Planner.Cli package Microsoft.Extensions.Hosting --version 10.0.11
+```
 
 - `Planner.Cli` has a static method `AddPlanner(this IServiceCollection services)`
   that registers everything: the repository, `StudyPlanner`, the clock
@@ -76,8 +86,9 @@ defaults:
   Nothing else logs from `StudyPlanner` at that level.
 - A file that is not valid JSON is logged as an `Error`, with the
   `JsonException`, by the class that met it.
-- The logs go to the **error stream**. By default only warnings and worse are
-  shown, so an ordinary run writes nothing there.
+- The logs go to the **error stream**, in the console logger's usual format. By
+  default only warnings and worse are shown, so an ordinary run writes nothing
+  there; `--Logging:LogLevel:Default=Information` shows the rest.
 
 ### 4. Results at the edges
 
@@ -108,7 +119,8 @@ Task<Result<IReadOnlyList<Topic>>> NextAsync(int count, CancellationToken ct = d
 | no topic has the id | `There is no topic 9.` |
 | fewer than one is asked for | `Ask for at least one topic.` |
 
-- `StudyPlanner.cs` has no `throw` in it.
+- `src/Planner.Core/StudyPlanner.cs` has no `throw` in it. The check reads the
+  text of the file, so not in a comment either.
 - A broken file is still an exception, an `InvalidDataException` from the
   repository. It passes through the planner, and `src/Planner.Cli` catches it
   in one place.

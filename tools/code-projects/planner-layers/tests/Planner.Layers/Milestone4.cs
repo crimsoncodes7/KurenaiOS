@@ -48,7 +48,7 @@ public class Milestone4 : IDisposable
         Assert.True((bool)added.IsOk);
         Assert.Equal("1 cs Big O 1", $"{added.Value.Id} {added.Value.Subject} {added.Value.Name} {added.Value.Confidence}");
         dynamic next = await _planner.NextAsync(5, CancellationToken.None);
-        Assert.Equal(1, (int)next.Value.Count);
+        Assert.Single((System.Collections.IEnumerable)next.Value);      // any kind of list will do
     }
 
     [Fact]
