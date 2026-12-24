@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-bank-1` (24 December 2026, main TBD; immutable
-  TBD). Branch `feat/code-bank-and-ja-f3`; no new suite, gate 249:
+- Latest release: sw `kos-bank-1` (24 December 2026, main 5677909a; immutable
+  https://046f5b14.kurenai-os.pages.dev). Branch `feat/code-bank-and-ja-f3`; no new suite, gate 249:
   **Code's core bank at its targets** (code-plan §6): 21 katas and nine weekend
   projects for units 7–9, 11 and 12 (100 and 30 in all) and 20 error-decoder
   entries (158). Every answer agrees with .NET; every kata and project step was

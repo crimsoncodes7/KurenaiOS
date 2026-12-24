@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-headroom-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-bank-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**24 Dec 2026 (newest): kos-headroom-1 RELEASED** (main 1028cbff + docs, tag kos-headroom-1, immutable https://12f04dc3.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B when measured, about 213 KB under the cap). Creatives' pages, the Daily Review sheet, the examiner's reports and Mind's drawing kit load on first use (smoke269). Left at boot on purpose: money.js, the pacing seed, the exam rows in lazy-index.js (readiness is computed from them) and the exam playbook (the Maths topic page reads it). Next clean candidates if room is needed: coderun.js, the Japanese validators, exampaper.js.
+**24 Dec 2026 (newest): kos-bank-1 RELEASED** (main 5677909a + docs, tag kos-bank-1, immutable https://046f5b14.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B). Code's core bank at its targets: 100 katas, 30 weekend projects, 158 decoder entries. Next in hand: Japanese F3-F6 on feat/ja-f3-f6, written, NOT merged: the user wants a summary first, then to sort out its 16 pictures and the voices with them. Under load (the user at the Mac) the gate takes ~30 min and about ten browser suites fail, then pass alone.
+
+**24 Dec 2026: kos-headroom-1 RELEASED** (main 1028cbff + docs, tag kos-headroom-1, immutable https://12f04dc3.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B when measured, about 213 KB under the cap). Creatives' pages, the Daily Review sheet, the examiner's reports and Mind's drawing kit load on first use (smoke269). Left at boot on purpose: money.js, the pacing seed, the exam rows in lazy-index.js (readiness is computed from them) and the exam playbook (the Maths topic page reads it). Next clean candidates if room is needed: coderun.js, the Japanese validators, exampaper.js.
 
 Content scope decided 24 Dec: see [[study-space-scope-holiday-2026]].
 

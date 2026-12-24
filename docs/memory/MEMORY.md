@@ -4,10 +4,10 @@
 - [IT units sitting](it-units-sitting.md) — still to do F201 and F206 (NEA); done F200/F202/F204 (F204 by 2026-10-28); never F203/F205
 - [CS Paper 2 depth](cs-paper2-depth.md) — worktree feat/cs-p2-depth; all 88 Paper 2 leaves; released with Paper 1 (87ee60c); per-section pipeline
 - [CS Paper 1 + NEA](cs-paper1-nea.md) — branch feat/cs-p1-nea; NEA companion done (a06b106); Paper 1 + NEA + Paper 2 RELEASED 2026-10-02 (87ee60c, kos-cs-depth-1)
-- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 all RELEASED (D4–D6 in kos-ethics-1); next only the rest of the core bank; tracks on the further backlog
+- [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 and the core bank all RELEASED (bank in kos-bank-1); tracks on the further backlog
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 are for the Christmas holiday
-- [Branch and release state](project-branch-and-release-state.md) — prod kos-headroom-1 (24 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
+- [Branch and release state](project-branch-and-release-state.md) — prod kos-bank-1 (24 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
 - [Money and Goals](money-goals.md) — roadmap 5.4 RELEASED 2026-10-20 (084a628, sw kos-money-1); smoke84–87; gate adds 84–87
