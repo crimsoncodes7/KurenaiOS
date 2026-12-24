@@ -338,4 +338,270 @@ Console.WriteLine($"{branches["main"]} {branches["idea"]}");`, why: "Only the br
       } }
   } });
 
+  /* ================================================================
+     D6.2 Merges and conflicts
+     ================================================================ */
+  K.add({ concepts: {
+    "three-way-merge": { name: "The three-way merge", lesson: "D6.2", about: "the merge base, ours and theirs, fast-forward or a merge commit, what a clean merge does not promise" },
+    "merge-conflicts": { name: "Settling a conflict", lesson: "D6.2", about: "markers, zdiff3, keeping both changes, add and commit, --abort, taking one side whole" }
+  } });
+
+  lesson("D6.2", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Quiz night prints `Foxes  24`. On one evening, two people improve the same line.",
+        "**Aya**, on a branch called `words`, adds the word *points*. **Ben**, on `main`, makes room for longer team names.",
+        "Both changes are good. Somebody has to put them together."
+      ] },
+      txt("git merge words", "Auto-merging Program.cs\nCONFLICT (content): Merge conflict in Program.cs\nAutomatic merge failed; fix conflicts and then commit the result."),
+      { ul: [
+        "It says *failed*, and people hurry: they keep their own side, and the other person's work is gone without a word.",
+        "B.5 showed the markers. This lesson shows **why** Git stops, how to keep both changes, and the worse case: a merge that does not stop and should have."
+      ] },
+      page("Core idea"),
+      "To join two branches Git looks at **three** versions, not two: yours, theirs, and the **merge base**, the newest commit that both came from.",
+      hist(560, 215, {
+        "0cafb6a": [120, 110, [], "muted", "base"], "ours": [280, 60, ["0cafb6a"], "good", "ours"], "theirs": [280, 160, ["0cafb6a"], "accent2", "theirs"], "m": [440, 110, ["ours", "theirs"], "accent", "merge"]
+      }, [["main", 440, 55, "m", "good"], ["words", 280, 202, "theirs", "accent2"]],
+      [["you were here", 280, 30]],
+      "Git compares each side with the base. main moves on to the merge commit; words stays where it was."),
+      { table: { head: ["This line, in the base", "ours", "theirs", "Result"], rows: [
+        ["`A`", "`A`", "`A`", "`A`"],
+        ["`A`", "`B`", "`A`", "`B`: only we changed it"],
+        ["`A`", "`A`", "`C`", "`C`: only they changed it"],
+        ["`A`", "`B`", "`B`", "`B`: we agree"],
+        ["`A`", "`B`", "`C`", "**conflict**: Git cannot know"]
+      ] } },
+      { ul: [
+        "Without the base, `B` against `A` could mean *we added it* or *they took it out*. With it, there is no doubt.",
+        "**Ours** is the branch you are on. **Theirs** is the one you named.",
+        "So a conflict is not an error. It is the one row of the table where a person has to decide."
+      ] },
+      { h: "The rule, in C#" },
+      run("d6b-three", "A merge, one line at a time", C`string[] theBase = ["Owls 21", "Foxes 24", "Bears 18", "Print the scores"];
+string[] ours    = ["Owls 21", "Foxes 24", "Bears 19", "Print the leader first"];
+string[] theirs  = ["Owls 29", "Foxes 24", "Bears 18", "Print the scores in bold"];
+
+for (int i = 0; i < theBase.Length; i++)
+    Console.WriteLine(Merge(theBase[i], ours[i], theirs[i]));
+
+string Merge(string b, string o, string t)
+{
+    if (o == t) return o;               // the same on both sides
+    if (o == b) return t;               // only they changed it
+    if (t == b) return o;               // only we changed it
+    return $"CONFLICT: '{o}' or '{t}'?";
+}`),
+      "Real Git first lines the files up, so that added and removed lines are found too. The rule for each piece is this one.",
+      page("Rules"),
+      { h: "Read a conflict with its base" },
+      sh("ask once, on each machine: show the base in every conflict", "git config --global merge.conflictStyle zdiff3"),
+      txt("Program.cs, now", "foreach (var (team, points) in totals.OrderByDescending(t => t.Value))\n<<<<<<< HEAD\n    Console.WriteLine($\"{team,-8} {points}\");\n||||||| 0cafb6a\n    Console.WriteLine($\"{team,-6} {points}\");\n=======\n    Console.WriteLine($\"{team,-6} {points} points\");\n>>>>>>> words"),
+      { table: { head: ["Between", "You read"], rows: [
+        ["`<<<<<<< HEAD` and `|||||||`", "ours"],
+        ["`|||||||` and `=======`", "the base (only with `zdiff3`, Git 2.35 or later; older: `diff3`)"],
+        ["`=======` and `>>>>>>> words`", "theirs"]
+      ] } },
+      { ul: [
+        "Now ask two questions. *What did **we** change?* 6 became 8. *What did **they** change?* The word *points* was added.",
+        "The answer is the line with **both** changes. It is on neither side, so no button marked *ours* or *theirs* can give it to you."
+      ] },
+      { h: "Settle it" },
+      { ol: [
+        "Edit the file until it is the program you want. Take out every marker line.",
+        "**Build and run it.** Git only knows text.",
+        "`git add Program.cs`: this is how you say *settled*.",
+        "`git commit`. Git has a message ready."
+      ] },
+      txt("the line, the run, the commit", "    Console.WriteLine($\"{team,-8} {points} points\");\n\n$ dotnet run\nFoxes    24 points\nOwls     21 points\nBears    18 points\n\n$ git add Program.cs\n$ git commit --no-edit\n[main faae64f] Merge branch 'words'"),
+      { ul: [
+        "`git status` tells you at every moment which files are left and what to type next. In a conflict, read it often.",
+        "**Not today?** `git merge --abort` puts everything back as it was before. So start a merge with nothing uncommitted: then there is nothing to lose."
+      ] },
+      { h: "Neighbours count too" },
+      txt("we changed the Bears, they changed the Foxes: different lines, and still a conflict", "<<<<<<< ours\n    [\"Foxes\"] = 24,\n    [\"Bears\"] = 19,\n||||||| base\n    [\"Foxes\"] = 24,\n    [\"Bears\"] = 18,\n=======\n    [\"Foxes\"] = 25,\n    [\"Bears\"] = 18,\n>>>>>>> theirs"),
+      "Changes that touch, with no unchanged line between them, are one piece to Git. Here again the right answer (Foxes 25, Bears 19) is on neither side, and only the base shows who did what.",
+      page("Variations"),
+      { h: "When there is nothing to join: fast-forward" },
+      txt("main has not moved since faq was started", "$ git merge faq\nUpdating faae64f..9320462\nFast-forward\n README.md | 1 +\n 1 file changed, 1 insertion(+)"),
+      { ul: [
+        "`main` lies on the way to `faq`, so Git only moves the name along. No new commit, and no conflict is possible.",
+        "`git merge --no-ff faq` makes a merge commit all the same. The history then shows that these commits belong together.",
+        "`git merge --ff-only faq` is the opposite: move along, or stop and change nothing."
+      ] },
+      { h: "A list both sides added to" },
+      txt("the commonest conflict of all", "    [\"Bears\"] = 18,\n<<<<<<< HEAD\n    [\"Hares\"] = 17,\n=======\n    [\"Otters\"] = 20,\n>>>>>>> otters\n};"),
+      { ul: [
+        "Usually you want both. Take out the three marker lines and build.",
+        "A project file does the same when two people each add a package: keep both `<PackageReference>` lines, then `dotnet build`."
+      ] },
+      { h: "Changed here, deleted there" },
+      txt("there are no markers to find", "CONFLICT (modify/delete): Joker.cs deleted in drop and modified in HEAD.  Version HEAD of Joker.cs left in tree."),
+      "Decide between two whole files: `git add Joker.cs` keeps it, `git rm Joker.cs` lets it go. First ask why it was deleted. Perhaps the code moved, and your change has to move with it.",
+      { h: "One side, whole" },
+      sh("for a file nobody writes by hand, such as a generated one", "git restore --ours report.txt        # or --theirs\ngit add report.txt"),
+      "This drops everything the other side did in that file, and also the parts that did not clash. For code, it is almost never what you want.",
+      { h: "Start one file again" },
+      sh("you made a mess of it: put the markers back, with the base", "git checkout --conflict=zdiff3 Program.cs"),
+      { h: "git pull is a merge" },
+      { ul: [
+        "`git pull` is `git fetch`, then a join with `origin/main`. So it can stop with a conflict too, and you settle it in the same way.",
+        "When the two have diverged (D6.1), today's Git wants to know how to join them, and changes nothing until you say:"
+      ] },
+      txt("the last line of a long hint", "$ git pull\nhint: You have divergent branches and need to specify how to reconcile them.\n…\nfatal: Need to specify how to reconcile divergent branches."),
+      "`git pull --no-rebase` merges. `git pull --rebase` puts your commits after theirs: the next lesson. `git config --global pull.rebase false` (or `true`) settles the question for good.",
+      { h: "In Rider" },
+      { ul: [
+        "A conflict opens the **Conflicts** window. **Merge…** (or **Resolve Manually**) shows three panes: yours on the left, theirs on the right, the result in the middle.",
+        "The middle starts as the **base**. Bring in both sides' changes with the arrows, then edit the middle by hand where they clash.",
+        "**Accept Yours** and **Accept Theirs** are *one side, whole*. Be as careful with them as with the command."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "While a merge is stopped, Git's **staging area** holds three copies of each clashing file: 1 is the base, 2 is ours, 3 is theirs.",
+        "`git show :1:Program.cs` prints the base's whole file. `git diff :1:Program.cs :3:Program.cs` shows exactly what **they** did. `git add` replaces the three by one, and that is what *settled* means."
+      ] },
+      txt("git diff :1:Program.cs :3:Program.cs", "-    Console.WriteLine($\"{team,-6} {points}\");\n+    Console.WriteLine($\"{team,-6} {points} points\");"),
+      { ul: [
+        "A merge commit stores the joined snapshot and its two parents. It does not store who won each line.",
+        "Git remembers the join by its parents: merge `words` again and it answers `Already up to date.`"
+      ] },
+      page("Pitfalls"),
+      { h: "It merged. It does not build" },
+      "Ben renames `Joker.Score` to `Joker.Points`. On her branch, Aya writes a new line that calls `Joker.Score`. Different files, different lines.",
+      txt("no conflict, and a broken main", "$ git merge bonus\nMerge made by the 'ort' strategy.\n Program.cs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\n$ dotnet build\nProgram.cs(3,27): error CS0117: 'Joker' does not contain a definition for 'Score'"),
+      { ul: [
+        "Each side was right alone. Together they are wrong, and the lines never touched, so Git had nothing to ask.",
+        "*Merge made* means that the **text** fitted. **Build and test after every merge**, the clean ones too."
+      ] },
+      { h: "It merged. It builds. It is wrong" },
+      "A joker should double a round, and does not. Aya mends it inside `Joker.Score`. Ben mends it where the method is called.",
+      cs("both, after a clean merge", C`public static int Score(int points, bool played) => played ? points * 2 : points;   // Aya's
+
+["Owls"] = 13 + 2 * Joker.Score(8, played: true),                                   // Ben's`),
+      txt("29 on each branch; 45 on main", "Owls   45\nFoxes  24\nBears  18"),
+      "No tool but a **test** can see this. It is the best argument for a check that runs on every push (D6.8), and for saying *I am on it* before two people mend one bug (D6.5).",
+      { h: "A marker left in the file" },
+      txt("dotnet build", "Program.cs(9,1): error CS8300: Merge conflict marker encountered"),
+      "In a `.cs` file the compiler finds it. In a README or a JSON file nobody does. `git diff --check` lists markers that are left, in every kind of file.",
+      { h: "Committing too soon" },
+      txt("Git will not make the commit while a file is unsettled", "error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict."),
+      "But `git add .` marks **everything** as settled, markers and all. Add each file by name, once you have read it.",
+      { h: "Uncommitted work in the way" },
+      txt("nothing was merged, and nothing was lost", "error: Your local changes to the following files would be overwritten by merge:\n\tREADME.md\nPlease commit your changes or stash them before you merge.\nAborting"),
+      "Commit first. (`git stash` is in D6.4.)",
+      page("Choosing"),
+      { table: { head: ["Situation", "Do"], rows: [
+        ["your branch is finished", "`git switch main`, `git pull`, `git merge name`"],
+        ["`main` moved on while you worked", "merge `main` into **your branch**, settle things there, test, then finish"],
+        ["the two changes both make sense", "write the line that does both"],
+        ["the two changes contradict each other", "ask the other person. This is not a Git question"],
+        ["a generated file clashes", "take one side, then generate it again"],
+        ["you are lost", "`git merge --abort`, coffee, once more"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** B.5 the markers; D6.1 parents, reach and the merge base; 2.x methods that return early.",
+        "**Next:** D6.3 rebase meets the same conflicts one commit at a time. D6.4 undoes a merge.",
+        "**Later:** D6.8 builds and tests every merge for you."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "**Small and often.** Bring `main` into your branch every day or two. Conflicts grow with the time between two merges.",
+        "Never settle a conflict in code you do not understand. `git log --merge` lists the commits, from both sides, that touch the clashing files; their messages say why.",
+        "Reformatting a whole file clashes with everybody. Do it alone, in its own commit, when no branch is waiting (D6.7).",
+        "Lists that everyone adds to clash less when they are kept in alphabetical order: new lines then seldom meet at the end."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Make one.** In a copy of any project of yours, change one line on a branch, change the same line on `main`, and merge. Settle it with both changes. Then do it again and use `--abort`.",
+        "**Read one.** Run `git config merge.conflictStyle zdiff3` there and make a third conflict. Say aloud what each side did before you type.",
+        "**Break one.** Rename a method on `main` and call the old name on a branch, in two files. Merge, and see Git say nothing."
+      ] },
+      page("Quick reference"),
+      sh("a merge, start to end", "git status                      # nothing uncommitted\ngit switch main\ngit merge name\ngit status                      # which files are unsettled?\n# edit · take out the markers · build · run the tests\ngit add Program.cs              # settled\ngit commit                      # or: git merge --abort"),
+      { ul: [
+        "Three versions: the base, ours (where you are), theirs (what you named).",
+        "One side changed: Git takes it. Both changed the same place: you decide.",
+        "A clean merge is a merge of text. Build and test it."
+      ] },
+      { table: { head: ["Message", "Means"], rows: [
+        ["CONFLICT (content)", "both sides changed the same place; look for markers"],
+        ["CONFLICT (modify/delete)", "keep the file (`git add`) or not (`git rm`)"],
+        ["Fast-forward", "nothing to join; the name moved along"],
+        ["Already up to date", "you have those commits"],
+        ["CS8300", "a marker is still in the code"],
+        ["Need to specify how to reconcile", "say `--no-rebase` or `--rebase` to `git pull`"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`Console.WriteLine(Merge("width 6", "width 8", "width 6"));
+Console.WriteLine(Merge("width 6", "width 8", "width 8"));
+Console.WriteLine(Merge("width 6", "width 8", "width 7"));
+
+string Merge(string b, string o, string t) =>
+    o == t ? o : o == b ? t : t == b ? o : "conflict";`, why: "Only we changed it, then both made the same change, then both changed it in different ways." }
+      ],
+      fill: [
+        { id: "f1", prompt: "Take the side that changed. If both changed, and not in the same way, say so.", src: C`Console.WriteLine(Merge("Foxes 24", "Foxes 24", "Foxes 25"));
+Console.WriteLine(Merge("Bears 18", "Bears 19", "Bears 18"));
+
+string Merge(string b, string o, string t)
+{
+    if (o == t) return o;
+    if (o == b) return @@;
+    if (t == b) return @@;
+    return "conflict";
+}`, answer: ["t", "o"], out: "Foxes 25\nBears 19", why: "If ours equals the base, we did nothing, so their version is the news, and the other way round." }
+      ]
+    },
+    flashcards: [
+      ["Which three versions does a Git merge compare?", "The merge base (the newest commit both sides share), ours and theirs."],
+      ["When does Git report a conflict?", "When both sides changed the same place, or lines that touch, in different ways since the merge base."],
+      ["In git merge, which side is \"ours\"?", "The branch you are on. \"Theirs\" is the branch you named."],
+      ["What is a fast-forward merge?", "Your branch had no commits of its own, so Git just moves its name along. No merge commit."],
+      ["How do you tell Git that a conflict in a file is settled?", "git add the file, once its markers are gone and it builds. Then commit."],
+      ["How do you get out of a merge you do not want to finish?", "git merge --abort: everything is as it was before the merge."],
+      ["What does merge.conflictStyle zdiff3 add to a conflict?", "The base's version, between the two sides, so you can see what each side changed."],
+      ["A merge had no conflicts. What do you still not know?", "Whether it builds and is right. Git fits text together; two good changes can still break each other."],
+      ["What does error CS8300 say?", "A merge conflict marker is still in the C# file."]
+    ],
+    quiz: [
+      { q: "The base says `{team,-6} {points}`. Ours says `{team,-8} {points}`, theirs says `{team,-6} {points} pts`. What should the settled line be?", opts: ["`{team,-8} {points}`", "`{team,-6} {points} pts`", "`{team,-8} {points} pts`", "`{team,-6} {points}`"], ans: 2, why: "We changed the width and they added a word; only this line holds both changes." },
+      { q: "Ben deletes a line that you did not touch. You edit another part of the file. What happens to the line in the merge?", opts: ["it comes back, since your copy has it", "it goes, since only Ben changed it", "Git reports a modify/delete conflict", "it stays, marked as a comment"], ans: 1, why: "Your line equals the base, so you did nothing to it and Ben's change is taken." },
+      { q: "A merge finished with no conflict, and `main` no longer builds. What is the most likely reason?", opts: ["Git damaged a file while it joined them", "the two sides changed one line each time", "someone forgot `git add` before the commit", "one side renamed what the other side now calls"], ans: 3, why: "The two changes are in different places, so the text fits, but the meaning does not." },
+      { q: "In the middle of a conflict you type `git add .` and `git commit`. What do you risk?", opts: ["files with markers still in them are committed", "Git refuses, and undoes the whole merge", "their side is dropped from every file", "the branch you merged is deleted"], ans: 0, why: "Adding a file is how you say it is settled, and Git believes you." },
+      { q: "`git merge faq` prints *Fast-forward*. What did it do?", opts: ["made a merge commit with two parents", "copied the commits of `faq` onto `main`", "moved `main` to the commit `faq` points at", "skipped the commits that would conflict"], ans: 2, why: "The branch had no commits of its own since faq began, so moving the name is enough." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6a-threeway": { title: "Which line wins?", lesson: "D6.2", concepts: ["three-way-merge"], kind: "command",
+      vary: function (r) {
+        var p = pick(r, [["24", "25", "27"], ["6", "8", "9"], ["10", "12", "15"]]), b = p[0], x = p[1], y = p[2];
+        var q = pick(r, [
+          ["One line of a file. Base: " + b + ". Ours: " + b + ". Theirs: " + x + ". What is in the merged file?", x, ["^" + x + "$"]],
+          ["One line of a file. Base: " + b + ". Ours: " + y + ". Theirs: " + b + ". What is in the merged file?", y, ["^" + y + "$"]],
+          ["One line of a file. Base: " + b + ". Ours: " + x + ". Theirs: " + y + ". What does Git do? (One word.)", "conflict", ["^(a |report a |it's a )?conflicts?$"]],
+          ["main has no new commits since the branch faq began. What kind of merge is git merge faq?", "fast-forward", ["^(a )?fast[- ]forward( merge)?$"]],
+          ["You are on main and type git merge words. Which branch is \"theirs\"?", "words", ["^words$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].indexOf("One line") === 0 ? "One line, three versions" : q[0].indexOf("theirs") > 0 ? "Ours and theirs" : "The kind of merge"), params: [b, x, y], answer: q[1], accept: q[2], ci: true, hint: "If one side equals the base, the other side is the news. If the branch you are on has nothing new, the name just moves along." };
+      } },
+    "d6a-conflict": { title: "Settle a conflict", lesson: "D6.2", concepts: ["merge-conflicts"], kind: "command",
+      vary: function (r) {
+        var f = pick(r, ["Program.cs", "Joker.cs", "README.md"]), fe = f.replace(".", "\\."), b = pick(r, ["words", "bonus", "faq"]);
+        var q = pick(r, [
+          ["You merged " + b + " and it conflicts. Put everything back as it was before the merge. Type the command.", "git merge --abort", ["^git merge --abort$"]],
+          ["You have settled " + f + " by hand. Type the command that tells Git so.", "git add " + f, ["^git add (\\./)?" + fe + "$"]],
+          ["Type the command that lists conflict markers left in your files.", "git diff --check", ["^git diff --check$"]],
+          ["Bring " + b + " into the branch you are on, with a merge commit even if a fast-forward would do. Type the command.", "git merge --no-ff " + b, ["^git merge --no-ff( --no-edit)? " + b + "$"]],
+          ["In a stopped merge, take their whole version of " + f + ". Type the command.", "git restore --theirs " + f, ["^git (restore|checkout) --theirs (-- )?" + fe + "$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(f).join("a file").split(b).join("a branch")), params: [f, b], answer: q[1], accept: q[2], hint: "merge --abort · add means settled · diff --check · --no-ff · restore --ours or --theirs." };
+      } }
+  } });
+
 })();
