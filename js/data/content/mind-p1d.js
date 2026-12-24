@@ -400,7 +400,7 @@
         { t: "Suggests a rule for next year, and says why people could agree to it without knowing whose place they would have", concept: "veil-of-ignorance", rung: "Explain" },
         { t: "Weighs Sol's claim that it was his news against the good evening, and gives a reason", concept: "rights-as-limits", rung: "Evaluate" },
         { t: "Says something that one of the three theories misses or gets wrong here, and how its defender might reply", concept: "consequentialism", rung: "Evaluate" },
-        { t: "Says where you stand, whichever side that is, and names something that would change your mind", concept: "absolute-duty", rung: "Evaluate" }] }
+        { t: "Says whether a lie like this can ever be right, whichever side you take, and names something that would change your mind", concept: "absolute-duty", rung: "Evaluate" }] }
   });
 
   M.spine();
