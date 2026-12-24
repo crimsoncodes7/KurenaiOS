@@ -267,23 +267,23 @@
       ] },
       { t: "The idea", blocks: [
         { h: "An argument that seems to work" },
-        { std: { premises: ["The right act is the one with the best results.", "Five saved and one lost is a better result than one saved and five lost."], conclusion: "The surgeon should do it." } },
-        { p: "It is valid. Nearly everyone rejects the conclusion. So something above the line has to go. Many philosophers say that it is the first premise. Here are three of their reasons." },
+        { std: { premises: ["The right act is the one with the best results.", "The surgeon can save five and lose one, or save one and lose five. The first is the better result."], conclusion: "The surgeon should do it." } },
+        { p: "It is valid. Most people reject the conclusion. So something above the line has to go. Many philosophers say that it is the first premise. Here are three of their reasons." },
         { h: "1. Rights are limits" },
         { list: ["The visitor's body and life are his. They aren't there to be spent on others.", "On this view a right isn't a big number in the sum. It marks which sums you may act on at all (Robert Nozick, 1974)."] },
         { h: "2. People are separate" },
         { list: ["You sit through a filling now, so that your tooth won't hurt later. One person has the pain and the gain.", "Nobody lives six lives at once. The visitor loses everything, and nothing pays him back.", "Adding up across people treats them as if they were one big person (John Rawls, 1971)."] },
         { h: "3. Integrity" },
-        { p: "Bernard Williams (1973) tells of George, a chemist who is against war. He needs work badly, and his family is struggling. He is offered a job making weapons. If he says no, somebody keener will take it, and will do more harm." },
-        { list: ["The total says: take the job.", "But being against war isn't a taste of George's. It is part of who he is.", "To Williams, asking George to weigh it like any other plus or minus cuts him off from his own acts."] },
+        { p: "Bernard Williams (1973) tells of George, a chemist who is against chemical and biological weapons. He needs work badly, and his family is struggling. He is offered a job in a laboratory that develops them. If he says no, somebody keener will take it, and will do more harm." },
+        { list: ["The total says: take the job.", "But being against these weapons isn't a taste of George's. It is part of who he is.", "To Williams, asking George to weigh it like any other plus or minus cuts him off from his own acts."] },
         { concepts: ["rights-as-limits", "integrity-objection"] }
       ] },
       { t: "The case", blocks: [
         { h: "The same numbers, different answers" },
-        { p: "Now a runaway wagon is heading for five workers. Philippa Foot (1967) and Judith Jarvis Thomson (1976, 1985) used cases like these to find out what we really object to." },
+        { p: "Now a runaway wagon is heading for five workers. Philippa Foot (1967) and Judith Jarvis Thomson (1976, 1985) used cases like these, and the surgeon's too, to find out what we really object to." },
         { table: { head: ["Case", "What you would do", "Chose to do it"], rows: [["Switch", "Send the wagon down a side track, where there is one worker", "81%"], ["Loop", "The same, but the side track loops back, and only that worker's body stops the wagon", "72%"], ["Footbridge", "Push a large stranger into its path", "51%"]] } },
-        { evidence: { tag: "robust", t: "The same order everywhere", body: "70,000 people in 42 countries said what should be done in all three cases. In every country Switch was chosen most and Footbridge least, though the numbers varied a great deal. They were volunteers on a website, and those who gave their details were mostly young men. The figures in the table are averages over the countries.", src: "Awad, Dsouza, Shariff, Rahwan & Bonnefon 2020" } },
-        { list: ["In each case one is lost and five are saved. The totals are the same.", "One suggestion: in Switch nobody is used. The five would be saved even if the side track were empty.", "On the footbridge, the stranger is the tool. So is the surgeon's visitor.", "Take care: this shows what people think. Whether they are right is another question."] },
+        { evidence: { tag: "robust", t: "The same order everywhere", body: "70,000 people in 42 countries said what should be done in all three cases. In every country Switch was chosen most and Footbridge least, though the numbers varied a great deal. They were volunteers on a website, and those who gave their details were mostly men and mostly under 32. The table gives averages over the countries.", src: "Awad, Dsouza, Shariff, Rahwan & Bonnefon 2020" } },
+        { list: ["In each case one is lost and five are saved. The totals are the same.", "One suggestion: in Switch nobody is used. The five would be saved even if the side track were empty. On the footbridge, the stranger is the tool. So is the surgeon's visitor.", "The trouble is Loop. Without that one worker's body the five would die, and most people still chose it. So \"never use anyone\" can't be the whole story.", "This shows what people think. Whether they are right is another question."] },
         { h: "It needn't be life and death" },
         { p: "Thirty pupils laugh at a cruel nickname: +1 each, let's say. One boy goes home miserable: −20. Thirty take away twenty leaves +10. If only the total counts, the joke was a good thing. Is that the total going wrong, or our scoring?" }
       ] },
@@ -306,9 +306,9 @@
         why: ["At the dentist's, the pain and the gain are both yours. Between two people, one pays and the other is paid.", "It isn't about distance. The visitor and the patients are in the same building.", "That is a different worry, about measuring. This one would remain even if you could measure perfectly."] },
       { q: "Apply · A clip of Freya tripping on stage would make 500 pupils laugh. She asks them not to post it. What would somebody who sees rights as limits say?", options: ["Post it: 500 laughs outweigh one bad evening", "Post it only if the laughs outlast the hurt", "Don't: her no holds, whatever the total"], a: 2, apply: true, concept: "rights-as-limits",
         why: ["That is the sum. The limit is there to stop exactly this kind of sum.", "Still a sum, only a longer one.", "It is for her to say. More laughs would not change that, on this view."] },
-      { q: "Apply · Amira never helps anyone to cheat. A friend begs her to write his essay. \"If you won't, I'll pay someone, and I'll be worse off.\" How would Williams put her objection?", options: ["They would be caught, so it would turn out badly in the end", "Her honesty is made just one more number", "The friend is probably lying about paying"], a: 1, apply: true, concept: "integrity-objection",
+      { q: "Apply · Amira never helps anyone to cheat. A friend begs her to write his essay. \"If you won't, I'll pay someone, and I'll be worse off.\" How would Williams put her objection?", options: ["They would be caught, so it would turn out badly", "Her honesty is made just one more number", "The friend is probably lying about paying"], a: 1, apply: true, concept: "integrity-objection",
         why: ["That is an answer about results. Suppose they would never be caught: she still has an objection.", "Whatever her friend threatens to do next, she is asked to drop what she stands for as soon as the total tips.", "Perhaps he is. But then she would only be doubting the facts, and Williams's point grants them."] },
-      { q: "A utilitarian agrees that the surgeon must not do it. Which of these could be her reason?", options: ["If surgeons did this, people would fear hospitals", "His body is his own, whatever comes of using it", "A surgeon who cares about her work could never bring herself to do it"], a: 0,
+      { q: "A utilitarian agrees that the surgeon must not do it. Which of these could be her reason?", options: ["If surgeons did this, people would fear hospitals", "His body is his own, whatever comes of using it", "A good surgeon could never bring herself to do it"], a: 0,
         why: ["That is about results: the harm that the practice would do. It can fit her view.", "That is a limit on sums, which she doesn't accept as the last word.", "That is close to the integrity objection. It is about who the surgeon is, not about how things turn out."] }
     ],
     stories: "\"One life for the whole city\" is an old bargain. Don't let your reader off with a third way out. Show the person who counted, the person who refused to count, and what each of them has to live with.",
@@ -321,7 +321,7 @@
           c("Maybe he should. It's five lives.", ["maybe", "should", "five"], "b3", "You were ready to follow the numbers.")],
           c("", [], "b1", "You answered Ren in your own words.")),
         b1: q("kurenai", "thinking", "Then the wagon. You can turn it from five people towards one. Is he yours to use?", [
-          c("He isn't being used. He's just in the way.", ["used", "way", "just"], "c", "You drew a line between using someone and turning a danger aside."),
+          c("He isn't being used. He's only in the way.", ["used", "way", "only"], "c", "You drew a line between using someone and turning a danger aside."),
           c("I wouldn't turn it either.", ["wouldnt", "either"], "c", "You kept your hands off the switch as well.")],
           c("", [], "c", "You compared the switch with the surgeon.")),
         b2: q("kurenai", "curious", "Suppose it stayed secret for ever. Would it be all right then?", [
