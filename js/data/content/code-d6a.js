@@ -870,4 +870,293 @@ Console.WriteLine(string.Join(" ", old));`, why: "The first copy sits on main an
       } }
   } });
 
+  /* ================================================================
+     D6.4 Undoing, rescuing and finding the bad commit
+     ================================================================ */
+  K.add({ concepts: {
+    "git-undo": { name: "Taking a change back", lesson: "D6.4", about: "restore, reset, revert and stash: files, the staging area, a commit, a pushed commit" },
+    "git-rescue": { name: "Rescuing lost work", lesson: "D6.4", about: "the reflog, HEAD@{1}, ORIG_HEAD, a deleted branch, what cannot come back" },
+    "git-bisect": { name: "Finding the bad commit", lesson: "D6.4", about: "bisect by hand and bisect run, exit codes, a check that stays outside" }
+  } });
+
+  lesson("D6.4", {
+    notes: [
+      page("The problem it solves"),
+      "Quiz night, on a Friday:",
+      txt("dotnet run: the Owls had 7, 6 and 8. That is 21", "Quiz night\nFoxes    15 points\nHares    15 points\nOwls     14 points\nBears    13 points"),
+      { ul: [
+        "It was right last week. Since then there are seven commits by two people, and none of them says *break the scores*.",
+        "Three questions: **which** commit did it, how do you take back **that one** and keep the rest, and what if you undo too much?",
+        "Undoing scares people more than anything else in Git. Mostly because five commands sound alike. Ask first **where** the change is, and each has its place.",
+        "And there is a safety net under nearly all of it: what was once **committed** is very hard to lose."
+      ] },
+      page("Core idea"),
+      { fig: { w: 570, h: 190, items: [
+        { node: "W", at: [80, 95], t: "your files", shape: "box", w: 110, h: 44, c: "accent3" },
+        { node: "S", at: [285, 95], t: "staging area", shape: "box", w: 120, h: 44, c: "accent2" },
+        { node: "C", at: [490, 95], t: "commits", shape: "box", w: 110, h: 44, c: "good" },
+        { edge: ["W", "S"], dir: true, bend: 34, label: "git add" }, { edge: ["S", "C"], dir: true, bend: 34, label: "git commit" },
+        { edge: ["S", "W"], dir: true, bend: 34, label: "git restore", c: "accent" }, { edge: ["C", "S"], dir: true, bend: 34, label: "git restore --staged", c: "accent" }
+      ], cap: "A change goes to the right, one step at a time. To undo, find out how far it has come and take it back from there." } },
+      { table: { head: ["The change is", "You want", "Command", "Can it lose work?"], rows: [
+        ["in a file, not staged", "it gone", "`git restore Program.cs`", "**yes**, for good"],
+        ["staged", "it not staged, but still in the file", "`git restore --staged Program.cs`", "no"],
+        ["in your last commit, not pushed", "to do the commit again", "`git reset --soft HEAD~1`", "no"],
+        ["in a commit that others have", "it undone", "`git revert <id>`", "no"],
+        ["in a commit that no branch has any more", "it back", "`git reflog`, then a branch", "no: this is the rescue"]
+      ] } },
+      { ul: [
+        "`git status` says where a change is, and also names the command that takes it one step back. Read it before you undo.",
+        "Only the first row destroys anything. Those lines were never given to Git, so Git cannot give them back."
+      ] },
+      page("Rules"),
+      { h: "revert: undo in public" },
+      "Ben finds the bad commit (Variations shows how). It is `2f68765`, seven days old, and everybody has it. So he does not remove it. He adds its opposite:",
+      txt("git revert 2f68765", "$ git revert --no-edit 2f68765\n[main 97a6fcb] Revert \"Describe Rounds.Total\"\n 1 file changed, 1 insertion(+), 2 deletions(-)\n\n$ git log --oneline -3\n97a6fcb Revert \"Describe Rounds.Total\"\nbf44ce2 Say how long a round is\n6c8405a Print a heading\n\n$ dotnet run\nQuiz night\nFoxes    24 points\nOwls     21 points\nHares    19 points\nBears    18 points"),
+      { ul: [
+        "`revert` makes a **new** commit that changes everything back. The old one stays, and so does everything after it.",
+        "Nobody's history is replaced, so it is always safe on a shared branch. An ordinary `git push` sends it.",
+        "Without `--no-edit` Git opens the message. Use that: write **why** it had to go.",
+        "It can conflict, when later commits changed the same lines. Then: settle, add, `git revert --continue`, or `--abort`."
+      ] },
+      { h: "reset: move your branch back" },
+      "`git reset` does something else. It moves the **name** of your branch to an older commit. The three forms differ in what they do with the changes that came after.",
+      { table: { head: ["`git reset … HEAD~1`", "The commit", "Its changes are then"], rows: [
+        ["`--soft`", "off the branch", "still **staged**: one `git commit` away"],
+        ["`--mixed` (or nothing)", "off the branch", "in your files, not staged"],
+        ["`--hard`", "off the branch", "**gone from your files**, with everything else that was not committed"]
+      ] } },
+      { ul: [
+        "Reset takes commits off a branch, so D6.3's rule holds: only commits that nobody else has.",
+        "`--soft` is the friendly one: you committed too early, or in three pieces, and want to make the commit again.",
+        "Before `--hard`, look at `git status`. What is listed there is what you will never see again."
+      ] },
+      page("Variations"),
+      { h: "The rescue: reflog" },
+      "You deleted the wrong branch. Or a rebase went wrong, or a `reset --hard`. The commits are there. Only the name is missing, and Git writes down every place HEAD has been:",
+      txt("a deleted branch, brought back", "$ git branch -D heading\nDeleted branch heading (was dd87412).\n\n$ git reflog -4\nbf44ce2 HEAD@{0}: checkout: moving from heading to main\ndd87412 HEAD@{1}: commit: Ask teams to bring a pen\nbf44ce2 HEAD@{2}: checkout: moving from main to heading\nbf44ce2 HEAD@{3}: reset: moving to HEAD~1\n\n$ git branch heading dd87412\n$ git log --oneline -1 heading\ndd87412 Ask teams to bring a pen"),
+      { ul: [
+        "Read it from the top: the newest is first, and each line says what you did. Find the last moment when all was well, and give that id a name.",
+        "`git branch rescued <id>` is always a safe first move. It changes nothing, and then you can look in peace.",
+        "`HEAD@{1}` means *where I was one step ago*. In PowerShell put it in quotes: `'HEAD@{1}'`.",
+        "After a merge, a rebase or a reset, `git reset --hard ORIG_HEAD` takes the branch back to just before it. (If you have not started another since.)"
+      ] },
+      { h: "Put it aside for ten minutes: stash" },
+      txt("Ben needs a mend on main, and your files are half done", "$ git stash -u -m \"April heading\"\nSaved working directory and index state On main: April heading\n\n$ git stash list\nstash@{0}: On main: April heading\n\n… switch, mend, commit, switch back …\n\n$ git stash pop"),
+      { ul: [
+        "`-u` takes new files along too. Without it they stay where they are.",
+        "`pop` can conflict. Then the stash is **kept**, and you settle the files as in D6.2.",
+        "It is for minutes, not for weeks. For anything longer make a branch and a commit called *wip*: that has a name, and it can be pushed."
+      ] },
+      { h: "One file, as it was" },
+      sh("bring an old version into your files, then look at it and commit it", "git restore --source=94e5c09 README.md"),
+      { h: "Which commit broke it? bisect" },
+      "Seven suspects. Trying each would do, but you know something: it was good, then bad, and it stayed bad. So try the **middle** one and drop half.",
+      txt("the bad end first, then one that was good", "$ git bisect start HEAD 02b73b7\nBisecting: 3 revisions left to test after this (roughly 2 steps)\n[657daea5de2254cded2f92f1c6c50310f285bac4] Add the Hares\n\n(run the program: 21, right)\n$ git bisect good\nBisecting: 1 revision left to test after this (roughly 1 step)\n[b5dc0c8dff38fb675aabab09641329f91b11a969] Add the phone rule\n\n(run it: 14, wrong)\n$ git bisect bad\nBisecting: 0 revisions left to test after this (roughly 0 steps)\n[2f6876571310f23c23865b7286c39897854a73c9] Describe Rounds.Total\n\n(run it: 14, wrong)\n$ git bisect bad\n2f6876571310f23c23865b7286c39897854a73c9 is the first bad commit"),
+      { ul: [
+        "Three tries for seven commits. A thousand commits need about ten.",
+        "Git checks out each one for you: HEAD is detached while it works. **`git bisect reset`** brings you home. Do not forget it.",
+        "One commit will not build, or cannot be judged? `git bisect skip`."
+      ] },
+      txt("git show 2f68765 (the change): a comment, and one thing more", "+    /// <summary>The points of every round, added up.</summary>\n     public static int Total(List<int> rounds)\n     {\n         int total = 0;\n-        foreach (int points in rounds) total += points;\n+        for (int i = 1; i < rounds.Count; i++) total += rounds[i];"),
+      "The message says *Describe*. Nobody would have looked there. The loop starts at 1, so the first round is never counted.",
+      { h: "Let the machine try" },
+      "`git bisect run` does the whole search, if a command can say *good* or *bad*. A program says so with its **exit code**: 0 is good, 1 is bad.",
+      cs("../check/Program.cs: a tiny project beside the repository, not in it", C`int total = Rounds.Total([7, 6, 8]);
+Console.WriteLine($"expected 21, got {total}");
+return total == 21 ? 0 : 1;        // the exit code`),
+      { code: { lang: "xml", cap: "../check/check.csproj: it compiles the repository's own file", src: "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"../quiz-night/Rounds.cs\" />\n  </ItemGroup>\n</Project>" } },
+      txt("three builds, no typing", "$ git bisect start HEAD 02b73b7\n$ git bisect run dotnet run --project ../check\nrunning 'dotnet' 'run' '--project' '../check'\nexpected 21, got 21\nBisecting: 1 revision left to test after this (roughly 1 step)\n[b5dc0c8dff38fb675aabab09641329f91b11a969] Add the phone rule\nrunning 'dotnet' 'run' '--project' '../check'\nexpected 21, got 14\nBisecting: 0 revisions left to test after this (roughly 0 steps)\n[2f6876571310f23c23865b7286c39897854a73c9] Describe Rounds.Total\nrunning 'dotnet' 'run' '--project' '../check'\nexpected 21, got 14\n2f6876571310f23c23865b7286c39897854a73c9 is the first bad commit"),
+      { ul: [
+        "The check lives **outside** the repository. Git goes back in time, and a check inside would vanish at the commits that did not have it yet.",
+        "With a test project (unit 10) the command is `dotnet test --filter` and the one test's name. It must be a test that is already there in the old commits."
+      ] },
+      { h: "In Rider" },
+      { ul: [
+        "Click a coloured mark beside a line → **Rollback Lines**. Right-click a file → **Git → Rollback…**: `restore`.",
+        "In the **Log**: **Revert Commit**; **Reset Current Branch to Here…**, which asks *Soft, Mixed, Hard or Keep*.",
+        "Rider keeps its own diary of your files, without Git: right-click → **Local History → Show History**. It can bring back what no command above can."
+      ] },
+      page("Under the hood"),
+      { h: "The search, in C#" },
+      run("d6d-bisect", "Halving a history", C`string[] commits = ["rounds in the README", "the word points", "the Hares", "Describe Rounds.Total",
+                    "the phone rule", "a heading", "ten questions"];
+int firstBad = 3;                       // what we are looking for
+int tries = 0;
+
+int low = 0, high = commits.Length - 1; // the last one is known to be bad
+while (low < high)
+{
+    int middle = (low + high - 1) / 2;
+    bool bad = middle >= firstBad;      // here you would build and look
+    tries++;
+    Console.WriteLine($"try {tries}: {commits[middle]} is {(bad ? "bad" : "good")}");
+    if (bad) high = middle;
+    else low = middle + 1;
+}
+Console.WriteLine($"first bad: {commits[low]}");`),
+      { ul: [
+        "This is binary search, on a list that is *good, good, good, bad, bad…*. It works only because it changes **once**.",
+        "A real history has forks. Git chooses the commit that divides what is left most evenly."
+      ] },
+      { h: "Why the rescue works" },
+      { ul: [
+        "No command deletes a commit. They move names. Now and then Git cleans up commits that nothing reaches (`git gc`), and the reflog counts as reaching.",
+        "By default an entry lasts 90 days, or 30 when its commit is on no branch. So there is time, but not for ever.",
+        "The reflog is **yours**. It is in your `.git` folder only; it is never pushed, and a fresh clone starts empty."
+      ] },
+      page("Pitfalls"),
+      { h: "reset --hard on work that was never committed" },
+      { ul: [
+        "This is the real loss. The reflog lists commits, and there was none.",
+        "If you had at least **staged** it, the contents are stored: `git fsck --lost-found` writes them, without their names, to `.git/lost-found/other`. Otherwise Rider's Local History is the last hope.",
+        "The cure costs nothing: **commit before anything you are unsure of**. A bad commit can be undone. An uncommitted change cannot."
+      ] },
+      { h: "reset on a pushed commit" },
+      "Your push is refused (*non-fast-forward*). You force it, and D6.3's twin histories begin. A pushed mistake is taken back with `revert`, in public. It is not a disgrace; it is a record.",
+      { h: "Reverting a merge" },
+      txt("Git does not know which side to go back to", "$ git revert 8214cdd\nerror: commit 8214cdde3938edfea8bae1a8b2cc132b3d53d29e is a merge but no -m option was given.\nfatal: revert failed\n\n$ git revert -m 1 8214cdd\n[main 323e6b4] Revert \"Merge branch 'bonus'\""),
+      { ul: [
+        "`-m 1` means: back to the **first** parent, the branch you merged into.",
+        "Then the trap. Mend `bonus`, merge it again, and its old commits do **not** come back: they are in main's history already, so only the new ones are merged. Even `git merge bonus` with nothing new says `Already up to date.`",
+        "**The way out:** revert the revert first (`git revert 323e6b4`), then merge the mended branch."
+      ] },
+      { h: "One wrong answer to bisect" },
+      "Say *bad* at a commit that was good, and Git accuses an innocent one, just as surely:",
+      txt("two steps later", "657daea5de2254cded2f92f1c6c50310f285bac4 is the first bad commit\n    Add the Hares"),
+      "So look at the commit it names: **can** this change do that? If not, `git bisect reset` and begin again. The same happens with `bisect run` when a commit does not build, since a failed build is not 0 either. A script can end with exit code **125** there, which means *skip this one*.",
+      { h: "git clean" },
+      txt("new files that Git never knew: ask with -n first", "$ git clean -n\nWould remove notes.txt"),
+      "`git clean -f` then deletes them, past the recycle bin and past Git. `restore` and `reset --hard` leave such files alone.",
+      { h: "A secret in a commit" },
+      "Neither revert nor reset takes it back. It is in the history, and in everybody's copy. **Change the password or key first** (B.6). Cleaning the history comes second.",
+      page("Choosing"),
+      { table: { head: ["What went wrong", "Do"], rows: [
+        ["a bad edit, not committed", "`git restore <file>`"],
+        ["staged the wrong file", "`git restore --staged <file>`"],
+        ["wrong message, forgotten file, not pushed", "`git commit --amend` (D6.3)"],
+        ["committed on `main`, meant a new branch", "`git branch idea`, then `git reset --hard HEAD~1`, then `git switch idea`"],
+        ["a pushed commit is bad", "`git revert <id>`"],
+        ["a branch deleted, a rebase spoilt", "`git reflog`, `git branch rescued <id>`"],
+        ["it broke, and nobody knows when", "`git bisect`"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** B.5 `restore` and `revert`; D6.1 names and reach; D6.3 rebase, and which commits are yours to replace.",
+        "**Later:** 12.3 teaches binary search itself. D5.9 looks for a bug inside **one** version; bisect looks among many.",
+        "**Next:** D6.5: catch it before it is on `main`."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Small commits that build. Bisect then ends at ten lines, not at a thousand, and a revert takes back one thing.",
+        "Undo in this order: look (`git status`, `git log --graph`), name (`git branch before`), then act.",
+        "When a bug is found by bisect, write the test that would have caught it, in the same commit as the mend.",
+        "In the message of a revert, name the reason. Otherwise somebody brings the bug back next month."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**Lose it and find it.** On a branch, make two commits. Switch to `main`, delete the branch with `-D`, and bring it back with the reflog. Then do the same after a `git reset --hard HEAD~2`.",
+        "**Three resets.** Make a commit; try `--soft`, `--mixed` and `--hard` on it, and after each one look at `git status`. Bring the commit back in between with `git reset --hard ORIG_HEAD`.",
+        "**Hunt.** Ask a friend (or yourself, a week ago) to hide a small bug in one of ten commits. Find it with `git bisect`, and count your tries."
+      ] },
+      page("Quick reference"),
+      sh("undo, rescue, find", "git restore file              # throw away an edit (for good)\ngit restore --staged file     # take it out of the next commit\ngit reset --soft HEAD~1       # undo the commit, keep the work staged\ngit revert id                 # undo a pushed commit with a new one\ngit revert -m 1 id            # … a merge\ngit stash -u    git stash pop # aside, and back\ngit reflog                    # where have I been?\ngit branch rescued id         # hold on to it\ngit bisect start HEAD good-id\ngit bisect good | bad | skip | run command | reset"),
+      { ul: [
+        "Yours alone: reset. Shared: revert.",
+        "Committed work can be found again. Uncommitted work cannot.",
+        "Exit code 0 is good, 1 is bad, 125 is *cannot say*."
+      ] },
+      { table: { head: ["Message", "Means"], rows: [
+        ["is a merge but no -m option was given", "say `-m 1`: back to the branch you merged into"],
+        ["could not revert", "later commits changed the same lines: a conflict"],
+        ["is the first bad commit", "found; now `git bisect reset`"],
+        ["(was dd87412)", "the id of the branch you just deleted: keep it"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`List<string> branch = ["A", "B", "C"];
+string staged = "", files = "";
+
+string last = branch[^1];
+branch.RemoveAt(branch.Count - 1);      // git reset HEAD~1, with one of:
+string mode = "--mixed";
+if (mode == "--soft") staged = last;
+if (mode == "--mixed") files = last;
+
+Console.WriteLine($"branch {string.Join("", branch)}");
+Console.WriteLine($"staged '{staged}', in the files only '{files}'");`, why: "All three forms take C off the branch. Mixed leaves its change in your files, not staged; soft would leave it staged; hard would leave neither.", concepts: ["git-undo"] },
+        { id: "p2", src: C`int left = 1000, tries = 0;
+while (left > 1)
+{
+    left = (left + 1) / 2;      // the larger half, to be on the safe side
+    tries++;
+}
+Console.WriteLine(tries);`, why: "1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1: ten halvings, where trying each could take a thousand.", concepts: ["git-bisect"] }
+      ],
+      fill: [
+        { id: "f1", q: "HEAD has been in these places, the newest first, as the reflog prints them. A reset --hard threw commit C away. Fill the gap with the number of the entry to go back to.", src: C`string[] reflog = ["A reset: moving to HEAD~2", "C commit: third", "B commit: second", "A commit: first"];
+int back = @@;
+Console.WriteLine($"git reset --hard HEAD@{{{back}}} brings back {reflog[back][0]}");`, answer: "1", out: "git reset --hard HEAD@{1} brings back C", why: "HEAD@{0} is now, after the reset. One step ago you were on C, and B is behind it.", concepts: ["git-rescue"] }
+      ]
+    },
+    flashcards: [
+      ["How do you undo a commit that others already have?", "git revert id: a new commit that changes everything back. The history stays as it is."],
+      ["What do git reset --soft, --mixed and --hard do with the undone changes?", "Soft keeps them staged, mixed keeps them in the files only, hard throws them away."],
+      ["You deleted a branch by mistake. How do you get it back?", "Find its last commit's id in git reflog, then git branch name id."],
+      ["What does the reflog hold, and whose is it?", "Every place your HEAD has been, newest first. It is on your machine only and never pushed."],
+      ["Which lost work can Git not bring back?", "Changes that were never committed or staged. Git never had them."],
+      ["What does git bisect do?", "Finds the first bad commit by halving: you say good or bad for the middle one each time."],
+      ["What does git bisect run need from its command?", "An exit code: 0 for good, 1 for bad, 125 to skip a commit that cannot be judged."],
+      ["How do you end a bisect and get back to your branch?", "git bisect reset."],
+      ["You reverted a merge. Why does merging the mended branch again bring only half back?", "Its old commits are in the history already. Revert the revert first, then merge."]
+    ],
+    quiz: [
+      { q: "A bad commit was pushed to `main` yesterday, and two people have built on it. Undo it with…", opts: ["`git reset --hard HEAD~3`, then a forced push", "`git revert <id>`, then an ordinary push", "`git rebase -i`, with `drop` for that commit", "`git restore --staged .`, then a commit"], ans: 1, why: "Revert adds an opposite commit, so nobody's work loses the ground it stands on." },
+      { q: "You typed `git reset --hard HEAD~2` and wanted `HEAD~1`. What now?", opts: ["the second commit is lost, so write it again", "`git pull` brings your local commits back", "`git stash pop` puts the change back", "`git reset --hard 'HEAD@{1}'`, then once more, right"], ans: 3, why: "The commits still exist, and the reflog knows where you were a step ago." },
+      { q: "`git bisect` names a commit that only corrects a word in the README. The program gives wrong totals. What is most likely?", opts: ["a commit was judged wrongly on the way", "the README is compiled into the program", "bisect names the commit before the bad one", "the bug was in the very first commit"], ans: 0, why: "Bisect believes every answer, so one wrong good or bad leads to an innocent commit." },
+      { q: "Why is the check for `git bisect run` kept outside the repository?", opts: ["Git refuses to run files that it tracks", "it would slow each checkout down", "old commits would not have it, or have an old one", "its exit code would always be 0"], ans: 2, why: "Each step puts the files back to that commit, and files made later are not there." },
+      { q: "You ran `git reset --hard`. Which of these can `git reflog` lead you back to?", opts: ["an edit you had saved but not staged", "a commit the reset took off your branch", "a new file you had never added", "a paragraph you had typed but not saved"], ans: 1, why: "The reflog lists commits; what was never committed is not in it." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6a-undo": { title: "Take it back", lesson: "D6.4", concepts: ["git-undo"], kind: "command",
+      vary: function (r) {
+        var f = pick(r, ["Program.cs", "Rounds.cs", "README.md"]), fe = f.replace(".", "\\."), id = pick(r, ["2f68765", "b5dc0c8", "6c8405a"]);
+        var q = pick(r, [
+          ["You staged " + f + " by mistake. Take it out of the next commit and keep the edit. Type the command.", "git restore --staged " + f, ["^git restore (--staged|-S) " + fe + "$", "^git reset (HEAD )?(-- )?" + fe + "$"]],
+          ["Throw away the unstaged edit in " + f + ". Type the command.", "git restore " + f, ["^git restore " + fe + "$", "^git checkout -- " + fe + "$"]],
+          ["Commit " + id + " is on the shared main and must go. Type the command.", "git revert " + id, ["^git revert( --no-edit| -e| --edit)? " + id + "$"]],
+          ["Undo your last commit, which is not pushed, and leave its changes staged. Type the command.", "git reset --soft HEAD~1", ["^git reset --soft (HEAD|@)(~1?|\\^)$"]],
+          ["Put your changes aside, new files as well. Type the command.", "git stash -u", ["^git stash( push)? (-u|--include-untracked)$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(f).join("a file").split(id).join("one id")), params: [f, id], answer: q[1], accept: q[2], hint: "restore · restore --staged · reset --soft · revert for what is shared · stash -u." };
+      } },
+    "d6a-rescue": { title: "Bring it back", lesson: "D6.4", concepts: ["git-rescue"], kind: "command",
+      vary: function (r) {
+        var b = pick(r, ["heading", "bonus", "rounds"]), id = pick(r, ["dd87412", "4c46eff", "6e9b831"]);
+        var q = pick(r, [
+          ["Type the command that lists every place HEAD has been, newest first.", "git reflog", ["^git reflog( show)?( HEAD)?$"]],
+          ["The deleted branch " + b + " ended at " + id + ". Make it again, without switching to it. Type the command.", "git branch " + b + " " + id, ["^git branch " + b + " " + id + "$"]],
+          ["Write the name for the commit HEAD was on one step ago, as the reflog counts.", "HEAD@{1}", ["^['\"]?(HEAD)?@\\{1\\}['\"]?$"]],
+          ["Which name does Git keep for where your branch was just before a merge, a rebase or a reset?", "ORIG_HEAD", ["^ORIG_HEAD$"]],
+          ["A merge you just made was a mistake, and nothing is pushed. Put the branch back to where it was, with the name Git keeps for that. Type the command.", "git reset --hard ORIG_HEAD", ["^git reset --hard ORIG_HEAD$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(b).join("one").split(id).join("an id")), params: [b, id], answer: q[1], accept: q[2], hint: "reflog · branch name id · HEAD@{n} · ORIG_HEAD · reset --hard." };
+      } },
+    "d6a-bisect": { title: "Halve your way to it", lesson: "D6.4", concepts: ["git-bisect"], kind: "command",
+      vary: function (r) {
+        var id = pick(r, ["02b73b7", "5178bab", "651e5a1"]);
+        var q = pick(r, [
+          ["HEAD is bad and " + id + " was good. Start the search with one command.", "git bisect start HEAD " + id, ["^git bisect start HEAD " + id + "$"]],
+          ["In a bisect: you ran the program at this commit and it is right. Type the command.", "git bisect good", ["^git bisect good$"]],
+          ["The bisect is over. Go back to the branch you came from. Type the command.", "git bisect reset", ["^git bisect reset$"]],
+          ["In a bisect: this commit does not build, so you cannot judge it. Type the command.", "git bisect skip", ["^git bisect skip$"]],
+          ["For git bisect run: with which exit code does a command say that a commit is good?", "0", ["^0$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(id).join("an id")), params: [id], answer: q[1], accept: q[2], hint: "bisect start bad good · good · bad · skip · reset · 0 means that all is well." };
+      } }
+  } });
+
 })();
