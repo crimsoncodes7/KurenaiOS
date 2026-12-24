@@ -348,7 +348,7 @@
     links: [{ to: "habituation", type: "is made by" }, { to: "eudaimonia", type: "is lived in" }, { to: "golden-mean", type: "lies in" }, { to: "phronesis", type: "needs" }] });
   C({ id: "habituation", name: "Habituation", lesson: "P1.4", gist: "Becoming good by doing good things, until you do them readily and gladly.",
     keyPoints: ["You get a virtue by practising it, as you learn an instrument", "Bad habits are made in the same way as good ones", "Practice trains what you enjoy, not only what you do", "At first you copy or are told, and later you see the point for yourself"],
-    cards: [["How do you become brave, according to Aristotle?", "By doing brave things. We become what we repeatedly do, as a harpist becomes a harpist by playing."],
+    cards: [["How do you become brave, according to Aristotle?", "By doing brave things, as you learn the harp by playing it. For him, a virtue is got by practice, like a skill."],
       ["How can you do fair things before you are fair?", "In the way that a beginner writes a correct sentence with help. The act is right, but it doesn't yet come from you."],
       ["How is habituation different from drill?", "Drill only repeats a movement. Habituation also trains what you notice, what you enjoy and why you choose it."]],
     links: [{ to: "virtue", type: "makes" }, { to: "deliberate-practice", type: "is a cousin of" }, { to: "akrasia", type: "works against" }] });
@@ -371,7 +371,7 @@
     prompt: { q: "Explain to a friend why doing one brave thing doesn't make you a brave person, and what would." },
     pages: [
       { t: "Hook", kind: "hook", blocks: [
-        { story: "Three people each find a wallet on the same train on different days. All three hand it in. The first saw the camera. The second wanted the money badly, argued with himself for four stops, and gave it up. The third had handed it in before she had thought about it, and was pleased all day. \"Same act,\" says Ren. \"Same marks.\"" },
+        { story: "Three people each find a wallet on the same train on different days. All three hand it in. The first saw the camera. The second wanted the money badly, argued with himself for four stops, and gave it up. The third never thought of keeping it. She worked out whom to give it to, and was pleased all day. \"Same act,\" says Ren. \"Same marks.\"" },
         { vote: { q: "Who is the most honest of the three?", options: ["The second: it cost him the most", "The third: it came easily", "All the same: each wallet was returned", "You can't tell from one wallet"] } }
       ] },
       { t: "The idea", blocks: [
@@ -402,9 +402,9 @@
       { t: "The pushback", blocks: [
         { h: "Is there any such thing as character?" },
         { evidence: { tag: "debated", t: "In a hurry", body: "Students training for the church walked past a man slumped in a doorway. Of those who had been told that they were late, 10% stopped to help. Of those with time to spare, 63% did. It is one small study. Another well-known one, in which finding a coin made people far more helpful, has had trouble when repeated.", src: "Darley & Batson 1973; the coin, Isen & Levin 1972" } },
-        { p: "Two philosophers, John Doris and Gilbert Harman, drew a bold conclusion. If something so small matters so much, perhaps nobody has \"settled\" kindness at all. There are only situations." },
+        { p: "If something so small matters so much, is anyone's kindness really \"settled\"? Gilbert Harman (1999) wondered whether there is any such thing as character. John Doris (2002) allowed us only narrow traits: kind to friends when at ease, say, but not kind everywhere." },
         { p: "The best replies:" },
-        { list: ["Aristotle never said that virtue was common. A study of ordinary people in a hurry is just what he would expect.", "One afternoon can't show what somebody is like. Character shows over years, and in many kinds of situation.", "Some did stop, even when they were late. Why them?"] },
+        { list: ["Aristotle never said that virtue was common. He calls it rare (II.9). A study of ordinary people in a hurry is just what he would expect.", "One afternoon can't show what somebody is like. Character shows over years, and in many kinds of situation.", "Some did stop, even when they were late. Why them?"] },
         { p: "Even if the replies work, there is a lesson here. If you want to be kind, don't only train yourself. Leave the house ten minutes early." },
         { h: "Is it fair to praise people for their training?" },
         { p: "Aristotle says that the habits we form when we are young make \"a very great difference, or rather all the difference\" (II.1). But you didn't choose who brought you up." },
