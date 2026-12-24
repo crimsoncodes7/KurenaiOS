@@ -453,5 +453,105 @@
         e3: end("ren", "surprised", "Then who taught you to queue? I've met four-year-olds. Nobody is born like that!")
       } }
   });
+
+  /* ================= P1.5 The doctrine of the mean ================= */
+  C({ id: "golden-mean", name: "The doctrine of the mean", lesson: "P1.5", gist: "A virtue lies between too much and too little, at the point that fits you and the situation.",
+    keyPoints: ["A virtue lies between two faults: too much and too little", "The right amount depends on the person and the situation", "It isn't a sum, or always the middle, or always moderate", "It covers when, with whom, why and how, not only how much", "Some acts, such as murder, have no right amount"],
+    cards: [["What does the doctrine of the mean say?", "A virtue lies between two faults, one of too much and one of too little, at the point that fits you and the situation."],
+      ["Courage lies between two faults. Which?", "Cowardice, which is too much fear and too little confidence, and rashness, which is too much confidence."],
+      ["Does the mean tell you always to be moderate?", "No. If something is truly outrageous, being very angry may be the right amount. Half-hearted anger would miss."],
+      ["Why isn't there a right amount of theft?", "Some acts are already bad in themselves. The mean is for feelings and acts that can be done well or badly."],
+      ["You know that you tend to be too timid. What does Aristotle advise?", "Lean towards the other side, as you would bend a crooked stick past straight, so that it comes to rest nearer the middle."]],
+    links: [{ to: "virtue", type: "says where to find" }, { to: "phronesis", type: "is judged by" }, { to: "habituation", type: "is aimed at by" }, { to: "action-guidance-problem", type: "is open to" }] });
+  R("golden-mean", {
+    evaluate: judge("Two friends run a stall for charity. Rosa gives away half the cakes to people who look sad. Pete counts every crumb, and won't let a small child off ten pence. \"The mean is easy,\" says their teacher. \"Give away a quarter.\"",
+      "Has the teacher understood the doctrine of the mean?",
+      "Takes a side, and says what the right amount of giving would depend on here",
+      "Gives the best point for the other side",
+      "Names a fact about the stall or the people that would change what the right amount is") });
+  L({ id: "P1.5", n: 5, unit: "P1.U1", title: "The doctrine of the mean", kind: "explain",
+    can: "Find the two faults on either side of a virtue, and say why the mean isn't just \"everything in moderation\".",
+    concepts: ["golden-mean"], main: "golden-mean", sittings: [2],
+    prompt: { q: "Explain to a friend what Aristotle's mean is, and why it doesn't tell you always to be moderate." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren is cooking. \"No chilli is boring. The whole jar is madness,\" he says. \"So: half the jar. The golden mean!\" An hour later nobody can speak. Kurenai drinks a third glass of milk. \"That,\" she says at last, \"was not the mean.\"" },
+        { vote: { q: "A friend has been treated very unfairly. How angry should you be for her sake?", options: ["Not at all: anger never helps", "Moderately: never too much of anything", "It depends on what was done to her", "As angry as I can be"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Two ways to miss" },
+        { p: "Food keeps you alive. Too much harms you, and so does too little. Aristotle says that character works the same way (Nicomachean Ethics II.2). Most virtues have a fault on each side." },
+        { table: { head: ["It is about", "Too little", "The virtue", "Too much"], rows: [["Confidence in danger", "Cowardice", "Courage", "Rashness"], ["Giving", "Meanness", "Generosity", "Throwing money away"], ["What you say about yourself", "Mock modesty", "Truthfulness", "Boasting"], ["Joking", "Being a bore", "Wit", "Playing the clown"], ["Anger", "Letting anything pass", "Good temper", "A hot temper"]] } },
+        { list: ["Each virtue has two opposites, not one.", "From one end, the middle looks like the other end. Cowards call the brave person rash, and rash people call her a coward (II.8)."] },
+        { h: "The middle of what?" },
+        { p: "Not the middle of the jar. Aristotle's own example is food for athletes. Say that ten pounds is too much for somebody, and two is too little." },
+        { table: { head: ["", "How you find it", "The answer"], rows: [["The middle of the numbers", "Halfway between two and ten", "Six, for everybody"], ["The mean for this person", "Ask who is eating, and what for", "It varies: six could be \"too little for Milo, too much for the beginner in athletic exercises\" (II.6, trans. Ross)"]] } },
+        { p: "Milo was a champion wrestler. The trainer isn't guessing, and it isn't a matter of taste. There is a right amount for Milo. It just isn't yours." },
+        { concepts: ["golden-mean"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "How to be angry well" },
+        { p: "Getting angry is easy, Aristotle says. Anyone can do it. What is hard is to feel it \"at the right times, with reference to the right objects, towards the right people, with the right motive, and in the right way\" (II.6)." },
+        { p: "In front of the whole class, Dan mimics the way Ola talks. Her friend Priya sees it." },
+        { table: { head: ["What Priya might do", "What has gone wrong"], rows: [["Shrug: \"It's only a joke.\"", "Too little: this deserves anger"], ["Shout at the whole class", "The wrong people"], ["Say nothing, and snap at her mother that evening", "The wrong person, and the wrong time"], ["Tell Dan off loudly, enjoying the audience", "The wrong motive"], ["Tell Dan at once, firmly, that it was cruel, then sit with Ola", "Nothing: this could be the mean"]] } },
+        { list: ["So \"how much\" is only one part of it.", "The mean can be strong. If Dan had done something far worse, much more anger would be right."] },
+        { h: "Three tips for hitting it" },
+        { p: "There are many ways to miss and few to hit, so he gives some practical advice (II.9)." },
+        { list: ["Steer away from the worse fault. Cowardice, he says, is further from courage than rashness is.", "Know which way you lean, and pull the other way, \"as people do in straightening sticks that are bent\".", "Be on your guard with what you enjoy. It is hard to judge a thing that is charming you."] },
+        { callout: { t: "Try it on yourself", body: "Pick one row of the first table. Which side do you lean to? What would one small pull the other way look like this week? You don't have to tell anyone." } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"So it's just moderation?\"" },
+        { p: "No, though it is often sold that way. The famous name \"golden mean\" isn't even Aristotle's. It comes from the Roman poet Horace, who was praising a life spent in neither a hovel nor a palace." },
+        { p: "And some things have no right amount. There is no such thing as stealing from the right person at the right time. With theft or murder, says Aristotle, \"simply to do any of them is to go wrong\" (II.6)." },
+        { h: "\"Then it tells me nothing\"" },
+        { p: "This is the strongest objection. \"Be as angry as you should be\" is true, and no help. It is like a map that says \"the treasure is in the right place\"." },
+        { list: ["The reply: he never promised a rule. He tells you what to look at (who, when, why, how) and which two ways you can go wrong.", "He also hands the hard part to somebody: a person with good judgement. You can fairly ask how we would recognise one. That is the next lesson."] },
+        { h: "\"Not everything is a matter of amount\"" },
+        { list: ["If you help a friend in order to show off, you haven't helped too much or too little. You have done it for the wrong reason. Rosalind Hursthouse (1981) argued that the wrong reason isn't an amount at all.", "Say that you have promised to be in two places at once. No middle point between them will help you.", "The reply: take \"the mean\" as a picture of getting it just right, in every respect. But then, some say, the picture of a line with two ends isn't doing much work."] }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does \"the mean relative to us\" mean?", options: ["The point halfway between the two worst faults", "Whatever amount each of us happens to prefer", "The amount that suits this person and case"], a: 2,
+        why: ["That is the middle of the numbers: six pounds for everybody, whether champion or beginner.", "It isn't a matter of taste. A trainer can be wrong about what an athlete needs, and so can the athlete.", "Milo needs more than a beginner does. For each of them there is still a right amount."] },
+      { q: "Apply · A company has cheated hundreds of old people out of their savings. Vic says, \"Let's not be extreme. The mean is to be a little annoyed.\" What would Aristotle say?", options: ["Great anger may be the mean here", "Vic is right, as the mean is moderate", "Anger is a fault, so none is best"], a: 0, apply: true, concept: "golden-mean",
+        why: ["The mean fits what happened. Being a little annoyed at a great wrong is too little.", "He never says that it is always a middling amount. It is the right amount, and that can be a lot.", "He thinks that there is such a thing as too little anger. Some things deserve it."] },
+      { q: "Apply · Someone says, \"Everything has a mean. So there must be a right amount of cheating in exams: not too often, and only in small ways.\" What is the mistake?", options: ["The right amount is one that nobody will notice", "The mean of cheating depends on the subject", "Cheating is already wrong, in any amount"], a: 2, apply: true, concept: "golden-mean",
+        why: ["That is about being caught. It says nothing about whether cheating can be done well.", "This still looks for a right amount. Aristotle would say that there isn't one to find.", "Its name already says that it is unfair. The mean is for things that can be done well or badly, such as giving or joking."] },
+      { q: "Apply · Hana knows that she always gives in, just to keep the peace. What would Aristotle advise for this week?", options: ["Aim exactly at the middle, and go no further", "Lean towards speaking up, even too far", "Say yes to everything, and learn to like it"], a: 1, apply: true, concept: "golden-mean",
+        why: ["If you always drift one way, aiming at the middle leaves you short of it.", "A bent stick is straightened by bending it past straight. She is likely to end up nearer the mean.", "That trains the fault. She would get even better at giving in."] },
+      { q: "What is the strongest complaint against the doctrine of the mean?", options: ["It asks us all to have no strong feelings at all", "It says that brave people never feel afraid", "It doesn't tell you what the right amount is"], a: 2,
+        why: ["It doesn't. Strong feelings can be exactly right, if the situation calls for them.", "It says that they feel fear in the right way, and about the right things.", "You need good judgement to find it. His reply is that no rule could do that job for you."] }
+    ],
+    stories: "Give your hero a good quality, then turn it up one notch in every chapter. Generous, then careless, then ruined. Let nobody around them notice the chapter where it stopped being a virtue.",
+    ref: "The mean: a virtue lies between too much and too little, at the point that fits you and the situation. It isn't halfway, and it isn't always mild. Some acts have no mean. If you lean one way, pull the other.",
+    dialogue: { id: "P1.5", title: "Half a jar of chilli", start: "a",
+      nodes: {
+        a: q("ren", "conceding", "All right, half a jar was a mistake. But I did take the middle. Where did I go wrong?", [
+          c("The middle of the jar isn't the mean.", ["jar", "middle", "mean"], "b1", "You told Ren that he had found the middle of the wrong thing."),
+          c("You forgot who was eating.", ["who", "eating", "forgot"], "b1", "You told Ren that he had forgotten who was eating."),
+          c("You should use less of everything.", ["less", "everything", "careful"], "b2", "You told Ren to use less of everything.")],
+          c("", [], "b1", "You told Ren where he went wrong.")),
+        b1: q("ren", "thinking", "So for my grandmother, no chilli, and for my uncle, the whole jar. Then it's just taste! There's no right answer.", [
+          c("There is, for each of them.", ["each", "there is", "them"], "c", "You said that there is a right answer for each person."),
+          c("With food, yes. Not with courage.", ["courage", "food", "with food"], "c", "You said that courage isn't a matter of taste, even if food is."),
+          c("I think it is just taste.", ["taste", "just", "think"], "c", "You thought that it came down to taste.")],
+          c("", [], "c", "You answered Ren about taste.")),
+        b2: q("kurenai", "curious", "Less of everything? Yesterday a boy pushed Ren's little cousin off her bicycle and laughed. Should Ren have been a little bit cross?", [
+          c("No. He should be properly angry.", ["properly", "angry", "no"], "c", "But there you wanted proper anger, and not a little."),
+          c("Yes. Staying calm is always better.", ["calm", "always", "yes"], "c", "And you would have kept Ren calm even then.")],
+          c("", [], "c", "You thought about how angry Ren should have been.")),
+        c: q("kurenai", "thinking", "Then here is the hard part. How would you find the right amount, when nobody has written it down?", [
+          c("Ask someone with good judgement.", ["ask", "judgement", "someone"], "e1", "To find the right amount, you would ask somebody with good judgement."),
+          c("Try it, and see how I went wrong.", ["try", "see", "went"], "e2", "To find the right amount, you would try, and learn from the misses."),
+          c("You can't. That's why it's useless.", ["cant", "useless"], "e3", "You thought that the mean gives no help at all.")],
+          c("", [], "e1", "You had your own way of finding it.")),
+        e1: end("kurenai", "pleased", "Aristotle says so too, and he has a name for what that person has. It's the next lesson. Until then, no more chilli."),
+        e2: end("ren", "pleased", "Exactly what I'm doing! Tonight, a quarter of a jar. And this time I'll ask who's coming first."),
+        e3: end("kurenai", "curious", "It won't give you an amount. But it told you that there were two ways to go wrong, and Ren had only thought of one. Is that nothing?")
+      } }
+  });
   M.spine();
 })();
