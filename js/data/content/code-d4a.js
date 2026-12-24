@@ -669,13 +669,7 @@ class Padded(int width) : IRowStyle { public string Write(string[] cells) => str
         "The return type is `IRowStyle`, so a caller **cannot** depend on the class by accident.",
         "An unknown kind is refused in the same place, with one message."
       ] },
-      page("Rules"),
-      { ul: [
-        "Return the interface (or the base class) that callers need, and nothing narrower.",
-        "Decide what happens when the request makes no sense: throw, or offer a `Try…` form as `int.TryParse` does. Never build something else quietly.",
-        "Say in the name whether each call gives a **new** object. In .NET `Create` and `From…` build one; `Get…` may hand you one that is shared.",
-        "A factory builds, and stops there. It does not print, save or start anything."
-      ] },
+      "The word covers five things, from smallest to largest:",
       { table: { head: ["Name", "What it is"], rows: [
         ["static factory method", "a static method on the type itself: `TimeSpan.FromMinutes(90)`"],
         ["simple factory", "one method that picks a class: `RowStyles.For(kind)`"],
@@ -683,6 +677,13 @@ class Padded(int width) : IRowStyle { public string Write(string[] cells) => str
         ["factory method", "a virtual method that a derived class overrides to choose the part"],
         ["abstract factory", "an interface that builds a **set** of parts that match"]
       ] } },
+      page("Rules"),
+      { ul: [
+        "Return the interface (or the base class) that callers need, and nothing narrower.",
+        "Decide what happens when the request makes no sense: throw, or offer a `Try…` form as `int.TryParse` does. Never build something else quietly.",
+        "Say in the name whether each call gives a **new** object. In .NET `Create` and `From…` build one; `Get…` may hand you one that is shared.",
+        "A factory builds, and stops there. It does not print, save or start anything."
+      ] },
       page("Variations"),
       { h: "Named ways to build one type" },
       run("named", "two doubles cannot be two constructors, but they can be two names", C`Console.WriteLine(Angle.FromDegrees(180));
