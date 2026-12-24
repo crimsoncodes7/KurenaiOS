@@ -233,5 +233,109 @@
         e3: end("kurenai", "pleased", "Then you already agree with him about the swallow. One warm day tells you very little about the summer.")
       } }
   });
+
+  /* ================= P1.3 The function argument (contested: a position) ================= */
+  C({ id: "function-argument", name: "The function argument", lesson: "P1.3", gist: "Aristotle's case that a good human life is the life of reason, lived well.",
+    keyPoints: ["For a thing with a function, being good means doing it well", "Aristotle says that human beings have a function too", "He looks for what is special to us, and finds living by reason", "So the human good is living by reason, and doing it well"],
+    cards: [["A knife cuts. What makes it a good knife, and how does Aristotle use that idea?", "Cutting well. He says that human beings also have a function, so a good human life is one that does it well."],
+      ["What does Aristotle say is the human function?", "Living by reason: thinking things through, and letting reason guide what we feel and do."],
+      ["Why doesn't Aristotle choose growing, or seeing and hearing, as the human function?", "Plants grow, and animals see and hear. He is looking for what is special to human beings."],
+      ["Does \"function\" have to mean that somebody made us for a purpose?", "Not on many readings. It can mean the activity that is characteristic of a kind of living thing."]],
+    links: [{ to: "eudaimonia", type: "says what is in" }, { to: "virtue", type: "leads to" }, { to: "is-ought-gap", type: "has to cross" }, { to: "standard-form", type: "is clearer in" }] });
+  C({ id: "is-ought-gap", name: "The is-ought gap", lesson: "P1.3", gist: "Facts about how things are don't, by themselves, tell you how they ought to be.",
+    keyPoints: ["Some claims say how things are, and others how they ought to be", "Facts alone don't seem to give you an \"ought\"", "You also need a premise about what is good or right", "That premise is often left unsaid"],
+    cards: [["What is the is-ought gap?", "The step from how things are to how they ought to be. Facts alone don't seem to take you across."],
+      ["\"People have always eaten meat, so we ought to.\" What is the hidden premise?", "That we ought to do what people have always done. Said out loud, it needs defending."],
+      ["Who drew attention to the step from \"is\" to \"ought\"?", "David Hume, in 1740. He asked for a reason whenever a writer moves from one to the other."]],
+    links: [{ to: "hidden-premise", type: "is often a" }, { to: "function-argument", type: "is a problem for" }, { to: "facts-and-values", type: "is the root of" }] });
+  R("function-argument", {
+    explain: { q: "Explain Aristotle's function argument to a friend, starting from what makes a knife a good knife." } });
+  R("is-ought-gap", {
+    explain: { q: "A friend says, \"It's natural, so it must be right.\" Explain what is missing between the two halves." },
+    apply: [{ q: "\"This medicine lowers a fever, so you ought to take it.\" Which added premise would complete the step?", options: ["Your fever ought to come down", "Most people with a fever take it", "It has been sold for many years"], a: 0,
+      why: ["Now there is an \"ought\" among the premises, so there can be one in the conclusion. It also has to be true.", "That is one more fact. It still doesn't say what you ought to do.", "Another fact, about the past. You could accept it and still ask whether to take it."] }] });
+  L({ id: "P1.3", n: 3, unit: "P1.U1", title: "The function argument", kind: "contested",
+    can: "Lay out Aristotle's boldest argument step by step, find its weakest joint, and say whether it holds.",
+    concepts: ["function-argument", "is-ought-gap"], main: "function-argument", sittings: [2],
+    prompt: { q: "Can what we are tell us how we ought to live?", options: ["Yes: a good life is what suits our kind", "Partly: it rules some lives out, no more", "No: facts can't tell us what is good", "No: there's no one way that people are"] },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren has found a strange metal tool in a box at the flea market. \"It's a good one,\" says the seller. Ren turns it over. \"A good what?\" The seller shrugs. \"No idea. But it's a very good one.\" On the way home Ren can't stop laughing. Kurenai has gone quiet. \"People say it about people, too,\" she says." },
+        { vote: { q: "You can't say whether a tool is a good one until you know what it's for. Is it the same with people?", options: ["Yes: \"good person\" needs a \"for\" too", "No: people aren't for anything", "There may be some other way to tell"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Good at what?" },
+        { p: "Some words carry their own test." },
+        { table: { head: ["", "What it does", "So a good one"], rows: [["A knife", "Cuts", "Cuts well"], ["An eye", "Sees", "Sees well"], ["A harpist", "Plays the harp", "Plays it well"], ["A human being", "?", "?"]] } },
+        { p: "Aristotle wants to fill in the last row. If he can, he will know what living well is, and not only what it is called." },
+        { p: "\"Have the carpenter, then, and the tanner certain functions or activities, and has man none?\" he asks (Nicomachean Ethics I.7, trans. Ross). Even an eye has one, and a hand." },
+        { h: "What only we do" },
+        { list: ["Growing and feeding? Plants do that too.", "Seeing, hearing, feeling pain? Animals do that too.", "Living by reason: thinking about what to do, and letting that guide you. That, he says, is ours."] },
+        { callout: { t: "\"Reason\" is wider than it sounds", body: "He doesn't mean doing puzzles all day. Keeping your temper because you see that you should is living by reason. So is choosing a kind word, or planning a meal for a friend." } },
+        { p: "So a good human life is a life guided by reason, and guided well. What does it take to do that well? The virtues, he says. They come next." },
+        { concepts: ["function-argument", "is-ought-gap"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "The argument, written out" },
+        { std: { premises: ["For anything that has a function, its good lies in doing that well.", "Human beings have a function.", "That function is what is special to us: living by reason."], conclusion: "The human good lies in living by reason, and doing it well." } },
+        { p: "If you accept every premise, the conclusion follows. So if you don't like it, you have to say which premise is false. Try each one." },
+        { table: { head: ["Premise", "You might say", "He might reply"], rows: [["P1", "Fine for knives. But is what makes a knife good also good FOR the knife?", "For a living thing, the two go together. An eye that sees well serves the animal it belongs to"], ["P2", "Nobody made us for a job", "He doesn't say that anybody did. An eye has something it does, and so do we"], ["P3", "Plenty is special to us: jokes, cooking, forging banknotes", "Reason isn't one trick among many. It shapes all of those, for better or worse"]] } },
+        { h: "The gap" },
+        { p: "There is a deeper worry, and it covers far more than Aristotle. Compare:" },
+        { list: ["We ARE creatures who can reason.", "We OUGHT to live by reason."] },
+        { p: "The first says how things are. The second says how they should be. In 1740 the Scottish philosopher David Hume complained that writers slip from one to the other without noticing, and asked them to explain how they had got there." },
+        { std: { premises: ["Human beings are the animals that reason."], hidden: "Animals ought to do what is special to their kind.", conclusion: "Human beings ought to live by reason." } },
+        { list: ["Said out loud, the hidden premise needs an argument of its own.", "This is the is-ought gap. Many philosophers since have taken Hume to mean that no pile of facts can ever give you an \"ought\". Whether he meant quite that is still disputed."] }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "The best case against Aristotle" },
+        { list: ["We are also the only animals that forge banknotes. If being special to us were enough, that would be part of a good life.", "A bad person can reason brilliantly. Reasoning well and living well can come apart.", "\"Special to us\" may only show that we are odd, not what is good for us.", "People are very different. Why should one shape of life suit them all?"] },
+        { h: "The best case for him" },
+        { list: ["We already cross the gap with living things. An oak with weak, shallow roots is a poor oak. That is a fact about oaks, and also a judgement.", "Philippa Foot (2001) argued that calling a person unkind or unfair is a judgement of the same sort. We need one another, so a person with no kindness lacks something that a human life needs.", "He isn't collecting odd skills. He asks what runs through everything we do. We don't only want things. We ask whether we should want them.", "Being clever at doing harm isn't reasoning well, he would say. It gets the most important thing wrong: what is worth doing."] },
+        { callout: { t: "Notice what is left open", body: "Even if the argument works, it is very general. It says \"live by reason, and do it well\". It doesn't yet say whether that means being brave, or fair, or kind. Even some of his admirers think that he has to bring those in from somewhere else." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "Why does Aristotle bring in the carpenter, the eye and the hand?", options: ["To show that people were made by a craftsman", "To suggest that human beings have a function too", "To show that skilled work is the best kind of life"], a: 1,
+        why: ["He doesn't rest anything on a maker. An eye has a function, and he doesn't ask who made it.", "If its parts have functions, and so do people in their trades, it would be odd if a human being had none.", "He isn't ranking jobs. He uses them to get at what \"good\" means for a thing that does something."] },
+      { q: "Apply · A pupil says, \"Only humans cook. So the human good must be to cook well.\" Which reply keeps closest to Aristotle?", options: ["\"No, since some other animals may cook as well.\"", "\"No, as cooking is much too easy to be the good.\"", "\"Cooking is one thing that reason lets us do.\""], a: 2, apply: true, concept: "function-argument",
+        why: ["Even if none does, the argument would still be a bad one. This misses his point.", "He never says that the human good has to be difficult.", "He looks for what runs through everything we do. Cooking is one place where it shows."] },
+      { q: "Apply · \"A guide dog's work is to lead someone safely, so a good guide dog leads safely. Now, what is a good neighbour?\" What must you know first, on this way of thinking?", options: ["What neighbours do for one another", "How many people like that neighbour", "Whether neighbours are ever paid"], a: 0, apply: true, concept: "function-argument",
+        why: ["Know what the role involves, and you know what doing it well would be.", "Being liked might be a clue. The dog isn't good because it is popular, though.", "The dog isn't paid either. The question is what doing it well consists of."] },
+      { q: "Apply · \"Teenagers' body clocks run later than adults'. So schools ought to start later.\" What does the step need?", options: ["More facts about how body clocks work", "A claim about what schools should value", "Nothing: the fact already settles the matter"], a: 1, apply: true, concept: "is-ought-gap",
+        why: ["Facts help, but you could have all of them and still not have an \"ought\".", "For instance, that schools should suit how pupils learn best. It is easy to accept, but it has to be there.", "Somebody could accept the fact and still say that buses, or parents' work, matter more."] },
+      { q: "Apply · Which of these steps goes from an \"is\" to an \"ought\" with nothing in between?", options: ["\"Lying hurts people, and we ought not to hurt people, so we ought not to lie.\"", "\"It has rained every day this week, so it will probably rain again tomorrow.\"", "\"Big brothers have always been in charge, so they ought to be.\""], a: 2, apply: true, concept: "is-ought-gap",
+        why: ["There is an \"ought\" in the second premise, so the conclusion hasn't come from nowhere.", "This goes from what has been to what will be. There is no \"ought\" in it at all.", "It starts with how things have been and ends with how they should be. The bridge is missing."] }
+    ],
+    stories: "Build a character who was made for one thing: a robot, an heir, a chosen one. Let them do it perfectly. Then let them ask whether being good at what you are for is the same as living well.",
+    ref: "The function argument: a good knife cuts well; what is special to us is living by reason; so the human good is doing that well. The is-ought gap: facts alone don't give you an \"ought\". Look for the hidden premise.",
+    dialogue: { id: "P1.3", title: "A very good one", start: "a",
+      nodes: {
+        a: q("ren", "amused", "I've looked it up. The tool is for taking the stones out of cherries. And it's useless! So was the seller wrong to call it a good one?", [
+          c("Yes. It does its job badly.", ["job", "badly", "useless", "yes"], "b1", "You judged the tool by how well it does its job."),
+          c("It might be good for something else.", ["else", "something", "might"], "b2", "You thought that the tool might be good for something else."),
+          c("It depends what you want it for.", ["depends", "want"], "b2", "You said it depends what you want the tool for.")],
+          c("", [], "b1", "You gave your own verdict on the tool.")),
+        b1: q("kurenai", "curious", "Because you know what it's for. Now take Ren. What would you need to know, to call him a good human being?", [
+          c("What human beings are like.", ["like", "beings", "human", "kind"], "c", "To judge a person, you would start from what human beings are like."),
+          c("How he treats people.", ["treats", "treat", "people"], "c", "To judge a person, you would look at how he treats people."),
+          c("That's different. He isn't a tool.", ["different", "tool", "isnt"], "c", "You said that a person isn't like a tool.")],
+          c("", [], "c", "You said what you would need to know about Ren.")),
+        b2: q("ren", "thinking", "So a thing isn't good or bad until somebody wants something from it. Is that true of me too? I'm only good if I'm useful to someone?", [
+          c("No. People aren't for using.", ["using", "arent", "no"], "c", "You said that people aren't there to be used."),
+          c("In a way. Others need you.", ["others", "need", "way"], "c", "You said that being good has to do with what others need.")],
+          c("", [], "c", "You asked whether a person has to be useful.")),
+        c: q("kurenai", "thinking", "Aristotle says we're the animal that reasons, so that is what we should do well. Where would you push him?", [
+          c("\"Is\" doesn't give you \"should\".", ["is", "should", "ought", "gap"], "e1", "You pushed Aristotle on the step from \"is\" to \"should\"."),
+          c("Why only reason? We also love and play.", ["love", "play", "only", "reason"], "e2", "You asked why reason should be the only thing that counts."),
+          c("I wouldn't. I think he's right.", ["right", "wouldnt", "agree"], "e3", "You thought that Aristotle was right.")],
+          c("", [], "e1", "You found your own place to push him.")),
+        e1: end("kurenai", "pleased", "That is the joint most people press. He would ask you about the oak: is \"poor roots\" a fact, or a judgement? Have an answer ready."),
+        e2: end("ren", "pleased", "Thank you! Though I suppose I do think about who I love. And I cheat at games in very clever ways. Maybe it does get in everywhere."),
+        e3: end("kurenai", "curious", "Then your work is to defend him. Start with the forged banknotes: only we make them. Why isn't that part of living well?")
+      } }
+  });
   M.spine();
 })();
