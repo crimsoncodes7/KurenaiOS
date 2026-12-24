@@ -613,5 +613,284 @@ Console.WriteLine($"{wrong} lines to mend, exit code {(wrong == 0 ? 0 : 2)}");`,
         return { prompt: q[0], label: short(q[0].split(f).join("a file").split(" " + n + " ").join(" n ")), params: [f, n], answer: q[1], accept: q[2], hint: "dotnet format, with whitespace, --include or --verify-no-changes · indent_size · [pattern]." };
       } }
   } });
+  /* ================================================================
+     D6.8 Checks on every push: GitHub Actions
+     ================================================================ */
+  K.add({ concepts: {
+    "ci-workflow": { name: "A workflow file", lesson: "D6.8", about: "on, jobs, runs-on, steps, uses and run; a clean machine, exit codes, a matrix, permissions, secrets" },
+    "ci-failures": { name: "Reading a failed run", lesson: "D6.8", about: "the first red step, the first error, the same commands in a fresh clone; not committed, capitals, country settings" }
+  } });
+
+  function yml(cap, src) { return { code: { lang: "text", src: src, cap: cap } }; }
+
+  lesson("D6.8", {
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "Ben adds a line to *Quiz night*: say when it is a tie. He builds. He runs it. He commits and pushes.",
+        "Aya pulls, and nothing works:"
+      ] },
+      txt("Ben's machine, then a fresh clone of what he pushed", "$ dotnet build\nBuild succeeded.\n\n$ dotnet build\nsrc/QuizNight/Program.cs(9,19): error CS0103: The name 'Ties' does not exist in the current context\nBuild FAILED."),
+      { ul: [
+        "`Ties` is a class in a new file, `Ties.cs`. Ben has the file. He forgot `git add`.",
+        "**\"It works on my machine\"** was true, and no use. His machine holds things that the repository does not.",
+        "Nobody can remember to try a fresh clone each time. So let a machine do it, for every push: get the code, build it, test it, say yes or no."
+      ] },
+      "That habit is called **continuous integration**, CI for short. GitHub's own service for it is **GitHub Actions**.",
+      page("Core idea"),
+      "You describe the work in a file in the repository. This is all of it:",
+      yml(".github/workflows/ci.yml", "name: ci\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\npermissions:\n  contents: read\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-dotnet@v6\n        with:\n          dotnet-version: 10.0.x\n      - run: dotnet restore\n      - run: dotnet build --no-restore -c Release\n      - run: dotnet format --no-restore --verify-no-changes\n      - run: dotnet test --no-build -c Release"),
+      flow(570, 150, [["p", 60, 60, 90, "your push", "accent2"], ["m", 190, 60, 120, "a new machine", "accent"], ["c", 320, 60, 90, "the code", "text2"], ["t", 440, 60, 100, "four checks", "text2"], ["r", 530, 120, 60, "✓ or ✗", "good"]],
+        [["p", "m", "text2"], ["m", "c", "text2"], ["c", "t", "text2"], ["t", "r", "good"]],
+        [["nothing on it yet", 190, 26], ["only what is committed", 320, 26], ["the machine is thrown away afterwards", 250, 124]],
+        "Every push gets a machine of its own, which has never seen your project. What works there works from the repository alone."),
+      { ul: [
+        "Commit the file and push. The page **Actions** of your repository shows the run, and the pull request (D6.5) shows its result: a green tick or a red cross.",
+        "There is no trick in it. The four `run` lines are commands you know, and you can type them yourself."
+      ] },
+      page("Rules"),
+      { h: "The file is YAML" },
+      { ul: [
+        "`name: value` is a pair. **Indent** says what belongs to what: `branches` belongs to `push`, `push` belongs to `on`.",
+        "`- ` begins an item of a list. `steps` is a list of six.",
+        "Spaces only. A tab is an error. Two spaces a level is the custom.",
+        "The folder must be `.github/workflows`, with the dot. The file's name is up to you."
+      ] },
+      { h: "What each part says" },
+      { table: { head: ["Key", "Says"], rows: [
+        ["`on`", "**when**: a push to `main`; a pull request, opened or changed"],
+        ["`permissions`", "what the run may do with your repository. Reading is enough here"],
+        ["`jobs`", "the pieces of work. Each job gets its own machine; several run side by side"],
+        ["`runs-on`", "which machine: `ubuntu-latest` (Linux), `windows-latest`, `macos-latest`"],
+        ["`steps`", "what to do, in order, on that machine"],
+        ["`uses`", "a step somebody else wrote: an **action**, with its version after `@`"],
+        ["`run`", "a command, as in your terminal"]
+      ] } },
+      { ul: [
+        "`actions/checkout` puts your code on the machine. Without it, the folder is empty.",
+        "`actions/setup-dotnet` installs the SDK you name. `10.0.x` means the newest 10.0.",
+        "`@v7` and `@v6` were the newest in December 2026. Look at the action's own page on GitHub before you copy a number from a lesson."
+      ] },
+      { h: "Yes or no: the exit code" },
+      { ul: [
+        "Every command ends with a number. **0 is good; anything else is bad.** `dotnet build` and `dotnet test` end with 1 when something failed, `dotnet format --verify-no-changes` with 2.",
+        "The first bad number ends the job, and the steps after it are skipped. That is the entire rule:"
+      ] },
+      run("d6b-steps", "A job, in C#", C`List<(string step, int exitCode)> steps =
+[
+    ("dotnet restore", 0),
+    ("dotnet build", 0),
+    ("dotnet format --verify-no-changes", 2),
+    ("dotnet test", 0)
+];
+
+bool failed = false;
+foreach (var (step, exitCode) in steps)
+{
+    if (failed) { Console.WriteLine($"skipped  {step}"); continue; }
+    if (exitCode == 0) Console.WriteLine($"ok       {step}");
+    else
+    {
+        Console.WriteLine($"FAILED   {step}");
+        Console.WriteLine($"         Error: Process completed with exit code {exitCode}.");
+        failed = true;
+    }
+}
+Console.WriteLine(failed ? "job: red" : "job: green");`),
+      { ul: [
+        "So the order matters. Put the quick checks first: no tests are run for code that does not build.",
+        "`--no-restore` and `--no-build` say: the step before did that already."
+      ] },
+      { h: "What a pull request tests" },
+      "Not your branch alone. GitHub makes a trial merge of your branch and `main`, and checks **that**. So it finds the clean merge that does not work (D6.2).",
+      page("Variations"),
+      { h: "Read a red run" },
+      { ol: [
+        "On the pull request, press **Details** beside the red cross. The failed step opens by itself.",
+        "Go to the **first** error, not the last. One missing file can give twenty errors further down.",
+        "Read it as you would at home: file, line, code, message (B.2). The run's front page repeats the compiler's errors.",
+        "Do the same at home, in a fresh clone. If it fails there too, you can mend it without waiting for GitHub."
+      ] },
+      sh("the same as the machine does, next to your own folder", "git clone . ../fresh\ncd ../fresh\ndotnet restore\ndotnet build --no-restore -c Release\ndotnet test --no-build -c Release\necho $?          # the exit code; in PowerShell: $LASTEXITCODE"),
+      "`git clone .` copies what is **committed**, and nothing else. It is the quickest answer to *but it works here*.",
+      { h: "On three systems" },
+      yml("one job becomes three", "jobs:\n  test:\n    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-latest, windows-latest, macos-latest]\n    runs-on: ${{ matrix.os }}"),
+      { ul: [
+        "A **matrix** runs the same steps once for each value. `${{ … }}` is replaced by GitHub before the step starts.",
+        "`fail-fast: false` lets the others finish, so that you see whether it fails on one system or on all.",
+        "Worth it for a library that strangers use. For a program only you run, one is plenty."
+      ] },
+      { h: "Other moments to start" },
+      yml("by hand, and every Monday at six in the morning (UTC)", "on:\n  workflow_dispatch:\n  schedule:\n    - cron: \"0 6 * * 1\""),
+      "`workflow_dispatch` puts a **Run workflow** button on the Actions page. A weekly run tells you when the world has changed though your code has not: a new SDK, a package with a hole in it.",
+      { h: "Keep something from the run" },
+      yml("the test results, even when the tests failed", "      - run: dotnet test --no-build -c Release --logger trx --results-directory results\n      - uses: actions/upload-artifact@v7\n        if: always()\n        with:\n          name: test-results\n          path: results"),
+      "The machine is wiped, so ask for what you want to keep. It appears at the bottom of the run's page as a download. D6.9 will keep a package this way.",
+      { h: "Which SDK?" },
+      "If you have a `global.json` (D6.6), do not say it twice: write `global-json-file: global.json` in place of `dotnet-version`.",
+      { h: "Make it count" },
+      { ul: [
+        "A red cross only informs. In the rule for `main` (D6.5) tick **Require status checks to pass**, and pick `test`: then a red pull request cannot be merged.",
+        "Runs are free for public repositories. A private one has a monthly allowance; your account's billing page shows what is left."
+      ] },
+      page("Under the hood"),
+      { ul: [
+        "The machine is a virtual one, made for this job and deleted after it. It has Git, .NET and many other tools on it already, in versions that change without asking you. That is why you name your SDK.",
+        "GitHub sets the environment variable `CI` to `true` there, so a script can ask where it is running.",
+        "An action is a repository. `actions/checkout@v7` means: the code at the tag `v7` of `github.com/actions/checkout`. Tags can be moved (D6.1), so `@v7` gets small mends by itself, and careful teams write a full commit id for actions by strangers.",
+        "You get a token for the run, `GITHUB_TOKEN`, so that `checkout` can read a private repository. `permissions` cuts it down. With `contents: read` even a bad action could not push."
+      ] },
+      page("Pitfalls"),
+      { h: "Capitals that do not match" },
+      txt("File.ReadLines(\"Teams.txt\"), and the file is teams.txt", "on a Mac or Windows:   Foxes 24\non Linux:              Unhandled exception. System.IO.FileNotFoundException: Could not find file '…/quiz-night/Teams.txt'."),
+      "Windows and most Macs take either spelling. Linux does not. Git remembers the spelling of the first commit, so rename with `git mv`. A path with `\\` in it fails there too: write `/`, which .NET takes on every system.",
+      { h: "A test that knows where you live" },
+      txt("the date on the poster: passes at home, fails on the machine", "Expected: \"Quiz night, 24/12/2026\"\nActual:   \"Quiz night, 12/24/2026\""),
+      "`ToShortDateString` follows the country the computer is set to. Say the format yourself: `date.ToString(\"yyyy-MM-dd\")` (5.9). To see it at home, on a Mac or Linux: `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 dotnet test`.",
+      { h: "Tested before it was built" },
+      "`dotnet test --no-build` looks in `bin/Debug`, for it was not told otherwise. If you built with `-c Release`, every later step needs `-c Release` too.",
+      { h: "The file is not a workflow" },
+      txt("what a YAML reader says to three small slips", "a tab:            found character that cannot start any token\none space more:   did not find expected '-' indicator while parsing a block collection\na colon in text:  mapping values are not allowed in this context"),
+      { ul: [
+        "GitHub shows *Invalid workflow file* with a line number, and no steps at all. Rider marks it while you type.",
+        "Quote a text with a colon and a space in it: `- run: 'echo \"Done: all\"'`. Quote versions such as `\"1.10\"`: without quotes that is a number, and becomes 1.1."
+      ] },
+      { h: "Nothing runs" },
+      "Look at `on` first: this file says `push` to `main` only. A push to another branch starts nothing until there is a pull request. And check the folder's name, dot and all.",
+      { h: "A password in the file" },
+      { ul: [
+        "The file is as public as the repository. Put a key under **Settings → Secrets and variables → Actions**, and write `${{ secrets.NUGET_KEY }}`.",
+        "GitHub blanks the value out in the log. It cannot blank out what you cut in two or turn round, so never print one.",
+        "A pull request from a **fork** gets no secrets. Good: otherwise anybody could write a step that posts them."
+      ] },
+      { h: "Red, press again, green" },
+      "**Re-run failed jobs** is for a network that hiccuped. If a test goes red and green by itself, it is broken, and soon nobody believes the red one. D5.8 is about such tests.",
+      page("Choosing"),
+      { table: { head: ["Situation", "Do"], rows: [
+        ["your first project on GitHub", "the file above, as it is"],
+        ["a library for others", "add the matrix"],
+        ["it takes over ten minutes", "split it into two jobs, which run side by side"],
+        ["it needs a key", "a secret, and `permissions` as small as can be"],
+        ["you keep forgetting to format", "it is in the file already; run it at home before the push"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** B.2 the four commands; D6.5 the pull request it reports to; D6.6 `-c Release` and warnings as errors; D6.7 `--verify-no-changes`.",
+        "**Next:** D6.9 packs a library, and can do it here. The project asks for a green run.",
+        "**Elsewhere:** GitLab, Azure DevOps and others have the same idea, with other names for the keys. D5.6's API tests run in such a job unchanged."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Add the file in the first week, while the project is small and green.",
+        "Keep `main` green. When it is red, mending it comes before new work.",
+        "The file only calls commands that you can also run at home. A clever workflow can only be mended by pushing, again and again.",
+        "Look now and then at the versions of your actions. A file `.github/dependabot.yml` can make GitHub send you a pull request for a new one."
+      ] },
+      page("Practise"),
+      { ul: [
+        "**First green.** Put the file into a repository of yours, on a branch, and open a pull request. Find the four commands in the log.",
+        "**First red.** On the same branch, add an extra space before a `(` and push. Which step fails? Mend it with `dotnet format`.",
+        "**Forget a file.** Write a class in a new file, use it, commit only the use. Find it with `git clone .`, before GitHub does."
+      ] },
+      page("Quick reference"),
+      yml("the smallest useful ci.yml", "name: ci\non:\n  push:\n    branches: [main]\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-dotnet@v6\n        with:\n          dotnet-version: 10.0.x\n      - run: dotnet build -c Release\n      - run: dotnet test --no-build -c Release"),
+      { ul: [
+        "It lies in `.github/workflows/`. Spaces, never tabs.",
+        "Exit code 0 goes on; anything else is red, and the rest is skipped.",
+        "Red? First red step, first error, fresh clone."
+      ] },
+      { table: { head: ["You see", "Think of"], rows: [
+        ["`CS0103`, `CS0246`, only there", "a file that was never added"],
+        ["`FileNotFoundException`, only there", "capitals, or `\\` in a path"],
+        ["a date or a decimal comma differs", "country settings"],
+        ["Invalid workflow file", "a tab, an indent, a colon"],
+        ["Process completed with exit code 2", "`dotnet format`: run it, commit"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`string[] systems = ["ubuntu-latest", "windows-latest"];
+string[] versions = ["9.0.x", "10.0.x"];
+
+int jobs = 0;
+foreach (string os in systems)
+    foreach (string dotnet in versions)
+    {
+        if (os == "windows-latest" && dotnet == "9.0.x") continue;     // an exclude in the matrix
+        jobs++;
+        Console.WriteLine($"test ({os}, {dotnet})");
+    }
+Console.WriteLine(jobs);`, why: "A matrix with two lists makes a job for each pair, two times two. One pair is excluded, so three machines start.", concepts: ["ci-workflow"] },
+        { id: "p2", src: C`List<string> log =
+[
+    "Restored src/QuizNight/QuizNight.csproj",
+    "Program.cs(9,19): error CS0103: The name 'Ties' does not exist in the current context",
+    "Program.cs(12,5): error CS1061: 'object' does not contain a definition for 'Count'",
+    "Build FAILED.",
+    "Error: Process completed with exit code 1."
+];
+
+foreach (string line in log)
+{
+    int at = line.IndexOf("error CS");
+    if (at < 0) continue;
+    Console.WriteLine(line.Substring(at + 6, 6));
+    break;
+}`, why: "The first error is the one to read; the second may be only its echo. The last line of the log says that it failed and never why.", concepts: ["ci-failures"] }
+      ],
+      fill: [
+        { id: "f1", q: "Which files does the program need that a fresh clone will not have? Fill the gap.", src: C`List<string> committed = ["Program.cs", "Scores.cs", "teams.txt"];
+List<string> needed = ["Program.cs", "Ties.cs", "Scores.cs", "Teams.txt"];
+
+foreach (string file in needed)
+    if (@@) Console.WriteLine($"missing: {file}");`, answer: "!committed.Contains(file)", out: "missing: Ties.cs\nmissing: Teams.txt", why: "Contains compares letter by letter, capitals included, as Linux does. teams.txt is there and Teams.txt is not.", concepts: ["ci-failures"] }
+      ]
+    },
+    flashcards: [
+      ["What is continuous integration (CI)?", "A machine gets the code after every push, builds it, tests it and reports whether it is good."],
+      ["Where does a GitHub Actions workflow file live?", "In the repository, in the folder .github/workflows, as a .yml file."],
+      ["In a workflow file, how do uses and run differ?", "uses runs an action somebody wrote, with a version after @. run runs a command, as in your terminal."],
+      ["How does a CI job know that a command failed?", "By its exit code: 0 is good, anything else is bad and ends the job."],
+      ["Why does a build pass on your machine and fail in CI?", "The clean machine has only what is committed. Think of a file never added, capitals in a name, or country settings."],
+      ["A CI run is red. What do you read first?", "The first error in the first red step. The later ones are often its echo."],
+      ["How do you try, at home, what a clean machine sees?", "git clone . into a new folder, and run the same commands there."],
+      ["What does a matrix do in a workflow?", "Runs the same job once for each value, such as each operating system."],
+      ["Where does a key go that a workflow needs?", "Into the repository's secrets. The file says ${{ secrets.NAME }}, and never the key itself."]
+    ],
+    quiz: [
+      { q: "`dotnet build` passes on your machine. In CI it says `CS0246`: a class of yours cannot be found. What is most likely?", opts: ["the machine has an older .NET", "the class's file was never committed", "the class must be made `public`", "CI builds the projects in another order"], ans: 1, why: "The clean machine has only the repository. Run git status, or git clone . and build there." },
+      { q: "The job has the steps restore, build, format, test. Format ends with exit code 2. What happens to test?", opts: ["it is skipped, and the job is red", "it runs, and the job is red", "it runs, and decides the colour", "it waits for you to press a button"], ans: 0, why: "The first exit code that is not 0 ends the job, and later steps are skipped." },
+      { q: "You push to the branch `ties`, and no run starts. The file says `push: branches: [main]` and `pull_request:`. What now?", opts: ["rename the file to `ties.yml`", "push the same commit once more", "open a pull request for `ties`", "add `ties` to `permissions`"], ans: 2, why: "A push starts a run for main only; other branches are checked once there is a pull request." },
+      { q: "A stranger's pull request from a fork needs your `secrets.NUGET_KEY` to pass. It is empty there. Why?", opts: ["the key has run out", "GitHub had to blank it in the log", "the workflow has a slip in the name", "forks get no secrets, so none can be stolen"], ans: 3, why: "Anybody can change the workflow in a fork, so a secret there would be a secret for everyone." },
+      { q: "`dotnet build -c Release` is followed by `dotnet test --no-build`. The test step fails: a file is missing. Why?", opts: ["the test step looks for a Debug build", "tests cannot run on a Release build", "`--no-build` also deletes the last build", "the restore step was left out"], ans: 0, why: "Without -c the command means Debug, and nobody built that. Give every step the same configuration." }
+    ]
+  });
+
+  K.add({ cards: {
+    "d6b-workflow": { title: "Write the workflow", lesson: "D6.8", concepts: ["ci-workflow"], kind: "command",
+      vary: function (r) {
+        var os = pick(r, [["Linux", "ubuntu"], ["Windows", "windows"], ["macOS", "macos"]]), n = pick(r, ["NUGET_KEY", "MAIL_KEY", "API_KEY"]);
+        var q = pick(r, [
+          ["Write the workflow line that picks GitHub's newest " + os[0] + " machine for a job.", "runs-on: " + os[1] + "-latest", ["^runs-on: ?\\[?" + os[1] + "-latest\\]?$"]],
+          ["Write the step that puts your repository's code on the machine. (Version 7 of the action.)", "- uses: actions/checkout@v7", ["^(- )?uses: ?[\"']?actions/checkout@v7[\"']?$"]],
+          ["Write the step that runs the tests of a Release build that an earlier step has made.", "- run: dotnet test --no-build -c Release", ["^(- )?run: ?dotnet test --no-build (-c|--configuration) Release$", "^(- )?run: ?dotnet test (-c|--configuration) Release --no-build$"]],
+          ["In which folder of the repository do workflow files live?", ".github/workflows", ["^/?\\.github/workflows/?$"]],
+          ["Write the expression that stands for the secret " + n + " in a workflow.", "${{ secrets." + n + " }}", ["^\\$\\{\\{ ?secrets\\." + n + " ?\\}\\}$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(n).join("X").split(" " + os[0]).join("")), params: [os[0], n], answer: q[1], accept: q[2], hint: "runs-on · uses: owner/action@version · run: command · ${{ secrets.NAME }} · a folder that begins with a dot." };
+      } },
+    "d6b-red": { title: "Why is it red?", lesson: "D6.8", concepts: ["ci-failures"], kind: "command",
+      vary: function (r) {
+        var d = pick(r, ["../fresh", "../check", "../again"]), f = pick(r, ["Ties.cs", "Joker.cs", "Board.cs"]);
+        var q = pick(r, [
+          ["See what a clean machine sees: copy the committed state of this repository into the folder " + d + ". Type the command.", "git clone . " + d, ["^git clone \\.?/?\\.? ?" + d.replace(/\./g, "\\.") + "/?$"]],
+          ["The run says that a class is unknown, and the class is in " + f + ". Type the command that adds the forgotten file.", "git add " + f, ["^git add (\\./)?" + f.replace(".", "\\.") + "$"]],
+          ["In which exit code does a command end when all went well?", "0", ["^(0|zero)$"]],
+          ["The format step is red, with exit code 2. Type the command that mends the files at home.", "dotnet format", ["^dotnet format$"]],
+          ["Git has the file as teams.txt, and the program asks for Teams.txt. Type the command that renames the file as the program spells it.", "git mv teams.txt Teams.txt", ["^git mv teams\\.txt Teams\\.txt$"]]
+        ]);
+        return { prompt: q[0], label: short(q[0].split(d).join("a new one").split(f).join("a file")), params: [d, f], answer: q[1], accept: q[2], hint: "clone . somewhere · git add · git mv · dotnet format; good is a number too." };
+      } }
+  } });
 
 })();
