@@ -904,7 +904,7 @@ static string Shrink(string bad, Func<string, bool> holds)
         string next = bad.Remove(i, 1);
         if (!holds(next)) return Shrink(next, holds);
     }
-    return bad;     // every smaller text is fine
+    return bad;     // no text one letter shorter fails
 }` + RUNS),
       { ul: [
         "**Ten** letters the same, and nothing else. The answer is now plain: ten needs two digits, and `Decode` reads one.",
@@ -1048,7 +1048,7 @@ static string Hunt(Gen gen, bool edges)
     }
     return "ok (500 tests)";
 }` + GEN),
-      { ul: [ "`a + b` overflows and wraps round to a negative number (1.7). `a + (b - a) / 2` does not." ] },
+      { ul: [ "`a + b` overflows and wraps round to a negative number (1.7). For numbers from 0 up, `a + (b - a) / 2` does not." ] },
       { h: "In a real project" },
       cs("the property as a [Fact]: Gen, Holds and Shrink sit in the test project", C`[Fact]
 public void Decode_undoes_encode()
@@ -1064,7 +1064,7 @@ public void Decode_undoes_encode()
       txt("dotnet test says how to get it back, and the smallest text that fails", `  Failed RunsTests.Decode_undoes_encode [5 ms]
   Error Message:
    seed 1, test 29: "bbbbbbbbbb"`),
-      { ul: [ "Libraries such as **FsCheck** and **CsCheck** bring generators for most types and a shrinker, so you write only the property. What they do is what you see here." ] },
+      { ul: [ "Libraries such as **FsCheck** and **CsCheck** bring generators for most types and a shrinker, so you write only the property. The ideas are the ones you see here." ] },
       page("Under the hood"),
       { h: "How a shrinker chooses what to try" },
       run("path", "a number: try 0, then half, then one less", C`int bad = 7345;
@@ -1112,7 +1112,7 @@ static string Shrink(List<int> bad, Func<List<int>, bool> holds, int size)
 }`),
       { ul: [
         "Both end at the two items that matter. Pieces that halve each time get there with far fewer tries.",
-        "A shrinker only ever keeps an input that **still fails**, so its answer is always a real counterexample. It may not be the smallest one in the world: it is one that no single step makes smaller."
+        "A shrinker only ever keeps an input that **still fails**, so its answer is always a real counterexample. It may not be the smallest one in the world: it is where the shrinker's own steps ran out."
       ] },
       page("Pitfalls"),
       { h: "uint is not int — CS0266" },
@@ -1304,7 +1304,7 @@ static List<int> Shrink(List<int> bad, Func<List<int>, bool> holds)
 `,
       examples: [{ stdin: "small\n3 48 7 12", out: "10" }, { stdin: "short\n5 6", out: "holds" }],
       hidden: [{ stdin: "short\n9 -8 7 60 5", out: "0 0 0" }, { stdin: "positive\n4 -77 12 -3", out: "-1" }, { stdin: "both\n1 90 2 -65 30", out: "-4 7" }, { stdin: "both\n60 -9", out: "7 -4" }, { stdin: "small\n1000003", out: "10" }],
-      rules: [uses(/RemoveAt|\.Where\s*\(|\.Take\s*\(|\.Skip\s*\(|\[\s*\.\./, "Try the list without one of its items.", "drop"), uses(/\/\s*2|\/=\s*2/, "Try an item divided by 2 before single steps.", "half"), uses(/Shrink\s*\([\s\S]*holds\s*\(/, "Ask holds about every smaller list.", "ask")],
+      rules: [uses(/\/\s*2|\/=\s*2/, "Try an item divided by 2 before single steps.", "half"), uses(/Shrink\s*\([\s\S]*holds\s*\(/, "Ask holds about every smaller list.", "ask")],
       hints: ["An iterator Smaller(xs) that yields every smaller list keeps this tidy. Copy the list each time: var next = new List<int>(xs);", "A step nearer 0 is x - Math.Sign(x). Half of an item is x / 2, which goes towards 0 for negatives too. Skip an item that is already 0.", "Shrink: foreach (var next in Smaller(bad)) if (!holds(next)) return Shrink(next, holds); and after the loop, return bad."],
       answer: C`string name = Console.ReadLine() ?? "";
 var start = (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
@@ -1336,6 +1336,10 @@ static IEnumerable<List<int>> Smaller(List<int> xs)
     {
         if (xs[i] == 0) continue;
         yield return With(xs, i, xs[i] / 2);
+    }
+    for (int i = 0; i < xs.Count; i++)
+    {
+        if (xs[i] == 0) continue;
         yield return With(xs, i, xs[i] - Math.Sign(xs[i]));
     }
 }
@@ -1379,12 +1383,14 @@ static class Sorts
             "size" => xs.OrderBy(Math.Abs).ToList(),
             "swap" => right.Select((x, i) => i > 0 && i == right.Count - 1 ? right[i - 1] : x).ToList(),
             "fill" => xs.Distinct().Order().Concat(Enumerable.Repeat(99, xs.Count - xs.Distinct().Count())).ToList(),
+            "double" => right.Select((x, i) => i > 0 && i < right.Count - 1 && right[i - 1] == x ? right[i + 1] : x).ToList(),
+            "level" => right.Count < 2 || right[^1] - right[0] < 2 ? right : right.Select((x, i) => i == 0 ? x + 1 : i == right.Count - 1 ? x - 1 : x).Order().ToList(),
             _ => right
         };
     }
 }` + GEN,
       examples: [{ stdin: "right nothing", out: "right: ok\nnothing: broken" }],
-      hidden: [{ stdin: "backwards once right", out: "backwards: broken\nonce: broken\nright: ok" }, { stdin: "zeros size", out: "zeros: broken\nsize: broken" }, { stdin: "swap fill right", out: "swap: broken\nfill: broken\nright: ok" }],
+      hidden: [{ stdin: "backwards once right", out: "backwards: broken\nonce: broken\nright: ok" }, { stdin: "zeros size", out: "zeros: broken\nsize: broken" }, { stdin: "swap fill right", out: "swap: broken\nfill: broken\nright: ok" }, { stdin: "double level right", out: "double: broken\nlevel: broken\nright: ok" }],
       rules: [{ id: "nosort", test: function (s) { var m = /static bool Holds[\s\S]*?static class Sorts/.exec(s); return !m || !/\.Order|\.Sort\s*\(|SortedSet|SortedDictionary/.test(m[0]); }, msg: "No sorting in Holds: check that it is in order, and that it holds the same items." }],
       hints: ["Two parts: after is in order, and after has the same items as before.", "In order: no item is bigger than the next. Look at after[i - 1] and after[i] for i from 1.", "Same items: the same Count, and for each x in before, before.Count(y => y == x) equals after.Count(y => y == x)."],
       answer: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -1421,6 +1427,8 @@ static class Sorts
             "size" => xs.OrderBy(Math.Abs).ToList(),
             "swap" => right.Select((x, i) => i > 0 && i == right.Count - 1 ? right[i - 1] : x).ToList(),
             "fill" => xs.Distinct().Order().Concat(Enumerable.Repeat(99, xs.Count - xs.Distinct().Count())).ToList(),
+            "double" => right.Select((x, i) => i > 0 && i < right.Count - 1 && right[i - 1] == x ? right[i + 1] : x).ToList(),
+            "level" => right.Count < 2 || right[^1] - right[0] < 2 ? right : right.Select((x, i) => i == 0 ? x + 1 : i == right.Count - 1 ? x - 1 : x).Order().ToList(),
             _ => right
         };
     }
