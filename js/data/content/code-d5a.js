@@ -519,7 +519,7 @@ static class Pairs
 }`,
       examples: [{ stdin: "right swap", out: "right: agree\nswap: disagree" }],
       hidden: [{ stdin: "pounds refund right", out: "pounds: disagree\nrefund: disagree\nright: agree" }, { stdin: "comma bar", out: "comma: disagree\nbar: disagree" }, { stdin: "lower blank swap right", out: "lower: disagree\nblank: disagree\nswap: disagree\nright: agree" }],
-      rules: [uses(/read\s*\(\s*write\s*\(|write\s*\([\s\S]*read\s*\(/, "Send each sale there and back: read(write(sale)).", "trip"), uses(/new\s+Sale\s*\([\s\S]*new\s*(Sale)?\s*\([\s\S]*static class Pairs/, "Try several different sales.", "several")],
+      rules: [uses(/read\s*\(\s*write\s*\(|write\s*\([\s\S]*read\s*\(/, "Send each sale there and back: read(write(sale)).", "trip")],
       hints: ["Put several sales in an array, and answer true only if every one comes back equal: sales.All(s => read(write(s)) == s).", "For each part of a sale, ask which value would strain it. A price that is not whole pounds? A price below zero? A count that differs from the price?", "Names to try: one with a capital letter, one with a comma, one with a | in it, and the empty name."],
       answer: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
 {
@@ -841,6 +841,16 @@ static string Decode(string code)
         s += new string(code[i + 1], code[i] - '0');
     return s;
 }`;
+  var HUNT = { fig: { w: 560, h: 150, items: [
+    { node: "G", at: [60, 40], t: "generator", shape: "box", w: 100, h: 40, c: "accent3" },
+    { node: "P", at: [240, 40], t: "property holds?", shape: "box", w: 128, h: 40, c: "accent2" },
+    { node: "S", at: [430, 40], t: "shrink", shape: "box", w: 90, h: 40, c: "accent2" },
+    { node: "E", at: [430, 125], t: "smallest failure", shape: "round", w: 140, h: 38, c: "danger" },
+    { edge: ["G", "P"], dir: true, label: "input" },
+    { edge: ["P", "G"], dir: true, bend: 46, label: "yes: next", loff: 14 },
+    { edge: ["P", "S"], dir: true, label: "no" },
+    { edge: ["S", "E"], dir: true }
+  ], cap: "Generate and check until an input breaks the rule. Then make that input smaller." } };
   K.add({ concepts: {
     "properties": { name: "Properties", lesson: "D5.2", about: "a rule that is true for every input, checked on hundreds of generated ones" },
     "property-shapes": { name: "Where properties come from", lesson: "D5.2", about: "there and back, nothing lost, twice is once, a slow twin, a known change" },
@@ -867,6 +877,7 @@ static void Test(string s) => Console.WriteLine($"{(Decode(Encode(s)) == s ? "ok
       ] },
       page("Core idea"),
       { callout: { t: "def", h: "Property-based testing", body: ["A **property** is a rule that is true for every input. A **generator** makes hundreds of inputs. The test checks the rule on each one, and **shrinks** the first input that breaks it to the smallest that still does."] } },
+      HUNT,
       run("found", "500 texts of a and b: the rule breaks", C`var gen = new Gen(1);
 for (int test = 1; test <= 500; test++)
 {
@@ -1532,6 +1543,639 @@ static class Searches
         return { prompt: "The rule breaks for " + (even ? "even numbers from " : "every number from ") + edge + " up. What does this print?", label: even ? "a rule that only even numbers break" : "a plain limit", params: [],
           src: "Func<int, bool> holds = n => n < " + edge + (even ? " || n % 2 != 0" : "") + ";\nint bad = " + (even ? start + (start % 2) : start) + ";\nwhile (true)\n{\n    Console.Write(bad + \" \");\n    if (!holds(bad / 2)) bad /= 2;\n    else if (!holds(bad - 1)) bad--;\n    else break;\n}\nConsole.WriteLine(\"end\");",
           hint: "Try half first. Move there only if the rule is broken for it. Otherwise try one less. When neither breaks the rule, it stops." };
+      } }
+  } });
+
+  /* ================================================================
+     D5.3 Coverage, and what it misses
+     ================================================================ */
+  /* two ifs in a row: the mixture nobody tried */
+  var WAYS = { fig: { w: 560, h: 170, items: [
+    { node: "A", at: [40, 60], t: "fee = 0", shape: "box", w: 74, h: 34, c: "muted" },
+    { node: "D", at: [160, 60], t: "days > 7", shape: "diamond", w: 108, h: 56, c: "accent2" },
+    { node: "F", at: [270, 130], t: "fee = 500", shape: "box", w: 86, h: 34, c: "muted" },
+    { node: "M", at: [370, 60], t: "member", shape: "diamond", w: 100, h: 56, c: "accent2" },
+    { node: "G", at: [470, 130], t: "fee -= 100", shape: "box", w: 92, h: 34, c: "muted" },
+    { node: "R", at: [525, 60], t: "return", shape: "box", w: 66, h: 34, c: "muted" },
+    { edge: ["A", "D"], dir: true, c: "danger" },
+    { edge: ["D", "F"], dir: true, label: "true" },
+    { edge: ["F", "M"], dir: true },
+    { edge: ["D", "M"], dir: true, label: "false", c: "danger" },
+    { edge: ["M", "G"], dir: true, label: "true", c: "danger" },
+    { edge: ["M", "R"], dir: true, label: "false" },
+    { edge: ["G", "R"], dir: true, c: "danger" }
+  ], cap: "Hiding place 4. One test took true, true and another false, false: every arrow is covered. The red way through gives -100, and no test went that way." } };
+  K.add({ concepts: {
+    "line-coverage": { name: "Line coverage", lesson: "D5.3", about: "which lines ran while the tests ran, counted by a mark on every line" },
+    "branch-coverage": { name: "Branch coverage", lesson: "D5.3", about: "did each condition come out true, and also false?" },
+    "coverage-blind": { name: "Bugs under full coverage", lesson: "D5.3", about: "no check, a missing line, a value, a mixture: four ways to hide at 100%" },
+    "coverage-report": { name: "Reading a coverage report", lesson: "D5.3", about: "the list of lines nothing ran, and which of them matter" }
+  } });
+  lesson("D5.3", {
+    aqa: "4.13.1.4",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "You have forty green tests. Which parts of the program did they never touch?",
+        "You cannot see it by reading. The computer can: let it mark every line as it runs, then list the lines with no mark. That is **coverage**.",
+        "It is a good way to find what is **not** tested. It is a poor way to prove that something **is**. This lesson shows both."
+      ] },
+      run("unseen", "every check is green, and one line has never run", C`Console.WriteLine(Late(3, false) == 0 ? "ok" : "FAIL");
+Console.WriteLine(Late(10, false) == 500 ? "ok" : "FAIL");
+
+// a member should pay 400
+static int Late(int days, bool member)
+{
+    if (days <= 7) return 0;
+    if (member) return 40;
+    return 500;
+}`),
+      { ul: [ "The member's line is wrong by a factor of ten. No test goes there, so no test can say so." ] },
+      page("Core idea"),
+      { callout: { t: "def", h: "Coverage", body: ["The share of the code that ran while the tests ran. **Line coverage** counts lines. **Branch coverage** counts the ways out of each condition: true and false."] } },
+      run("counter", "a line counter, with the marks put in by hand", C`string[] code =
+{
+    "if (days <= 7)",
+    "    return 0;",
+    "if (member)",
+    "    return 400;",
+    "return 500;"
+};
+int[] hits = new int[code.Length + 1];
+
+Late(3, false);
+Late(10, false);
+
+for (int n = 1; n <= code.Length; n++)
+    Console.WriteLine($"{(hits[n] == 0 ? "MISSED" : hits[n] + "x"),-7}{n}  {code[n - 1]}");
+int ran = hits.Skip(1).Count(h => h > 0);
+Console.WriteLine($"line coverage {ran} of {code.Length}: {100 * ran / code.Length}%");
+
+void Hit(int line) => hits[line]++;
+
+int Late(int days, bool member)
+{
+    Hit(1);
+    if (days <= 7)
+    {
+        Hit(2);
+        return 0;
+    }
+    Hit(3);
+    if (member)
+    {
+        Hit(4);
+        return 400;
+    }
+    Hit(5);
+    return 500;
+}`),
+      { ul: [
+        "`Hit(4)` never ran, so line 4 is **missed**. That is the useful part of the report: a place to look, and a test to write.",
+        "`80%` alone tells you nothing you can act on.",
+        "A real tool puts the marks in for you. Your own code stays clean."
+      ] },
+      page("Rules"),
+      { table: { head: ["The report says", "It means", "It does not mean"], rows: [
+        ["a line is missed", "no test ran it: a bug there is invisible", "the line is wrong"],
+        ["a line is covered", "a test ran it at least once", "anything checked its result"],
+        ["100% of lines", "every line ran", "every case was tried"],
+        ["100% of branches", "each condition was true once and false once", "every **mixture** was tried"]
+      ] } },
+      run("onelesson", "one test, every line, half the branches", C`var seen = new HashSet<(int Condition, bool Outcome)>();
+var lines = new HashSet<int>();
+
+Console.WriteLine(Late(10, true) == 400 ? "ok" : "FAIL");
+Console.WriteLine($"lines {lines.Count} of 5, branches {seen.Count} of 4");
+foreach (int c in new[] { 1, 2 })
+    foreach (bool outcome in new[] { true, false })
+        if (!seen.Contains((c, outcome))) Console.WriteLine($"condition {c} was never {outcome}");
+
+bool Branch(int condition, bool outcome) { seen.Add((condition, outcome)); return outcome; }
+
+int Late(int days, bool member)
+{
+    lines.Add(1); int fee = 0;
+    lines.Add(2); if (Branch(1, days > 7)) { lines.Add(3); fee = 500; }
+    lines.Add(4); if (Branch(2, member)) fee -= 100;
+    lines.Add(5); return fee;
+}`),
+      { ul: [
+        "An `if` with no `else` has two ways out and only one body. One test through the body covers every **line**. The way round it is a branch nobody tried.",
+        "So read **branch** coverage when your tool has it. It asks for at least two tests per condition.",
+        "Loops, `?:`, `??`, `&&`, `||` and each arm of a `switch` make branches as well."
+      ] },
+      page("Variations"),
+      { h: "Full coverage, four hiding places" },
+      run("hide", "every method below is fully covered by its test, and wrong", C`// 1. the test runs the line and checks nothing
+Total(new[] { 2, 3 });
+Console.WriteLine($"1. the test passes; Total of 2 and 3 is {Total(new[] { 2, 3 })}");
+
+// 2. the missing line: a rule nobody wrote has no line to miss
+Console.WriteLine($"2. {Ticket(12)} and {Ticket(30)} are tested; under-fives should be free: {Ticket(3)}");
+
+// 3. the line is right for the value tried, and wrong for another
+Console.WriteLine($"3. Middle(2, 8) is {Middle(2, 8)}; at the top of int: {Middle(int.MaxValue, int.MaxValue)}");
+
+// 4. each branch was taken, but not this mixture
+Console.WriteLine($"4. {Late(10, true)} and {Late(3, false)} are tested; a member on time pays {Late(3, true)}");
+
+static int Total(int[] xs) { int sum = 1; foreach (int x in xs) sum += x; return sum; }
+static int Ticket(int age) => age < 16 ? 500 : 900;
+static int Middle(int a, int b) => (a + b) / 2;
+static int Late(int days, bool member)
+{
+    int fee = 0;
+    if (days > 7) fee = 500;
+    if (member) fee -= 100;
+    return fee;
+}`),
+      WAYS,
+      { ul: [
+        "**No check.** Coverage counts what ran, not what was looked at.",
+        "**A missing line.** No tool can mark a line that is not there. Only the specification tells you about it.",
+        "**A value.** One number went through the line. The bad one did not.",
+        "**A mixture.** Both conditions went both ways, in two tests. The bad pair was never together."
+      ] },
+      { h: "Mixtures grow fast" },
+      run("paths", "ways out of each if, and ways through all of them", C`foreach (int ifs in new[] { 1, 2, 3, 5, 10, 20 })
+    Console.WriteLine($"{ifs,2} ifs in a row: {2 * ifs,2} branches, {1 << ifs,7} paths");`),
+      { ul: [
+        "Two well-chosen tests can cover every branch of ten `if`s. There are 1,024 ways through them.",
+        "Nobody tests every path. Test the mixtures where two conditions touch the **same thing**, like `fee` above. Better still, split the method so they do not meet (10.8)."
+      ] },
+      { h: "Inside a condition: && and || stop early" },
+      run("inside", "true once and false once, and one half was never the reason", C`var asked = new List<string>();
+
+Console.WriteLine($"{Free(4, false)}, {Free(30, false)}");
+Console.WriteLine(string.Join(", ", asked));
+
+bool Free(int age, bool helper) => Ask("age", age < 5) || Ask("helper", helper);
+bool Ask(string what, bool answer) { asked.Add($"{what}: {answer}"); return answer; }`),
+      { ul: [
+        "The whole condition came out both ways: branch coverage may look complete. Nobody ever got in **because they help**.",
+        "`||` skips its right side when the left is true (2.3). For a condition with two parts, write a test in which **each part decides**."
+      ] },
+      { h: "Which test brought what?" },
+      run("add", "coverage of all the tests is the union of each", C`var tests = new Dictionary<string, int[]>
+{
+    ["free under a week"] = new[] { 1, 2 },
+    ["full price"] = new[] { 1, 3, 5 },
+    ["full price again"] = new[] { 1, 3, 5 },
+    ["a member"] = new[] { 1, 3, 4 }
+};
+var covered = new HashSet<int>();
+foreach (var (name, lines) in tests)
+{
+    int before = covered.Count;
+    covered.UnionWith(lines);
+    Console.WriteLine($"{name}: +{covered.Count - before}, now {covered.Count} of 5");
+}`),
+      { ul: [
+        "*Full price again* adds nothing here. That does **not** make it useless: it may hold the boundary, 8 days against 40.",
+        "Never delete a test because it adds no coverage."
+      ] },
+      { h: "The real tool: coverlet" },
+      cs("the code, and its only test", C`public static class Fees
+{
+    public static int Late(int days, bool member)
+    {
+        if (days <= 7) return 0;                  // line 7
+        return member ? 400 : 500;                // line 8
+    }
+
+    public static string Label(int pence) =>
+        pence == 0 ? "free" : $"{pence}p";        // line 12
+}
+
+public class FeesTests
+{
+    [Fact]
+    public void A_member_ten_days_late_pays_four_pounds() =>
+        Assert.Equal(400, Fees.Late(10, member: true));
+}`),
+      txt("the xUnit template brings coverlet; its report is an XML file (shortened)", `$ dotnet test --collect:"XPlat Code Coverage"
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 3 ms - Cinema.Tests.dll (net10.0)
+
+Attachments:
+  tests/Cinema.Tests/TestResults/…/coverage.cobertura.xml
+
+<coverage line-rate="0.8" branch-rate="0.3333" lines-covered="4" lines-valid="5" branches-covered="2" branches-valid="6">
+  <line number="6" hits="1" branch="False" />
+  <line number="7" hits="1" branch="True" condition-coverage="50% (1/2)" />
+  <line number="8" hits="1" branch="True" condition-coverage="50% (1/2)" />
+  <line number="9" hits="1" branch="False" />
+  <line number="12" hits="0" branch="True" condition-coverage="0% (0/2)" />`),
+      { ul: [
+        "`line-rate` is a share: 4 of 5 lines, 0.8. The braces of the method count as lines 6 and 9. `branch-rate` is 2 of 6.",
+        "Lines 7 and 8 **ran**, so line coverage is content. Branch coverage says half of each is missing: no test under a week, none for a non-member.",
+        "`hits=\"0\"` on line 12: nobody tests `Label`. An IDE's coverage window shows the same thing as coloured marks beside the code.",
+        "Tools differ in how they count. For the version with two `if`s and no `else`, coverlet 6.0.4 gave 100% of branches after **one** test that never skipped either body. Trust the list of missed lines more than the figure."
+      ] },
+      page("Under the hood"),
+      { ul: [ "A coverage tool works on a **copy** of your program. It puts a mark before each statement, runs the tests, and adds up the marks. coverlet does this to the built assembly; here it is done to the text." ] },
+      run("probe", "put the marks in by program", C`string[] source =
+{
+    "int fee = 0;",
+    "if (days > 7)",
+    "{",
+    "    fee = 500;",
+    "}",
+    "return fee;"
+};
+int n = 0;
+foreach (string line in source)
+{
+    string code = line.TrimStart();
+    string indent = line[..(line.Length - code.Length)];
+    bool statement = code is not ("{" or "}");
+    Console.WriteLine(statement ? $"{indent}Hit({++n}); {code}" : line);
+}
+Console.WriteLine($"// {n} places to cover");`),
+      { ul: [
+        "Braces have no mark here; coverlet did count two. What counts as **a line** is the tool's choice, so two tools can give two figures for the same tests.",
+        "The marks cost time. Collect coverage when you want the report, not on every run."
+      ] },
+      page("Pitfalls"),
+      { h: "The compiler checks paths too — CS0161" },
+      run("pit-paths", "one way through returns nothing", C`Console.WriteLine(Fee(3, true));
+
+static int Fee(int days, bool member)
+{
+    if (days > 7) return 500;
+    if (member) return 0;
+}`),
+      "*'Fee(int, bool)': not all code paths return a value.* The compiler proves that every path returns **something**. That is all it proves: whether each path is right, or was ever tried, is your tests' job.",
+      { h: "Covered, and it still throws — DivideByZeroException" },
+      run("pit-average", "one test covers every line of Average", C`Console.WriteLine(Average(new[] { 4, 6 }) == 5 ? "ok, and 100% covered" : "FAIL");
+Console.WriteLine(Average(Array.Empty<int>()));
+
+static int Average(int[] marks)
+{
+    int sum = 0;
+    foreach (int m in marks) sum += m;
+    return sum / marks.Length;
+}`),
+      "The empty array is a **value**, not a line. Ask of each covered line: which input would hurt it? D5.2's generator asks it for you.",
+      { h: "Tests written for the number" },
+      run("pit-visit", "it visits everything, so the figure is 100%", C`Console.WriteLine(Runs(() => { Late(1, false); Late(9, true); Late(9, false); }) ? "ok" : "FAIL");
+Console.WriteLine($"a member pays {Late(9, true)}, and should pay 400");
+
+static bool Runs(Action test)
+{
+    try { test(); return true; }
+    catch (Exception) { return false; }
+}
+
+static int Late(int days, bool member)
+{
+    if (days <= 7) return 0;
+    return member ? 40 : 500;
+}`),
+      "All a test like this can notice is a crash. If a rule says *90% or the build fails*, somebody will write these. Now the figure is high **and** says nothing.",
+      { h: "Squeezing code to please the counter" },
+      run("pit-squeeze", "the same logic on three lines and on one", C`var three = new HashSet<int>();
+var one = new HashSet<int>();
+A(10);
+B(10);
+Console.WriteLine($"on three lines: {three.Count} of 3");
+Console.WriteLine($"on one line:    {one.Count} of 1");
+
+int A(int days)
+{
+    three.Add(1); if (days <= 7)
+    { three.Add(2); return 0; }
+    three.Add(3); return 500;
+}
+int B(int days) { one.Add(1); return days <= 7 ? 0 : 500; }`),
+      "Nothing is better tested. Line coverage depends on where you press Enter; branch coverage does not.",
+      { h: "Reading the total, not the gaps" },
+      "*95% covered* sounds safe. If the other 5% is the code that gives money back, it is not. Open the report, read the missed lines, and ask of each: what would a bug here cost?",
+      page("Choosing"),
+      { table: { head: ["You want to know", "Look at"], rows: [
+        ["what did nobody test?", "missed lines and missed branches"],
+        ["did my new code get tests?", "coverage of the lines you **changed**"],
+        ["do the tests notice a wrong answer?", "mutation testing (D5.4)"],
+        ["are there inputs I forgot?", "a property and a generator (D5.2)"]
+      ] } },
+      page("Connections"),
+      { ul: [
+        "**Back:** 10.10 one test for each path of old code; 2.3 `&&` and `||` stop early; D5.2 values you did not think of.",
+        "**Next:** D5.4 asks whether a covered line is really **checked**.",
+        "**AQA:** 4.13.1.4: normal, boundary and erroneous data say which **values** to try. Coverage says which **lines** they reached. You need both."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Write tests from the rules first. Then look at coverage, to find what you forgot.",
+        "For a missed line, either write a test with a real check, or delete the line if nothing can reach it.",
+        "If a team wants a number, let it be *no lower than last week*, not a target to hit."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *Read the hits*, *A branch counter* and *The bugs under 100%*." ] },
+      page("Quick reference"),
+      run("qr", "count lines and branches with two sets", C`var lines = new HashSet<int>();
+var ways = new HashSet<(int, bool)>();
+int Fee(int days)
+{
+    lines.Add(1); if (Way(1, days > 7)) { lines.Add(2); return 500; }
+    lines.Add(3); return 0;
+}
+bool Way(int id, bool outcome) { ways.Add((id, outcome)); return outcome; }
+
+Fee(10);
+Console.WriteLine($"{lines.Count} of 3 lines, {ways.Count} of 2 branches");
+Fee(1);
+Console.WriteLine($"{lines.Count} of 3 lines, {ways.Count} of 2 branches");`),
+      { ul: [
+        "Missed: surely untested. Covered: only visited.",
+        "Branches ask more than lines: each condition true **and** false.",
+        "At 100% a bug can still hide in: no check · a missing line · a value · a mixture.",
+        "`dotnet test --collect:\"XPlat Code Coverage\"` writes a Cobertura XML report."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0161", "a way through the method returns nothing", "Pitfalls"],
+        ["DivideByZeroException at 100%", "a value nobody tried", "Pitfalls"],
+        ["100% and a wrong answer", "the lines ran and nothing checked them", "Variations"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var lines = new HashSet<int>();
+Grade(75);
+Grade(20);
+Console.WriteLine($"{lines.Count} of 5");
+
+string Grade(int mark)
+{
+    lines.Add(1); if (mark >= 70)
+    { lines.Add(2); return "A"; }
+    lines.Add(3); if (mark >= 40)
+    { lines.Add(4); return "pass"; }
+    lines.Add(5); return "fail";
+}`, why: "75 runs lines 1 and 2. 20 runs 1, 3 and 5. Only line 4, a pass, is missed.", concepts: ["line-coverage"] },
+        { id: "p2", src: C`var ways = new HashSet<(int, bool)>();
+Fee(10, true);
+Fee(12, true);
+Console.WriteLine($"{ways.Count} of 4");
+Fee(1, false);
+Console.WriteLine($"{ways.Count} of 4");
+
+int Fee(int days, bool member)
+{
+    int fee = 0;
+    if (Way(1, days > 7)) fee = 500;
+    if (Way(2, member)) fee -= 100;
+    return fee;
+}
+bool Way(int id, bool outcome) { ways.Add((id, outcome)); return outcome; }`, why: "The first two tests take the same ways: both conditions true. The third makes both false, which completes the four.", concepts: ["branch-coverage"] },
+        { id: "p3", src: C`int[] hits = { 3, 3, 0, 1, 0, 0, 3 };
+for (int i = 0; i < hits.Length; i++)
+    if (hits[i] == 0) Console.Write($"{i + 1} ");
+Console.WriteLine($"{100 * hits.Count(h => h > 0) / hits.Length}%");`, why: "Lines 3, 5 and 6 have no hits. Four of seven lines ran: 400 / 7 is 57 in whole numbers.", concepts: ["coverage-report"] }
+      ],
+      fill: [
+        { id: "f1", q: "Fill the gap so the marks from both tests are added together.", src: C`var covered = new HashSet<int> { 1, 2, 5 };
+int[] second = { 1, 3, 5 };
+covered.@@(second);
+Console.WriteLine($"{covered.Count} of 6");`, out: "4 of 6", answer: "UnionWith", concepts: ["coverage-report"] },
+        { id: "f2", q: "One test covers every line of this method. Fill in an age that shows the bug anyway: a child of five pays, and only under-fives are free.", src: C`int age = @@;
+int wanted = age < 5 ? 0 : 400;
+Console.WriteLine(Ticket(age) == wanted ? "ok" : "caught");
+
+static int Ticket(int age) => age <= 5 ? 0 : 400;`, out: "caught", answer: "5", concepts: ["coverage-blind"] }
+      ],
+      bug: [
+        { id: "b1", q: "The counter must count each branch **outcome** once. After two tests with both outcomes it should print 2 of 2.", src: C`var ways = new HashSet<int>();
+Fee(10);
+Fee(2);
+Console.WriteLine($"{ways.Count} of 2");
+
+int Fee(int days) => Way(1, days > 7) ? 500 : 0;
+bool Way(int id, bool outcome) { ways.Add(id); return outcome; }`, out: "2 of 2", fixedText: "prints 2 of 2", why: "It keeps only the condition's number, so true and false look the same. Keep the pair: a HashSet<(int, bool)> with (id, outcome).", concepts: ["branch-coverage"] },
+        { id: "b2", q: "This test covers all of `Off` and always says ok, though `Off` is wrong: ten per cent off 200 is 180. Make it print FAIL while `Off` is wrong.", src: C`Console.WriteLine(Test() ? "ok" : "FAIL");
+
+static bool Test()
+{
+    int price = Off(200);
+    return true;
+}
+
+static int Off(int pence) => pence - 10;`, out: "FAIL", fixedText: "prints FAIL", why: "The test runs the line and never looks at the answer. It must compare: return Off(200) == 180.", concepts: ["coverage-blind"] }
+      ]
+    },
+    flashcards: [
+      ["What does line coverage measure?", "The share of lines that ran at least once while the tests ran."],
+      ["What does branch coverage ask of each condition?", "That it came out true in some test, and false in some test."],
+      ["A line is covered. What do you know?", "Only that a test ran it. Nothing says its result was checked."],
+      ["What is the most useful part of a coverage report?", "The list of missed lines: each is a place where a bug would go unseen."],
+      ["How can one test cover every line and half the branches?", "An if with no else: the test goes through the body, and nobody goes round it."],
+      ["Name four places a bug can hide at 100% coverage.", "In a line nothing checks, a line that was never written, a value not tried, or a mixture of branches not tried."],
+      ["Twenty ifs in a row: how many paths, roughly?", "About a million (2 to the power 20), but only 40 branches."],
+      ["Why test each side of `a || b` on its own?", "If a is true, b is never looked at. A test where only b is true proves that b works."],
+      ["How do you collect coverage with the xUnit template?", "dotnet test --collect:\"XPlat Code Coverage\", which writes a Cobertura XML report."],
+      ["Should you delete a test that adds no coverage?", "No. It may hold a boundary or a value that another test does not."]
+    ],
+    quiz: [
+      { q: "A project reports 100% line coverage. Which of these is **certain**?", opts: ["every line gave the right result", "every line ran at least once", "every condition was once false", "every test checks something"], ans: 1, why: "Line coverage counts visits. It cannot see checks, and an `if` with no `else` can be covered without ever being false." },
+      { q: "The specification says members over 65 pay nothing. The programmer forgot it. What does the coverage report show?", opts: ["a missed branch for that rule", "a missed line for that rule", "nothing at all about the rule", "a warning in the XML file"], ans: 2, why: "A rule that was never written has no lines and no branches. Only a test that comes from the specification finds it." },
+      { q: "Which tests give full **branch** coverage of `if (a) x(); if (b) y();` in the fewest runs?", opts: ["one: a and b both true", "two: both true, then both false", "three: each alone, then both", "four: every mixture of a and b"], ans: 1, why: "Both conditions must come out each way, and two runs do that. It still leaves two of the four mixtures untried." },
+      { q: "Your report says 92%. What is the best next step?", opts: ["read which lines make up the other 8%", "add tests until the figure is 100%", "stop, as 92% is well above average", "merge lines so that fewer are missed"], ans: 0, why: "The gaps are the information. They may be a harmless message, or the code that gives money back." },
+      { q: "`age < 5 || helper` was tested with ages 4 and 30, and `helper` false both times. What is still untested?", opts: ["the whole condition being true", "the whole condition being false", "getting in for being a helper", "nothing: both outcomes were seen"], ans: 2, why: "Both outcomes came from the age. If `helper` were wired up wrongly, both tests would still pass." }
+    ]
+  });
+  K.add({ tasks: {
+    "D5.3-hits": { lesson: "D5.3", title: "Read the hits", tier: "core", minutes: 20, concepts: ["line-coverage", "coverage-report"],
+      statement: ["The first line holds how many lines the program under test has. Each line after it is one test: its name, then the numbers of the lines it ran.", "For each test print its name and how many **new** lines it covered. Then print the total with a whole-number percentage, and the missed lines. Lines next to each other become a range: `3, 8-10`. If none is missed, print `missed: none`."],
+      starter: C`int total = int.Parse(Console.ReadLine() ?? "0");
+while (Console.ReadLine() is string line)
+{
+    string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+}
+`,
+      examples: [{ stdin: "10\nfree 1 2\nfull 1 3 5 6 7\nagain 1 3 5 6", out: "free: +2\nfull: +4\nagain: +0\ncovered 6 of 10: 60%\nmissed: 4, 8-10" }],
+      hidden: [{ stdin: "3\nall 1 2 3 2 1", out: "all: +3\ncovered 3 of 3: 100%\nmissed: none" }, { stdin: "7\na 4", out: "a: +1\ncovered 1 of 7: 14%\nmissed: 1-3, 5-7" }, { stdin: "5", out: "covered 0 of 5: 0%\nmissed: 1-5" }, { stdin: "6\nx 1 3 5", out: "x: +3\ncovered 3 of 6: 50%\nmissed: 2, 4, 6" }],
+      rules: [uses(/HashSet|SortedSet|bool\s*\[|int\s*\[/, "Keep the covered lines in a set, or a mark for each line.", "set")],
+      hints: ["Keep var covered = new HashSet<int>(). covered.Add(n) answers true only when n is new, so count those.", "Percentage in whole numbers: 100 * covered.Count / total.", "For the ranges, walk n from 1 to total. When n is missed, remember it as the start, move on while the next line is missed too, then write start or start-end."],
+      answer: C`int total = int.Parse(Console.ReadLine() ?? "0");
+var covered = new HashSet<int>();
+while (Console.ReadLine() is string line)
+{
+    string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    if (parts.Length == 0) continue;
+    int added = parts.Skip(1).Count(p => covered.Add(int.Parse(p)));
+    Console.WriteLine($"{parts[0]}: +{added}");
+}
+Console.WriteLine($"covered {covered.Count} of {total}: {100 * covered.Count / total}%");
+
+var missed = new List<string>();
+for (int n = 1; n <= total; n++)
+{
+    if (covered.Contains(n)) continue;
+    int start = n;
+    while (n < total && !covered.Contains(n + 1)) n++;
+    missed.Add(start == n ? $"{n}" : $"{start}-{n}");
+}
+Console.WriteLine($"missed: {(missed.Count == 0 ? "none" : string.Join(", ", missed))}");` },
+    "D5.3-branches": { lesson: "D5.3", title: "A branch counter", tier: "core", minutes: 20, concepts: ["branch-coverage"],
+      statement: ["`Fee` is the code under test. Each of its four conditions goes through `cover.Branch(name, outcome)`. Write the class `Cover`.", "`Branch` notes that the condition came out that way, and **returns the outcome**, so `Fee` works as before. `Report(names)` prints `n of m branches`, then one line for each way that no test took, in the order of the names, true before false: `member: never true`.", "Each line of input is one test: days, then `member` or `guest`, then `damaged` or `fine`."],
+      starter: C`var cover = new Cover();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    Fee(int.Parse(p[0]), p[1] == "member", p[2] == "damaged");
+}
+cover.Report(new[] { "late", "month", "member", "damaged" });
+
+int Fee(int days, bool member, bool damaged)
+{
+    int fee = 0;
+    if (cover.Branch("late", days > 7))
+        fee = cover.Branch("month", days > 30) ? 1500 : 500;
+    if (cover.Branch("member", member)) fee /= 2;
+    if (cover.Branch("damaged", damaged)) fee += 800;
+    return fee;
+}
+
+class Cover
+{
+    public bool Branch(string name, bool outcome) => outcome;
+
+    public void Report(string[] names)
+    {
+    }
+}`,
+      examples: [{ stdin: "3 guest fine\n10 guest damaged", out: "6 of 8 branches\nmonth: never true\nmember: never true" }],
+      hidden: [{ stdin: "", out: "0 of 8 branches\nlate: never true\nlate: never false\nmonth: never true\nmonth: never false\nmember: never true\nmember: never false\ndamaged: never true\ndamaged: never false" }, { stdin: "2 member fine", out: "3 of 8 branches\nlate: never true\nmonth: never true\nmonth: never false\nmember: never false\ndamaged: never true" }, { stdin: "40 member damaged\n9 guest fine\n1 guest fine", out: "8 of 8 branches" }],
+      rules: [uses(/class Cover[\s\S]*(HashSet|Dictionary|List)\s*</, "Cover keeps the ways it has seen.", "keep"), uses(/cover\.Branch\("late",\s*days > 7\)/, "Leave Fee as it is.", "fee")],
+      hints: ["A field in Cover: private readonly HashSet<(string, bool)> seen = new();", "Branch adds (name, outcome) to the set, then returns outcome. The count for the report is seen.Count of names.Length * 2.", "Report: foreach name, foreach outcome in new[] { true, false }: if seen does not hold the pair, print it. true prints as True, so write the word yourself."],
+      answer: C`var cover = new Cover();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ');
+    Fee(int.Parse(p[0]), p[1] == "member", p[2] == "damaged");
+}
+cover.Report(new[] { "late", "month", "member", "damaged" });
+
+int Fee(int days, bool member, bool damaged)
+{
+    int fee = 0;
+    if (cover.Branch("late", days > 7))
+        fee = cover.Branch("month", days > 30) ? 1500 : 500;
+    if (cover.Branch("member", member)) fee /= 2;
+    if (cover.Branch("damaged", damaged)) fee += 800;
+    return fee;
+}
+
+class Cover
+{
+    private readonly HashSet<(string Name, bool Outcome)> seen = new();
+
+    public bool Branch(string name, bool outcome)
+    {
+        seen.Add((name, outcome));
+        return outcome;
+    }
+
+    public void Report(string[] names)
+    {
+        Console.WriteLine($"{seen.Count} of {names.Length * 2} branches");
+        foreach (string name in names)
+            foreach (bool outcome in new[] { true, false })
+                if (!seen.Contains((name, outcome)))
+                    Console.WriteLine($"{name}: never {(outcome ? "true" : "false")}");
+    }
+}` },
+    "D5.3-hidden": { lesson: "D5.3", title: "The bugs under 100%", tier: "stretch", minutes: 25, concepts: ["coverage-blind"],
+      statement: ["The two tests in the starter cover **every line and every branch** of `Fee`. Even so, every faulty version passes them.", "The rules: more than 7 days late costs 500p. A member pays 100p less, but nobody ever pays less than 0. Damage adds 800p, for everyone, and no discount touches it. No fee is ever more than 1200p.", "Add tests to `Tests` until the right version is `ok` and every faulty one is `caught`. Each test is `fee(days, member, damaged) == pence`. Change only `Tests`."],
+      starter: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    Console.WriteLine($"{name}: {(Tests((d, m, x) => Fee(name, d, m, x)) ? "ok" : "caught")}");
+
+static bool Tests(Func<int, bool, bool, int> fee) =>
+    fee(10, true, true) == 1200 &&
+    fee(3, false, false) == 0;
+
+static int Fee(string version, int days, bool member, bool damaged)
+{
+    int limit = version == "edge" ? 6 : version == "later" ? 8 : 7;
+    int fee = 0;
+    if (days > limit) fee = 500;
+    if (member) fee -= version == "small" && days < 10 ? 50 : 100;
+    if (version != "below" && fee < 0) fee = 0;
+    if (damaged) fee += version == "kind" && days <= limit ? 0 : 800;
+    if (version == "together" && member && damaged && days <= limit) fee -= 100;
+    if (version != "nocap" && fee > 1200) fee = 1200;
+    return fee;
+}`,
+      examples: [{ stdin: "right below", out: "right: ok\nbelow: caught" }],
+      hidden: [{ stdin: "edge later right", out: "edge: caught\nlater: caught\nright: ok" }, { stdin: "nocap kind", out: "nocap: caught\nkind: caught" }, { stdin: "small together right", out: "small: caught\ntogether: caught\nright: ok" }],
+      rules: [uses(/static bool Tests[\s\S]*?fee\s*\(/, "Each test calls fee and looks at the answer.", "fee")],
+      hints: ["The boundary: 7 days late and 8 days late, with nothing else going on.", "Mixtures: a member who is on time. A member on time with a damaged book. A guest who is late with a damaged book: 500 + 800 is over the limit.", "One faulty version gives a member the wrong discount only when the book is 8 or 9 days late. fee(8, true, false) should be 400."],
+      answer: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    Console.WriteLine($"{name}: {(Tests((d, m, x) => Fee(name, d, m, x)) ? "ok" : "caught")}");
+
+static bool Tests(Func<int, bool, bool, int> fee) =>
+    fee(10, true, true) == 1200 &&
+    fee(3, false, false) == 0 &&
+    fee(7, false, false) == 0 &&
+    fee(8, false, false) == 500 &&
+    fee(8, true, false) == 400 &&
+    fee(3, true, false) == 0 &&
+    fee(3, false, true) == 800 &&
+    fee(3, true, true) == 800 &&
+    fee(10, false, true) == 1200;
+
+static int Fee(string version, int days, bool member, bool damaged)
+{
+    int limit = version == "edge" ? 6 : version == "later" ? 8 : 7;
+    int fee = 0;
+    if (days > limit) fee = 500;
+    if (member) fee -= version == "small" && days < 10 ? 50 : 100;
+    if (version != "below" && fee < 0) fee = 0;
+    if (damaged) fee += version == "kind" && days <= limit ? 0 : 800;
+    if (version == "together" && member && damaged && days <= limit) fee -= 100;
+    if (version != "nocap" && fee > 1200) fee = 1200;
+    return fee;
+}` }
+  }, cards: {
+    "uD53-lines": { title: "How many lines ran?", lesson: "D5.3", concepts: ["line-coverage"], kind: "predict",
+      vary: function (r, n) {
+        var hi = 60 + r(20), lo = 30 + r(20), m = [hi + r(15), lo + r(hi - lo), r(lo)], k = n % 3;
+        var a = m[k], b = r(2) ? m[(k + 1) % 3] : m[k] === 0 ? 0 : a;
+        return { prompt: "Each `lines.Add` marks a line. What does this print?", label: a === b ? "the same test twice" : "two tests", params: [],
+          src: "var lines = new HashSet<int>();\nGrade(" + a + ");\nGrade(" + b + ");\nConsole.WriteLine($\"{lines.Count} of 5\");\nforeach (int n in Enumerable.Range(1, 5))\n    if (!lines.Contains(n)) Console.Write($\"missed {n} \");\n\nstring Grade(int mark)\n{\n    lines.Add(1); if (mark >= " + hi + ")\n    { lines.Add(2); return \"A\"; }\n    lines.Add(3); if (mark >= " + lo + ")\n    { lines.Add(4); return \"pass\"; }\n    lines.Add(5); return \"fail\";\n}",
+          hint: "Follow each mark through the method. A return ends the walk. A set holds each line once, however often it ran." };
+      } },
+    "uD53-branch": { title: "Which ways were taken?", lesson: "D5.3", concepts: ["branch-coverage"], kind: "predict",
+      vary: function (r, n) {
+        var lim = 5 + r(6), d = [lim + 1 + r(5), lim - r(4)], T = ["true", "false"];
+        var one = [d[r(2)], T[r(2)]], two = [n % 2 ? d[0] : d[1], T[r(2)]];
+        return { prompt: "What does this print?", label: "two conditions, two tests", params: [],
+          src: "var ways = new HashSet<(int, bool)>();\nFee(" + one.join(", ") + ");\nFee(" + two.join(", ") + ");\nConsole.WriteLine($\"{ways.Count} of 4\");\n\nint Fee(int days, bool member)\n{\n    int fee = 0;\n    if (Way(1, days > " + lim + ")) fee = 500;\n    if (Way(2, member)) fee -= 100;\n    return fee;\n}\nbool Way(int id, bool outcome) { ways.Add((id, outcome)); return outcome; }",
+          hint: "Each test takes one way out of condition 1 and one way out of condition 2. Count the different ones." };
+      } },
+    "uD53-hide": { title: "Catch the bug that full coverage missed", lesson: "D5.3", concepts: ["coverage-blind"], kind: "write",
+      vary: function (r, n) {
+        var lim = 5 + r(6), full = (4 + r(5)) * 100, off = 100 + 50 * r(3), hi = lim + 4 + r(4);
+        var head = "string version = Console.ReadLine() ?? \"\";\nConsole.WriteLine(Tests((days, member) => Fee(version, days, member)) ? \"ok\" : \"caught\");\n\n";
+        var tail = "\nstatic int Fee(string version, int days, bool member)\n{\n    int fee = 0;\n    if (version == \"edge\" ? days >= " + lim + " : days > " + lim + ") fee = " + full + ";\n    if (member) fee -= " + off + ";\n    return version == \"below\" ? fee : Math.Max(fee, 0);\n}";
+        var base = "static bool Tests(Func<int, bool, int> fee) =>\n    fee(" + hi + ", true) == " + (full - off) + " &&\n    fee(1, false) == 0";
+        return { prompt: "More than " + lim + " days late costs " + full + "p. A member pays " + off + "p less, and nobody pays less than 0. The two tests cover every branch, and two faulty versions pass. Add tests until both are caught.",
+          label: full + "p after " + lim + " days", params: [String(lim), String(full), String(off)],
+          starter: head + base + ";\n" + tail,
+          cases: [{ stdin: "right", out: "ok" }, { stdin: "below", out: "caught" }, { stdin: "edge", out: "caught" }],
+          rules: [{ id: "fee", test: function (s) { return !/version/.test((/static bool Tests[\s\S]*?static int Fee/.exec(s) || [""])[0]); }, msg: "Only the answers may decide, not the version's name." }],
+          hint: "One mixture: a member who is on time. One boundary: exactly " + lim + " days.",
+          answer: head + base + " &&\n    fee(1, true) == 0 &&\n    fee(" + lim + ", false) == 0;\n" + tail };
+      } },
+    "uD53-report": { title: "Add up a coverage report", lesson: "D5.3", concepts: ["coverage-report"], kind: "predict",
+      vary: function (r, n) {
+        var N = pick(r, [4, 5, 10]), sets = [[], []];
+        for (var i = 1; i <= N; i++) { if (r(2)) sets[0].push(i); if (r(3) === 0) sets[1].push(i); }
+        if (!sets[0].length) sets[0].push(1);
+        if (!sets[1].length) sets[1].push(N);
+        return { prompt: "What does this print?", label: N + " lines", params: [],
+          src: "int[] first = { " + sets[0].join(", ") + " };\nint[] second = { " + sets[1].join(", ") + " };\nvar covered = new HashSet<int>(first);\ncovered.UnionWith(second);\nConsole.WriteLine($\"+{covered.Count - first.Length}\");\nConsole.WriteLine($\"{100 * covered.Count / " + N + "}%\");",
+          hint: "The union holds each line once. The second test adds only the lines the first did not run." };
       } }
   } });
 })();
