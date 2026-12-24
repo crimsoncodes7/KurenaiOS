@@ -247,10 +247,9 @@ step("I · what the independent review found", () => {
   /* a part keeps its own topic, and an older row is not placed by its question's first part */
   const au = P.build(ppe, "1"), raw = P.toAttempt(au, ticksFor(au, () => 1)), flat = [].concat(...au.questions.map((q) => q.parts.map((x) => ({ q, x }))));
   eq(raw.questions.map((r) => r.refs[0]), flat.map((y) => (y.x.ref ? "compsci:" + y.x.ref : y.q.key)), "each row's topic is its part's");
-  const only = (ref) => { const l = DD.papersFor(ppe).map((x) => DD.data(x).byLeaf[ref]).filter(Boolean)[0]; return l && l.archetypes.length === 1 ? l.archetypes[0].id : null; };
   raw.questions.forEach((r, i) => { delete r.shape; r.refs = [flat[i].q.key]; });
   e = K.tracker.add(raw);
-  eq(e.questions.map((r) => T.place(e, r)), flat.map((y) => y.x.shape || only(y.x.ref || "")), "an older row is placed by its own part's type or topic, or not at all");
+  eq(e.questions.map((r) => T.place(e, r)), flat.map((y) => y.x.shape || null), "an older row is placed by its own part's type, or not at all");
   K.tracker.remove(e.id);
   /* the topic page and a practice paper agree on a question's type; and the tables name real things */
   const tables = W.KOS_EXAMS.typeOf || {}, wrong = [], leaf = {};
