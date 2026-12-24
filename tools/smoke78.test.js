@@ -32,6 +32,9 @@
      L2 · D2B. A parallel file indexer's real report passes its five
          milestones and pays once, under Module D2 · D2B; the scaffold ships
          the race and the stub, not the answer.
+     L3 · D4C. The Revision Planner, re-architected: its real report passes
+         its five milestones and pays once, under Module D4 · D4C; the
+         scaffold ships the lump and two empty projects, not the answer.
      E · UNIT 10. The Lending Library's real report (validator 1.1.0: own
          tests, planted bugs, warnings, source checks) passes all six
          milestones and pays once; a Bridge report from validator 1.0.0 is
@@ -274,6 +277,23 @@ step("L2 · D2B: A parallel file indexer, under Module D2", async (app) => {
   ["D2.6", "D2.7", "D2.8", "D2.10"].forEach((l) => assert(K.code.evidence(l).checks[2], l + ": the task check is ticked by its milestone"));
   K.show("code", { page: "project", id }); await app.settle();
   assert(/Module D2 · D2B/.test(app.document.querySelector("#main").textContent), "the hub names Module D2 · D2B");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
+step("L3 · D4C: The Revision Planner, re-architected, under Module D4", async (app) => {
+  const K = app.KOS, P = K.codeProject, g = K.store.state.governor, id = "rp-d4c-architect";
+  const files = await P.files(id);
+  assert(files["PlannerLayers.sln"] && files["tests/Planner.Acceptance/Milestone0.cs"] && files["tests/Planner.Layers/Milestone4.cs"] && files["src/Planner.Core/Planner.Core.csproj"], "the scaffold");
+  const src = Object.keys(files).filter((f) => /^src\/.*\.cs$/.test(f));
+  assert(src.join() === "src/Planner.Cli/Program.cs", "it ships one lump, not the layers: " + src.join());
+  assert(!/PackageReference|ProjectReference/.test(["Core", "Storage", "Cli"].map((n) => files["src/Planner." + n + "/Planner." + n + ".csproj"]).join("")), "no reference is given away");
+  const res = await P.check(dated("tools/fixtures/layers-report-solved.json", app, 1));
+  assert(res.outcome === "accepted" && res.completes && res.reward.xp === 150, "accepted with its reward: " + (res.msg || JSON.stringify(res.mismatched)));
+  const xp0 = g.xp, r = P.apply(res);
+  assert(r.ok && r.newly.join() === "m1,m2,m3,m4,m5" && g.xp - xp0 === 150, "every milestone, paid once");
+  ["D4.11", "D4.12"].forEach((l) => assert(K.code.evidence(l).checks[2], l + ": the task check is ticked by its milestone"));
+  K.show("code", { page: "project", id }); await app.settle();
+  assert(/Module D4 · D4C/.test(app.document.querySelector("#main").textContent), "the hub names Module D4 · D4C");
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 

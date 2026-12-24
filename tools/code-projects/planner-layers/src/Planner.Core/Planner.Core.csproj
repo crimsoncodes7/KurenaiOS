@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Milestone 1: the topics, the rule and what the planner can do.
+       It references no other project here. -->
+</Project>

@@ -1,0 +1,202 @@
+{
+  "schema": "kurenai.validation/1",
+  "project": {
+    "id": "rp-d4c-architect",
+    "scaffoldVersion": 1
+  },
+  "validator": {
+    "version": "1.1.1",
+    "sha256": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+  },
+  "env": {
+    "sdk": "10.0.302",
+    "os": "macOS 27.0.1",
+    "arch": "arm64"
+  },
+  "source": {
+    "treeSha256": "02ac306f2e78a2a6377e95099e4cdf7fa22576ba806849d17c86ebe6f22f8501",
+    "gitCommit": "e42b9425e8c5c9340e6c92126517623db0b4afe6",
+    "dirty": false
+  },
+  "protected": {
+    "ok": true,
+    "mismatched": [],
+    "files": {
+      "Directory.Build.props": "20ba05de9808e2347b49b7fec883a9847080f2f7a7a85d95151b7f839711968e",
+      "tests/Planner.Acceptance/Planner.Acceptance.csproj": "12ec8574cb50235dee3ce731e3b824908db59ad3e63c5efd15b2f93d46e62e25",
+      "tests/Planner.Acceptance/Terminal.cs": "34fb440916e70ed56f5be1e1661a93cb2d18d388e085b223f33a9ac2578184ec",
+      "tests/Planner.Acceptance/Milestone0.cs": "d8a23e9d9f6ae3e244db1503416d6d8a2bc7dc648fbbbc8b99545f115cb2f5fb",
+      "tests/Planner.Layers/Planner.Layers.csproj": "e15ce252df41cedf864a6c7eeb20140087c9eba4b6e4c4d5751cb36fdd3a5622",
+      "tests/Planner.Layers/Solution.cs": "053fc330bbf31fdb2c81518582ceca623a877896edd7e54c9824c3186143b8e2",
+      "tests/Planner.Layers/Wiring.cs": "ca20abc90661ca1ceb9de6aede9231c2358655f16d4897704aa9bc9b52c6479c",
+      "tests/Planner.Layers/Milestone1.cs": "976e5db5605449e3419bc138ab3501e6934cf6cc78a0c883d645ddd6b524bf53",
+      "tests/Planner.Layers/Milestone2.cs": "5c1fcaa3d1feec0848bd0e8d80e430591b98d5aee09ef14622dea896709fc858",
+      "tests/Planner.Layers/Milestone3.cs": "0121a2becf785727b2105ab8b7f9fb23c3ed7f647ade9f868dd3d3a15a10a9b3",
+      "tests/Planner.Layers/Milestone4.cs": "3a30a029c194492647c131206b8f508df7752e2a3b271746585fca72fb09451b",
+      ".kurenai/validate.cs": "798684e32fb474a06501a50598144a7da854632273b26faed635964eef36a2b6"
+    }
+  },
+  "steps": [
+    {
+      "id": "preflight",
+      "ran": true,
+      "exit": 0,
+      "ms": 82,
+      "sdk": "10.0.302"
+    },
+    {
+      "id": "restore",
+      "ran": true,
+      "exit": 0,
+      "ms": 604
+    },
+    {
+      "id": "build",
+      "ran": true,
+      "exit": 0,
+      "ms": 810,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "id": "test",
+      "ran": true,
+      "exit": 0,
+      "ms": 4280,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "milestones": [
+    {
+      "id": "m1",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "8 passed, 0 failed"
+        },
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "8 passed, 0 failed"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "8 passed, 0 failed"
+        },
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "3 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "8 passed, 0 failed"
+        },
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "9 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "8 passed, 0 failed"
+        },
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "5 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "ok": true,
+      "checks": [
+        {
+          "type": "tests",
+          "ok": true,
+          "note": "8 passed, 0 failed"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "source",
+          "ok": true,
+          "note": "as asked"
+        },
+        {
+          "type": "owntests",
+          "ok": true,
+          "note": "9 of your tests pass, 0 fail (at least 8 needed)"
+        },
+        {
+          "type": "warnings",
+          "ok": true,
+          "note": "0 warning(s), at most 0"
+        },
+        {
+          "type": "git",
+          "ok": true,
+          "note": "committed, clean"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "startedAt": "2026-12-24T02:39:57Z",
+  "finishedAt": "2026-12-24T02:40:03Z",
+  "reportSha256": "561326afd27131341535b7aebc607839da5ac3e2ed7e27292743191c02e64d91"
+}

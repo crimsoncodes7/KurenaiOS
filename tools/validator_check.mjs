@@ -40,7 +40,10 @@
    and the statements it took out left uncounted (m4 and m5); then D2B's
    A parallel file indexer (rp-d2b-indexer) fresh (its shipped race is
    caught), solved (m1–m5, indexer-report-solved.json) and with a queue
-   without a limit and every exception swallowed (m2, m3 and m4). Needs the
+   without a limit and every exception swallowed (m2, m3 and m4); then
+   D4C's The Revision Planner, re-architected (rp-d4c-architect) fresh (it
+   works as shipped), solved (m1–m5, layers-report-solved.json) and with one
+   planted mistake for each of m1 to m4. Needs the
    .NET 10 SDK, NuGet and git; outside the jsdom gate. macOS here; Windows and Linux are still to be run.
      node tools/validator_check.mjs                                          */
 import { createRequire } from "module";
@@ -54,7 +57,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 global.window = global;
 window.KOS_CONTENT = {}; window.KOS_DATA = {}; window.KOS = {};
-for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-t3d.js", "js/data/content/code-d2b.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
+for (const f of ["js/data/code.js", "js/data/content/code-ub.js", "js/data/content/code-u10.js", "js/data/content/code-c4.js", "js/data/content/code-t1b.js", "js/data/content/code-t1c.js", "js/data/content/code-t1d.js", "js/data/content/code-t1e.js", "js/data/content/code-t1f.js", "js/data/content/code-t2a.js", "js/data/content/code-t2b.js", "js/data/content/code-t2c.js", "js/data/content/code-t2d.js", "js/data/content/code-t2e.js", "js/data/content/code-t3b.js", "js/data/content/code-t3c.js", "js/data/content/code-t3d.js", "js/data/content/code-d2b.js", "js/data/content/code-d4c.js", "js/data/content/code-projects-files.js", "js/core/codezip.js", "js/core/codeproj.js"]) require(path.join(ROOT, f));
 const K = window.KOS_CODE;
 window.KOS.code = { project: (id) => K.PROJECTS[id] || null };
 window.KOS.codeProject._setValidator(fs.readFileSync(path.join(ROOT, "assets/code/validator/validate.cs"), "utf8"));
@@ -3980,6 +3983,415 @@ fs.writeFileSync(path.join(ROOT, "tools/fixtures/indexer-report-solved.json"), v
 v = validate(d);
 { const at = (id) => v.rep.milestones.find((m) => m.id === id);
   expect(at("m1").ok && !at("m2").ok && !at("m3").ok && !at("m4").ok, "indexer with a queue without a limit and every exception swallowed: m2, m3 and m4 fail (" + ["m2", "m3", "m4"].map((id) => at(id).checks.map((c) => c.note).join(" · ")).join(" / ") + ")"); }
+
+/* ---------------- D4C: The Revision Planner, re-architected ---------------- */
+files = await window.KOS.codeProject.files("rp-d4c-architect");
+d = fresh(); v = validate(d);
+expect(v.exit === 1 && ms(v.rep) === "" && v.rep.protected.ok, "layers fresh: builds, no milestone passes, protected files match (" + ms(v.rep) + ")");
+{ const c = v.rep.milestones.find((m) => m.id === "m1").checks[0], w = v.rep.milestones.find((m) => m.id === "m5").checks.find((x) => x.type === "warnings");
+  expect(c.ok && /^8 passed, 0 failed/.test(c.note) && w.ok, "layers fresh: the program works as shipped, with no warnings (" + c.note + ", " + w.note + ")"); }
+
+d = fresh();
+fs.rmSync(path.join(d, "src/Planner.Cli/Program.cs"));
+put("src/Planner.Core/Planner.Core.csproj", `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.11" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.11" />
+  </ItemGroup>
+</Project>
+`);
+put("src/Planner.Core/Topic.cs", `namespace Planner.Core;
+
+/// <summary>One topic to revise.</summary>
+/// <param name="Id">Its number, given when it is added.</param>
+/// <param name="Subject">The subject, in lower case.</param>
+/// <param name="Name">The name as it was typed.</param>
+/// <param name="Confidence">From 1 (shaky) to 5 (solid).</param>
+/// <param name="LastStudied">The day it was last rated; null when it never was.</param>
+public record Topic(int Id, string Subject, string Name, int Confidence = 1, DateOnly? LastStudied = null);
+`);
+put("src/Planner.Core/ITopicRepository.cs", `namespace Planner.Core;
+
+/// <summary>Where the topics are kept between runs.</summary>
+public interface ITopicRepository
+{
+    /// <summary>Every topic; an empty list when nothing is kept yet.</summary>
+    /// <exception cref="InvalidDataException">What is kept cannot be read.</exception>
+    Task<IReadOnlyList<Topic>> AllAsync(CancellationToken ct = default);
+
+    /// <summary>Keeps a topic: a new one, or a new version of the one with its id.</summary>
+    Task SaveAsync(Topic topic, CancellationToken ct = default);
+
+    /// <summary>Forgets every topic.</summary>
+    Task ClearAsync(CancellationToken ct = default);
+}
+`);
+put("src/Planner.Core/PlannerOptions.cs", `namespace Planner.Core;
+
+/// <summary>The settings of the section Planner.</summary>
+public sealed class PlannerOptions
+{
+    /// <summary>The file with the topics, from the current folder.</summary>
+    public string DataFile { get; set; } = Path.Combine("planner-data", "topics.json");
+
+    /// <summary>The days a topic counts as unstudied when it never was studied.</summary>
+    public int DaysWhenNew { get; set; } = 30;
+
+    /// <summary>However long ago a topic was studied, no more days than this count.</summary>
+    public int MostDays { get; set; } = 30;
+}
+`);
+put("src/Planner.Core/Result.cs", `namespace Planner.Core;
+
+/// <summary>A value, or the reason there is none.</summary>
+/// <typeparam name="T">What a yes carries.</typeparam>
+public sealed class Result<T>
+{
+    private readonly T? _value;
+
+    private Result(T? value, string error) { _value = value; Error = error; }
+
+    /// <summary>True when there is a value.</summary>
+    public bool IsOk => Error == "";
+
+    /// <summary>The reason, for the person at the keyboard; empty when all is well.</summary>
+    public string Error { get; }
+
+    /// <summary>The value.</summary>
+    /// <exception cref="InvalidOperationException">There is none: look at <see cref="IsOk"/> first.</exception>
+    public T Value => IsOk ? _value! : throw new InvalidOperationException("No value: " + Error);
+
+    /// <summary>A yes.</summary>
+    public static Result<T> Ok(T value) => new(value, "");
+
+    /// <summary>A no, with its reason.</summary>
+    public static Result<T> No(string error) => new(default, error);
+}
+`);
+put("src/Planner.Core/StudyPlanner.cs", `using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Planner.Core;
+
+/// <summary>What the planner can do: add topics, rate them, and say what to study next.</summary>
+public sealed class StudyPlanner(ITopicRepository topics, TimeProvider clock, IOptions<PlannerOptions> options, ILogger<StudyPlanner> log)
+{
+    private static readonly Comparer<(int Score, string Name)> BestFirst = Comparer<(int Score, string Name)>.Create((a, b) =>
+        a.Score != b.Score ? a.Score.CompareTo(b.Score) : string.CompareOrdinal(a.Name, b.Name));
+
+    private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+
+    /// <summary>Adds a topic at confidence 1. A subject cannot hold the same name twice, in any case.</summary>
+    public async Task<Result<Topic>> AddAsync(string subject, string name, CancellationToken ct = default)
+    {
+        (subject, name) = (subject.Trim().ToLowerInvariant(), name.Trim());
+        if (name == "") return Result<Topic>.No("Give the topic a name.");
+        IReadOnlyList<Topic> all = await topics.AllAsync(ct);
+        if (all.Any(t => t.Subject == subject && t.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            return Result<Topic>.No(subject + " already has " + name + ".");
+        var topic = new Topic(all.Count == 0 ? 1 : all.Max(t => t.Id) + 1, subject, name);
+        await topics.SaveAsync(topic, ct);
+        log.LogInformation("Added topic {TopicId} to {Subject}", topic.Id, topic.Subject);
+        return Result<Topic>.Ok(topic);
+    }
+
+    /// <summary>Sets a topic's confidence; it was studied today.</summary>
+    public async Task<Result<Topic>> RateAsync(int id, int confidence, CancellationToken ct = default)
+    {
+        if (confidence is < 1 or > 5) return Result<Topic>.No("Confidence is 1 to 5.");
+        if ((await topics.AllAsync(ct)).FirstOrDefault(t => t.Id == id) is not { } topic)
+            return Result<Topic>.No("There is no topic " + id + ".");
+        topic = topic with { Confidence = confidence, LastStudied = Today };
+        await topics.SaveAsync(topic, ct);
+        log.LogInformation("Rated topic {TopicId} at {Confidence}", id, confidence);
+        return Result<Topic>.Ok(topic);
+    }
+
+    /// <summary>The topics to study next, at most <paramref name="count"/> of them:
+    /// weak ones first, then the ones left longest, then by name.</summary>
+    public async Task<Result<IReadOnlyList<Topic>>> NextAsync(int count, CancellationToken ct = default)
+    {
+        if (count < 1) return Result<IReadOnlyList<Topic>>.No("Ask for at least one topic.");
+        DateOnly today = Today;
+        IReadOnlyList<Topic> best = (await topics.AllAsync(ct)).OrderBy(t => (Score(t, today), t.Name), BestFirst).Take(count).ToList();
+        return Result<IReadOnlyList<Topic>>.Ok(best);
+    }
+
+    private int Score(Topic topic, DateOnly today)
+    {
+        int days = topic.LastStudied is DateOnly last ? today.DayNumber - last.DayNumber : options.Value.DaysWhenNew;
+        return topic.Confidence * 100 - Math.Min(days, options.Value.MostDays);
+    }
+}
+`);
+put("src/Planner.Storage/Planner.Storage.csproj", `<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Planner.Core/Planner.Core.csproj" />
+  </ItemGroup>
+</Project>
+`);
+put("src/Planner.Storage/JsonTopicRepository.cs", `using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Planner.Core;
+
+namespace Planner.Storage;
+
+/// <summary>Keeps the topics in one JSON file.</summary>
+public sealed class JsonTopicRepository(IOptions<PlannerOptions> options, ILogger<JsonTopicRepository> log) : ITopicRepository
+{
+    private readonly string _file = options.Value.DataFile;
+
+    public async Task<IReadOnlyList<Topic>> AllAsync(CancellationToken ct = default)
+    {
+        if (!File.Exists(_file)) return [];
+        try
+        {
+            await using FileStream stream = File.OpenRead(_file);
+            return await JsonSerializer.DeserializeAsync<List<Topic>>(stream, cancellationToken: ct) ?? [];
+        }
+        catch (JsonException e)
+        {
+            log.LogError(e, "Could not read {File}", _file);
+            throw new InvalidDataException("The topics file is not valid JSON.", e);
+        }
+    }
+
+    public async Task SaveAsync(Topic topic, CancellationToken ct = default) =>
+        await WriteAsync((await AllAsync(ct)).Where(t => t.Id != topic.Id).Append(topic).OrderBy(t => t.Id), ct);
+
+    public Task ClearAsync(CancellationToken ct = default) => WriteAsync([], ct);
+
+    private async Task WriteAsync(IEnumerable<Topic> topics, CancellationToken ct)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_file))!);
+        await using FileStream stream = File.Create(_file);
+        await JsonSerializer.SerializeAsync(stream, topics, cancellationToken: ct);
+    }
+}
+`);
+put("src/Planner.Cli/Planner.Cli.csproj", `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Planner.Core/Planner.Core.csproj" />
+    <ProjectReference Include="../Planner.Storage/Planner.Storage.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+`);
+put("src/Planner.Cli/appsettings.json", `{
+  "Planner": { "DaysWhenNew": 30, "MostDays": 30 },
+  "Logging": { "LogLevel": { "Default": "Warning" } }
+}
+`);
+put("src/Planner.Cli/PlannerServices.cs", `using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+using Planner.Core;
+using Planner.Storage;
+
+namespace Planner.Cli;
+
+public static class PlannerServices
+{
+    /// <summary>Everything the planner needs, in one place.</summary>
+    public static IServiceCollection AddPlanner(this IServiceCollection services)
+    {
+        services.AddOptions<PlannerOptions>().BindConfiguration("Planner")
+            .Validate(o => o.DataFile.Trim() != "", "Planner:DataFile needs a file name.")
+            .Validate(o => o.DaysWhenNew >= 0, "Planner:DaysWhenNew cannot be negative.")
+            .Validate(o => o.MostDays >= 0, "Planner:MostDays cannot be negative.")
+            .ValidateOnStart();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<ITopicRepository, JsonTopicRepository>();
+        services.AddScoped<StudyPlanner>();
+        services.AddScoped<Commands>();
+        return services;
+    }
+}
+`);
+put("src/Planner.Cli/Commands.cs", `using Planner.Core;
+
+namespace Planner.Cli;
+
+/// <summary>Reads one line, asks the planner, and says the answer.</summary>
+public sealed class Commands(StudyPlanner planner, ITopicRepository topics)
+{
+    /// <summary>False when it is time to stop.</summary>
+    public async Task<bool> RunAsync(string line)
+    {
+        string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return true;
+        switch (words[0].ToLowerInvariant())
+        {
+            case "help": Say("Commands: clear, add <subject> <name>, rate <id> <1-5>, next <n>, list, help, quit"); break;
+            case "quit": Say("Bye."); return false;
+            case "clear": await topics.ClearAsync(); Say("Cleared."); break;
+            case "add" when words.Length < 2: Say("Error: Try: add <subject> <name>"); break;
+            case "add": Answer(await planner.AddAsync(words[1], string.Join(' ', words.Skip(2))), t => $"Added #{t.Id} {t.Subject}: {t.Name}"); break;
+            case "rate" when words.Length == 3 && int.TryParse(words[1], out int id) && int.TryParse(words[2], out int confidence):
+                Answer(await planner.RateAsync(id, confidence), t => $"Rated #{t.Id}: {t.Confidence}"); break;
+            case "rate": Say("Error: Try: rate <id> <1-5>"); break;
+            case "next" when words.Length == 2 && int.TryParse(words[1], out int count):
+                Answer(await planner.NextAsync(count), list => list.Count == 0 ? "Nothing to study."
+                    : string.Join(Environment.NewLine, list.Select((t, i) => $"{i + 1}. {Line(t)}"))); break;
+            case "next": Say("Error: Try: next <n>"); break;
+            case "list":
+                IReadOnlyList<Topic> all = await topics.AllAsync();
+                Say(all.Count == 0 ? "No topics yet." : string.Join(Environment.NewLine, all.OrderBy(t => t.Id).Select(Line))); break;
+            default: Say("Unknown command: " + words[0]); break;
+        }
+        return true;
+    }
+
+    private static string Line(Topic t) => $"#{t.Id} {t.Subject}: {t.Name} (confidence {t.Confidence})";
+    private static void Say(string text) => Console.WriteLine(text);
+    private static void Answer<T>(Result<T> result, Func<T, string> yes) => Say(result.IsOk ? yes(result.Value) : "Error: " + result.Error);
+}
+`);
+put("src/Planner.Cli/Program.cs", `using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Console;
+using Microsoft.Extensions.Options;
+using Planner.Cli;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = args, ContentRootPath = AppContext.BaseDirectory });
+builder.Services.Configure<ConsoleLoggerOptions>(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
+builder.Services.AddPlanner();
+using IHost host = builder.Build();
+
+try { host.Services.GetRequiredService<IStartupValidator>().Validate(); }
+catch (OptionsValidationException e)
+{
+    foreach (string failure in e.Failures) Console.Error.WriteLine("Settings: " + failure);
+    return 2;
+}
+
+while (Console.ReadLine() is { } line)
+{
+    await using AsyncServiceScope scope = host.Services.CreateAsyncScope();      // one command, one scope
+    try
+    {
+        if (!await scope.ServiceProvider.GetRequiredService<Commands>().RunAsync(line)) break;
+    }
+    catch (InvalidDataException e) { Console.WriteLine("Error: " + e.Message); }
+}
+return 0;
+`);
+put("docs/decisions/0001-layers.md", `# 1. Three projects, and every reference points inwards
+
+Status: accepted, 24 December 2026
+
+## Context
+The planner was one file. The rule could not be tested without a disk, and
+the date could not be tested at all.
+
+## Decision
+The topics and the rule go in Planner.Core, the JSON file in Planner.Storage,
+the commands in Planner.Cli. Core references neither of the others.
+
+## Consequences
++ The rule is tested in memory, with a clock that stands still.
++ A database would be one new class in Planner.Storage.
+- A new setting touches three projects.
+`);
+put("tests/Planner.Tests/StudyPlannerTests.cs", `using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
+using Planner.Core;
+
+namespace Planner.Tests;
+
+public class StudyPlannerTests
+{
+    sealed class MemoryTopics : ITopicRepository
+    {
+        public List<Topic> All { get; } = [];
+        public Task<IReadOnlyList<Topic>> AllAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<Topic>>(All.ToList());
+        public Task SaveAsync(Topic topic, CancellationToken ct = default) { All.RemoveAll(t => t.Id == topic.Id); All.Add(topic); return Task.CompletedTask; }
+        public Task ClearAsync(CancellationToken ct = default) { All.Clear(); return Task.CompletedTask; }
+    }
+
+    readonly MemoryTopics _topics = new();
+    readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 5, 1, 9, 0, 0, TimeSpan.Zero));
+
+    StudyPlanner Make(PlannerOptions? options = null) => new(_topics, _clock, Options.Create(options ?? new()), NullLogger<StudyPlanner>.Instance);
+
+    [Fact]
+    public async Task The_first_topic_is_number_one() => Assert.Equal(new Topic(1, "cs", "Big O"), (await Make().AddAsync("CS", " Big O ")).Value);
+
+    [Theory]
+    [InlineData(0), InlineData(6)]
+    public async Task Confidence_is_one_to_five(int confidence)
+    {
+        await Make().AddAsync("cs", "Big O");
+        Assert.Equal("Confidence is 1 to 5.", (await Make().RateAsync(1, confidence)).Error);
+    }
+
+    [Fact]
+    public async Task The_same_name_twice_is_refused()
+    {
+        await Make().AddAsync("cs", "Big O");
+        Assert.False((await Make().AddAsync("cs", "big o")).IsOk);
+        Assert.Single(_topics.All);
+    }
+
+    [Fact]
+    public async Task Rating_remembers_today()
+    {
+        await Make().AddAsync("cs", "Big O");
+        _clock.Advance(TimeSpan.FromDays(2));
+        Assert.Equal(new DateOnly(2026, 5, 3), (await Make().RateAsync(1, 4)).Value.LastStudied);
+    }
+
+    [Fact]
+    public async Task Ties_go_by_name()
+    {
+        _topics.All.AddRange([new Topic(1, "cs", "Trees"), new Topic(2, "cs", "Arrays")]);
+        Assert.Equal([2, 1], (await Make().NextAsync(5)).Value.Select(t => t.Id));
+    }
+
+    [Fact]
+    public async Task No_more_than_the_most_days_count()
+    {
+        _topics.All.AddRange([new Topic(1, "cs", "Trees", 1, new DateOnly(2026, 4, 1)), new Topic(2, "cs", "Arrays", 1, new DateOnly(2026, 4, 20))]);
+        Assert.Equal([1, 2], (await Make().NextAsync(5)).Value.Select(t => t.Id));
+        Assert.Equal([2, 1], (await Make(new() { MostDays = 5 }).NextAsync(5)).Value.Select(t => t.Id));
+    }
+
+    [Fact]
+    public async Task Asking_for_none_is_refused() => Assert.False((await Make().NextAsync(0)).IsOk);
+}
+`);
+sh("git", ["init", "-q"], d); sh("git", ["add", "-A"], d);
+sh("git", ["-c", "user.email=kurenai@example.com", "-c", "user.name=Kurenai", "commit", "-qm", "The planner in layers"], d);
+v = validate(d);
+expect(v.exit === 0 && ms(v.rep) === "m1,m2,m3,m4,m5" && v.rep.protected.ok, "layers solved: every milestone passes, exit 0 (" + ms(v.rep) + ")");
+if (v.exit !== 0) console.log(v.out.split("\n").slice(-30).join("\n") + "\n(folder " + d + ")");
+fs.writeFileSync(path.join(ROOT, "tools/fixtures/layers-report-solved.json"), v.text);
+
+/* the core reads the computer's date, the repository is one for ever while
+   it holds something scoped, the settings are never checked, and a refusal
+   is thrown: one planted mistake for each of m1 to m4 */
+{ const edit = (p, a, b) => { const f = path.join(d, p), t = fs.readFileSync(f, "utf8"); if (!t.includes(a)) throw new Error("edit anchor missing in " + p); fs.writeFileSync(f, t.replace(a, b)); };
+  edit("src/Planner.Core/StudyPlanner.cs", "DateOnly.FromDateTime(clock.GetLocalNow().DateTime)", "DateOnly.FromDateTime(clock is null ? default : DateTime.Today)");
+  edit("src/Planner.Core/StudyPlanner.cs", 'return Result<Topic>.No("Confidence is 1 to 5.")', 'throw new ArgumentException("Confidence is 1 to 5.")');
+  edit("src/Planner.Cli/PlannerServices.cs", "AddScoped<StudyPlanner>", "AddSingleton<StudyPlanner>");
+  edit("src/Planner.Cli/Program.cs", "host.Services.GetRequiredService<IStartupValidator>().Validate();", "_ = host;"); }
+v = validate(d);
+{ const at = (id) => v.rep.milestones.find((m) => m.id === id);
+  expect(["m1", "m2", "m3", "m4"].every((id) => !at(id).ok), "layers with today's date in the core, a captive repository, unchecked settings and a thrown refusal: m1 to m4 fail (" + ["m1", "m2", "m3", "m4"].map((id) => at(id).checks.map((c) => c.note).join(" · ")).join(" / ") + ")"); }
 
 console.log(bad ? "✗ " + bad + " check(s) failed" : "✓ the validator behaves on every scenario");
 process.exit(bad ? 1 : 0);

@@ -936,4 +936,44 @@ public sealed class PlannerOptions { public int MostDays { get; set; } = 30; }`)
         return { prompt: q[0], label: short(q[0].split(m).join("a member")), params: [m], answer: q[1], accept: q[2], ci: true, hint: "see cref · summary · GenerateDocumentationFile · Context, Decision, Consequences · superseded." };
       } }
   } });
+
+  /* ================================================================
+     the part's project, built in Rider; its files are generated into
+     code-projects-files.js from tools/code-projects/planner-layers/
+     ================================================================ */
+  K.project("rp-d4c-architect", {
+    unit: "D4C", title: "The Revision Planner, re-architected", folder: "planner-layers", solution: "PlannerLayers.sln",
+    scaffoldVersion: 1, minValidator: "1.1.0", sdk: ".NET 10 SDK",
+    summary: "Capstone 4's planner again, working, but all in one file. Move it into three projects with a container, settings, logs and results, while its tests stay green. Built in Rider.",
+    brief: [
+      "The planner works, and `src/Planner.Cli/Program.cs` holds all of it: the commands, the rule, the JSON file, the date and an exception for every refusal. Give it a shape **without changing what it does**.",
+      { ul: [
+        "`tests/Planner.Acceptance` starts the real program, types into it and reads what it prints. It is green before you begin, and every milestone asks that it still is.",
+        "`tests/Planner.Layers` reads the project files and the built assemblies: which project references which, and what each one uses. Milestones 1–4 turn it green.",
+        "`src/Planner.Core` and `src/Planner.Storage` are there and empty. Work in small moves: move one thing, build, test, commit.",
+        "The names, settings and messages the tests look for are all in `BRIEF.md`.",
+        "`Directory.Build.props`, both of Kurenai's test projects and `.kurenai/validate.cs` are **protected**."
+      ] }
+    ],
+    milestones: [
+      { id: "m1", title: "Three projects, pointing inwards", lessons: ["D4.8", "D4.10"], about: "Topic, ITopicRepository and StudyPlanner in Planner.Core, which references nothing; the JSON file in Planner.Storage; the commands in Planner.Cli. The program does what it did.",
+        checks: [{ type: "tests", class: "Milestone0" }, { type: "tests", class: "Milestone1" }] },
+      { id: "m2", title: "The container", lessons: ["D4.11"], about: "AddPlanner registers everything, and the container builds with both checks on. The host makes it; nothing in src calls new StudyPlanner.",
+        checks: [{ type: "tests", class: "Milestone0" }, { type: "tests", class: "Milestone2" }, { type: "source", path: "src", forbids: ["new\\s+StudyPlanner\\s*\\("] }, { type: "source", path: "src/Planner.Cli", contains: ["Host\\.Create(Empty)?ApplicationBuilder"] }] },
+      { id: "m3", title: "Settings and logs", lessons: ["D4.12"], about: "Three settings bound to an options class and checked before the first line is read; logs with templates, on the error stream; quiet by default from any folder.",
+        checks: [{ type: "tests", class: "Milestone0" }, { type: "tests", class: "Milestone3" }, { type: "source", path: "src", contains: ["ILogger<StudyPlanner>"], forbids: ["\\.Log(Trace|Debug|Information|Warning|Error|Critical)\\(\\s*(\\w+\\s*,\\s*)?\\$"] }] },
+      { id: "m4", title: "Results at the edges", lessons: ["D4.9"], about: "An ordinary refusal is a Result with its reason, and StudyPlanner.cs throws nothing. A broken file is still an exception, caught in one place.",
+        checks: [{ type: "tests", class: "Milestone0" }, { type: "tests", class: "Milestone4" }, { type: "source", path: "src/Planner.Core/StudyPlanner.cs", forbids: ["\\bthrow\\b"] }] },
+      { id: "m5", title: "Written down, tested and committed", lessons: ["D4.12"], about: "A decision record, XML docs on every public member of the core, eight or more of your own tests, no warnings, committed.",
+        checks: [
+          { type: "tests", class: "Milestone0" },
+          { type: "source", path: "docs/decisions/0001-layers.md", contains: ["(?m)^Status:\\s*\\w", "(?m)^## Context\\s+\\w", "(?m)^## Decision\\s+\\w", "(?m)^## Consequences\\s+[-+*\\w]"] },
+          { type: "source", path: "src/Planner.Core/Planner.Core.csproj", contains: ["<GenerateDocumentationFile>\\s*true"], forbids: ["NoWarn", "CS1591"] },
+          { type: "source", path: "src/Planner.Core", forbids: ["#pragma\\s+warning\\s+disable"] },
+          { type: "owntests", prefix: "Planner.Tests.", min: 8 }, { type: "warnings", max: 0 }, { type: "git" }
+        ] }
+    ],
+    protected: ["Directory.Build.props", "tests/Planner.Acceptance/Planner.Acceptance.csproj", "tests/Planner.Acceptance/Terminal.cs", "tests/Planner.Acceptance/Milestone0.cs", "tests/Planner.Layers/Planner.Layers.csproj", "tests/Planner.Layers/Solution.cs", "tests/Planner.Layers/Wiring.cs", "tests/Planner.Layers/Milestone1.cs", "tests/Planner.Layers/Milestone2.cs", "tests/Planner.Layers/Milestone3.cs", "tests/Planner.Layers/Milestone4.cs", ".kurenai/validate.cs"],
+    reward: { xp: 150, gold: 40, hp: 8 }
+  });
 })();
