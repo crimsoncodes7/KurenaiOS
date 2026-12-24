@@ -2647,4 +2647,711 @@ class Line(string[] script) : ISource
           hint: "A BufferedStream keeps small writes until it is full, flushed or closed. Closing it closes the stream inside." };
       } }
   } });
+
+  /* ================================================================
+     D4.5 Observer
+     ================================================================ */
+  K.add({ concepts: {
+    "observer": { name: "Observer", lesson: "D4.5", about: "a source that tells everybody on a list, without knowing who they are" },
+    "observer-leave": { name: "Leaving the list", lesson: "D4.5", about: "Subscribe hands back a token; disposing it ends the subscription" },
+    "observer-notify": { name: "Telling everybody safely", lesson: "D4.5", about: "change first, then walk a copy of the list, and survive a listener that fails" },
+    "observer-iobservable": { name: "IObservable<T> and IObserver<T>", lesson: "D4.5", about: "values that arrive one by one, then an end or an error" }
+  } });
+  lesson("D4.5", {
+    aqa: "4.1.2.3",
+    notes: [
+      page("The problem it solves"),
+      { ul: [
+        "When a mark is saved, the screen should refresh, the chart should redraw and a parent may get a message.",
+        "If the mark book calls them all by name, it has to know them all."
+      ] },
+      run("knows", "a mark book that knows the whole program", C`var book = new MarkBook(new Screen(), new Chart());
+book.Add("Ada", 91);
+
+class MarkBook(Screen screen, Chart chart)
+{
+    private readonly Dictionary<string, int> marks = new();
+    public void Add(string name, int mark)
+    {
+        marks[name] = mark;
+        screen.Show(name, mark);
+        chart.Redraw();
+        // next week: tell the parents, write the log, …
+    }
+}
+class Screen { public void Show(string name, int mark) => Console.WriteLine($"screen: {name} {mark}"); }
+class Chart { public void Redraw() => Console.WriteLine("chart: redrawn"); }`),
+      { ul: [
+        "Every new part that cares about marks changes `MarkBook`, a class about marks.",
+        "You cannot use or test `MarkBook` without a screen and a chart.",
+        "The arrows point the wrong way. The parts need the marks; the marks do not need the parts."
+      ] },
+      page("Core idea"),
+      run("subscribe", "the book keeps a list of whoever asked, and tells them all", C`var book = new MarkBook();
+using IDisposable screen = book.Subscribe((name, mark) => Console.WriteLine($"screen: {name} {mark}"));
+IDisposable chart = book.Subscribe((name, mark) => Console.WriteLine("chart: redrawn"));
+
+book.Add("Ada", 91);
+chart.Dispose();
+book.Add("Kai", 74);
+
+class MarkBook
+{
+    private readonly Dictionary<string, int> marks = new();
+    private readonly List<Action<string, int>> listeners = new();
+
+    public IDisposable Subscribe(Action<string, int> listener)
+    {
+        listeners.Add(listener);
+        return new Subscription(() => listeners.Remove(listener));
+    }
+
+    public void Add(string name, int mark)
+    {
+        marks[name] = mark;
+        foreach (var tell in listeners.ToArray()) tell(name, mark);
+    }
+}
+
+class Subscription(Action leave) : IDisposable
+{
+    private Action? leave = leave;
+    public void Dispose() { leave?.Invoke(); leave = null; }
+}`),
+      { callout: { t: "def", h: "Observer", body: ["A **source** keeps a list of **observers** (listeners) and tells each one when something happens. The source knows only that they want to be told, not who they are or what they will do."] } },
+      { ul: [
+        "`MarkBook` names no screen and no chart. It would work with no listener at all.",
+        "`Subscribe` puts a listener on the list and hands back a **subscription**. Disposing it takes the listener off again.",
+        "A C# `event` (9.7) **is** this pattern, built into the language. This lesson is about the parts that `event` leaves to you: leaving, failing, order and the end."
+      ] },
+      page("Rules"),
+      { ul: [
+        "Change your own state **first**, then tell. A listener may ask you questions at once.",
+        "Tell facts that have happened (`MarkAdded`), not orders (`RedrawChart`).",
+        "Walk a **copy** of the list: a listener may leave, or somebody may join, while you are telling.",
+        "Listeners run on your thread, one after another. `Add` does not return until the slowest has finished.",
+        "Do not promise an order. If B must run after A, let A call B.",
+        "Whoever subscribes is the one who must leave."
+      ] },
+      page("Variations"),
+      { h: "The smallest form: an event" },
+      run("event", "the same pattern in one line, when leaving with -= is easy", C`var book = new MarkBook();
+book.MarkAdded += OnScreen;
+book.Add("Ada", 91);
+book.MarkAdded -= OnScreen;
+book.Add("Kai", 74);
+Console.WriteLine($"{book.Count} marks");
+
+static void OnScreen(string name, int mark) => Console.WriteLine($"screen: {name} {mark}");
+
+class MarkBook
+{
+    private readonly Dictionary<string, int> marks = new();
+    public event Action<string, int>? MarkAdded;
+    public int Count => marks.Count;
+    public void Add(string name, int mark)
+    {
+        marks[name] = mark;
+        MarkAdded?.Invoke(name, mark);
+    }
+}`),
+      { h: "Send the news, or only say that there is some" },
+      run("pushpull", "push carries the value; pull says \"changed\" and lets them ask", C`var tank = new Tank();
+tank.LevelChanged += level => Console.WriteLine($"push: now {level}");
+tank.Changed += () => Console.WriteLine($"pull: {tank.Level} of {tank.Size}, {(tank.IsLow ? "low" : "fine")}");
+tank.Use(70);
+
+class Tank
+{
+    public int Size => 100;
+    public int Level { get; private set; } = 100;
+    public bool IsLow => Level < 40;
+    public event Action<int>? LevelChanged;
+    public event Action? Changed;
+    public void Use(int litres)
+    {
+        Level -= litres;
+        LevelChanged?.Invoke(Level);
+        Changed?.Invoke();
+    }
+}`),
+      { ul: [ "**Push** is best when the listener needs just that value. **Pull** is best when different listeners need different things; it only works if the state is already up to date." ] },
+      { h: "One listener fails, the others still hear" },
+      run("failing", "tell everybody, then report what went wrong", C`var bell = new Bell();
+bell.Subscribe(() => Console.WriteLine("lights on"));
+bell.Subscribe(() => throw new InvalidOperationException("speaker broken"));
+bell.Subscribe(() => Console.WriteLine("doors open"));
+
+try { bell.Ring(); }
+catch (AggregateException e) { Console.WriteLine($"{e.InnerExceptions.Count} failed: {e.InnerExceptions[0].Message}"); }
+
+class Bell
+{
+    private readonly List<Action> listeners = new();
+    public void Subscribe(Action listener) => listeners.Add(listener);
+    public void Ring()
+    {
+        var errors = new List<Exception>();
+        foreach (Action tell in listeners.ToArray())
+        {
+            try { tell(); }
+            catch (Exception e) { errors.Add(e); }
+        }
+        if (errors.Count > 0) throw new AggregateException(errors);
+    }
+}`),
+      { ul: [
+        "A plain event stops at the first exception, and later listeners never hear.",
+        "An `AggregateException` carries several exceptions at once (11.6). Never swallow them quietly."
+      ] },
+      { h: "Values, then an end: IObservable<T>" },
+      run("observable", "an observer hears three things: a value, the end, or an error", C`var feed = new Numbers(3, 5, 4);
+feed.Subscribe(new Sum());
+
+class Sum : IObserver<int>
+{
+    private int total;
+    public void OnNext(int value) { total += value; Console.WriteLine($"+{value}"); }
+    public void OnCompleted() => Console.WriteLine($"total {total}");
+    public void OnError(Exception e) => Console.WriteLine($"broken: {e.Message}");
+}
+
+class Numbers(params int[] values) : IObservable<int>
+{
+    public IDisposable Subscribe(IObserver<int> observer)
+    {
+        foreach (int v in values) observer.OnNext(v);
+        observer.OnCompleted();
+        return new Nothing();
+    }
+    private class Nothing : IDisposable { public void Dispose() { } }
+}`),
+      { ul: [
+        "`IObservable<T>` is the source, with one method, `Subscribe`. `IObserver<T>` is the listener, with three: `OnNext`, `OnCompleted`, `OnError`.",
+        "The agreement: any number of `OnNext`, then **at most one** of the other two, then silence.",
+        "An event has no end, so a listener who needs a total never knows when to print it. That is what this pair adds.",
+        "It is `IEnumerable<T>` turned round. There you **pull** the next item; here it is **pushed** to you."
+      ] },
+      page("Under the hood"),
+      { h: "An event's list never changes; it is replaced" },
+      run("immutable", "a listener leaves while it is being told, and nobody is skipped", C`var door = new Door();
+Action? once = null;
+once = () => { Console.WriteLine("once"); door.Opened -= once; };
+door.Opened += once;
+door.Opened += () => Console.WriteLine("always");
+door.Open();
+door.Open();
+
+class Door
+{
+    public event Action? Opened;
+    public void Open() => Opened?.Invoke();
+}`),
+      { ul: [
+        "`+=` and `-=` build a **new** delegate that holds the new list, and put it in the field (9.3). A call that is under way keeps walking the old one.",
+        "Your own `List` has no such magic. This is why the source walks `listeners.ToArray()`."
+      ] },
+      { h: "The .NET types that already are it" },
+      run("dotnet", "a list that announces its changes, and a token that tells you when to stop", C`using System.Collections.ObjectModel;
+
+var basket = new ObservableCollection<string>();
+basket.CollectionChanged += (_, e) => Console.WriteLine($"{e.Action}: {basket.Count} things");
+basket.Add("tea");
+basket.Remove("tea");
+
+using var stop = new CancellationTokenSource();
+CancellationTokenRegistration first = stop.Token.Register(() => Console.WriteLine("first heard"));
+stop.Token.Register(() => Console.WriteLine("second heard"));
+first.Dispose();
+stop.Cancel();`),
+      { ul: [
+        "`CancellationToken.Register` hands back something to dispose, just like `Subscribe` above.",
+        "`INotifyPropertyChanged` is the event a window listens to (T2.7). `IProgress<T>` reports how far a job has got."
+      ] },
+      page("Pitfalls"),
+      { h: "Half an observer — CS0535" },
+      run("pit-half", "an observer must have an answer for the end and for an error", C`IObserver<int> o = new Printer();
+o.OnNext(4);
+
+class Printer : IObserver<int>
+{
+    public void OnNext(int value) => Console.WriteLine(value);
+}`),
+      { h: "Somebody leaves during the walk — InvalidOperationException" },
+      run("pit-walk", "the list changed under the foreach", C`var listeners = new List<Action>();
+Action? once = null;
+once = () => { Console.WriteLine("once"); listeners.Remove(once!); };
+listeners.Add(once);
+listeners.Add(() => Console.WriteLine("always"));
+foreach (Action tell in listeners) tell();`),
+      "Walk `listeners.ToArray()`.",
+      { h: "Telling too early" },
+      run("pit-early", "the listener asks, and hears the old total", C`var till = new Till();
+till.Sold += () => Console.WriteLine($"the total is {till.Total}");
+till.Sell(300);
+
+class Till
+{
+    public int Total { get; private set; }
+    public event Action? Sold;
+    public void Sell(int pence)
+    {
+        Sold?.Invoke();
+        Total += pence;
+    }
+}`),
+      { h: "A listener that changes the source" },
+      run("pit-nested", "the second listener hears 2 before 1", C`var number = new Number();
+number.Changed += n => { if (n == 1) number.Set(2); };
+number.Changed += n => Console.WriteLine($"now {n}");
+number.Set(1);
+
+class Number
+{
+    public event Action<int>? Changed;
+    public void Set(int n) => Changed?.Invoke(n);
+}`),
+      "`Set(2)` tells everybody before `Set(1)` has finished telling. The last thing the second listener hears is the **old** value. Two sources that answer each other may never stop. Let listeners watch, and make changes from outside.",
+      { h: "Nobody ever leaves" },
+      run("pit-leak", "three windows were opened and closed; the clock still tells all three", C`var clock = new Clock();
+for (int i = 1; i <= 3; i++) new Window(i, clock).Close();
+clock.Tick();
+
+class Clock { public event Action? Ticked; public void Tick() => Ticked?.Invoke(); }
+class Window
+{
+    public Window(int id, Clock clock) => clock.Ticked += () => Console.WriteLine($"window {id} redraws");
+    public void Close() { }
+}`),
+      "The source holds its listeners, so they stay alive and keep working. `Close` must take the window off the list: keep the subscription in a field and dispose it there.",
+      page("Choosing"),
+      { table: { head: ["Use", "When"], rows: [
+        ["a plain method call", "there is one listener, you know it, or you need its **answer**"],
+        ["an `event`", "several may listen, and the listener lives as long as the source or can use `-=`"],
+        ["`Subscribe` with a token", "listeners come and go, or are lambdas"],
+        ["`IObservable<T>`", "values arrive over time and the end or an error matters"],
+        ["a channel (D2.8)", "the listener is slow and should work on its own, later"]
+      ] } },
+      run("plain", "one listener, and an answer is needed: call it", C`var order = new Order(new Stock());
+Console.WriteLine(order.Place(3));
+Console.WriteLine(order.Place(9));
+
+class Stock { private int left = 10; public bool Take(int n) { if (n > left) return false; left -= n; return true; } }
+class Order(Stock stock) { public string Place(int n) => stock.Take(n) ? "placed" : "not enough"; }`),
+      { ul: [
+        "**What it costs:** reading `book.Add(…)` no longer tells you what happens. You have to search for everybody who subscribed.",
+        "Do not use it for steps that **must** happen. If a sale must reduce the stock, call the stock."
+      ] },
+      page("Connections"),
+      { ul: [
+        "**Back:** 9.7 events; 9.3 a delegate that holds several methods; 9.11 `IEnumerable<T>`, the pulling twin.",
+        "**Next:** D4.6 commands can announce that they ran; D4.10 a layer tells the one above it through this pattern.",
+        "**Elsewhere:** D1.8 tokens that put something back; D1.7 why a held listener is never collected; T2.7 change notification in a window.",
+        "**AQA:** 4.1.2.3 *encapsulate what varies*: here, who is interested."
+      ] },
+      page("Good practice"),
+      { ul: [
+        "Keep listeners short. Slow work goes to a queue.",
+        "Write the subscription and the leaving next to each other, as with `using`.",
+        "Send everything a listener needs in one small record, so that adding a field later breaks nobody.",
+        "In a test, subscribe a lambda that adds to a list, act, and check the list."
+      ] },
+      page("Practise"),
+      { ul: [ "**Tasks:** *A club you can leave*, *Nobody is skipped* and *Readings with an end*." ] },
+      page("Quick reference"),
+      run("qr", "join, tell, leave", C`var radio = new Radio();
+using (radio.Subscribe(song => Console.WriteLine($"playing {song}")))
+    radio.Play("Intro");
+radio.Play("Theme");
+Console.WriteLine("nobody heard the second");
+
+class Radio
+{
+    private readonly List<Action<string>> listeners = new();
+    public IDisposable Subscribe(Action<string> listener)
+    {
+        listeners.Add(listener);
+        return new Leaving(() => listeners.Remove(listener));
+    }
+    public void Play(string song) { foreach (var tell in listeners.ToArray()) tell(song); }
+    private class Leaving(Action leave) : IDisposable { public void Dispose() => leave(); }
+}`),
+      { ul: [
+        "Change, then tell. Walk a copy. Say what happened.",
+        "`Subscribe` returns an `IDisposable`; the one who joins must leave.",
+        "`OnNext` any number of times, then `OnCompleted` **or** `OnError`, then nothing.",
+        "Already in .NET: `event`, `ObservableCollection<T>`, `INotifyPropertyChanged`, `IObservable<T>`."
+      ] },
+      { table: { head: ["Error", "Means", "Page"], rows: [
+        ["CS0535", "an `IObserver<T>` needs all three methods", "Pitfalls"],
+        ["InvalidOperationException", "the list changed while it was being walked", "Pitfalls"],
+        ["AggregateException", "one or more listeners failed", "Variations"]
+      ] } }
+    ],
+    practice: {
+      predict: [
+        { id: "p1", src: C`var shop = new Shop();
+int calls = 0;
+using (shop.Listen(() => calls++))
+{
+    shop.Open();
+    using (shop.Listen(() => calls += 10)) shop.Open();
+}
+shop.Open();
+Console.WriteLine(calls);
+
+class Shop
+{
+    private readonly List<Action> all = new();
+    public IDisposable Listen(Action a) { all.Add(a); return new Off(() => all.Remove(a)); }
+    public void Open() { foreach (var a in all.ToArray()) a(); }
+    class Off(Action undo) : IDisposable { public void Dispose() => undo(); }
+}`, why: "The first Open adds 1. The second reaches both and adds 11. By the third, both have left.", concepts: ["observer-leave"] },
+        { id: "p2", src: C`var cup = new Cup();
+cup.Filled += () => Console.Write($"{cup.Level} ");
+cup.Fill(3);
+cup.Fill(2);
+Console.WriteLine(cup.Level);
+
+class Cup
+{
+    public int Level { get; private set; }
+    public event Action? Filled;
+    public void Fill(int n) { Filled?.Invoke(); Level += n; }
+}`, why: "The cup tells before it changes, so the listener hears 0 and then 3; the real level is 5.", concepts: ["observer-notify"] },
+        { id: "p3", src: C`IObserver<string> o = new Lines();
+o.OnNext("a");
+o.OnNext("b");
+o.OnCompleted();
+
+class Lines : IObserver<string>
+{
+    private readonly List<string> seen = new();
+    public void OnNext(string value) => seen.Add(value);
+    public void OnError(Exception e) => Console.WriteLine("error");
+    public void OnCompleted() => Console.WriteLine($"{seen.Count}: {string.Join("+", seen)}");
+}`, why: "Two values are collected in silence, and the end prints them.", concepts: ["observer-iobservable"] }
+      ],
+      fill: [
+        { id: "f1", q: "A listener may leave while it is told. Fill the gap so the walk goes over a copy.", src: C`var all = new List<Action>();
+Action? once = null;
+once = () => { Console.Write("once "); all.Remove(once!); };
+all.Add(once);
+all.Add(() => Console.Write("always "));
+for (int i = 0; i < 2; i++)
+    foreach (Action tell in all.@@) tell();
+Console.WriteLine();`, out: "once always always", answer: "ToArray()", concepts: ["observer-notify"] },
+        { id: "f2", q: "Fill the gap so that the observer hears that no more values will come.", src: C`Send(new[] { 4, 6 }, new Mean());
+
+static void Send(int[] xs, IObserver<int> o)
+{
+    foreach (int x in xs) o.OnNext(x);
+    o.@@();
+}
+
+class Mean : IObserver<int>
+{
+    private int sum, n;
+    public void OnNext(int x) { sum += x; n++; }
+    public void OnError(Exception e) { }
+    public void OnCompleted() => Console.WriteLine($"mean {(double)sum / n}");
+}`, out: "mean 5", answer: "OnCompleted", concepts: ["observer-iobservable"] }
+      ],
+      bug: [
+        { id: "b1", q: "The badge should show the new count: 1 unread, then 2 unread.", src: C`var box = new Inbox();
+box.Arrived += () => Console.WriteLine($"{box.Unread} unread");
+box.Receive();
+box.Receive();
+
+class Inbox
+{
+    public int Unread { get; private set; }
+    public event Action? Arrived;
+    public void Receive()
+    {
+        Arrived?.Invoke();
+        Unread++;
+    }
+}`, out: "1 unread\n2 unread", fixedText: "shows 1 and then 2", why: "The inbox told its listeners before it counted the message. Finish your own change first, then tell.", concepts: ["observer-notify"] },
+        { id: "b2", q: "After Dispose the listener must be gone. It should print hello once.", src: C`var chat = new Chat();
+IDisposable seat = chat.Join(t => Console.WriteLine(t));
+chat.Say("hello");
+seat.Dispose();
+chat.Say("hello");
+
+class Chat
+{
+    private readonly List<Action<string>> all = new();
+    public IDisposable Join(Action<string> hear)
+    {
+        all.Add(t => hear(t));
+        return new Seat(() => all.Remove(t => hear(t)));
+    }
+    public void Say(string t) { foreach (var hear in all.ToArray()) hear(t); }
+    class Seat(Action leave) : IDisposable { public void Dispose() => leave(); }
+}`, out: "hello", fixedText: "prints hello once", why: "Each lambda is a new object, so the one that is removed was never on the list. Add and remove the same variable: hear.", concepts: ["observer-leave"] }
+      ]
+    },
+    flashcards: [
+      ["What does the source know about its observers?", "Only that they want to be told. Not who they are or what they do."],
+      ["Which C# feature is the observer pattern built in?", "The event: a list of delegates that only its own class can raise."],
+      ["Why change your state before you tell the listeners?", "A listener may ask you questions at once, and must hear the new answer."],
+      ["Why walk a copy of the list of listeners?", "A listener may leave or join while it is being told, and changing the list breaks the foreach."],
+      ["What should Subscribe return?", "An IDisposable. Disposing it takes the listener off the list, even when it was a lambda."],
+      ["Who must end a subscription?", "Whoever made it, when it no longer wants to listen."],
+      ["What are the three methods of IObserver<T>?", "OnNext for a value, OnCompleted for the end, OnError for a failure."],
+      ["What may follow OnCompleted?", "Nothing. After the end or an error, an observer hears no more."],
+      ["What is the difference between push and pull?", "Push sends the new value. Pull only says that something changed, and the listener asks."],
+      ["What happens to later listeners of an event when one throws?", "They are not told. To reach everybody, catch each failure and report them together at the end."],
+      ["When is a plain call better than an observer?", "When there is one known receiver, you need its answer, or the step must happen."]
+    ],
+    quiz: [
+      { q: "Saving an order **must** also reduce the stock. How should the order code reach the stock?", opts: ["raise an event and hope the stock listens", "call the stock directly", "give the stock an IObservable to watch", "let the screen pass the news on"], ans: 1, why: "A step that must happen should be visible in the code and able to say that it failed." },
+      { q: "A window subscribes to a clock that lives as long as the program. The window is closed. What is the danger?", opts: ["the clock stops when the window closes", "the window's handler becomes null", "the clock still holds the window and calls it", "the event can no longer be raised"], ans: 2, why: "The source's list keeps the listener alive until somebody takes it off." },
+      { q: "During a raise of an `event`, a handler removes itself with `-=`. What do the other handlers notice?", opts: ["nothing: this raise walks the old list", "the next handler in line is skipped", "the raise stops with an exception", "they are all called a second time"], ans: 0, why: "Removing builds a new list; the raise under way goes on with the one it started with." },
+      { q: "Which need does an `event` **not** meet, and `IObservable<T>` does?", opts: ["telling several listeners about one change", "sending a value along with the news", "letting a listener leave the list again", "saying that no more values will come"], ans: 3, why: "OnCompleted and OnError are part of the agreement; an event has no word for the end." },
+      { q: "Listener B only works if listener A ran before it. What is the best fix?", opts: ["subscribe A first and write a comment", "raise the event twice, once for each", "make A and B one listener that calls both in order", "sort the listeners by name before telling them"], ans: 2, why: "An order that matters should be written as code in one place, not left to the order of subscribing." }
+    ]
+  });
+  K.add({ tasks: {
+    "D4.5-club": { lesson: "D4.5", title: "A club you can leave", tier: "core", minutes: 25, concepts: ["observer", "observer-leave"],
+      statement: ["Write a class `Club` with `IDisposable Join(Action<string> hear)` and `void Post(string text)`. `Post` tells every member who is there, in the order they joined. Disposing what `Join` gave back takes that member off, and disposing it twice does no harm.", "Read lines until the input ends. `join Ada` adds a member who prints `Ada: <text>` for each post, or prints `Ada is here already`. `leave Ada` ends the membership, or prints `Ada is not here`. `post <text>` posts; the text may have spaces. `Club` itself must not know any names and must not write to the console."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ', 2);
+}
+`,
+      examples: [{ stdin: "join Ada\njoin Kai\npost hello all\nleave Ada\npost bye\nleave Ada", out: "Ada: hello all\nKai: hello all\nKai: bye\nAda is not here" }],
+      hidden: [{ stdin: "post nobody\njoin Mo\njoin Mo\npost once\nleave Mo\njoin Mo\npost again", out: "Mo is here already\nMo: once\nMo: again" }, { stdin: "join A\njoin B\njoin C\nleave B\njoin B\npost x", out: "A: x\nC: x\nB: x" }],
+      rules: [uses(/IDisposable\s+Join\s*\(\s*Action<\s*string\s*>/, "Write IDisposable Join(Action<string> hear).", "join"), uses(/\.Dispose\s*\(\s*\)/, "End a membership with Dispose().", "dispose"), noUse(/class\s+Club[^{]*\{(?:(?!\bclass\b)[\s\S])*Console\./, "Club must not write to the console: its members do.", "quiet")],
+      hints: ["Club has a private List<Action<string>>. Join adds hear, and returns an object whose Dispose removes the same hear.", "The loop keeps a Dictionary<string, IDisposable> from a name to what Join gave back.", "leave: if (seats.Remove(name, out var seat)) seat.Dispose(); else print that the name is not here."],
+      answer: C`var club = new Club();
+var seats = new Dictionary<string, IDisposable>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ', 2);
+    string rest = p[1];
+    if (p[0] == "post") club.Post(rest);
+    else if (p[0] == "join")
+    {
+        if (seats.ContainsKey(rest)) Console.WriteLine($"{rest} is here already");
+        else seats[rest] = club.Join(text => Console.WriteLine($"{rest}: {text}"));
+    }
+    else if (seats.Remove(rest, out var seat)) seat.Dispose();
+    else Console.WriteLine($"{rest} is not here");
+}
+
+class Club
+{
+    private readonly List<Action<string>> members = new();
+
+    public IDisposable Join(Action<string> hear)
+    {
+        members.Add(hear);
+        return new Seat(() => members.Remove(hear));
+    }
+
+    public void Post(string text)
+    {
+        foreach (var hear in members.ToArray()) hear(text);
+    }
+}
+
+class Seat(Action leave) : IDisposable
+{
+    private Action? leave = leave;
+    public void Dispose()
+    {
+        leave?.Invoke();
+        leave = null;
+    }
+}` },
+    "D4.5-everyone": { lesson: "D4.5", title: "Nobody is skipped", tier: "core", minutes: 25, concepts: ["observer-notify"],
+      statement: ["The starter's program is finished except for `Topic.Publish`, and its listeners are difficult: `once` leaves the topic while it is being told, `guest` brings a friend while it is being told, and `fragile` throws when the text is `boom`.", "Write `int Publish(string text)`: it tells every listener who was on the list **when the call began**, in order, each exactly once, and returns how many of them threw. One that throws does not stop the others. Change nothing else."],
+      starter: C`var topic = new Topic();
+topic.Add(t => Console.WriteLine($"steady: {t}"));
+Action<string>? once = null;
+once = t => { Console.WriteLine($"once: {t}"); topic.Remove(once!); };
+topic.Add(once);
+bool brought = false;
+topic.Add(t =>
+{
+    Console.WriteLine($"guest: {t}");
+    if (!brought) { brought = true; topic.Add(x => Console.WriteLine($"friend: {x}")); }
+});
+topic.Add(t => { if (t == "boom") throw new InvalidOperationException(t); Console.WriteLine($"fragile: {t}"); });
+topic.Add(t => Console.WriteLine($"last: {t}"));
+
+while (Console.ReadLine() is string line && line != "")
+    Console.WriteLine($"{topic.Publish(line)} failed");
+
+class Topic
+{
+    private readonly List<Action<string>> listeners = new();
+    public void Add(Action<string> listener) => listeners.Add(listener);
+    public void Remove(Action<string> listener) => listeners.Remove(listener);
+    public int Publish(string text)
+    {
+        return 0;
+    }
+}
+`,
+      examples: [{ stdin: "hi\nboom", out: "steady: hi\nonce: hi\nguest: hi\nfragile: hi\nlast: hi\n0 failed\nsteady: boom\nguest: boom\nlast: boom\nfriend: boom\n1 failed" }],
+      hidden: [{ stdin: "boom\nboom", out: "steady: boom\nonce: boom\nguest: boom\nlast: boom\n1 failed\nsteady: boom\nguest: boom\nlast: boom\nfriend: boom\n1 failed" }, { stdin: "a", out: "steady: a\nonce: a\nguest: a\nfragile: a\nlast: a\n0 failed" }],
+      rules: [uses(/foreach|for\s*\(/, "Walk the listeners in a loop.", "loop"), uses(/topic\.Remove\s*\(\s*once!?\s*\)/, "Leave the listeners as they were.", "listeners")],
+      hints: ["foreach over listeners itself throws as soon as once leaves. Walk listeners.ToArray(): that is the list as it was when the call began.", "Inside the loop: try { tell(text); } catch (Exception) { failed++; }", "The friend joins the real list and not your copy, so it is first told by the next Publish."],
+      answer: C`var topic = new Topic();
+topic.Add(t => Console.WriteLine($"steady: {t}"));
+Action<string>? once = null;
+once = t => { Console.WriteLine($"once: {t}"); topic.Remove(once!); };
+topic.Add(once);
+bool brought = false;
+topic.Add(t =>
+{
+    Console.WriteLine($"guest: {t}");
+    if (!brought) { brought = true; topic.Add(x => Console.WriteLine($"friend: {x}")); }
+});
+topic.Add(t => { if (t == "boom") throw new InvalidOperationException(t); Console.WriteLine($"fragile: {t}"); });
+topic.Add(t => Console.WriteLine($"last: {t}"));
+
+while (Console.ReadLine() is string line && line != "")
+    Console.WriteLine($"{topic.Publish(line)} failed");
+
+class Topic
+{
+    private readonly List<Action<string>> listeners = new();
+    public void Add(Action<string> listener) => listeners.Add(listener);
+    public void Remove(Action<string> listener) => listeners.Remove(listener);
+    public int Publish(string text)
+    {
+        int failed = 0;
+        foreach (var tell in listeners.ToArray())
+        {
+            try { tell(text); }
+            catch (Exception) { failed++; }
+        }
+        return failed;
+    }
+}` },
+    "D4.5-readings": { lesson: "D4.5", title: "Readings with an end", tier: "stretch", minutes: 40, concepts: ["observer-iobservable", "observer-leave"],
+      statement: ["Write a class `Readings` that implements `IObservable<int>` and also has `void Send(int value)`, `void Finish()` and `void Fail(string why)`. `Send` tells every observer; `Finish` tells them the end; `Fail` tells them an exception whose message is `why`. After `Finish` or `Fail`, all three do nothing. Somebody who subscribes **after** the end is told the end (or the same error) at once.", "Write one observer that says nothing until the end and then prints `<name>: <how many> readings, highest <value>`, or `<name>: no readings`; for an error it prints `<name>: stopped, <why>`.", "Read lines until the input ends: `join <name>` subscribes such an observer, `leave <name>` ends its subscription (the name is one that joined), a whole number is sent, `end` finishes and `fail <why>` fails."],
+      starter: C`while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ', 2);
+}
+`,
+      examples: [{ stdin: "join A\n5\njoin B\n9\n7\nend\njoin C", out: "A: 3 readings, highest 9\nB: 2 readings, highest 9\nC: no readings" }],
+      hidden: [{ stdin: "join A\njoin B\n4\nleave A\nfail no power\n8\nend\njoin C", out: "B: stopped, no power\nC: stopped, no power" }, { stdin: "join A\n-5\n-9\nend\nend\nfail late", out: "A: 2 readings, highest -5" }],
+      rules: [uses(/:\s*IObservable<\s*int\s*>/, "Readings implements IObservable<int>.", "source"), uses(/:\s*IObserver<\s*int\s*>/, "The listener implements IObserver<int>.", "observer"), uses(/\.OnCompleted\s*\(\s*\)/, "Say the end with OnCompleted().", "end"), uses(/\.OnError\s*\(/, "Report the failure with OnError(…).", "error")],
+      hints: ["Readings keeps a List<IObserver<int>>, a bool for \"it is over\" and an Exception? that is null after a good end.", "Subscribe: when it is over, call OnError(error) or OnCompleted() at once and return a subscription that does nothing. Otherwise add the observer and return one that removes it.", "The observer: int count, and int highest set by highest = count == 0 ? value : Math.Max(highest, value). Starting highest at 0 is wrong for readings below zero."],
+      answer: C`var readings = new Readings();
+var joined = new Dictionary<string, IDisposable>();
+while (Console.ReadLine() is string line && line != "")
+{
+    string[] p = line.Split(' ', 2);
+    if (p[0] == "join") joined[p[1]] = readings.Subscribe(new Highest(p[1]));
+    else if (p[0] == "leave") joined[p[1]].Dispose();
+    else if (p[0] == "end") readings.Finish();
+    else if (p[0] == "fail") readings.Fail(p[1]);
+    else readings.Send(int.Parse(p[0]));
+}
+
+class Readings : IObservable<int>
+{
+    private readonly List<IObserver<int>> observers = new();
+    private bool over;
+    private Exception? error;
+
+    public IDisposable Subscribe(IObserver<int> observer)
+    {
+        if (over)
+        {
+            Close(observer);
+            return new Subscription(() => { });
+        }
+        observers.Add(observer);
+        return new Subscription(() => observers.Remove(observer));
+    }
+
+    public void Send(int value)
+    {
+        if (over) return;
+        foreach (var o in observers.ToArray()) o.OnNext(value);
+    }
+
+    public void Finish() => End(null);
+    public void Fail(string why) => End(new InvalidOperationException(why));
+
+    private void End(Exception? why)
+    {
+        if (over) return;
+        over = true;
+        error = why;
+        foreach (var o in observers.ToArray()) Close(o);
+        observers.Clear();
+    }
+
+    private void Close(IObserver<int> o)
+    {
+        if (error is null) o.OnCompleted();
+        else o.OnError(error);
+    }
+}
+
+class Subscription(Action leave) : IDisposable
+{
+    public void Dispose() => leave();
+}
+
+class Highest(string name) : IObserver<int>
+{
+    private int count, highest;
+    public void OnNext(int value)
+    {
+        highest = count == 0 ? value : Math.Max(highest, value);
+        count++;
+    }
+    public void OnCompleted() =>
+        Console.WriteLine(count == 0 ? $"{name}: no readings" : $"{name}: {count} readings, highest {highest}");
+    public void OnError(Exception e) => Console.WriteLine($"{name}: stopped, {e.Message}");
+}` }
+  }, cards: {
+    "uD45-tell": { title: "Tell everybody", lesson: "D4.5", concepts: ["observer"], kind: "write",
+      vary: function (r, n) {
+        var sets = [["Kettle", "Boiled", "Heat", "degrees", 100], ["Counter", "Passed", "Set", "count", 10 + 5 * r(5)], ["Tank", "Low", "Fill", "litres", 20 + 10 * r(4)]];
+        var s = sets[n % 3], low = n % 3 === 2, lim = s[4], op = low ? "<" : ">=";
+        var top = "var x = new " + s[0] + "();\nx." + s[1] + " += v => Console.WriteLine($\"first heard {v}\");\nx." + s[1] + " += v => Console.WriteLine($\"second heard {v}\");\nx." + s[2] + "(int.Parse(Console.ReadLine() ?? \"0\"));\nConsole.WriteLine(\"done\");\n";
+        var on = low ? lim - 1 : lim, off = low ? lim : lim - 1;
+        return { prompt: "Write the class `" + s[0] + "` with an event `" + s[1] + "` that carries an `int`, and a method `" + s[2] + "(int " + s[3] + ")`. The method raises the event with the number when it is " + (low ? "below " : "at least ") + lim + ", and must also work when nobody listens.",
+          label: s[0] + "." + s[1], params: [s[0], s[1], String(lim)], starter: top,
+          cases: [{ stdin: String(on), out: "first heard " + on + "\nsecond heard " + on + "\ndone" }, { stdin: String(off), out: "done" }],
+          rules: [{ id: "event", test: function (t) { return /\bevent\s+(Action|EventHandler)</.test(t); }, msg: "Declare it as an event." }, { id: "null", test: function (t) { return /\?\.\s*Invoke|!=\s*null|is\s+not\s+null/.test(t); }, msg: "Nobody may be listening: raise it with ?.Invoke." }],
+          hint: "public event Action<int>? Name; and Name?.Invoke(value);",
+          answer: top + "\nclass " + s[0] + "\n{\n    public event Action<int>? " + s[1] + ";\n    public void " + s[2] + "(int " + s[3] + ")\n    {\n        if (" + s[3] + " " + op + " " + lim + ") " + s[1] + "?.Invoke(" + s[3] + ");\n    }\n}" };
+      } },
+    "uD45-leave": { title: "Hand back a way to leave", lesson: "D4.5", concepts: ["observer-leave"], kind: "write",
+      vary: function (r, n) {
+        var s = pick(r, [["Radio", "Listen", "Play"], ["Alarm", "Watch", "Ring"], ["News", "Follow", "Send"]]), a = pick(r, ["one", "red", "sun"]), b = pick(r, ["two", "blue", "rain"]);
+        var top = "string first = Console.ReadLine() ?? \"\";\nstring second = Console.ReadLine() ?? \"\";\nvar x = new " + s[0] + "();\nIDisposable seat = x." + s[1] + "(t => Console.WriteLine($\"heard {t}\"));\nx." + s[2] + "(first);\nseat.Dispose();\nx." + s[2] + "(second);\nConsole.WriteLine(\"end\");\n\nclass Leaving(Action leave) : IDisposable { public void Dispose() => leave(); }\n\nclass " + s[0] + "\n{\n    private readonly List<Action<string>> all = new();\n    public void " + s[2] + "(string text) { foreach (var tell in all.ToArray()) tell(text); }\n";
+        return { prompt: "Give `" + s[0] + "` the method `" + s[1] + "`: it puts an `Action<string>` on the list and gives back an `IDisposable` that takes it off again. `Leaving` is there to help.",
+          label: s[0] + "." + s[1], params: [s[0], s[1]], starter: top + "}",
+          cases: [{ stdin: a + "\n" + b, out: "heard " + a + "\nend" }, { stdin: b + "\n" + a, out: "heard " + b + "\nend" }],
+          hint: "Add the listener, then return new Leaving(…) with a lambda that removes the same listener.",
+          answer: top + "    public IDisposable " + s[1] + "(Action<string> listener)\n    {\n        all.Add(listener);\n        return new Leaving(() => all.Remove(listener));\n    }\n}" };
+      } },
+    "uD45-when": { title: "What does the listener see?", lesson: "D4.5", concepts: ["observer-notify"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(6), b = 1 + r(6), start = 10 * r(4), early = n % 2 === 0;
+        return { prompt: "What does this print?", label: early ? "told before the change" : "told after the change", params: [],
+          src: "var box = new Box();\nbox.Changed += () => Console.Write(box.Count + \" \");\nbox.Add(" + a + ");\nbox.Add(" + b + ");\nConsole.WriteLine(\"| \" + box.Count);\n\nclass Box\n{\n    public int Count { get; private set; } = " + start + ";\n    public event Action? Changed;\n    public void Add(int n)\n    {\n" + (early ? "        Changed?.Invoke();\n        Count += n;\n" : "        Count += n;\n        Changed?.Invoke();\n") + "    }\n}",
+          hint: "The listener reads Count at the moment it is called. Look at which line comes first in Add." };
+      } },
+    "uD45-end": { title: "Values, then the end", lesson: "D4.5", concepts: ["observer-iobservable"], kind: "predict",
+      vary: function (r, n) {
+        var a = 1 + r(9), b = 1 + r(9), c = 1 + r(9), bad = n % 2 === 0;
+        return { prompt: "What does this print?", label: bad ? "the source breaks halfway" : "the source comes to its end", params: [],
+          src: "Run(new Total(), " + a + ", " + b + ", " + (bad ? "0, " : "") + c + ");\n\nstatic void Run(IObserver<int> o, params int[] xs)\n{\n    foreach (int x in xs)\n    {\n        if (x == 0) { o.OnError(new Exception(\"zero\")); return; }\n        o.OnNext(x);\n    }\n    o.OnCompleted();\n}\n\nclass Total : IObserver<int>\n{\n    private int sum;\n    public void OnNext(int x) => sum += x;\n    public void OnCompleted() => Console.WriteLine($\"total {sum}\");\n    public void OnError(Exception e) => Console.WriteLine($\"{e.Message} after {sum}\");\n}",
+          hint: "An observer hears the end or an error, never both, and nothing after it." };
+      } }
+  } });
 })();
