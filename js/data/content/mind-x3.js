@@ -514,5 +514,129 @@
       } }
   });
 
+  /* ================= X3.5 What helps, honestly ================= */
+  C({ id: "social-connection", name: "Social connection", lesson: "X3.5", gist: "Having people you are close to, and spending time with others.",
+    keyPoints: ["Social connection is having people you're close to, and time with others", "The happiest people nearly all have good relationships", "That alone doesn't make anyone happy, so it looks needed and not enough", "Even a chat with a stranger can make a journey better", "For Aristotle friends are part of a good life, not a way to a good mood"],
+    cards: [["What did a study of the very happiest students find about relationships?", "They nearly all had strong ones. But some less happy students did too, so good relationships don't guarantee happiness."],
+      ["What happened when Chicago commuters were picked at random to talk to a stranger?", "They enjoyed the journey more than those who sat alone. Other commuters had guessed that it would be the other way round."],
+      ["Friends as a \"happiness strategy\": what would Aristotle object?", "If you want friends for your own mood, that is friendship for pleasure or use. The best kind wants good things for them, for their sake."]],
+    links: [{ to: "friendship-of-virtue", type: "is less than" }, { to: "effect-size", type: "is measured by" }] });
+  C({ id: "effect-size", name: "Effect size", lesson: "X3.5", gist: "How big a difference something makes, as well as whether it makes one.",
+    keyPoints: ["An effect size says how big a difference is", "It isn't the same as how sure we are that the difference is real", "A small effect moves the average a little and misses many people", "Small studies that get published tend to make effects look bigger than they are"],
+    cards: [["What does an effect size tell you?", "How big a difference something makes. It doesn't tell you how sure we are that the difference is real."],
+      ["What does a small effect (0.2) look like in pairs of people?", "Pick one person who did it and one who didn't. The one who did it scores higher in about 56 pairs out of 100. Pure chance gives 50."],
+      ["Why do early studies often show effects that are too big?", "Small studies jump about by luck, and the ones with exciting results are more likely to be published."]],
+    links: [{ to: "social-connection", type: "sizes up" }, { to: "random-assignment", type: "is only as good as" }, { ref: "maths:S2.3", type: "measured in" }] });
+  R("social-connection", {
+    explain: { q: "Explain to a friend what is known about other people and happiness, and what isn't." },
+    evaluate: judge("Nils is new in town. \"The studies say that friends make you happy,\" he says, \"so I'm joining three clubs. I'll keep whoever cheers me up the most.\"",
+      "Is that a good way for Nils to look for friends?",
+      "Takes a side, and uses a finding or an idea from this lesson to back it up",
+      "Says what is sensible in the other view",
+      "Says what Nils could do, or feel, that would change your answer") });
+  R("effect-size", {
+    evaluate: judge("A school could spend ten minutes each morning on gratitude lists. The effect is small, it costs nothing, and it seems to be real. \"Ten minutes a day is fifty minutes a week,\" says one teacher.",
+      "Should the school do it?",
+      "Takes a side, and uses the size of the effect and what it costs",
+      "Gives the best point for the other side",
+      "Names a result, or a fact about the school, that would change your mind") });
+  L({ id: "X3.5", n: 5, unit: "X3", title: "What helps, honestly", kind: "explain",
+    can: "Say what the evidence supports about being happier, how large it is, and how sure anyone can be.",
+    concepts: ["social-connection", "effect-size"], main: "effect-size", sittings: [2],
+    prompt: { q: "A poster says \"Science proves that gratitude makes you happy!\" Explain to a friend what an effect size is, and what the poster leaves out." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "There is a new poster in the corridor. \"SCIENCE PROVES IT! Write down three good things a day and BE HAPPY.\" Ren gets out his notebook at once. \"Toast. Socks. This poster,\" he writes. \"How much happier?\" says Kurenai. Ren looks at the poster again. It doesn't say." },
+        { vote: { q: "Take two people, picked by chance. One kept a gratitude list, and one didn't. How often is the one with the list the happier of the two?", options: ["About 95 times in 100", "About 75 times in 100", "About 55 times in 100", "About 50, the same as a coin"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "\"Does it work?\" is half a question" },
+        { p: "Three questions make a whole one:" },
+        { list: ["How big is the difference? That is the effect size.", "How sure are we? Look for many people, a plan written down in advance, and the same result more than once.", "Compared with what? With doing nothing, or with writing a dull list instead?"] },
+        { h: "What a size looks like" },
+        { p: "Researchers often measure the gap between two groups against how much people vary anyway. The result is a number like 0.2. That says little on its own, so turn it into pairs. Take one person who did the thing and one who didn't, again and again." },
+        { table: { head: ["Effect size", "Often called", "The one who did it comes out ahead"], rows: [
+          ["0", "none", "50 times in 100"],
+          ["0.2", "small", "56 times in 100"],
+          ["0.5", "medium", "64 times in 100"],
+          ["0.8", "large", "71 times in 100"]] } },
+        { list: ["Even a large effect leaves many people with no gain that you could see.", "A tiny effect can be quite certain, and a large one can be a fluke. Size and sureness are two things."] },
+        { also: { ref: "maths:S2.3", t: "Maths measures how much people vary with the standard deviation." } },
+        { concepts: ["effect-size", "social-connection"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Other people" },
+        { evidence: { tag: "robust", t: "The happiest people have good company", body: "Researchers followed 222 students and picked out the happiest tenth. Those students had stronger relationships than the rest. No single thing made people that happy, and good relationships didn't guarantee it. It isn't an experiment, so happy people may also find friends more easily.", src: "Diener & Seligman 2002; a wider study in 2018 agreed on the main point" } },
+        { evidence: { tag: "robust", t: "Talking to a stranger", body: "Chicago commuters were picked at random to talk to a stranger, to sit alone, or to travel as usual. Those who talked enjoyed the journey most. Other commuters there had guessed the opposite. Near London the talkers enjoyed it most as well, though people there guessed right, and worried about how to start. It is about one journey, and not about a life.", src: "Epley & Schroeder 2014; Schroeder, Lyons & Epley 2022" } },
+        { h: "Giving" },
+        { evidence: { tag: "debated", t: "Spending on someone else", body: "In 2008, 46 people were given a little money. Those told to spend it on others ended the day happier. Then came bigger tests, planned in advance. When 712 students bought something for a stranger or for themselves, giving did feel better. When 1,950 people just remembered buying something, it made no difference. With 5,199 people and a better question, there was a small one.", src: "Dunn, Aknin & Norton 2008; Aknin and colleagues 2020" } },
+        { h: "Gratitude" },
+        { evidence: { tag: "robust", t: "Lists and letters: real, and small", body: "145 papers from 28 countries, with nearly 25,000 people, add up to an effect of 0.19. In pairs, that is about 55 in 100. It wasn't the same in every country, and nobody is sure why.", src: "Choi, Cha, McCullough, Coles & Oishi 2025" } },
+        { h: "And the five things that you always read about" },
+        { list: ["Two researchers took the five tips that news articles give most: gratitude, company, exercise, mindfulness and time in nature.", "They looked only for strong tests of mood and satisfaction, planned in advance, in people who weren't ill. They found 57.", "For some of the most popular tips, the evidence was thin (Folk & Dunn 2023). Thin isn't the same as \"it doesn't work\". It means that nobody has checked well enough."] },
+        { h: "Watch a number shrink" },
+        { evidence: { tag: "debated", t: "Exercises that make you happier, all together", body: "In 2009, a review of happiness exercises reported an effect that comes to about 67 in 100 in pairs. Ten years later another team looked at the same studies, and allowed for the way that small ones exaggerate. It came to about 56.", src: "Sin & Lyubomirsky 2009; White, Uttl & Holder 2019" } }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "\"Small\" isn't \"useless\"" },
+        { list: ["A list costs nothing, takes a minute and does little harm. A small gain may be worth that.", "An average can hide a few people who gain a great deal.", "But small things can crowd out large ones. No list makes up for work that you dread."] },
+        { h: "Aristotle: friends aren't a method" },
+        { callout: { t: "Nicomachean Ethics VIII.1, trans. W. D. Ross", body: "\"For without friends no one would choose to live, though he had all other goods…\"" } },
+        { list: ["The surveys agree with him about how much other people matter.", "They part over why. The poster says: have friends, and you'll feel better. He says that friends are part of living well, whatever your mood is today.", "If you visit a friend for the sake of your own score, whose good are you after? That was the question in his lesson on friendship."] },
+        { h: "The best reply for the psychologist" },
+        { list: ["Nobody has to choose. You can go for her sake, and it can cheer you up as well.", "If people stay silent because they dread starting a chat, it is a kindness to tell them how it tends to go. Then they can go and be good friends."] },
+        { note: "All of this is about ordinary days and averages. It isn't treatment. If you have felt low for weeks, talk to someone you trust, or to a doctor." },
+        { callout: { t: "What an honest poster would say", body: "\"Writing down good things helps a little, for some people, for a while. It's free. Seeing someone you like may do more.\" Nobody would print it. You can still think it." } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "What does an effect size tell you?", options: ["How big a difference something makes", "How sure we are that the difference is real", "How many people took part in the study"], a: 0,
+        why: ["It is about size. A real effect can be large, small, or far too small to notice.", "That is a separate question. You can be very sure of a tiny difference.", "More people make us surer. They don't make the effect any bigger."] },
+      { q: "Apply · An app is tested on a million people. Mood goes up by a hundredth of a point out of ten, and it almost certainly isn't chance. What is a fair way to put it?", options: ["\"It works. A million people can't be wrong.\"", "\"It does something, but hardly anything.\"", "\"It doesn't work. So small a rise can't be real.\""], a: 1, apply: true, concept: "effect-size",
+        why: ["\"It works\" hides the size. The million people make it sure, and they don't make it big.", "It is real, and nobody would notice it. Both halves are true, and both should be said.", "It can be real and tiny. A test on so many people can pick up very small differences."] },
+      { q: "Apply · Fay kept a gratitude list for a month and feels just the same. The effect is about 55 in 100 in pairs. What should she make of that?", options: ["The studies must be wrong, as it didn't work for her", "She must have done it wrongly, as it works for 55% of people", "Nothing odd: a small effect misses many people"], a: 2, apply: true, concept: "effect-size",
+        why: ["One person can't refute an average, just as one tall girl doesn't show that girls are taller than boys.", "The 55 is about pairs of people, where chance alone gives 50. It doesn't mean that 55% are helped.", "The average moves a little. Plenty of people don't move at all, and she may be one of them."] },
+      { q: "Apply · Chicago commuters were picked at random to talk to a stranger or to sit alone. The talkers had the better journey. Other commuters had guessed the opposite. What may you conclude?", options: ["They guessed wrongly about such a chat", "People with strangers to talk to live better lives", "People who love talking were the ones who chose to do it"], a: 0, apply: true, concept: "social-connection",
+        why: ["They expected it to be worse, and on average it was better. That is just what was tested.", "It was one journey, and one mood. A whole life is a much larger claim.", "Nobody chose. They were picked at random, so the talkers weren't a special kind of person."] },
+      { q: "Apply · The happiest students in a study nearly all had strong relationships. \"So find a friend, and you'll be one of the happiest,\" says Wes. What has he missed?", options: ["Nobody can say what a strong relationship really is", "Something can be needed and still not be enough", "The happiest students may not have told the truth"], a: 1, apply: true, concept: "social-connection",
+        why: ["The researchers did find ways to measure it. The gap in his reasoning is somewhere else.", "Nearly all of the happiest had it, and so did some who were less happy. It may also run the other way.", "Their friends and their daily notes were checked as well. That isn't where his step goes wrong."] }
+    ],
+    stories: "A character who follows ten rules for happiness is funny, and a little sad. Let her keep her list faithfully every night. Then let someone turn up at the door with a broken bicycle and nowhere to be, and let her forget the list.",
+    ref: "Ask three things of \"X makes you happier\": how big, how sure, and compared with what? Good relationships go with being happy, but don't guarantee it. Giving helps in some tests and not in others. Gratitude lists have a real, small effect, about 55 in 100 in pairs. Thin evidence means \"not checked\", not \"useless\".",
+    dialogue: { id: "X3.5", title: "Three good things", start: "a",
+      nodes: {
+        a: q("ren", "pleased", "Day three of my list! Toast again. I think I feel happier. So it works, doesn't it?", [
+          c("How would you know it's the list?", ["know", "how"], "b1", "You asked how Ren would know that it was the list."),
+          c("Yes, if you feel better.", ["yes", "better"], "b2", "You said that it works if he feels better."),
+          c("A little, for some people.", ["little", "some"], "b3", "You told Ren that it helps some people a little.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("ren", "thinking", "Well, I feel better than on Monday. Although Monday was the dentist.", [
+          c("Then compare it with an ordinary week.", ["compare", "ordinary"], "c", "You sent Ren to compare it with an ordinary week."),
+          c("That's why studies use two groups.", ["studies", "groups"], "c", "You explained why studies use two groups."),
+          c("Then you can't tell, and that's fine.", ["tell", "fine"], "c", "You were content not to know.")],
+          c("", [], "c", "You helped Ren to think about the dentist.")),
+        b2: q("kurenai", "curious", "He also started going to bed earlier on Monday. Shall we print a poster about that instead?", [
+          c("Yes, sleep may be the real reason.", ["sleep", "reason"], "c", "You thought that it might be the sleep."),
+          c("It doesn't matter why. He's happier.", ["matter", "why"], "c", "You said that the reason doesn't matter."),
+          c("Try each one on its own.", ["each", "own"], "c", "You wanted to try each one on its own.")],
+          c("", [], "c", "You weighed the list against the early nights.")),
+        b3: q("ren", "conceding", "A little? The poster had capital letters. I was hoping for a lot.", [
+          c("A little is still worth one minute.", ["worth", "minute"], "c", "You said that a little is worth a minute."),
+          c("Then put your time into something bigger.", ["bigger", "time"], "c", "You pointed Ren at something bigger."),
+          c("Capital letters aren't evidence.", ["capital", "evidence"], "c", "You reminded Ren that capitals aren't evidence.")],
+          c("", [], "c", "You told Ren what a little is worth.")),
+        c: q("kurenai", "curious", "Sana has been on her own all week. You could call on her, or finish your list. If you go, whom are you doing it for?", [
+          c("For her. That's what friends are.", ["for her", "friends"], "e1", "You would go for Sana's sake."),
+          c("For both of us. Why choose?", ["both", "choose"], "e2", "You would go for both of you."),
+          c("For me, to be honest. It cheers me up.", ["for me", "honest", "cheers"], "e3", "You admitted that it cheers you up.")],
+          c("", [], "e1", "You answered Kurenai in your own words.")),
+        e1: end("kurenai", "pleased", "Then you aren't using a method at all. Aristotle would say that you're just living well. It may show up in your mood, and it may not."),
+        e2: end("ren", "pleased", "That's my answer too. And I'm putting it on the list. \"Three: went to see Sana.\" Is that allowed?"),
+        e3: end("kurenai", "thinking", "That is honest, and it isn't a crime. Go anyway. See if it is still about you by the time the tea is cold.")
+      } }
+  });
+
   M.spine();
 })();
