@@ -10,6 +10,10 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-bank-1"], d: "2026-12-24", t: "Code's practice bank is full", p: [
+    "Twenty-one new katas for units 7, 8, 9, 11 and 12, from a village auction to a dentist's diary. The bank now holds a hundred.",
+    "Nine new weekend projects for the same units, such as snakes and ladders with house rules, a backup that remembers what changed, and the last safe time to walk back before the tide.",
+    "The error decoder explains twenty more mistakes in plain words, such as a missing bracket, a file that is not there, or a method that forgets to give a value back."], open: ["Open Katas", "code", { page: "kata" }] },
   { v: ["kos-headroom-1"], d: "2026-12-24", t: "Less to load at the start", p: [
     "The app reads less when it opens. Creatives, the Daily Review and parts of Mind and Exams now load the first time you open them."] },
   { v: ["kos-happiness-1"], d: "2026-12-24", t: "What happiness is, measured and lived", p: [

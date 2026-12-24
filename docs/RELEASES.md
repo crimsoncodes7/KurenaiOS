@@ -15,7 +15,17 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-headroom-1` (24 December 2026, main 1028cbff; immutable
+- Latest release: sw `kos-bank-1` (24 December 2026, main TBD; immutable
+  TBD). Branch `feat/code-bank-and-ja-f3`; no new suite, gate 249:
+  **Code's core bank at its targets** (code-plan §6): 21 katas and nine weekend
+  projects for units 7–9, 11 and 12 (100 and 30 in all) and 20 error-decoder
+  entries (158). Every answer agrees with .NET; every kata and project step was
+  solved from its statement alone by an agent that did not write it, and each
+  finding was reproduced before it was fixed. `tools/cs_errors_check.mjs` holds the
+  decoder to .NET; `cs_diff` now reads every `code-*.js`. KNOWN LIMITS: the
+  units 1–6 interpreter runs three mistakes .NET refuses (CS0127, CS0177, CS0236);
+  not tried on a real iPad.
+- Previous release: sw `kos-headroom-1` (24 December 2026, main 1028cbff; immutable
   https://12f04dc3.kurenai-os.pages.dev). Branch `feat/boot-headroom`; smoke269 is new, gate 249:
   **179 KB off startup** (5,312,736 to 5,133,497 B, 213 KB under the cap):
   Creatives' pages, the Daily Review sheet (its chip and auto-open stay at
