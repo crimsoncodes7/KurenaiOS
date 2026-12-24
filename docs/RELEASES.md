@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-headroom-1` (24 December 2026, main MAINSHA; immutable
-  IMMUTABLE). Branch `feat/boot-headroom`; smoke269 is new, gate 249:
+- Latest release: sw `kos-headroom-1` (24 December 2026, main 1028cbff; immutable
+  https://12f04dc3.kurenai-os.pages.dev). Branch `feat/boot-headroom`; smoke269 is new, gate 249:
   **179 KB off startup** (5,312,736 to 5,133,497 B, 213 KB under the cap):
   Creatives' pages, the Daily Review sheet (its chip and auto-open stay at
   boot, `reviewchip.js`), the examiner's reports and Mind's drawing kit load on

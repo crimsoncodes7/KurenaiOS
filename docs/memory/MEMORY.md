@@ -7,7 +7,7 @@
 - [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 all RELEASED (D4–D6 in kos-ethics-1); T5 ON HOLD (no storage for Unity); T4, T6–T9 next in the order
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; F3–F6 on the backlog
-- [Branch and release state](project-branch-and-release-state.md) — prod kos-happiness-1 (24 Dec); feat/phase-6 waits for the user's W10 check (no deploy)
+- [Branch and release state](project-branch-and-release-state.md) — prod kos-headroom-1 (24 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
 - [Money and Goals](money-goals.md) — roadmap 5.4 RELEASED 2026-10-20 (084a628, sw kos-money-1); smoke84–87; gate adds 84–87

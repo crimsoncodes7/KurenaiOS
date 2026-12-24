@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-happiness-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-headroom-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,11 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**24 Dec 2026 (newest): kos-happiness-1 RELEASED** (main 68dc1093 + docs, tag kos-happiness-1, immutable https://10b3da5c.kurenai-os.pages.dev, gate 248, boot JS 5,312,736 B, about 34 KB under the cap). Mind X3 Happiness, independently checked.
+**24 Dec 2026 (newest): kos-headroom-1 RELEASED** (main 1028cbff + docs, tag kos-headroom-1, immutable https://12f04dc3.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B when measured, about 213 KB under the cap). Creatives' pages, the Daily Review sheet, the examiner's reports and Mind's drawing kit load on first use (smoke269). Left at boot on purpose: money.js, the pacing seed, the exam rows in lazy-index.js (readiness is computed from them) and the exam playbook (the Maths topic page reads it). Next clean candidates if room is needed: coderun.js, the Japanese validators, exampaper.js.
+
+The user, 24 Dec: Code lesson expansion is left alone for a long while; the other spaces need not be completed now. Suggested, not yet agreed: Japanese F3 and F4 by early February, and Code's small remaining bank (about 9 weekend projects, 12 decoder entries, 20 katas).
+
+**24 Dec 2026: kos-happiness-1 RELEASED** (main 68dc1093 + docs, tag kos-happiness-1, immutable https://10b3da5c.kurenai-os.pages.dev, gate 248, boot JS 5,312,736 B, about 34 KB under the cap). Mind X3 Happiness, independently checked.
 
 **24 Dec 2026: kos-ethics-1 RELEASED** (main 2dee73e0 + docs, tag kos-ethics-1, immutable https://187d4f1a.kurenai-os.pages.dev, gate 248, boot JS 5,306,571 B, about 40 KB under the cap: a new content batch adds about 25-40 KB through lazy-index.js, so the next one may need room made first). Code D4-D6 and Mind P1. Rule found by the gate: a Code flashcard's prompt never holds a compiler error number (smoke202 F); run smoke202 after writing cards.
 
