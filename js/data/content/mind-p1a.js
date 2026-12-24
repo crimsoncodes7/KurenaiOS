@@ -188,7 +188,7 @@
         { p: "Someone feels content, and a philosopher says that she isn't flourishing. That can sound rude, and it can be used to boss people about." },
         { list: ["For Aristotle: we do say it about people we love. \"You've stopped seeing anyone. You're not doing well.\" We could be right even if they feel fine.", "Against him: nobody knows a life better than the person living it. Being able to be wrong isn't the same as somebody else knowing better."] },
         { h: "What about bad luck?" },
-        { p: "Aristotle doesn't pretend that goodness is enough. It is \"impossible, or not easy, to do noble acts without the proper equipment\" (I.8): friends, health, something to live on. A great run of disasters can spoil even a good person's life. Some ancient philosophers thought that this gave luck far too much." },
+        { p: "Aristotle doesn't pretend that goodness is enough. It is \"impossible, or not easy, to do noble acts without the proper equipment\" (I.8): friends, health, something to live on. A great run of disasters can take eudaimonia away even from a good person, though he thinks that it can't make them wretched (I.10). The Stoics, a later school, thought that this gave luck far too much." },
         { callout: { t: "Is that a weakness?", body: "It means that a good life isn't all in your hands. You could call that a hole in the theory. You could also call it honest." } }
       ] },
       { t: "Check", kind: "check" },
