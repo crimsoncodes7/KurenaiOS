@@ -128,5 +128,116 @@
         e3: end("kurenai", "pleased", "That is a consequentialist's answer. You kept the promise because of what breaking it would do. See how far that can stretch.")
       } }
   });
+
+  /* ================= P1.11 Better pleasures and better rules ================= */
+  C({ id: "higher-pleasures", name: "Higher pleasures", lesson: "P1.11", gist: "Mill's claim that some pleasures are better in kind, not only bigger.",
+    keyPoints: ["Mill says that pleasures differ in quality, not only in amount", "The test is people who know both kinds well", "A pleasure is higher if they wouldn't swap it for any amount of the other", "Critics ask whether that still makes pleasure the only good"],
+    cards: [["What did Mill add to Bentham's account of pleasure?", "Quality. Some kinds of pleasure are better than others, and not only because there is more of them."],
+      ["How does Mill decide which of two pleasures is higher?", "He asks people who know both well. If they wouldn't give one up for any amount of the other, it is the higher."],
+      ["What is the main objection to Mill's higher pleasures?", "If something other than pleasure makes them better, then pleasure isn't the only good after all."]],
+    links: [{ to: "hedonic-calculus", type: "corrects" }, { to: "eudaimonia", type: "leans towards" }] });
+  C({ id: "rule-utilitarianism", name: "Rule utilitarianism", lesson: "P1.11", gist: "An act is right if it keeps to the rules that would do most good.",
+    keyPoints: ["Act utilitarianism puts each act to the test, one at a time", "Rule utilitarianism puts the rules to the test, and then judges acts by the rules", "So an act can be wrong even if it would do a little more good this once", "Critics say that it either worships rules or turns back into act utilitarianism"],
+    cards: [["Act and rule utilitarianism: what is the difference?", "Act: the right act is the one with the best results. Rule: the right act keeps to the rules that would have the best results if people lived by them.", "distinction"],
+      ["Why might a rule utilitarian keep a promise that isn't worth keeping this time?", "Because a rule of keeping promises does more good than a rule that lets you break them when you see fit."],
+      ["What is the \"collapse\" objection to rule utilitarianism?", "If you add an exception whenever breaking the rule does more good, the rule ends up saying \"do whatever does most good\"."]],
+    links: [{ to: "consequentialism", type: "is a kind of" }, { to: "universal-law", type: "compare with" }, { to: "rights-as-limits", type: "tries to explain" }] });
+  R("higher-pleasures", {
+    explain: { q: "Explain to a friend how Mill would decide whether a great novel is a better pleasure than a phone game." },
+    evaluate: judge("A town has money for one thing: a small theatre, or a games arcade. A vote goes two to one for the arcade. \"Most of them have never been to a play,\" says a councillor. \"People who know both would choose the theatre, so that is what we should build.\"",
+      "Is the councillor right?",
+      "Takes a side, and says whether some pleasures should count for more",
+      "Gives the best point for the other side",
+      "Names something you would want to find out, or a change that would alter your answer") });
+  R("rule-utilitarianism", {
+    evaluate: judge("A hospital has a rule: one visitor at a bed. A nurse turns away a patient's second son, though the ward is empty and he has come a long way. \"If I bend it for you,\" she says, \"I can't hold it for anyone.\"",
+      "Did she do the right thing?",
+      "Takes a side, and says what the rule is for",
+      "Gives the best point for the other side",
+      "Says what exception, if any, you would write into the rule, and what that might cost") });
+  L({ id: "P1.11", n: 2, unit: "P1.U2", title: "Better pleasures and better rules", kind: "explain",
+    can: "Say how Mill changed Bentham's view, and tell act utilitarianism from rule utilitarianism.",
+    concepts: ["higher-pleasures", "rule-utilitarianism"], main: "rule-utilitarianism", sittings: [2],
+    prompt: { q: "Explain to a friend how an act utilitarian and a rule utilitarian would each decide whether to break a promise." },
+    pages: [
+      { t: "Hook", kind: "hook", blocks: [
+        { story: "Ren has been matching coloured sweets on his phone for an hour. \"I'm having a lovely time,\" he says, \"and you're frowning at a poem. By Bentham's sum, I'm winning.\" Kurenai turns a page. \"Would you give up every story you love, for ever, if I gave you enough sweets?\" His thumb stops." },
+        { vote: { q: "You must give up one for the rest of your life. Which?", options: ["Every story: books, films, manga", "Every bit of silly fun: puzzles, memes, sweets on a phone", "I can't weigh them against each other"] } }
+      ] },
+      { t: "The idea", blocks: [
+        { h: "Is a pleasure just a pleasure?" },
+        { p: "Push-pin was a simple children's game. Bentham was happy to follow his sum wherever it led:" },
+        { callout: { t: "Bentham: only the amount counts", body: "\"Prejudice apart, the game of push-pin is of equal value with the arts and sciences of music and poetry.\" (Bentham, The Rationale of Reward, 1825, book III, ch. I) If the game gives more pleasure, he adds, it is worth more." } },
+        { p: "John Stuart Mill (1806–1873) grew up on Bentham's ideas. He kept the view and changed the sum." },
+        { callout: { t: "Mill: the kind counts too", body: "\"some kinds of pleasure are more desirable and more valuable than others\" (Mill, Utilitarianism, 1863, ch. II)" } },
+        { list: ["His test: ask people who know both kinds well.", "Suppose they choose one even though it brings more discontent, and wouldn't swap it for any amount of the other. Then it is a higher pleasure.", "He thought that pleasures of thought, feeling and imagination would pass."] },
+        { h: "One act, or the rule?" },
+        { p: "There is a second question that Bentham's sum leaves open. What exactly are we testing?" },
+        { table: { head: ["Question", "Act utilitarian", "Rule utilitarian"], rows: [["What is tested", "This act, this once", "The rule, if people lived by it"], ["What is right", "The act with the best results", "The act that the best rules allow"], ["A promise you regret", "Break it if that does more good", "Keep it, if the best rule says keep it"]] } },
+        { concepts: ["higher-pleasures", "rule-utilitarianism"] }
+      ] },
+      { t: "The case", blocks: [
+        { h: "Mei's secret" },
+        { p: "Mei tells you something in confidence. It is nothing dangerous, only awkward. You are sure that telling one friend would do a little more good than harm: he would be kinder to her." },
+        { map: { rows: [{ t: "Tell him.", j: null, d: 0 }, { t: "This once, a little more good than harm would come of it.", j: "because", d: 1 }, { t: "People who pass on secrets whenever it seems to help aren't told any more secrets.", j: "but", d: 1 }, { t: "Being able to confide in somebody does a great deal of good.", j: "because", d: 2 }], caption: "The act utilitarian looks at the first reason, and at any harm done this time. The rule utilitarian tests the whole habit." } },
+        { list: ["Act: if you are really sure, tell him. Count the risk to trust as one more harm.", "Rule: \"Keep secrets, unless someone is in danger\" does more good than \"Tell when it seems to help\". So don't."] },
+        { h: "Which was Mill?" },
+        { p: "Readers still argue. He says that right acts are those that tend to promote happiness, which sounds like testing acts." },
+        { p: "But he also says that some acts are wrong because they are of a kind \"which, if practised generally, would be generally injurious\" (Utilitarianism, ch. II). That sounds like testing rules." },
+        { h: "Rules you carry with you" },
+        { p: "On one thing he is clear. You needn't start every choice from nothing. Sailors don't work out the stars afresh on each voyage: they take tables that were worked out beforehand. \"Don't lie\" and \"keep your word\" are our tables, drawn up from long experience and open to correction." }
+      ] },
+      { t: "The pushback", blocks: [
+        { h: "Against higher pleasures" },
+        { list: ["Plenty of people know both, and still choose the sofa. Mill says that they give in to temptation, or have lost the taste. Is that an answer, or an excuse?", "People who love poetry were mostly taught to. Is their choice evidence, or only habit?", "If poetry is better because it is nobler, then something besides pleasure is good. Has Mill quietly left Bentham's view behind?"] },
+        { p: "His best reply is a question. Would you swap your whole life for that of a perfectly contented pig? If not, then something about quality matters to you too." },
+        { h: "Against rules: a trap with two sides" },
+        { list: ["Keep the rule even when you can see that breaking it is better, and critics ask why. If good results are the point, that is worshipping a rule (J. J. C. Smart, 1973).", "Add an exception each time breaking it is better, and you end up with one long rule: do whatever does most good. You are back at the act (David Lyons, 1965)."] },
+        { h: "The reply" },
+        { p: "Rules have to be taught, remembered and trusted. A rule with a hundred exceptions is none of those. So the best rules are short, and one of them says that you may break the others to prevent a disaster (Brad Hooker, 2000)." },
+        { callout: { t: "Where they really disagree", body: "Both sides want the best results. One trusts you to see them, case by case. The other thinks that people in a hurry, with something to gain, are poor judges. Which describes you?" } }
+      ] },
+      { t: "Check", kind: "check" },
+      { t: "Close", kind: "close" }
+    ],
+    check: [
+      { q: "How does Mill's view of pleasure differ from Bentham's?", options: ["Kinds of pleasure differ in quality too", "Pleasure isn't really worth wanting at all", "Only your own pleasure needs to count"], a: 0,
+        why: ["For Bentham only the amount matters. For Mill, some kinds are better, however much there is of the others.", "He still thinks that happiness is what counts. He argues about what it is made of.", "Neither of them thought so. Everyone's happiness counts the same."] },
+      { q: "What does a rule utilitarian put to the test of results?", options: ["Each act, at the moment you do it", "The laws of the country you live in", "The rules that people could live by"], a: 2,
+        why: ["That is the act utilitarian. The rule utilitarian goes one step back.", "A law can be a bad rule. It has to pass the test like any other.", "First find the rules that would do most good. Then judge the act by them."] },
+      { q: "Apply · Leo has seen every silly video there is, and read widely too. He says he'd never give up reading for any number of videos, though books often make him sad. What would Mill make of this?", options: ["Nothing: one person's taste proves nothing", "Evidence that reading is a higher pleasure", "A sign that Leo doesn't really enjoy reading"], a: 1, apply: true, concept: "higher-pleasures",
+        why: ["Mill would want to ask others like him. But the word of somebody who knows both is just what he looks for.", "Leo knows both, and no amount of one makes up for the other, sadness included. That is Mill's test.", "Being sad is not the same as not caring. He would still not swap it."] },
+      { q: "Apply · You are alone, and late. Walking over the new grass would save you a minute, and one pair of feet does no harm. A sign says keep off. What would a rule utilitarian ask?", options: ["What if everyone in a hurry did this?", "Will anyone notice that it was you?", "Is one minute worth a few bent stems?"], a: 0, apply: true, concept: "rule-utilitarianism",
+        why: ["\"Cross when you're late\" would leave no grass at all. That is what is tested, not your one walk.", "Being seen changes what happens to you. It doesn't change what the rule would do.", "That is the act utilitarian's question. For one walk, the answer may well be yes."] },
+      { q: "Apply · Zara keeps her rule, \"never be late with work\", by handing in a report that she has just found to be wrong. Correcting it would take an hour, and her boss would much rather wait. What would an act utilitarian say?", options: ["She was right: a good rule is there to be kept", "She was right, if she meant well", "She was wrong: waiting did more good"], a: 2, apply: true, concept: "rule-utilitarianism",
+        why: ["That is what critics call rule worship. The act utilitarian asks what the rule did this time.", "Meaning well isn't the test. What came of it is.", "Everyone was worse off for it. For the act utilitarian, that settles the matter."] }
+    ],
+    stories: "Give your healer a rule: never tell a patient's secret. Then find the one patient whose secret would save a friendship. Your reader should want the rule broken, and see at once what breaking it would cost.",
+    ref: "Mill: some pleasures are better in kind, as people who know both can tell. Act utilitarianism tests this act. Rule utilitarianism tests the rule, then judges the act by it. The worry: worship the rule, or keep adding exceptions until only the act is left.",
+    dialogue: { id: "P1.11", title: "Enough sweets", start: "a",
+      nodes: {
+        a: q("ren", "thinking", "I tried it in my head. A thousand hours of sweets, or one good story. I'd keep the story. Does that prove Mill right?", [
+          c("Yes: you know both, and you chose.", ["know both", "chose", "yes"], "b1", "You took Ren's choice as evidence, as Mill would."),
+          c("No, it only shows what you like.", ["only", "like", "taste"], "b2", "You said that Ren's choice was only his taste."),
+          c("Perhaps the story just gives you more pleasure.", ["more pleasure", "gives", "perhaps"], "b2", "You thought that Bentham could explain it: the story simply gives more.")],
+          c("", [], "b1", "You answered Ren in your own words.")),
+        b1: q("kurenai", "curious", "And if someone else, who knows both, picked the sweets?", [
+          c("Then ask more people who know both.", ["ask", "more", "people"], "c", "You would ask more people who know both."),
+          c("Then he's missing something.", ["missing", "wrong"], "c", "You thought that he must be missing something.")],
+          c("", [], "c", "You wondered what to do when the judges disagree.")),
+        b2: q("kurenai", "thinking", "Then try this. He may have as many sweets as he likes, for as long as he likes. Is there an amount that would win?", [
+          c("No amount would. It's a different kind.", ["no amount", "different", "kind"], "c", "You came round to a difference in kind."),
+          c("Yes, if there were enough of it.", ["yes", "enough"], "c", "You held that enough of anything could win.")],
+          c("", [], "c", "You looked for an amount that could win.")),
+        c: q("ren", "amused", "I promised to finish that story by tonight. It turns out to be dull. Nobody will know if I stop. Well?", [
+          c("Stop. Nobody loses anything.", ["stop", "loses", "nobody"], "e1", "You judged the one act, and let him stop."),
+          c("Finish. A promise should mean something.", ["finish", "promise", "mean"], "e2", "You looked past this story to what promises are for."),
+          c("Stop, but only if promises to yourself don't count.", ["yourself", "count", "only"], "e3", "You asked what kind of promise it was.")],
+          c("", [], "e1", "You decided about Ren's dull story.")),
+        e1: end("kurenai", "pleased", "The act utilitarian's answer. Just check that you would give it again tomorrow, and the day after."),
+        e2: end("ren", "conceding", "Fine. Chapter nineteen. If it gets any duller, I shall want an exception."),
+        e3: end("kurenai", "pleased", "You are writing an exception into the rule. A short one, and a sensible one. The hard part is knowing when to stop.")
+      } }
+  });
   M.spine();
 })();
