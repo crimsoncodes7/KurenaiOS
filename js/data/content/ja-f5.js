@@ -204,4 +204,67 @@
     shadow: [L(Y, "サッカーがとても{好|す}きです。", "I like football very much."), L(A, "{好|す}きなスポーツは{何|なん}ですか。", "What's your favourite sport?"), L(M, "{日|に}{本|ほん}{語|ご}が{上手|じょうず}ですね。", "Your Japanese is good!")],
     go: "words, four kanji and four patterns · about 18 minutes"
   });
+
+  /* ================= 5.4 ================= */
+  page("5.4", {
+    media: { scene: { title: "Makoto's other shop", bg: "ja.bg.stall", left: Y, right: M, alt: "A takoyaki stall at the summer festival in the evening: a counter with a hot iron plate and paper trays, a hand-cranked ice shaver beside it, and plain lanterns above.", lines: [
+      F(M, "いらっしゃいませ！たこやきはいくつですか。", "Welcome! How many takoyaki would you like?", "happy"),
+      F(Y, "え、まことさん！？カフェは{休|やす}みですか。", "What, Makoto!? Is the café closed?", "surprised"),
+      F(M, "はい。{今日|きょう}はたこやきの{店|みせ}です。", "Yes. Today I'm a takoyaki shop.", "happy"),
+      F(Y, "じゃあ、{三|みっ}つください！", "Then three, please!", "happy"),
+      F(M, "{三|みっ}つですか。…あかりさんも{三|みっ}つですか。", "Three? …And three for Akari too?", "thinking"),
+      F(Y, "あ、あかりさんは{一|ひと}つです。", "Oh, just one for Akari.", "surprised"),
+      F(M, "じゃあ、{全部|ぜんぶ}で{四|よっ}つですね。", "Then that's four altogether.", "happy", { yota: "happy" })
+    ] } },
+    hook: [{ p: "At a stall, “three” is {三|みっ}つ: the numbers you order with. One takoyaki here is one tray of eight. Press the text box to move through the scene." }],
+    core: [
+      { p: "Japanese doesn't put a bare number next to a thing. It uses a counting word, and the handiest set is つ, for almost anything that isn't alive:" },
+      { table: { head: ["", "つ: things", "{個|こ}: small things", "{枚|まい}: flat things"], rows: [
+        ["1", "{一|ひと}つ ひとつ", "いっこ", "いちまい"], ["2", "{二|ふた}つ ふたつ", "にこ", "にまい"], ["3", "{三|みっ}つ みっつ", "さんこ", "さんまい"], ["4", "{四|よっ}つ よっつ", "よんこ", "よんまい"], ["5", "{五|いつ}つ いつつ", "ごこ", "ごまい"],
+        ["6", "{六|むっ}つ むっつ", "ろっこ", "ろくまい"], ["7", "{七|なな}つ ななつ", "ななこ", "ななまい"], ["8", "{八|やっ}つ やっつ", "はっこ", "はちまい"], ["9", "{九|ここの}つ ここのつ", "きゅうこ", "きゅうまい"], ["10", "とお", "じゅっこ", "じゅうまい"],
+        ["?", "いくつ", "なんこ", "なんまい"]] } },
+      { p: "つ stops at ten. For eleven apples, say {十一個|じゅういっこ}." },
+      { p: "The number goes after the thing and its particle, just before the verb: りんごを{三|みっ}つください." },
+      { p: "To ask, put the question word in the same place: りんごはいくつありますか." },
+      { p: "{全部|ぜんぶ}で gives the total: {全部|ぜんぶ}で{四|よっ}つです — four altogether; {全部|ぜんぶ}で{八百円|はっぴゃくえん}です — 800 yen altogether." }
+    ],
+    patterns: [
+      pt("Ｘを　{三|みっ}つ　ください。", "Three X, please.", "りんごを{三|みっ}つください。", "Three apples, please."),
+      pt("Ｘを　{二枚|にまい}　ください。", "Two X, please: X is flat.", "きっぷを{二枚|にまい}ください。", "Two tickets, please."),
+      pt("Ｘは　いくつ　ありますか。", "How many X are there?", "りんごはいくつありますか。", "How many apples are there?"),
+      pt("{全部|ぜんぶ}で　Ｎです。", "It's N altogether.", "{全部|ぜんぶ}で{千二百円|せんにひゃくえん}です。", "That's 1,200 yen altogether.")
+    ],
+    listen: "Listen for the small っ in よっつ and やっつ: only the first sound tells four from eight.",
+    lines: [
+      L(A, "すみません、かきごおりを{二|ふた}つください。", "Excuse me, two shaved ices, please."),
+      L(M, "はい。{全部|ぜんぶ}で{六百円|ろっぴゃくえん}です。", "Certainly. That's 600 yen altogether."),
+      L(A, "はこの{中|なか}にりんごが{八|やっ}つあります。", "There are eight apples in the box."),
+      L(Y, "{四|よっ}つですか。", "Four?"),
+      L(A, "いいえ、{八|やっ}つです。{一|ひと}つどうぞ。", "No, eight. Here, have one."),
+      L(M, "ようたさん、{朝|あさ}はパンを{何枚|なんまい}{食|た}べますか。", "How many slices of bread do you eat in the morning, Yōta?"),
+      L(Y, "{五枚|ごまい}です。たまごも{二個|にこ}{食|た}べます。", "Five. And two eggs."),
+      L(N, "{映画|えいが}のきっぷを{三枚|さんまい}{買|か}いました。", "They bought three cinema tickets."),
+      L(N, "りんごは{十一個|じゅういっこ}あります。", "There are eleven apples.")
+    ],
+    pitfalls: [
+      ["No を after the number", "りんご{三|みっ}つを is fine in some written sentences, but to order, say りんごを{三|みっ}つください: を after the thing, nothing after the number."],
+      ["よっつ, やっつ, むっつ", "Four, eight and six differ by one sound. If you are not sure you heard right, repeat it as a question: {四|よっ}つですか."],
+      ["とお has no つ", "Ten is とお. In this set there is no じゅっつ."],
+      ["Never for people", "People have their own counting word, and it comes in 5.5. {三|みっ}つ for three friends turns them into objects."],
+      ["つ or 個", "For small things both are right: たまごを{二|ふた}つ, たまごを{二個|にこ}. For something you can't hold in your hand, or can't touch, つ is the safer one."],
+      ["枚 is not for books", "A sheet of paper is {一枚|いちまい}; a book has its own counter, {冊|さつ}: {本|ほん}を{一冊|いっさつ}."]
+    ],
+    culture: [
+      ["Festival food", "Food stalls at a festival are called {屋台|やたい}. たこやき come from Osaka, and are usually sold six or eight to a tray, very hot inside. かきごおり is the cure."],
+      ["How old? いくつ", "おいくつですか is also a polite way to ask someone's age, most often a child's or an older person's. Small children answer with the same set: {三|みっ}つ, “I'm three”."]
+    ],
+    passage: { title: "Shopping for Akari", lines: [
+      L(Y, "すみません、りんごを{五|いつ}つください。", "Excuse me, five apples, please."), L(N, "はい、{五|いつ}つですね。たまごはどうですか。{安|やす}いですよ。", "Five, certainly. How about some eggs? They're cheap."),
+      L(Y, "{何個|なんこ}ありますか。", "How many are there?"), L(N, "{十個|じゅっこ}で{三百円|さんびゃくえん}です。", "They're 300 yen for ten."),
+      L(Y, "じゃあ、たまごもください。{全部|ぜんぶ}でいくらですか。", "Then I'll take the eggs too. How much is it altogether?"), L(N, "{全部|ぜんぶ}で{八百円|はっぴゃくえん}です。", "800 yen altogether."),
+      L(Y, "{今日|きょう}はお{金|かね}があります！よかったです！", "I've got money today! What a relief!")
+    ], q: { q: "How many apples does Yōta buy?", options: ["three", "five", "eight", "ten"], a: 1, why: "りんごを{五|いつ}つください — five. Ten is the number of eggs; three and eight are only in the prices." } },
+    shadow: [L(Y, "たこやきを{三|みっ}つください。", "Three takoyaki, please."), L(A, "きっぷを{二枚|にまい}ください。", "Two tickets, please."), L(M, "{全部|ぜんぶ}で{六百円|ろっぴゃくえん}です。", "That's 600 yen altogether.")],
+    go: "words, three kanji, three counters and いくつ · about 19 minutes"
+  });
 })();

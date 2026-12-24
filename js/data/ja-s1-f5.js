@@ -235,6 +235,68 @@
     })
   ];
 
+  /* ================= 5.4 Three, please ================= */
+  var TSU = [["一つ", "ひとつ", "一|ひと", "one", "1"], ["二つ", "ふたつ", "二|ふた", "two", "2"], ["三つ", "みっつ", "三|みっ", "three", "3"], ["四つ", "よっつ", "四|よっ", "four", "4"], ["五つ", "いつつ", "五|いつ", "five", "5"],
+    ["六つ", "むっつ", "六|むっ", "six", "6"], ["七つ", "ななつ", "七|なな", "seven", "7"], ["八つ", "やっつ", "八|やっ", "eight", "8"], ["九つ", "ここのつ", "九|ここの", "nine", "9"]];
+  function things(n, d) { return [n + " (thing" + (d === "1" ? ")" : "s)"), n, d, n + " thing" + (d === "1" ? "" : "s")]; }
+  var L54 = TSU.map(function (n) { return word(n[0], n[1], things(n[3], n[4]), { ruby: "{" + n[2] + "}つ" }); }).concat([
+    word("とお", "とお", things("ten", "10"), { note: "the last of the set, and the one without つ; often written 十" }),
+    word("いくつ", "いくつ", ["how many"], { note: "of things, not of people" }),
+    word("個", "こ", ["counter for small things", "small things", "piece", "pieces", "item", "items"], { ruby: "{個|こ}", note: "after a number, for small, roundish things" }),
+    word("枚", "まい", ["counter for flat things", "flat things", "thin things", "sheet", "sheets", "slice", "slices"], { ruby: "{枚|まい}", note: "after a number, for thin, flat things" }),
+    word("たこやき", "たこやき", ["takoyaki", "octopus balls", "octopus ball", "octopus dumplings"], { note: "small balls of batter with a piece of octopus inside; often written たこ焼き" }),
+    word("かきごおり", "かきごおり", ["shaved ice"], { note: "with syrup on top, in summer; often written かき氷" }),
+    word("りんご", "りんご", ["apple", "apples"]),
+    word("たまご", "たまご", ["egg", "eggs"], { note: "often written 卵 or 玉子" }),
+    word("全部で", "ぜんぶで", ["in total", "altogether", "in all", "all together"], { ruby: "{全部|ぜんぶ}で" }),
+    kanji("個", "こ", "w:個", ["piece", "individual"], "A person 亻 beside something hard and solid 固: single, solid pieces, counted one by one."),
+    kanji("枚", "まい", "w:枚", ["flat thing", "sheet"], "A tree 木 and a hand with a tool 攵: wood cut into thin, flat sheets."),
+    kanji("全", "ぜん", "w:全部で", ["all", "whole"], "A roof over the king 王: everything under it, the whole lot."),
+    gram("tsu", "一つ・二つ・三つ", "one, two, three (things)", {
+      note: "These old numbers count almost anything that isn't alive, from one to ten. The number stands after the particle and takes none of its own: りんごを三つください. From eleven on, use the ordinary numbers.",
+      says: [also(s("りんごを{三|みっ}つください。", "りんごをみっつください", "Three apples, please."), swap(["りんごをみっつください", "りんごみっつください", "みっつりんごをください"], "みっつ", "さんこ")),
+        me(s("ケーキを{二|ふた}つ{買|か}います。", "けーきをふたつかいます", "I'll buy two cakes."), swap(["けーきをふたつかいます", "ふたつけーきをかいます"], "ふたつ", "にこ")),
+        me(s("たまごを{一|ひと}つ{食|た}べました。", "たまごをひとつたべました", "I ate one egg."), swap(["たまごをひとつたべました", "ひとつたまごをたべました"], "ひとつ", "いっこ")),
+        also(s("つくえの{上|うえ}にはこが{四|よっ}つあります。", "つくえのうえにはこがよっつあります", "There are four boxes on the desk."), swap(["つくえのうえにはこがよっつあります", "はこがつくえのうえによっつあります", "つくえのうえによっつはこがあります", "つくえにはこがよっつあります"], "よっつ", "よんこ")),
+        also(s("コーヒーを{二|ふた}つとケーキを{一|ひと}つください。", "こーひーをふたつとけーきをひとつください", "Two coffees and one cake, please."), ["こーひーふたつとけーきひとつください", "こーひーをふたつけーきをひとつください", "こーひーふたつとけーきをひとつください", "こーひーふたつとけーきひとつをください", "けーきをひとつとこーひーをふたつください", "けーきひとつとこーひーふたつください"])],
+      particles: [
+        { before: "りんご", after: "{三|みっ}つください。", en: "Three apples, please.", target: "を", options: ["を", "の", "が", "に"],
+          wrong: { "の": "The number doesn't belong to the apples. It stands on its own, just before the verb: りんごを三つ.", "が": "が would make the apples do the giving; what you ask for takes を.", "に": "に marks a time or a place; the apples are what you ask for." } },
+        { before: "つくえの{上|うえ}にはこ", after: "{四|よっ}つあります。", en: "There are four boxes on the desk.", target: "が", options: ["が", "を", "と", "の"],
+          wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "と": "と is “and”: a box and four of something else.", "の": "The number stands on its own, just before the verb: はこが四つ." } }],
+      builds: [build("Three apples, please.", ["りんごを", "{三|みっ}つ", "ください"], { lastWhy: "ください closes the request." }),
+        build("There are four boxes on the desk.", ["つくえの{上|うえ}に", "はこが", "{四|よっ}つ", "あります"], { lastWhy: "The verb, あります, comes last.", before: [["b", "c", "The thing (はこが) comes first, then how many."]] })]
+    }),
+    gram("ko-mai", "〜個・〜枚", "so many small things, so many flat things", {
+      note: "個 counts small, roundish things, and is just as good as つ for them. 枚 counts flat ones: tickets, photos, plates, slices of bread. 1, 6, 8 and 10 change before 個: いっこ, ろっこ, はっこ, じゅっこ. Before 枚 nothing changes.",
+      says: [me(s("たまごを{六個|ろっこ}{買|か}いました。", "たまごをろっこかいました", "I bought six eggs."), swap(["たまごをろっこかいました", "ろっこたまごをかいました"], "ろっこ", "むっつ")),
+        also(s("きっぷを{二枚|にまい}ください。", "きっぷをにまいください", "Two tickets, please."), ["きっぷにまいください", "にまいきっぷをください"]),
+        me(s("しゃしんを{十枚|じゅうまい}とりました。", "しゃしんをじゅうまいとりました", "I took ten photos."), ["じゅうまいしゃしんをとりました", "しゃしんじゅうまいとりました"]),
+        me(s("{毎朝|まいあさ}パンを{一枚|いちまい}{食|た}べます。", "まいあさぱんをいちまいたべます", "I eat a slice of bread every morning."), ways(["まいあさ", "ぱんをいちまい"], "たべます").concat(["まいあさいちまいぱんをたべます"]))],
+      particles: [
+        { before: "きっぷ", after: "{二枚|にまい}ください。", en: "Two tickets, please.", target: "を", options: ["を", "と", "に", "は"],
+          wrong: { "と": "と is “and”: a ticket and two sheets of something.", "に": "に marks a time or a place; the tickets are what you ask for.", "は": "は would open a comparison with other things; what you ask for takes を." } }],
+      builds: [build("I bought six eggs.", ["たまごを", "{六個|ろっこ}", "{買|か}いました"], { lastWhy: "The verb, 買いました, comes last." }),
+        build("I took ten photos in the park.", ["{公園|こうえん}で", "しゃしんを", "{十枚|じゅうまい}", "とりました"], { lastWhy: "The verb, とりました, comes last.", before: [["b", "c", "The thing (しゃしんを) comes first, then how many."]] })]
+    }),
+    gram("ikutsu", "いくつ・何個・何枚", "how many?", {
+      note: "Ask with the word that will count the answer: いくつ for 三つ, 何個 (なんこ) for 三個, 何枚 (なんまい) for 三枚. It stands where the number will stand. 全部で before a number gives the total.",
+      says: [also(s("りんごはいくつありますか。", "りんごはいくつありますか", "How many apples are there?"), swap(["りんごはいくつありますか", "りんごがいくつありますか", "いくつりんごがありますか"], "いくつ", "なんこ")),
+        also(s("きっぷは{何枚|なんまい}{買|か}いますか。", "きっぷはなんまいかいますか", "How many tickets will you buy?"), ["きっぷをなんまいかいますか", "なんまいきっぷをかいますか"]),
+        also(s("たまごは{何個|なんこ}{食|た}べますか。", "たまごはなんこたべますか", "How many eggs will you eat?"), swap(["たまごはなんこたべますか", "たまごをなんこたべますか", "なんこたまごをたべますか"], "なんこ", "いくつ")),
+        also(s("{全部|ぜんぶ}でいくつですか。", "ぜんぶでいくつですか", "How many is that altogether?"), ["ぜんぶでなんこですか", "ぜんぶでいくつありますか", "ぜんぶでなんこありますか"]),
+        s("{全部|ぜんぶ}で{千二百円|せんにひゃくえん}です。", "ぜんぶでせんにひゃくえんです", "That's 1,200 yen altogether.")],
+      particles: [
+        { before: "りんご", after: "いくつありますか。", en: "How many apples are there?", target: "は", options: ["は", "が", "を", "に"],
+          accept: { "が": "Also right. In a question about how many, は is the more usual: the apples are already the topic." },
+          wrong: { "を": "を marks what a verb acts on; あります acts on nothing.", "に": "に would make the apples the place." } },
+        { before: "{全部|ぜんぶ}", after: "いくつですか。", en: "How many is that altogether?", target: "で", options: ["で", "に", "を", "と"],
+          wrong: { "に": "に marks a time or a place. “Taken all together” is 全部で.", "を": "を marks what a verb acts on, and there is no verb here.", "と": "と is “and”; “altogether” is 全部で." } }],
+      builds: [build("How many tickets will you buy?", ["きっぷは", "{何枚|なんまい}", "{買|か}いますか"], { lastWhy: "The verb and its か come last.", before: [["a", "b", "The topic (きっぷは) comes before the question word."]] }),
+        build("How many is that altogether?", ["{全部|ぜんぶ}で", "いくつ", "ですか"], { lastWhy: "です and its か come last.", before: [["a", "b", "全部で comes before the number, and before the word that asks for it."]] })]
+    })
+  ]);
+
   /* ================= the unit ================= */
   var F5 = [
     lesson("5.1", "It was good", "Say what something was like, and what it wasn't, with い-adjectives: 楽しかったです, 楽しくなかったです and よかったです.",
@@ -242,7 +304,9 @@
     lesson("5.2", "It was lively", "Say what something was and wasn't like with な-adjectives and nouns, and ask how it was with どうでしたか.",
       L52, ["w:まつり", "w:たいへん", "w:かんたん", "w:去年", "w:今年", "w:夏"]),
     lesson("5.3", "I like it", "Say what you like and dislike and what someone is good at, with が, and how much with とても, すこし and あまり.",
-      L53, ["w:好き", "w:上手", "w:とても", "w:あまり", "w:絵", "w:日本語"])
+      L53, ["w:好き", "w:上手", "w:とても", "w:あまり", "w:絵", "w:日本語"]),
+    lesson("5.4", "Three, please", "Count things from one to ten with つ, small things with 個 and flat things with 枚, and ask how many, and how much altogether.",
+      L54, ["w:一つ", "w:二つ", "w:三つ", "w:いくつ", "w:りんご", "w:全部で"])
   ];
   J.addUnit("s1", { id: "F5", name: "Describing", lessons: F5, checkpoint: "cp-F5",
     can: { R: "Read what a day out, a family or a dish was like, and which of several is the best.", L: "Catch what someone thought of something, how many they want, and what they like best.",
