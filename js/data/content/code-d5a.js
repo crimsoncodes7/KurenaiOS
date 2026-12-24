@@ -1649,7 +1649,7 @@ int Late(int days, bool member)
         ["a line is missed", "no test ran it: a bug there is invisible", "the line is wrong"],
         ["a line is covered", "a test ran it at least once", "anything checked its result"],
         ["100% of lines", "every line ran", "every case was tried"],
-        ["100% of branches", "each condition was true once and false once", "every **mixture** was tried"]
+        ["100% of branches", "each condition came out true, and also false", "every **mixture** was tried"]
       ] } },
       run("onelesson", "one test, every line, half the branches", C`var seen = new HashSet<(int Condition, bool Outcome)>();
 var lines = new HashSet<int>();
@@ -1671,7 +1671,7 @@ int Late(int days, bool member)
 }`),
       { ul: [
         "An `if` with no `else` has two ways out and only one body. One test through the body covers every **line**. The way round it is a branch nobody tried.",
-        "So read **branch** coverage when your tool has it. It asks for at least two tests per condition.",
+        "So read **branch** coverage when your tool has it. It wants every condition to come out both ways.",
         "Loops, `?:`, `??`, `&&`, `||` and each arm of a `switch` make branches as well."
       ] },
       page("Variations"),
@@ -1745,7 +1745,7 @@ foreach (var (name, lines) in tests)
         "Never delete a test because it adds no coverage."
       ] },
       { h: "The real tool: coverlet" },
-      cs("the code, and its only test", C`public static class Fees
+      cs("the code, in the app's project, and its only test, in the test project", C`public static class Fees
 {
     public static int Late(int days, bool member)
     {
@@ -1782,7 +1782,7 @@ Attachments:
         "Tools differ in how they count. For the version with two `if`s and no `else`, coverlet 6.0.4 gave 100% of branches after **one** test that never skipped either body. Trust the list of missed lines more than the figure."
       ] },
       page("Under the hood"),
-      { ul: [ "A coverage tool works on a **copy** of your program. It puts a mark before each statement, runs the tests, and adds up the marks. coverlet does this to the built assembly; here it is done to the text." ] },
+      { ul: [ "A coverage tool leaves your source alone. It puts a mark before each statement of the **built** program, runs the tests, adds up the marks, and puts the built program back. That is how coverlet works; here it is done to the text." ] },
       run("probe", "put the marks in by program", C`string[] source =
 {
     "int fee = 0;",
@@ -2003,7 +2003,7 @@ while (Console.ReadLine() is string line)
 `,
       examples: [{ stdin: "10\nfree 1 2\nfull 1 3 5 6 7\nagain 1 3 5 6", out: "free: +2\nfull: +4\nagain: +0\ncovered 6 of 10: 60%\nmissed: 4, 8-10" }],
       hidden: [{ stdin: "3\nall 1 2 3 2 1", out: "all: +3\ncovered 3 of 3: 100%\nmissed: none" }, { stdin: "7\na 4", out: "a: +1\ncovered 1 of 7: 14%\nmissed: 1-3, 5-7" }, { stdin: "5", out: "covered 0 of 5: 0%\nmissed: 1-5" }, { stdin: "6\nx 1 3 5", out: "x: +3\ncovered 3 of 6: 50%\nmissed: 2, 4, 6" }],
-      rules: [uses(/HashSet|SortedSet|bool\s*\[|int\s*\[/, "Keep the covered lines in a set, or a mark for each line.", "set")],
+      rules: [],
       hints: ["Keep var covered = new HashSet<int>(). covered.Add(n) answers true only when n is new, so count those.", "Percentage in whole numbers: 100 * covered.Count / total.", "For the ranges, walk n from 1 to total. When n is missed, remember it as the start, move on while the next line is missed too, then write start or start-end."],
       answer: C`int total = int.Parse(Console.ReadLine() ?? "0");
 var covered = new HashSet<int>();
@@ -2026,7 +2026,7 @@ for (int n = 1; n <= total; n++)
 }
 Console.WriteLine($"missed: {(missed.Count == 0 ? "none" : string.Join(", ", missed))}");` },
     "D5.3-branches": { lesson: "D5.3", title: "A branch counter", tier: "core", minutes: 20, concepts: ["branch-coverage"],
-      statement: ["`Fee` is the code under test. Each of its four conditions goes through `cover.Branch(name, outcome)`. Write the class `Cover`.", "`Branch` notes that the condition came out that way, and **returns the outcome**, so `Fee` works as before. `Report(names)` prints `n of m branches`, then one line for each way that no test took, in the order of the names, true before false: `member: never true`.", "Each line of input is one test: days, then `member` or `guest`, then `damaged` or `fine`."],
+      statement: ["`Fee` is the code under test. Each of its four conditions goes through `cover.Branch(name, outcome)`. Write the class `Cover`.", "`Branch` notes that the condition came out that way, and **returns the outcome**, so `Fee` works as before (leave `Fee` as it is). `Report(names)` prints `n of m branches`, then one line for each way that no test took, in the order of the names, true before false: `member: never true`.", "Each line of input is one test: days, then `member` or `guest`, then `damaged` or `fine`."],
       starter: C`var cover = new Cover();
 while (Console.ReadLine() is string line && line != "")
 {
@@ -2055,7 +2055,7 @@ class Cover
 }`,
       examples: [{ stdin: "3 guest fine\n10 guest damaged", out: "6 of 8 branches\nmonth: never true\nmember: never true" }],
       hidden: [{ stdin: "", out: "0 of 8 branches\nlate: never true\nlate: never false\nmonth: never true\nmonth: never false\nmember: never true\nmember: never false\ndamaged: never true\ndamaged: never false" }, { stdin: "2 member fine", out: "3 of 8 branches\nlate: never true\nmonth: never true\nmonth: never false\nmember: never false\ndamaged: never true" }, { stdin: "40 member damaged\n9 guest fine\n1 guest fine", out: "8 of 8 branches" }],
-      rules: [uses(/class Cover[\s\S]*(HashSet|Dictionary|List)\s*</, "Cover keeps the ways it has seen.", "keep"), uses(/cover\.Branch\("late",\s*days > 7\)/, "Leave Fee as it is.", "fee")],
+      rules: [uses(/cover\.Branch\("late",\s*days > 7\)/, "Leave Fee as it is.", "fee")],
       hints: ["A field in Cover: private readonly HashSet<(string, bool)> seen = new();", "Branch adds (name, outcome) to the set, then returns outcome. The count for the report is seen.Count of names.Length * 2.", "Report: foreach name, foreach outcome in new[] { true, false }: if seen does not hold the pair, print it. true prints as True, so write the word yourself."],
       answer: C`var cover = new Cover();
 while (Console.ReadLine() is string line && line != "")
@@ -2095,7 +2095,7 @@ class Cover
     }
 }` },
     "D5.3-hidden": { lesson: "D5.3", title: "The bugs under 100%", tier: "stretch", minutes: 25, concepts: ["coverage-blind"],
-      statement: ["The two tests in the starter cover **every line and every branch** of `Fee`. Even so, every faulty version passes them.", "The rules: more than 7 days late costs 500p. A member pays 100p less, but nobody ever pays less than 0. Damage adds 800p, for everyone, and no discount touches it. No fee is ever more than 1200p.", "Add tests to `Tests` until the right version is `ok` and every faulty one is `caught`. Each test is `fee(days, member, damaged) == pence`. Change only `Tests`."],
+      statement: ["The two tests in the starter run **every line** of `Fee`: line coverage is 100%. Even so, every faulty version passes them.", "The rules: more than 7 days late costs 500p. A member pays 100p less, but nobody ever pays less than 0. Damage adds 800p, for everyone, and no discount touches it. No fee is ever more than 1200p.", "Add tests to `Tests` until the right version is `ok` and every faulty one is `caught`. Each test is `fee(days, member, damaged) == pence`. Change only `Tests`."],
       starter: C`foreach (string name in (Console.ReadLine() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
     Console.WriteLine($"{name}: {(Tests((d, m, x) => Fee(name, d, m, x)) ? "ok" : "caught")}");
 
