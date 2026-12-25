@@ -142,7 +142,7 @@
 
   /* ================= 6.3 ================= */
   page("6.3", {
-    media: { scene: { title: "The first lesson", bg: "ja.bg.kitchen", left: Y, right: M, alt: "The café's small kitchen: a steel worktop with eggs in a bowl, a hob, pans on hooks, and a white cat sitting by the door.", lines: [
+    media: { scene: { title: "The first lesson", bg: "ja.bg.kitchen", left: Y, right: M, alt: "The café's small kitchen: a steel worktop with eggs in a bowl, a hob, pans on hooks, and a white cat sitting on the worktop.", lines: [
       F(Y, "すみません、{料理|りょうり}を{教|おし}えてください！", "Excuse me, please teach me to cook!", "happy", { makoto: "surprised" }),
       F(M, "いいですよ。{何|なに}を{作|つく}りますか。", "Of course. What are you going to make?", "happy"),
       F(Y, "オムライスです。あかりさんは…あ、いえ、わたしはオムライスが{好|す}きです！", "Omurice. Akari lov… no, I love omurice!", "surprised"),
@@ -208,8 +208,8 @@
   /* ================= 6.4 ================= */
   page("6.4", {
     media: { panel: {
-      img: "ja.panel.class.1", w: 1800, h: 1336,
-      alt: "Manga panel in the classroom: on the right, Yōta sits bolt upright behind a textbook standing on its end, startled, with a cookery book open on the desk at a picture of a big omelette; on the left, Akari leans over from the next desk and looks straight at the pictures.",
+      img: "ja.panel.class.1", w: 1800, h: 1350,
+      alt: "Manga panel in the classroom: on the right, Yōta sits bolt upright with a stiff grin, holding up an open book with a big omelette and a frying pan on its cover; on the left, Akari leans over from the next desk and looks straight at it.",
       bubbles: [
         { who: Y, ja: "{今|いま}、\n{勉強|べんきょう}を\nしています！", en: "I'm studying at the moment!", x: 57, y: 18, rx: 11, ry: 15, tail: [68, 33], size: 2.6 },
         { who: A, ja: "…おなかが\nすいて\nいますか。", en: "…Are you hungry?", x: 14, y: 18, rx: 10, ry: 15, tail: [25, 37], size: 2.6 }

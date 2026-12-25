@@ -12,7 +12,7 @@
 
   /* ================= 3.1 ================= */
   page("3.1", {
-    media: { scene: { title: "Akari's room", bg: "ja.bg.room", left: Y, right: A, alt: "Akari's bedroom in the afternoon: a desk and chair, a bed, a small television, flowers by the window, and a white cat sitting in the open window.", lines: [
+    media: { scene: { title: "Akari's room", bg: "ja.bg.room", left: Y, right: A, alt: "Akari's bedroom in the afternoon: a desk and chair, a bed, a small television under the window, flowers on the sill, and a white cat sitting in the open window.", lines: [
       F(A, "どうぞ。わたしの{部屋|へや}です。", "Come in. This is my room.", "happy"),
       F(Y, "あ、テレビがあります！", "Oh, there's a TV!", "happy"),
       L(A, "はい。つくえとベッドもあります。", "Yes. There's a desk and a bed too."),
@@ -70,11 +70,11 @@
   /* ================= 3.2 ================= */
   page("3.2", {
     media: { panel: {
-      img: "ja.panel.room.1", w: 1800, h: 1344,
-      alt: "Manga panel in Akari's room: on the right, Yōta is on his hands and knees by the bed, searching in a panic; on the left, Akari points down at an open cardboard box where a white cat sits on top of a smartphone.",
+      img: "ja.panel.room.1", w: 1800, h: 1350,
+      alt: "Manga panel in Akari's room: on the right, Yōta is on his hands and knees by the bed, searching in a panic; on the left, Akari points down at an open cardboard box where a white cat sits, eyes shut and content, on top of a smartphone.",
       bubbles: [
-        { who: Y, ja: "スマホは\nどこに\nありますか！？", en: "Where's my phone!?", x: 85, y: 20, rx: 11, ry: 17, tail: [76, 41], size: 2.6 },
-        { who: A, ja: "ねこの\n{下|した}に\nあります。", en: "It's under the cat.", x: 14, y: 18, rx: 10, ry: 14, tail: [24, 34], size: 2.7 }
+        { who: Y, ja: "スマホは\nどこに\nありますか！？", en: "Where's my phone!?", x: 82, y: 20, rx: 11, ry: 17, tail: [67, 46], size: 2.6 },
+        { who: A, ja: "ねこの\n{下|した}に\nあります。", en: "It's under the cat.", x: 15, y: 18, rx: 10, ry: 14, tail: [30, 32], size: 2.7 }
       ] } },
     hook: [{ p: "Yōta's phone is missing, and the visitor is sitting on it. One pattern pins down where anything is: thing, の, position, に." }],
     core: [

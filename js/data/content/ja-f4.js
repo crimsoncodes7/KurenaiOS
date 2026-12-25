@@ -190,7 +190,7 @@
 
   /* ================= 4.4 ================= */
   page("4.4", {
-    media: { scene: { title: "Waiting for Coffee", bg: "ja.bg.park", left: Y, right: A, alt: "A small park on a sunny afternoon: a bench under a tree, swings, a path, and a white cat sitting on the path.", lines: [
+    media: { scene: { title: "Waiting for Coffee", bg: "ja.bg.park", left: Y, right: A, alt: "A small park on a sunny afternoon: a bench under a tree, swings and a slide, and a white cat sitting on the path behind Yōta.", lines: [
       F(A, "あ、ようたさん。ひとりですか。", "Oh, Yōta. Are you on your own?", "happy"),
       L(Y, "はい。ここでコーヒーを{待|ま}ちます。", "Yes. I'm going to wait for Coffee here."),
       F(A, "コーヒーですか。カフェはあそこですよ。", "Coffee? The café is over there, you know.", "thinking"),

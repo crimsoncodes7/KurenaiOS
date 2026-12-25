@@ -442,7 +442,6 @@
         "inbox/ja.bg.room.png"
       ],
       "prompt": "Edit the attached background picture. Move the small television and its low shelf: take them away from beside the desk, and put them against the back wall directly under the window, centred at about 46% of the picture's width. The television is small, its screen dark and blank and facing the viewer; the whole television sits below the window sill and above 68% of the picture's height, and hides neither the vase of flowers nor the white cat. Where the television and shelf used to stand, paint plain wall and wooden floor. The chair and the school bag stay where they are. Change nothing else: keep the same framing, perspective, drawing style, line work, colours, light and size, and every other object exactly where it is. Never any text: no letters, no Japanese, no labels, no logos.",
-      "redo": "In the scene Yōta stands in front of the television, and his line is “Oh, there's a TV!”. It has to stand between the two characters.",
       "edit": true
     },
     {
@@ -470,7 +469,6 @@
         "inbox/ja.sheet.yota.png"
       ],
       "prompt": "Edit the first attached picture, a manga panel; the other two are the characters' sheets, for reference only. Make these four changes. 1. The cat sits upright in the open cardboard box, right on top of the smartphone, its whole body resting on the phone, content; only one short end of the phone, about a third of it, sticks out from under the cat towards the viewer. No paw on the screen. The front flap of the box is folded down so that the cat and the end of the phone are easy to read at a glance. 2. Nobody wears shoes: Akari stands in her black tights, and Yōta wears plain white socks. 3. Yōta (right) is on his hands and knees close beside the bed, both hands on the floor and off the box, as if he has just looked under the bed; he looks up at Akari in a panic, not into the box. 4. The vase of flowers stands on the desk beside the book, and the window sill is empty. Akari's thin braid on the left side of her face is clearly drawn, as on her sheet. Change nothing else: keep the same framing, the same room, the same two characters in the same uniforms with the same faces, and the same black-and-white manga style with screentone, no colour. Leave the space above both characters as plain empty wall. No border or frame line, no speech bubbles, no text anywhere.",
-      "redo": "The lesson teaches “under”, and its answer is “It's under the cat.”, but the phone lies in front of the cat with one paw on it. They also wear shoes indoors, just after the lesson that says to take them off, and the lesson's text puts the flowers on the desk.",
       "edit": true
     },
     {
@@ -497,7 +495,6 @@
         "inbox/ja.bg.park.png"
       ],
       "prompt": "Edit the attached background picture. Move the white cat further back along the gravel path. It now sits at about 51% of the picture's width, with its paws at about 65% of the picture's height, smaller to suit the distance: about 14% of the picture's height from ears to paws, still easy to see, sitting and looking towards the viewer, with a soft shadow on the gravel under it. It is the same small, slim, pure white cat with no collar, with amber eyes. Where the cat used to sit, paint the gravel path and its stone edging as they continue there. There is only one cat in the picture. Change nothing else: keep the same framing, perspective, drawing style, line work, colours, light and size, and every other object exactly where it is. Never any text: no letters, no Japanese, no labels, no logos.",
-      "redo": "The cat sits so low that the text box covers it, and the joke is that it is in plain sight behind Yōta.",
       "edit": true
     },
     {
@@ -604,7 +601,6 @@
         "inbox/ja.bg.kitchen.png"
       ],
       "prompt": "Edit the attached background picture. Move the white cat up onto the steel worktop. It now sits on the worktop at about 49% of the picture's width, between the chopping board and the two white jars, its whole body between 42% and 65% of the picture's height, looking calmly at the viewer as if it has no intention of moving. Slide the bowl of eggs, the chopping board and the jars a little to either side to make room: all of them stay on the worktop, clearly visible, between 36% and 62% of the picture's width, and nothing stands in front of the cat. It is the same small, slim, pure white cat with no collar. Where it used to sit on the floor, paint the plain wooden floor and the door. There is only one cat in the picture. Both gas rings are off. The café's menu board seen through the door is blank. Change nothing else: keep the same framing, perspective, drawing style, line work, colours, light and size, and every other object exactly where it is. Never any text: no letters, no Japanese, no labels, no logos.",
-      "redo": "The cat sits on the floor by the door, where Yōta and the text box cover it completely, and the scene ends with Yōta asking it to leave.",
       "edit": true
     },
     {
@@ -618,8 +614,7 @@
         "inbox/ja.sheet.akari.png",
         "inbox/ja.sheet.yota.png"
       ],
-      "prompt": "Edit the first attached picture, a manga panel; the other two are the characters' sheets, for reference only. Change only Yōta's desk, on the right, and what he holds. He now secretly reads a cookery book that is hidden INSIDE his textbook: he holds the large textbook open and upright in both hands, turned about 45 degrees towards Akari, so that we see part of its blank cover on the outside and, on the inside, resting against its pages and facing Yōta and us, the smaller open cookery book. Its pages show only pictures, a big omelette on a plate and a frying pan, with no lines of writing at all. Nothing else lies on his desk. Yōta still sits bolt upright, caught out, with wide eyes and a stiff grin, and Akari still leans over and looks straight at the pictures of food. The cookery book must be easy to read at a glance. Change nothing else: keep the same framing, the same room, the same two characters in the same uniforms with the same faces, and the same black-and-white manga style with screentone, no colour. Leave the space above both characters as plain empty wall. No border or frame line, no speech bubbles, no text anywhere.",
-      "redo": "The cookery book lies in front of the textbook, on our side, so the textbook hides nothing and Yōta could not be reading it.",
+      "prompt": "Edit the first attached picture, a manga panel; the other two are the characters' sheets, for reference only. Change only what Yōta holds and his desk, on the right. The open book he holds up in both hands is now a cookery book, seen from its cover: the front cover shows a big omelette on a plate, the back cover a frying pan of fried rice, with no writing anywhere. Nothing else lies on his desk. Yōta still sits bolt upright, caught out, with wide eyes and a stiff grin, and Akari still leans over and looks straight at the book. Change nothing else: keep the same framing, the same room, the same two characters in the same uniforms with the same faces, and the same black-and-white manga style with screentone, no colour. Leave the space above both characters as plain empty wall. No border or frame line, no speech bubbles, no text anywhere.",
       "edit": true
     },
     {

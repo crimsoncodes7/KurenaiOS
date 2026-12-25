@@ -49,7 +49,7 @@ const PAGES1 = ["Hook", "Core idea", "Patterns", "Listen & notice", "Pitfalls", 
 const BLOCKS1 = ["p", "line", "callout", "table", "go", "scene", "panel", "pattern", "passage", "shadow"];
 /* art asked for and not delivered yet (art-source/ja/manifest.json): listed, so the gate says what
    it is waiting for; a unit that uses one is not released until it arrives and leaves this list */
-const WRITTEN_FIRST = ["F3"];   // F3 waits for one panel, ja.panel.room.1 (25 December 2026)
+const WRITTEN_FIRST = [];   // none: every Stage 1 picture and voice is in (25 December 2026)
 const AWAITED_ART = (() => {
   const m = JSON.parse(require("fs").readFileSync(require("path").resolve(__dirname, "../art-source/ja/manifest.json"), "utf8"));
   return m.assets.filter((a) => WRITTEN_FIRST.some((u) => (a.unit || "") === u)).map((a) => a.id);

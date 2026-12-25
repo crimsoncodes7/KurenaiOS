@@ -29,3 +29,5 @@ DECIDED 2026-12-23: Editing's lessons teach DaVinci Resolve for iPad only (free 
 RELEASED 2026-12-24 (kos-practice-1): Writing 9 and Design 5–8, so Writing and Graphic design are complete (60 lessons). Left: Art 4–13 (≈15 Gemini pictures a unit) and Editing.
 
 Art 4 Value and Art 5 Colour basics WRITTEN 2026-12-25 on feat/art-a4-a5 (stacked on feat/ja-f3-f6), NOT merged or deployed: Construction is complete once its 30 pictures are made (batches 6–11; the one list is docs/assets-to-make.md). Value is hatched in the sketchbook on light paper (a study's `light`); colour studies are done in ibisPaint X (free). A missing picture keeps its place ("Picture to come", KOS.crArtWait).
+
+ART 4–5 PICTURES IN 2026-12-25 (feat/art-a4-a5): all 30 imported. Gemini draws the look well but not exact geometry or exact colour: the shadow construction, the hatching density, the one-slider colour rows and a few drawn lines were corrected by program (docs/assets-to-make.md §2). **How to apply:** measure teaching pictures (lines through corners, sampled colours) before importing; fix those locally instead of asking for another prompt.

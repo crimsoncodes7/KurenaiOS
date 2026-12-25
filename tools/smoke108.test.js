@@ -431,6 +431,10 @@ step("N · Art units 1–5: the sketchbook, Momentum, and pictures that match th
     assert(tools.every((t) => t === "sketch" || (colour && t === "outside")), lid + "'s studies are drawn in the sketchbook" + (colour ? " or painted outside" : "") + ": " + tools);
     if (lid.slice(0, 2) === "A4") assert(CR.lesson(lid).studies.every((s) => s.light === true), lid + "'s shading is on light paper");
   });
+  /* every Art lesson's five pictures are in (25 December 2026): none is left "to come" */
+  ["A1.1", "A1.2", "A1.3", "A2.1", "A2.2", "A2.3", "A3.1", "A3.2", "A3.3", "A4.1", "A4.2", "A4.3", "A5.1", "A5.2", "A5.3"].forEach((lid) => {
+    ["cr.beginner." + lid].concat([1, 2, 3, 4].map((n) => "cr.step." + lid + "." + n)).forEach((id) => assert(app.window.KOS_CR.ART.indexOf(id) >= 0, id + " is imported and listed"));
+  });
   /* the pictures draw all-or-none: A1.2 has all four, A2.1 is still being redone */
   const ui = K.store.state.ui.creatives = K.store.state.ui.creatives || {};
   const page0 = Object.assign({}, ui.page || {});

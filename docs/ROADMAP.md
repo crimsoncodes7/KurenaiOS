@@ -40,12 +40,12 @@ record of what was asked for and decided. **What is left:**
 2. **Study space content for the Christmas holiday** (decided by the user on
    24 December 2026), and nothing else for the spaces:
    - **Japanese:** the rest of Stage 1, F3 to F6 (5.5): written and checked on
-     `feat/ja-f3-f6` (24 December 2026); its sixteen pictures are in (25 December) but one: panel 3.2, and four more to improve (`docs/assets-to-make.md`), on `feat/art-a4-a5`. Every voice line is recorded
+     `feat/ja-f3-f6` (24 December 2026); all sixteen pictures are in (25 December, on `feat/art-a4-a5`). Every voice line is recorded
      (25 December 2026), and the narrator re-recorded where it was wrong, live
      units included: see docs/japanese-plan.md §4.4.
    - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
      Construction stage (5.7): written and checked on `feat/art-a4-a5`
-     (25 December 2026); thirty pictures to come.
+     (25 December 2026); all thirty pictures are in.
    - **Code:** done. The core bank ([code-plan.md](code-plan.md) §6) reached its
      targets on 24 December 2026: 100 katas, 30 weekend projects, 158
      error-decoder entries.
