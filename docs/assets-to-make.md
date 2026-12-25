@@ -49,10 +49,6 @@ do not depend on each other.
 
 ## 3. Voices
 
-- **Narrator (VOICEVOX):** done, all 1,253 lines.
-- **The cast (ElevenLabs):** 511 lines, 8,625 characters: Akari 196 lines (3,236), Yōta 223 (3,675), Makoto 92 (1,714).
-  The saved API key is refused ("Invalid API key", 25 December 2026), so none is recorded yet. It needs a new key in
-  `prototypes/japanese-space/voice/.env.local` of the main checkout (`ELEVENLABS_API_KEY=…`), with permission for
-  Text to Speech and, to see the balance, User read. Then `node tools/bake_ja_audio.mjs --only akari,yota,makoto`: it
-  stops by itself when the credits run out and carries on from there next time. The free plan's 10,000 credits a
-  month cover all of it only if little has been used this month.
+Done: every line of Stage 0 and Stage 1 is recorded (25 December 2026): the narrator's 1,253 on VOICEVOX,
+and the cast's 739 on ElevenLabs' free plan (Akari 297, Yōta 335, Makoto 107). Nobody has listened to the
+new ones yet.
