@@ -27,3 +27,5 @@ RELEASED 2026-12-22 as `kos-mind-2`: Writing 4-8 and Design 3-4 (21 lessons), ea
 DECIDED 2026-12-23: Editing's lessons teach DaVinci Resolve for iPad only (free version); verify its current free-tier pages and menus before writing. Not to be built until the user picks it.
 
 RELEASED 2026-12-24 (kos-practice-1): Writing 9 and Design 5–8, so Writing and Graphic design are complete (60 lessons). Left: Art 4–13 (≈15 Gemini pictures a unit) and Editing.
+
+Art 4 Value and Art 5 Colour basics WRITTEN 2026-12-25 on feat/art-a4-a5 (stacked on feat/ja-f3-f6), NOT merged or deployed: Construction is complete once its 30 pictures are made (batches 6–11; the one list is docs/assets-to-make.md). Value is hatched in the sketchbook on light paper (a study's `light`); colour studies are done in ibisPaint X (free). A missing picture keeps its place ("Picture to come", KOS.crArtWait).
