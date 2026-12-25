@@ -472,6 +472,16 @@ Frames 31a onwards:
 6. **Order:** the platform, the Writing Desk, Design's drills, then Art
    units 1–3 with the ink engine.
 
+**Art units 4 and 5 (25 December 2026)** finish the Construction stage. Value is
+hatched in the sketchbook on light paper in every theme (a study's `light`):
+five values whose greys are worked out from the hatching itself, one lamp with
+shadows found by construction lines, three-value thumbnails, a still life. Colour
+needs a real painting app, so its studies are done in ibisPaint X (free) and the
+picture is added here: hue, value and saturation one at a time, a shadow made
+from its own light side, a palette from the learner's own frame, one scene at two
+times of day. Their pictures are prompts in the manifest (batches 6–11); until
+they are made each keeps its place ("Picture to come").
+
 ## 13. Decisions (approved 22 October 2026, with revision 2's adjustments)
 
 | | Decision | Agreed |

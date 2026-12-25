@@ -413,20 +413,23 @@ step("M · the phone desk, the Portfolio strip (opt-in) and the art slots", asyn
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 
-step("N · Art units 1–3: the sketchbook, Momentum, and pictures that match their captions", async (app) => {
+step("N · Art units 1–5: the sketchbook, Momentum, and pictures that match their captions", async (app) => {
   const K = app.KOS, CR = K.creatives, doc = app.document, fs = require("fs"), path = require("path");
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "art-source", "creatives", "manifest.json"), "utf8"));
   const byId = {}; M.assets.forEach((a) => { byId[a.id] = a; });
-  ["A1", "A2", "A3"].forEach((u) => assert(CR.unit(u).lessons.length === 3 && CR.unit(u).project, u + " is released whole with its project"));
+  ["A1", "A2", "A3", "A4", "A5"].forEach((u) => assert(CR.unit(u).lessons.length === 3 && CR.unit(u).project, u + " is released whole with its project"));
   /* every step list's caption is its picture's caption, word for word; every beginner page is in the manifest */
-  ["A1.1", "A1.2", "A1.3", "A2.1", "A2.2", "A2.3", "A3.1", "A3.2", "A3.3"].forEach((lid) => {
+  ["A1.1", "A1.2", "A1.3", "A2.1", "A2.2", "A2.3", "A3.1", "A3.2", "A3.3", "A4.1", "A4.2", "A4.3", "A5.1", "A5.2", "A5.3"].forEach((lid) => {
     const c = CR.content(lid); let steps = 0, beg = 0;
     c.pages.forEach((pg) => pg.blocks.forEach((b) => {
       if (b.steps && b.art) { steps++; b.steps.forEach((t, i) => { const a = byId["cr.step." + b.art + "." + (i + 1)]; assert(a && a.caption === t, lid + " step " + (i + 1) + " caption: " + t + " ≠ " + (a && a.caption)); }); }
       if (b.beginner && b.beginner.art) { beg++; assert(byId["cr.beginner." + b.beginner.art], lid + "'s beginner page is in the manifest"); }
     }));
     assert(steps === 1 && beg === 1, lid + " has its step pictures and its beginner page");
-    CR.study(lid, "a") && assert(CR.lesson(lid).studies.every((s) => s.tool === "sketch"), lid + "'s studies are drawn in the sketchbook");
+    /* real colour needs a painting app (the sketchbook has a pen); shading is on light paper */
+    const colour = lid.slice(0, 2) === "A5", tools = CR.lesson(lid).studies.map((s) => s.tool);
+    assert(tools.every((t) => t === "sketch" || (colour && t === "outside")), lid + "'s studies are drawn in the sketchbook" + (colour ? " or painted outside" : "") + ": " + tools);
+    if (lid.slice(0, 2) === "A4") assert(CR.lesson(lid).studies.every((s) => s.light === true), lid + "'s shading is on light paper");
   });
   /* the pictures draw all-or-none: A1.2 has all four, A2.1 is still being redone */
   const ui = K.store.state.ui.creatives = K.store.state.ui.creatives || {};

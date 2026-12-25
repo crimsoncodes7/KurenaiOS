@@ -1506,6 +1506,9 @@
       }
       else if (!float && pal) { pal.destroy(); pal = null; }
       if (pal) {
+        /* a page with a theme of its own (a shading study's light paper): its pens show the colours they draw */
+        var own = wrap.closest && wrap.closest("[data-theme]");
+        if (own && own !== document.documentElement) pal.setAttribute("data-theme", own.getAttribute("data-theme")); else pal.removeAttribute("data-theme");
         pal.paint();
         /* a desk inside a dialog: the palette rides above its scrim */
         KOS.ui.state(pal, "over-modal", dk.surfaces.some(function (x) { return !!(x.host.closest && x.host.closest(".k-dialog-overlay")); }));

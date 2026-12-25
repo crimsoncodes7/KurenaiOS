@@ -4,7 +4,11 @@
  "styles": {
   "step": "STYLE: A clean instructional drawing for a beginner's drawing course, on plain off-white paper seen flat from straight above; the paper fills the frame. Graphite pencil only: the lines this step adds in confident dark pencil, everything from earlier steps in a light, thin grey pencil. Construction and guide lines in a light blue pencil. No shading, no hands unless the step names one, no colour except the light blue. Generous empty paper around the drawing.",
   "beginner": "STYLE: A real page from a complete beginner's sketchbook, photographed flat from straight above in soft daylight: graphite pencil on slightly textured cheap sketchbook paper. Honest beginner lines: a little wobbly, some overshoots, a few doubled strokes and smudges, but clearly attempting the exercise. Never polished, never professional. Match the paper and pencil of the attached step image.",
-  "spot": "STYLE: Match the rendering of the attached style reference (painterly modern anime illustration, soft cel shading, gentle lighting from the front-left, rich but slightly muted colours). Do NOT draw the woman from the style reference; use her only for the art style."
+  "spot": "STYLE: Match the rendering of the attached style reference (painterly modern anime illustration, soft cel shading, gentle lighting from the front-left, rich but slightly muted colours). Do NOT draw the woman from the style reference; use her only for the art style.",
+  "value": "STYLE: A clean instructional drawing for a beginner's drawing course, on plain off-white paper seen flat from straight above; the paper fills the frame. Dark graphite pencil only. Every tone is made ONLY by hatching: straight, parallel pencil strokes with bare paper showing between them, the gaps about as wide as the strokes; darker means more layers of strokes crossing in other directions. No smudging, no blending, no grey wash, no gradients. Construction and guide lines in a thin light-blue pencil. No hands, no pencil in shot, no colour except the light blue, and never any text, letters, numbers, labels or arrows. Generous empty paper around the drawing.",
+  "value-beginner": "STYLE: A real page from a complete beginner's sketchbook, photographed flat from straight above in soft daylight: graphite pencil on slightly textured cheap sketchbook paper. Every tone is hatched with separate pencil strokes, never smudged or blended: the strokes wobble, some poke out past the edges, the gaps between them are uneven and some patches come out darker than others, but the exercise is clearly attempted. Never polished, never professional. No hands, and never any text, letters, numbers or arrows. Match the paper and pencil of the attached step image.",
+  "colour": "STYLE: A clean instructional colour study for a beginner's drawing course, on plain off-white paper seen flat from straight above; the paper fills the frame. Flat, opaque, matte paint: every patch is ONE even colour from edge to edge, with a crisp hard edge, no gradient, no brush texture, no shine. Where there is a drawing, thin confident graphite pencil lines. Soft even daylight, so the paper and the colours are not tinted. No shadow on the paper except one that the step names. No hands, no brushes, no screen or device. Generous empty paper around the study. No text, letters, numbers, labels or colour codes anywhere.",
+  "colour-beginner": "STYLE: A real colour study by a complete beginner, seen flat from straight above on the same plain off-white paper; the paper fills the frame. Flat, opaque paint put on with a hard-edged brush: uneven patch sizes, ragged edges, a few spots where paper shows through, some paint over the lines. Honest and a little clumsy, but clearly attempting the exercise. Never polished, never professional. Match the paper and the kind of paint of the attached step image, not its neatness. No hands, no screen or device. No text, letters, numbers, labels or colour codes anywhere."
  },
  "rules": [
   "Never any text: no letters, numbers, labels, arrows with words, captions, signatures or logos. Step numbers and captions are added in the app as live text.",
@@ -37,6 +41,36 @@
    "n": 4,
    "title": "Empty-state spots",
    "why": "Three small pictures for the empty Portfolio, the empty Practice Log and a rest day, on flat green (keyed out on import)."
+  },
+  {
+   "n": 6,
+   "title": "Art 4, lesson 1: A light-to-dark scale",
+   "why": "Four steps, made in order: each attaches the one before it, so make and check step 1 first. Then the expected beginner output, which attaches the finished step."
+  },
+  {
+   "n": 7,
+   "title": "Art 4, lesson 2: One light on a form",
+   "why": "Four steps, made in order: each attaches the one before it, so make and check step 1 first. Then the expected beginner output, which attaches the finished step."
+  },
+  {
+   "n": 8,
+   "title": "Art 4, lesson 3: Three values, no lines",
+   "why": "Four steps, made in order: each attaches the one before it, so make and check step 1 first. Then the expected beginner output, which attaches the finished step."
+  },
+  {
+   "n": 9,
+   "title": "Art 5, lesson 1: Hue, value, saturation",
+   "why": "Four steps, made in order: each attaches the one before it, so make and check step 1 first. Then the expected beginner output, which attaches the finished step."
+  },
+  {
+   "n": 10,
+   "title": "Art 5, lesson 2: Light and shadow in colour",
+   "why": "Four steps, made in order: each attaches the one before it, so make and check step 1 first. Then the expected beginner output, which attaches the finished step."
+  },
+  {
+   "n": 11,
+   "title": "Art 5, lesson 3: A palette from a frame",
+   "why": "Four steps, made in order: each attaches the one before it, so make and check step 1 first. Then the expected beginner output, which attaches the finished step."
   }
  ],
  "assets": [
@@ -657,6 +691,408 @@
     "refs/style-anchor.png"
    ],
    "prompt": "A small spot illustration for an empty screen: a sketchbook left open and blank beside a cup of tea, a quiet rest day. Centred, the object alone with a soft contact shadow, on a completely flat pure green (#00B140) background that touches every edge, nothing else in the frame."
+  },
+  {
+   "id": "cr.step.A4.1.1",
+   "batch": 6,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.1",
+   "caption": "Five boxes in a row, touching",
+   "attach": [
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.1, \"Five values\", step 1 of 4: \"Five boxes in a row, touching\". Draw exactly this step and nothing beyond it. One row of five equal squares, drawn in thin, light grey pencil outline, running left to right across the middle of the page. Each is about a seventh of the page wide, and they touch: neighbours share one side, with no gap between them. All five are completely empty. Nothing else on the page."
+  },
+  {
+   "id": "cr.step.A4.1.2",
+   "batch": 6,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.1",
+   "caption": "One layer of hatching in every box but the first",
+   "attach": [
+    "inbox/cr.step.A4.1.1.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.1, \"Five values\", step 2 of 4: \"One layer of hatching in every box but the first\". Draw exactly this step and nothing beyond it. Keep the row of five touching squares in the attached step 1 exactly: same size, same place. Leave the first square, on the far left, completely empty. Fill the second, third, fourth and fifth squares with ONE identical layer of hatching: straight parallel dark pencil strokes slanting from lower left to upper right, evenly spaced, the gaps about as wide as the strokes, stopping at the squares' edges. Those four squares now look exactly the same light grey. No crossed strokes yet."
+  },
+  {
+   "id": "cr.step.A4.1.3",
+   "batch": 6,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.1",
+   "caption": "A second layer, crossed over it, in the last three",
+   "attach": [
+    "inbox/cr.step.A4.1.2.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.1, \"Five values\", step 3 of 4: \"A second layer, crossed over it, in the last three\". Draw exactly this step and nothing beyond it. Keep everything in the attached step 2 exactly. The first square stays empty, and the second keeps its single layer. Add a SECOND layer of hatching to the third, fourth and fifth squares only: straight parallel strokes slanting the other way, from upper left to lower right, with the same spacing, so the strokes cross in a diamond pattern. Those three squares now look exactly the same middle grey, clearly darker than the second square. No level or upright strokes yet."
+  },
+  {
+   "id": "cr.step.A4.1.4",
+   "batch": 6,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.1",
+   "caption": "Two more layers in the fourth; fill in the last",
+   "attach": [
+    "inbox/cr.step.A4.1.3.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.1, \"Five values\", step 4 of 4: \"Two more layers in the fourth; fill in the last\". Draw exactly this step and nothing beyond it. Keep the first three squares of the attached step 3 exactly: empty, one layer, two crossed layers. In the FOURTH square add two more layers over the crossed ones, one of level strokes and one of upright strokes, so only tiny specks of paper show: a dark grey. Fill the FIFTH square, on the far right, with dense strokes until almost no paper shows: nearly black. From left to right the row now goes in five clearly separate steps from bare paper to nearly black. Nothing else changes."
+  },
+  {
+   "id": "cr.beginner.A4.1",
+   "batch": 6,
+   "kind": "cover",
+   "style": "value-beginner",
+   "aspect": "4:3",
+   "lesson": "A4.1",
+   "attach": [
+    "inbox/cr.step.A4.1.4.png"
+   ],
+   "prompt": "Art lesson A4.1, \"Five values\": a complete beginner's practice page for this lesson, the honest result of a first try: one row of five boxes, touching, a bit unequal in size and not quite level. The first, on the left, is bare paper. The second has one layer of slanting strokes with uneven gaps. The third has two crossed layers but is only a little darker than the second. The fourth is dark and patchy, with some lighter holes in it. The fifth, on the right, is scribbled in until it is nearly black. Several strokes poke out over the edges of the boxes. Half closing your eyes, you could still count five steps from light to dark. Nothing else on the page."
+  },
+  {
+   "id": "cr.step.A4.2.1",
+   "batch": 7,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.2",
+   "caption": "The box, the lamp, and the lamp's foot on the table",
+   "attach": [
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.2, \"One light\", step 1 of 4: \"The box, the lamp, and the lamp's foot on the table\". Draw exactly this step and nothing beyond it. The light in every picture of this lesson comes from the same lamp at the UPPER LEFT. In the middle of the lower half of the page stands one plain box seen from slightly above and turned to one side, in dark pencil outline: its nearest upright edge a little left of the page's centre, a NARROW side face going back to the left of that edge, a side face about twice as WIDE going back to the right of it, and the whole top face visible. The box is about a quarter of the page wide, and its upright edges are about a fifth of the page high. Its hidden edges are drawn through in light, thin grey pencil. Near the left edge of the page, level with the box's left bottom corner, is one small dark dot on the table: the lamp's foot. Straight above that dot, near the top of the page, about three box-heights up, is the lamp: one small plain circle with no rays and no stand. A thin light-blue upright line joins the circle to the dot. No shadow, no tone, and nothing else."
+  },
+  {
+   "id": "cr.step.A4.2.2",
+   "batch": 7,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.2",
+   "caption": "Lines past two corners, from the foot and from the lamp",
+   "attach": [
+    "inbox/cr.step.A4.2.1.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.2, \"One light\", step 2 of 4: \"Lines past two corners, from the foot and from the lamp\". Draw exactly this step and nothing beyond it. The light in every picture of this lesson comes from the same lamp at the UPPER LEFT. Keep everything in the attached step 1 exactly: the box, the small circle at the upper left, the dot below it and the blue line between them. Add four straight thin light-blue guide lines. From the DOT: one past the box's front bottom corner, the lowest point of the box, and one past its right bottom corner. From the small CIRCLE: one past the top corner straight above the front bottom corner, and one past the top corner straight above the right bottom corner. The two lines that belong to the front corner cross about two thirds of a box-width to the right of that corner, almost straight below the box's right bottom corner, and a little lower on the page than the front bottom corner. The two lines that belong to the right corner cross near the right side of the page, about a box-width to the right of that corner, a little lower on the page than the dot but higher than the first crossing. Each line stops just after its crossing. No shadow outline and no tone yet."
+  },
+  {
+   "id": "cr.step.A4.2.3",
+   "batch": 7,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.2",
+   "caption": "The crossings joined: the cast shadow's shape",
+   "attach": [
+    "inbox/cr.step.A4.2.2.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.2, \"One light\", step 3 of 4: \"The crossings joined: the cast shadow's shape\". Draw exactly this step and nothing beyond it. The light in every picture of this lesson comes from the same lamp at the UPPER LEFT. The shadow side is always the RIGHT-hand side, and the cast shadow always lies on the table to the RIGHT of the box. Keep everything in the attached step 2 exactly. Add one more thin light-blue line from the DOT, past the box's hidden back bottom corner and on to the right. Then draw the outline of the cast shadow in dark pencil, flat on the table to the right of the box: from the box's front bottom corner along the blue line to the first crossing; from there a straight edge to the second crossing, running the same way as the bottom edge of the box's wide right side; from there a shorter edge going back and to the left, running the same way as the short edge of the box's top, until it meets the new blue line; then along that line back to the box, where it disappears behind it. The shadow touches the box along the whole bottom of its right side. The shadow is an empty outline: no tone yet."
+  },
+  {
+   "id": "cr.step.A4.2.4",
+   "batch": 7,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.2",
+   "caption": "Tones: light side, shadow side, cast shadow",
+   "attach": [
+    "inbox/cr.step.A4.2.3.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.2, \"One light\", step 4 of 4: \"Tones: light side, shadow side, cast shadow\". Draw exactly this step and nothing beyond it. The light in every picture of this lesson comes from the same lamp at the UPPER LEFT. The shadow side is always the RIGHT-hand side, and the cast shadow always lies on the table to the RIGHT of the box. Keep the box's visible edges, the circle, the dot and the shadow's outline in the attached step 3 exactly. The blue guide lines and the box's hidden grey edges have been rubbed out and are gone, so the top face is clean, empty paper and the box looks solid. Add tone by hatching only. The TOP face: bare paper. The narrow LEFT side, facing the lamp: one layer of evenly spaced parallel strokes, a light grey. The wide RIGHT side, turned away from the lamp: four crossed layers, a dark grey. The CAST SHADOW on the table to the right: filled with dense strokes until almost no paper shows, the darkest part of the picture. The far end of the shadow, furthest from the box, has slightly uneven stroke ends, so its edge is a little softer there. The rest of the table stays bare paper. Nothing else."
+  },
+  {
+   "id": "cr.beginner.A4.2",
+   "batch": 7,
+   "kind": "cover",
+   "style": "value-beginner",
+   "aspect": "4:3",
+   "lesson": "A4.2",
+   "attach": [
+    "inbox/cr.step.A4.2.4.png"
+   ],
+   "prompt": "Art lesson A4.2, \"One light\": a complete beginner's practice page for this lesson, the honest result of a first try: The light in every picture of this lesson comes from the same lamp at the UPPER LEFT. The shadow side is always the RIGHT-hand side, and the cast shadow always lies on the table to the RIGHT of the box. One box seen from slightly above with two sides showing, its edges a little wobbly and one upright edge leaning slightly. At the upper left is a small wobbly circle for the lamp, with a dot straight below it on the table and a few faint guide lines still showing. The top of the box is bare paper, the left side has one thin layer of uneven strokes, and the right side is dark crossed hatching with patches. The cast shadow lies on the table to the right of the box and touches it, but its far edge is a little out of line with the box, and it is nearly the same dark as the box's right side. The mistakes are honest ones, but the light clearly comes from the upper left."
+  },
+  {
+   "id": "cr.step.A4.3.1",
+   "batch": 8,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.3",
+   "caption": "A small frame, with dots where the big shapes turn",
+   "attach": [
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.3, \"Three values, no lines\", step 1 of 4: \"A small frame, with dots where the big shapes turn\". Draw exactly this step and nothing beyond it. In the LEFT half of the page, halfway down, is one small empty frame drawn with a thin dark pencil line: a rectangle nearly twice as wide as it is high, a little less than half the page wide. Inside it there are ONLY small light-blue dots, no lines, marking where the shapes of a street scene will turn: four dots for the corners of an upright rectangle (the machine), two thirds of the way across, standing on the road, its top above the middle of the frame; four dots, in two close pairs, for the top and foot of a tall thin pole a quarter of the way in from the left, and two dots for the ends of a short bar near its top; five dots in a gentle wave across the middle for the hills; one dot on each side of the frame, a quarter of the way up from the bottom, for the road's level top edge. The right half of the page is empty."
+  },
+  {
+   "id": "cr.step.A4.3.2",
+   "batch": 8,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.3",
+   "caption": "Middle: two crossed layers over the hills and the road",
+   "attach": [
+    "inbox/cr.step.A4.3.1.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.3, \"Three values, no lines\", step 2 of 4: \"Middle: two crossed layers over the hills and the road\". Draw exactly this step and nothing beyond it. It is evening, and the light comes from the sky behind everything. Keep the frame and the blue dots of the attached step 1 exactly. Inside the frame, cover everything below the line of the hills, so the hills AND the road right down to the bottom of the frame, with two layers of evenly spaced parallel strokes crossing each other in a diamond pattern: one even middle grey. The hatching runs straight across the places where the machine and the foot of the pole will be; their dots still show. The sky above the hills stays bare paper. The hills' wavy top edge is made only by the strokes stopping there: no outline. The right half of the page is empty."
+  },
+  {
+   "id": "cr.step.A4.3.3",
+   "batch": 8,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.3",
+   "caption": "Dark: the pole and the machine, filled in",
+   "attach": [
+    "inbox/cr.step.A4.3.2.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.3, \"Three values, no lines\", step 3 of 4: \"Dark: the pole and the machine, filled in\". Draw exactly this step and nothing beyond it. Keep the frame, the bare sky and the middle-grey hills and road of the attached step 2 exactly. Fill in two shapes with dense strokes until almost no paper shows, nearly black: the tall thin pole with its short crossbar, a quarter of the way in from the left, standing on the road and reaching almost to the top of the frame; and the upright rectangle of the vending machine, two thirds of the way across, standing on the road, its top higher than the hills. Both stand dark against the bare sky and the grey hills: an evening scene with the light behind them. No outlines round any shape, no buttons, windows, wires or other detail. The right half of the page is empty."
+  },
+  {
+   "id": "cr.step.A4.3.4",
+   "batch": 8,
+   "kind": "cover",
+   "style": "value",
+   "aspect": "4:3",
+   "lesson": "A4.3",
+   "caption": "The same shapes again, lit for night",
+   "attach": [
+    "inbox/cr.step.A4.3.3.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A4.3, \"Three values, no lines\", step 4 of 4: \"The same shapes again, lit for night\". Draw exactly this step and nothing beyond it. Keep the evening frame of the attached step 3 exactly, in the left half of the page. In the RIGHT half, level with it and the same size, add a second frame with the same shapes in the same places: a tall thin utility pole with one short level crossbar near its top, a quarter of the way in from the left; one low wavy line of hills reaching about halfway up; a level road filling the bottom quarter; and an upright rectangular vending machine two thirds of the way across, standing on the road, its top higher than the hills. Only the tones are different: it is night, and the light comes from the machine. The machine is bare paper, the brightest shape. A patch of road in front of it, widening towards the bottom of the frame, is also bare paper; it joins the foot of the machine, with no line between them, so the two make one bright shape. The sky is an even middle grey made by two crossed layers of strokes. The hills, the rest of the road and the pole are filled with dense strokes, nearly black, so the hills and the road are one dark shape with no edge between them, and the lower part of the pole disappears into it and only the pole's top shows against the grey sky. No outlines round any shape, no buttons, wires, stars or other detail."
+  },
+  {
+   "id": "cr.beginner.A4.3",
+   "batch": 8,
+   "kind": "cover",
+   "style": "value-beginner",
+   "aspect": "4:3",
+   "lesson": "A4.3",
+   "attach": [
+    "inbox/cr.step.A4.3.4.png"
+   ],
+   "prompt": "Art lesson A4.3, \"Three values, no lines\": a complete beginner's practice page for this lesson, the honest result of a first try: two small hand-drawn frames side by side, the same size as each other, their sides not quite straight. Both show the same corner: a tall thin utility pole with one short level crossbar near its top, a quarter of the way in from the left; one low wavy line of hills reaching about halfway up; a level road filling the bottom quarter; and an upright rectangular vending machine two thirds of the way across, standing on the road, its top higher than the hills. LEFT frame, evening: the sky is bare paper, the hills and road are uneven middle-grey crossed hatching, and the pole and machine are scribbled in nearly black; it reads at once. RIGHT frame, night: the sky is a patchy middle grey with some lighter holes, the hills, road and pole are nearly black, and the machine is bare paper with a bare patch of road in front of it that is lopsided, wider on one side. In the right frame only, the machine has a thin pencil outline round it that isn't needed. No other outlines, and no detail inside the shapes."
+  },
+  {
+   "id": "cr.step.A5.1.1",
+   "batch": 9,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.1",
+   "caption": "One colour, painted once in each of three rows",
+   "attach": [
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.1, \"Hue, value, saturation\", step 1 of 4: \"One colour, painted once in each of three rows\". Take only the paper and the pencil line from the attached image, not its drawing. Draw exactly this step and nothing beyond it. On an empty page, three round dabs of paint, each about a tenth of the page width across, stacked in one vertical column in the exact centre of the page with clear space between them: one in the upper third, one in the middle, one in the lower third. All three are EXACTLY the same colour: a medium steel blue, neither bright nor dull, neither light nor dark. The rest of the page is bare paper, with room for two more dabs on each side of every dab. No pencil lines, no boxes."
+  },
+  {
+   "id": "cr.step.A5.1.2",
+   "batch": 9,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.1",
+   "caption": "Top row: only the hue turns",
+   "attach": [
+    "inbox/cr.step.A5.1.1.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.1, \"Hue, value, saturation\", step 2 of 4: \"Top row: only the hue turns\". Continue the attached step 1 image. Draw exactly this step and nothing beyond it. Keep the paper and the three steel-blue dabs EXACTLY where they are and as they are. Add four dabs of the same size to the TOP row only, evenly spaced and level with its blue dab: two on the left and two on the right. From left to right the top row now reads: leaf green, blue-green (teal), the steel blue that was there, a blue-violet, a purple. All five are equally strong, none greyer than the others; the blue-violet and the purple look naturally a little darker than the green and the teal. The middle and bottom rows still have only their one blue dab."
+  },
+  {
+   "id": "cr.step.A5.1.3",
+   "batch": 9,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.1",
+   "caption": "Middle row: only the value moves, dark to light",
+   "attach": [
+    "inbox/cr.step.A5.1.2.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.1, \"Hue, value, saturation\", step 3 of 4: \"Middle row: only the value moves, dark to light\". Continue the attached step 2 image. Draw exactly this step and nothing beyond it. Keep everything exactly: the finished top row, and the single blue dabs of the middle and bottom rows. Add four dabs of the same size to the MIDDLE row only, two on each side of its blue dab, straight below the dabs of the top row. All are the same blue hue: from left to right a very dark navy version, a dark version, the steel blue that was there, a lighter version, a clear bright light-blue version. The five steps are even and easy to tell apart. The bottom row still has only its one blue dab."
+  },
+  {
+   "id": "cr.step.A5.1.4",
+   "batch": 9,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.1",
+   "caption": "Bottom row: only the saturation moves, grey to strong",
+   "attach": [
+    "inbox/cr.step.A5.1.3.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.1, \"Hue, value, saturation\", step 4 of 4: \"Bottom row: only the saturation moves, grey to strong\". Continue the attached step 3 image. Draw exactly this step and nothing beyond it. Keep everything exactly: the finished top and middle rows, and the single blue dab of the bottom row. Add four dabs of the same size to the BOTTOM row only, two on each side of its blue dab, straight below the dabs above. All are the same blue hue, and the row gets gently darker from the grey end to the strong end: from left to right almost plain grey with a hint of blue, a dull greyish blue, the steel blue that was there, a stronger blue, a full strong blue. The page now has three neat rows of five dabs with the same steel blue down the middle column. Nothing else."
+  },
+  {
+   "id": "cr.beginner.A5.1",
+   "batch": 9,
+   "kind": "cover",
+   "style": "colour-beginner",
+   "aspect": "4:3",
+   "lesson": "A5.1",
+   "attach": [
+    "inbox/cr.step.A5.1.4.png"
+   ],
+   "prompt": "Art lesson A5.1, \"Hue, value, saturation\": a complete beginner's practice page for this lesson, the honest result of a first try: three rows of five hand-painted round dabs, with the same medium steel blue in the middle of each row. Top row, left to right: leaf green, teal, the steel blue, blue-violet, purple. Middle row: the same blue from dark on the left to light on the right, but the two darkest dabs on the left are almost the same. Bottom row: the same blue from greyish on the left to strong on the right, but the last dab on the right has clearly turned toward violet as well as getting stronger. The dabs are different sizes, some are lumpy, and the rows are not straight."
+  },
+  {
+   "id": "cr.step.A5.2.1",
+   "batch": 10,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.2",
+   "caption": "A box in line, with the lamp at the upper left",
+   "attach": [
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.2, \"Light and shadow in colour\", step 1 of 4: \"A box in line, with the lamp at the upper left\". Take only the paper and the pencil line from the attached image, not its drawing. Draw exactly this step and nothing beyond it. A plain box in thin pencil line, resting on a table top, a little below and left of the centre of the page and about a third of the page wide. It is turned so that one upright corner edge faces us and it is seen from slightly above: its TOP, its LEFT side and its RIGHT side are all visible. In the UPPER LEFT of the page, well above the box and to its left, a small simple desk lamp's shade in pencil line, tilted down toward the box. Pencil line only: no colour, no shading, no shadow, no rays, no table edge."
+  },
+  {
+   "id": "cr.step.A5.2.2",
+   "batch": 10,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.2",
+   "caption": "The lit sides and the table in their own colours",
+   "attach": [
+    "inbox/cr.step.A5.2.1.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.2, \"Light and shadow in colour\", step 2 of 4: \"The lit sides and the table in their own colours\". Continue the attached step 1 image. Draw exactly this step and nothing beyond it. Keep the paper, the lamp and every pencil line EXACTLY. Add flat colour: the box's TOP and its LEFT side, the two sides that face the lamp at the upper left, both in the SAME medium orange-red; and a loose rounded patch of table all round the foot of the box, reaching well out to the right, in a pale sandy wood colour. Leave the box's RIGHT side as bare paper. On the table, just to the right of the box, leave one clean piece of bare paper, with straight edges, in the shape of the cast shadow to come. It lies flat, pointing to the right, away from the lamp, and touches the box along the whole bottom edge of its right side. Its outline goes from the box's bottom front corner straight out to the right, about as far as the box is tall; from there a straight edge runs back and to the right, the same way as the bottom edge of the right side; from there a shorter edge goes back and to the left, the same way as the far right edge of the box's top, until it meets the box and disappears behind it. No shadows painted yet, no wood grain."
+  },
+  {
+   "id": "cr.step.A5.2.3",
+   "batch": 10,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.2",
+   "caption": "The dark side: darker, the hue turned a little",
+   "attach": [
+    "inbox/cr.step.A5.2.2.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.2, \"Light and shadow in colour\", step 3 of 4: \"The dark side: darker, the hue turned a little\". Continue the attached step 2 image. Draw exactly this step and nothing beyond it. Keep everything EXACTLY: the lamp, the lines, the orange-red top and left side, the sandy table and the bare shadow-shaped gap to the right of the box. Add ONE flat colour: the box's RIGHT side, the side turned away from the lamp at the upper left, in a deep dark red, clearly darker than the lit sides and turned slightly from orange toward crimson, but obviously the same box. Not black, not grey, not purple. The gap for the cast shadow on the table stays bare paper."
+  },
+  {
+   "id": "cr.step.A5.2.4",
+   "batch": 10,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.2",
+   "caption": "The cast shadow: the table's colour, made darker",
+   "attach": [
+    "inbox/cr.step.A5.2.3.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.2, \"Light and shadow in colour\", step 4 of 4: \"The cast shadow: the table's colour, made darker\". Continue the attached step 3 image. Draw exactly this step and nothing beyond it. Keep everything EXACTLY: the lamp, the lines, the orange-red top and left side, the deep dark red right side and the sandy table. Fill the bare shadow-shaped gap on the table to the right of the box, all of it, right up to where it disappears behind the box, with ONE flat colour: a mid brown, a darker and slightly redder version of the sandy table. It touches the bottom edge of the box's right side and points to the right, away from the lamp at the upper left. It is clearly the table in shadow: not black, not grey, not the red of the box. Nothing else changes."
+  },
+  {
+   "id": "cr.beginner.A5.2",
+   "batch": 10,
+   "kind": "cover",
+   "style": "colour-beginner",
+   "aspect": "4:3",
+   "lesson": "A5.2",
+   "attach": [
+    "inbox/cr.step.A5.2.4.png"
+   ],
+   "prompt": "Art lesson A5.2, \"Light and shadow in colour\": a complete beginner's practice page for this lesson, the honest result of a first try: a box resting on a table, drawn in wobbly pencil line and leaning slightly, seen from a little above with its top, left side and right side showing; a small lamp shade is sketched at the UPPER LEFT. The top and the left side are flat orange-red, the right side is a flat deep red, clearly darker. Round the box is a rough patch of pale sandy table colour, and on it a cast shadow lies flat to the RIGHT of the box, away from the lamp, touching the whole bottom of the right side, with a far edge that runs the same way as that bottom edge and a short back edge that disappears behind the box: a flat brown that has gone a little too pink. The paint crosses the pencil lines in three or four places, and the shadow's edge is ragged. No soft shading."
+  },
+  {
+   "id": "cr.step.A5.3.1",
+   "batch": 11,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.3",
+   "caption": "The frame, squinted at: only its big areas",
+   "attach": [
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.3, \"A palette from a frame\", step 1 of 4: \"The frame, squinted at: only its big areas\". Take only the paper and the pencil line from the attached image, not its drawing. Draw exactly this step and nothing beyond it. In the upper half of the page, centred, a small painted picture about half the page wide, in a wide landscape shape: an original, simple evening harbour with no people, boats or signs, made only of flat shapes in four colours. From its top to its bottom: a large deep muted blue sky; a thin band of dusty pink low in the sky; a low line of very dark blue-green hills; a stretch of water in the SAME deep blue as the sky; and a near bank in the same very dark blue-green as the hills, with one small plain house standing on its right-hand part, also very dark blue-green, with one tiny warm orange-yellow window. No detail, no outlines, no reflections. Below the picture, in the lower third of the page, one long empty bar drawn in thin pencil: a wide, low rectangle, wider than the picture and centred under it, with bare paper inside."
+  },
+  {
+   "id": "cr.step.A5.3.2",
+   "batch": 11,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.3",
+   "caption": "The main colour: the widest block",
+   "attach": [
+    "inbox/cr.step.A5.3.1.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.3, \"A palette from a frame\", step 2 of 4: \"The main colour: the widest block\". Continue the attached step 1 image. Draw exactly this step and nothing beyond it. Keep the paper, the small harbour picture and the pencil bar EXACTLY. Fill the LEFT part of the bar with one flat block of the deep muted blue of the sky and the water, about two thirds of the bar's length, as high as the bar, with a straight right-hand edge. The remaining third of the bar on the right is still bare paper."
+  },
+  {
+   "id": "cr.step.A5.3.3",
+   "batch": 11,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.3",
+   "caption": "Two support colours: narrower blocks",
+   "attach": [
+    "inbox/cr.step.A5.3.2.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.3, \"A palette from a frame\", step 3 of 4: \"Two support colours: narrower blocks\". Continue the attached step 2 image. Draw exactly this step and nothing beyond it. Keep the paper, the harbour picture, the pencil bar and its wide blue block EXACTLY. Add two flat blocks in the bar, side by side, directly to the right of the blue one and as high as the bar: first the very dark blue-green of the hills and the bank, a little under a quarter of the bar's length; then the dusty pink of the low sky, a narrow block about a quarter as wide as the dark one. A very small piece of the bar at its right-hand end is still bare paper."
+  },
+  {
+   "id": "cr.step.A5.3.4",
+   "batch": 11,
+   "kind": "cover",
+   "style": "colour",
+   "aspect": "4:3",
+   "lesson": "A5.3",
+   "caption": "The accent: one small block",
+   "attach": [
+    "inbox/cr.step.A5.3.3.png",
+    "inbox/cr.step.A3.1.3.png"
+   ],
+   "prompt": "Art lesson A5.3, \"A palette from a frame\", step 4 of 4: \"The accent: one small block\". Continue the attached step 3 image. Draw exactly this step and nothing beyond it. Keep the paper, the harbour picture, the pencil bar and its three blocks EXACTLY. Fill the last small piece at the right-hand end of the bar with one flat block of the warm orange-yellow of the lit window: the smallest block of the four. The bar is now full. From left to right: a wide deep blue, a narrower very dark blue-green, a thin dusty pink, a tiny warm orange-yellow. Nothing else changes."
+  },
+  {
+   "id": "cr.beginner.A5.3",
+   "batch": 11,
+   "kind": "cover",
+   "style": "colour-beginner",
+   "aspect": "4:3",
+   "lesson": "A5.3",
+   "attach": [
+    "inbox/cr.step.A5.3.4.png"
+   ],
+   "prompt": "Art lesson A5.3, \"A palette from a frame\": a complete beginner's practice page for this lesson, the honest result of a first try: at the top of the page a row of four rough dabs of paint, a clear blue, a mid green, a bright teal and a bright orange; straight under each one, a second row of four dabs in duller versions of the same colours: a dull blue, a dark greyish green, a dark greyish blue-green and a softer orange. Below them one long horizontal bar made of four blocks that touch: the dull blue fills a bit more than half on the left, then the dark greyish green and the dark greyish blue-green, which look very alike, and on the right a block of the softer orange, the narrowest of the four but wider than a small accent should be. All the blocks have ragged edges and the bar's height is uneven. No picture or scene anywhere on the page."
   }
  ]
 }

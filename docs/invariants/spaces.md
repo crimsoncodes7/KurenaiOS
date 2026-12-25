@@ -476,7 +476,7 @@ Read this file before editing or testing anything in its domain.
     reviews and reads: no path strip, Continue card, unit path or Practice
     Log link, and a study made elsewhere puts the cards first. THE
     PICTURES come from `art-source/creatives/manifest.json` (Art units
-    1–3's step pictures and beginner pages, the empty-state spots), drawn
+    1–5's step pictures and beginner pages, the empty-state spots), drawn
     by `KOS.crArt` only once imported into `assets/creatives/img/` and
     listed in `KOS_CR.ART` (smoke108 M); a step list draws its pictures
     all four or none, and each caption is its manifest caption word for

@@ -77,7 +77,7 @@
 .k-cr-steps[data-art] > li > .k-cr-art { grid-column: 1 / -1; }
 .k-cr-art { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-12); background: var(--s2); }
 .k-cr-art-wait { display: grid; place-items: center; color: var(--muted); font-size: var(--fs-13); }
-.k-cr-beginner > .k-cr-art-wait { inline-size: min(100%, var(--cr-paper-h)); aspect-ratio: 4 / 3; }
+.k-cr-beginner > .k-cr-art-wait { margin-inline: auto; inline-size: min(100%, var(--cr-paper-h)); aspect-ratio: 4 / 3; }
 .k-cr-beginner > .k-cr-art:not(.k-cr-art-wait) { aspect-ratio: auto; max-block-size: var(--cr-paper-h); object-fit: contain; }
 .k-cr-spot { display: block; inline-size: var(--cr-thumb-h); max-inline-size: 40%; }
 .k-cr-step-n { display: inline-grid; place-items: center; inline-size: var(--sp-24); block-size: var(--sp-24); flex: none; border-radius: 50%; font-size: var(--fs-12); background: color-mix(in oklch, var(--cr) 18%, transparent); color: var(--text); }
