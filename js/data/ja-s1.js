@@ -22,6 +22,7 @@
   function word(w, r, en, o) {
     o = o || {};
     I["w:" + w] = { key: "w:" + w, kind: "word", w: w, r: r, ruby: o.ruby || w, en: en, forms: o.forms || null, note: o.note || null };
+    if (o.say) I["w:" + w].say = o.say;   /* the sound, where the kana alone is not enough (着る, 切る) */
     return "w:" + w;
   }
   function kanji(ch, r, inWord, en, note) {

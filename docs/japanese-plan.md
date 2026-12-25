@@ -343,6 +343,16 @@ A **Licences & credits** page under Help lists every source.
     for every pitch check, and its accent can be corrected mora by mora in
     `audio_query` before synthesis; each file records the accent pattern
     used. Credit: `VOICEVOX:<speaker>` on the Licences page.
+  - **How the narrator says it** is written down in `tools/ja-voice.json`
+    (25 December 2026). Read from kana alone, the engine guessed about a
+    quarter of the words' accents wrong (あめ, rain, came out as candy) and
+    took a lone は or へ for the particle (はち as "wachi", the kana は as
+    "wa"). So every single word has a stated accent, checked against a
+    pitch-accent dictionary, and 181 lines are written out in the engine's
+    own notation; `ja-voice.json` changes a line's file name, so a corrected
+    line is recorded again. A question ending in か。 rises. Two words spelt the
+    same in kana with another accent have their own `say` (着る, 切る).
+    smoke82 fails on a word with no accent.
   - **Cost.** ElevenLabs' free plan cannot use library voices or create
     voices through the API; voices designed on the website can be used.
     Its 10,000 credits a month (about one Japanese character each) cover a

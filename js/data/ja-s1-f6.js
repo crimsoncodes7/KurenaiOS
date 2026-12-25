@@ -169,7 +169,7 @@
     word("洗う", "あらう", ["wash"], { ruby: "{洗|あら}う", note: G1 }),
     word("シャワー", "しゃわー", ["shower"]),
     word("あびる", "あびる", ["take a shower", "have a shower", "shower"], { note: "with シャワーを · " + G2 }),
-    word("着る", "きる", ["put on", "wear"], { ruby: "{着|き}る", note: "clothes that go over the shoulders · " + G2 }),
+    word("着る", "きる", ["put on", "wear"], { ruby: "{着|き}る", say: "{着|き}る", note: "clothes that go over the shoulders · " + G2 }),
     word("出る", "でる", ["leave", "go out", "come out", "get out"], { ruby: "{出|で}る", note: G2 }),
     word("乗る", "のる", ["get on", "ride", "take", "board", "get in"], { ruby: "{乗|の}る", note: "a bus, a train, a bike, a car · " + G1 }),
     word("おりる", "おりる", ["get off", "get out of", "go down"], { note: G2 + "; often written 降りる" }),
@@ -393,7 +393,7 @@
   /* ================= 6.6 A simple recipe ================= */
   var KIRU_CUT = g1("切る", "きる"), MAZERU = g2("まぜる", "まぜる"), IRERU = g2("入れる", "いれる"), YAKU = g1("やく", "やく");
   var L66 = [
-    word("切る", "きる", ["cut", "cut up", "slice", "chop"], { ruby: "{切|き}る", note: "the dictionary form · group 1 (godan), against appearances" }),
+    word("切る", "きる", ["cut", "cut up", "slice", "chop"], { ruby: "{切|き}る", say: "{切|き}る", note: "the dictionary form · group 1 (godan), against appearances" }),
     word("まぜる", "まぜる", ["mix", "stir", "blend"], { note: G2 + "; often written 混ぜる" }),
     word("入れる", "いれる", ["put in", "add", "pour in", "insert"], { ruby: "{入|い}れる", note: "also make tea or coffee: コーヒーを入れる · " + G2 }),
     word("やく", "やく", ["fry", "bake", "grill", "roast", "toast"], { note: "cook with dry heat or a little oil · " + G1 + "; often written 焼く" }),
