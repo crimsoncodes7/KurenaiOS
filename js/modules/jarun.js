@@ -299,11 +299,13 @@
       setTimeout(function () { U().say(text, { node: b, who: who }); }, 150);
     }
     var it = ex.item;
+    /* two words spelt the same in kana and said with another accent (着る, 切る) have a `say` each */
+    function sound(w) { return w.say || w.r; }
     if (ex.kind === "meet") {
       var kind = it.kind;
       var say0 = kind === "grammar" ? (it.says[0] || {}) : null;
       var form = kind === "grammar" ? say0.ja : kind === "kanji" ? it.w : it.ruby || it.w;
-      var voice = kind === "grammar" ? say0.ja : kind === "kanji" ? KOS.ja.item(it.in).r : it.r;
+      var voice = kind === "grammar" ? say0.ja : kind === "kanji" ? sound(KOS.ja.item(it.in)) : sound(it);
       body.appendChild(el("p", { class: "k-ja-ex-q", text: kind === "grammar" ? "A new pattern" : kind === "kanji" ? "A new kanji" : "A new word" }));
       body.appendChild(el("div", { class: "k-ja-meet", "data-ui": "ja.meet" }, [
         el("div", { class: "k-ja-word-big" }, [kind === "grammar" ? U().furi(it.w, { mode: "all" }) : U().furi(form, { mode: "all" })]),
@@ -331,7 +333,7 @@
     }
     if (ex.kind === "listen-pick") {
       body.appendChild(el("p", { class: "k-ja-ex-q", text: "Listen: what does it mean?" }));
-      hearBtn(it.r);
+      hearBtn(sound(it));
       picks("What did you hear?", ex.options, it.en[0], function (opt) {
         finish({ verdict: opt === it.en[0] ? "correct" : "wrong", answer: it.ruby || it.w, note: it.r + " — " + it.en[0] });
       });

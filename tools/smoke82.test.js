@@ -255,7 +255,8 @@ step("G · the audio pack: every file exists and every voiced line has one", (ap
   const A = app.window.KOS_JA_AUDIO, J = app.window.KOS_JA, C = app.window.KOS_CONTENT;
   assert(A && Object.keys(A).length > 0, "js/data/ja-audio.js is not loaded (node tools/bake_ja_audio.mjs)");
   Object.entries(A).forEach(([k, f]) => assert(fs.existsSync(path.join(ROOT, "assets/ja/audio", f)), "the pack names a missing file: " + k + " → " + f));
-  const missing = [], awaited = new Set(), waiting = {};
+  const missing = [], awaited = new Set(), waiting = {}, noAccent = [];
+  const VOICE = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/ja-voice.json"), "utf8"));
   const unitNow = { u: null };
   const push = (line) => { if (WRITTEN_FIRST.indexOf(unitNow.u) >= 0) (waiting[unitNow.u] = waiting[unitNow.u] || new Set()).add(line); else missing.push(line); };
   const CAST = ["akari", "yota", "makoto"];
@@ -275,10 +276,17 @@ step("G · the audio pack: every file exists and every voiced line has one", (ap
   Object.values(J.LESSONS).forEach((l) => l.items.forEach((k) => { taughtIn[k] = l.unit; }));
   Object.entries(J.ITEMS).forEach(([id, it]) => {
     unitNow.u = taughtIn[id];
-    if (/^w:/.test(id) && app.KOS.jaUI.synthetic(it.r, "narrator")) push("narrator|" + it.r);
+    if (/^w:/.test(id)) {
+      const heard = String(it.say || it.r).replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
+      if (app.KOS.jaUI.synthetic(it.say || it.r, "narrator")) push("narrator|" + heard);
+      /* a word alone is said with a stated accent: the engine guesses it wrong from kana (あめ, はち) */
+      if (!(heard in VOICE.words) && !(heard in VOICE.lines)) noAccent.push(heard);
+    }
     if (/^g:/.test(id)) (it.says || []).forEach((x) => { if (app.KOS.jaUI.synthetic(x.ja, "narrator")) push("narrator|" + x.ja); });
   });
   assert(!missing.length, missing.length + " voiced lines have no recording (node tools/bake_ja_audio.mjs): " + missing.slice(0, 4).join(" · "));
+  assert(!noAccent.length, "words with no accent in tools/ja-voice.json: " + noAccent.slice(0, 6).join(" · "));
+  assert(["は", "へ", "は ひ ふ へ ほ"].every((k) => VOICE.lines[k] && !/[ワエ]/.test(VOICE.lines[k])), "the kana は and へ are read ha and he, not as particles");
   Object.keys(waiting).forEach((u) => console.log("       awaiting recordings: " + u + ", " + waiting[u].size + " lines"));
   if (awaited.size) console.log("       awaiting voices: " + [...awaited].join(", "));
 });

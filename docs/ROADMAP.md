@@ -40,7 +40,9 @@ record of what was asked for and decided. **What is left:**
 2. **Study space content for the Christmas holiday** (decided by the user on
    24 December 2026), and nothing else for the spaces:
    - **Japanese:** the rest of Stage 1, F3 to F6 (5.5): written and checked on
-     `feat/ja-f3-f6` (24 December 2026); sixteen pictures and the voices to come.
+     `feat/ja-f3-f6` (24 December 2026); sixteen pictures and the cast's voices to come. The narrator is recorded
+     (25 December 2026), and re-recorded where it was wrong, live units included:
+     see docs/japanese-plan.md §4.4.
    - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
      Construction stage (5.7): written and checked on `feat/art-a4-a5`
      (25 December 2026); thirty pictures to come.
