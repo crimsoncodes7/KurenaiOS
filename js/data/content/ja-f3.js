@@ -12,7 +12,7 @@
 
   /* ================= 3.1 ================= */
   page("3.1", {
-    media: { scene: { title: "Akari's room", bg: "ja.bg.room", left: Y, right: A, alt: "Akari's bedroom in the afternoon: a desk and chair, a bed, a small television, flowers by the window, and a white cat on the ledge outside.", lines: [
+    media: { scene: { title: "Akari's room", bg: "ja.bg.room", left: Y, right: A, alt: "Akari's bedroom in the afternoon: a desk and chair, a bed, a small television, flowers by the window, and a white cat sitting in the open window.", lines: [
       F(A, "どうぞ。わたしの{部屋|へや}です。", "Come in. This is my room.", "happy"),
       F(Y, "あ、テレビがあります！", "Oh, there's a TV!", "happy"),
       L(A, "はい。つくえとベッドもあります。", "Yes. There's a desk and a bed too."),
@@ -124,7 +124,7 @@
 
   /* ================= 3.3 ================= */
   page("3.3", {
-    media: { scene: { title: "The last rice ball", bg: "ja.bg.konbini", left: Y, right: A, alt: "Inside a convenience store at midday: bright shelves, a chilled cabinet that is nearly empty, and a white cat sitting outside the glass doors.", lines: [
+    media: { scene: { title: "The last rice ball", bg: "ja.bg.konbini", left: Y, right: A, alt: "Inside a convenience store at midday: bright shelves, a chilled cabinet with nothing left but a few bottles of tea and one rice ball half hidden behind them, and a white cat sitting outside the glass doors.", lines: [
       L(A, "あ、{店|みせ}の{前|まえ}にねこがいます。", "Oh, there's a cat in front of the shop."),
       F(Y, "おにぎりがありません！", "There aren't any rice balls!", "surprised"),
       F(A, "おべんとうは？", "What about the boxed lunches?", "thinking"),
@@ -238,10 +238,10 @@
   /* ================= 3.5 ================= */
   page("3.5", {
     media: { panel: {
-      img: "ja.panel.town.1", w: 1800, h: 1344,
-      alt: "Manga panel on a hill path above a small town with a river, mountains and the sea: on the right, Yōta shouts out over the view with his hands cupped round his mouth; on the left, Akari watches him with a wry smile; a white cat on the fence has jumped in fright.",
+      img: "ja.panel.town.1", w: 1800, h: 1326,
+      alt: "Manga panel on a hill path above a small town with a river, mountains and the sea: on the right, Yōta, the view behind him, shouts with his hands cupped round his mouth; on the left, Akari watches him with a wry smile; a white cat on the fence bristles in fright.",
       bubbles: [
-        { who: Y, ja: "きれいな\n{海|うみ}です！\nやっほー！！", en: "What a beautiful sea! Yoo-hoo!!", x: 85, y: 18, rx: 11, ry: 15, tail: [75, 37], size: 2.6 },
+        { who: Y, ja: "きれいな\n{海|うみ}です！\nやっほー！！", en: "What a beautiful sea! Yoo-hoo!!", x: 87, y: 17, rx: 11, ry: 15, tail: [79, 35], size: 2.6 },
         { who: A, ja: "…しずかな\n{町|まち}でした。", en: "…It was a quiet town.", x: 14, y: 17, rx: 10, ry: 14, tail: [25, 34], size: 2.7 }
       ] } },
     hook: [{ p: "Akari shows Yōta her quiet town. It stays quiet for about a minute. Look at the な: きれいな{海|うみ}, しずかな{町|まち}." }],

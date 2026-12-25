@@ -78,7 +78,7 @@
   /* ================= 6.2 ================= */
   page("6.2", {
     media: { panel: {
-      img: "ja.panel.street.1", w: 1800, h: 1344,
+      img: "ja.panel.street.1", w: 1800, h: 1297,
       alt: "Manga panel at a T-junction in a quiet street: on the right, in the foreground and seen from behind, Akari points firmly to the right; on the left, Yōta strides off round the corner to the left, a shopping bag on his arm, waving back at her with a big smile.",
       bubbles: [
         { who: A, ja: "つぎを\n{右|みぎ}に{曲|ま}がって\nください！", en: "Take the next right!", x: 84, y: 18, rx: 11, ry: 16, tail: [76, 39], size: 2.5 },
@@ -208,10 +208,10 @@
   /* ================= 6.4 ================= */
   page("6.4", {
     media: { panel: {
-      img: "ja.panel.class.1", w: 1800, h: 1344,
-      alt: "Manga panel in the classroom: on the right, Yōta sits bolt upright behind a textbook standing on its end, startled, with a cookery book full of pictures of omelettes open behind it; on the left, Akari leans over from the next desk and looks straight at the pictures.",
+      img: "ja.panel.class.1", w: 1800, h: 1336,
+      alt: "Manga panel in the classroom: on the right, Yōta sits bolt upright behind a textbook standing on its end, startled, with a cookery book open on the desk at a picture of a big omelette; on the left, Akari leans over from the next desk and looks straight at the pictures.",
       bubbles: [
-        { who: Y, ja: "{今|いま}、\n{勉強|べんきょう}を\nしています！", en: "I'm studying at the moment!", x: 85, y: 18, rx: 11, ry: 15, tail: [76, 38], size: 2.6 },
+        { who: Y, ja: "{今|いま}、\n{勉強|べんきょう}を\nしています！", en: "I'm studying at the moment!", x: 57, y: 18, rx: 11, ry: 15, tail: [68, 33], size: 2.6 },
         { who: A, ja: "…おなかが\nすいて\nいますか。", en: "…Are you hungry?", x: 14, y: 18, rx: 10, ry: 15, tail: [25, 37], size: 2.6 }
       ] } },
     hook: [{ p: "Yōta's secret has followed him to school, and Akari has only asked {何|なに}をしていますか, what are you doing? ています is what you are in the middle of. It is even true, in a way." }],
@@ -340,11 +340,11 @@
   /* ================= 6.6 ================= */
   page("6.6", {
     media: { panel: {
-      img: "ja.panel.cook.1", w: 1800, h: 1344,
-      alt: "Manga panel at a café table: on the right, Yōta, in an apron and with a plaster on one finger, holds out both arms in triumph over a plate of omurice; on the left, Akari sits with the spoon still in her mouth, eyes wide, looking at two identical jars; a white cat watches from the next chair.",
+      img: "ja.panel.cook.1", w: 1800, h: 1316,
+      alt: "Manga panel at a café table: on the right, Yōta, in an apron and with a plaster on one hand, holds out both arms in triumph over a plate of omurice; on the left, Akari sits with the spoon still at her mouth, eyes wide, two identical jars in front of her; a white cat sits on the table between them.",
       bubbles: [
-        { who: Y, ja: "できました！\n{食|た}べて\nください！", en: "It's ready! Please, eat!", x: 85, y: 18, rx: 11, ry: 16, tail: [76, 39], size: 2.6 },
-        { who: A, ja: "…これは\nしおですか。\nさとうですか。", en: "…Is this salt? Or sugar?", x: 15, y: 19, rx: 11, ry: 17, tail: [25, 41], size: 2.5 }
+        { who: Y, ja: "できました！\n{食|た}べて\nください！", en: "It's ready! Please, eat!", x: 52, y: 18, rx: 11, ry: 16, tail: [64, 33], size: 2.6 },
+        { who: A, ja: "…これは\nしおですか。\nさとうですか。", en: "…Is this salt? Or sugar?", x: 14, y: 19, rx: 11, ry: 17, tail: [22, 37], size: 2.5 }
       ] } },
     hook: [{ p: "So that was the secret: omurice, by Yōta, to thank Akari for all her help. Every step was a て-form. Two of the jars look exactly the same." }],
     core: [

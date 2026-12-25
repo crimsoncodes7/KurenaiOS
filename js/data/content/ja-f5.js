@@ -80,13 +80,13 @@
   /* ================= 5.2 ================= */
   page("5.2", {
     media: { panel: {
-      img: "ja.panel.festival.1", w: 1800, h: 1344,
+      img: "ja.panel.festival.1", w: 1800, h: 1333,
       alt: "Manga panel by a river at night, the last sparks of a firework fading in the sky: on the right, Akari in a yukata smiles up at the sky; on the left, Yōta, his yukata crooked and his hair on end, has a frightened white cat clinging to the top of his head.",
       bubbles: [
-        { who: A, ja: "{花火|はなび}は\nきれい\nでしたね。", en: "The fireworks were beautiful, weren't they?", x: 85, y: 17, rx: 10, ry: 14, tail: [76, 36], size: 2.7 },
-        { who: Y, ja: "…たいへん\nでした。", en: "…It was tough.", x: 14, y: 18, rx: 9, ry: 15, tail: [24, 38], size: 2.7 }
+        { who: A, ja: "{花火|はなび}は\nきれい\nでしたね。", en: "The fireworks were beautiful, weren't they?", x: 88, y: 16, rx: 10, ry: 14, tail: [80, 33], size: 2.7 },
+        { who: Y, ja: "…たいへん\nでした。", en: "…It was tough.", x: 50, y: 19, rx: 9, ry: 15, tail: [38, 37], size: 2.7 }
       ] } },
-    hook: [{ p: "The summer festival, a minute after the last firework. Akari watched the sky. Yōta held the cat. Two な-adjectives, both in the past: きれいでした, たいへんでした." }],
+    hook: [{ p: "The summer festival, a minute after the last firework. Akari watched the sky. The cat held on to Yōta. Two な-adjectives, both in the past: きれいでした, たいへんでした." }],
     core: [
       { p: "な-adjectives take the past the easy way. They end like nouns, so です becomes でした, and じゃないです becomes じゃなかったです." },
       { table: { head: ["", "い-adjective", "な-adjective", "noun"], rows: [
@@ -207,7 +207,7 @@
 
   /* ================= 5.4 ================= */
   page("5.4", {
-    media: { scene: { title: "Makoto's other shop", bg: "ja.bg.stall", left: Y, right: M, alt: "A takoyaki stall at the summer festival in the evening: a counter with a hot iron plate and paper trays, a hand-cranked ice shaver beside it, and plain lanterns above.", lines: [
+    media: { scene: { title: "Makoto's other shop", bg: "ja.bg.stall", left: Y, right: M, alt: "A takoyaki stall at the summer festival in the evening: a counter with a hot iron plate of takoyaki and a stack of trays, a hand-cranked ice shaver beside it, and plain lanterns above.", lines: [
       F(M, "いらっしゃいませ！たこやきはいくつですか。", "Welcome! How many takoyaki would you like?", "happy"),
       F(Y, "え、まことさん！？カフェは{休|やす}みですか。", "What, Makoto!? Is the café closed?", "surprised"),
       F(M, "はい。{今日|きょう}はたこやきの{店|みせ}です。", "Yes. Today I'm a takoyaki shop.", "happy"),
@@ -271,13 +271,13 @@
   /* ================= 5.5 ================= */
   page("5.5", {
     media: { panel: {
-      img: "ja.panel.family.1", w: 1800, h: 1344,
-      alt: "Manga panel at a café table: on the right, Yōta proudly holds up a large family photo of six people, father, mother, three sons and a small daughter, all with exactly the same wild hair and the same wide grin; on the left, Akari leans in, looking from one face to the next, quite lost.",
+      img: "ja.panel.family.1", w: 1800, h: 1325,
+      alt: "Manga panel at a café table: on the right, Yōta proudly holds up a large family photo of six people, father, mother, three sons and a small daughter, nearly all with the same wild black hair and every one with the same wide grin; on the left, Akari leans in, looking from one face to the next, quite lost.",
       bubbles: [
-        { who: Y, ja: "わたしの\n{家族|かぞく}\nです！", en: "This is my family!", x: 86, y: 17, rx: 9, ry: 14, tail: [78, 37], size: 2.7 },
-        { who: A, ja: "…どの{人|ひと}が\nようたさん\nですか。", en: "…Which one is you?", x: 14, y: 18, rx: 10, ry: 15, tail: [24, 38], size: 2.6 }
+        { who: Y, ja: "わたしの\n{家族|かぞく}\nです！", en: "This is my family!", x: 89, y: 16, rx: 9, ry: 14, tail: [82, 31], size: 2.7 },
+        { who: A, ja: "…どの{人|ひと}が\nようたさん\nですか。", en: "…Which one is you?", x: 13, y: 17, rx: 10, ry: 15, tail: [20, 34], size: 2.6 }
       ] } },
-    hook: [{ p: "Six people, six heads of the same hair. In Japanese you will need two words for each of them: one when the family is yours, another when it is someone else's." }],
+    hook: [{ p: "Six people, and one grin between them. In Japanese you will need two words for each of them: one when the family is yours, another when it is someone else's." }],
     core: [
       { p: "Your own family gets a plain, modest word. Someone else's gets a polite one, with さん:" },
       { table: { head: ["", "mine", "yours, or someone else's"], rows: [

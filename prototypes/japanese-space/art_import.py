@@ -1,6 +1,6 @@
 """Import the Gemini drafts (docs/japanese-plan.md §12.1, the pipeline's step 4).
 
-  python3 -I prototypes/japanese-space/art_import.py art-source/ja prototypes/japanese-space/art
+  python3 -I prototypes/japanese-space/art_import.py art-source/ja prototypes/japanese-space/art [id …]
 
 For every asset in manifest.json whose draft is in inbox/:
   - sprites (base, face): key out the flat green, take the green spill off the edges, and put
@@ -9,7 +9,8 @@ For every asset in manifest.json whose draft is in inbox/:
     the body drifted, and keep only the head from the expression — the body pixels stay the
     base's, so a reaction changes the face alone;
   - backgrounds: resize;
-  - manga panels: trim any flat strip along an edge (a white band Gemini leaves under the art), resize;
+  - manga panels: trim any flat strip along an edge (a white band Gemini leaves under the art) and
+    the frame line inside it, resize;
   - covers (Routines' card art): resize;
   - spots (small empty-state art on green): key out the green, trim to the art, resize; a spot
     marked "solid" (a badge disc) keys only the ground that touches the image's edge.
@@ -116,6 +117,18 @@ def trim_flat(rgb, tol=0.03, min_px=4):
     return (left, top, w - right, h - bottom), trimmed
 
 
+def trim_frame(rgb, dark=0.4, share=0.9, reach=0.02):
+    """The thin black line Gemini sometimes rules round a panel (inside its white margin): the app
+    draws its own border, so the art is cropped just inside it. Looks only at the outer 2% of each
+    side, and only for a line that is dark almost all the way along. Returns the crop box."""
+    g = rgb.mean(axis=2); h, w = g.shape
+    def run(lines):
+        n = max(4, round(len(lines) * reach)); hit = np.where((lines[:n] < dark).mean(axis=1) >= share)[0]
+        # a dark scene is dark everywhere: a frame is a line that ENDS inside the strip
+        return int(hit[-1]) + 3 if len(hit) and hit[-1] < n - 3 else 0
+    return (run(g.T), run(g), w - run(g.T[::-1]), h - run(g[::-1]))
+
+
 def to_image(rgb, a=None):
     arr = np.clip(rgb * 255 + 0.5, 0, 255).astype(np.uint8)
     if a is None:
@@ -128,7 +141,8 @@ def main():
     inbox = os.path.join(SRC, "inbox")
     os.makedirs(OUT, exist_ok=True)
     report = {"assets": {}}
-    have = lambda a: os.path.exists(os.path.join(inbox, a["id"] + ".png"))
+    only = set(sys.argv[3:])            # name some ids to import just those (a face needs its base named too)
+    have = lambda a: (not only or a["id"] in only) and os.path.exists(os.path.join(inbox, a["id"] + ".png"))
     bases = {}
 
     for a in man["assets"]:
@@ -213,6 +227,8 @@ def main():
         im = Image.open(os.path.join(inbox, a["id"] + ".png")).convert("RGB")
         box, trimmed = trim_flat(np.asarray(im, dtype=np.float32) / 255.0)
         im = im.crop(box)
+        if trimmed:                     # a frame line only comes with a margin round it
+            im = im.crop(trim_frame(np.asarray(im, dtype=np.float32) / 255.0))
         if max(im.size) > PANEL_LONG:
             k = PANEL_LONG / max(im.size)
             im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)

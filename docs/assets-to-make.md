@@ -11,26 +11,24 @@ Everything the unreleased study space units are waiting for, in the order to mak
 - Importing them, listing Art's ids in `KOS_CR.ART` and taking the finished units out of
   `WRITTEN_FIRST` (`tools/smoke82.test.js`) is done in one pass at the end.
 
-## 1. Japanese F3 to F6: 16 pictures
+## 1. Japanese F3 to F6: 5 pictures to edit
 
-| # | Picture | Shape | Attach |
+All 16 were made and reviewed on 25 December 2026. Eleven are finished and in the lessons (the fake
+writing on three of them was painted out; the untouched originals are in `art-source/ja/inbox/orig/`).
+These five need one more pass in Gemini. Each is an **edit of the picture you already have**: the prompt
+sheet marks them "Redo", says why, and shows the picture to attach. Save over the same file name.
+
+| # | Picture | What to change | Until then |
 |---|---|---|---|
-| 1 | `ja.bg.room` | 16:9 | style-anchor |
-| 2 | `ja.bg.konbini` | 16:9 | style-anchor, ja.bg.room |
-| 3 | `ja.panel.room.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.room |
-| 4 | `ja.panel.town.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.room |
-| 5 | `ja.bg.park` | 16:9 | style-anchor, ja.bg.room |
-| 6 | `ja.panel.morning.1` | 4:3 | ja.sheet.akari, ja.sheet.yota |
-| 7 | `ja.panel.weekend.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.classroom |
-| 8 | `ja.panel.invite.1` | 4:3 | ja.sheet.akari, ja.sheet.yota |
-| 9 | `ja.bg.festival` | 16:9 | style-anchor |
-| 10 | `ja.bg.stall` | 16:9 | style-anchor, ja.bg.festival |
-| 11 | `ja.panel.festival.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.festival, ja.bg.room |
-| 12 | `ja.panel.family.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.cafe |
-| 13 | `ja.bg.kitchen` | 16:9 | style-anchor, ja.bg.cafe, ja.bg.room |
-| 14 | `ja.panel.class.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.classroom |
-| 15 | `ja.panel.street.1` | 4:3 | ja.sheet.akari, ja.sheet.yota |
-| 16 | `ja.panel.cook.1` | 4:3 | ja.sheet.akari, ja.sheet.yota, ja.bg.cafe, ja.bg.kitchen |
+| 1 | `ja.panel.room.1` (3.2) | the cat sits ON the phone; no shoes indoors; the flowers on the desk | not in the lesson; **F3 waits for it** |
+| 2 | `ja.bg.park` (4.4) | the cat further back, between the two characters | in the lesson; the text box hides the cat, except on a phone |
+| 3 | `ja.bg.kitchen` (6.3) | the cat up on the worktop | in the lesson; Yōta hides the cat |
+| 4 | `ja.bg.room` (3.1) | the television under the window | in the lesson; Yōta hides the television |
+| 5 | `ja.panel.class.1` (6.4) | the cookery book hidden inside the textbook | in the lesson, with a description that fits it |
+
+After an edit: import it by name (`python3 -I prototypes/japanese-space/art_import.py art-source/ja <folder> <id>`),
+check the panel's `h`, balloons and `alt`, and take its `redo` out of the manifest. Panel 3.2 also takes
+F3 out of `WRITTEN_FIRST`; the park, kitchen and class pictures change their `alt`.
 
 ## 2. Art 4 and 5: 30 pictures
 

@@ -464,6 +464,15 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-pad { inline-size: var(--ja-genko-md); block-size: var(--ja-genko-md); }
 }
 @media (max-width: 700px) {
+/* the scene: the box goes under the picture, which is too small here to share with it (both faces
+   and the joke stay in view); the characters keep their place in the 16:9 picture above */
+.k-ja-vn { aspect-ratio: auto; padding-block-start: 56.25%; }
+.k-ja-vn-bg { inset-block-end: auto; block-size: auto; aspect-ratio: 16 / 9; }
+.k-ja-vn-chara { inset-block: 4.5cqw auto; block-size: 84.4cqw; }
+.k-ja-vn-box { position: relative; inset: auto; padding: var(--sp-20) var(--sp-14) var(--sp-12); border-width: var(--hairline) 0 0; border-radius: 0; background: var(--ja-paper-ink); }
+.k-ja-vn-name { inset-inline-start: var(--sp-14); }
+.k-ja-vn-tools { gap: var(--sp-4); }
+.k-ja-vn-tools .k-btn { padding-inline: var(--sp-10); }
 .k-ja-cplist:has(> :nth-child(8):last-child) { grid-template-columns: minmax(0, 1fr); }
 /* the phone shows the stages that have units, as a plain row */
 .k-ja-path, .k-ja-stage, .k-ja-stage-m { display: flex; gap: var(--sp-6); }

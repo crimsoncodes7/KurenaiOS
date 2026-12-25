@@ -73,11 +73,11 @@
   /* ================= 4.2 ================= */
   page("4.2", {
     media: { panel: {
-      img: "ja.panel.morning.1", w: 1800, h: 1344,
-      alt: "Manga panel on a quiet street in the morning: on the right, Yōta runs to school with wild hair, his bag flying and a half-eaten slice of toast in his hand; on the left, Akari, neat and unhurried, looks at the toast.",
+      img: "ja.panel.morning.1", w: 1800, h: 1316,
+      alt: "Manga panel on a quiet street in the morning: on the right, Yōta runs to school with wild hair, his bag swinging behind him and a slice of toast with a bite out of it in his hand; on the left, Akari, neat and unhurried, looks at the toast.",
       bubbles: [
         { who: Y, ja: "{朝|あさ}ごはんは\nぜんぜん\n{食|た}べません！", en: "I never eat breakfast!", x: 85, y: 18, rx: 11, ry: 16, tail: [76, 38], size: 2.6 },
-        { who: A, ja: "…それは\nパンですね。", en: "…That's bread, isn't it?", x: 14, y: 17, rx: 10, ry: 14, tail: [25, 34], size: 2.7 }
+        { who: A, ja: "…それは\nパンですね。", en: "…That's bread, isn't it?", x: 12, y: 17, rx: 10, ry: 14, tail: [21.5, 33], size: 2.7 }
       ] } },
     hook: [{ p: "Half past eight, more or less, on an ordinary morning. ぜんぜん with ません is “never”. The toast disagrees." }],
     core: [
@@ -252,10 +252,10 @@
   /* ================= 4.5 ================= */
   page("4.5", {
     media: { panel: {
-      img: "ja.panel.weekend.1", w: 1800, h: 1344,
-      alt: "Manga panel in the classroom on Monday morning: on the right, Yōta proudly holds up an exercise book, his face sunburnt except for the pale shape of swimming goggles around his eyes, a rubber ring sticking out of his bag; on the left, Akari looks at him, quite unconvinced.",
+      img: "ja.panel.weekend.1", w: 1800, h: 1325,
+      alt: "Manga panel in the classroom on Monday morning: on the right, Yōta proudly holds up an exercise book, his face sunburnt except for the pale shape of swimming goggles around his eyes, a rubber ring sticking out of his bag; on the left, Akari looks up at him with a knowing smile.",
       bubbles: [
-        { who: Y, ja: "しゅうまつは\n{勉強|べんきょう}を\nしました！", en: "I studied at the weekend!", x: 85, y: 18, rx: 11, ry: 16, tail: [76, 38], size: 2.6 },
+        { who: Y, ja: "しゅうまつは\n{勉強|べんきょう}を\nしました！", en: "I studied at the weekend!", x: 47, y: 19, rx: 11, ry: 16, tail: [60, 31], size: 2.6 },
         { who: A, ja: "…{海|うみ}に\n{行|い}きましたね。", en: "…You went to the sea, didn't you?", x: 14, y: 19, rx: 10, ry: 17, tail: [25, 38], size: 2.6 }
       ] } },
     hook: [{ p: "Monday morning. ました says what you did over the weekend, and Yōta's face says the rest." }],
@@ -311,12 +311,12 @@
   /* ================= 4.6 ================= */
   page("4.6", {
     media: { panel: {
-      img: "ja.panel.invite.1", w: 1800, h: 1344,
-      alt: "Manga panel outside the school gate in the late afternoon: on the right, Yōta bows low, eyes shut tight, holding out two cinema tickets; on the left, Akari raises an apologetic hand, but she is smiling.",
+      img: "ja.panel.invite.1", w: 1800, h: 1326,
+      alt: "Manga panel outside the school gate in the late afternoon: on the right, Yōta bows low, eyes shut tight, holding out two cinema tickets; on the left, Akari raises her hands, a little flustered, but she is smiling.",
       bubbles: [
         { who: Y, ja: "{土曜日|どようび}に\n{映画|えいが}を\n{見|み}ませんか。", en: "Would you like to see a film on Saturday?", x: 86, y: 18, rx: 11, ry: 16, tail: [77, 39], size: 2.6 },
-        { who: A, ja: "{土曜日|どようび}は\nちょっと…。", en: "Saturday's a bit difficult…", x: 42, y: 15, rx: 9, ry: 13, tail: [32, 34], size: 2.5 },
-        { who: A, ja: "{日曜日|にちようび}に\n{見|み}ましょう！", en: "Let's see it on Sunday!", x: 14, y: 18, rx: 10, ry: 15, tail: [23, 37], size: 2.6 }
+        { who: A, ja: "{土曜日|どようび}は\nちょっと…。", en: "Saturday's a bit difficult…", x: 43, y: 15, rx: 9, ry: 13, tail: [34, 30], size: 2.5 },
+        { who: A, ja: "{日曜日|にちようび}に\n{見|み}ましょう！", en: "Let's see it on Sunday!", x: 9.5, y: 18, rx: 8.5, ry: 15.5, tail: [18, 37], size: 2.6 }
       ] } },
     hook: [{ p: "An invitation, a gentle no and a happy yes, all in one panel: ませんか, ちょっと…, ましょう." }],
     core: [
