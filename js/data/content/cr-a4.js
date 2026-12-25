@@ -12,7 +12,8 @@
    So none, one, two, four and solid are five steps 18 to 25 apart. A drawn hatching with uneven
    lines, measured the same way, came within 1 of each.
    THE LAMP: the box's cast shadow, the ball's edge of the light and the ball's shadow (lamp three
-   heights up: 1.5 balls long) were worked out in 3D and match the drawing steps given here.
+   balls up, its foot two balls from under the middle: 1.6 balls long, "about one and a half") were
+   worked out in 3D and match the drawing steps given here.
    The sketchbook has no fill, layers or opacity: tone here is hatching with the pen (Ink, Bold).
    Lesson ids, study ids and the order of the cards are permanent: work and schedules key on them. */
 (function () {
@@ -60,7 +61,7 @@
         { list: ["Gaps that start wide and end tight: one box turns into two greys.", "A second layer in the same direction as the first: it fills some gaps and misses others, so the tone goes patchy.", "Heavy outlines round the boxes: you see the lines, not the greys."] }
       ] },
       { t: "Expected beginner output", blocks: [
-        { beginner: { text: "One row of five boxes, touching.\nThe first is bare and the last is nearly black. The second and third are close to each other, some strokes poke out over the edges, and the fourth is patchy.", note: "Squint, and there are still five steps, though the second and third only just part: a pass for this unit.", art: "A4.1" } }
+        { beginner: { text: "One row of five boxes, touching.\nThe first is bare and the last is nearly black. The second and third are close to each other, some strokes poke out over the edges, and the fourth is patchy.", note: "Squint, and there are still five steps, though the second and third are only just different: a pass for this unit.", art: "A4.1" } }
       ] },
       { t: "Quick reference", blocks: [
         { list: ["Value: how light or dark.", "Hatch with a gap as wide as the line.", "Darker means another layer, in another direction.", "No layers, one, two, four, filled in.", "Boxes touch.", "Squint, count, darken the one that melts away.", "Go properly dark at the dark end."] }
@@ -102,8 +103,9 @@
         { callout: { t: "The lamp's foot", body: "The foot is the spot on the table straight below the lamp. Shadows lying on the table run away from the foot, not from the lamp." } }
       ] },
       { t: "Where the cast shadow goes", blocks: [
-        { p: "The same demonstration, slowly. Use the Fine width for the lines." },
-        { steps: ["Draw a small box in the lower half, near the middle and about a quarter of the page wide, with two sides showing. Draw its hidden back corner through.", "Put a dot for the foot about a box-width to the left, level with the box's left bottom corner. Put the lamp straight above it, about three box-heights up.", "The front corner, nearest you: draw a line from the foot past the bottom corner, and one from the lamp past the top corner above it. Where they cross is that corner's shadow.", "Do the same for the right-hand corner.", "Join the two crossings.", "From the second crossing, draw a line the same way as the box's edge from its right corner to its back corner. Stop where it meets a line from the foot past the hidden back corner."] },
+        { p: "The same demonstration, slowly. Draw the box in Ink. Draw its hidden edges and the guide lines in Teal, at the Fine width, so you can find them again and rub them out." },
+        { steps: ["Draw a small box in the lower half, near the middle and about a quarter of the page wide, with two sides showing. Draw its hidden back corner through.", "Put a dot for the foot about a box-width to the left, level with the box's left bottom corner. Put the lamp straight above it, about three box-heights up.", "The front corner, nearest you: draw a line from the foot past the bottom corner, and one from the lamp past the top corner above it. Where they cross is that corner's shadow.", "Do the same for the right-hand corner.", "Join the two crossings.", "From the second crossing, draw a line the same way as the box's edge from its right corner to its back corner. Stop where it meets a line from the foot past the hidden back corner.", "Go over the shadow's outline in Ink, still Fine. Then rub out the Teal lines, so the top of the box is clean paper. Go back to Ink and Bold for the tones."] },
+        { p: "To rub out a line in one touch, set the eraser to Whole stroke." },
         { callout: { t: "A quick check", body: "The shadow's edge between the two crossings runs almost the same way as the box's edge above it. If it swings off, one of your four lines missed its corner." } },
         { p: "If the lines never cross, the lamp is too low. Move it up." }
       ] },
@@ -113,7 +115,7 @@
       ] },
       { t: "A ball turns slowly", blocks: [
         { p: "A box turns away from the light at a corner. A ball has no corners, so the light fades, and then the shadow starts along a curve: the edge of the light." },
-        { steps: ["Draw the ball. Put the lamp up and to one side, about three balls high above its foot. Put the foot a little lower on the page than the bottom of the ball, so the lamp is nearer to you than the ball is.", "Draw a faint line from the lamp to the middle of the ball. Draw another across it, at right angles, from rim to rim.", "Join the two ends of that second line with a curve that bows away from the lamp, like half an ellipse. This is the edge of the light.", "Past the curve is the shadow side: three layers. Add a fourth in a band just past the curve.", "On the light side, put one layer beside the curve. Leave the part that faces the lamp bare.", "Add the cast shadow: a flat ellipse that starts right under the ball and runs away from the foot, about one and a half balls long. Fill it in."] },
+        { steps: ["Draw the ball. Put the lamp up and to one side, about three balls high above its foot. Put the foot about two balls to the side of the ball's middle, and a little lower on the page than its bottom, so the lamp is nearer to you than the ball is.", "Draw a thin Teal line from the lamp to the middle of the ball. Draw another across it, at right angles, from rim to rim.", "Join the two ends of that second line with a curve that bows away from the lamp, like half an ellipse. This is the edge of the light. Rub out the two straight lines.", "Go back to Ink and Bold. Past the curve is the shadow side: three layers. Add a fourth in a band just past the curve.", "On the light side, put one layer beside the curve. Leave the part that faces the lamp bare.", "Add the cast shadow: a flat ellipse that starts right under the ball and runs away from the foot, about one and a half balls long. Fill it in."] },
         { ex: { label: "From the lamp outwards", text: "Facing the lamp: #FFFFFF\nTurning away: #BDBDBD\nJust past the edge of the light: #4E4E4E\nThe rest of the shadow side: #676767\nThe cast shadow: #1F1F1F", note: "The band just past the edge is called the core shadow." } }
       ] },
       { t: "Bounced light, and what goes wrong", blocks: [
@@ -127,12 +129,12 @@
         { beginner: { text: "A box with a lamp marked at the upper left, and a cast shadow lying to the right.\nThe shadow's far edge isn't quite in line with the box, the hatching is patchy, and the shadow side and the cast shadow are nearly the same dark.", note: "Cover the lamp with a finger, and the shadows still tell you where it is: a pass for this unit.", art: "A4.2" } }
       ] },
       { t: "Quick reference", blocks: [
-        { list: ["Lamp first, then its foot straight below.", "Foot line and lamp line cross at a corner's shadow.", "Shadow side and cast shadow: both on the far side from the lamp.", "Light side always lighter than shadow side, on plain pale things.", "Cast shadows touch the thing that makes them.", "Ball: the edge of the light bows away from the lamp.", "Core shadow darkest, reflected light a step lighter.", "Cylinder: upright stripes."] }
+        { list: ["Lamp first, then its foot straight below.", "Foot line and lamp line cross at a corner's shadow.", "Guide lines thin and Teal; rub them out before the tones.", "Shadow side and cast shadow: both on the far side from the lamp.", "Light side always lighter than shadow side, on plain pale things.", "Cast shadows touch the thing that makes them.", "Ball, with the lamp nearer to you than the ball: the edge of the light bows away from the lamp.", "Core shadow darkest, reflected light a step lighter.", "Cylinder: upright stripes."] }
       ] }
     ],
     flashcards: [
       ["What is a cast shadow?", "The patch on another surface that a thing keeps the light from."],
-      ["What is the difference between the shadow side and a cast shadow?", "The shadow side is on the thing itself, where it turns away from the light. A cast shadow falls on something else."],
+      ["What is the shadow side of a thing?", "The part of the thing itself that is turned away from the light."],
       ["What is the \"foot\" of a lamp in a drawing?", "The spot on the table straight below the lamp."],
       ["How do you find where a box corner's shadow lands?", "Draw a line from the lamp's foot past the bottom corner, and one from the lamp past the top corner above it. The shadow is where they cross."],
       ["What is the core shadow on a ball?", "The darkest band of the shadow side, just past the edge of the light."],
@@ -145,9 +147,9 @@
   CR.lesson({ id: "A4.2", unit: "A4", title: "One light", min: 35, skill: "every shadow agreeing with one light",
     studies: [
       { id: "a", t: "A box and a lamp", min: 12, tool: "sketch", timer: 12, light: true,
-        give: "A lamp high on the left, its foot below it, and the four tones: bare, one layer, four layers, filled in", vary: "The SHADOWS of one box: the shape on the table from the crossing lines, then the tone of each part" },
+        give: "A lamp high on the left, its foot below it, and the four tones: bare, one layer, four layers, filled in. Guide lines thin and Teal, rubbed out before the tones", vary: "The SHADOWS of one box: the shape on the table from the crossing lines, then the tone of each part" },
       { id: "b", t: "One ball, two lamps", min: 15, tool: "sketch", timer: 15, light: true,
-        give: "Two small balls, each about a fifth of the page wide, one in the top half of the page and one in the bottom half, and the six steps on the notes page \"A ball turns slowly\"", vary: "Where the LAMP is: high on the left for the first ball, high on the right for the second. Turn the steps round, and every tone moves with it" }
+        give: "Two small balls, each about a fifth of the page wide, one in the top half of the page and one in the bottom half. For each: the lamp three balls up, its foot two balls to the side and a little lower than the ball. A thin line from lamp to ball, another across it, and a curve joining its ends that bows away from the lamp. Past the curve three layers, with a fourth right beside it; one layer on its lit side; the cast shadow filled in", vary: "Where the LAMP is: high on the left for the first ball, high on the right for the second. Turn the steps round, and every tone moves with it" }
     ],
     check: { skill: "The shadows point back to one lamp", rows: ["Does each cast shadow touch its form and run away from the lamp's foot?", "Is the side turned away from the lamp clearly darker than the side facing it?"],
       good: "Your cast shadow will be a bit the wrong shape, the ball a bit lumpy and the hatching patchy. That is fine. Pass if someone could cover the lamp and still say which side it is on. Ignore smooth fades and exact shadow lengths.",
@@ -184,9 +186,9 @@
         { list: ["A pale middle and a pale dark: from across the room they are one grey.", "Many small patches of all three: it looks like camouflage. Join them into bigger shapes.", "The same amount of each: nothing leads. Try letting one value fill about half the frame.", "Detail. If you are drawing a window handle, the thumbnail is too big."] }
       ] },
       { t: "Material for the studies", blocks: [
-        { ex: { label: "A4.3·a · The corner by the vending machine", text: "Two frames, one above the other. Each is about half the page across, and nearly twice as wide as it is high.\n\nThe road: the bottom quarter of the frame, with a level top edge.\nThe hills: one low, wavy shape behind the road, reaching about halfway up.\nThe pole: thin and tall, a quarter of the way in from the left, from the road almost to the top. One short bar crosses it near its top.\nThe machine: an upright rectangle, two thirds of the way across. It stands on the road, and its top is above the hills.", note: "Mark the shapes with dots, in the same places in both frames." } },
+        { ex: { label: "A4.3·a · The corner by the vending machine", text: "Two frames, one above the other. Each is about half the page across, and nearly twice as wide as it is high.\n\nThe road: the bottom quarter of the frame, with a level top edge.\nThe hills: one low, wavy shape behind the road, reaching about halfway up.\nThe pole: thin and tall, a quarter of the way in from the left, from the road almost to the top. One short bar crosses it near its top.\nThe machine: an upright rectangle, two thirds of the way across. It stands on the road, and its top is above the hills.", note: "Mark the shapes with dots, in the same places in both frames. The road and the hills share a value in both frames, so draw them as one shape. The road's top edge only tells you where the pole and the machine stand." } },
         { ex: { label: "Frame 1, evening", text: "Light, #FFFFFF: the sky, just after sunset\nMiddle, #8C8C8C: the hills and the road\nDark, #1F1F1F: the pole and the machine, with the light behind them" } },
-        { ex: { label: "Frame 2, night", text: "Light, #FFFFFF: the machine, lit from inside, and a patch of road in front of it\nMiddle, #8C8C8C: the sky, still glowing a little\nDark, #1F1F1F: the hills, the road and the pole", note: "The lower part of the pole disappears into the hills. That is right: they are both dark." } },
+        { ex: { label: "Frame 2, night", text: "Light, #FFFFFF: the machine, lit from inside, and a patch of road in front of it\nMiddle, #8C8C8C: the sky, still glowing a little\nDark, #1F1F1F: the hills, the road and the pole", note: "The lower part of the pole disappears into the hills. That is right: they are both dark. The machine and its patch of road join too, into one bright shape. Don't draw a line between them." } },
         { h: "A4.3·b · Your own frame" },
         { p: "Choose a frame with one clear light in it: a sunset, a lit window, a street at night. Keep it beside you, on your phone or on paper. It is for private study, so don't share it with your drawing." }
       ] },
@@ -210,12 +212,12 @@
   CR.lesson({ id: "A4.3", unit: "A4", title: "Three values, no lines", min: 35, skill: "a scene that reads from three values",
     studies: [
       { id: "a", t: "One corner, evening and night", min: 15, tool: "sketch", timer: 15, light: true,
-        give: "A street corner with four big shapes and two value plans, on the notes page \"Material for the studies\"", vary: "Which VALUE each shape gets: two small frames with the same shapes, the first for evening and the second for night" },
+        give: "A wide frame, twice: a road along the bottom quarter, low hills behind it to halfway up, a tall pole a quarter of the way in from the left, a vending machine two thirds of the way across. Evening: sky light, hills and road middle, pole and machine dark. Night: the machine and a patch of road in front of it light, sky middle, all the rest dark", vary: "Which VALUE each shape gets: two small frames with the same shapes, the first for evening and the second for night" },
       { id: "b", t: "Three values from your frame", min: 10, tool: "sketch", timer: 10, light: true,
         give: "A frame, cover or screenshot of your own with one clear light in it, kept beside you", vary: "One thumbnail of it in light, middle and dark. Squint, and give each big shape ONE value" }
     ],
     check: { skill: "The scene reads from light, middle and dark", rows: ["Squinting, can you still tell what the main shapes are?", "Are there only three tones, with no outlines doing the work?"],
-      good: "The shapes will be simple and a bit crooked, and the hatching will be rough. That is what a thumbnail looks like. Pass if someone could name the main thing and say whether it is day, evening or night. Ignore detail, and whether the picture is well arranged.",
+      good: "The shapes will be simple and a bit crooked, and the hatching will be rough. That is what a thumbnail looks like. Pass if someone could name the main thing and point to where the light is. Ignore detail, and whether the picture is well arranged.",
       ignore: [["Colour", "Art 5"], ["Backgrounds with detail", "Art 11"], ["Composition", "Art 12"]] } });
 
   CR.unit("A4", { project: { t: "A still life by one lamp", after: "A4.3",
