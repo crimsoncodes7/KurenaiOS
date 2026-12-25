@@ -425,7 +425,11 @@
     /* the two spaces' own pages show their lessons' words */
     mind: function () { return ["content-mind"]; },
     japanese: function () { return ["content-ja"]; },
-    creatives: function () { return ["content-creatives"]; },
+    /* Creatives: the pen for its sketch pages, the lab stage for References, neither for a desk */
+    creatives: function (arg) {
+      var pg = KOS.creatives.place(arg).page;
+      return ["content-creatives"].concat(pg === "sketch" || pg === "sketchbook" ? ["ink-ui"] : pg === "refs" ? ["labs"] : []);
+    },
     /* one assessment's pages assemble its Companion and its papers from its
        subject's notes and question banks */
     exams: function (arg) {
@@ -461,8 +465,8 @@
     anime: ["page-vaults"], seasonal: ["page-vaults"], books: ["page-vaults"], mangaka: ["page-vaults"],
     vn: ["page-vaults"], game: ["page-vaults"], wishlist: ["page-vaults"],
     /* Creatives' desk, pages and topic page; the list of its pages the nav
-       draws (KOS.crPages) stays at boot, in data/creatives.js */
-    creatives: ["page-creatives", "labs", "ink-ui"],
+       draws (KOS.crSpaces) stays at boot, in data/creatives.js */
+    creatives: ["page-creatives"],
     /* the Labs page (1F, 20 Nov 2026: the labs left boot), and the labs
        it opens: a cold #/trace, #/oop or #/worked waits for the bundle
        instead of falling back to Home (CARBON-SWEEP2-1) */

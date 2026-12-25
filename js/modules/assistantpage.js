@@ -54,7 +54,7 @@
     study_generate_quiz: "Generate multiple-choice quiz questions from a topic's notes and save them.",
     study_propose_quiz: "Draft quiz questions from a topic's notes for your review before saving.",
     study_save_proposed: "Save the flashcards or quiz questions you just reviewed.",
-    creatives_overview: "Check your Creatives tracks, Daily Creative, projects, and Portfolio size.",
+    creatives_overview: "Check your Creatives spaces, Daily Creative, projects, and Portfolio size.",
     creatives_portfolio: "View pieces in your Creatives Portfolio (and Practice Log titles if asked).",
     code_overview: "Check your Code progress, Daily 20, skills proven, tasks, and capstones.",
     code_lesson: "Read one Code lesson's evidence checks, concepts, and tasks.",

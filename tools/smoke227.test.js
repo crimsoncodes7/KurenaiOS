@@ -281,8 +281,10 @@ step("G · Creatives pages: the locked card and dialog, and the deep links' pane
   assert(q('[data-ui~="study.lock-dialog"]'), "the lock dialog opens");
   eq(W.location.hash, hash, "it does not navigate");
   closeDialogs();
-  await show("creatives", { page: "tracks" });
-  assert(qa('[data-state="locked"]').length >= 5, "the tracks page marks every locked unit (A2, A3, D2, W2, W3)");
+  let marked = 0;
+  for (const space of ["art", "design", "writing"]) { await show("creatives", { space, page: "path" }); marked += qa('[data-ui~="cr.path-card"][data-state~="locked"]').length; }
+  assert(marked >= 5, "the three Paths mark every locked unit (A2, A3, D2, W2, W3): " + marked);
+  await show("creatives", { space: "art" });
   const before = JSON.stringify(K.store.state.creatives);
   for (const [v, a] of [["ref", { subject: "creatives", ref: "A2.1" }], ["creatives", { page: "sketch", id: "A2.1.a" }], ["creatives", { page: "project", id: "A2" }]]) {
     await show(v, a);

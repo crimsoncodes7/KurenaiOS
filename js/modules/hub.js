@@ -454,7 +454,12 @@
     var itU = sid === "it" && KOS.itUnits ? KOS.itUnits : null;
     var itHidden = itU ? data.sections.filter(function (sec) { return itU.archived(sec.ref); }).length : 0;
     if (itU) sections = sections.filter(function (sec) { return itU.visible(sec.ref) || (activeRef && itU.unitOf(activeRef) === sec.ref); });
-    if (codeMode) st = sections.reduce(function (a, sec) { var x = sectionStats(sid, sec); a.done += x.done; a.total += x.total; a.pct = a.total ? Math.round(100 * a.done / a.total) : 0; return a; }, { done: 0, total: 0, pct: 0 });
+    /* Creatives (invariant 156a): the spine is the lesson's own space, and its switch the three spaces */
+    var crC = sid === "creatives" && KOS.creatives && KOS.creatives.space ? KOS.creatives : null;
+    var crSp = crC ? crC.space(activeRef ? crC.trackOf(activeRef) : crC.currentTrack()) : null;
+    if (crSp) sections = sections.filter(function (sec) { return crC.track(crSp.id).units.indexOf(sec.ref) >= 0; });
+    var spName = crSp ? crSp.name : data.name;
+    if (codeMode || crSp) st = sections.reduce(function (a, sec) { var x = sectionStats(sid, sec); a.done += x.done; a.total += x.total; a.pct = a.total ? Math.round(100 * a.done / a.total) : 0; return a; }, { done: 0, total: 0, pct: 0 });
     tree.style.setProperty("--subj-c", SUBJ_HUE[sid]);
     var open = store.state.ui.openSections[sid] = store.state.ui.openSections[sid] || {};
 
@@ -463,9 +468,15 @@
       el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "study.spine-expand",
         "aria-label": "Expand the spec spine", title: "Expand the spec spine", text: "›",
         onclick: function () { setTreeClosed(false); } }),
-      el("span", { class: "k-spine-strip-l", "aria-hidden": "true", text: data.name })
+      el("span", { class: "k-spine-strip-l", "aria-hidden": "true", text: spName })
     ]));
-    var subjSwitch = el("div", { class: "k-seg k-seg--fill k-spine-subjects", "data-ui": "study.spine-subjects", role: "group", "aria-label": "Subject" }, KOS.subjects.group(sid).map(function (s) {
+    var subjSwitch = el("div", { class: "k-seg k-seg--fill k-spine-subjects", "data-ui": "study.spine-subjects", role: "group", "aria-label": crSp ? "Space" : "Subject" }, crSp ? crC.spaces().map(function (s) {
+      return el("button", { type: "button", class: "k-seg-item", "data-ui": "study.spine-subject-pick", "aria-pressed": String(s === crSp), "aria-label": s.name, text: s.short || s.name,
+        onclick: function () {
+          var pl = crC.trackPlace(s.id), to = pl && !pl.finished ? pl.lesson : crC.lessons(s.id)[0].id;
+          if (activeRef) KOS.show("ref", { subject: sid, ref: s === crSp ? activeRef : to }); else KOS.show("creatives", { space: s.slug });
+        } });
+    }) : KOS.subjects.group(sid).map(function (s) {
       return el("button", { type: "button", class: "k-seg-item", "data-ui": "study.spine-subject-pick",
         "aria-pressed": String(s === sid), "aria-label": KOS_DATA[s].name, text: SUBJ_SHORT[s],
         onclick: function () {
@@ -499,12 +510,12 @@
     tree.appendChild(el("label", { class: "k-spine-filter-wrap" }, [KOS.ui.icon("search"), filter]));
     tree.appendChild(el("div", { class: "k-spine-board", "data-ui": "study.spine-subject" }, [
       el("div", { class: "k-spine-board-row" }, [
-        el("span", { text: codeMode === "tracks" ? "Tracks" : data.board }),
+        el("span", { text: codeMode === "tracks" ? "Tracks" : crSp ? "Creatives" : data.board }),
         el("span", { class: "k-mono", text: ratioText(st.done, st.total) + " completed" })
       ]),
       el("span", { class: "k-bar", role: "img", "aria-label": st.pct + "% complete", style: "--p: " + st.pct + "%" }, [el("i")]),
       activeRef ? el("button", { type: "button", class: "k-link k-spine-home", "data-ui": "study.spine-home",
-        text: data.name + " overview →", onclick: function () { KOS.show("subject", sid); } }) : null
+        text: spName + " overview →", onclick: function () { if (crSp) KOS.show("creatives", { space: crSp.slug }); else KOS.show("subject", sid); } }) : null
     ].filter(Boolean)));
 
     /* the section that owns the topic on screen opens itself, so the spine

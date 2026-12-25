@@ -50,6 +50,12 @@ color-scheme: dark;
 --ja-ink: oklch(0.2 0.04 30);
 --cr: oklch(0.85 0.135 118);
 --cr-ink: oklch(0.22 0.045 118);
+--cr-art: oklch(0.8 0.115 358);
+--cr-art-ink: oklch(0.2 0.045 358);
+--cr-write: oklch(0.9 0.045 88);
+--cr-write-ink: oklch(0.24 0.03 88);
+--cr-design: oklch(0.85 0.135 118);
+--cr-design-ink: oklch(0.22 0.045 118);
 --mind: oklch(0.78 0.1 302);
 --mind-ink: oklch(0.2 0.04 302);
 --anime: oklch(0.72 0.13 250);
@@ -112,6 +118,12 @@ color-scheme: light;
 --ja-ink: oklch(0.99 0.003 80);
 --cr: oklch(0.53 0.125 116);
 --cr-ink: oklch(0.99 0.003 80);
+--cr-art: oklch(0.52 0.16 358);
+--cr-art-ink: oklch(0.99 0.003 80);
+--cr-write: oklch(0.44 0.05 70);
+--cr-write-ink: oklch(0.99 0.003 80);
+--cr-design: oklch(0.53 0.125 116);
+--cr-design-ink: oklch(0.99 0.003 80);
 --mind: oklch(0.5 0.14 302);
 --mind-ink: oklch(0.99 0.003 80);
 --anime: oklch(0.505 0.14 250);
@@ -180,5 +192,11 @@ color-scheme: light;
 --shadow-base: oklch(0.35 0.03 60);
 --shadow-ink: oklch(0.35 0.03 60 / 0.14);
 }
+
+/* Creatives' three spaces (invariant 156a): `data-cr-space` on the body makes --cr the hue of the
+   space on screen, for its pages, spine and dialogs; a nested theme (the light shading sheet) too */
+[data-cr-space="art"], [data-cr-space="art"] [data-theme] { --cr: var(--cr-art); --cr-ink: var(--cr-art-ink); }
+[data-cr-space="design"], [data-cr-space="design"] [data-theme] { --cr: var(--cr-design); --cr-ink: var(--cr-design-ink); }
+[data-cr-space="write"], [data-cr-space="write"] [data-theme] { --cr: var(--cr-write); --cr-ink: var(--cr-write-ink); }
 
 }

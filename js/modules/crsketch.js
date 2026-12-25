@@ -1,6 +1,9 @@
 /* Kurenai OS — modules/crsketch.js (KOS.crSketch)
-   The sketchbook (#/creatives/sketch/<lesson>.<study>, docs/creatives-plan.md §9, design 31f–31h):
-   an Art micro-study drawn on the ink engine. One page (KOS.inkPad.mount, prefix "sketch", so the
+   Art's sketchbook, two pages:
+     #/creatives/art/sketchbook        every page drawn, and "New sketch" (…/new, …/ref-<kind>-<seed>
+                                       to draw a reference, …/<ink doc> to carry one on)
+     #/creatives/art/sketch/<lesson>.<study>   a lesson's study (docs/creatives-plan.md §9, 31f–31h)
+   A study is an Art micro-study drawn on the ink engine. One page (KOS.inkPad.mount, prefix "sketch", so the
    ink lives in kurenai-os-ink and an earlier attempt stays a link), and beside it the study's brief,
    its timer, Momentum and a reference: the lesson's step pictures, and for a study with `ref` a
    drawing from the generator (KOS.crRefs). "Save to Practice Log" saves the page as a picture on
@@ -17,17 +20,22 @@
   function announce(m) { if (KOS.a11y && KOS.a11y.announce) KOS.a11y.announce(m); }
   function svg(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
 
-  /* a generated reference, drawn once (the form and its far edges; no construction) */
-  function refFigure(kind) {
-    var seed = 1 + Math.floor(Math.random() * 99999);
+  /* a generated reference as a drawing (the form and its far edges; no construction) */
+  function refSvg(kind, seed) {
+    var out = KOS.crRefs.build(kind, seed), box = svg("svg", { viewBox: "0 0 " + out.w + " " + out.h, role: "img", "aria-label": "A generated reference to copy" });
+    out.items.forEach(function (it) { if (it.d && it.role !== "cons") box.appendChild(svg("path", { d: it.d, class: "k-sv-edge k-crg k-crg-" + it.role })); });
+    return box;
+  }
+  KOS.crRefSvg = refSvg;
+  function anySeed() { return 1 + Math.floor(Math.random() * 99999); }
+  function refFigure(kind, seed, onSeed) {
+    seed = seed || anySeed();
     var fig = el("figure", { class: "k-crs-ref", "data-ui": "cr.sketch-ref" });
     function draw() {
       fig.innerHTML = "";
-      var out = KOS.crRefs.build(kind, seed), box = svg("svg", { viewBox: "0 0 " + out.w + " " + out.h, role: "img", "aria-label": "A generated reference to copy" });
-      out.items.forEach(function (it) { if (it.d && it.role !== "cons") box.appendChild(svg("path", { d: it.d, class: "k-sv-edge k-crg k-crg-" + it.role })); });
-      fig.appendChild(box);
+      fig.appendChild(refSvg(kind, seed));
       fig.appendChild(el("figcaption", {}, [el("span", { class: "k-muted", text: "Seed " + seed }),
-        el("button", { type: "button", class: "k-link", "data-ui": "cr.sketch-ref-next", text: "Another", onclick: function () { seed = 1 + Math.floor(Math.random() * 99999); draw(); } })]));
+        el("button", { type: "button", class: "k-link", "data-ui": "cr.sketch-ref-next", text: "Another", onclick: function () { seed = anySeed(); draw(); if (onSeed) onSeed(seed); } })]));
     }
     draw();
     return fig;
@@ -43,6 +51,24 @@
     return el("ol", { class: "k-crs-steps", "data-ui": "cr.sketch-steps", "aria-label": "The lesson's steps" }, pics.map(function (img, i) {
       return el("li", {}, [img, el("small", { text: (i + 1) + " · " + block.steps[i] })].filter(Boolean));
     }));
+  }
+
+  /* a countdown the learner starts; "Time" never stops the page */
+  function timer(mins) {
+    var clock = el("span", { class: "k-mono k-crs-clock", "aria-hidden": "true", text: mins + ":00" }), t = null;
+    var go = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.sketch-timer", text: "Start the timer", onclick: function () {
+      if (t) return;
+      var end = Date.now() + mins * 60000; go.disabled = true;
+      (function tick() {
+        var left = Math.max(0, end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
+        clock.textContent = m + ":" + String(sec).padStart(2, "0");
+        if (!left) { clock.textContent = "Time"; announce("Time."); return; }
+        if (!clock.isConnected) return;
+        t = setTimeout(tick, 1000);
+      })();
+      announce(mins + " minutes, starting now.");
+    } });
+    return el("div", { class: "k-crs-row" }, [clock, go]);
   }
 
   function page(main, key) {
@@ -83,24 +109,7 @@
       });
     };
 
-    /* the timer: a countdown the learner starts; "Time" never stops the page */
-    var timerRow = null;
-    if (s.timer) {
-      var clock = el("span", { class: "k-mono k-crs-clock", "aria-hidden": "true", text: s.timer + ":00" }), t = null;
-      var go = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.sketch-timer", text: "Start the timer", onclick: function () {
-        if (t) return;
-        var end = Date.now() + s.timer * 60000; go.disabled = true;
-        (function tick() {
-          var left = Math.max(0, end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
-          clock.textContent = m + ":" + String(sec).padStart(2, "0");
-          if (!left) { clock.textContent = "Time"; announce("Time."); return; }
-          if (!clock.isConnected) return;
-          t = setTimeout(tick, 1000);
-        })();
-        announce(s.timer + " minutes, starting now.");
-      } });
-      timerRow = el("div", { class: "k-crs-row" }, [clock, go]);
-    }
+    var timerRow = s.timer ? timer(s.timer) : null;
     if (s.momentum) {
       momBox = el("input", { type: "checkbox", class: "k-box", "data-ui": "cr.sketch-momentum" });
       momBox.checked = momentum;
@@ -146,5 +155,127 @@
     mount();
   }
 
-  KOS.crSketch = { page: page };
+  /* ================= the Sketchbook: every page drawn, and a free one ================= */
+  /* the ink pages of this space that hold ink, newest first: a study's (sketch:<lesson>.<study>)
+     and free ones (sketch:free) */
+  function sketches() {
+    return KOS.ink.allDocs().filter(function (d) { return String(d.item || "").indexOf("sketch:") === 0 && KOS.ink.written(d.key); })
+      .sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  }
+  function dayOf(ts) { return new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+  function go(id) { KOS.show("creatives", { space: "art", page: "sketchbook", id: id }); }
+  function book(main, id) {
+    if (!id) return gallery(main);
+    if (id === "new" || /^ref-/.test(id)) return free(main, null, id);
+    var live = KOS.view ? KOS.view.token() : function () { return true; };
+    KOS.ink.ready(function () {
+      if (!live()) return;
+      var d = KOS.ink.doc(id);
+      if (d) return free(main, d, d.ref || null);
+      main.appendChild(KOS.ui.emptyState({ mark: "絵", title: "This sketch is not on this device",
+        action: el("button", { type: "button", class: "k-btn", text: "Sketchbook", onclick: function () { go(null); } }) }));
+    });
+  }
+  function newBtn(primary) { return el("button", { type: "button", class: "k-btn" + (primary ? " k-btn--primary" : ""), "data-intent": primary ? "primary" : null, "data-ui": "cr.sketch-new", text: "New sketch", onclick: function () { go("new"); } }); }
+  function gallery(main) {
+    var live = KOS.view ? KOS.view.token() : function () { return true; }, BATCH = 24, shown = 0;
+    var host = el("div", { "data-ui": "cr.sketchbook" });
+    main.appendChild(host);
+    KOS.ink.ready(function () {
+      if (!live()) return;
+      var all = sketches();
+      if (!all.length) {
+        host.appendChild(KOS.ui.emptyState({ mark: "絵", title: "No sketches yet", body: "Draw anything here. A lesson's sketch studies land here too.",
+          action: el("div", { class: "k-cr-daily-go" }, [newBtn(true), el("button", { type: "button", class: "k-btn", text: "Find a reference", onclick: function () { KOS.show("creatives", { space: "art", page: "refs" }); } })]) }));
+        return;
+      }
+      var open = all.filter(function (d) { return !d.logged; }).length;
+      var grid = el("div", { class: "k-cr-portgrid" });
+      host.appendChild(el("div", { class: "k-cr-write-top" }, [newBtn(true), el("p", { class: "k-muted", text: all.length + (all.length === 1 ? " sketch" : " sketches") + (open ? " · " + open + " not saved to the Practice Log" : "") })]));
+      host.appendChild(grid);
+      (function more() {
+        var old = host.querySelector("[data-ui~='cr.sketch-more']"); if (old) old.remove();
+        all.slice(shown, shown + BATCH).forEach(function (d) { grid.appendChild(tile(d, live)); });
+        shown = Math.min(all.length, shown + BATCH);
+        if (shown < all.length) host.appendChild(el("button", { type: "button", class: "k-btn k-cr-logmore", "data-ui": "cr.sketch-more", text: "Show more · " + shown + " of " + all.length, onclick: more }));
+      })();
+    });
+  }
+  function tile(d, live) {
+    var key = String(d.item).slice(7), study = key !== "free" ? CR().study(key.split(".").slice(0, 2).join("."), key.split(".")[2]) : null;
+    var work = d.work ? CR().work(d.work) : null, name = (work && work.title) || d.title || "Sketch";
+    var thumb = el("div", { class: "k-cr-thumb k-crs-thumb", "aria-hidden": "true" }, [el("span", { lang: "ja", text: "絵" })]);
+    KOS.ink.listPages(d.key, function (err, pages) {
+      var pg = !err && (pages || []).filter(function (p) { return p.items && p.items.length; })[0];
+      if (!pg || !live()) return;
+      KOS.inkExport.pageCanvas(pg, { px: 360 }, function (c) {
+        if (!live()) return;
+        thumb.innerHTML = "";
+        thumb.appendChild(el("img", { src: c.toDataURL("image/jpeg", 0.8), alt: "" }));
+      });
+    });
+    return el("button", { type: "button", class: "k-card k-cr-piece", "data-ui": "cr.sketch-tile", "data-state": d.logged ? null : "open",
+      onclick: function () {
+        if (work && KOS.crOpenWork) KOS.crOpenWork(work.id);
+        else if (study && !d.logged) KOS.show("creatives", { space: "art", page: "sketch", id: key });
+        else go(d.key);
+      } }, [thumb, el("b", { text: name }),
+      el("small", { class: "k-muted", text: [study ? key.split(".").slice(0, 2).join(".") + "·" + key.split(".")[2] : null, dayOf(d.at), d.logged ? "saved" : "not saved yet"].filter(Boolean).join(" · ") })]);
+  }
+  /* a free page: nothing to answer, a reference or a timer if you want one */
+  function free(main, doc, ref) {
+    var m = /^ref-([a-z]+)-(\d+)$/.exec(ref || ""), kinds = KOS.crRefs.KINDS, r = m && kinds.some(function (k) { return k.id === m[1]; }) ? { kind: m[1], seed: +m[2] } : null;
+    var stage = el("div", { class: "k-crs-stage", "data-ui": "cr.sketch" }), pad = null, saved = false;
+    var title = el("input", { class: "k-input", "data-ui": "cr.sketch-title", "aria-label": "Title", placeholder: "Untitled sketch", maxlength: "120", value: doc && doc.title !== "Sketch" ? doc.title || "" : "" });
+    function name() { return title.value.trim() || "Sketch"; }
+    /* what the page needs to be carried on: written with the ink, so an empty page leaves nothing */
+    function keep() { if (pad && pad.hasInk()) KOS.ink.setDocMeta(pad.key, { item: "sketch:free", title: name(), ref: r ? "ref-" + r.kind + "-" + r.seed : null }); }
+    title.onchange = keep;
+    var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.sketch-save", text: "Save to Practice Log", disabled: "" });
+    saveBtn.onclick = function () {
+      if (saved || !pad || !pad.hasInk()) return;
+      saved = true; saveBtn.disabled = true; saveBtn.textContent = "Saving…";
+      pad.image(function (b64, url) {
+        CR().addWork({ kind: "image", track: "art", title: name() }, { dataUrl: url }, function (wid) {
+          if (!wid) { saved = false; saveBtn.disabled = false; saveBtn.textContent = "Save to Practice Log"; KOS.ui.toast("Could not save.", true); return; }
+          KOS.ink.setDocMeta(pad.key, { item: "sketch:free", title: name(), ref: null, logged: Date.now(), work: wid });
+          KOS.ui.toast("Saved to your Practice Log.");
+          KOS.show("creatives", { space: "art", page: "log", id: wid });
+        });
+      });
+    };
+    var delBtn = el("button", { type: "button", class: "k-btn", "data-ui": "cr.sketch-del", text: "Delete", hidden: doc ? null : "", onclick: function () {
+      KOS.ui.confirm({ title: "Delete this sketch?", body: "The page and its ink go. Anything already saved to the Practice Log stays.", confirmLabel: "Delete", danger: true }, function () {
+        KOS.ink.deleteDoc(pad.key, function () { go(null); announce("Sketch deleted."); });
+      });
+    } });
+    var refHost = el("div", { class: "k-crs-fold-body" });
+    var seg = el("div", { class: "k-seg k-seg--grid", role: "group", "aria-label": "Reference" }, [["", "None"]].concat(kinds.map(function (k) { return [k.id, k.t]; })).map(function (k) {
+      return el("button", { type: "button", class: "k-seg-item", "data-ui": "cr.sketch-refkind", "aria-pressed": String((r ? r.kind : "") === k[0]), text: k[1], onclick: function () {
+        r = k[0] ? { kind: k[0], seed: anySeed() } : null;
+        [].forEach.call(seg.children, function (b) { b.setAttribute("aria-pressed", String(b === this)); }, this);
+        paintRef(); keep();
+      } });
+    }));
+    function paintRef() { refHost.innerHTML = ""; if (r) refHost.appendChild(refFigure(r.kind, r.seed, function (n) { r.seed = n; keep(); })); }
+    paintRef();
+    var clockHost = el("div");
+    var mins = el("select", { class: "k-pill-select", "data-ui": "cr.sketch-mins", "aria-label": "Timer" }, [["", "No timer"], ["2", "2 min"], ["5", "5 min"], ["10", "10 min"], ["20", "20 min"]].map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+    mins.onchange = function () { clockHost.innerHTML = ""; if (mins.value) clockHost.appendChild(timer(+mins.value)); };
+    main.appendChild(el("div", { class: "k-crs" }, [stage, el("aside", { class: "k-crs-side", "aria-label": "This sketch" }, [
+      el("section", { class: "k-card k-crs-brief" }, [
+        el("label", { class: "k-cr-field" }, [el("span", { text: "Title" }), title]),
+        el("div", { class: "k-crs-bar", "data-ui": "cr.sketch-bar" }, [
+          el("div", { class: "k-crs-row" }, [mins, clockHost]),
+          el("div", { class: "k-cr-daily-go" }, [saveBtn, delBtn, el("button", { type: "button", class: "k-btn", text: "Sketchbook", onclick: function () { go(null); } })])
+        ])
+      ]),
+      el("section", { class: "k-card k-crs-refcard" }, [el("span", { class: "k-kicker", text: "Reference" }), seg, refHost])
+    ])]));
+    pad = KOS.inkPad.mount(stage, { kind: "page", prefix: "sketch", item: "sketch:free", title: name(), q: "free", paper: "blank",
+      resume: doc ? doc.key : null, tools: ["pen", "eraser", "lasso"], image: false });
+    pad.onInk(function () { saveBtn.disabled = false; delBtn.hidden = false; if (!doc) keep(); });
+  }
+
+  KOS.crSketch = { page: page, book: book, sketches: sketches };
 })();

@@ -24,9 +24,18 @@
     ["Code", "subject", "code", "csharp c# programming lessons"],
     ["Japanese", "subject", "ja", "nihongo kana kanji language"],
     ["Mind", "subject", "mind", "psychology"],
-    ["Creatives", "subject", "creatives", "art writing drawing"],
-    ["Writing Desk", "creatives", { page: "write" }, "drafts writing creatives"],
-    ["Portfolio", "creatives", { page: "portfolio" }, "creatives works"],
+    ["Art", "creatives", { space: "art" }, "creatives drawing sketch"],
+    ["Sketchbook", "creatives", { space: "art", page: "sketchbook" }, "art drawing creatives"],
+    ["References", "creatives", { space: "art", page: "refs" }, "art drawing generator creatives"],
+    ["Graphic design", "creatives", { space: "design" }, "creatives layout type"],
+    ["Design drills", "creatives", { space: "design", page: "drills" }, "kerning pairing hierarchy palette grid measure"],
+    ["Design toolkit", "creatives", { space: "design", page: "toolkit" }, "palette contrast type scale grid"],
+    ["Writing", "creatives", { space: "writing" }, "creatives stories"],
+    ["Writing Desk", "creatives", { space: "writing", page: "write" }, "drafts writing creatives"],
+    ["Writing prompts", "creatives", { space: "writing", page: "prompts" }, "story ideas creatives"],
+    ["Art portfolio", "creatives", { space: "art", page: "portfolio" }, "creatives works"],
+    ["Design portfolio", "creatives", { space: "design", page: "portfolio" }, "creatives works"],
+    ["Writing portfolio", "creatives", { space: "writing", page: "portfolio" }, "creatives works"],
     ["Review", "review", undefined, "flashcards cards due revision spaced repetition"],
     ["Card stats", "cardstats", undefined, "statistics retention fsrs"],
     ["Assignments", "assignments", undefined, "homework coursework deadlines"],
@@ -74,7 +83,9 @@
     ["Pen and ink", "pen", undefined, "handwriting notebook stylus pencil"],
     ["Connections", "connections", undefined, "google todoist github integrations settings accounts"],
     ["Code settings", "code", { page: "settings" }, "settings csharp"],
-    ["Creatives settings", "creatives", { page: "settings" }, "settings"]
+    ["Art settings", "creatives", { space: "art", page: "settings" }, "settings creatives"],
+    ["Graphic design settings", "creatives", { space: "design", page: "settings" }, "settings creatives"],
+    ["Writing settings", "creatives", { space: "writing", page: "settings" }, "settings creatives"]
   ];
   function pageScore(p, ts) {
     var t = norm(p[0]), q = ts.join(" ");
@@ -164,7 +175,7 @@
       items: rank(out, ts, function (w) { return w.title; }).slice(0, PER_DOMAIN).map(function (w) {
         return { title: w.title || "Untitled", sub: "Portfolio", meta: clip(w.madeFrom, 70),
           open: function () {
-            KOS.show("creatives", { page: "portfolio" });
+            KOS.show("creatives", { space: w.track, page: "portfolio" });
             if (KOS.crOpenWork) KOS.crOpenWork(w.id);
           } };
       })

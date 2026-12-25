@@ -74,16 +74,62 @@
   function settings(s) {
     s = obj(s);
     var days = Array.isArray(s.days) && s.days.length === 7 ? s.days.map(Boolean) : [true, true, true, true, true, true, true];
-    return { days: days.some(Boolean) ? days : DAYS.map(function () { return true; }), minutes: [10, 20, 30].indexOf(+s.minutes) >= 0 ? +s.minutes : 20,
+    var out = { days: days.some(Boolean) ? days : DAYS.map(function () { return true; }), minutes: [10, 20, 30].indexOf(+s.minutes) >= 0 ? +s.minutes : 20,
       examPause: s.examPause !== false, reportStrip: s.reportStrip === true };
+    /* a space's own days and minutes, over the shared ones it starts from */
+    var by = {};
+    Object.keys(obj(s.by)).forEach(function (tid) {
+      var own = obj(s.by[tid]), keep = {};
+      if (Array.isArray(own.days) && own.days.length === 7 && own.days.some(Boolean)) keep.days = own.days.map(Boolean);
+      if ([10, 20, 30].indexOf(+own.minutes) >= 0) keep.minutes = +own.minutes;
+      if (keep.days || keep.minutes) by[tid] = keep;
+    });
+    if (Object.keys(by).length) out.by = by;
+    return out;
   }
   function U() {
     var ui = store.state.ui;
     if (!ui.creatives || typeof ui.creatives !== "object") ui.creatives = {};
     return ui.creatives;
   }
-  function prefs() { return settings((store.state.ui.creatives || {}).settings); }
-  function setPrefs(patch) { var u = U(); u.settings = settings(Object.assign({}, prefs(), patch)); store.save(); return u.settings; }
+  /* prefs(tid): what a space runs by, its own days and minutes first; without one, the shared set */
+  function prefs(tid) {
+    var p = settings((store.state.ui.creatives || {}).settings);
+    return tid ? Object.assign({}, p, (p.by || {})[tid] || {}) : p;
+  }
+  function setPrefs(patch, tid) {
+    var u = U(), all = prefs(), own = {}, shared = {};
+    Object.keys(patch).forEach(function (k) { (tid && (k === "days" || k === "minutes") ? own : shared)[k] = patch[k]; });
+    var next = Object.assign({}, all, shared);
+    if (Object.keys(own).length) { next.by = Object.assign({}, all.by); next.by[tid] = Object.assign({}, next.by[tid], own); }
+    u.settings = settings(next); store.save(); return prefs(tid);
+  }
+
+  /* ---------------- the three spaces (invariant 156a): a view over the tracks, nothing stored ---------------- */
+  function spaces() { return (KOS.crSpaces || []).filter(function (s) { return lessons(s.id).length > 0; }); }
+  function space(x) { return x && (KOS.crSpaces || []).filter(function (s) { return s.id === x || s.slug === x; })[0] || null; }
+  var OWNER = { sketchbook: "art", sketch: "art", refs: "art", drills: "design", toolkit: "design", write: "write", prompts: "write" };
+  var SHARED = { path: 1, log: 1, portfolio: 1, check: 1, project: 1, add: 1, settings: 1 };
+  /* the space a page or a piece belongs to, or null when it could be any */
+  function owner(page, id) {
+    if (OWNER[page]) return OWNER[page];
+    if (!id) return null;
+    var w = page === "check" || page === "log" ? work(id) : null, m = String(id).match(/^(?:project\.)?([A-Z]\d+)/);
+    if (w) return w.track;
+    var u = m && (page === "project" || page === "add") ? unit(m[1]) : null;
+    return u ? u.track : null;
+  }
+  /* place(arg) → { space: slug, page, id }: the one address of a Creatives page. An address from
+     before the spaces ({ page, id }, "#/creatives/write/<doc>") lands in the space that owns it;
+     an unknown page is the path. A pure read. */
+  function place(a) {
+    a = a || {};
+    var page = a.page === "tracks" ? "path" : a.page || null, id = a.id || null, given = space(a.space);
+    if (a.page === "tracks" && space(id)) { given = space(id); id = null; }
+    if (page && !OWNER[page] && !SHARED[page]) { page = "path"; id = null; }
+    var sp = space(owner(page, id)) || given || space(currentTrack()) || (KOS.crSpaces || [])[0];
+    return { space: sp ? sp.slug : null, page: page, id: id };
+  }
 
   /* ---------------- the curriculum, read ---------------- */
   function lesson(id) { return C().LESSONS[id] || null; }
@@ -160,7 +206,10 @@
     if (on) first("promoted");
     store.save();
   }
-  function portfolio() { return worksOf(function (w) { return !!w.portfolio; }).sort(function (a, b) { return b.portfolio - a.portfolio; }); }
+  /* a piece of a space: its track's, and any with no space of its own (no track, or one with no
+     space yet), which every space shows rather than none */
+  function inSpace(w, tid) { var s = space(w.track); return !tid || !s || s.id === tid; }
+  function portfolio(tid) { return worksOf(function (w) { return !!w.portfolio && inSpace(w, tid); }).sort(function (a, b) { return b.portfolio - a.portfolio; }); }
 
   /* setCheck(id, {rows, note}) — the self-marked check against "Good for this unit" (31e). Every
      row "Yes, mostly" is a pass; "Not yet" is a normal answer. Only a pass ticks the lesson's
@@ -303,7 +352,11 @@
   function firsts() { var f = peek().firsts; return Object.keys(FIRSTS).filter(function (k) { return f[k]; }).map(function (k) { return { key: k, t: FIRSTS[k], at: f[k] }; }); }
 
   /* ---------------- derived reads (a render writes nothing) ---------------- */
-  function started() { var c = peek(); return Object.keys(c.works).length > 0 || Object.keys(c.lessons).length > 0; }
+  function started(tid) {
+    var c = peek();
+    if (!tid) return Object.keys(c.works).length > 0 || Object.keys(c.lessons).length > 0;
+    return Object.keys(c.works).some(function (id) { return c.works[id].track === tid; }) || Object.keys(c.lessons).some(function (lid) { return trackOf(lid) === tid; });
+  }
   /* unitState(uid) → { state: done | current | ahead | outline, done, total, next } */
   function unitState(uid) {
     var u = unit(uid); if (!u) return { state: "outline", done: 0, total: 0, next: null };
@@ -368,60 +421,68 @@
   }
   function currentTrack() {
     var u = store.state.ui.creatives || {};
-    if (u.track && track(u.track) && lessons(u.track).length) return u.track;
-    var withPlace = C().TRACKS.filter(function (t) { return trackPlace(t.id) && !trackPlace(t.id).finished; })[0];
+    if (u.track && space(u.track) && lessons(u.track).length) return u.track;
+    var withPlace = spaces().filter(function (t) { return trackPlace(t.id) && !trackPlace(t.id).finished; })[0];
     if (withPlace) return withPlace.id;
-    var any = C().TRACKS.filter(function (t) { return lessons(t.id).length; })[0];
+    var any = spaces()[0];
     return any ? any.id : "write";
   }
-  function cardsDue() {
+  function cardsDue(tid) {
     var t = today(), n = 0;
-    lessons().forEach(function (l) { cardKeys(l.id).forEach(function (k) { var m = KOS.srs.peek(k); if (m && m.due && m.due <= t && !m.leech) n++; }); });
+    lessons(tid).forEach(function (l) { cardKeys(l.id).forEach(function (k) { var m = KOS.srs.peek(k); if (m && m.due && m.due <= t && !m.leech) n++; }); });
     return n;
   }
-  /* the Daily Creative (§5.1): computed from date, evidence and prefs.minutes */
+  /* the Daily Creative (§5.1) of a space (opts.space; the current one without): computed from
+     date, evidence and that space's minutes */
   function planDay(day, opts) {
     opts = opts || {};
-    var d = day || today(), p = prefs(), dow = new Date(d + "T12:00:00").getDay();
+    var tid = opts.space && track(opts.space) ? opts.space : currentTrack();
+    var d = day || today(), p = prefs(tid), dow = new Date(d + "T12:00:00").getDay();
     var season = KOS.exams && KOS.exams.season ? KOS.exams.season(d) : null;
     var maxCards = p.minutes <= 10 ? 3 : p.minutes <= 20 ? 6 : 10;
-    var due = Math.min(maxCards, cardsDue()), cardMin = Math.max(due ? 2 : 0, Math.round(due * 0.75));
-    var out = { day: d, minutes: p.minutes, budget: p.minutes, cards: due, cardMin: cardMin, study: null, project: null, state: "today", season: season && season.on ? season : null };
+    var due = Math.min(maxCards, cardsDue(tid)), cardMin = Math.max(due ? 2 : 0, Math.round(due * 0.75));
+    var out = { space: tid, day: d, minutes: p.minutes, budget: p.minutes, cards: due, cardMin: cardMin, study: null, project: null, state: "today", season: season && season.on ? season : null };
     if (p.examPause && season && season.on && !opts.force) { out.state = "paused"; out.back = season.last ? season.last.date : null; return out; }
     if (!p.days[dow] && !opts.force) {
       out.state = "rest";
       for (var i = 1; i <= 7; i++) { if (p.days[(dow + i) % 7]) { out.nextDay = (dow + i) % 7; break; } }
     }
-    var tid = currentTrack(), ns = nextStudy(tid, p.minutes);
+    var ns = nextStudy(tid, p.minutes);
     if (ns) out.study = { lesson: ns.lesson.id, study: ns.study.id, t: ns.study.t, min: ns.study.min, saved: ns.saved, tool: ns.study.tool };
     else {
-      var proj = C().TRACKS.reduce(function (a, t) { return a || t.units.map(projectState).filter(function (x) { return x && x.offered && !x.done; })[0]; }, null);
+      var proj = track(tid).units.map(projectState).filter(function (x) { return x && x.offered && !x.done; })[0];
       if (proj) out.project = proj;
     }
     if (out.state === "today" && !out.study && !out.project && !due) out.state = "clear";
     out.total = cardMin + (out.study ? out.study.min : out.project ? 20 : 0);
     return out;
   }
-  function weekMinutes() {
+  function weekMinutes(tid) {
     var t = today(), from = KOS.srs.addDays(t, -6), m = 0;
     store.state.sessions.forEach(function (e) {
       if (e.date < from || e.date > t || e.type !== "focus") return;
-      (KOS.sessions.parts ? KOS.sessions.parts(e) : [e]).forEach(function (p) { if (p.subject === SID) m += (p.secs || 0) / 60; });
+      (KOS.sessions.parts ? KOS.sessions.parts(e) : [e]).forEach(function (p) { if (p.subject === SID && (!tid || trackOf(p.ref) === tid)) m += (p.secs || 0) / 60; });
     });
     return Math.round(m);
   }
-  /* stats() → the desk's figures, derived once (invariant 26d) */
-  function stats() {
-    var ls = lessons(), c = peek(), units = [];
-    C().TRACKS.forEach(function (t) { t.units.forEach(function (u) { if (C().UNITS[u].project && C().UNITS[u].lessons.length) units.push(u); }); });
-    var all = worksOf();
+  /* drillDays(n) → the days of the last n with a paid drill batch */
+  function drillDays(n) {
+    var from = KOS.srs.addDays(today(), 1 - n), seen = {};
+    Object.keys(peek().paid).forEach(function (k) { var m = /^drill:.+:(\d{4}-\d\d-\d\d)$/.exec(k); if (m && m[1] >= from) seen[m[1]] = 1; });
+    return Object.keys(seen).length;
+  }
+  /* stats(tid) → a desk's figures, derived once (invariant 26d); without a space, the subject's */
+  function stats(tid) {
+    var ls = lessons(tid), c = peek(), units = [];
+    C().TRACKS.forEach(function (t) { if (tid && t.id !== tid) return; t.units.forEach(function (u) { if (C().UNITS[u].project && C().UNITS[u].lessons.length) units.push(u); }); });
+    var all = worksOf(function (w) { return inSpace(w, tid); });
     var redoDue = null;
     return {
       lessons: ls.length, done: ls.filter(function (l) { return done(l.id); }).length,
       checks: all.filter(function (w) { return w.check && w.check.pass; }).length,
       projects: units.length, projectsDone: units.filter(function (u) { var s = projectState(u); return s && s.done; }).length,
-      due: cardsDue(), studies: all.length, portfolio: all.filter(function (w) { return w.portfolio; }).length,
-      words: all.reduce(function (a, w) { return a + (w.words || 0); }, 0), week: weekMinutes(), redo: redoDue,
+      due: cardsDue(tid), studies: all.length, drawings: all.filter(function (w) { return w.kind === "image"; }).length, drillDays: drillDays(7), portfolio: all.filter(function (w) { return w.portfolio; }).length,
+      words: all.reduce(function (a, w) { return a + (w.words || 0); }, 0), week: weekMinutes(tid), redo: redoDue,
       paid: Object.keys(c.paid).length
     };
   }
@@ -553,6 +614,7 @@
   KOS.creatives = {
     SID: SID, CHECKS: CHECKS, STUDY_PAY: STUDY_PAY, DRILL_PAY: DRILL_PAY, PROJECT_PAY: PROJECT_PAY,
     normalise: normalise, peek: peek, ui: U, prefs: prefs, setPrefs: setPrefs, settings: settings,
+    spaces: spaces, space: space, place: place, inSpace: inSpace,
     lesson: lesson, unit: unit, track: track, tracks: tracks, lessons: lessons, trackOf: trackOf, study: study, content: content, pagesOf: pagesOf,
     markPage: markPage, works: worksOf, work: work, addWork: addWork, editWork: editWork, removeWork: removeWork,
     promote: promote, portfolio: portfolio, setCheck: setCheck, logDrill: logDrill, studyWorks: studyWorks, studyPassed: studyPassed,

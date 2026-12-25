@@ -7,7 +7,7 @@
          given 80% and one variable, a check with "Good for this unit" and the later skills
          struck, notes pages with an expected beginner output, theory cards).
      B · THE ROUTES. The desk, a lesson, and every #/creatives/<page> render their own hooks with
-         no error; Study is lit, and the subject pills are the study spaces alone.
+         no error; Study is lit, and the pills are Creatives' own three spaces (invariant 156a; smoke271 holds the switch).
      C · A RENDER WRITES NOTHING. Drawing the desk and every reading page leaves the state as it
          was (invariant 154: reads write nothing).
      D · EVIDENCE, NOT CLAIMS (invariant 154). Reading every page ticks Notes; saving each study
@@ -16,7 +16,7 @@
          fourth check and the lesson is done.
      E · PROJECTS AND DRILLS PAY ONCE. Every milestone pays the project once (150/40/+10); a
          drill batch pays 6 XP once a day per type; promoting pays nothing.
-     F · PRIVATE BY DEFAULT (invariant 156). The desk never draws the Practice Log, only its link;
+     F · PRIVATE BY DEFAULT (invariant 156). A desk never draws the Practice Log, only its counts;
          the Portfolio holds only promoted work; files stay in kurenai-os-creatives and ride the
          full backup, never the state document.
      G · THE DAILY CREATIVE. Computed, never stored: it names the next study, rests on a day not
@@ -37,13 +37,15 @@ function step(name, fn) { steps.push([name, fn]); }
 async function until(app, sel, n) { for (let i = 0; i < (n || 40) && !app.document.querySelector(sel); i++) { await app.settle(); await new Promise((r) => setTimeout(r, 5)); } return app.document.querySelector(sel); }
 function assert(c, m) { if (!c) throw new Error(m); }
 const SID = "creatives";
+/* the per-device choices without the space you are in: opening a space remembers it (156a) */
+const choices = (K) => { const u = Object.assign({}, K.store.state.ui.creatives || {}); delete u.track; return JSON.stringify(u); };
 
 step("A · seven subjects; Creatives is not an exam subject", async (app) => {
   const S = app.KOS.subjects;
   assert(JSON.stringify(S.ids()) === JSON.stringify(["compsci", "maths", "it", "code", "ja", "mind", "creatives"]), "ids: " + S.ids());
   assert(S.ids("exam").indexOf(SID) < 0, "Creatives is not an exam subject");
   assert(S.hue(SID) === "var(--cr)", "Creatives' hue is the --cr role");
-  assert(JSON.stringify(S.group(SID)) === JSON.stringify(["code", "ja", "mind", "creatives"]), "the study spaces share one switch");
+  assert(JSON.stringify(S.group(SID)) === JSON.stringify(["creatives"]) && JSON.stringify(S.group("code")) === JSON.stringify(["code", "ja", "mind"]), "Creatives is a group of its own (156a)");
   const lessons = Object.keys(app.window.KOS_CR.LESSONS);
   assert(lessons.length >= 3 && app.KOS.hub.LEAVES.creatives.length === lessons.length, "every released lesson is a leaf");
   assert(app.KOS.spec.level(SID, "W1.1") === "leaf", "the spec index knows Creatives' lessons");
@@ -84,14 +86,14 @@ step("A · beside the hero, a study space's side column never sets the row's hei
 step("B · routes: the desk, a lesson and every Creatives page", async (app) => {
   const K = app.KOS;
   for (const [v, a, id] of [["subject", SID, "cr.hero"], ["ref", { subject: SID, ref: "W1.1" }, "cr.checks"],
-    ["creatives", { page: "tracks" }, "cr.tracks"], ["creatives", { page: "write" }, "ui.page-head"], ["creatives", { page: "portfolio" }, "ui.page-head"],
+    ["creatives", { page: "path" }, "cr.path-card"], ["creatives", { page: "write" }, "ui.page-head"], ["creatives", { page: "portfolio" }, "ui.page-head"],
     ["creatives", { page: "log" }, "ui.page-head"], ["creatives", { page: "project", id: "W1" }, "cr.project"],
     ["creatives", { page: "add", id: "W1.1.a" }, "cr.add"], ["creatives", { page: "settings" }, "cr.settings"]]) {
     K.show(v, a); await app.settle();
     assert(app.document.querySelector('[data-ui~="' + id + '"]'), v + " " + JSON.stringify(a) + " did not render " + id);
     assert(app.document.querySelector('[data-ui~="shell.rail-item"][data-section="study"][aria-current="page"]'), v + " does not light Study");
     const pills = [...app.document.querySelectorAll("#subnav [data-ui~='shell.subnav-item']")].map((b) => b.textContent.trim());
-    assert(pills.some((t) => /Creatives/.test(t)) && pills.some((t) => /Japanese/.test(t)) && !pills.some((t) => /Mathematics|Computer Science/.test(t)), v + ": the pills are not the study spaces: " + pills.join(", "));
+    assert(pills.slice(0, 5).join("|") === "Art|Design|Writing|A-levels|Study spaces", v + ": the pills are not Creatives' spaces: " + pills.join(", "));
   }
   K.show("ref", { subject: SID, ref: "W1.2" }); await app.settle();
   const tabs = [...app.document.querySelectorAll('[data-ui~="topic.tabs"] [role="tab"]')].map((b) => b.textContent.replace(/\d+$/, "").trim());
@@ -102,13 +104,14 @@ step("B · routes: the desk, a lesson and every Creatives page", async (app) => 
 step("C · drawing the desk and the pages writes nothing", async (app) => {
   const K = app.KOS;
   K.show("home"); await app.settle();
-  const before = JSON.stringify(K.store.state.creatives), ui = JSON.stringify(K.store.state.ui.creatives || {});
-  for (const [v, a] of [["subject", SID], ["creatives", { page: "tracks" }], ["creatives", { page: "portfolio" }], ["creatives", { page: "log" }],
+  const before = JSON.stringify(K.store.state.creatives), ui = choices(K);
+  for (const [v, a] of [["subject", SID], ["creatives", { space: "art" }], ["creatives", { space: "design" }], ["creatives", { space: "writing" }], ["creatives", { page: "path" }],
+    ["creatives", { space: "art", page: "sketchbook" }], ["creatives", { space: "design", page: "toolkit" }], ["creatives", { space: "writing", page: "prompts" }], ["creatives", { page: "portfolio" }], ["creatives", { page: "log" }],
     ["creatives", { page: "project", id: "W1" }], ["creatives", { page: "settings" }]]) {
     K.show(v, a); await app.settle();
     assert(JSON.stringify(K.store.state.creatives) === before, v + " " + JSON.stringify(a) + " changed the Creatives record");
   }
-  assert(JSON.stringify(K.store.state.ui.creatives || {}) === ui, "a render changed the per-device choices");
+  assert(choices(K) === ui, "a render changed the per-device choices");
 });
 
 function addText(app, rec, text) {
@@ -182,11 +185,12 @@ step("E · projects and drills pay once; promoting pays nothing", async (app) =>
 
 step("F · private by default; files in their own store and the full backup", async (app) => {
   const K = app.KOS, CR = K.creatives, doc = app.document;
-  K.show("subject", SID); await app.settle();
-  assert(doc.querySelector('[data-ui~="cr.log-link"]'), "the desk carries the private Practice Log link");
+  K.show("creatives", { space: "writing" }); await app.settle();
+  const log = doc.querySelector('[data-ui~="cr.log-card"]');
+  assert(log && CR.works().every((w) => log.textContent.indexOf(w.title) < 0), "the desk's Practice Log card holds counts, never a title");
   assert(!doc.querySelector('[data-ui~="cr.work"]') && !doc.querySelector('[data-ui~="cr.log"]'), "the desk never draws the Practice Log");
   const rows = [...doc.querySelectorAll('[data-ui~="cr.portfolio-side"] .k-cr-portrow .k-day-title')].map((n) => n.textContent);
-  assert(JSON.stringify(rows) === JSON.stringify(CR.portfolio().map((w) => w.title)), "the desk's side list is the Portfolio only: " + rows.join(", "));
+  assert(JSON.stringify(rows) === JSON.stringify(CR.portfolio("write").map((w) => w.title)), "the desk's side list is the Portfolio only: " + rows.join(", "));
   assert(JSON.stringify(K.store.state.creatives).indexOf("The kettle hisses") < 0, "no work's text is in the state document");
   const snap = await new Promise((res, rej) => K.store.snapshotFull((e, r) => (e ? rej(e) : res(r))));
   assert(snap.creatives && snap.creatives.files.some((f) => f.text === "The kettle hisses."), "the full backup carries the files");
@@ -224,7 +228,7 @@ step("H · the Writing Desk: a study opens its setup; the diff is exact", async 
   assert(JSON.stringify(ins) === JSON.stringify(["black", "mat today."]) && JSON.stringify(del) === JSON.stringify(["mat."]), "diff: " + JSON.stringify(d));
   assert(d.filter((p) => p.op !== "ins").map((p) => p.t).join("") === "The cat sat on the mat.", "the old text is the same and the deleted parts");
   W.openStudy("W1.3", "b"); await app.settle(); await app.settle();
-  assert(/#\/creatives\/write\//.test(app.window.location.hash), "a study opens a draft: " + app.window.location.hash);
+  assert(/#\/creatives\/writing\/write\//.test(app.window.location.hash), "a study opens a draft: " + app.window.location.hash);
   const paper = app.document.querySelector('[data-ui~="cr.paper"]');
   assert(paper && /lights go out/.test(paper.value), "the draft opens with the study's setup written");
   assert(app.document.querySelector('[data-ui~="cr.sprint"]') && app.document.querySelector('[data-ui~="cr.versions"]'), "sprint and versions beside it");
@@ -269,7 +273,7 @@ step("I · Design's drills: each renders and checks; a batch pays once a day; a 
   doc.querySelector('[data-ui~="cr.drill-save"]').click(); await app.settle(); await app.settle();
   const w = CR.studyWorks("D2.3", "a")[0];
   assert(w && w.track === "design", "the batch is saved as D2.3·a's work");
-  assert(/#\/creatives\/check\//.test(app.window.location.hash), "and its check opens: " + app.window.location.hash);
+  assert(/#\/creatives\/design\/check\//.test(app.window.location.hash), "and its check opens: " + app.window.location.hash);
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 
@@ -284,9 +288,9 @@ step("J · the reference generator: deterministic by seed, no file, construction
     }
     assert(JSON.stringify(R.build(k.id, 1)) !== JSON.stringify(R.build(k.id, 2)), k.id + ": two seeds, two drawings");
   }
-  const before = JSON.stringify(K.store.state.ui.creatives || {});
+  const before = choices(K);
   K.show("creatives", { page: "refs" }); await app.settle();
-  assert(JSON.stringify(K.store.state.ui.creatives || {}) === before, "opening References writes nothing");
+  assert(choices(K) === before, "opening References writes nothing");
   const stage = () => doc.querySelectorAll('[data-ui~="cr.refs"] .k-crg').length;
   const kinds = doc.querySelectorAll('[data-ui~="cr.ref-kind"]');
   assert(kinds.length === 4 && stage() > 0, "four kinds, and a drawing on the stage");
@@ -374,7 +378,7 @@ step("M · the phone desk, the Portfolio strip (opt-in) and the art slots", asyn
   /* the phone (31s): a study made elsewhere puts cards first and opens the lesson; CSS hides the rest */
   const css = fs.readFileSync(path.join(__dirname, "..", "css", "views", "creatives.css"), "utf8");
   const phone = css.slice(css.lastIndexOf("@media (max-width: 700px)"));
-  ["k-cr-hero-path", "k-cr-path", "k-cr-loglink", "k-subj-next", "k-cr-daily-phone"].forEach((c) => assert(phone.indexOf(c) >= 0, "the phone rules name ." + c));
+  ["k-cr-hero-path", "k-cr-path", "k-cr-log-card", "k-subj-next", "k-cr-daily-phone"].forEach((c) => assert(phone.indexOf(c) >= 0, "the phone rules name ." + c));
   K.show("subject", SID); await app.settle();
   const p = CR.planDay();
   if (p.state === "today" && p.study && p.study.tool !== "desk") {
@@ -458,7 +462,7 @@ step("N · Art units 1–5: the sketchbook, Momentum, and pictures that match th
   /* the sketchbook: a study opens it; drawing nothing writes nothing */
   const before = JSON.stringify(K.store.state.creatives);
   K.crStartStudy("A1.1", "a"); await app.settle();
-  assert(/#\/creatives\/sketch\/A1\.1\.a/.test(app.window.location.hash), "a sketch study opens the sketchbook: " + app.window.location.hash);
+  assert(/#\/creatives\/art\/sketch\/A1\.1\.a/.test(app.window.location.hash), "a sketch study opens the sketchbook: " + app.window.location.hash);
   assert(doc.querySelector('[data-ui~="cr.sketch"] [data-ui~="pad.sheet"]') && doc.querySelector('[data-ui~="cr.sketch-save"]').disabled, "a page, and Save waits for ink");
   assert(doc.querySelector('[data-ui~="ink.undo"]') && doc.querySelectorAll('[data-ui~="ink.toolbar"] [data-ui~="ink.tool"]').length >= 1, "the bar has its tools and undo");
   const mom = doc.querySelector('[data-ui~="cr.sketch-momentum"]');

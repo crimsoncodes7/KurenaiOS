@@ -591,7 +591,7 @@ step("H · CARBON-4-pre-5, CR-47, CR-43, CR-45: Creatives needsCheck, Not yet ca
   K.store.save();
   const a1 = await p((cb) => K.creatives.addWork({ lesson: "A1.1", study: "a", kind: "image", track: "art", title: "Art rep notyet" }, null, (id) => cb(null, id)));
   K.creatives.setCheck(a1, { rows: [false], note: "" });
-  K.show("subject", "creatives");
+  K.show("creatives", { space: "art" });
   await app.settle();
   const daily = q("[data-ui~='cr.daily']");
   if (daily && daily.textContent.includes("A1.1·a")) {
@@ -603,7 +603,7 @@ step("H · CARBON-4-pre-5, CR-47, CR-43, CR-45: Creatives needsCheck, Not yet ca
   const w2 = await p((cb) => K.creatives.addWork({ lesson: "W1.1", study: "a", kind: "text", track: "writing", title: "Rep 2 pass" }, null, (id) => cb(null, id)));
   K.creatives.setCheck(w2, { rows: [true, true, true], note: "good" });
   const w3 = await p((cb) => K.creatives.addWork({ lesson: "W1.1", study: null, kind: "text", track: "writing", title: "Study-less work" }, null, (id) => cb(null, id)));
-  K.show("creatives", { page: "log" });
+  K.show("creatives", { space: "writing", page: "log" });
   await app.settle();
   const rows = qa("[data-ui~='cr.work']");
   const rowW1 = rows.find((r) => r.textContent.includes("Rep 1 notyet"));

@@ -7,7 +7,7 @@
                     examined); Theory cards are the shared flashcards engine, retitled
      render         Notes (one page at a time, read after a dwell), Micro-studies (31d), Project
      status / inspectorBody   four checks from evidence (invariant 154), the studies, the cards
-     spine          the tracks, each released unit under its track's emblem
+     spine          the lesson's own space, its units under their stage (invariant 156a)
    Reading evidence is written through KOS.creatives.markPage; nothing else here writes.        */
 (function () {
   "use strict";
@@ -19,14 +19,14 @@
   function evidenceChanged(ref) { document.dispatchEvent(new window.CustomEvent("kos:cr-evidence", { detail: { ref: ref } })); }
 
   /* ================= the spine ================= */
+  /* the space's own stages (Craft, Story…) over its units; hub.js lists only that space's */
   function spine() {
-    var T = CR().tracks();
     return {
       tracks: false,
       stageHead: function (stage) {
-        var t = T[stage] || {};
+        var bits = String(stage).split(":"), t = CR().track(bits[0]) || {}, g = (t.stages || [])[+bits[1]];
         return el("div", { class: "k-spine-stage k-cr-spine-stage", "data-ui": "cr.spine-stage" }, [
-          el("span", { class: "k-cr-emblem", lang: "ja", "aria-hidden": "true", text: t.k || "" }), t.name || ""
+          el("span", { class: "k-cr-emblem", lang: "ja", "aria-hidden": "true", text: t.k || "" }), g ? g[0] : t.name || ""
         ]);
       }
     };
@@ -314,7 +314,7 @@
     var title = el("input", { class: "k-input", "aria-label": "Title", value: s ? lid + "·" + sid + " " + s.t : pj ? CR().project(pj.unit).t + " · " + CR().project(pj.unit).milestones[pj.ms] : "" });
     var titleEdited = !!(s || pj);
     title.oninput = function () { titleEdited = !!title.value.trim(); };
-    var trackSel = !s && !pj ? el("select", { class: "k-input", "aria-label": "Track" }, CR().tracks().map(function (t) { return el("option", { value: t.id, text: t.name }); })) : null;
+    var trackSel = !s && !pj ? el("select", { class: "k-input", "aria-label": "Space" }, CR().spaces().map(function (t) { return el("option", { value: t.id, text: t.name }); })) : null;
     if (trackSel) trackSel.value = CR().currentTrack();
     var chosen = null;
     var file = el("input", { type: "file", accept: "image/*,.txt,.md", class: "sr-only", "aria-label": "Choose a picture or text file" });
@@ -392,7 +392,7 @@
       drop,
       el("section", { class: "k-card k-cr-form k-cr-addform", "data-ui": "cr.add" }, [
         s ? el("div", { class: "k-cr-addbrief" }, [el("b", { text: s.t }), el("p", { class: "k-muted", text: s.vary }), L && L.check ? el("p", { class: "k-muted", text: "Good: " + L.check.good }) : null].filter(Boolean)) : null,
-        trackSel ? el("label", { class: "k-cr-field" }, [el("span", { text: "Track" }), trackSel]) : null,
+        trackSel ? el("label", { class: "k-cr-field" }, [el("span", { text: "Space" }), trackSel]) : null,
         el("label", { class: "k-cr-field" }, [el("span", { text: "Title" }), title]),
         el("label", { class: "k-cr-field" }, [el("span", { text: "Or a link" }), link]),
         el("div", { class: "k-cr-daily-go" }, [go,

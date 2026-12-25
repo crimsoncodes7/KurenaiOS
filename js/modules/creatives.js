@@ -1,4 +1,10 @@
-/* Kurenai OS — modules/creatives.js (KOS.crDesk, KOS.views.creatives) */
+/* Kurenai OS — modules/creatives.js (KOS.crDesk, KOS.views.creatives)
+   Creatives is three spaces (invariant 156a): Art, Graphic design and Writing, each with a desk
+   (#/creatives/<space>) and its own pages under it. The desk is one layout filled from the space:
+   its stages, its Daily Creative, its figures, and one card only it has — Art's reference to draw,
+   Design's six drills, Writing's prompt of the day. The Practice Log, the Portfolio and the
+   settings are each space's own; the sketchbook is crsketch.js, the toolkit crkit.js, the prompts
+   crprompts.js, the Writing Desk crwrite.js. Drawing a page writes nothing.                    */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -57,13 +63,17 @@
         style: bar ? "--p: " + Math.max(0, Math.min(100, o.pct)) + "%" + (o.c ? "; --bar-c: " + o.c : "") : null }, [el("i")])
     ].filter(Boolean));
   }
+  /* the space on screen, and where its pages are */
+  function here() { return CR().space(CR().currentTrack()); }
+  function go(page, id) { KOS.show("creatives", { space: here().slug, page: page || null, id: id || null }); }
+  KOS.crGo = go;
   function settingsBtn(page) {
-    return el("button", { type: "button", class: "k-iconbtn k-cr-setbtn", "data-ui": "cr.settings-open", "data-phone-action": "", "aria-label": "Creatives settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
-      onclick: function () { KOS.show("creatives", { page: "settings" }); } });
+    return el("button", { type: "button", class: "k-iconbtn k-cr-setbtn", "data-ui": "cr.settings-open", "data-phone-action": "", "aria-label": here().name + " settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
+      onclick: function () { go("settings"); } });
   }
   function focusBtn(primary) {
     return el("button", { type: "button", class: primary ? "k-btn k-btn--primary" : "k-btn", "data-intent": primary ? "primary" : null, "data-ui": "cr.focus", "data-phone-action": "", "aria-label": "Start focus",
-      onclick: function () { startFocus(); } }, [el("span", { class: "k-cr-focus-ic", "aria-hidden": "true", text: "◉" }), el("span", { class: "k-btn-label", text: "Start focus" })]);
+      onclick: function () { var pl = CR().trackPlace(here().id); startFocus(pl && !pl.finished ? pl.lesson : CR().lessons(here().id)[0].id); } }, [el("span", { class: "k-cr-focus-ic", "aria-hidden": "true", text: "◉" }), el("span", { class: "k-btn-label", text: "Start focus" })]);
   }
   function startFocus(ref) { KOS.show("focus", { subject: SID, ref: ref || undefined }); }
   /* a lesson's or a track's mastery: the shared four-check percentage, as every subject's ring */
@@ -72,41 +82,52 @@
     var ls = CR().lessons(tid);
     return ls.length ? Math.round(ls.reduce(function (a, l) { return a + lessonPct(l.id); }, 0) / ls.length) : null;
   }
+  /* the mean over a run of units (a stage), null when none is released */
+  function unitsPct(uids) {
+    var ls = [].concat.apply([], uids.map(function (u) { return CR().unit(u).lessons; }));
+    return ls.length ? Math.round(ls.reduce(function (a, id) { return a + lessonPct(id); }, 0) / ls.length) : null;
+  }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function cardsRun() { KOS.show("review", { tab: "due", run: "creatives:@" + here().id }); }
   function kindMark(w) { var t = CR().track(w.track); return t ? t.k : "創"; }
 
-  /* 31a · desk */
-  KOS.crDesk = function (main) {
-    var st = CR().stats(), first = !CR().started(), tid = CR().currentTrack();
-    var mastery = Math.round(CR().lessons().reduce(function (a, l) { return a + lessonPct(l.id); }, 0) / Math.max(1, st.lessons));
+  /* 31a · a space's desk */
+  KOS.crDesk = function (main, space) {
+    var tid = space || CR().currentTrack(), sp = CR().space(tid), T = CR().track(tid), st = CR().stats(tid), first = !CR().started(tid);
+    var mastery = trackPct(tid) || 0;
     KOS.shell.actions([focusBtn(true), settingsBtn()]);
-    var hero = el("section", { class: "k-subj-hero k-cr-hero", "data-ui": "study.subject-hero cr.hero", "aria-label": "Creatives" }, [
+    var hero = el("section", { class: "k-subj-hero k-cr-hero", "data-ui": "study.subject-hero cr.hero", "data-space": tid, "aria-label": sp.name }, [
       el("span", { class: "k-subj-ring", role: "img", "aria-label": mastery + "% mastery", style: "--p: " + mastery + "%" }, [
         el("span", { class: "k-subj-ring-in" }, [el("b", { text: mastery + "%" }), el("small", { text: "mastery" })])
       ]),
       el("div", { class: "k-subj-id" }, [
-        el("div", { class: "k-kicker", text: "Subject desk" }),
-        el("h1", { class: "k-subj-name", text: "Creatives" }),
-        el("div", { class: "k-subj-board" }, [el("span", { text: KOS_DATA.creatives.board })])   // no streak of its own (plan §6)
+        el("div", { class: "k-kicker", text: "Creatives" }),
+        el("h1", { class: "k-subj-name", text: sp.name }),
+        el("div", { class: "k-subj-board" }, [el("span", { text: T.app })])   // no streak of its own (plan §6)
       ]),
-      el("div", { class: "k-subj-papers", "data-ui": "cr.track-bars" }, CR().tracks().map(function (t) {
-        var pct = trackPct(t.id);
+      el("div", { class: "k-subj-papers", "data-ui": "cr.stage-bars" }, T.stages.map(function (sg) {
+        var pct = unitsPct(T.units.slice(sg[1] - 1, sg[2]));
         return el("div", { class: "k-subj-paper", "data-state": pct == null ? "later" : null }, [
-          el("div", { class: "k-subj-paper-top" }, [el("b", { text: t.name }), el("span", { class: "k-subj-paper-note" }),
+          el("div", { class: "k-subj-paper-top" }, [el("b", { text: sg[0] }), el("span", { class: "k-subj-paper-note" }),
             el("span", { class: "k-mono", text: pct == null ? "later" : pct + "%" })]),
-          el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": t.name + ": " + (pct == null ? "not released yet" : pct + "%"), style: "--p: " + (pct || 0) + "%" }, [el("i")])
+          el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": sg[0] + ": " + (pct == null ? "not released yet" : pct + "%"), style: "--p: " + (pct || 0) + "%" }, [el("i")])
         ]);
       })),
-      /* the track in view as a path across the hero, as Code's stage path */
+      /* the space's units as a path across the hero, as Code's stage path */
       el("div", { class: "k-cr-hero-path" }, [heroPath(tid)])
     ]);
-    var side = el("div", { class: "k-subj-side" }, first ? [welcomeCard()] : [dailyCard(CR().planDay()), continueCard()].filter(Boolean));
-    if (KOS.art) KOS.art.layer(hero, "desk:" + "creatives", { eager: true });
+    var side = el("div", { class: "k-subj-side" }, first ? [welcomeCard(tid)] : [dailyCard(CR().planDay(null, { space: tid })), continueCard(tid)].filter(Boolean));
+    if (KOS.art) KOS.art.layer(hero, "desk:" + tid, { eager: true });
     main.appendChild(el("div", { class: "k-subj-row", "data-ui": "study.desk-top" }, [hero, side]));
 
-    var analytics = el("section", { class: "k-card k-sa", "data-ui": "study.analytics cr.analytics", "aria-label": "Subject analytics" }, [
+    /* the space's own measure: what it makes */
+    var own = tid === "art" ? statTile({ k: "Drawings", v: String(st.drawings), empty: !st.drawings })
+      : tid === "design" ? statTile({ k: "Drill days", v: st.drillDays + " / 7", empty: !st.drillDays, pct: Math.round(100 * st.drillDays / 7), c: "var(--subj-c)", sub: "Days with a drill in the last seven" })
+      : statTile({ k: "Words saved", v: st.words.toLocaleString(), empty: !st.words });
+    var analytics = el("section", { class: "k-card k-sa", "data-ui": "study.analytics cr.analytics", "aria-label": sp.name + " analytics" }, [
       el("div", { class: "k-card-head" }, [
-        el("span", { class: "k-card-title", text: "Subject analytics" }),
-        el("span", { class: "k-card-meta", text: "this subject only" }),
+        el("span", { class: "k-card-title", text: sp.name + " analytics" }),
+        el("span", { class: "k-card-meta", text: "this space only" }),
         el("details", { class: "k-sa-help" }, [
           el("summary", { class: "k-link", text: "What do these mean?" }),
           el("div", { class: "k-sa-help-body" }, [
@@ -121,18 +142,108 @@
         statTile({ k: "Cards due", v: String(st.due), empty: first }),
         statTile({ k: "Studies saved", v: String(st.studies), empty: !st.studies }),
         statTile({ k: "Checks passed", v: String(st.checks), empty: !st.checks }),
-        statTile({ k: "Portfolio", v: String(st.portfolio), empty: !st.portfolio }),
+        own,
         statTile({ k: "This week", v: hm(st.week), empty: !st.week })
       ])
     ]);
-    main.appendChild(el("div", { class: "k-subj-row" }, [analytics, portfolioCard()]));
+    main.appendChild(el("div", { class: "k-subj-row" }, [analytics, tid === "art" ? drawCard() : tid === "design" ? drillsCard() : promptCard()]));
     main.appendChild(pathSection(tid));
+    main.appendChild(el("div", { class: "k-cx-close", "data-ui": "cr.desk-close" }, [
+      tid === "art" ? sketchesCard() : tid === "design" ? kitCard() : draftsCard(), logCard(tid), portfolioCard(tid)]));
   };
+
+  /* ---------------- the card only this space has ---------------- */
+  function featureCard(hook, title, meta, kids) {
+    return el("section", { class: "k-card k-cr-feature", "data-ui": hook, "aria-label": title }, [
+      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: title }), meta || null].filter(Boolean))].concat(kids));
+  }
+  /* Art: one reference a day, the same all day (its seed is the date) */
+  function dayRef() {
+    var iso = KOS.srs.todayISO(), K = KOS.crRefs.KINDS;
+    return { kind: K[new Date(iso + "T12:00:00").getDay() % K.length].id, seed: 1 + Number(iso.replace(/-/g, "")) % 99999 };
+  }
+  function drawCard() {
+    var r = dayRef(), K = KOS.crRefs.KINDS.filter(function (k) { return k.id === r.kind; })[0];
+    return featureCard("cr.draw-today", "Draw today", el("span", { class: "k-card-meta", text: K.t }), [
+      el("div", { class: "k-cr-dayref" }, [KOS.crRefSvg(r.kind, r.seed)]),
+      el("div", { class: "k-cr-daily-go" }, [
+        el("button", { type: "button", class: "k-btn", "data-ui": "cr.draw-this", text: "Draw this", onclick: function () { go("sketchbook", "ref-" + r.kind + "-" + r.seed); } }),
+        el("button", { type: "button", class: "k-link", "data-ui": "cr.more-refs", text: "More references", onclick: function () { go("refs"); } })])
+    ]);
+  }
+  /* Design: the six drills and which are done today */
+  function drillsCard() {
+    var paid = CR().peek().paid, day = KOS.srs.todayISO(), ts = KOS.crDrills.TYPES, n = ts.filter(function (T) { return paid["drill:" + T.id + ":" + day]; }).length;
+    return featureCard("cr.drills-today", "Drills", el("span", { class: "k-card-meta", text: n + " of " + ts.length + " today" }), [
+      el("div", { class: "k-cr-drillrows" }, ts.map(function (T) {
+        var did = !!paid["drill:" + T.id + ":" + day];
+        return el("button", { type: "button", class: "k-cr-drillrow", "data-ui": "cr.drill-row", "data-state": did ? "done" : null, "aria-label": T.t + (did ? ", done today" : ""), onclick: function () { go("drills", T.id); } }, [
+          el("span", { text: T.t }), el("span", { class: "k-cr-drillrow-s", "aria-hidden": "true", text: did ? "✓" : "›" })]);
+      }))
+    ]);
+  }
+  /* Writing: the day's prompt */
+  function promptCard() {
+    var P = KOS.crPrompts, box = el("div", { class: "k-cr-promptbox", "data-ui": "cr.prompt" }), at = P.day();
+    function paint() { box.innerHTML = ""; box.appendChild(P.view(at)); }
+    paint();
+    return featureCard("cr.prompt-today", "Prompt", el("button", { type: "button", class: "k-link", text: "All prompts →", onclick: function () { go("prompts"); } }), [box,
+      el("div", { class: "k-cr-daily-go" }, [
+        el("button", { type: "button", class: "k-btn", "data-ui": "cr.prompt-start", text: "Start a draft", onclick: function () { P.start(at); } }),
+        el("button", { type: "button", class: "k-link", "data-ui": "cr.prompt-another", text: "Another", onclick: function () { at = P.random(at); paint(); announce(P.words(at)); } })])
+    ]);
+  }
+
+  /* ---------------- the closing row ---------------- */
+  function closeCard(hook, title, page, kids, btn) {
+    return el("section", { class: "k-card k-cr-close", "data-ui": hook, "aria-label": title }, [
+      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: title }),
+        el("button", { type: "button", class: "k-link", "aria-label": "Open " + title, text: "Open →", onclick: function () { go(page); } })])
+    ].concat(kids, btn ? [btn] : []));
+  }
+  function figures(list) {
+    return el("div", { class: "k-cr-figs" }, list.map(function (f) { return el("div", { class: "k-cr-fig" }, [el("b", { text: f[0] }), el("small", { text: f[1] })]); }));
+  }
+  /* counts and dates only: the pages themselves are drawn when opened (invariant 156) */
+  function sketchesCard() {
+    var figs = el("div"), live = KOS.view ? KOS.view.token() : function () { return true; };
+    KOS.ink.ready(function () {
+      if (!live()) return;
+      var list = KOS.crSketch.sketches(), open = list.filter(function (d) { return !d.logged; }).length;
+      figs.appendChild(list.length ? figures([[list.length, list.length === 1 ? "sketch" : "sketches"], [open, "not saved yet"], [dateShort(list[0].at), "last drawn"]])
+        : KOS.ui.emptyState({ compact: true, body: "No sketches yet." }));
+    });
+    return closeCard("cr.sketches-card", "Sketchbook", "sketchbook", [figs],
+      el("button", { type: "button", class: "k-btn", "data-ui": "cr.sketch-new", text: "New sketch", onclick: function () { go("sketchbook", "new"); } }));
+  }
+  function kitCard() {
+    return closeCard("cr.kit-card", "Toolkit", "toolkit", [KOS.crKit.preview()],
+      el("button", { type: "button", class: "k-btn", "data-ui": "cr.kit-open", text: "Palette, type and grid", onclick: function () { go("toolkit"); } }));
+  }
+  function draftsCard() {
+    var figs = el("div"), live = KOS.view ? KOS.view.token() : function () { return true; };
+    KOS.crWrite.listDocs(function (docs) {
+      if (!live()) return;
+      figs.appendChild(docs.length ? figures([[docs.length, docs.length === 1 ? "draft" : "drafts"], [docs.reduce(function (a, d) { return a + CR().words(d.text); }, 0).toLocaleString(), "words"], [dateShort(docs[0].at), "last written"]])
+        : KOS.ui.emptyState({ compact: true, body: "No drafts yet." }));
+    });
+    return closeCard("cr.drafts-card", "Writing Desk", "write", [figs],
+      el("button", { type: "button", class: "k-btn", "data-ui": "cr.draft-start", text: "New draft", onclick: function () { KOS.crWrite.newDraft(); } }));
+  }
+  function logCard(tid) {
+    var all = CR().works(function (w) { return CR().inSpace(w, tid); }), todo = all.filter(needsCheck).length;
+    var card = closeCard("cr.log-card", "Practice Log", "log", [
+      all.length ? figures([[all.length, all.length === 1 ? "piece" : "pieces"], [todo, todo === 1 ? "check to do" : "checks to do"], [dateShort(all[0].at), "last saved"]])
+        : KOS.ui.emptyState({ compact: true, body: "Every study you save lands here, private." })],
+      el("button", { type: "button", class: "k-btn", "data-ui": "cr.log-add", text: "Add your work", onclick: function () { go("add"); } }));
+    card.classList.add("k-cr-log-card");   /* the phone leaves it out */
+    return card;
+  }
 
   /* the units of a track in its stages, one stop each, a line joining them */
   function heroPath(tid) {
     var T = CR().track(tid), place = CR().trackPlace(tid);
-    var row = el("div", { class: "k-cr-hpath", "data-ui": "cr.hero-path", role: "group", "aria-label": T.name + " path", style: "--n: " + T.units.length });
+    var row = el("div", { class: "k-cr-hpath", "data-ui": "cr.hero-path", role: "group", "aria-label": T.name + " units", style: "--n: " + T.units.length });
     T.stages.forEach(function (sg) {
       var uids = T.units.slice(sg[1] - 1, sg[2]);
       row.appendChild(el("div", { class: "k-cr-hstage", style: "--span: " + uids.length }, [
@@ -158,19 +269,19 @@
     var head = el("div", { class: "k-cr-daily-top" }, [el("span", { class: "k-kicker", text: "Daily Creative · today" })]);
     var t = null, why = null, go = null, alt = null;
     function openForced() {
-      var fp = CR().planDay(null, { force: true });
+      var fp = CR().planDay(null, { force: true, space: p.space });
       if (fp.study) KOS.crStartStudy(fp.study.lesson, fp.study.study);
       else if (fp.project) KOS.show("creatives", { page: "project", id: CR().lesson(fp.project.project.after).unit });
-      else KOS.show("due");
+      else cardsRun();
     }
     if (p.state === "paused") {
       t = "Paused for Exam Season";
       why = p.back ? "Back after " + dayLabel(p.back) + "." : null;
-      if (p.cards) go = ["Cards · " + p.cardMin + " min", function () { KOS.show("due"); }];
-      alt = [["Do one anyway", openForced, "cr.daily-anyway"], ["Settings", function () { KOS.show("creatives", { page: "settings" }); }, "cr.daily-settings"]];
+      if (p.cards) go = ["Cards · " + p.cardMin + " min", cardsRun];
+      alt = [["Do one anyway", openForced, "cr.daily-anyway"], ["Settings", function () { go("settings"); }, "cr.daily-settings"]];
     } else if (p.state === "rest") {
       t = "Next on " + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][p.nextDay];
-      if (p.cards) go = ["Cards · " + p.cardMin + " min", function () { KOS.show("due"); }];
+      if (p.cards) go = ["Cards · " + p.cardMin + " min", cardsRun];
       if (p.study || p.project) alt = [["Do today’s study anyway", openForced, "cr.daily-anyway"]];
     } else if (p.state === "clear") {
       t = "Nothing waiting today";
@@ -190,13 +301,13 @@
       go = ["▶ Open", function () { KOS.show("creatives", { page: "project", id: CR().lesson(p.project.project.after).unit }); }];
     } else {
       t = p.cards + (p.cards === 1 ? " card due" : " cards due");
-      go = ["▶ Start", function () { KOS.show("due"); }];
+      go = ["▶ Start", cardsRun];
     }
     /* the phone (31s): reviews here, making on the iPad or a computer. A study made elsewhere puts
        the cards first and the lesson second; the Writing Desk works on a phone, so it keeps Start. */
     var phone = p.study && p.study.tool !== "desk" && p.state === "today" ? el("div", { class: "k-cr-daily-phone", "data-ui": "cr.daily-phone" }, [
       el("div", { class: "k-cr-daily-go" }, [
-        p.cards ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.daily-cards", text: "▶ Cards · " + p.cardMin + " min", onclick: function () { KOS.show("due"); } }) : null,
+        p.cards ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.daily-cards", text: "▶ Cards · " + p.cardMin + " min", onclick: cardsRun }) : null,
         el("button", { type: "button", class: p.cards ? "k-btn" : "k-btn k-btn--primary", "data-ui": "cr.daily-lesson", text: "Open the lesson", onclick: function () { KOS.show("ref", { subject: SID, ref: p.study.lesson }); } })
       ].filter(Boolean)),
       el("p", { class: "k-cr-daily-why", text: "The study is best on the iPad or a computer." + (p.cards ? " Cards work here." : "") })
@@ -207,18 +318,21 @@
     box.appendChild(el("h2", { class: "k-cr-daily-t", text: t }));
     if (why) box.appendChild(el("p", { class: "k-cr-daily-why", text: why }));
     if (phone) box.appendChild(phone);
-    var timeNote = p.total && p.state === "today" ? (p.budget && p.total > p.budget ? "aim for " + p.budget + " min · full runs " + p.total + " min" : p.budget && p.total < p.budget && p.study ? "about " + p.total + " min · " + p.budget + " min target" : "about " + p.total + " min") : null;
+    var timeNote = p.total && p.state === "today" ? "≈ " + p.total + " min" + (p.budget && p.total !== p.budget && (p.study || p.total > p.budget) ? " · aim for " + p.budget : "") : null;
     if (go || alt) box.appendChild(el("div", { class: "k-cr-daily-go k-cr-daily-main" }, [
       go ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.daily-start", text: go[0], onclick: go[1] }) : null,
       timeNote ? el("span", { class: "k-muted", text: timeNote }) : null
     ].concat((alt || []).map(function (a) { return el("button", { type: "button", class: "k-link", "data-ui": a[2], text: a[0], onclick: a[1] }); })).filter(Boolean)));
     return box;
   }
-  function welcomeCard() {
-    var L = CR().lessons()[0];
-    return el("section", { class: "k-card k-cr-daily", "data-ui": "cr.welcome", "aria-label": "Start here" }, [
+  function welcomeCard(tid) {
+    var L = CR().lessons(tid)[0], first = L ? CR().lessons(tid).filter(function (x) { return x.unit === L.unit; }) : [];
+    return el("section", { class: "k-card k-cr-daily k-cr-welcome", "data-ui": "cr.welcome", "aria-label": "Start here" }, [
       el("span", { class: "k-kicker", text: "Start here" }),
       el("h2", { class: "k-cr-daily-t", text: "One small skill a lesson, about 20 minutes." }),
+      first.length ? el("ol", { class: "k-cr-first", "aria-label": "The first lessons" }, first.map(function (x) {
+        return el("li", {}, [el("span", { class: "k-mono", text: x.id }), el("span", { text: x.title })]);
+      })) : null,
       L ? el("div", { class: "k-cr-daily-go" }, [el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.begin", text: "Start " + L.id,
         onclick: function () { KOS.show("ref", { subject: SID, ref: L.id }); } })]) : null
     ].filter(Boolean));
@@ -227,8 +341,8 @@
      first lesson not done) and names its next missing check, so the desk has one answer to
      "where am I"; a track not begun starts at its next study */
   var NEXT_CHECK = ["read the notes", "save the studies", "pass the study check", "rate a theory card"];
-  function continueCard() {
-    var tid = CR().currentTrack(), place = CR().trackPlace(tid);
+  function continueCard(tid) {
+    var place = CR().trackPlace(tid);
     var L = null, todo = null;
     if (place && !place.finished) {
       L = CR().lesson(place.lesson);
@@ -249,34 +363,26 @@
       el("span", { class: "k-subj-next-go", "data-state": "lit", "aria-hidden": "true", text: "→" })
     ]);
   }
-  /* beside analytics, as Code's Retrieval due: what you chose to show, and the private log's link */
-  function portfolioCard() {
-    var list = CR().portfolio().slice(0, 3);
-    return el("section", { class: "k-card k-cr-port", "data-ui": "cr.portfolio-side", "aria-label": "Portfolio" }, [
-      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Portfolio" }),
-        el("button", { type: "button", class: "k-link", text: "Open →", onclick: function () { KOS.show("creatives", { page: "portfolio" }); } })]),
+  /* what you chose to show, the newest three */
+  function portfolioCard(tid) {
+    var list = CR().portfolio(tid).slice(0, 3);
+    return closeCard("cr.portfolio-side", "Portfolio", "portfolio", [
       list.length ? el("div", { class: "k-cr-portlist" }, list.map(function (w) {
         return el("button", { type: "button", class: "k-day-row k-cr-portrow", onclick: function () { openWork(w.id); } }, [
           el("span", { class: "k-cr-kind", lang: "ja", "aria-hidden": "true", text: kindMark(w) }),
-          el("span", { class: "k-day-txt" }, [el("span", { class: "k-day-title", text: w.title }), el("span", { class: "k-day-sub", text: (CR().track(w.track) || {}).name + " · " + dateShort(w.portfolio) })])
+          el("span", { class: "k-day-txt" }, [el("span", { class: "k-day-title", text: w.title }), el("span", { class: "k-day-sub", text: dateShort(w.portfolio) })])
         ]);
-      })) : KOS.ui.emptyState({ compact: true, body: "Nothing promoted yet." }),
-      el("button", { type: "button", class: "k-btn k-cr-loglink", "data-ui": "cr.log-link", text: "Practice Log", onclick: function () { KOS.show("creatives", { page: "log" }); } })
-    ]);
+      })) : KOS.ui.emptyState({ compact: true, body: "Nothing promoted yet." })]);
   }
-  /* the path: the track in view (‹ › moves between them), its unit cards as Code's */
+  /* the space's units, as Code's unit cards */
   function pathSection(tid) {
-    var T = CR().track(tid), ts = CR().tracks(), ti = ts.indexOf(T), place = CR().trackPlace(tid);
-    function go(d) { var u = CR().ui(); u.track = ts[(ti + d + ts.length) % ts.length].id; KOS.store.save(); KOS.rerender(); announce(ts[(ti + d + ts.length) % ts.length].name + " path."); }
+    var T = CR().track(tid), place = CR().trackPlace(tid);
     var cards = el("div", { class: "k-units k-cr-units", "data-ui": "study.units cr.units" }, T.units.map(function (uid) { return unitCard(uid, place); }));
     return el("section", { class: "k-subj-units k-cr-path", "aria-labelledby": "k-cr-path-h" }, [
       el("div", { class: "k-sectionhead" }, [
-        el("h2", { id: "k-cr-path-h", text: T.name + " path" }),
+        el("h2", { id: "k-cr-path-h", text: "Path" }),
         el("span", { class: "k-sectionhead-sub", text: T.units.length + " units · " + T.stages.map(function (s) { return s[0]; }).join(" · ") }),
-        el("div", { class: "k-sectionhead-actions" }, [
-          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "cr.track-prev", "aria-label": "Previous track", text: "‹", onclick: function () { go(-1); } }),
-          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "cr.track-next", "aria-label": "Next track", text: "›", onclick: function () { go(1); } })
-        ])
+        el("div", { class: "k-sectionhead-actions" }, [el("button", { type: "button", class: "k-link", "data-ui": "cr.path-open", text: "Every lesson →", onclick: function () { go("path"); } })])
       ]),
       KOS.ui.scroller(cards, { label: "Units", prevLabel: "Scroll to earlier units", nextLabel: "Scroll to later units" })
     ]);
@@ -311,70 +417,74 @@
      ====================================================================== */
   function spaceHead(main, page, o) {
     KOS.shell.actions([focusBtn(false), settingsBtn(page)]);
-    main.appendChild(KOS.ui.pageHeader({ kicker: "Creatives", title: o.title, sub: o.sub }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: here().name, title: o.title, sub: o.sub }));
   }
   /* a deep link into a locked unit draws the lock panel (smoke227) */
   function lockGate(main, page, id) {
     var l = CR().lesson((page === "drills" ? id.split("@")[1] || "" : id).split(".").slice(0, 2).join("."));
     var uid = page === "project" ? id : page === "add" && /^project\./.test(id) ? id.split(".")[1] : /^(sketch|drills|add)$/.test(page) && l ? l.unit : null;
     var u = CR().unit(uid), lk = u && CR().lock(uid);
-    if (lk) KOS.studyLock.panel(main, { kicker: "Creatives · " + uid, title: u.name, lock: lk, back: { label: "Back to the desk", go: function () { KOS.show("subject", SID); } } });
+    if (lk) KOS.studyLock.panel(main, { kicker: here().name + " · " + uid, title: u.name, lock: lk, back: { label: "Back to the desk", go: function () { go(); } } });
     return !!lk;
   }
   KOS.views.creatives = function (main, arg) {
-    arg = arg || {};
+    /* one address a page (KOS.creatives.place): an unknown page is the path, no page is the desk */
+    arg = CR().place(arg);
+    var sp = CR().space(arg.space), page = arg.page;
     KOS.shell.tree("none");
     main.style.setProperty("--subj-c", "var(--cr)");
-    var page = arg.page || "tracks";
-    var PAGES = ["tracks", "write", "drills", "sketch", "refs", "check", "log", "portfolio", "project", "add", "settings"];
-    if (arg.page && PAGES.indexOf(page) < 0) {
-      var badPage = page;
-      Promise.resolve().then(function () {
-        var cur = KOS.currentNav && KOS.currentNav();
-        if (cur && cur.viewId === "creatives" && cur.arg && cur.arg.page === badPage && KOS.router && KOS.router.replaceArg) {
-          KOS.router.replaceArg("creatives", { page: "tracks" });
-        }
-      });
-      page = "tracks";
-    }
+    if (!page) return KOS.crDesk(main, sp.id);
     if (lockGate(main, page, String(arg.id || ""))) return;
     if (page === "write") { spaceHead(main, "write", { title: "Writing Desk", sub: null }); return arg.id ? KOS.crWrite.desk(main, arg.id) : KOS.crWrite.list(main); }
+    if (page === "prompts") { spaceHead(main, "prompts", { title: "Prompts", sub: "A person, a place, a want and a rule" }); return KOS.crPrompts.page(main); }
     if (page === "drills") { var dt = KOS.crDrills.type(String(arg.id || "").split("@")[0]); spaceHead(main, "drills", { title: dt ? dt.t : "Drills", sub: null }); return KOS.crDrills.page(main, arg.id); }
+    if (page === "toolkit") { spaceHead(main, "toolkit", { title: "Toolkit", sub: "Kept on this device" }); return KOS.crKit.page(main); }
+    if (page === "sketchbook") { spaceHead(main, "sketchbook", { title: arg.id ? "Free sketch" : "Sketchbook", sub: null }); return KOS.crSketch.book(main, arg.id); }
     if (page === "sketch") { var sk = String(arg.id || "").split("."), skl = CR().study(sk.slice(0, 2).join("."), sk[2]); spaceHead(main, "sketch", { title: skl ? skl.t : "Sketchbook", sub: null }); return KOS.crSketch.page(main, arg.id); }
     if (page === "refs") { spaceHead(main, "refs", { title: "References", sub: null }); return KOS.crRefsPage(main); }
     if (page === "check") { spaceHead(main, "check", { title: "The check", sub: null }); return checkPage(main, arg.id); }
-    if (page === "log") { spaceHead(main, "log", { title: "Practice Log", sub: "Only you see this" }); return logPage(main, arg.id); }
-    if (page === "portfolio") { spaceHead(main, "portfolio", { title: "Portfolio", sub: null }); return portfolioPage(main); }
+    if (page === "log") { spaceHead(main, "log", { title: "Practice Log", sub: "Only you see this" }); return logPage(main, arg.id, sp.id); }
+    if (page === "portfolio") { spaceHead(main, "portfolio", { title: "Portfolio", sub: null }); return portfolioPage(main, sp.id); }
     if (page === "project") { spaceHead(main, "project", { title: "Project", sub: null }); main.appendChild(projectView(arg.id, { back: true })); return; }
     if (page === "add") { spaceHead(main, "add", { title: "Add your work", sub: null }); return KOS.crAdd(main, arg.id); }
-    if (page === "settings") { spaceHead(main, "settings", { title: "Creatives settings" }); return settingsPage(main); }
-    spaceHead(main, "tracks", { title: "Tracks", sub: null });
-    tracksPage(main, arg.id);
+    if (page === "settings") { spaceHead(main, "settings", { title: sp.name + " settings" }); return settingsPage(main, sp); }
+    spaceHead(main, "path", { title: "Path", sub: null });
+    pathPage(main, sp.id);
   };
 
-  /* ---------------- tracks ---------------- */
-  function tracksPage(main, focus) {
-    main.appendChild(el("div", { class: "k-cr-trackgrid", "data-ui": "cr.tracks" }, CR().tracks().map(function (t) {
-      /* CR-23: the head says what the bar measures (the four checks), next to the lessons done
-         that the unit rows count; a track with nothing released has no bar, only a chip */
-      var pct = trackPct(t.id), ls = CR().lessons(t.id), lsDone = ls.filter(function (l) { return CR().done(l.id); }).length;
-      return el("section", { class: "k-card k-cr-trackcard", "data-ui": "cr.track", id: "cr-track-" + t.id, "data-state": focus === t.id ? "focus" : null, "aria-label": t.name }, [
-        el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: t.name }), el("span", { class: "k-card-meta", text: t.units.length + " units" + (pct == null ? "" : " · " + lsDone + " / " + ls.length + " lessons done") }),
-          pct == null ? el("span", { class: "k-chip", "data-ui": "cr.track-later", text: "Coming later" })
-            : el("span", { class: "k-mono k-cr-trackpct", text: pct + "% of checks" })]),
-        pct == null ? null : el("span", { class: "k-bar k-bar--6", role: "img", "aria-label": t.name + ": " + pct + "% of the lessons' checks", style: "--p: " + pct + "%" }, [el("i")]),
-        el("ol", { class: "k-cr-unitlist" }, t.units.map(function (uid) {
-          var u = CR().unit(uid), us = CR().unitState(uid), lk = us.state === "outline" ? null : CR().lock(uid);
-          return el("li", { "data-state": lk ? "locked" : us.state }, [
-            el("button", { type: "button", class: "k-cr-unitrow", disabled: us.state === "outline" ? "" : null, "aria-label": lk ? t.letter + u.n + " " + u.name + ": locked, opens after " + lk.after : null, onclick: function () { openUnit(uid); } }, [
-              el("span", { class: "k-mono k-muted", text: t.letter + u.n }),
-              el("span", { class: "k-cr-unitrow-t", text: u.name }),
-              lk ? KOS.studyLock.foot(lk) : el("span", { class: "k-mono k-muted", text: us.state === "outline" ? "later" : us.done + " / " + us.total })
-            ])
-          ]);
-        }))
-      ]);
-    })));
+  /* ---------------- the path: every unit of the space, its lessons and its project ---------------- */
+  function pathPage(main, tid) {
+    var T = CR().track(tid), place = CR().trackPlace(tid), later = [];
+    T.stages.forEach(function (sg) {
+      var uids = T.units.slice(sg[1] - 1, sg[2]), out = uids.filter(function (u) { return CR().unit(u).lessons.length; });
+      later = later.concat(uids.filter(function (u) { return out.indexOf(u) < 0; }));
+      if (!out.length) return;
+      var pct = unitsPct(out), hid = "k-cr-stage-" + sg[1];
+      main.appendChild(el("section", { class: "k-cr-stagesec", "data-ui": "cr.stage", "aria-labelledby": hid }, [
+        el("div", { class: "k-sectionhead" }, [el("h2", { id: hid, text: sg[0] }), el("span", { class: "k-sectionhead-sub", text: plural(out.length, "unit") + " · " + pct + "% of checks" })]),
+        el("div", { class: "k-cr-pathgrid" }, out.map(function (uid) { return pathCard(uid, T, place); }))
+      ]));
+    });
+    if (later.length) main.appendChild(el("section", { class: "k-cr-stagesec", "data-ui": "cr.later", "aria-labelledby": "k-cr-later" }, [
+      el("div", { class: "k-sectionhead" }, [el("h2", { id: "k-cr-later", text: "Coming later" }), el("span", { class: "k-sectionhead-sub", text: plural(later.length, "unit") })]),
+      el("ol", { class: "k-card k-cr-laterlist" }, later.map(function (uid) { return el("li", {}, [el("span", { class: "k-mono", text: uid }), CR().unit(uid).name]); }))
+    ]));
+  }
+  function pathCard(uid, T, place) {
+    var u = CR().unit(uid), us = CR().unitState(uid), lk = CR().lock(uid), ps = CR().projectState(uid);
+    var now = place && !place.finished && place.unit === uid;
+    function row(id, title, state, foot, fn) {
+      return el("li", { "data-state": state }, [el("button", { type: "button", class: "k-cr-unitrow", "data-ui": "cr.path-row", "aria-label": id + " " + title + (lk ? ", locked" : foot ? ", " + foot : ""), onclick: fn }, [
+        el("span", { class: "k-mono k-muted", text: id }), el("span", { class: "k-cr-unitrow-t", text: title }), el("span", { class: "k-mono k-muted", text: foot })])]);
+    }
+    return el("section", { class: "k-card k-cr-trackcard", "data-ui": "cr.path-card", "data-state": lk ? "locked" : now ? "focus" : null, "aria-label": uid + " " + u.name }, [
+      el("div", { class: "k-card-head" }, [el("span", { class: "k-mono k-muted", text: uid }), el("span", { class: "k-card-title", text: u.name }),
+        lk ? el("span", { class: "k-card-meta" }, [KOS.studyLock.foot({ after: String(lk.after).split(" ")[0] })]) : el("span", { class: "k-mono k-cr-trackpct", text: us.done + " / " + us.total })]),
+      el("ol", { class: "k-cr-unitlist" }, u.lessons.map(function (id) {
+        var L = CR().lesson(id), done = CR().done(id), pct = lessonPct(id);
+        return row(id, L.title, done ? "done" : null, done ? "✓" : pct ? pct + "%" : "", function () { if (lk) openUnit(uid); else KOS.show("ref", { subject: SID, ref: id }); });
+      }).concat(ps ? [row("Project", ps.project.t, ps.done ? "done" : null, ps.done ? "✓" : "", function () { if (lk) openUnit(uid); else go("project", uid); })] : []))
+    ]);
   }
 
   /* ---------------- the check (31e) ---------------- */
@@ -383,8 +493,8 @@
     if (!w || !L || !s) {
       main.appendChild(KOS.ui.emptyState({ mark: "創", title: "Nothing to check here", body: "A check belongs to a saved study.",
         action: el("div", { class: "k-cr-daily-go" }, [
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.check-log", text: "Open Practice Log", onclick: function () { KOS.show("creatives", { page: "log" }); } }),
-          el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-desk", text: "Back to Creatives", onclick: function () { KOS.show("subject", SID); } })
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.check-log", text: "Open Practice Log", onclick: function () { go("log"); } }),
+          el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-desk", text: "Back to the desk", onclick: function () { go(); } })
         ]) }));
       return;
     }
@@ -585,7 +695,7 @@
     return el("article", { class: "k-cr-work", "data-ui": "cr.work", "data-state": o && o.open ? "open" : null }, [
       kind,
       el("div", { class: "k-cr-work-t" }, [el("b", { text: w.title }),
-        el("small", { class: "k-muted", text: [(CR().track(w.track) || {}).name, L ? L.id + (w.study ? "·" + w.study : "") : w.unit ? "project" : null, w.words ? w.words + " words" : null, dateShort(w.at)].filter(Boolean).join(" · ") })]),
+        el("small", { class: "k-muted", text: [w.track === here().id ? null : (CR().track(w.track) || {}).name, L ? L.id + (w.study ? "·" + w.study : "") : w.unit ? "project" : null, w.words ? w.words + " words" : null, dateShort(w.at)].filter(Boolean).join(" · ") })]),
       w.check && w.check.pass ? el("span", { class: "k-cr-done", "data-tone": "done", text: "✓ check passed" })
         : w.check && !w.check.pass ? el("span", { class: "k-muted", text: "not yet" })
         : needsCheck(w) ? el("span", { class: "k-chip k-cr-chip", "data-ui": "cr.work-todo", text: "Check to do" }) : null,
@@ -641,26 +751,22 @@
     ]), foot: [yes], closeLabel: "Cancel" });
     yes.onclick = function () { CR().editWork(wid, { title: title.value.trim() || w.title, madeFrom: made.value.trim() || null }); CR().promote(wid, true); d.close(); KOS.rerender(); announce("Promoted to your Portfolio."); };
   }
-  function logPage(main, wid) {
-    var all = CR().works();
+  function logPage(main, wid, tid) {
+    var all = CR().works(function (w) { return CR().inSpace(w, tid); });
     if (!all.length) {
-      var place = CR().trackPlace(CR().currentTrack()), L0 = (place && !place.finished && CR().lesson(place.lesson)) || CR().lessons()[0];
+      var place = CR().trackPlace(tid), L0 = (place && !place.finished && CR().lesson(place.lesson)) || CR().lessons(tid)[0];
       main.appendChild(spotEmpty("cr.spot.log", { mark: "◔", title: "Nothing here yet", body: "Every study you save lands here first, raw and private. Delete anything, any time.",
         action: L0 ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.log-start", text: "Start " + L0.id,
           onclick: function () { KOS.show("ref", { subject: SID, ref: L0.id }); } }) : null }));
       return;
     }
-    var f = KOS.view && KOS.view.memo ? KOS.view.memo("cr.logFilter", function () { return { track: "", check: "" }; }) : { track: "", check: "" };
+    var f = KOS.view && KOS.view.memo ? KOS.view.memo("cr.logFilter", function () { return { check: "" }; }) : { check: "" };
     var target = wid ? all.find(function (w) { return w.id === wid; }) || null : null;
     function matches(w) {
-      if (f.track && w.track !== f.track) return false;
       if (f.check === "todo" && !needsCheck(w)) return false;
       return true;
     }
-    if (target && !KOS.ui.redrawing && !matches(target)) {
-      if (f.track && target.track !== f.track) f.track = "";
-      if (f.check === "todo" && !needsCheck(target)) f.check = "";
-    }
+    if (target && !KOS.ui.redrawing && !matches(target)) f.check = "";
     function pillSelect(label, hook, value, options, onchange) {
       var s = el("select", { class: "k-pill-select", "data-ui": hook, "aria-label": label },
         options.map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
@@ -668,13 +774,11 @@
       s.addEventListener("change", function () { target = null; onchange(s.value); paint(); });
       return s;
     }
-    var trackSel = pillSelect("Filter by track", "cr.log-track", f.track,
-      [["", "All tracks"]].concat(CR().tracks().map(function (t) { return [t.id, t.name]; })),
-      function (v) { f.track = v; });
     var checkSel = pillSelect("Filter by check", "cr.log-check", f.check,
       [["", "All pieces"], ["todo", "Check to do"]],
       function (v) { f.check = v; });
-    main.appendChild(el("div", { class: "k-cr-logtools", "data-ui": "cr.log-tools" }, [trackSel, checkSel]));
+    main.appendChild(el("div", { class: "k-cr-logtools", "data-ui": "cr.log-tools" }, [checkSel,
+      el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.log-add", text: "Add your work", onclick: function () { go("add"); } })]));
     var titleEl = el("span", { class: "k-card-title" });
     var listHost = el("div", { class: "k-cr-logrows" });
     main.appendChild(el("section", { class: "k-card k-cr-loglist", "data-ui": "cr.log", "aria-label": "Practice Log" }, [
@@ -702,7 +806,7 @@
     function paint() {
       var gen = ++paintGen;
       releaseUrls();
-      var filtered = !!(f.track || f.check);
+      var filtered = !!f.check;
       var rows = all.filter(matches);
       if (target && rows.indexOf(target) === -1) rows = [target].concat(rows);
       var unit = all.length === 1 ? " piece" : " pieces";
@@ -711,7 +815,7 @@
       if (!rows.length) {
         listHost.appendChild(KOS.ui.emptyState({ compact: true, mark: "◔", title: "Nothing matches these filters",
           action: el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.log-clear", text: "Clear filters", onclick: function () {
-            f.track = ""; f.check = ""; trackSel.value = ""; checkSel.value = ""; paint();
+            f.check = ""; checkSel.value = ""; paint();
           } }) }));
         return;
       }
@@ -742,14 +846,14 @@
     if (wid && CR().work(wid) && !KOS.ui.redrawing) {
       setTimeout(function () {
         if (!live()) return;
-        openWork(wid, { onClose: function () { target = null; if (KOS.router && KOS.router.replaceArg) KOS.router.replaceArg("creatives", { page: "log" }); } });
+        openWork(wid, { onClose: function () { target = null; if (KOS.router && KOS.router.replaceArg) KOS.router.replaceArg("creatives", { space: tid, page: "log" }); } });
       }, 0);
     }
   }
-  function portfolioPage(main) {
-    var list = CR().portfolio();
+  function portfolioPage(main, tid) {
+    var list = CR().portfolio(tid);
     if (!list.length) { main.appendChild(spotEmpty("cr.spot.portfolio", { mark: "選", title: "Nothing promoted yet", body: "That's normal. When a piece makes you smile, open it in the Practice Log and choose “Promote”.",
-      action: el("button", { type: "button", class: "k-btn", text: "Open the Practice Log", onclick: function () { KOS.show("creatives", { page: "log" }); } }) })); return; }
+      action: el("button", { type: "button", class: "k-btn", text: "Open the Practice Log", onclick: function () { go("log"); } }) })); return; }
     var live = KOS.view ? KOS.view.token() : function () { return true; };
     main.appendChild(el("div", { class: "k-cr-portgrid", "data-ui": "cr.portfolio" }, list.map(function (w) {
       var thumb = el("div", { class: "k-cr-thumb", "aria-hidden": "true" }, [el("span", { lang: "ja", text: kindMark(w) })]);
@@ -760,7 +864,7 @@
         else if (f.text) thumb.appendChild(el("p", { class: "k-cr-thumb-text", text: f.text.slice(0, 220) }));
       });
       return el("button", { type: "button", class: "k-card k-cr-piece", "data-ui": "cr.piece", onclick: function () { openWork(w.id); } }, [thumb,
-        el("b", { text: w.title }), el("small", { class: "k-muted", text: [(CR().track(w.track) || {}).name, w.madeFrom ? "from " + w.madeFrom : null, dateShort(w.portfolio)].filter(Boolean).join(" · ") })]);
+        el("b", { text: w.title }), el("small", { class: "k-muted", text: [w.track === tid ? null : (CR().track(w.track) || {}).name, w.madeFrom ? "from " + w.madeFrom : null, dateShort(w.portfolio)].filter(Boolean).join(" · ") })]);
     })));
   }
 
@@ -815,14 +919,14 @@
   KOS.crProject = projectView;
 
   /* ---------------- settings (31b) ---------------- */
-  function settingsPage(main) {
-    var p = CR().prefs();
+  function settingsPage(main, sp) {
+    var p = CR().prefs(sp.id);
     var days = el("div", { class: "k-cr-days", role: "group", "aria-label": "Your days" }, DAYN.map(function (d, i) {
       return el("button", { type: "button", class: "k-cr-day", "data-ui": "cr.day", "aria-pressed": String(p.days[i]), "aria-label": d, text: d.charAt(0),
-        onclick: function () { var next = p.days.slice(); next[i] = !next[i]; if (!next.some(Boolean)) { KOS.ui.toast("Keep at least one day.", true); announce("Keep at least one day"); return; } CR().setPrefs({ days: next }); KOS.rerender(); } });
+        onclick: function () { var next = p.days.slice(); next[i] = !next[i]; if (!next.some(Boolean)) { KOS.ui.toast("Keep at least one day.", true); announce("Keep at least one day"); return; } CR().setPrefs({ days: next }, sp.id); KOS.rerender(); } });
     }));
     var mins = el("div", { class: "k-seg", role: "group", "aria-label": "Minutes a day" }, [10, 20, 30].map(function (m) {
-      return el("button", { type: "button", class: "k-seg-item", "aria-pressed": String(p.minutes === m), text: m + " min", onclick: function () { CR().setPrefs({ minutes: m }); KOS.rerender(); } });
+      return el("button", { type: "button", class: "k-seg-item", "aria-pressed": String(p.minutes === m), text: m + " min", onclick: function () { CR().setPrefs({ minutes: m }, sp.id); KOS.rerender(); } });
     }));
     var pause = el("input", { type: "checkbox", class: "k-box", "data-ui": "cr.exam-pause" });
     pause.checked = p.examPause;
@@ -831,10 +935,10 @@
     strip.checked = p.reportStrip;
     strip.onchange = function () { CR().setPrefs({ reportStrip: strip.checked }); };
     main.appendChild(el("section", { class: "k-card k-cr-settings", "data-ui": "cr.settings" }, [
-      el("div", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Your days" }), el("p", { class: "k-muted", text: "The Daily Creative shows on these days." })]), days]),
-      el("div", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Minutes" }), el("p", { class: "k-muted", text: "How long a day's study runs." })]), mins]),
-      el("label", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Pause in Exam Season" }), el("p", { class: "k-muted", text: "Rests while a real exam is close." })]), pause]),
-      el("label", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Portfolio in month reports" }), el("p", { class: "k-muted", text: "Shows pieces promoted that month. The Practice Log never appears." })]), strip]),
+      el("div", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Your days" }), el("p", { class: "k-muted", text: sp.name + "'s Daily Creative shows on these days." })]), days]),
+      el("div", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Minutes" }), el("p", { class: "k-muted", text: "How long a day's study in " + sp.name + " runs." })]), mins]),
+      el("label", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Pause in Exam Season" }), el("p", { class: "k-muted", text: "All three spaces rest while a real exam is close." })]), pause]),
+      el("label", { class: "k-cr-setrow" }, [el("div", {}, [el("b", { text: "Portfolio in month reports" }), el("p", { class: "k-muted", text: "All three spaces: pieces promoted that month. The Practice Log never appears." })]), strip])
     ]));
   }
 })();

@@ -457,21 +457,32 @@
   function spine() {
   window.KOS_DATA = window.KOS_DATA || {};
   window.KOS_DATA.creatives = {
-    id: "creatives", name: "Creatives", board: "Art, design, editing and writing",
+    id: "creatives", name: "Creatives", board: "Art, graphic design and writing",
     labelL: "What this lesson teaches", labelR: "Where it leads",
-    sections: [].concat.apply([], TRACKS.map(function (t, ti) {
+    sections: [].concat.apply([], TRACKS.map(function (t) {
       return t.units.filter(function (uid) { return UNITS[uid].lessons.length; }).map(function (uid) {
         var u = UNITS[uid];
-        return { ref: u.id, title: u.name, stage: ti, kanji: t.k,
+        return { ref: u.id, title: u.name, stage: t.id + ":" + t.stages.findIndex(function (g) { return u.n >= g[1] && u.n <= g[2]; }), kanji: t.k,
           children: u.lessons.map(function (id) { return { ref: id, title: LESSONS[id].title, content: ["The one skill: " + LESSONS[id].skill + "."] }; }) };
       });
     }))
   };
   }
-  /* the space's pages, which the rail and the phone's bar list on every
-     page: here, because the pages themselves load on first use */
+  /* the spaces and their pages, which the strip lists on every page: here,
+     because the pages themselves load on first use */
   window.KOS = window.KOS || {};
-  window.KOS.crPages = [["tracks", "Tracks"], ["write", "Writing"], ["drills", "Drills"], ["refs", "References"], ["log", "Practice Log"], ["portfolio", "Portfolio"]];
+  /* CREATIVES IS THREE SPACES (invariant 156a, 25 December 2026): one subject for everything stored,
+     paid and synced, and a desk, a colour, a mark and pages of its own for each released track.
+     `id` is the track, `slug` its address (#/creatives/<slug>[/<page>]), `pages` what the strip
+     lists. Editing has no lessons yet, so it has no space: it joins this list with its first unit. */
+  window.KOS.crSpaces = [
+    { id: "art", slug: "art", name: "Art", mark: "絵", hue: "var(--cr-art)",
+      pages: [["path", "Path"], ["sketchbook", "Sketchbook"], ["refs", "References"], ["log", "Practice Log", "Log"], ["portfolio", "Portfolio"]] },
+    { id: "design", slug: "design", name: "Graphic design", short: "Design", mark: "図", hue: "var(--cr-design)",
+      pages: [["path", "Path"], ["drills", "Drills"], ["toolkit", "Toolkit"], ["log", "Practice Log", "Log"], ["portfolio", "Portfolio"]] },
+    { id: "write", slug: "writing", name: "Writing", mark: "文", hue: "var(--cr-write)",
+      pages: [["path", "Path"], ["write", "Writing Desk"], ["prompts", "Prompts"], ["log", "Practice Log", "Log"], ["portfolio", "Portfolio"]] }
+  ];
   window.KOS_CR = { TRACKS: TRACKS, UNITS: UNITS, LESSONS: LESSONS, ART: ART, lesson: lesson, unit: unit, spine: spine };
   spine();
 })();

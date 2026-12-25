@@ -49,7 +49,7 @@
     var pg = (v && (PAGE_KEYS[v] || (KOS.views && KOS.views[v] && KOS.views[v].keys))) || null;
     if (pg && pg.length) out.push(["This page", pg]);
     if (document.querySelector("[data-ui~='quiz.next']")) out.push(["Quiz", [["Enter  →", "Next question"]]]);
-    if (v === "ink" || (v === "creatives" && r.arg && r.arg.page === "sketch") || document.querySelector("[data-ui~='ink.toolbar']")) out.push(SHORTCUTS[1]);
+    if (v === "ink" || (v === "creatives" && r.arg && (r.arg.page === "sketch" || r.arg.page === "sketchbook")) || document.querySelector("[data-ui~='ink.toolbar']")) out.push(SHORTCUTS[1]);
     if (v === "review" || document.querySelector("[data-ui~='fc.card']")) out.push(SHORTCUTS[3]);
     return out;
   }

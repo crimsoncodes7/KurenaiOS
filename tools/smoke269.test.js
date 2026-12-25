@@ -51,13 +51,13 @@ step("A · each file rides one bundle, and boot has none of them", () => {
 step("B · Creatives opens whole the first time", async () => {
   const a = await lazy(), K = a.KOS;
   assert(!K.lazy.ready("page-creatives") && !K.crDesk, "not here at boot");
-  eq(K.crPages.map((p) => p[0]), ["tracks", "write", "drills", "refs", "log", "portfolio"], "the nav's pages are");
+  eq(K.crSpaces.map((s) => s.pages.map((p) => p[0]).join(" ")), ["path sketchbook refs log portfolio", "path drills toolkit log portfolio", "path write prompts log portfolio"], "the nav's pages are");
   K.show("subject", "creatives");
   assert(waiting(a), "the desk waits for its bundle rather than drawing an empty one");
   await a.settle(); await a.settle();
   assert(!waiting(a) && q(a, "cr.hero"), "then the desk is whole");
   clean(a, "the desk"); a.window.close();
-  for (const p of ["tracks", "log", "portfolio", "settings"]) {
+  for (const p of ["path", "sketchbook", "toolkit", "prompts", "log", "portfolio", "settings"]) {
     const c = await lazy(); await opens(c, "creatives", { page: p }, "creatives " + p); clean(c, p); c.window.close();
   }
   /* a piece opened from Search or a report, with no Creatives page before it */

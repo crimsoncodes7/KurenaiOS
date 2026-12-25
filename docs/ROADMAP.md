@@ -45,7 +45,10 @@ record of what was asked for and decided. **What is left:**
      units included: see docs/japanese-plan.md §4.4.
    - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
      Construction stage (5.7): written and checked on `feat/art-a4-a5`
-     (25 December 2026); all thirty pictures are in.
+     (25 December 2026); all thirty pictures are in. The space itself is now
+     three, Art, Graphic design and Writing, each with its own desk, colour and
+     pages (invariant 156a): on `feat/creative-spaces`; its three desk pictures
+     are asked for.
    - **Code:** done. The core bank ([code-plan.md](code-plan.md) §6) reached its
      targets on 24 December 2026: 100 katas, 30 weekend projects, 158
      error-decoder entries.

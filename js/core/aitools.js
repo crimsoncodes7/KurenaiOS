@@ -901,13 +901,13 @@
   });
 
   /* ======================================================================
-     CREATIVES (art, design, editing and writing; read only — evidence is
+     CREATIVES (three spaces: art, graphic design and writing; read only — evidence is
      made in the app, never written by a tool, and the Practice Log is read
      only when asked: invariants 154–156)
      ====================================================================== */
   function crReady(cb) { if (!KOS.creatives || !KOS.creatives.lessons) { cb({ error: "Creatives is not loaded." }); return false; } return true; }
   def("creatives_overview", {
-    desc: "Creatives (art, graphic design, editing and writing): where each track is, lessons done, today's Daily Creative (whether it is done, or why it rests or is paused), theory cards due, checks passed, projects and the Portfolio's size. Never the Practice Log's contents.",
+    desc: "Creatives, three spaces with a desk each (Art, Graphic design, Writing): where each space is, lessons done, today's Daily Creative in the space the user is in (whether it is done, or why it rests or is paused), theory cards due, checks passed, projects and the Portfolio's size. Never the Practice Log's contents.",
     category: "study", tier: "read", read: true, params: {},
     run: function (args, cb) {
       if (!crReady(cb)) return;
@@ -915,8 +915,8 @@
       cb(null, {
         lessonsDone: st.done, lessonsReleased: st.lessons, checksPassed: st.checks, cardsDue: st.due, portfolio: st.portfolio, minutesThisWeek: st.week,
         projects: st.projectsDone + "/" + st.projects,
-        tracks: CR.tracks().map(function (t) { var pl = CR.trackPlace(t.id); return { track: t.name, released: CR.lessons(t.id).length, unit: pl ? pl.index + 1 : null, lesson: pl ? pl.lesson : null }; }),
-        today: { state: p.state, study: p.study ? p.study.lesson + "·" + p.study.study + " " + p.study.t : null, cards: p.cards, minutes: p.total || 0, backAfter: p.back || null,
+        spaces: CR.spaces().map(function (t) { var pl = CR.trackPlace(t.id), x = CR.stats(t.id); return { space: t.name, page: t.slug, lessonsDone: x.done + "/" + x.lessons, unit: pl ? pl.index + 1 : null, lesson: pl ? pl.lesson : null, cardsDue: x.due }; }),
+        today: { space: (CR.space(p.space) || {}).name || null, state: p.state, study: p.study ? p.study.lesson + "·" + p.study.study + " " + p.study.t : null, cards: p.cards, minutes: p.total || 0, backAfter: p.back || null,
           done: !!(KOS.today.space("creatives") || {}).done }
       });
     }
@@ -2863,10 +2863,11 @@
     "sims", "trace", "oop", "worked",
     "pen", "code", "japanese", "creatives", "mind", "routines", "files", "storage", "connections",
     "assistant", "money", "reports", "achievements"];
+  var NAV_SPACES = ["art", "design", "writing"];
   var NAV_SUBJECTS = SUBJECTS.concat(["code", "ja", "mind", "creatives"]);
   var NAV_PAGED = { code: 1, japanese: 1, creatives: 1, mind: 1 };
   def("app_navigate", {
-    desc: "Navigate the app to a view (same as the user clicking — history and rail state stay correct). 'subject' needs subject (compsci, maths, it, code, ja, mind, creatives); 'ref' needs subject+ref; 'sims' opens the lab index, or one lab with `lab` (from labs_list). Pages with parts take `page` (code/japanese/creatives/mind: map, task, capstone, project, write, portfolio…, with `id`; money: transactions; governor: shop, avatar, history; achievements: titles; reports: week, month, term, year; or the tab of goals, routines, exams, pacing, help, assistant).",
+    desc: "Navigate the app to a view (same as the user clicking — history and rail state stay correct). 'subject' needs subject (compsci, maths, it, code, ja, mind, creatives); 'ref' needs subject+ref; 'sims' opens the lab index, or one lab with `lab` (from labs_list). Pages with parts take `page` (code/japanese/creatives/mind: map, task, capstone, project, write, portfolio…, with `id`; creatives also takes `space` — art: path, sketchbook, refs; design: path, drills, toolkit; writing: path, write, prompts; each also log and portfolio, and no page is that space's desk; money: transactions; governor: shop, avatar, history; achievements: titles; reports: week, month, term, year; or the tab of goals, routines, exams, pacing, help, assistant).",
     category: "app", tier: "read", read: false,
     params: {
       view: { type: "string", enum: NAV_VIEWS, required: true },
@@ -2874,6 +2875,7 @@
       ref: { type: "string", maxLen: 40 },
       lab: { type: "string", maxLen: 60 },
       page: { type: "string", maxLen: 40 },
+      space: { type: "string", enum: NAV_SPACES },
       id: { type: "string", maxLen: 60 }
     },
     run: labsFirst(function (args, cb) {
@@ -2890,7 +2892,8 @@
         if (bad) { cb(bad); return; }
         arg = { subject: args.subject, ref: args.ref };
       } else if (NAV_PAGED[args.view]) {
-        if (args.page) arg = { page: args.page, id: args.id || null };
+        if (args.view === "creatives" && args.space) arg = { space: args.space, page: args.page || null, id: args.id || null };
+        else if (args.page) arg = { page: args.page, id: args.id || null };
       } else if (args.view === "reports") {
         if (args.page) arg = { period: args.page };
       } else if (args.page) {

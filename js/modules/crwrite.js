@@ -8,7 +8,7 @@
    is the one step that makes a WORK (KOS.creatives.addWork, a synced record and a copy of the
    text), and from there the check; a project's draft saves as its milestone. Words written pay
    nothing by themselves (invariant 154).
-   Pages: #/creatives/write (the drafts) and #/creatives/write/<id> (one draft).                 */
+   Pages: #/creatives/writing/write (the drafts) and …/write/<id> (one draft).                   */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -203,6 +203,9 @@
       el("span", { class: "k-kicker", text: "Project · milestone " + (doc.ms + 1) + " of " + proj.milestones.length }),
       el("b", { text: proj.milestones[doc.ms] }), el("p", { class: "k-muted", text: proj.brief })
     ]));
+    /* started from a prompt (crprompts.js): it stays beside the page, out of the words */
+    if (doc.prompt && KOS.crPrompts) side.appendChild(el("section", { class: "k-card k-cr-brief", "data-ui": "cr.brief" }, [
+      el("span", { class: "k-kicker", text: "Your prompt" }), KOS.crPrompts.view(doc.prompt)]));
     side.appendChild(sprintCard(doc, area));
     side.appendChild(versionsCard(doc, area, later, paintCount));
 
@@ -340,5 +343,5 @@
     KOS.crDialog({ title: "What the revision changed · " + la + " → " + lb, body: body, wide: true });
   }
 
-  KOS.crWrite = { list: listPage, listDocs: list, desk: deskPage, openStudy: openStudy, openMilestone: openMilestone, diff: diff, diffView: diffView, load: load, create: create };
+  KOS.crWrite = { list: listPage, listDocs: list, newDraft: newDraft, desk: deskPage, openStudy: openStudy, openMilestone: openMilestone, diff: diff, diffView: diffView, load: load, create: create };
 })();

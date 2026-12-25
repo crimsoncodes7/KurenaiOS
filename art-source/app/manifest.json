@@ -1732,6 +1732,48 @@
    "wave": 8
   },
   {
+   "id": "app.hero.desk.art",
+   "batch": 14,
+   "kind": "bg",
+   "style": "bg",
+   "aspect": "21:9",
+   "attach": [
+    "refs/style-anchor.png"
+   ],
+   "prompt": "A wide painted still life for the banner of a study page: an artist's desk: a sketchbook open on loose pencil gesture lines and shaded boxes with no writing, a few graphite pencils and a kneaded eraser, a small jointed wooden mannequin, a row of peach-pink paint swatches, soft peach light. Seen from slightly above, soft shallow depth of field, the left half quiet and darker so a title can sit over it, objects gathered towards the right. No people, no hands. No text anywhere: every sign, label, cover, screen, page and card is blank.",
+   "where": "Art's own desk hero in Creatives (until it arrives the desk shows the shared Creatives picture; then point DESK.art at it in js/core/art.js).",
+   "size": "wave 8 · exported 1920 px wide",
+   "wave": 8
+  },
+  {
+   "id": "app.hero.desk.design",
+   "batch": 14,
+   "kind": "bg",
+   "style": "bg",
+   "aspect": "21:9",
+   "attach": [
+    "refs/style-anchor.png"
+   ],
+   "prompt": "A wide painted still life for the banner of a study page: a graphic designer's desk: loose sheets of bold flat shapes and colour blocks with no letters, a steel ruler and a craft knife on a green cutting mat, a fan of plain colour cards, small blank poster layouts pinned in a neat grid, fresh moegi light (the light yellow-green of new spring shoots). Seen from slightly above, soft shallow depth of field, the left half quiet and darker so a title can sit over it, objects gathered towards the right. No people, no hands. No text anywhere: every sign, label, cover, screen, page and card is blank.",
+   "where": "Graphic design's own desk hero in Creatives (until it arrives the desk shows the shared Creatives picture; then point DESK.design at it in js/core/art.js).",
+   "size": "wave 8 · exported 1920 px wide",
+   "wave": 8
+  },
+  {
+   "id": "app.hero.desk.write",
+   "batch": 14,
+   "kind": "bg",
+   "style": "bg",
+   "aspect": "21:9",
+   "attach": [
+    "refs/style-anchor.png"
+   ],
+   "prompt": "A wide painted still life for the banner of a study page: a writer's desk: a typewriter holding a blank sheet, a stack of blank paper, a fountain pen on an open empty notebook, folded reading glasses, a cup of tea, warm eggshell lamplight. Seen from slightly above, soft shallow depth of field, the left half quiet and darker so a title can sit over it, objects gathered towards the right. No people, no hands. No text anywhere: every sign, label, cover, screen, page and card is blank.",
+   "where": "Writing's own desk hero in Creatives (until it arrives the desk shows the shared Creatives picture; then point DESK.write at it in js/core/art.js).",
+   "size": "wave 8 · exported 1920 px wide",
+   "wave": 8
+  },
+  {
    "id": "app.hero.page.review",
    "batch": 14,
    "kind": "bg",

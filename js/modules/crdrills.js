@@ -7,7 +7,7 @@
      palette     background, text and accent with a live WCAG contrast check
      grid        put four blocks back on a 12-column grid
      measure     a paragraph's line length and leading into the comfortable range
-   Pages: #/creatives/drills (the six) and #/creatives/drills/<type>[@<lesson>.<study>]. Opened
+   Pages: #/creatives/design/drills (the six) and …/drills/<type>[@<lesson>.<study>]. Opened
    from a study (the "@" part) the finished batch is saved as that study's work and goes to its
    check; otherwise "Save to Practice Log" is offered. A finished batch pays 6 XP once a day per
    drill type (KOS.creatives.logDrill, invariant 154). Every value reaches the page as a custom

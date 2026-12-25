@@ -35,6 +35,7 @@
   var BY = {};
   LIST.forEach(function (s) { BY[s.id] = s; });
 
+  function kindOf(id) { return BY[id] && BY[id].exam ? "exam" : id === "creatives" ? "creatives" : "space"; }
   function loaded(s) { return !!(window.KOS_DATA && window.KOS_DATA[s.id]); }
 
   KOS.subjects = {
@@ -42,11 +43,14 @@
       return LIST.filter(function (s) { return loaded(s) && (kind !== "exam" || s.exam); })
         .map(function (s) { return s.id; });
     },
-    /* the subjects that share a switch with id: the A-level exam subjects together, and the
-       study spaces (Code, Japanese, Mind, Creatives) together — a page shows only its own group */
+    /* the subjects that share a switch with id: the A-level exam subjects together, the study
+       spaces (Code, Japanese, Mind) together, and Creatives on its own, whose switch is its three
+       spaces (KOS.crSpaces) — a page shows only its own group */
+    kind: kindOf,
+    KINDS: [["exam", "A-levels"], ["space", "Study spaces"], ["creatives", "Creatives"]],
     group: function (id) {
-      var exam = !!(BY[id] && BY[id].exam);
-      return LIST.filter(function (s) { return loaded(s) && !!s.exam === exam; }).map(function (s) { return s.id; });
+      var k = kindOf(id);
+      return LIST.filter(function (s) { return loaded(s) && kindOf(s.id) === k; }).map(function (s) { return s.id; });
     },
     meta: function (id) { return BY[id] || null; },
     has: function (id) { return !!(BY[id] && loaded(BY[id])); },

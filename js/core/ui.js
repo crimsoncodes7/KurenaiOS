@@ -506,7 +506,7 @@
       { label: "Code", short: "Code", view: "subject", arg: "code", dot: "var(--code)", count: "pc-code", countHidden: true },
       { label: "Japanese", short: "Japanese", view: "subject", arg: "ja", dot: "var(--ja)", count: "pc-ja", countHidden: true },
       { label: "Mind", short: "Mind", view: "subject", arg: "mind", dot: "var(--mind)", count: "pc-mind", countHidden: true },
-      { label: "Creatives", short: "Creatives", view: "subject", arg: "creatives", dot: "var(--cr)", count: "pc-creatives", countHidden: true },
+      /* Creatives' pills are its spaces (KOS.crSpaces), put in by renderSubnav */
       null,
       { label: "Review", view: "review", count: "pc-review", tone: "neutral" },
       { label: "Assignments", view: "assignments", count: "pc-assign", tone: "urgent" },
@@ -611,6 +611,7 @@
     else if (it.active) attrs["aria-current"] = "page";
     btn = el("button", attrs);
     if (it.active) KOS.ui.state(btn, "active", true);
+    if (it.within) { KOS.ui.state(btn, "within", true); btn.setAttribute("aria-current", "true"); }
     if (it.dot) btn.appendChild(el("span", { class: "k-seg-dot", "aria-hidden": "true", style: "--dot: " + it.dot }));
     if (it.glyph) btn.appendChild(el("span", { class: "k-seg-mark", lang: "ja", "aria-hidden": "true", text: it.glyph }));
     btn.appendChild(el("span", { class: "k-seg-label", "data-ui": "part.text", text: it.short || it.label }));
@@ -1550,14 +1551,18 @@
         { label: "Path", view: "japanese", arg: { page: "path" }, page: "path" },
         { label: "Checkpoints", view: "japanese", arg: { page: "checkpoints" }, page: "checkpoints" }]);
     }
-    /* inside Creatives the loose pills are its own pages (31a): the tracks, the Writing Desk, the
-       drills and the Portfolio; the Practice Log is private and opens only from its own links */
+    /* inside Creatives the pills are its three spaces and the loose pills the pages of the one you
+       are in (invariant 156a): Art's sketchbook, Design's drills, Writing's desk */
     var inCr = sec === "study" && (viewId === "creatives" || (viewId === "subject" && arg === "creatives") || (viewId === "ref" && arg && arg.subject === "creatives"));
-    if (inCr) {
-      var cutC = items.indexOf(null);
-      items = items.slice(0, cutC).concat([null].concat((KOS.crPages || []).map(function (pg) {
-        return { label: pg[1], view: "creatives", arg: { page: pg[0] }, page: pg[0] };
-      })));
+    var crNow = inCr && KOS.creatives ? KOS.creatives.space(viewId === "ref" ? KOS.creatives.trackOf(arg.ref) : KOS.creatives.place(viewId === "creatives" ? arg : null).space) : null;
+    if (crNow) {
+      /* on one of its pages the space's own pill stays marked: three of the pages share a name */
+      var crPage = viewId === "creatives" && !!arg && crNow.pages.some(function (pg) { return pg[0] === arg.page; });
+      items = KOS.creatives.spaces().map(function (s) {
+        return { label: s.name, short: s.short, view: "creatives", arg: { space: s.slug }, dot: s.hue, on: s === crNow && !crPage, within: s === crNow && crPage };
+      }).concat([null], crNow.pages.map(function (pg) {
+        return { label: pg[1], short: pg[2], view: "creatives", arg: { space: crNow.slug, page: pg[0] }, on: crPage && arg.page === pg[0] };
+      }));
     }
     if (inCode) {
       var cut = items.indexOf(null);
@@ -1568,18 +1573,20 @@
         { label: "Curriculum map", view: "code", arg: { page: "map" }, page: "map" }]);
     }
     /* the subject pills show one group: the A-level subjects on their pages (and on Review,
-       Assignments, Exams and Pacing), Code and Japanese on theirs */
+       Assignments, Exams and Pacing), Code, Japanese and Mind on theirs, Creatives' spaces on theirs */
     if (sec === "study" && items && KOS.subjects) {
       var here = viewId === "subject" ? arg : viewId === "ref" && arg ? arg.subject : inCode ? "code" : inJa ? "ja" : inMind ? "mind" : inCr ? "creatives" : "compsci";
-      var grp = KOS.subjects.group(here), exam = KOS.subjects.isExam(here);
-      var other = KOS.subjects.ids().filter(function (s) { return grp.indexOf(s) < 0; });
+      var grp = KOS.subjects.group(here), kind = KOS.subjects.kind(here), lastOf = KOS.store.state.ui.subjectOf || {};
       items = items.filter(function (it) { return !it || it.view !== "subject" || grp.indexOf(it.arg) >= 0; });
-      /* one pill reaches the other group: its subject last opened, else its first */
-      if (other.length) {
-        var to = other.indexOf(KOS.store.state.ui.subject) >= 0 ? KOS.store.state.ui.subject : other[0];
+      /* one pill reaches each other group: its subject last opened, else its first */
+      KOS.subjects.KINDS.forEach(function (k) {
+        if (k[0] === kind) return;
+        var ids = KOS.subjects.ids().filter(function (s) { return KOS.subjects.kind(s) === k[0]; });
+        if (!ids.length) return;
+        var to = ids.indexOf(KOS.store.state.ui.subject) >= 0 ? KOS.store.state.ui.subject : ids.indexOf(lastOf[k[0]]) >= 0 ? lastOf[k[0]] : ids[0];
         var at = items.indexOf(null);
-        items.splice(at < 0 ? items.length : at, 0, { label: exam ? "Study spaces" : "A-levels", view: "subject", arg: to, switchGroup: true });
-      }
+        items.splice(at < 0 ? items.length : at, 0, { label: k[1], view: "subject", arg: to, switchGroup: true });
+      });
     }
     nav.innerHTML = "";
     if (!items) { nav.hidden = true; return; }
@@ -1589,7 +1596,6 @@
     if (viewId === "ref" && arg) { activeView = "subject"; activeArg = arg.subject; }
     if (viewId === "code") { activeView = arg && items.some(function (it) { return it && it.view === "code" && it.page === arg.page; }) ? "code" : "subject"; activeArg = activeView === "code" ? arg.page : "code"; }
     if (viewId === "japanese") { activeView = arg && ["reviews", "kana", "skills", "path", "checkpoints"].indexOf(arg.page) >= 0 ? "japanese" : "subject"; activeArg = activeView === "japanese" ? arg.page : "ja"; }
-    if (viewId === "creatives") { activeView = arg && (KOS.crPages || []).some(function (pg) { return pg[0] === arg.page; }) ? "creatives" : "subject"; activeArg = activeView === "creatives" ? arg.page : "creatives"; }
     if (viewId === "mind") { activeView = arg && ["path", "journal", "positions"].indexOf(arg.page) >= 0 ? "mind" : "subject"; activeArg = activeView === "mind" ? arg.page : "mind"; }
     if (viewId === "seasonal") activeView = "anime";
     if (viewId === "mangaka") activeView = "books";
@@ -1603,12 +1609,25 @@
       if (!it) return { sep: true };
       return { label: it.label, short: it.short, dot: it.dot, glyph: it.mark,
         countId: it.count || null, countTone: it.tone || null, countHidden: !!it.countHidden,
-        active: !it.switchGroup && it.view === activeView && (it.arg === undefined || it.arg === activeArg || (it.page && it.page === activeArg)),
+        within: !!it.within,
+        active: it.on != null ? it.on : !it.switchGroup && it.view === activeView && (it.arg === undefined || it.arg === activeArg || (it.page && it.page === activeArg)),
         onSelect: function () { KOS.show(it.view, it.arg); } };
     }), { variant: "primary", label: "Section" });
     nav.setAttribute("class", strip.getAttribute("class"));
     while (strip.firstChild) nav.appendChild(strip.firstChild);
     if (KOS.refreshRailCounters) KOS.refreshRailCounters();
+  }
+
+  /* Creatives' three spaces (invariant 156a): the page's own space colours it — `data-cr-space` on
+     the body turns --cr into Art's, Design's or Writing's hue for the page, its spine and its
+     dialogs (css/tokens.css) — and is the one Study opens on next */
+  function enterSpace(viewId, arg) {
+    var C = KOS.creatives, sp = !C ? null : viewId === "creatives" ? C.space(C.place(arg).space)
+      : viewId === "ref" && arg && arg.subject === "creatives" ? C.space(C.trackOf(arg.ref)) : null;
+    if (!sp) { document.body.removeAttribute("data-cr-space"); return; }
+    document.body.setAttribute("data-cr-space", sp.id);
+    var u = C.ui();
+    if (u.track !== sp.id) u.track = sp.id;      // saved by KOS.show's own save
   }
 
   KOS.show = function (viewId, arg, opts) {
@@ -1634,6 +1653,7 @@
        a view keeps what the reader had open, such as a topic's tab */
     KOS.ui.redrawing = !!opts._nav && !!navCur && navKey(navCur) === navKey({ viewId: viewId, arg: arg });
     navCur = { viewId: viewId, arg: arg };
+    enterSpace(viewId, arg);
 
     /* A menu panel is position:fixed on document.body, so clearing #main
        does not remove it: without this, navigating with a menu open left a
@@ -1680,7 +1700,11 @@
     }
     finally { KOS.ui.redrawing = false; }
     KOS.store.state.ui.view = viewId;
-    if (viewId === "subject") KOS.store.state.ui.subject = arg;
+    var subj = viewId === "subject" ? arg : viewId === "creatives" ? "creatives" : null;
+    if (subj) {
+      KOS.store.state.ui.subject = subj;
+      if (KOS.subjects) KOS.store.state.ui.subjectOf = Object.assign({}, KOS.store.state.ui.subjectOf, (function (o) { o[KOS.subjects.kind(subj)] = subj; return o; })({}));
+    }
     if (sec === "productivity") KOS.store.state.ui.lastProd = { view: viewId, arg: typeof arg === "string" ? arg : null };
     KOS.store.save();
   };

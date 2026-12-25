@@ -1,5 +1,5 @@
 /* Kurenai OS — modules/crrefs.js (KOS.crRefsPage)
-   The References page (#/creatives/refs, design 31i): the procedural generator (KOS.crRefs) on
+   The References page (#/creatives/art/refs, design 31i): the procedural generator (KOS.crRefs) on
    the lab system's stage (KOS.lab), so it is themed, zooms and pans like every lab. A kind, a
    seed (Next draws a new one; the same seed is the same drawing) and Show construction, which
    adds the far edges and the construction lines in teal. The choices are per device
@@ -48,8 +48,11 @@
         if (n === p.seed) n = (n % 99999) + 1;
         goSeed(n, true);
       } });
+    var drawBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "cr.ref-draw", text: "Draw this",
+      onclick: function () { KOS.show("creatives", { space: "art", page: "sketchbook", id: "ref-" + p.kind + "-" + p.seed }); } });
     var lab = KOS.lab.create(panel, { controls: [KOS.ui.scroller(seg, { label: "Kinds of reference" }), el("span", { class: "k-lab-bar-gap", "aria-hidden": "true" }), seedWrap, consBtn, prevBtn, nextBtn],
       label: "A drawn reference", readout: ["now", "values", "legend"] });
+    lab.readout.appendChild(drawBtn);
     function paint() {
       var K = KOS.crRefs.KINDS.filter(function (k) { return k.id === p.kind; })[0];
       var out = KOS.crRefs.build(p.kind, p.seed);

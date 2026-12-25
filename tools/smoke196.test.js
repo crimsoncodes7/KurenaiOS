@@ -167,7 +167,7 @@ step("C · Today so far and Card stats read the review log (bk:study-core#1)", a
 step("D · the Writing Desk saves a draft when the page hides or you leave (creatives#6)", async () => {
   const W = K.crWrite, CR = K.creatives;
   W.openStudy("W1.3", "b"); await app.settle(); await app.settle();
-  const id = decodeURIComponent((/#\/creatives\/write\/([^/]+)/.exec(app.window.location.hash) || [])[1] || "");
+  const id = decodeURIComponent((/#\/creatives\/writing\/write\/([^/]+)/.exec(app.window.location.hash) || [])[1] || "");
   assert(id, "a draft is open: " + app.window.location.hash);
   const read = () => new Promise((res) => CR.files.get("doc:" + id, (e, d) => res(d)));
   const paper = q("[data-ui~='cr.paper']");

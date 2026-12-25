@@ -50,10 +50,10 @@
     { id: "u-code-t", name: "Code: the tracks", area: "study", hue: "--code", glyph: "軌", kicker: "Parts, tracks, capstones", units: true },
     { id: "u-ja", name: "Japanese: the path", area: "study", hue: "--ja", glyph: "道", kicker: "At each checkpoint", units: true },
     { id: "u-mind", name: "Mind: the paths", area: "study", hue: "--mind", glyph: "径", kicker: "Units, paths, crossings", units: true },
-    { id: "u-cr-art", name: "Creatives: Art", area: "study", hue: "--cr", glyph: "絵", kicker: "Each unit, the track", units: true },
-    { id: "u-cr-design", name: "Creatives: Design", area: "study", hue: "--cr", glyph: "意", kicker: "Each unit, the track", units: true },
+    { id: "u-cr-art", name: "Creatives: Art", area: "study", hue: "--cr-art", glyph: "絵", kicker: "Each unit, the track", units: true },
+    { id: "u-cr-design", name: "Creatives: Design", area: "study", hue: "--cr-design", glyph: "図", kicker: "Each unit, the track", units: true },
     { id: "u-cr-edit", name: "Creatives: Editing", area: "study", hue: "--cr", glyph: "編", kicker: "Each unit, the track", units: true },
-    { id: "u-cr-write", name: "Creatives: Writing", area: "study", hue: "--cr", glyph: "文", kicker: "Each unit, the track", units: true }
+    { id: "u-cr-write", name: "Creatives: Writing", area: "study", hue: "--cr-write", glyph: "文", kicker: "Each unit, the track", units: true }
   ];
   /* a set's panorama and a badge's picture are named by id (batches 26–27,
      tools/gen_ach_manifest.py); the page draws them only once imported */

@@ -42,8 +42,9 @@
        12 December 2026): the lock panel, and nothing is written */
     var locked = KOS.studyLock ? KOS.studyLock.lockFor(sid, ref) : null;
     if (locked) {
-      KOS.studyLock.panel(main, { kicker: (KOS_DATA[sid] && KOS_DATA[sid].name || "") + " · " + ref, title: leaf.title || ref, lock: locked,
-        back: { label: "Back to the desk", go: function () { KOS.show("subject", sid); } } });
+      var crSp = sid === "creatives" && KOS.creatives ? KOS.creatives.space(KOS.creatives.trackOf(ref)) : null;
+      KOS.studyLock.panel(main, { kicker: (crSp ? crSp.name : KOS_DATA[sid] && KOS_DATA[sid].name || "") + " · " + ref, title: leaf.title || ref, lock: locked,
+        back: { label: "Back to the desk", go: function () { if (crSp) KOS.show("creatives", { space: crSp.slug }); else KOS.show("subject", sid); } } });
       return;
     }
     store.state.ui.lastRef[sid] = ref;

@@ -178,7 +178,9 @@
   }
 
   /* the art id each slot shows now, or null for its ground */
-  var DESK = { compsci: "cs", cs: "cs", maths: "maths", it: "it", code: "code", ja: "ja", mind: "mind", creatives: "creatives" };
+  var DESK = { compsci: "cs", cs: "cs", maths: "maths", it: "it", code: "code", ja: "ja", mind: "mind", creatives: "creatives",
+    /* Creatives' three spaces share its picture until each has its own (art-source/app: app.hero.desk.art…) */
+    art: "creatives", design: "creatives", write: "creatives" };
   var SPOT = { anime: "anime", books: "books", vn: "vn", games: "games" };
   function pick(slot, now) {
     var p = String(slot || "").split(":"), kind = p[0], arg = p[1];

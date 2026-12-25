@@ -5,13 +5,14 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 249 / 249 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–269; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 251 / 251 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–271; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
 
 266 is Japanese on first use (invariant 168, `content-ja`): one account with work in both stages booted eager and lazy agrees on the spine, evidence, locks, stats, due queue, plan, timeline, badges and goals before the bundle is in, with nothing read early; the real units take their stand-ins' places; every page opened cold shows the eager words; the Assistant's `ja_lesson` waits for the bundle.
 267 is question-type mastery (invariant 130c): the catalogue's codes and questions, mixed sets rebuilt from their seeds, placement on proof only, the tag through edits, two devices and a restore, and the page.
+271 is Creatives' three spaces (invariant 156a, 25 December 2026): Art, Graphic design and Writing each with its hue, pages, desk, figures, days and minutes, and Editing nowhere; the switch and its way back; every address, those from before the spaces included; another space's work in no card; the Toolkit's figures; a prompt that stays with its draft; a sketchbook that writes nothing until there is ink.
 270 is Japanese's form exercises (24 December 2026, F3 to F6): a form to pick offers four distinct options with one right, made of known slips and of forms already taught, and says why a slip is wrong; a form to type takes romaji, explains a slip and lets a near miss be retried; a picture not made yet leaves a described ground; a sentence typed, built from tiles or filled in agrees with itself in every pattern of the course, and no word's note gives it away. (82 gained H, from F3 on nothing is taught twice and no kanji shows without its reading; it counts the pictures and recordings that F3 to F6 still await.)
 269 is the boot headroom of 24 December 2026: Creatives' pages, the Daily Review sheet, the examiner's reports and Mind's drawing kit load on first use, and each opens cold whole, with no early read; the review's chip and auto-open stay at boot.
 

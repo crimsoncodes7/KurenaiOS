@@ -83,6 +83,16 @@ color-scheme: dark;
    never pass or fail; each shop theme restates it clear of its own accent and Code hue. */
 --cr: oklch(0.85 0.135 118);
 --cr-ink: oklch(0.22 0.045 118);
+/* Creatives' three spaces (invariant 156a): Art 桃 Momo, peach blossom; Graphic design keeps 萌黄
+   Moegi, which is also the family's own colour (Reports, Goals, the Badge Wall); Writing 鳥の子
+   Torinoko, the cream of handmade paper. A page in one of them carries data-cr-space on the body
+   (js/core/ui.js), which makes --cr that space's hue for everything the page draws. */
+--cr-art: oklch(0.8 0.115 358);
+--cr-art-ink: oklch(0.2 0.045 358);
+--cr-write: oklch(0.9 0.045 88);
+--cr-write-ink: oklch(0.24 0.03 88);
+--cr-design: oklch(0.85 0.135 118);
+--cr-design-ink: oklch(0.22 0.045 118);
 /* Mind (roadmap 5.9, design 32·hue): 藤 Fuji, wisteria — between Maths and IT, lighter and greyer */
 --mind: oklch(0.78 0.1 302);
 --mind-ink: oklch(0.2 0.04 302);

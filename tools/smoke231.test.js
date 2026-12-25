@@ -264,7 +264,7 @@ step("D · CR-02: Creatives settings & Start focus are reachable in the iPhone t
   await B.evaluate("document.querySelector('[data-ui~=\"cr.settings-open\"]').click(); true");
   await sleep(250);
   const hash = await B.evaluate("location.hash");
-  assert(/creatives\/settings/.test(hash), "clicking settings did not navigate to creatives/settings: " + hash);
+  assert(/creatives\/(art|design|writing)\/settings/.test(hash), "clicking settings did not navigate to creatives/settings: " + hash);
 });
 
 step("E · CR-12: Creatives lesson inspector checks stay flex without grid gap collision", async () => {

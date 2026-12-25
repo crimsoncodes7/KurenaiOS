@@ -21,8 +21,11 @@
     code: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
     /* Japanese's own pages (roadmap 5.5): `#/japanese/path`, `#/japanese/kana`, `#/japanese/session/<kind>` … */
     japanese: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
-    /* Creatives' own pages (roadmap 5.7 item 3): `#/creatives/tracks`, `#/creatives/write/<doc>` … */
-    creatives: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
+    /* Creatives' three spaces (invariant 156a): `#/creatives/art` is a desk, `#/creatives/writing/write/<doc>` a page */
+    creatives: function (a) {
+      a = KOS.creatives.place(a);
+      return [a.space].concat(a.page ? [a.page] : [], a.page && a.id ? [a.id] : []);
+    },
     /* Mind's own pages (roadmap 5.9): `#/mind/path`, `#/mind/journal`, `#/mind/positions`, `#/mind/daily`, `#/mind/bayes[/<case>]`, `#/mind/memory[/<lab>]` */
     mind: function (a) { return a && a.page ? [a.page].concat(a.id ? [a.id] : []) : null; },
     sims: function (a) { return typeof a === "string" && a ? [a] : null; },
@@ -119,7 +122,12 @@
     governor: function (p) { return p[0] || null; },
     code: function (p) { return p[0] ? { page: p[0], id: p[1] || null } : null; },
     japanese: function (p) { return p[0] ? { page: p[0], id: p[1] || null } : null; },
-    creatives: function (p) { return p[0] ? { page: p[0], id: p[1] || null } : null; },
+    /* an address from before the spaces (`#/creatives/write/<doc>`) carries no space: place() finds it */
+    creatives: function (p) {
+      /* by the slug alone: "write" is both a space's id and the Writing Desk's old address */
+      var sp = (KOS.crSpaces || []).filter(function (s) { return s.slug === p[0]; })[0];
+      return KOS.creatives.place(sp ? { space: sp.slug, page: p[1], id: p[2] } : { page: p[0], id: p[1] });
+    },
     mind: function (p) { return p[0] ? { page: p[0], id: p[1] || null } : null; },
     sims: function (p) { return p[0] || null; },
     money: function (p) { return p[0] === "merchant" && p[1] ? "merchant:" + p[1] : p[0] || null; },
@@ -161,7 +169,15 @@
     }
   };
 
+  /* Creatives' desk is a space's own page: every address of it is `#/creatives/<space>` */
+  function resolve(viewId, arg) {
+    viewId = moved(viewId);
+    if (viewId === "subject" && arg === "creatives" && KOS.crSpaces) { viewId = "creatives"; arg = null; }
+    return { viewId: viewId, arg: viewId === "creatives" && KOS.creatives ? KOS.creatives.place(arg) : arg };
+  }
   function routeFor(viewId, arg) {
+    var at = resolve(viewId, arg);
+    viewId = at.viewId; arg = at.arg;
     var enc = ENCODE[viewId];
     var parts = enc ? enc(arg) : null;
     return "#/" + [viewId].concat(parts || []).map(encodeURIComponent).join("/");
@@ -194,7 +210,7 @@
       if (!window.KOS_DATA || !window.KOS_DATA[sid]) return null;
     }
     if (viewId === "ref" && !arg) return null;      /* a ref without identity is not a page */
-    return { viewId: viewId, arg: arg };
+    return resolve(viewId, arg);
   }
 
   /* ---- history bookkeeping: each entry we make carries our own index;
@@ -236,7 +252,8 @@
 
   KOS.show = function (viewId, arg, opts) {
     opts = opts || {};
-    viewId = moved(viewId);
+    var at = resolve(viewId, arg);
+    viewId = at.viewId; arg = at.arg;
     /* SH-41: a view this build does not have is Home, as a typed URL is —
        never a blank page pushed into history */
     if (!KOS.views[viewId]) { viewId = "home"; arg = undefined; }
@@ -324,6 +341,8 @@
     suspend = false;
     if (shown === false) return false;
     lastRendered = route;
+    /* an address from before Creatives' spaces is written as the page's own */
+    if (r.viewId === "creatives" && location.hash !== route) replaceEntry(route, arg);
     updateArrows();
     return true;
   }
@@ -405,6 +424,7 @@
     replaceArg: function (viewId, arg) {
       var cur = KOS.currentNav && KOS.currentNav();
       if (!cur || cur.viewId !== viewId) return false;
+      if (viewId === "creatives") arg = KOS.creatives.place(Object.assign({ space: cur.arg && cur.arg.space }, arg));
       if (KOS.ui.setNavArg) KOS.ui.setNavArg(arg);
       var route = routeFor(viewId, arg);
       if (booted && !suspend) { replaceEntry(route, arg); lastRendered = route; }

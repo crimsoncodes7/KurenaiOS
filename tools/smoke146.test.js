@@ -85,7 +85,8 @@ step("B · a Practice Log piece opened from its address opens once", async () =>
   eq($$("[data-ui~='cr.dialog']").length, 1, "a redraw opens no second one");
   click($("[data-ui~='cr.dialog-close']")); await app.settle();
   eq($$("[data-ui~='cr.dialog']").length, 0, "closed");
-  eq(K.currentNav().arg, { page: "log" }, "the address dropped the id");
+  const at = K.currentNav().arg;
+  assert(at.page === "log" && !at.id, "the address dropped the id: " + JSON.stringify(at));
   K.rerender(); await app.settle(); await wait(10); await app.settle();
   eq($$("[data-ui~='cr.dialog']").length, 0, "and nothing opens it again");
 });

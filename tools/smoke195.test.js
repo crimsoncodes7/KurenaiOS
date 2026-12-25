@@ -101,7 +101,7 @@ step("B · MI-10 Mind's Daily 15, cards due and revisits are in the day", async 
 /* ---------------- C ---------------- */
 step("C · Creatives: the Daily Creative in the day, theory cards their own queue", async () => {
   const cr = K.today.build().spaces.find((s) => s.sid === "creatives");
-  assert(cr.daily === "Daily Creative" && /Creatives · the Daily Creative/.test(cr.title), "the Daily Creative: " + cr.title);
+  assert(cr.daily === "Daily Creative" && /^(Art|Graphic design|Writing) · the Daily Creative/.test(cr.title), "the Daily Creative: " + cr.title);
   assert(cr.review && cr.review.n === 1 && cr.review.label === "Creatives", "theory cards due: " + JSON.stringify(cr.review));
   await home();
   const rows = $$("[data-ui~='home.review-row']").map((n) => n.getAttribute("data-sid"));
@@ -174,7 +174,7 @@ step("E · JM-26 ja_overview and ja_lesson read Japanese", async () => {
 step("E · today_overview reads the spaces and Money; a pick may be a space", async () => {
   K.dayReview.enable(true);
   const t = await tool("today_overview");
-  eq(t.spaces.map((s) => s.space), ["Code", "Japanese", "Mind", "Creatives"], "every space");
+  assert(/^Code,Japanese,Mind,(Art|Graphic design|Writing)$/.test(t.spaces.map((s) => s.space).join()), "every space, Creatives by the one it is for: " + t.spaces.map((s) => s.space));
   const ja = t.spaces.find((s) => s.space === "Japanese");
   eq(ja.reviewsDue, 2, "Japanese reviews due");
   eq(t.spaces.find((s) => s.space === "Mind").revisitsDue, 1, "Mind's revisit");

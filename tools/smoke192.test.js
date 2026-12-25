@@ -217,14 +217,12 @@ step("C · CR-10: a Writing study saved with only its setup is refused", async (
   eq(Object.keys(K.store.state.creatives.works || {}).length, works0, "nothing saved");
 });
 
-step("C · CR-23, CR-33: the Tracks page labels its bar; Continue is the path's place", async () => {
-  K.show("creatives", { page: "tracks" }); await app.settle();
-  const cards = qa("[data-ui~='cr.track']");
-  assert(cards.length >= 4, "four tracks");
-  const edit = cards.find((c) => /Editing/i.test(c.getAttribute("aria-label")));
-  assert(edit && !edit.querySelector(".k-bar") && edit.querySelector("[data-ui~='cr.track-later']"), "an unreleased track: a chip, no empty bar");
-  const art = cards.find((c) => /Art/i.test(c.getAttribute("aria-label")));
-  assert(/% of checks/.test(art.textContent), "the bar says what it measures: " + art.querySelector(".k-card-head").textContent);
+step("C · CR-23, CR-33: a Path labels its stages and names what is later; Continue is the path's place", async () => {
+  K.show("creatives", { space: "art", page: "path" }); await app.settle();
+  const stages = qa("[data-ui~='cr.stage']"), later = q("[data-ui~='cr.later']");
+  assert(stages.length === 1 && /% of checks/.test(stages[0].textContent), "a stage says what it measures: " + stages.map((s) => s.textContent.slice(0, 60)));
+  assert(later && !later.querySelector(".k-bar") && !later.querySelector("button"), "what is not written is a plain list: no empty bar, nothing to press");
+  assert(!/Editing/.test(D.getElementById("app").textContent), "Editing has no content, so it has no surface");
   /* A1.1's pages read: the place is A1.1 */
   for (let i = 0; i < K.creatives.evidence("A1.1").pages; i++) K.creatives.markPage("A1.1", i);
   /* every A1.1 study saved and passed, no theory card rated: nextStudy moves on, the place stays */
@@ -235,7 +233,7 @@ step("C · CR-23, CR-33: the Tracks page labels its bar; Continue is the path's 
   K.store.save();
   const place = K.creatives.trackPlace("art"), ns = K.creatives.nextStudy("art");
   assert(place.lesson === "A1.1" && ns.lesson.id !== "A1.1", "the two reads differ here: " + place.lesson + " / " + ns.lesson.id);
-  K.show("subject", "creatives"); await app.settle();
+  K.show("creatives", { space: "art" }); await app.settle();
   const c = q("[data-ui~='cr.continue']");
   assert(place && c && c.textContent.indexOf(place.lesson) >= 0, "Continue names the path's place " + place.lesson + ": " + c.textContent);
   assert(/rate a theory card/.test(c.textContent), "and its next missing check: " + c.textContent);

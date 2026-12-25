@@ -304,8 +304,8 @@
     if (t === "code-tasks") return ["Today's Daily 20", function () { KOS.show("subject", "code"); }];
     if (t === "code-retrievals") return ["Retrieval", function () { KOS.show("code", { page: "retrieval" }); }];
     if (t === "code-capstone") return ["See capstones", function () { KOS.show("code", { page: "map" }); }];
-    if (t === "cr-drill-days") return ["Drills", function () { KOS.show("creatives", { page: "drills" }); }];
-    if (t === "cr-words") return ["Writing Desk", function () { KOS.show("creatives", { page: "write" }); }];
+    if (t === "cr-drill-days") return ["Drills", function () { KOS.show("creatives", { space: "design", page: "drills" }); }];
+    if (t === "cr-words") return ["Writing Desk", function () { KOS.show("creatives", { space: "writing", page: "write" }); }];
     if (t === "cr-studies" || t === "cr-projects") return ["Creatives", function () { KOS.show("subject", "creatives"); }];
     if (/^(ja|mind)-/.test(t)) return [KOS.subjects.name(g.domain), function () { KOS.show("subject", g.domain); }];
     if (t === "money-save") return ["Open pot", function () { KOS.show("money", "pots"); }];

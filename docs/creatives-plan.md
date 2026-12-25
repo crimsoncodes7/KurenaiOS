@@ -5,6 +5,12 @@ Roadmap 5.7 item 3, asked for on 20 October 2026 and planned on 22 October
 plan first, then Claude Design ([prompt 15](design-prompts.md)), then a
 platform release and one track at a time.
 
+**Three spaces (25 December 2026).** One desk for every track was too cramped,
+so Art, Graphic design and Writing are now separate spaces behind a switch,
+each with its own desk, colour, Path, days and pages (invariant 156a). Where
+this plan says "the desk" or "Tracks", read the space's own desk and its Path.
+Editing gets its space when it has lessons.
+
 **Revision 2 (22 October 2026)** follows your answers (§12) and approves
 decisions A–G with three adjustments.
 - **Beginner first.** You are starting from zero in all four tracks, and

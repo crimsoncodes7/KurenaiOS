@@ -413,7 +413,17 @@
         mins: mp.exam ? 5 : 15, done: doneM, go: function () { KOS.show("mind", { page: "daily" }); } });
     }
     if (s.sid === "creatives") {
-      var CR = KOS.creatives, cp = safe(function () { return CR.planDay(day); }, null), cn = safe(function () { return CR.cardsDue(); }, 0);
+      /* three spaces, one row a day (invariant 156a): the space you are in, or the next one begun
+         when it has nothing for today; its name, mark and hue are the space's */
+      var CR = KOS.creatives, planOf = function (tid) { return safe(function () { return CR.planDay(day, { space: tid }); }, null); };
+      var cur = safe(function () { return CR.currentTrack(); }, null), cp = planOf(cur);
+      if (!cp || cp.state !== "today") {
+        var alt = safe(function () { return CR.spaces(); }, []).filter(function (x) { return x.id !== cur && CR.started(x.id); })
+          .map(function (x) { return planOf(x.id); }).filter(function (x) { return x && x.state === "today"; })[0];
+        if (alt) cp = alt;
+      }
+      var csp = safe(function () { return CR.space(cp ? cp.space : cur); }, null), cn = safe(function () { return CR.cardsDue(); }, 0);
+      if (csp) { base.mark = csp.mark; base.hue = csp.hue; base.name = csp.name; }
       base.review = cn ? { n: cn, label: "Creatives", sub: "theory cards", go: function () { KOS.show("review", { tab: "due", run: "creatives:*" }); } } : null;
       if (!cp || cp.state !== "today") return Object.assign(base, { done: true });
       var made = safe(function () {
@@ -421,7 +431,7 @@
         return Object.keys(w).some(function (id) { return onDay(w[id] && w[id].at, day); });
       }, false) || ledgerToday("creatives", day);
       var what = cp.study ? cp.study.lesson + "·" + cp.study.study + " " + cp.study.t : cp.project ? cp.project.project.t : cp.cards + (cp.cards === 1 ? " card" : " cards");
-      return Object.assign(base, { daily: "Daily Creative", title: "Creatives · the Daily Creative", short: "Daily Creative",
+      return Object.assign(base, { daily: "Daily Creative", title: (csp ? csp.name : "Creatives") + " · the Daily Creative", short: "Daily Creative",
         why: what + (cp.total ? " · about " + cp.total + " min" : ""), mins: cp.total || null, done: made,
         go: function () {
           if (cp.study) {
@@ -429,8 +439,8 @@
             if (w0) KOS.show("creatives", { page: "check", id: w0.id });
             else if (KOS.crStartStudy && KOS.lazy.ready("content-creatives")) KOS.crStartStudy(cp.study.lesson, cp.study.study);
             /* Creatives' pages and its lessons' words load on first use */
-            else if (KOS.lazy) KOS.lazy.need(["page-creatives", "content-creatives"]).then(function () { KOS.crStartStudy(cp.study.lesson, cp.study.study); }, function () { KOS.show("creatives"); });
-            else KOS.show("creatives");
+            else if (KOS.lazy) KOS.lazy.need(["page-creatives", "content-creatives"]).then(function () { KOS.crStartStudy(cp.study.lesson, cp.study.study); }, function () { KOS.show("creatives", { space: cp.space }); });
+            else KOS.show("creatives", { space: cp.space });
           } else if (cp.project) KOS.show("creatives", { page: "project", id: safe(function () { return CR.lesson(cp.project.project.after).unit; }, null) });
           else KOS.show("due");
         } });

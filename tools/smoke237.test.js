@@ -359,7 +359,7 @@ step("B · CR-08 / CR-09 / CR-11 / CR-19 / CR-21 / CR-34 / CR-36: Writing drafts
     await new Promise((r) => setTimeout(r, 160));
     const docsAfterBlankNew = (await new Promise((r) => CR.files.all((e, rows) => r(rows || [])))).filter((x) => /^doc:/.test(x.id)).length;
     return {
-      reused: h1 === h2 && h1.indexOf("#/creatives/write/") === 0,
+      reused: h1 === h2 && h1.indexOf("#/creatives/writing/write/") === 0,
       worksAdded: worksAfter - worksBefore,
       hasSavedBadge: /Saved/.test(listText),
       hasDel,
@@ -378,7 +378,7 @@ step("B · CR-08 / CR-09 / CR-11 / CR-19 / CR-21 / CR-34 / CR-36: Writing drafts
     const root = document.querySelector("[data-ui~='cr.add']");
     const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
     const hasDrop = !!grid.querySelector("[data-ui~='cr.add-drop']");
-    const trackSel = root.querySelector("select[aria-label='Track']");
+    const trackSel = root.querySelector("select[aria-label='Space']");
     const hasTrack = !!trackSel;
     const hasBack = [...root.querySelectorAll("button")].some((b) => /Back to/i.test(b.textContent));
     const fileIn = grid.querySelector("input[type='file']");
@@ -833,7 +833,7 @@ step("F · Unknown Creatives, Money & Goals routes replace location.hash cleanly
   await setVP(chSample, 1440, 900, false);
 
   const cases = [
-    ["creatives", { page: "bogus" }, "#/creatives/tracks"],
+    ["creatives", { space: "art", page: "bogus" }, "#/creatives/art/path"],
     ["money", "bogus-tab", "#/money"],
     ["goals", "bogus-tab", "#/goals"]
   ];
@@ -866,8 +866,11 @@ step("Z · Boot JS <= 5,370,002 B, per-file boot deltas <= 0 B, smoke230 & smoke
   assert(bootBytes <= 5370002, `Boot JS ${bootBytes} B > 5,370,002 B cap`);
 
   const bootCaps = [
-    ["js/core/creatives.js", 35818],
-    ["js/modules/creatives.js", 64401],
+    /* raised on 25 December 2026 for the three spaces (invariant 156a): each one's own desk, days
+       and figures. The pages' file is no longer read at boot (page-creatives); its cap stays as a
+       size to notice */
+    ["js/core/creatives.js", 40000],
+    ["js/modules/creatives.js", 72500],
     ["js/core/goals.js", 66127]
   ];
   for (const [f, cap] of bootCaps) {

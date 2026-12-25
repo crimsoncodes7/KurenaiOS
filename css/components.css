@@ -68,6 +68,8 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-seg--grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--seg-grid-min), 1fr)); border-radius: var(--r-20); overflow: visible; }
 .k-seg--grid > .k-seg-item { justify-content: center; }
 .k-seg-item[aria-current="page"], .k-seg-item[aria-selected="true"], .k-seg-item[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: var(--weight-semibold); }
+/* the space a page belongs to, when the page's own pill is the lit one */
+.k-seg-item[data-state~="within"] { background: var(--s2); color: var(--text); font-weight: var(--weight-semibold); }
 .k-seg-mark { font-family: var(--font-kanji); color: var(--muted); }
 .k-seg-item[aria-current="page"] .k-seg-mark, .k-seg-item[aria-selected="true"] .k-seg-mark { color: inherit; }
 .k-seg-count { font: var(--weight-semibold) var(--fs-11) var(--font-mono); padding: 0 var(--sp-6); border-radius: var(--r-pill); background: var(--wash-crimson); color: var(--seg-count-ink); }

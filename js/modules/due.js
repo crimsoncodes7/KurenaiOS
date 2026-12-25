@@ -21,6 +21,8 @@
     /* the rapid drill's misses (roadmap 5.8 phase 5): those cards, due or not */
     if (run.indexOf("cards:") === 0) return listedCards(run.slice(6).split("|"));
     var cut = run.indexOf(":"), sid = run.slice(0, cut), ref = run.slice(cut + 1);
+    /* "creatives:@art": one of Creatives' spaces (invariant 156a) */
+    if (ref.charAt(0) === "@") return due.filter(function (c) { return c.sid === sid && KOS.creatives.trackOf(c.ref) === ref.slice(1); });
     return due.filter(function (c) { return c.sid === sid && (ref === "*" || c.ref === ref); });
   }
   /* Cram a scope (due first, then weakest, fresh, rest) up to CRAM_MIN */
@@ -64,6 +66,7 @@
     var leaf = KOS.hub && KOS.hub.BYREF[sid] && KOS.hub.BYREF[sid][ref];
     if (leaf) return leaf.title;
     if (ref === "*") return (KOS.subjects.meta(sid) || {}).name || sid;   /* a space's whole queue */
+    if (String(ref).charAt(0) === "@") return (KOS.creatives.space(ref.slice(1)) || {}).name || sid;
     return sid === KOS.srs.PERSONAL_SID ? (ref === "vn" ? "Visual novel quotes" : "Personal cards") : ref;
   }
 

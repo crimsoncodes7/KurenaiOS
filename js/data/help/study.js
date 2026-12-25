@@ -149,14 +149,16 @@
       pic: { id: "mind", view: "subject", arg: "mind", alt: "The Mind desk: the ladder of understanding, where to begin, the journal card and the units.",
         marks: [["[data-ui~='mind.rung-bars']", "From recalling to using an idea."], ["[data-ui~='mind.begin']", "Where to begin."], ["[data-ui~='mind.journal-card']", "Your private journal."]] } },
     { title: "Creatives", views: ["creatives"],
-      lead: "Art, design, editing and writing. You learn by making small pieces and checking each one yourself.",
+      lead: "Three spaces: Art, Graphic design and Writing. Each has its own desk, path and pages. You learn by making small pieces and checking each one yourself.",
       points: [
-        "“Drills” are short daily practice. “References” are pictures to draw from.",
+        "Switch between them at the top of the page. “A-levels” and “Study spaces” take you back.",
+        "Art has a “Sketchbook” to draw in and “References” to draw from. Graphic design has “Drills” and a “Toolkit” for colour, type and grids. Writing has a “Writing Desk” and “Prompts”.",
+        "The gear sets each space's own days and minutes.",
         "The “Practice Log” is private. Only what you promote goes in the “Portfolio”.",
         "Kurenai can say what worked and one thing to try, when you ask. Kurenai never makes the work for you."
       ],
       open: ["Open Creatives", "subject", "creatives"],
-      pic: { id: "creatives", view: "subject", arg: "creatives", alt: "The Creatives desk: the four tracks, where to begin, the portfolio and the units.",
-        marks: [["[data-ui~='cr.track-bars']", "The four tracks."], ["[data-ui~='cr.begin']", "Where to begin."], ["[data-ui~='cr.portfolio-side']", "Work you chose to keep."]] } }
+      pic: { id: "creatives", view: "creatives", arg: { space: "art" }, alt: "Art's desk: the switch between the three spaces, the path, where to begin and a reference to draw.",
+        marks: [["[data-ui~='cr.stage-bars']", "The path, stage by stage."], ["[data-ui~='cr.begin']", "Where to begin."], ["[data-ui~='cr.draw-today']", "Something to draw today."]] } }
   ] });
 })();
