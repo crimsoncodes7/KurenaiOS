@@ -35,8 +35,8 @@
       ] },
       { t: "Your colour app", blocks: [
         { p: "The sketchbook here has no colour picker, so this unit uses ibisPaint X on your iPad. It is free and shows ads. Setting it up takes about five minutes, once." },
-        { steps: ["Get ibisPaint X from the App Store. If it offers a membership, say no: nothing here needs one.", "Tap My Gallery, then the button for a new canvas, then Any Size. Make it 2400 wide and 1800 high.", "Choose a brush with a hard edge, such as Felt Tip Pen (Hard), and make it thick. Set its opacity to 100%.", "Tap the coloured square in the toolbar. You get a colour circle and sliders. The first three are hue (H), saturation (S) and brightness (B), each with its number.", "Near them is a code such as #3D7A99. Tap it to type a code of your own.", "To save a picture, tap the back arrow in the toolbar, then Save Image, and choose PNG. Then add it here."] },
-        { list: ["Menus move between versions. If a name is different, look for the same job.", "Another painting app is fine if it has H, S and B sliders, a code box, layers and an eyedropper.", "Turn off Night Shift and True Tone in the iPad's settings while you work. They tint the whole screen."] }
+        { steps: ["Get ibisPaint X from the App Store. If it offers a membership, say no: nothing here needs one.", "Tap My Gallery, then the button for a new canvas, then Any Size. Make it 2400 wide and 1800 high.", "Choose a brush with a hard edge, such as Felt Tip Pen (Hard), and make it thick. Set its opacity to 100%, so that no paper shows through.", "Tap the coloured square in the toolbar. You get a colour circle and sliders. The first three are hue (H), saturation (S) and brightness (B), each with its number.", "Near them is a code such as #3D7A99. Tap it to type a code of your own.", "To save a picture, tap the back arrow in the toolbar, then Save Image, and choose PNG. Then add it here."] },
+        { list: ["Menus move between versions. If a name is different, look for the same job.", "Another painting app is fine if it has H, S and B sliders, a code box, layers (clear sheets, one on top of another) and an eyedropper (it copies a colour from a picture).", "Turn off Night Shift and True Tone in the iPad's settings while you work. They tint the whole screen."] }
       ] },
       { t: "One slider at a time", blocks: [
         { p: "The sliders pull the three changes apart for you." },
@@ -48,8 +48,8 @@
       ] },
       { t: "The B slider is not the whole of value", blocks: [
         { p: "Two colours can have the same B and still look very different in value." },
-        { ex: { label: "Both at S 100 and B 100", text: "Yellow #FFD500 has the grey twin #D8D8D8\nBlue #0000FF has the grey twin #4C4C4C", note: "A grey twin is the grey that looks as light as the colour. The yellow's is nearly white. The blue's is a dark grey." } },
-        { p: "So when you turn the hue, some colours in the row will look lighter than others. When you raise S, a colour gets a little darker too. That's how these sliders work. It isn't your mistake." },
+        { ex: { label: "Both at S 100 and B 100", text: "Yellow #FFD500 has the grey twin #D8D8D8\nBlue #0000FF has the grey twin #4C4C4C", note: "A grey twin is the grey that looks as light as the colour. The yellow's is a pale grey. The blue's is a dark one." } },
+        { p: "So when you turn the hue, some colours in the row will look lighter than others. When you raise S, a colour gets darker too: blues, violets and reds a lot, yellows and greens only a little. That's how these sliders work. It isn't your mistake." },
         { list: ["To judge value, squint, as in Art 4.", "Or look at the picture in grey. In ibisPaint, open the tools, then Filter, then Grayscale. Look, then undo it.", "Need two hues at the same value? Turn H first, then move B until they match when you squint."] },
         { callout: { t: "Brown is a hue too?", body: "Most browns are dark oranges. Take #D98041, bring down only B, and you get #734422." } }
       ] },
@@ -59,7 +59,7 @@
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Three rows, one move each\". It passes this unit's check." },
-        { beginner: { text: "Three rows of five dabs, with the same blue in the middle of each.\nThe top row runs from green to violet. In the middle row, the two darkest blues are almost the same. In the bottom row, the last dab went darker as well as stronger.\nThe dabs are different sizes and the rows aren't straight.", note: "One dab moved in two directions and one step is too small. But you can say what each row does without being told: a pass for this unit.", art: "A5.1" } }
+        { beginner: { text: "Three rows of five dabs, with the same blue in the middle of each.\nThe top row runs from green to violet. In the middle row, the two darkest blues are almost the same. In the bottom row, the last dab turned toward violet as well as getting stronger.\nThe dabs are different sizes and the rows aren't straight.", note: "One dab moved in two directions and one step is too small. But you can say what each row does without being told: a pass for this unit.", art: "A5.1" } }
       ] },
       { t: "Quick reference", blocks: [
         { list: ["Hue: which colour. Value: how light or dark. Saturation: how strong.", "Something looks wrong? Ask which of the three it is.", "One slider at a time. Check that the other two numbers stayed.", "B at 100 and still too dark? Bring S down.", "Same B is not the same value: yellow looks light, blue looks dark.", "Judge value by squinting, not by the number.", "Dark orange is brown."] }
@@ -68,7 +68,7 @@
     flashcards: [
       ["What is a colour's hue?", "Which colour it is: its place on the colour circle, such as red, green or blue."],
       ["What is saturation?", "How strong a colour is, from plain grey to as strong as it goes."],
-      ["What is the value of a colour?", "How light or dark it looks."],
+      ["How can you check that two different hues have the same value?", "Squint at them, or look at them in grey: neither should look lighter than the other."],
       ["A yellow and a blue have the same B number. Which looks lighter?", "The yellow. The same B is not the same value."],
       ["B is already at 100 and you want a paler colour. Which slider do you move?", "S, down."],
       ["Why use a slider instead of dragging in the coloured box of a colour picker?", "Dragging in the box changes saturation and brightness together. A slider changes one."],
@@ -98,6 +98,7 @@
       ] },
       { t: "Step by step", blocks: [
         { steps: ["A box in line, with the lamp at the upper left", "The lit sides and the table in their own colours", "The dark side: darker, the hue turned a little", "The cast shadow: the table's colour, made darker"], art: "A5.2" },
+        { p: "In Art 4 the top of the box was a step lighter than the left side. Here both lit sides share one colour, so that you can put all your attention on the shadows." },
         { callout: { t: "Whose colour is the cast shadow?", body: "It lies on the table, so it is the TABLE in less light. Start from the table's colour, never from the box's." } }
       ] },
       { t: "Where a shadow's colour comes from", blocks: [
@@ -122,7 +123,7 @@
       ] },
       { t: "Material for the studies", blocks: [
         { ex: { label: "A5.2·a · Four things, four shadows", text: "It is a clear day. The main light is the sun, and the leftover light is the blue sky.\n\nDone for you: orange scarf, light #E68D40, shadow #8A3F27\n1. Red apple: light #D14C43\n2. Green leaf: light #75A851\n3. White shirt: light #F2F0EB\n4. Yellow raincoat: light #EBC73B\n\nFor each one:\nType the light code and paint a block about as wide as three fingers.\nOpen the Color window. Bring B down first, then turn H a little. The shirt needs some S too.\nPaint the shadow block touching the light one, on its right.\nSquint. If the two join, take B lower. If it looks like another thing, turn H back.", note: "Paint the finished scarf at the top first, and keep comparing with it. The raincoat is the hard one." } },
-        { ex: { label: "A5.2·b · A box and its table", text: "The lamp is at the upper left. A blue evening window gives the leftover light.\nBox, lit sides: #D96B4A\nTable, in the light: #D9BA8D\n\n1. With a thin dark brush, draw a box as in Art 2, turned so you see its top, its left side and its right side. Make it about a third of the page wide.\n2. Draw the edge of the cast shadow flat on the table: from the bottom of the right side, out to the right, about as long as the box is tall.\n3. Open the Layer window, tap + for a new layer, and drag it below the line layer. Paint on that one.\n4. Paint the top and the left side in the box colour. Paint a patch of table round the box in the table colour, but leave the cast shadow empty.\n5. Mix the right side from the BOX colour. Mix the cast shadow from the TABLE colour.\n6. Squint, and adjust those two only.", note: "Painting on the wrong layer is the usual slip. If your lines disappear under the paint, undo and check which layer is chosen." } }
+        { ex: { label: "A5.2·b · A box and its table", text: "The lamp is at the upper left. A blue evening window gives the leftover light.\nBox, lit sides: #D96B4A\nTable, in the light: #D9BA8D\n\n1. With a thin dark brush, draw a box as in Art 2, turned so you see its top, its left side and its right side. Make it about a third of the page wide.\n2. Draw the outline of the cast shadow flat on the table, the same kind of shape as in Art 4. Go from the bottom front corner out to the right, about as far as the box is tall. Then draw an edge that runs the same way as the bottom of the right side. Then go back to the left, until the line disappears behind the box.\n3. Open the Layer window, tap + for a new layer, and drag it below the line layer. A layer is like a clear sheet: paint on a lower sheet can't cover the lines on a higher one. Paint on the lower one.\n4. Paint the top and the left side in the box colour, the same for both. Paint a patch of table round the box in the table colour, but leave the cast shadow empty.\n5. Mix the right side from the BOX colour. Mix the cast shadow from the TABLE colour.\n6. Squint, and adjust those two only.", note: "Painting on the wrong layer is the usual slip. If your lines disappear under the paint, undo and check which layer is chosen." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"A box and its table\". It passes this unit's check." },
@@ -160,7 +161,7 @@
       { t: "A few colours, in the right amounts", blocks: [
         { p: "A frame from an anime has thousands of colours in it. What stays with you is a few of them, and how much there was of each." },
         { list: ["Main: the colour that covers the most. It sets the mood.", "Support: one or two colours that sit beside it and give it shape.", "Accent: a little of something clearly different. Your eye goes there."] },
-        { ex: { label: "An evening harbour, in four colours", text: "Main #35507A, the sky and the water: about two thirds\nSupport #1E3038, the hills and the near bank: about a quarter\nSupport #C48F98, a pink band low in the sky: a narrow strip\nAccent #F2A63C, one lit window: a speck", note: "Read the amounts as well as the colours. The orange works because there is so little of it." } },
+        { ex: { label: "An evening harbour, in four colours", text: "Main #35507A, the sky and the water: about two thirds\nSupport #1E3038, the hills, and the near bank with its one small house: about a quarter\nSupport #C48F98, a pink band low in the sky: a narrow strip\nAccent #F2A63C, the lit window of the house: a speck", note: "Read the amounts as well as the colours. The orange works because there is so little of it." } },
         { p: "The amounts are half of the palette. Swap two of them, so that the orange fills the sky and the water and the blue is one small window. Same four colours, completely different picture." },
         { callout: { t: "This lesson's skill", body: "A small palette: one main colour, some support and a little accent." } }
       ] },
@@ -191,7 +192,7 @@
         { h: "A frame of your own" },
         { list: ["Use a screenshot from a game or visual novel you own, a cover, or a photo of yours. Some video apps give a black screenshot, so pick something else if that happens.", "In ibisPaint, open the View menu at the top and turn on Reference Window. Tap Reference Mode, then Import Reference, and choose your picture. It floats beside your page.", "To pick a colour, hold a finger on the picture. If that doesn't work for you, import the picture on a layer of its own, use the Eyedropper tool, and hide that layer before you save.", "The frame is for private study. Keep it out of the page you save here, so that everything on that page is yours."] },
         { ex: { label: "A5.3·a · Four colours from one frame", text: "1. Squint at the frame. Decide on one main colour, two support colours and one accent.\n2. Without picking, mix your guess for each. Paint them as four dabs in a row.\n3. Now pick the real four from the frame. Paint each one under its guess.\n4. Below, paint a long bar from the picked colours: main, support, support, accent. Make each block as wide as its share of the frame.", note: "Rough blocks from a thick brush are fine. Keep the page: the next study uses it." } },
-        { ex: { label: "A5.3·b · Same four, new picture", text: "Use your four colours from study a (find them in Color History) for this scene in flat shapes, from top to bottom:\nSky: the top third of the page, and a bit more\nA thin band of glow along the bottom of the sky\nLow hills\nWater: about a quarter of the page\nThe near bank, with one small house on it\nOne window in the house\n\nSix shapes and four colours, so some of them share. Two shapes that touch need different colours.\nPaint a very small version first, no bigger than a matchbox, then a large one. No lines and no detail.", note: "Your colours needn't make sense as a real sky or real water. Start by asking which shapes your main colour covers." } }
+        { ex: { label: "A5.3·b · Same four, new picture", text: "Use your four colours from study a (find them in Color History) for this room, in flat shapes:\nWall: the top two thirds of the page\nFloor: the bottom third\nWindow: in the wall, on the left, about a quarter of the page wide\nStrip of light: thin, lying on the floor below the window\nTable: one plain block on the right. It stands on the floor, and its top is about halfway up the page\nCup: small, on the table, with the wall behind it\n\nSix shapes and four colours, so some of them share. Two shapes that touch and share a colour become one shape. Only let that happen if the picture still reads.\nPaint a very small version first, no bigger than a matchbox, then a large one. No lines and no detail.", note: "Your colours needn't make sense as a real room. Start by asking which shapes your main colour covers. Then look for a small one for the accent." } }
       ] },
       { t: "Expected beginner output", blocks: [
         { p: "A usual first go at \"Four colours from one frame\". It passes this unit's check." },
@@ -217,14 +218,14 @@
       { id: "a", t: "Four colours from one frame", min: 16, tool: "outside",
         give: "A frame, cover or photo of your own, and the layout of the page, on the notes page \"Material for the studies\"", vary: "WHICH four colours, and how wide each one is, in ibisPaint X (free). Save the page without the frame and add it here" },
       { id: "b", t: "Same four, new picture", min: 18, tool: "outside",
-        give: "Your four colours from study a, and a simple scene in six flat shapes, on the notes page \"Material for the studies\"", vary: "WHERE each colour goes, in ibisPaint X (free), so that the main colour still covers most and the accent stays small. Save it as a picture and add it here" }
+        give: "Your four colours from study a, and a simple room in six flat shapes, on the notes page \"Material for the studies\"", vary: "WHERE each colour goes, in ibisPaint X (free), so that the main colour still covers most and the accent stays small. Save it as a picture and add it here" }
     ],
     check: { skill: "One main colour, some support, a little accent", rows: ["Does one colour clearly cover the most?", "Is the accent small, and clearly different from the rest?"],
       good: "Your amounts will be rough, and two of the colours may be nearly the same. That is fine. Pass if anyone could point to the main colour and the accent. Ignore how the shapes are drawn, and whether the picture is well arranged.",
       ignore: IGNORE } });
 
   CR.unit("A5", { project: { t: "One scene, two times of day", after: "A5.3",
-    brief: "One simple scene, painted twice in flat colour: midday, and an evening or a night. The drawing stays exactly the same. Only the light changes, so every colour changes with it. A small three-value scene from Art 4 is a good start, or use the harbour shapes from A5.3. Work in ibisPaint X (free).",
+    brief: "One simple scene, painted twice in flat colour: midday, and an evening or a night. The drawing stays exactly the same. Only the light changes, so every colour changes with it. A small three-value scene from Art 4 is a good start, or use the harbour on the first page of A5.3, with a night instead of its evening: sky, a band of glow, hills, water, a near bank with a house, one window. Work in ibisPaint X (free).",
     milestones: ["The scene in five to seven flat shapes, in three greys: light, middle and dark", "Two small palettes for it, one for each time of day: a main colour, support and an accent, painted in their amounts", "The midday version in flat colour. One thing in it has a light side and a shadow side that belong together", "The second time of day, painted on a copy of the same shapes. Save the two side by side in one picture"] } });
 
   CR.spine();
