@@ -17,6 +17,12 @@
     return el("img", { class: cls || "k-cr-art", src: "assets/creatives/img/" + id + ".webp", alt: alt || "", loading: "lazy", decoding: "async" });
   }
   KOS.crArt = art;
+  /* a lesson's picture that is written into the manifest and not made yet: its place, saying so
+     (as Japanese does, .k-ja-art-wait), never a stand-in drawing */
+  KOS.crArtWait = function (label, cls) {
+    return el("span", { class: (cls || "k-cr-art") + " k-cr-art-wait", "data-ui": "cr.art-wait", role: "img", "aria-label": "Picture to come: " + label },
+      [el("small", { "aria-hidden": "true", text: "Picture to come" })]);
+  };
   function spotEmpty(id, o) {
     var pic = art(id, "", "k-cr-spot"), node = KOS.ui.emptyState(Object.assign({}, o, pic ? { mark: null } : {}));
     if (pic) node.insertBefore(pic, node.firstChild);

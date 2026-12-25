@@ -438,6 +438,15 @@ step("N · Art units 1–3: the sketchbook, Momentum, and pictures that match th
   if (has([1, 2, 3, 4].map((n) => "cr.step.A1.2." + n))) assert(doc.querySelectorAll('[data-ui~="cr.steps"] img').length === 4, "A1.2's four step pictures draw");
   K.show("ref", { subject: SID, ref: "A2.1" }); await app.settle();
   if (!has([1, 2, 3, 4].map((n) => "cr.step.A2.1." + n))) assert(doc.querySelectorAll('[data-ui~="cr.steps"] img').length === 0, "a step list with a picture missing draws none");
+  /* one picture out: all four keep their places, named by their steps, and none is half drawn */
+  const ART = app.window.KOS_CR.ART, artWas = ART.slice();
+  ART.splice(ART.indexOf("cr.step.A1.2.3"), 1); ART.splice(ART.indexOf("cr.beginner.A1.2"), 1);
+  K.show("ref", { subject: SID, ref: "A1.2" }); await app.settle();
+  const waits = [].slice.call(doc.querySelectorAll('[data-ui~="cr.steps"] [data-ui~="cr.art-wait"]')), stepsOf = CR.content("A1.2").pages[1].blocks.filter((b) => b.steps)[0].steps;
+  assert(waits.length === 4 && !doc.querySelector('[data-ui~="cr.steps"] img'), "a picture still to come keeps the four places: " + waits.length);
+  assert(waits.every((w, i) => w.getAttribute("aria-label") === "Picture to come: " + stepsOf[i]), "each place says what it will show");
+  assert(K.crBeginner({ text: "x", note: "y", art: "A1.2" }).querySelector('[data-ui~="cr.art-wait"]'), "so does the beginner page");
+  ART.splice(0, ART.length, ...artWas);
   ui.page = page0;
   /* the sketchbook: a study opens it; drawing nothing writes nothing */
   const before = JSON.stringify(K.store.state.creatives);

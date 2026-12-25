@@ -480,10 +480,14 @@ Read this file before editing or testing anything in its domain.
     by `KOS.crArt` only once imported into `assets/creatives/img/` and
     listed in `KOS_CR.ART` (smoke108 M); a step list draws its pictures
     all four or none, and each caption is its manifest caption word for
-    word (smoke108 N). Writing's and Design's examples are words and type
+    word (smoke108 N); until all four are in, each step and the beginner
+    page keep their picture's place (`KOS.crArtWait`, "Picture to come",
+    named by the step), and the sketchbook gives the steps in words. Writing's and Design's examples are words and type
     and stay live. THE SKETCHBOOK draws an Art study on the ink engine
     (its ink in `kurenai-os-ink` under `sketch:`); Save keeps the page as
-    a picture in `kurenai-os-creatives`. MOMENTUM, offered by a study's
+    a picture in `kurenai-os-creatives`. A shading study (`light`) is dark ink on
+    light paper in every theme, as its saved picture is: on dark paper a
+    mark would lighten. MOMENTUM, offered by a study's
     `momentum`, is per device (`ui.creatives.momentum`) and chosen before
     the first stroke: the desk's undo does nothing (`desk({noUndo})`), the
     bar has no undo, redo or eraser, and the work is marked `momentum`. THE JOINS read, never write: Goals' Creatives domain

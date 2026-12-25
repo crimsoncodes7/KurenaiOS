@@ -33,15 +33,15 @@
     return fig;
   }
 
-  /* the lesson's step pictures as a small strip to look at while drawing (only when all are in) */
+  /* the lesson's steps to look at while drawing: with their pictures when all are in, else in words */
   function stepStrip(L) {
     var c = CR().content(L.id), block = null;
     (c && c.pages || []).forEach(function (pg) { pg.blocks.forEach(function (b) { if (b.steps && b.art && !block) block = b; }); });
     if (!block || !KOS.crArt) return null;
     var pics = block.steps.map(function (t, i) { return KOS.crArt("cr.step." + block.art + "." + (i + 1), "Step " + (i + 1) + ": " + t, "k-crs-step"); });
-    if (!pics.every(Boolean)) return null;
+    if (!pics.every(Boolean)) pics = pics.map(function () { return null; });
     return el("ol", { class: "k-crs-steps", "data-ui": "cr.sketch-steps", "aria-label": "The lesson's steps" }, pics.map(function (img, i) {
-      return el("li", {}, [img, el("small", { text: (i + 1) + " · " + block.steps[i] })]);
+      return el("li", {}, [img, el("small", { text: (i + 1) + " · " + block.steps[i] })].filter(Boolean));
     }));
   }
 
@@ -51,7 +51,9 @@
     if (!s || s.tool !== "sketch") { main.appendChild(KOS.ui.emptyState({ mark: "絵", title: "No sketch study here", body: "A sketch study opens from its lesson's Micro-studies tab." })); return; }
     var ui = CR().ui ? (KOS.store.state.ui.creatives || {}) : {};
     var momentum = !!(s.momentum && ui.momentum);
-    var stage = el("div", { class: "k-crs-stage", "data-ui": "cr.sketch" });
+    /* a shading study (`light`) is always dark ink on light paper: on a dark theme's paper every
+       mark would make the page LIGHTER, the opposite of a pencil and of the picture that is saved */
+    var stage = el("div", { class: "k-crs-stage", "data-ui": "cr.sketch", "data-theme": s.light ? "atelier-dawn" : null });
     var pad = null, saved = false, item = "sketch:" + lid + "." + sid;
     var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.sketch-save", text: "Save to Practice Log", disabled: "" });
     var momBox = null;

@@ -95,7 +95,7 @@
     opts = opts || {};
     return el(opts.card ? "section" : "figure", { class: opts.card ? "k-card k-cr-beginner" : "k-cr-beginner", "data-ui": "cr.beginner", "aria-label": opts.card ? "Expected beginner output" : null }, [
       el("div", { class: "k-cr-beginner-h" }, [el("span", { class: "k-kicker", text: "Expected beginner output" }), opts.chip === false ? null : el("span", { class: "k-chip", text: "A rough first pass, on purpose" })].filter(Boolean)),
-      bg.art ? KOS.crArt("cr.beginner." + bg.art, "A beginner's attempt: " + bg.text.split("\n")[0]) : null,
+      bg.art ? KOS.crArt("cr.beginner." + bg.art, "A beginner's attempt: " + bg.text.split("\n")[0]) || KOS.crArtWait("a beginner's attempt") : null,
       el("blockquote", { class: "k-cr-beginner-text" }, bg.text.split("\n").map(function (p) { return el("p", { text: p }); })),
       el(opts.card ? "p" : "figcaption", { class: "k-cr-beginner-note", text: bg.note })
     ].filter(Boolean));
@@ -165,8 +165,10 @@
       if (b.steps) {
         /* a step list may name its pictures (art: "A1.1" → cr.step.A1.1.<n>); each draws once imported */
         var pics = b.steps.map(function (_, i) { return b.art ? KOS.crArt("cr.step." + b.art + "." + (i + 1), "Step " + (i + 1) + ": " + b.steps[i]) : null; });
-        /* all four or none, so a lesson whose pictures are still being redone never shows a half grid */
-        var all = pics.length > 0 && pics.every(Boolean);
+        /* all four or none, so a lesson whose pictures are still being made never shows a half set:
+           until then each step keeps its picture's place */
+        if (b.art && !pics.every(Boolean)) pics = b.steps.map(function (x) { return KOS.crArtWait(x); });
+        var all = !!b.art;
         return el("ol", { class: "k-cr-steps", "data-ui": "cr.steps", "data-art": all ? "on" : null }, b.steps.map(function (x, i) {
           return el("li", {}, [all ? pics[i] : null, el("span", { class: "k-cr-step-n k-mono", "aria-hidden": "true", text: String(i + 1) }), el("span", { text: x })].filter(Boolean));
         }));
