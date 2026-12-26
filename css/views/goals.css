@@ -176,7 +176,10 @@
 .k-gl-key[data-k="line"] { border-block-start: var(--ring-1-5) dashed var(--text-2); }
 .k-gl-hist { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-8); align-items: end; min-block-size: var(--gl-hist-h); margin: 0 0 var(--sp-10); padding: 0; list-style: none; }
 .k-gl-hist::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: calc(var(--sp-40) + var(--gl-bar-max) * var(--target, 0.7)); border-block-start: var(--hairline) dashed var(--text-2); }
-.k-gl-histbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-4); border-radius: var(--r-8); }
+.k-gl-hist > li { display: flex; min-inline-size: 0; block-size: 100%; }
+.k-gl-histbar { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-4); min-inline-size: 0; padding: 0; border: 0; border-radius: var(--r-8); background: none; color: inherit; font: inherit; }
+.k-gl-histbar:hover { background: color-mix(in oklch, var(--s2) 50%, transparent); }
+.k-gl-histbar[aria-pressed="true"] { background: var(--s2); }
 .k-gl-histbar:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
 .k-gl-histbar > i { display: block; inline-size: 100%; block-size: calc(var(--gl-bar-max) * var(--h, 0)); min-block-size: var(--sp-2); border-radius: var(--sp-7) var(--sp-7) var(--sp-4) var(--sp-4); }
 .k-gl-histbar > b { font-size: var(--fs-11); font-weight: var(--weight-bold); }
@@ -189,6 +192,13 @@
 .k-gl-histbar[data-state="open"] > i { background: linear-gradient(180deg, var(--crimson), var(--crimson-lo)); }
 .k-gl-link[data-state="dead"] .k-tile { opacity: 0.5; }
 .k-gl-link[data-state="dead"] .k-gl-linktitle { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+
+/* ---------- what counted: the records behind the figure ---------- */
+.k-gl-records { margin: 0; padding: 0; list-style: none; }
+.k-gl-records .k-gl-titlelink { display: block; max-inline-size: 100%; overflow-wrap: anywhere; }
+.k-gl-recval { flex: 0 0 auto; margin-inline-start: auto; font-variant-numeric: tabular-nums; text-align: end; }
+.k-gl-recfoot { display: flex; padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
+.k-gl-recfoot + p, .k-gl-records + p { margin: var(--sp-10) 0 0; }
 
 /* ---------- the new-goal dialog (27k) ---------- */
 .k-dialog.k-gl-dialog { inline-size: min(var(--gl-dialog-w), 100%); }

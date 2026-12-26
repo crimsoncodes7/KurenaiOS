@@ -994,23 +994,35 @@
   }
 
   /* ---------------- Goals (plan §10.6; registered when routines are on) ---------------- */
+  /* a routine's kept days in a range, and the days of the run going now
+     (as many as streak() counts, back from today) */
+  function keptDays(r, from, to) {
+    return history(r.id, from, to).filter(function (x) { return kept(x.state); })
+      .map(function (x) { return { date: x.day, min: x.state === "min", name: r.name, go: { view: "routines", arg: { routine: r.id } } }; });
+  }
+  function runOf(r) {
+    var n = streak(r.id), days = [];
+    for (var d = routineDay(), guard = 0; days.length < n && guard < 3700; guard++, d = addDays(d, -1)) days = days.concat(keptDays(r, d, d));
+    return { days: days, meta: r.name };
+  }
   function registerGoals() {
     var G = KOS.goals;
     if (!G || !G.register || G.typeDef("routine-days").id === "routine-days") return;
     function named(g) { return resolve((g.params || {}).routine || (g.params || {}).habit); }
+    /* both read a list of kept days, so the figure and "What counted" are
+       one read; a removed or unlinked routine measures nothing */
+    function days(g, read, done) {
+      var r = named(g);
+      if (!r) { done(null, { meta: (g.params || {}).routine ? "The linked routine was removed" : "No routine linked" }); return; }
+      done(read(r).map(function (x) { return { x: x, v: 1 }; }), { meta: r.name });
+    }
+    function row(x) { return { title: x.name, sub: x.min ? "At its minimum" : "", date: x.date, go: x.go }; }
     G.register({ id: "routine-days", domain: "productivity", label: "Keep a routine on N days", icon: "習", unit: "days",
-      repeat: true,
-      measure: function (g, ctx, cb) {
-        var r = named(g);
-        if (!r) { cb({ current: null, meta: (g.params || {}).routine ? "The linked routine was removed" : "No routine linked" }); return; }
-        cb({ current: summary(r.id, ctx.from, ctx.to).kept, unit: "days", meta: r.name });
-      } });
+      repeat: true, row: row,
+      pick: function (g, ctx, done) { days(g, function (r) { return keptDays(r, ctx.from, ctx.to); }, done); } });
     G.register({ id: "routine-streak", domain: "productivity", label: "A routine's streak", icon: "続", unit: "days",
-      measure: function (g, ctx, cb) {
-        var r = named(g);
-        if (!r) { cb({ current: null, meta: (g.params || {}).routine ? "The linked routine was removed" : "No routine linked" }); return; }
-        cb({ current: streak(r.id), unit: "days", meta: r.name });
-      } });
+      row: row, note: "The days of the run that is going now.",
+      pick: function (g, ctx, done) { days(g, function (r) { return runOf(r).days; }, done); } });
   }
 
   /* ---------------- the Assistant's tools (plan §10.8; registered when on) ---------------- */
@@ -1122,7 +1134,7 @@
     dayStart: dayStart, routineDay: routineDay, scheduledOn: scheduledOn, windowOn: windowOn,
     entry: entry, verdict: verdict, stateOn: stateOn, canTick: canTick,
     tick: tick, tickAll: tickAll, answerNo: answerNo, setMins: setMins, setRest: setRest, restAllowed: restAllowed,
-    streak: streak, best: best, history: history, summary: summary, today: today, lastNight: lastNight,
+    streak: streak, runOf: runOf, best: best, history: history, summary: summary, today: today, lastNight: lastNight,
     notice: notice, forecast: forecast, checkAlerts: checkAlerts, compact: compact,
     migrate: migrate, migrated: migrated, habitsView: habitsView, resolve: resolve, stepsFor: stepsFor
   };

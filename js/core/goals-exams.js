@@ -35,7 +35,10 @@
   }
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function pretty(iso) { var p = String(iso).split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return DOW[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
-  function gone(cb) { cb({ current: null, meta: "Link an exam to measure this" }); }
+  var NO_EXAM = "Link an exam to measure this";
+  function gone(cb) { cb({ current: null, meta: NO_EXAM }); }
+  function none(done) { done(null, { meta: NO_EXAM }); }
+  function ones(list) { return list.map(function (x) { return { x: x, v: 1 }; }); }
   function pct(e) { return KOS.tracker && KOS.tracker.pct ? KOS.tracker.pct(e) : null; }
 
   /* the % a grade needs on this paper: the highest cut among the series
@@ -55,14 +58,23 @@
     if (rc.thin) return { value: null, meta: rc.why + " " + rc.sub };
     return { value: Math.round(100 * rc.value), meta: rc.today ? "Recall today" : "Projected to the morning of the exam" };
   }
+  /* the leaves of the scope that count: {keys, n, of} */
   function scopeCount(a, basis) {
-    var ls = E().leaves(a), n = 0;
-    ls.forEach(function (k) {
+    var ls = E().leaves(a), keys = ls.filter(function (k) {
       var p = KOS.spec.parse(k);
-      if (!p) return;
-      if (basis === "covered" ? E().leafCovered(k) : KOS.rag && KOS.rag.effective(p.subject, p.ref).band === "g") n++;
+      return !!p && !!(basis === "covered" ? E().leafCovered(k) : KOS.rag && KOS.rag.effective(p.subject, p.ref).band === "g");
     });
-    return { n: n, of: ls.length };
+    return { keys: keys, n: keys.length, of: ls.length };
+  }
+  /* a marked paper of the exam, as a row of "What counted" */
+  function paperRow(e, more) {
+    return Object.assign({ title: e.topic || e.paper || "Paper", sub: e.marks != null && e.max ? e.marks + " of " + e.max + " marks" : "", tone: e.subject, date: e.date, at: e.id,
+      go: { view: "exams", arg: { attempt: e.uid } } }, more || {});
+  }
+  /* what a grade goal can read: the marked attempts, the timed papers, the result */
+  function marked(a) {
+    var atts = E().attemptsFor(a).filter(function (e) { return pct(e) != null; });
+    return { timed: atts.filter(function (e) { return e.timed && e.role !== "result"; }), res: atts.filter(function (e) { return e.role === "result"; }).pop() || null };
   }
 
   /* judged on the date: met when it holds on the deadline (recall is a
@@ -88,7 +100,7 @@
     measure: function (g, ctx, cb) {
       var a = examOf(g);
       if (!a) { gone(cb); return; }
-      var atts = E().attemptsFor(a).filter(function (e) { return pct(e) != null; });
+      var got = marked(a);
       var target = g.target, cutMeta = "";
       if (g.params.grade) {
         var cut = gradeCut(a, g.params.grade);
@@ -97,15 +109,25 @@
       }
       if (g.params.basis === "best") {
         var best = null;
-        atts.forEach(function (e) { if (e.timed && e.role !== "result" && (best == null || pct(e) > best)) best = pct(e); });
+        got.timed.forEach(function (e) { if (best == null || pct(e) > best) best = pct(e); });
         cb({ current: best, target: target, unit: "%", meta: (best == null ? "No timed paper yet" : "Best timed paper") + cutMeta });
         return;
       }
-      var res = atts.filter(function (e) { return e.role === "result"; }).pop();
+      var res = got.res;
       var resPct = res ? pct(res) : a.result && a.result.marks != null && a.result.max ? Math.round(100 * a.result.marks / a.result.max) : null;
-      var practice = atts.filter(function (e) { return e.timed && e.role !== "result"; }).pop();
+      var practice = got.timed[got.timed.length - 1];
       cb({ current: resPct, target: target, unit: "%",
         meta: (resPct != null ? "Your result" : "Measured once the result is logged" + (practice ? "; last timed paper " + pct(practice) + "%" : "")) + cutMeta });
+    },
+    list: function (g, ctx, cb, m) {
+      var a = examOf(g), got = marked(a);
+      if (g.params.basis === "best") {
+        cb({ rows: got.timed.map(function (e) { return paperRow(e, { value: pct(e), best: pct(e) === m.current }); }), note: got.timed.length > 1 ? "The best timed paper is the figure." : "" });
+        return;
+      }
+      if (got.res) cb({ rows: [paperRow(got.res, { sub: "Your result", value: pct(got.res) })], note: "" });
+      else if (m.current != null) cb({ rows: [{ title: a.title, sub: "Your result", date: a.date, value: m.current, tone: a.subject, go: { view: "exams", arg: a.id } }], note: "" });
+      else cb({ note: "Nothing counts until the result is logged." });
     } });
 
   G.register({ id: "exam_recall", domain: "study", label: "Projected recall", icon: "憶", unit: "%", exam: true, fromBase: true,
@@ -120,45 +142,54 @@
       if (!a) { gone(cb); return; }
       var r = recallNow(a);
       cb({ current: r.value, unit: "%", meta: r.meta });
+    },
+    list: function (g, ctx, cb, m) {
+      cb({ note: m.current == null ? m.meta : "Worked out from every rated card in the exam's scope, so no single record makes it." +
+        (typeof g.params.baseline === "number" ? " It was " + g.params.baseline + "% when counting began." : "") });
     } });
 
   G.register({ id: "exam_topics_green", domain: "study", label: "Topics green or covered", icon: "緑", unit: "topics", exam: true, fromBase: true,
     fields: { exam: true }, deadlineOf: deadlineOf,
     blurb: "Of the leaves in the exam's scope", tiers: ["real_exam", "mock", "topic_test"],
     onCreate: function (g) { var a = examOf(g); g.params.baseline = a ? scopeCount(a, g.params.basis).n : 0; },
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var a = examOf(g);
-      if (!a) { gone(cb); return; }
+      if (!a) { none(done); return; }
       var c = scopeCount(a, g.params.basis);
-      if (!c.of) { cb({ current: null, meta: "The scope has no topics yet" }); return; }
-      cb({ current: c.n, target: g.params.all ? c.of : Math.min(g.target, c.of), unit: "topics",
+      if (!c.of) { done(null, { meta: "The scope has no topics yet" }); return; }
+      done(ones(c.keys), { target: g.params.all ? c.of : Math.min(g.target, c.of), unit: "topics",
         meta: "of the " + c.of + " leaves in scope " + (g.params.basis === "covered" ? "covered" : "green") });
+    },
+    row: function (k) { var p = KOS.spec.parse(k); return { title: KOS.spec.label(p.subject, p.ref), sub: "", tone: p.subject, go: { view: "ref", arg: { subject: p.subject, ref: p.ref } } }; },
+    note: function (g) {
+      var b = g.params.baseline || 0;
+      return (g.params.basis === "covered" ? "Every covered topic in the scope counts" : "Every green topic in the scope counts") + (b ? ", with the " + b + " there when counting began." : ".");
     } });
 
   G.register({ id: "exam_papers_done", domain: "study", label: "Papers done", icon: "紙", unit: "papers", exam: true,
     fields: { exam: true }, deadlineOf: deadlineOf,
     blurb: "Marked timed papers before the date", tiers: ["real_exam", "mock"],
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var a = examOf(g);
-      if (!a) { gone(cb); return; }
-      var n = E().attemptsFor(a).filter(function (e) {
+      if (!a) { none(done); return; }
+      done(ones(E().attemptsFor(a).filter(function (e) {
         return e.timed && e.marks != null && e.role !== "result" && e.date >= ctx.from && e.date <= ctx.to;
-      }).length;
-      cb({ current: n, unit: "papers" });
-    } });
+      })));
+    }, row: function (e) { return paperRow(e); } });
 
   G.register({ id: "exam_checklist", domain: "study", label: "Checklist", icon: "検", unit: "items", exam: true, noPace: true,
     fields: { exam: true }, deadlineOf: deadlineOf,
     blurb: "Every item ticked by the day", tiers: ["real_exam", "mock", "topic_test"],
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, cb) {
       var a = examOf(g);
-      if (!a) { gone(cb); return; }
+      if (!a) { none(cb); return; }
       var list = E().checklist(a);
-      if (!list.length) { cb({ current: null, meta: "This assessment has no checklist" }); return; }
+      if (!list.length) { cb(null, { meta: "This assessment has no checklist" }); return; }
       var done = list.filter(function (c) { return c.done; }), byApp = done.filter(function (c) { return c.auto; }).length;
-      cb({ current: done.length, target: list.length, unit: "items",
+      cb(ones(done.map(function (c) { return { c: c, exam: a.id }; })), { target: list.length, unit: "items",
         meta: (done.length ? (byApp === done.length ? (done.length === 1 ? "Ticked by the app" : "All " + done.length + " ticked by the app") : byApp ? byApp + " of the " + done.length + " were ticked by the app" : "All ticked by you") : "Nothing ticked yet") });
-    } });
+    },
+    row: function (x) { return { title: x.c.text, sub: x.c.auto ? "Ticked by the app" : "Ticked by you", go: { view: "exams", arg: x.exam } }; } });
 
   var TYPES = ["exam_grade", "exam_recall", "exam_topics_green", "exam_papers_done", "exam_checklist"];
   /* the types an assessment's tier offers (plan §5's table) */

@@ -19,7 +19,20 @@
              deadlineOf(goal) (a deadline READ from its source: an exam
              goal's follows its exam), judge(goal, m, today) (a status rule
              of its own), fromBase (the straight line starts at the
-             baseline taken at creation, `params.baseline`), noPace }
+             baseline taken at creation, `params.baseline`), noPace,
+             list(goal, ctx, cb, m) → cb({rows, note}) (WHAT COUNTED: the
+             records behind the figure; `adds`: their values sum to it) }
+     A type whose figure is a sum of records declares `pick` and `row`
+     instead of `measure` and `list`, and register() builds both from the
+     one pick, so the figure and its list cannot drift:
+       pick(goal, ctx, done) → done([{x: record, v: its share}], {unit,
+             target, meta}), or done(null, {meta}) when nothing is measured
+       row(x, goal, v) → {title, sub, date, at, go, mark, tone, best}
+       fold(sum) (rounding or a floor), note (words, or fn(goal, picks))
+     A row's `go` is {view, arg}; `entry` (a title's syncId) and `tx` (a
+     Money entry's) open the record itself. No private text is ever in a
+     row: Journal entries and Creatives practice are a count and a date
+     (invariants 139, 156).
      ctx = { from, to, today, stats(cb) (the vault's aggregate, read once
              per compute) }
 
@@ -105,10 +118,31 @@
     /* the flat flags the Planner's editor has always read */
     d.module = !!d.fields.module; d.linked = !!d.fields.linked; d.filter = !!d.fields.filter;
     d.inverse = d.direction === "under";
+    if (d.pick) fromPicks(d);
     TYPES.push(d);
     BY_ID[d.id] = d;
     return d;
   }
+  /* the sum of the picks, free of floating dust, then the type's own fold */
+  function sumOf(d, vals) {
+    var n = Math.round(vals.reduce(function (a, v) { return a + v; }, 0) * 1e6) / 1e6;
+    return d.fold ? d.fold(n) : n;
+  }
+  function fromPicks(d) {
+    d.adds = true;
+    d.measure = function (g, ctx, cb) {
+      d.pick(g, ctx, function (picks, m) {
+        cb(Object.assign({ unit: d.unit, current: picks ? sumOf(d, picks.map(function (p) { return p.v; })) : null }, m || {}));
+      });
+    };
+    d.list = function (g, ctx, cb) {
+      d.pick(g, ctx, function (picks) {
+        cb({ rows: (picks || []).filter(function (p) { return p.v; }).map(function (p) { return Object.assign(d.row(p.x, g, p.v), { value: p.v }); }),
+          note: picks && d.note ? (typeof d.note === "function" ? d.note(g, picks) : d.note) : "" });
+      });
+    };
+  }
+  function ones(list) { return list.map(function (x) { return { x: x, v: 1 }; }); }
   function typeDef(id) { return BY_ID[id] || BY_ID["custom-manual"]; }
   function types(opts) {
     opts = opts || {};
@@ -557,8 +591,8 @@
     return n;
   }
 
-  function compute(cb, opts) {
-    opts = opts || {};
+  /* the reads one pass shares: the vault's aggregate and its periods */
+  function makeBase() {
     var stats = null, statsWait = null;
     var base = {
       today: todayISO(),
@@ -587,18 +621,29 @@
       if (!KOS.mediadb || !KOS.mediadb.periodStats) { give({ modules: {}, completedIds: {} }); return; }
       KOS.mediadb.periodStats(a, b, function (err, v) { give(v || { modules: {}, completedIds: {} }); });
     };
+    return base;
+  }
+  /* the days a goal is read over now: a repeating goal's current period
+     (from its start in a part first one, GO-03), else its start to its
+     deadline — an exam goal's read from its exam */
+  function rangeNow(g, def, today) {
+    var per = g.repeat ? periodOf(g, today) : null;
+    /* a deadline read from its source (an exam goal follows its exam) */
+    var dl = !per && def.deadlineOf && !unlinked(g) ? (def.deadlineOf(g) || g.deadline) : g.deadline;
+    var span = per ? spanOf(g, per) : null;
+    return { per: per, dl: dl, span: span, from: per ? span.from : g.startDate, to: per ? per.to : (dl || today) };
+  }
+
+  function compute(cb, opts) {
+    opts = opts || {};
+    var base = makeBase();
     var rows = all().filter(function (g) { return opts.archived !== false || !g.archived; });
     var out = new Array(rows.length), pending = rows.length, dirty = false, today = base.today;
     if (!pending) { cb(null, []); return; }
     rows.forEach(function (g, index) {
       var def = typeDef(g.type);
-      var per = g.repeat ? periodOf(g, today) : null;
-      /* a deadline read from its source (an exam goal follows its exam) */
-      var dl = !per && def.deadlineOf && !unlinked(g) ? (def.deadlineOf(g) || g.deadline) : g.deadline;
+      var R = rangeNow(g, def, today), per = R.per, dl = R.dl, span = R.span, from = R.from, to = R.to;
       var gv = dl === g.deadline ? g : Object.assign({}, g, { deadline: dl });
-      var span = per ? spanOf(g, per) : null;
-      var from = per ? span.from : g.startDate;
-      var to = per ? per.to : (dl || today);
       function finish(m) {
         var target = def.direction === "under" ? Math.max(0, Number(m.target) || 0) : Math.max(1, Number(m.target) || g.target || 1);
         /* GO-08: a live stay-under goal over its limit on a day inside its
@@ -664,6 +709,46 @@
     });
   }
 
+  /* the days a stored outcome's key names: a period on today's grid as
+     compute() read it (GO-03), one from before the goal's start (a
+     Restart, GO-31) whole */
+  function rangeOfKey(g, key) {
+    var to = periodEnd(g, key);
+    if (!to || !/^\d{4}-\d{2}(-\d{2})?$/.test(key)) return null;
+    var from = key.length === 10 ? key : g.domain === "money" && KOS.money ? KOS.money.periodRange(key).from : key + "-01";
+    var span = g.startDate > to ? { from: from, to: to, partial: false } : spanOf(g, { from: from, to: to });
+    return { per: { key: key, from: from, to: to }, span: span, from: span.from, to: to };
+  }
+  /* WHAT COUNTED: the records behind a goal's figure, newest first, read
+     over exactly the days compute() measures — the current period, or a
+     past one by its outcome's key. A pure read (nothing is judged, saved
+     or announced).
+     cb({rows, total, unit, sum, additive, note, from, to, partial, saved})
+     `sum` is the rows' values put together as the type does it, and equals
+     `total` for an additive type; `saved` is a past period's outcome. */
+  function counted(id, cb, period) {
+    var g = get(id), def = g && typeDef(g.type), today = todayISO();
+    if (!g) { cb(null); return; }
+    var now = rangeNow(g, def, today), past = !!(period && g.repeat && now.per.key !== period);
+    var R = past ? rangeOfKey(g, period) : now;
+    if (!R) { cb(null); return; }
+    var ctx = ctxFor(makeBase(), R.from, R.to);
+    measureOne(g, def, ctx, function (m) {
+      function give(out) {
+        var rows = (out && out.rows || []).map(function (r, i) { return Object.assign({ title: "", sub: "", date: null, value: null, go: null, _i: i }, r); });
+        rows.sort(function (a, b) { return a.date === b.date ? (b.at || 0) - (a.at || 0) || a._i - b._i : !a.date ? 1 : !b.date ? -1 : a.date < b.date ? 1 : -1; });
+        rows.forEach(function (r) { delete r._i; });
+        cb({ rows: rows, total: m.current, unit: m.unit, additive: !!def.adds,
+          sum: def.adds ? Math.round(sumOf(def, rows.map(function (r) { return r.value || 0; })) * 100) / 100 : null,
+          note: (out && out.note) || (m.current == null ? m.meta : "") || "", from: R.from, to: R.to,
+          partial: !!(R.span && R.span.partial), period: R.per ? R.per.key : null, saved: past ? g.outcomes[period] || null : null });
+      }
+      if (unlinked(g)) { give({ note: "The exam was removed, so nothing is counted." }); return; }
+      if (!def.list) { give({ note: def.auto ? "This type keeps no list of its records." : "You keep this count by hand, so it has no records." }); return; }
+      try { def.list(g, ctx, give, m); } catch (e) { give({ note: "The records could not be read." }); }
+    });
+  }
+
   /* the pace chart's data (27j): the figure at the end of each day of the
      current period (or from the start to the deadline), read over [from,
      day] — only for types that can be read over any range. Days to come
@@ -694,7 +779,7 @@
   /* ================= the built-in types =================
      The Collection's fourteen register from core/goals-collection.js.
      These read the session ledger, the topic bands, Money and Code. Each
-     `measure` reads [ctx.from, ctx.to]; a "live" one (repeat: false) reads
+     `pick` or `measure` reads [ctx.from, ctx.to]; a "live" one (repeat: false) reads
      the present state, judged against a baseline taken at creation.     */
   function ledger(ctx, test) {
     var L = (store.state.sessions || []);
@@ -712,7 +797,38 @@
     }, 0);
   }
   function round1(n) { return Math.round(n * 10) / 10; }
-  function greenCount(g) {
+
+  /* ---- the words of a row (What counted) ---- */
+  function subjName(sid) { return sid && KOS.subjects ? KOS.subjects.name(sid) : ""; }
+  function leafOf(sid, ref) { var B = KOS.hub && KOS.hub.BYREF; return (sid && ref && B && B[sid] && B[sid][ref]) || null; }
+  /* a topic or lesson: its name, and its page */
+  function topic(sid, ref, more) {
+    var leaf = leafOf(sid, ref);
+    return Object.assign({ title: leaf ? leaf.ref + " " + leaf.title : subjName(sid) || "No subject", sub: leaf ? subjName(sid) : "", tone: sid || null,
+      go: leaf ? { view: "ref", arg: { subject: sid, ref: ref } } : sid && sid !== "media" ? { view: "subject", arg: sid } : { view: "governor", arg: "history" } }, more || {});
+  }
+  function topicOfKey(k) { var i = k.indexOf(":"); return topic(k.slice(0, i), k.slice(i + 1)); }
+  function when(e) { return { date: e.date, at: e.ts || 0 }; }
+  function join() { return Array.prototype.filter.call(arguments, Boolean).join(" · "); }
+  function some(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
+  /* records on one day as one pick: x = {date, n, one (the first)}, v = the day's share */
+  function byDay(list, dateOf, valueOf) {
+    var days = {};
+    list.forEach(function (x) {
+      var d = dateOf(x), o = days[d] = days[d] || { x: { date: d, n: 0, one: x }, v: 0 };
+      o.x.n++; o.v += valueOf ? valueOf(x) : 1;
+    });
+    return Object.keys(days).sort().map(function (d) { return days[d]; });
+  }
+  function dayOf(e) { return e.date; }
+  /* the last `n` days kept, walking back from today */
+  function daysBack(n, keptOn) {
+    var out = [];
+    for (var d = todayISO(), guard = 0; out.length < n && guard < 3700; guard++, d = addDays(d, -1)) if (keptOn(d)) out.push(d);
+    return out;
+  }
+
+  function greenKeys(g) {
     if (!KOS.rag || !KOS.hub || !KOS.hub.LEAVES) return null;
     var keys = [];
     if (g.links.refs && g.links.refs.length && KOS.spec && KOS.spec.resolve) keys = KOS.spec.resolve(g.links.refs);
@@ -723,18 +839,27 @@
     return keys.filter(function (k) {
       var i = k.indexOf(":"), r = KOS.rag.effective(k.slice(0, i), k.slice(i + 1));
       return r && r.band === "g";
-    }).length;
+    });
   }
 
   register({ id: "custom-manual", domain: "personal", label: "Custom manual goal", icon: "標", auto: false, unit: "steps" });
 
   /* ---- Study ---- */
+  /* a Focus session's share of the goal; `linked` as focusSecs */
+  function focusPicks(linked, share) {
+    return function (g, ctx, done) {
+      done(ledger(ctx, function (e) { return e.type === "focus"; }).map(function (e) { return { x: e, v: share(focusSecs(g, e, linked)) }; }));
+    };
+  }
+  function focusRow(e, g) {
+    var parts = KOS.sessions.parts(e).filter(function (p) { return p.subject && p.subject !== "media" && (!g.links.subject || p.subject === g.links.subject); });
+    var p = parts.filter(function (x) { return leafOf(x.subject, x.ref); })[0] || parts[0] || {};
+    return Object.assign(topic(p.subject, p.ref), p.subject ? {} : { title: "Focus session" }, when(e),
+      parts.length > 1 ? { sub: some(parts.length, "stretch", "stretches") + " in one session" } : {});
+  }
+  function hoursOf(secs) { return secs / 3600; }
   register({ id: "study-hours", domain: "study", label: "Study for a number of hours", icon: "時", unit: "hours",
-    repeat: true, fields: { subject: true },
-    measure: function (g, ctx, cb) {
-      var mins = ledger(ctx, function (e) { return e.type === "focus"; }).reduce(function (n, e) { return n + focusSecs(g, e, true) / 60; }, 0);
-      cb({ current: round1(mins / 60), unit: "hours" });
-    } });
+    repeat: true, fields: { subject: true }, pick: focusPicks(true, hoursOf), row: focusRow, fold: round1 });
   /* GO-11: every subject's reviews, read from the entry its owner logs —
      flashcards and the due queue (cards, again), Japanese's review
      sessions (n graded, passed), Mind's review blocks (cards, passed) and
@@ -746,263 +871,351 @@
     var b = g.links.subject && !e.subject && e.metrics && e.metrics.bySubject;
     return b && b[g.links.subject] ? b[g.links.subject] : null;
   }
-  function reviewTally(g, ctx) {
-    var t = { n: 0, again: 0 };
-    ledger(ctx, function (e) { return subjectOk(g, e) || !!mixedShare(g, e); }).forEach(function (e) {
-      var x = e.metrics || {}, share = mixedShare(g, e);
-      if (share) { t.n += +share.cards || 0; t.again += +share.again || 0; }
-      else if (e.type === "flashcards" || e.type === "due-review") { t.n += +x.cards || 0; t.again += +x.again || 0; }
-      else if (e.type === "ja" && x.kind === "session") { t.n += +x.n || 0; t.again += Math.max(0, (+x.n || 0) - (+x.passed || 0)); }
-      else if (e.type === "mind" && x.kind === "reviews") { t.n += +x.cards || 0; t.again += Math.max(0, (+x.cards || 0) - (+x.passed || 0)); }
-      else if (e.type === "code" && x.kind === "retrieval" && x.grade) { t.n += 1; if (x.grade === "again") t.again++; }
-    });
-    return t;
+  /* every review entry in the range: {e, n (cards), again (forgotten)} */
+  function reviews(g, ctx) {
+    return ledger(ctx, function (e) { return subjectOk(g, e) || !!mixedShare(g, e); }).map(function (e) {
+      var x = e.metrics || {}, share = mixedShare(g, e), n = 0, again = 0;
+      if (share) { n = +share.cards || 0; again = +share.again || 0; }
+      else if (e.type === "flashcards" || e.type === "due-review") { n = +x.cards || 0; again = +x.again || 0; }
+      else if (e.type === "ja" && x.kind === "session") { n = +x.n || 0; again = Math.max(0, (+x.n || 0) - (+x.passed || 0)); }
+      else if (e.type === "mind" && x.kind === "reviews") { n = +x.cards || 0; again = Math.max(0, (+x.cards || 0) - (+x.passed || 0)); }
+      else if (e.type === "code" && x.kind === "retrieval" && x.grade) { n = 1; again = x.grade === "again" ? 1 : 0; }
+      return { e: e, n: n, again: again };
+    }).filter(function (r) { return r.n || r.again; });
+  }
+  function reviewRow(r, g) {
+    var e = r.e, named = leafOf(e.subject, e.ref);
+    return Object.assign(topic(e.subject || g.links.subject, e.ref), named ? {} : { title: e.type === "due-review" || !e.subject ? "Due cards" : subjName(e.subject) + " cards", sub: "",
+      go: e.subject === "ja" ? { view: "japanese", arg: { page: "reviews" } } : e.subject === "mind" ? { view: "mind", arg: { page: "cards" } } : { view: "review", arg: undefined } }, when(e));
   }
   register({ id: "cards-reviewed", domain: "study", label: "Review flashcards", icon: "札", unit: "cards",
     repeat: true, fields: { subject: true },
-    measure: function (g, ctx, cb) {
-      cb({ current: reviewTally(g, ctx).n, unit: "cards" });
-    } });
+    pick: function (g, ctx, done) { done(reviews(g, ctx).map(function (r) { return { x: r, v: r.n }; })); }, row: reviewRow });
   /* recall makes no claim under 50 reviews in the period (the Reports floor) */
   register({ id: "recall-rate", domain: "study", label: "Keep recall at or above a percentage", icon: "憶", unit: "%",
     repeat: true, fields: { subject: true },
     measure: function (g, ctx, cb) {
-      var t = reviewTally(g, ctx), n = t.n, again = t.again;
+      var n = 0, again = 0;
+      reviews(g, ctx).forEach(function (r) { n += r.n; again += r.again; });
       if (n < 50) { cb({ current: null, unit: "%", meta: n ? n + " of 50 reviews needed to measure" : "Needs 50 reviews to measure" }); return; }
       cb({ current: Math.round(100 * (n - again) / n), unit: "%", meta: n + " reviews" });
+    },
+    list: function (g, ctx, cb, m) {
+      var rows = reviews(g, ctx).filter(function (r) { return r.n; });
+      cb({ rows: rows.map(function (r) {
+        return Object.assign(reviewRow(r, g), { value: Math.max(0, Math.round(100 * (r.n - r.again) / r.n)), sub: some(r.n, "card") + ", " + r.again + " forgotten" });
+      }), note: m.current == null ? m.meta + "." : rows.length ? "The figure is every card taken together, not the average of these rows." : "" });
     } });
   register({ id: "topics-green", domain: "study", label: "Move topics to Green", icon: "緑", unit: "topics",
     fields: { subject: "exam", refs: true },
-    onCreate: function (g) { var n = greenCount(g); g.params.baseline = n == null ? 0 : n; },
+    onCreate: function (g) { var k = greenKeys(g); g.params.baseline = k ? k.length : 0; },
     measure: function (g, ctx, cb) {
-      var n = greenCount(g);
-      cb({ current: n == null ? null : Math.max(0, n - (g.params.baseline || 0)), unit: "topics",
-        meta: n == null ? "" : n + " green now" });
+      var k = greenKeys(g);
+      cb({ current: k ? Math.max(0, k.length - (g.params.baseline || 0)) : null, unit: "topics",
+        meta: k ? k.length + " green now" : "" });
+    },
+    list: function (g, ctx, cb) {
+      var k = greenKeys(g) || [], b = g.params.baseline || 0;
+      cb({ rows: k.map(topicOfKey), note: "Every topic green now: " + k.length + (b ? ", less the " + b + " already green when counting began." : ". None were green when counting began.") });
     } });
 
   /* ---- Productivity ---- */
   register({ id: "focus-hours", domain: "productivity", label: "Focus for a number of hours", icon: "焦", unit: "hours",
-    repeat: true, fields: { subject: true },
-    measure: function (g, ctx, cb) {
-      cb({ current: round1(ledger(ctx, function (e) { return e.type === "focus"; })
-        .reduce(function (n, e) { return n + focusSecs(g, e, false) / 60; }, 0) / 60), unit: "hours" });
-    } });
+    repeat: true, fields: { subject: true }, pick: focusPicks(false, hoursOf), row: focusRow, fold: round1 });
   /* a block is a full 10 minutes of focus (invariant 4a), whatever the mode */
   register({ id: "focus-blocks", domain: "productivity", label: "Focus blocks", icon: "塊", unit: "blocks",
-    repeat: true, fields: { subject: true },
-    measure: function (g, ctx, cb) {
-      var secs = (KOS.governor && KOS.governor.FOCUS_BLOCK && KOS.governor.FOCUS_BLOCK.secs) || 600;
-      cb({ current: ledger(ctx, function (e) { return e.type === "focus"; })
-        .reduce(function (n, e) { return n + Math.floor(focusSecs(g, e, false) / secs); }, 0), unit: "blocks" });
-    } });
+    repeat: true, fields: { subject: true }, row: focusRow,
+    pick: focusPicks(false, function (secs) { return Math.floor(secs / ((KOS.governor && KOS.governor.FOCUS_BLOCK && KOS.governor.FOCUS_BLOCK.secs) || 600)); }) });
   register({ id: "todos-done", domain: "productivity", label: "Tick off tasks, habits and reminders", icon: "済", unit: "ticks",
     repeat: true,
-    measure: function (g, ctx, cb) { cb({ current: ledger(ctx, function (e) { return e.type === "todo"; }).length, unit: "ticks" }); } });
+    pick: function (g, ctx, done) { done(ones(ledger(ctx, function (e) { return e.type === "todo"; }))); },
+    row: function (e) {
+      var x = e.metrics || {}, a = x.assignmentId != null && KOS.assignments ? KOS.assignments.get(x.assignmentId) : null;
+      return Object.assign({ title: x.item || "Task ticked", sub: join(x.external && x.n > 1 ? "and " + (x.n - 1) + " more, one tick" : "", x.undone ? "Undone later, still counted" : ""),
+        go: a ? { view: "assignments", arg: { id: a.id } } : x.source === "assignment" ? null
+          : x.routine ? { view: "routines", arg: { routine: x.routine } } : x.source ? { view: "reminders", arg: undefined } : { view: "routines", arg: undefined } }, when(e));
+    } });
   register({ id: "plan-ticked", domain: "productivity", label: "Tick plan rows", icon: "計", unit: "rows",
     repeat: true,
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var rows = (store.state.pacing && store.state.pacing.entries) || [];
-      cb({ current: rows.filter(function (r) {
+      done(ones(rows.filter(function (r) {
         if (!r.done || !r.doneAt || r.hidden) return false;   /* PR-45 */
         var d = iso(new Date(r.doneAt));
         return d >= ctx.from && d <= ctx.to;
-      }).length, unit: "rows" });
-    } });
+      })));
+    },
+    row: function (r) { return Object.assign(planRow(r), { date: iso(new Date(r.doneAt)), at: r.doneAt }); } });
+  function planRow(r) {
+    return { title: r.title || r.area || "Plan row", sub: join(subjName(r.subject), r.source === "class" ? "Class" : ""), tone: r.subject || null,
+      go: { view: "pacing", arg: cleanDate(r.wb) ? { wb: r.wb, tab: "week" } : undefined } };
+  }
 
   /* ---- the rest of 27k's picker ---- */
+  /* the papers marked in the period, each with its percentage */
+  function papers(g, ctx) {
+    return (KOS.tracker && KOS.tracker.all ? KOS.tracker.all() : []).filter(function (e) {
+      return e.date >= ctx.from && e.date <= ctx.to && (!g.links.subject || e.subject === g.links.subject);
+    }).map(function (e) { return { e: e, pct: KOS.tracker.pct ? KOS.tracker.pct(e) : null }; }).filter(function (p) { return p.pct != null; });
+  }
+  function bestOf(list) { return list.reduce(function (b, p) { return b == null || p.pct > b ? p.pct : b; }, null); }
+  /* a marked paper as a row; its own page is the attempt */
+  function paperRow(e, more) {
+    return Object.assign({ title: e.topic || e.paper || subjName(e.subject) + " paper", sub: join(e.topic && e.paper ? e.paper : "", e.marks != null && e.max ? e.marks + " of " + e.max + " marks" : ""), tone: e.subject,
+      date: e.date, at: e.id, go: e.uid ? { view: "exams", arg: { attempt: e.uid } } : { view: "tracker", arg: undefined } }, more || {});
+  }
   /* the best mark in the period, as a percentage (Exams & Papers) */
   register({ id: "study-paper-score", domain: "study", label: "A mock or paper score", icon: "試", unit: "%",
     fields: { subject: "exam" },
     measure: function (g, ctx, cb) {
-      var rows = KOS.tracker && KOS.tracker.all ? KOS.tracker.all() : [];
-      var best = null;
-      rows.forEach(function (e) {
-        if (e.date < ctx.from || e.date > ctx.to || (g.links.subject && e.subject !== g.links.subject)) return;
-        var p2 = KOS.tracker.pct ? KOS.tracker.pct(e) : null;
-        if (p2 != null && (best == null || p2 > best)) best = p2;
-      });
+      var best = bestOf(papers(g, ctx));
       cb({ current: best, unit: "%", meta: best == null ? "No paper marked in this time yet" : "" });
+    },
+    list: function (g, ctx, cb) {
+      var list = papers(g, ctx), best = bestOf(list);
+      cb({ rows: list.map(function (p) { return paperRow(p.e, { value: p.pct, best: p.pct === best }); }), note: list.length > 1 ? "The best mark is the figure." : "" });
     } });
   /* every leaf of the picked unit at Completed (the topic's own status) */
   register({ id: "study-finish-unit", domain: "study", label: "Finish a unit", icon: "単", unit: "topics",
     fields: { refs: true },
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var keys = g.links.refs && KOS.spec && KOS.spec.resolve ? KOS.spec.resolve(g.links.refs) : [];
-      if (!keys.length) { cb({ current: null, meta: "Pick the unit with the topic picker" }); return; }
-      var done = keys.filter(function (k) {
+      if (!keys.length) { done(null, { meta: "Pick the unit with the topic picker" }); return; }
+      done(ones(keys.filter(function (k) {
         var i = k.indexOf(":"), pr = store.peekProgress(k.slice(0, i), k.slice(i + 1));
         return pr && pr.status === "done";
-      }).length;
-      cb({ current: done, target: keys.length, unit: "topics" });
-    } });
+      })), { target: keys.length });
+    },
+    row: topicOfKey, note: "Every completed topic of the unit counts, whenever you completed it." });
+  /* a goal that names a ROUTINE (GO-07: the editor saves `routine`) is
+     measured through Routines whatever the move's state; before Habits
+     moved into Routines (roadmap 5.10, plan §5) a habit is read itself.
+     → {days: [{date, name, go}] the run going now, meta} or {none: why} */
+  function habitRun(g) {
+    if (KOS.routines && (KOS.routines.migrated() || g.params.routine)) {
+      var rt = KOS.routines.resolve(g.params.routine || g.params.habit);
+      if (!rt) return { none: g.params.habit || g.params.routine ? "The linked habit was removed" : "No habit linked" };
+      return KOS.routines.runOf(rt);
+    }
+    var hs = (store.state.todo && store.state.todo.habits) || [];
+    var h = hs.filter(function (x) { return String(x.id) === String(g.params.habit); })[0] || null;
+    if (!h) return { none: g.params.habit ? "The linked habit was removed" : "No habit linked" };
+    var d = todayISO(), days = [];
+    if (!h.days[d]) d = addDays(d, -1);
+    while (h.days && h.days[d]) { days.push({ date: d, name: h.text, go: { view: "routines", arg: undefined } }); d = addDays(d, -1); }
+    return { days: days, meta: h.text };
+  }
   register({ id: "habit-streak", domain: "productivity", label: "A habit's streak", icon: "習", unit: "days",
-    measure: function (g, ctx, cb) {
-      /* once Habits has moved into Routines (roadmap 5.10, plan §5) the
-         habit is the routine it became, and its streak is the routine's */
-      /* a goal that names a ROUTINE (GO-07: the editor saves `routine`) is
-         measured through Routines whatever the move's state */
-      if (KOS.routines && (KOS.routines.migrated() || g.params.routine)) {
-        var rt = KOS.routines.resolve(g.params.routine || g.params.habit);
-        if (!rt) { cb({ current: null, meta: g.params.habit || g.params.routine ? "The linked habit was removed" : "No habit linked" }); return; }
-        cb({ current: KOS.routines.streak(rt.id), unit: "days", meta: rt.name });
-        return;
-      }
-      var hs = (store.state.todo && store.state.todo.habits) || [];
-      var h = hs.filter(function (x) { return String(x.id) === String(g.params.habit); })[0] || null;
-      if (!h) { cb({ current: null, meta: g.params.habit ? "The linked habit was removed" : "No habit linked" }); return; }
-      var d = todayISO(), n = 0;
-      if (!h.days[d]) d = addDays(d, -1);
-      while (h.days && h.days[d]) { n++; d = addDays(d, -1); }
-      cb({ current: n, unit: "days", meta: h.text });
-    } });
+    pick: function (g, ctx, done) {
+      var r = habitRun(g);
+      if (r.none) { done(null, { meta: r.none }); return; }
+      done(ones(r.days), { meta: r.meta });
+    },
+    row: function (x) { return { title: x.name, sub: x.min ? "At its minimum" : "", date: x.date, go: x.go }; }, note: "The days of the run that is going now." });
   /* `live`: these three read the present state, so they are judged by the
      breaches recorded inside their range (GO-08), never by one look */
   register({ id: "no-overdue", domain: "productivity", label: "No overdue assignment", icon: "課", unit: "overdue",
-    direction: "under", live: true,
+    direction: "under", live: true, adds: true,
+    /* counts() is the owner's own tally of isOverdue(), which the list reads */
     measure: function (g, ctx, cb) {
       var c = KOS.assignments && KOS.assignments.counts ? KOS.assignments.counts() : null;
       cb({ current: c ? c.overdue : null, target: 0, unit: "overdue" });
+    },
+    list: function (g, ctx, cb) {
+      cb({ rows: KOS.assignments.all().filter(KOS.assignments.isOverdue).map(function (a) {
+        return { title: a.title, sub: subjName(a.subject), date: a.due, value: 1, tone: a.subject || null, go: { view: "assignments", arg: { id: a.id } } };
+      }), note: "What is overdue now, by the day it was due." });
     } });
   register({ id: "carryovers-cleared", domain: "productivity", label: "Carry-overs cleared", icon: "越", unit: "carried",
     direction: "under", live: true,
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var w = KOS.pacing && KOS.pacing.dueThisWeek ? KOS.pacing.dueThisWeek() : null;
-      cb({ current: w ? w.carried.length : null, target: 0, unit: "carried" });
-    } });
+      done(w ? ones(w.carried) : null, { target: 0 });
+    },
+    row: function (r) { return Object.assign(planRow(r), { date: cleanDate(r.wb) }); }, note: "What is carried over now, by the week it was planned for." });
 
   /* ---- Money (reads KOS.money; nothing here writes it) ---- */
+  function currency() { return KOS.money.data().currency; }
   register({ id: "money-subs-under", domain: "money", label: "Subscriptions below an amount", icon: "↻", unit: "£",
     direction: "under", live: true,
-    measure: function (g, ctx, cb) {
-      if (!KOS.money) { cb({ current: null }); return; }
-      cb({ current: KOS.money.subscriptions().perMonth / 100, unit: KOS.money.data().currency, meta: "a month" });
-    } });
+    pick: function (g, ctx, done) {
+      if (!KOS.money) { done(null); return; }
+      done(KOS.money.subscriptions().paid.map(function (r) { return { x: r, v: KOS.money.perMonth(r) / 100 }; }), { unit: currency(), meta: "a month" });
+    },
+    row: function (r) { return { title: r.name || "Subscription", sub: r.every.unit === "month" && r.every.n === 1 ? "Every month" : "Its share of a month", go: { view: "money", arg: "recurring" } }; },
+    note: "Your subscriptions as they stand now, each as a monthly amount." });
   function moneyTally(ctx, cb) {
     if (!KOS.money || !KOS.money.available()) { cb(null); return; }
     KOS.money.range(ctx.from, ctx.to, function (err, rows) { cb(err ? null : rows); });
   }
+  /* each entry's own share, by Money's own tally of it alone */
+  function txPicks(g, rows, all, inCat) {
+    var c = g.links.category;
+    return rows.map(function (t) {
+      var one = KOS.money.tally([t]);
+      return { x: t, v: (c ? (one.byCat[c] ? one.byCat[c][inCat] : 0) : one[all]) / 100 };
+    });
+  }
+  function txRow(t) {
+    var c = KOS.money.category(t.cat), wl = t.src === "wishlist";
+    return { title: t.payee || (c ? c.name : "Entry"), sub: join(t.kind === "refund" ? "Refund" : "", t.splits && t.splits.length > 1 ? "Part of a split entry" : t.payee && c ? c.name : ""),
+      date: t.date, at: t.createdAt || 0, go: wl ? { view: "wishlist", arg: undefined } : { view: "money", arg: "transactions" }, tx: wl ? null : t.syncId };
+  }
   register({ id: "money-spend-under", domain: "money", label: "Spend below an amount", icon: "◈", unit: "£",
     direction: "under", repeat: true, fields: { category: true },
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       moneyTally(ctx, function (rows) {
-        if (!rows) { cb({ current: null }); return; }
+        if (!rows) { done(null); return; }
         /* GO-18: a period with no Money record at all says nothing about
            spending, so it is not judged (and never "Met") */
-        if (!KOS.money.evidence(ctx.from, ctx.to, rows)) { cb({ current: null, unit: KOS.money.data().currency, meta: "No spending recorded" }); return; }
-        var t = KOS.money.tally(rows), c = g.links.category;
-        var spent = c ? (t.byCat[c] ? t.byCat[c].net : 0) : t.outgoings;
-        cb({ current: Math.max(0, spent) / 100, unit: KOS.money.data().currency });
+        if (!KOS.money.evidence(ctx.from, ctx.to, rows)) { done(null, { unit: currency(), meta: "No spending recorded" }); return; }
+        done(txPicks(g, rows, "outgoings", "net"), { unit: currency() });
       });
-    } });
+    }, row: txRow, fold: function (n) { return Math.max(0, n); } });
   register({ id: "money-income", domain: "money", label: "Earn at least an amount", icon: "収", unit: "£",
     repeat: true, fields: { category: true },
-    measure: function (g, ctx, cb) {
-      moneyTally(ctx, function (rows) {
-        if (!rows) { cb({ current: null }); return; }
-        var t = KOS.money.tally(rows), c = g.links.category;
-        cb({ current: (c ? (t.byCat[c] ? t.byCat[c].income : 0) : t.income) / 100, unit: KOS.money.data().currency });
-      });
-    } });
+    pick: function (g, ctx, done) {
+      moneyTally(ctx, function (rows) { if (rows) done(txPicks(g, rows, "income", "income"), { unit: currency() }); else done(null); });
+    }, row: txRow });
   /* a day counts once it has ended or is today, only if nothing went out,
      and only if Money can speak for it (MG-30: between the first and last
      day with an entry or under an imported statement — an empty day with
      no record around it is not evidence of not spending) */
   register({ id: "money-no-spend", domain: "money", label: "No-spend days", icon: "無", unit: "days",
     repeat: true,
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       moneyTally(ctx, function (rows) {
-        if (!rows) { cb({ current: null }); return; }
+        if (!rows) { done(null); return; }
         var ev = KOS.money.evidence(ctx.from, ctx.to, rows);
-        if (!ev) { cb({ current: null, unit: "days", meta: "No entries to judge by yet" }); return; }
-        var spent = {};
+        if (!ev) { done(null, { meta: "No entries to judge by yet" }); return; }
+        var spent = {}, days = [];
         rows.forEach(function (t) { if (t.kind === "out") spent[t.date] = true; });
-        var n = 0, end = ev.to < ctx.today ? ev.to : ctx.today;
-        for (var d = ev.from; d <= end; d = addDays(d, 1)) if (!spent[d]) n++;
-        cb({ current: n, unit: "days" });
+        var end = ev.to < ctx.today ? ev.to : ctx.today;
+        for (var d = ev.from; d <= end; d = addDays(d, 1)) if (!spent[d]) days.push(d);
+        done(ones(days));
       });
-    } });
+    },
+    row: function (d) { return { title: "Nothing went out", date: d, go: { view: "money", arg: "transactions" } }; } });
   register({ id: "money-save", domain: "money", label: "Save into a pot", icon: "貯", unit: "£",
     fields: { pot: true },
-    measure: function (g, ctx, cb) {
-      if (!KOS.money || !g.links.pot) { cb({ current: null, meta: "No pot linked" }); return; }
-      var p = KOS.money.pot(g.links.pot);
-      if (!p) { cb({ current: null, meta: "The linked pot was removed" }); return; }
-      KOS.money.potBalances(function (err, bal) {
-        cb({ current: err ? null : (bal[p.id] || 0) / 100, target: g.target || (p.target ? p.target / 100 : 1),
-          unit: KOS.money.data().currency, meta: p.name });
+    pick: function (g, ctx, done) {
+      var M = KOS.money, p = M && g.links.pot ? M.pot(g.links.pot) : null;
+      if (!p) { done(null, { meta: M && g.links.pot ? "The linked pot was removed" : "No pot linked" }); return; }
+      M.range("0000-01-01", "9999-12-31", function (err, rows) {
+        done(err ? null : rows.filter(function (t) { return t.kind === "transfer" && t.pot === p.id; })
+          .map(function (t) { return { x: t, v: (t.dir === "out" ? -t.minor : t.minor) / 100 }; }),
+          { target: g.target || (p.target ? p.target / 100 : 1), unit: currency(), meta: p.name });
       });
-    } });
+    },
+    row: function (t) { return Object.assign(txRow(t), { title: t.payee || (t.dir === "out" ? "Taken out" : "Put in"), sub: t.note || "" }); },
+    note: "The pot's whole balance counts, with what was in it before the goal began." });
 
   /* ---- Code (reads the ledger the Governor paid by; evidence only) ---- */
   function codeEntries(ctx, kind) {
     return ledger(ctx, function (e) { return e.type === "code" && e.metrics && e.metrics.kind === kind; });
   }
+  function codeRow(page) {
+    return function (e) {
+      var id = e.metrics.id, t = page === "task" && KOS.code && KOS.code.task ? KOS.code.task(id) : null, l = topic("code", e.ref);
+      return Object.assign({ title: t && t.title ? t.title : l.title, sub: t && t.title ? l.title : "", tone: "code", go: id ? { view: "code", arg: { page: page, id: id } } : l.go }, when(e));
+    };
+  }
   register({ id: "code-tasks", domain: "code", label: "Pass Code tasks", icon: "碼", unit: "tasks",
-    repeat: true,
-    measure: function (g, ctx, cb) {
-      cb({ current: codeEntries(ctx, "task").filter(function (e) { return !e.metrics.seen && !e.metrics.topup; }).length, unit: "tasks" });
-    } });
+    repeat: true, row: codeRow("task"),
+    pick: function (g, ctx, done) { done(ones(codeEntries(ctx, "task").filter(function (e) { return !e.metrics.seen && !e.metrics.topup; }))); } });
   register({ id: "code-retrievals", domain: "code", label: "Prove retrievals", icon: "復", unit: "retrievals",
-    repeat: true,
-    measure: function (g, ctx, cb) {
-      cb({ current: codeEntries(ctx, "retrieval").filter(function (e) { return e.metrics.grade && e.metrics.grade !== "again"; }).length, unit: "retrievals" });
-    } });
+    repeat: true, row: codeRow("retrieval"),
+    pick: function (g, ctx, done) { done(ones(codeEntries(ctx, "retrieval").filter(function (e) { return e.metrics.grade && e.metrics.grade !== "again"; }))); } });
   register({ id: "code-capstone", domain: "code", label: "Pass a capstone", icon: "冠", unit: "capstone",
     fields: { capstone: true },
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var id = g.links.capstone, st = store.state.code && store.state.code.capstones;
-      if (!id) { cb({ current: null, meta: "No capstone linked" }); return; }
-      cb({ current: st && st[id] && st[id].passAt ? 1 : 0, target: 1, unit: "capstone" });
+      if (!id) { done(null, { meta: "No capstone linked" }); return; }
+      done(st && st[id] && st[id].passAt ? ones([{ id: id, at: st[id].passAt }]) : [], { target: 1 });
+    },
+    row: function (x) {
+      var c = KOS.code && KOS.code.capstone ? KOS.code.capstone(x.id) : null;
+      return { title: c && c.title ? c.title : "Capstone " + x.id, sub: "Passed", tone: "code", date: iso(new Date(x.at)), at: x.at, go: { view: "code", arg: { page: "capstone", id: x.id } } };
     } });
 
   /* ---- Creatives (plan §8: reads the ledger the Governor paid by, and the works; Creatives
      hours are Study hours with the subject Creatives). Volume pays nothing (invariant 154), but a
-     goal may count it. ---- */
+     goal may count it. Practice is private (invariant 156): a day's count and its date, never a
+     piece's title. ---- */
   function crEntries(ctx, kind) {
     return ledger(ctx, function (e) { return e.type === "creatives" && e.metrics && e.metrics.kind === kind; });
   }
+  function practiceRow(one, many) {
+    return function (x) {
+      var tid = x.one.track || (KOS.creatives && KOS.creatives.trackOf ? KOS.creatives.trackOf(x.one.ref) : null);
+      return { title: some(x.n, one, many), tone: "creatives", date: x.date, go: { view: "creatives", arg: { space: tid, page: "log" } } };
+    };
+  }
   register({ id: "cr-studies", domain: "creatives", label: "Pass Creatives micro-studies", icon: "創", unit: "studies",
-    repeat: true,
-    measure: function (g, ctx, cb) { cb({ current: crEntries(ctx, "study").filter(function (e) { return e.metrics.first; }).length, unit: "studies" }); } });
+    repeat: true, row: practiceRow("micro-study passed", "micro-studies passed"),
+    pick: function (g, ctx, done) { done(byDay(crEntries(ctx, "study").filter(function (e) { return e.metrics.first; }), dayOf)); } });
   register({ id: "cr-drill-days", domain: "creatives", label: "Drill days", icon: "練", unit: "days",
     repeat: true,
-    measure: function (g, ctx, cb) {
-      var days = {};
-      crEntries(ctx, "drill").forEach(function (e) { days[e.date] = 1; });
-      cb({ current: Object.keys(days).length, unit: "days" });
-    } });
+    pick: function (g, ctx, done) { done(byDay(crEntries(ctx, "drill"), dayOf).map(function (p) { return { x: p.x, v: 1 }; })); },
+    row: function (x) { return { title: some(x.n, "drill batch", "drill batches"), tone: "creatives", date: x.date, go: { view: "creatives", arg: { space: "design", page: "drills" } } }; } });
   register({ id: "cr-projects", domain: "creatives", label: "Finish Creatives projects", icon: "作", unit: "projects",
     repeat: true,
-    measure: function (g, ctx, cb) { cb({ current: crEntries(ctx, "project").filter(function (e) { return e.metrics.first; }).length, unit: "projects" }); } });
+    pick: function (g, ctx, done) { done(ones(crEntries(ctx, "project").filter(function (e) { return e.metrics.first; }))); },
+    row: function (e) {
+      var u = e.metrics.unit, l = topic("creatives", e.ref);
+      return Object.assign({ title: "Project of unit " + (u || "?"), sub: leafOf("creatives", e.ref) ? "After " + l.title : "", tone: "creatives",
+        go: u ? { view: "creatives", arg: { page: "project", id: u } } : l.go }, when(e));
+    } });
   register({ id: "cr-words", domain: "creatives", label: "Write words", icon: "筆", unit: "words",
-    repeat: true,
-    measure: function (g, ctx, cb) {
+    repeat: true, row: practiceRow("piece saved", "pieces saved"),
+    pick: function (g, ctx, done) {
       var works = (store.state.creatives && store.state.creatives.works) || {};
-      cb({ current: Object.keys(works).reduce(function (n, id) {
-        var w = works[id], d = w && w.at ? iso(new Date(w.at)) : null;
-        return d && d >= ctx.from && d <= ctx.to && w.track === "write" ? n + (+w.words || 0) : n;
-      }, 0), unit: "words" });
+      function day(w) { return iso(new Date(w.at)); }
+      done(byDay(Object.keys(works).map(function (id) { return works[id]; }).filter(function (w) {
+        return w && w.at && w.track === "write" && +w.words && day(w) >= ctx.from && day(w) <= ctx.to;
+      }), day, function (w) { return +w.words; }));
     } });
 
   /* ---- Japanese and Mind (JM-21, MI-10): the ledger, and Japanese's facets as they stand ---- */
-  function spaceN(ctx, t, kind, f) {
-    return ledger(ctx, function (e) { return e.type === t && e.metrics && e.metrics.kind === kind; })
-      .reduce(function (n, e) { return n + (f ? +e.metrics[f] || 0 : e.metrics.first ? 1 : 0); }, 0);
+  /* a space's entries of one kind: metric `f` each, else its first ones */
+  function spacePicks(t, kind, f) {
+    return function (g, ctx, done) {
+      done(ledger(ctx, function (e) { return e.type === t && e.metrics && e.metrics.kind === kind; })
+        .map(function (e) { return { x: e, v: f ? +e.metrics[f] || 0 : e.metrics.first ? 1 : 0 }; }));
+    };
   }
-  [["ja", "Japanese", "session"], ["mind", "Mind", "reviews"]].forEach(function (s) {
+  [["ja", "Japanese", "session", "n", { view: "japanese", arg: { page: "reviews" } }], ["mind", "Mind", "reviews", "cards", { view: "mind", arg: { page: "cards" } }]].forEach(function (s) {
+    function row(e) {
+      return Object.assign({ title: s[1] + " reviews", sub: (+e.metrics.passed || 0) + " of " + (+e.metrics[s[3]] || 0) + " passed", tone: s[0], go: s[4] }, when(e));
+    }
     register({ id: s[0] + "-reviews", domain: s[0], label: "Pass " + s[1] + " reviews", icon: "復", unit: "reviews", repeat: true,
-      measure: function (g, ctx, cb) { cb({ current: spaceN(ctx, s[0], s[2], "passed"), unit: "reviews" }); } });
+      pick: spacePicks(s[0], s[2], "passed"), row: row });
     register({ id: s[0] + "-lessons", domain: s[0], label: "Finish " + s[1] + " lessons", icon: "課", unit: "lessons", repeat: true,
-      measure: function (g, ctx, cb) { cb({ current: spaceN(ctx, s[0], "lesson"), unit: "lessons" }); } });
+      pick: spacePicks(s[0], "lesson"), row: function (e) { return Object.assign(topic(s[0], e.ref), when(e)); } });
+    if (s[0] === "ja") register({ id: "ja-facets", domain: "ja", label: "Review Japanese facets", icon: "面", unit: "facets", repeat: true,
+      pick: spacePicks("ja", "session", "n"), row: row });
   });
-  register({ id: "ja-facets", domain: "ja", label: "Review Japanese facets", icon: "面", unit: "facets", repeat: true,
-    measure: function (g, ctx, cb) { cb({ current: spaceN(ctx, "ja", "session", "n"), unit: "facets" }); } });
-  register({ id: "ja-kana-held", domain: "ja", label: "Hold the kana for a week", icon: "仮", unit: "kana",
-    measure: function (g, ctx, cb) { cb({ current: KOS.ja.timeline().milestones[0].have, unit: "kana" }); } });
-  register({ id: "ja-words-stable", domain: "ja", label: "Words stable", icon: "語", unit: "words",
-    measure: function (g, ctx, cb) { cb({ current: KOS.ja.skills().words.R, unit: "words" }); } });
+  /* the facets a Japanese figure stands on, as rows (the item itself); the
+     owner's count decides: if the two ever differ, no list is claimed */
+  function facetList(test) {
+    return function (g, ctx, cb, m) {
+      var T = KOS.jaSrs, F = (KOS.ja.peek() || {}).facets || {};
+      var rows = Object.keys(F).filter(function (k) { var p = T.split(k); return F[k].reps && p.skill === "R" && test(p, F[k], T); }).map(function (k) {
+        return { title: T.split(k).item.slice(2), date: cleanDate(F[k].last), sub: "Last reviewed", value: 1, tone: "ja", go: { view: "japanese", arg: { page: "skills" } } };
+      });
+      cb(rows.length === m.current ? { rows: rows, note: "What Japanese holds now, whenever it was learned." } : { note: "Japanese counts these from your reviews as they stand now." });
+    };
+  }
+  var SMALL = /[ぁぃぅぇぉっゃゅょゎゐゑァィゥェォッャュョヮヰヱヵヶー]/;
+  register({ id: "ja-kana-held", domain: "ja", label: "Hold the kana for a week", icon: "仮", unit: "kana", adds: true,
+    measure: function (g, ctx, cb) { cb({ current: KOS.ja.timeline().milestones[0].have, unit: "kana" }); },
+    /* a basic kana: one character, not small, combined or voiced */
+    list: facetList(function (p, f, T) { var c = p.item.slice(2); return p.kind === "k" && c.normalize("NFD").length === 1 && !SMALL.test(c) && T.holds(f); }) });
+  register({ id: "ja-words-stable", domain: "ja", label: "Words stable", icon: "語", unit: "words", adds: true,
+    measure: function (g, ctx, cb) { cb({ current: KOS.ja.skills().words.R, unit: "words" }); },
+    list: facetList(function (p, f, T) { return p.kind === "w" && f.s >= T.STABLE; }) });
   register({ id: "mind-daily15", domain: "mind", label: "Keep Mind Daily 15 days", icon: "日", unit: "days", repeat: true,
-    measure: function (g, ctx, cb) {
+    pick: function (g, ctx, done) {
       var days = {};
       ledger(ctx, function (e) { return e.type === "focus" && e.subject === "mind" && e.metrics && e.metrics.objective === "Mind · Daily 15"; })
         .forEach(function (e) { days[e.date] = 1; });
@@ -1011,19 +1224,26 @@
       Object.keys(dd).forEach(function (k) { if (k >= ctx.from && k <= ctx.to) days[k] = 1; });
       var d = store.state.ui && store.state.ui.mind && store.state.ui.mind.daily;
       if (d && d.doneAt && d.day && d.day >= ctx.from && d.day <= ctx.to) days[d.day] = 1;
-      cb({ current: Object.keys(days).length, unit: "days" });
-    } });
+      done(ones(Object.keys(days)));
+    },
+    row: function (d) { return { title: "Daily 15 finished", tone: "mind", date: d, go: { view: "mind", arg: { page: "daily" } } }; } });
 
   /* ---- Governor: displayed, never a claim of reward ---- */
   register({ id: "gov-streak", domain: "governor", label: "Reach a study streak", icon: "連", unit: "days",
     displayOnly: true,
-    measure: function (g, ctx, cb) { cb({ current: KOS.sessions ? KOS.sessions.streaks().all : null, unit: "days" }); } });
+    pick: function (g, ctx, done) {
+      var S = KOS.sessions;
+      done(S ? ones(daysBack(S.streaks().all, function (d) { return S.hasStreakActivity(d); })) : null);
+    },
+    row: function (d) { return { title: "A day with study", date: d, go: { view: "governor", arg: "history" } }; },
+    note: "The days of the run that is going now." });
   register({ id: "gov-level", domain: "governor", label: "Reach a level", icon: "級", unit: "level",
     displayOnly: true,
     measure: function (g, ctx, cb) {
       var xp = (store.state.governor && store.state.governor.xp) || 0;
       cb({ current: KOS.governor ? KOS.governor.levelInfo(xp).level : null, unit: "level" });
-    } });
+    },
+    list: function (g, ctx, cb) { cb({ note: "Read from all the XP you have earned, so no single record makes a level." }); } });
   register({ id: "gov-gold", domain: "governor", label: "Save gold for a shop item", icon: "金", unit: "gold",
     displayOnly: true,
     measure: function (g, ctx, cb) {
@@ -1034,7 +1254,8 @@
          gold on it is never a miss, in Goals or in a Report */
       var owned = !!(it && KOS.governor.owns && KOS.governor.owns(it.id));
       cb({ current: owned ? Math.max(gold, price) : gold, target: price, unit: "gold", meta: it ? (owned ? it.name + " · owned" : it.name) : "" });
-    } });
+    },
+    list: function (g, ctx, cb, m) { cb({ note: / · owned$/.test(m.meta) ? "You own it, so the goal is reached." : "Read from the gold you hold now, whenever you earned it." }); } });
 
   /* ================= notices (the `goal` notification kind) =================
      What a goal has to say, from a compute()'s rows — pure, so the ticker
@@ -1165,7 +1386,7 @@
     pin: pin, pinned: pinned, PIN_MAX: PIN_MAX,
     archive: archive, restart: restart, restartable: restartable, deadlineFor: deadlineFor,
     byExam: byExam, unlinkExam: unlinkExam, linkExam: linkExam, judgeUnlinked: judgeUnlinked, unlinked: unlinked,
-    compute: compute, normalise: normalise, metricLabel: metricLabel,
+    compute: compute, counted: counted, normalise: normalise, metricLabel: metricLabel,
     periodOf: periodOf, periodEnd: periodEnd, spanOf: spanOf, isMiss: isMiss, finished: finished, pace: pace, expectedOf: expectedOf, series: series, projected: projected, runOf: runOf,
     todayISO: todayISO, monthEndISO: monthEndISO, num: num,
     PACE: PACE, PROJECT_MIN_DAYS: PROJECT_MIN_DAYS

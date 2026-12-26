@@ -30,7 +30,7 @@
   var MODULE_TONE = { anime: "anime", books: "books", vn: "vn", game: "games" };
   var MODULE_K = { anime: "映", books: "本", vn: "選", game: "遊" };
   /* per visit (never stored) */
-  var visit = { domain: "" };
+  var visit = { domain: "", counted: null };
 
   /* ---------------- small helpers ---------------- */
   var MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -373,6 +373,9 @@
   /* ================= 27i · the page ================= */
   KOS.views.goals = function (main, arg) {
     KOS.shell.tree("none");
+    /* the period and rows opened under "What counted" last for the visit: a
+       redraw of the page keeps them, arriving at it starts afresh */
+    if (!U.redrawing) visit.counted = null;
     if (arg && arg.id != null) { detail(main, Number(arg.id)); return; }
     var tab = TABS.some(function (t) { return t[0] === arg; }) ? arg : "all";
     if (arg && tab !== arg) {
@@ -697,9 +700,9 @@
       var chartHost = el("div", { class: "k-gl-chart", "data-ui": "goal.pace-chart" });
       mainCol.appendChild(card([figs, chartHost], "", "goal.pace-card"));
       G.series(G.get(id), function (s) { paceChart(chartHost, g, s); });
-      if (g.repeat) mainCol.appendChild(historyCard(g));
-      var collList = collectionTitlesCard(g);
-      if (collList) mainCol.appendChild(collList);
+      var records = countedCard(g);
+      if (g.repeat) mainCol.appendChild(historyCard(g, records.show));
+      mainCol.appendChild(records.node);
       /* milestones, links, how it is counted */
       if (g.milestones && g.milestones.length) side.appendChild(card([head("Milestones")].concat(g.milestones.map(function (m) {
         var hit = (cur || 0) >= m;
@@ -713,33 +716,102 @@
   function isIntUnit(u) {
     return /^(titles|episodes|chapters|books|games|items|cards|tasks|sessions|blocks|steps|days|topics|papers|volumes|words|drills|studies|projects)$/.test(u || "");
   }
-  function collectionTitlesCard(g) {
-    if (!KOS.mediadb || !/^(titles-completed|episodes-watched|volumes-read|filtered-completed|finish-series|favourites|library-size)$/.test(g.type)) return null;
-    var q = { sort: "title", limit: 12 };
-    if (g.module) q.module = g.module;
-    if (g.type === "titles-completed" || g.type === "filtered-completed") q.status = "completed";
-    else if (g.type === "finish-series") q.status = "inProgress";
-    else if (g.type === "favourites") q.favourite = true;
-    var body = el("div", { class: "k-gl-coll" }, [el("p", { class: "k-muted k-gl-small", text: "Loading titles…" })]);
-    var c = card([head(g.type === "finish-series" ? "In progress in your vault" : "Titles counted", "from Collection"), body], "", "goal.collection-titles");
-    KOS.mediadb.query(q, function (err, rows) {
-      if (!body.isConnected) return;
-      body.textContent = "";
-      rows = (rows || []).slice(0, 12);
-      if (!rows.length) { body.appendChild(el("p", { class: "k-muted k-gl-small", text: "No matching titles in your vault yet." })); return; }
-      rows.forEach(function (entry) {
-        var mod = entry.module === "game" ? "game" : entry.module || "matrix";
-        var sub = [LINK_MOD[entry.module], KOS.media && KOS.media.STATUS_LABEL ? KOS.media.STATUS_LABEL[entry.status] : null].filter(Boolean).join(" · ");
-        body.appendChild(el("div", { class: "k-card-row" }, [
-          el("span", { class: "k-tile", "data-tone": MODULE_TONE[entry.module] || "collection", "aria-hidden": "true", text: MODULE_K[entry.module] || "蒐" }),
-          el("div", { class: "k-gl-grow" }, [
-            el("button", { type: "button", class: "k-gl-titlelink k-gl-strong", text: entry.title, onclick: function () { KOS.show(mod); } }),
-            sub ? el("div", { class: "k-muted k-gl-small", text: sub }) : null
-          ].filter(Boolean))
-        ]));
-      });
-    });
-    return c;
+  /* WHAT COUNTED: the records behind the figure, newest first, each opening
+     its source (KOS.goals.counted, a pure read). show(key) turns it to a
+     past period of a repeating goal; show(null) comes back to this one. */
+  var FIRST_ROWS = 8, MORE_ROWS = 60;
+  function periodName(g, key) {
+    if (g.repeat === "week") return "Week of " + shortDate(key);
+    var p = parse(key + "-01");
+    return MONTHS[p.getMonth()] + (p.getFullYear() !== parse(today()).getFullYear() ? " " + p.getFullYear() : "");
+  }
+  function rowDate(s) { return dayLabel(s) + (s.slice(0, 4) !== today().slice(0, 4) ? " " + s.slice(0, 4) : ""); }
+  function openRecord(r) {
+    function source() { if (r.go) KOS.show(r.go.view, r.go.arg); }
+    if (r.entry && KOS.mediadb && KOS.mediaEditor) {
+      KOS.mediadb.getBySyncId(r.entry, function (err, e) { if (e) KOS.mediaEditor(e, redraw); else source(); });
+    } else if (r.tx && KOS.lazy && KOS.money) {
+      KOS.lazy.need("page-money").then(function () {
+        KOS.money.getTx(r.tx, function (err, t) { if (t && KOS.moneyUI) KOS.moneyUI.entryEditor(t); else source(); });
+      }, source);
+    } else source();
+  }
+  function rowValue(g, v) {
+    if (v == null) return null;
+    var node = isMoney(g) ? U.amount(Math.round(v * 100), { size: "13" })
+      : el("span", { text: g._unit === "hours" ? hm(v).replace(/^0 h (?=\d)/, "") : g._unit === "%" ? v + "%" : U.num(Math.round(v * 10) / 10) });
+    return el("span", { class: "k-mono k-gl-recval", "data-ui": "goal.record-value" }, [node]);
+  }
+  function recordRow(g, r) {
+    var t = r.tone && SUBJECT_TONE[r.tone] || MODULE_TONE[r.module] || tone(g), mark = MODULE_K[r.module] || (G.typeDef(g.type) || {}).icon || markOf(g);
+    return el("li", { class: "k-card-row", "data-ui": "goal.record", "data-state": r.best ? "best" : null }, [
+      el("span", { class: "k-tile", "data-tone": t, "aria-hidden": "true", text: mark }),
+      el("div", { class: "k-gl-grow" }, [
+        r.go ? el("button", { type: "button", class: "k-gl-titlelink k-gl-strong", "data-ui": "goal.record-open", text: r.title, onclick: function () { openRecord(r); } })
+          : el("div", { class: "k-gl-strong", text: r.title }),
+        r.date || r.sub ? el("div", { class: "k-muted k-gl-small", text: [r.date ? rowDate(r.date) : null, r.sub].filter(Boolean).join(" · ") }) : null].filter(Boolean)),
+      r.best ? chip("Best") : null, rowValue(g, r.value)].filter(Boolean));
+  }
+  function countedCard(g) {
+    var node = el("section", { class: "k-card", "data-ui": "goal.records", "aria-busy": "true" }, [head("What counted")]);
+    var pick = visit.counted && visit.counted.id === g.id ? visit.counted : visit.counted = { id: g.id, period: null, shown: FIRST_ROWS };
+    if (pick.period && !(g.outcomes || {})[pick.period]) pick.period = null;
+    var asked = 0, listeners = [];
+    function draw(c) {
+      var list = c.rows, past = pick.period, word1 = g.repeat === "week" ? "week" : "month";
+      var figNode = c.total == null ? null : isMoney(g) ? U.amount(Math.round(c.total * 100), { size: "12" }) : el("span", { class: "k-mono", text: word(g, c.total) });
+      var h = head("What counted", " ", past ? ["Back to this " + word1, function () { show(null); }] : null), meta = h.querySelector(".k-card-meta");
+      meta.textContent = [past ? periodName(g, past) : null, list.length ? U.plural(list.length, "record") : null].filter(Boolean).join(" · ");
+      if (figNode && (list.length || c.total)) { if (meta.textContent) meta.appendChild(document.createTextNode(" · ")); meta.appendChild(figNode); }
+      if (past) h.querySelector(".k-link").setAttribute("data-ui", "goal.records-now");
+      var rows = el("ul", { class: "k-gl-records" }), foot = el("div", { class: "k-gl-recfoot" });
+      function fill(focusAt) {
+        list.slice(rows.children.length, pick.shown).forEach(function (r) { rows.appendChild(recordRow(g, r)); });
+        foot.textContent = "";
+        var left = list.length - rows.children.length;
+        if (left > 0) foot.appendChild(btn(rows.children.length + left > FIRST_ROWS + MORE_ROWS || rows.children.length > FIRST_ROWS ? "Show " + Math.min(left, MORE_ROWS) + " more of " + U.num(list.length) : "Show all " + list.length, "k-btn--quiet k-btn--sm", function () {
+          var at = rows.children.length;
+          pick.shown = at + MORE_ROWS;
+          fill(at);
+        }, "goal.records-more"));
+        /* the button may be gone: the reader carries on at the first new row */
+        if (focusAt != null && !foot.firstChild && rows.children[focusAt]) { var b = rows.children[focusAt].querySelector("button"); if (b) b.focus(); }
+        else if (focusAt != null && foot.firstChild) foot.firstChild.focus();
+      }
+      fill();
+      var notes = [];
+      if (c.partial) notes.push("Counted from " + dayLabel(c.from) + ", when the goal began.");
+      if (c.note) notes.push(c.note);
+      if (c.saved && c.total != null && Math.abs(c.saved.value - c.total) > 0.005) notes.push("Saved as " + word(g, c.saved.value) + " when the " + word1 + " ended; the records here now come to " + word(g, c.total) + ".");
+      node.textContent = "";
+      [h, list.length ? rows : null, foot.firstChild ? foot : null,
+        !list.length && !c.note ? el("p", { class: "k-muted k-gl-small", "data-ui": "goal.records-empty", text: past ? "Nothing was recorded in this " + word1 + "." : "Nothing has counted yet." }) : null,
+        notes.length ? el("p", { class: "k-muted k-gl-small", "data-ui": "goal.records-note", text: notes.join(" ") }) : null
+      ].filter(Boolean).forEach(function (n) { node.appendChild(n); });
+      node.setAttribute("aria-busy", "false");
+    }
+    function read(said) {
+      var my = ++asked;
+      node.setAttribute("aria-busy", "true");
+      G.counted(g.id, function (c) {
+        if (my !== asked || !c) return;
+        draw(c);
+        /* a count only: no title or amount is ever spoken unasked */
+        if (said) announce((pick.period ? periodName(g, pick.period) : "This " + (g.repeat === "week" ? "week" : "month")) + ", " + U.plural(c.rows.length, "record"));
+      }, pick.period);
+    }
+    function show(key) {
+      if (key === undefined) return pick.period;
+      pick.period = key; pick.shown = FIRST_ROWS;
+      var back = node.contains(document.activeElement);
+      listeners.forEach(function (fn) { fn(key); });
+      if (back) { node.setAttribute("tabindex", "-1"); node.focus(); }
+      read(true);
+      return key;
+    }
+    show.on = function (fn) { listeners.push(fn); fn(pick.period); };
+    read(false);
+    return { node: node, show: show };
   }
   /* value: a word or a node (a masked amount); sub: a string or parts */
   function fig(label, value, sub) {
@@ -818,7 +890,14 @@
       if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); });
     }
   }
-  function historyCard(g) {
+  /* a bar is a button: it shows what counted in that period */
+  function histBar(g, key, attrs, kids, height, show) {
+    var b = el("button", Object.assign({ type: "button", class: "k-gl-histbar", "data-ui": "goal.period", onclick: function () { show(key); } }, attrs), kids);
+    b.style.setProperty("--h", height.toFixed(3));
+    show.on(function (now) { b.setAttribute("aria-pressed", String(now === key)); });
+    return el("li", {}, [b]);
+  }
+  function historyCard(g, show) {
     var keys = Object.keys(g.outcomes || {}).sort().slice(-12);
     if (!keys.length) return card([head("Every " + (g.repeat === "week" ? "week" : "month") + " so far"), el("p", { class: "k-muted k-gl-small", text: "The first " + (g.repeat === "week" ? "week" : "month") + " ends " + dayLabel(g._period.to) + "." })], "", "goal.history");
     var top = Math.max.apply(null, keys.map(function (k) { return g.outcomes[k].value; }).concat([g._target || g.target, g._current || 0])) * 1.1;
@@ -826,19 +905,15 @@
     var best = 0, run = 0;
     keys.forEach(function (k) { run = g.outcomes[k].met ? run + 1 : 0; best = Math.max(best, run); });
     var bars = el("ol", { class: "k-gl-hist", "aria-label": "Every period" }, keys.map(function (k) {
-      var o = g.outcomes[k], b = el("li", { class: "k-gl-histbar", "data-state": o.met ? "met" : o.partial ? "none" : "missed", tabindex: "0",
+      var o = g.outcomes[k];
+      return histBar(g, k, { "data-state": o.met ? "met" : o.partial ? "none" : "missed",
         "aria-label": (g.repeat === "week" ? "Week of " : "") + shortDate(k.length === 7 ? k + "-01" : k) + ", " + word(g, o.value) + ", " + outcomeWord(g, o) }, [
         el("span", { class: "k-mono k-muted k-gl-tiny", text: g._unit === "hours" ? (Math.round(o.value * 10) / 10).toFixed(1) : String(Math.round(o.value)) }),
-        el("i"), el("b", { text: o.met ? "✓" : o.partial ? "–" : "✕" }), el("span", { class: "k-muted k-gl-tiny", text: shortDate(k.length === 7 ? k + "-01" : k).split(" ")[0] })]);
-      b.style.setProperty("--h", (o.value / top).toFixed(3));
-      return b;
-    }).concat([(function () {
-      var b = el("li", { class: "k-gl-histbar", "data-state": "open", "aria-label": "This period so far, " + word(g, g._current) }, [
+        el("i"), el("b", { text: o.met ? "✓" : o.partial ? "–" : "✕" }), el("span", { class: "k-muted k-gl-tiny", text: shortDate(k.length === 7 ? k + "-01" : k).split(" ")[0] })], o.value / top, show);
+    }).concat([
+      histBar(g, null, { "data-state": "open", "aria-label": "This period so far, " + word(g, g._current) }, [
         el("span", { class: "k-mono k-gl-tiny", text: g._unit === "hours" ? (Math.round((g._current || 0) * 10) / 10).toFixed(1) : String(Math.round(g._current || 0)) }),
-        el("i"), el("b", { text: "●" }), el("span", { class: "k-gl-tiny", text: "now" })]);
-      b.style.setProperty("--h", ((g._current || 0) / top).toFixed(3));
-      return b;
-    })()]));
+        el("i"), el("b", { text: "●" }), el("span", { class: "k-gl-tiny", text: "now" })], (g._current || 0) / top, show)]));
     bars.style.setProperty("--target", ((g._target || g.target) / top).toFixed(3));
     var histNode = U.scroller ? U.scroller(bars, { label: "History by period" }) : bars;
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(function () {
@@ -847,7 +922,7 @@
       if (track.scrollWidth > track.clientWidth) track.scrollLeft = track.scrollWidth;
     });
     return card([head("Every " + (g.repeat === "week" ? "week" : "month") + " so far", met + " of " + keys.length + " met" + (best > 1 ? " · best run " + best : "") + " · the open one in crimson"), histNode,
-      el("p", { class: "k-muted k-gl-small", text: "Each finished period is saved as its outcome (met or missed, and the figure). Progress itself is never stored; it is read from what you record." })], "", "goal.history");
+      el("p", { class: "k-muted k-gl-small", text: "Each finished period is saved as its outcome (met or missed, and the figure). Progress itself is never stored; it is read from what you record. Choose a bar to see what counted in it." })], "", "goal.history");
   }
   function linksCard(g) {
     var rows = [], links = g.links || {};
@@ -899,7 +974,8 @@
     if (d === "money") return "Read from Money's entries and pots. A goal never moves money, and meeting it pays nothing.";
     if (d === "code") return "Read from Code's evidence: first passes and proven retrievals in the ledger, never a seen answer.";
     if (SPACE.test(d)) return "Read from " + DOMAIN[d].label + "'s own entries in the ledger and its records. Reading this goal pays nothing again, and meeting it records one activity-only receipt.";
-    return "Read from the Collection as it stands. Nothing is written back to a vault entry.";
+    if (g.type === "specific-title" || g.type === "finish-series") return "Read from the linked title as it stands. Nothing is written back to it.";
+    return "Read from the Collection's own history since the goal began, never from the vault as it stands. Nothing is written back to a title.";
   }
 
   /* ================= 27k · a new goal (and editing one) ================= */
