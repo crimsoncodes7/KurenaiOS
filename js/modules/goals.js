@@ -896,10 +896,11 @@
       if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); });
     }
   }
-  /* the figure over a bar; money through the masked amount */
+  /* the figure over a bar; money through the masked amount, in whole units: a
+     bar is 48 px wide on a tablet and the pence run into the next one */
   function histFig(g, v, cls) {
     return el("span", isMoney(g) ? { class: cls } : { class: cls, text: g._unit === "hours" ? (Math.round(v * 10) / 10).toFixed(1) : String(Math.round(v)) },
-      isMoney(g) ? [U.amount(Math.round(v * 100), { size: "11-5", whole: true, w: "500" })] : []);
+      isMoney(g) ? [U.amount(Math.round(v) * 100, { size: "11-5", whole: true, w: "500" })] : []);
   }
   /* a bar is a button: it shows what counted in that period */
   function histBar(g, key, attrs, kids, height, show) {

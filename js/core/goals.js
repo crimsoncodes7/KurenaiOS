@@ -857,8 +857,13 @@
       parts.length > 1 ? { sub: KOS.ui.plural(parts.length, "stretch", "stretches") + " in one session" } : {});
   }
   function hoursOf(secs) { return secs / 3600; }
+  /* the figure is kept to a tenth of an hour: said when the rows' minutes do not meet it */
+  function tenths(g, picks) {
+    var h = picks.reduce(function (n, p) { return n + p.v; }, 0);
+    return Math.round(h * 60) === Math.round(round1(h) * 60) ? "" : "The total is rounded to a tenth of an hour.";
+  }
   register({ id: "study-hours", domain: "study", label: "Study for a number of hours", icon: "時", unit: "hours",
-    repeat: true, fields: { subject: true }, pick: focusPicks(true, hoursOf), row: focusRow, fold: round1 });
+    repeat: true, fields: { subject: true }, pick: focusPicks(true, hoursOf), row: focusRow, fold: round1, note: tenths });
   /* GO-11: every subject's reviews, read from the entry its owner logs —
      flashcards and the due queue (cards, again), Japanese's review
      sessions (n graded, passed), Mind's review blocks (cards, passed) and
@@ -920,7 +925,7 @@
 
   /* ---- Productivity ---- */
   register({ id: "focus-hours", domain: "productivity", label: "Focus for a number of hours", icon: "焦", unit: "hours",
-    repeat: true, fields: { subject: true }, pick: focusPicks(false, hoursOf), row: focusRow, fold: round1 });
+    repeat: true, fields: { subject: true }, pick: focusPicks(false, hoursOf), row: focusRow, fold: round1, note: tenths });
   /* a block is a full 10 minutes of focus (invariant 4a), whatever the mode */
   register({ id: "focus-blocks", domain: "productivity", label: "Focus blocks", icon: "塊", unit: "blocks",
     repeat: true, fields: { subject: true }, row: focusRow,

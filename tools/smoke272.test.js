@@ -222,6 +222,10 @@ step("A · the rows of every additive type add up to its figure", async () => {
   assert(!bad.length, "\n       " + bad.join("\n       "));
   /* a subject's goal reads its own share of a mixed session */
   const g = add("study-hours", { links: { subject: "maths" } }), c = await counted(g.id);
+  /* 20 minutes are kept as 0.3 h (18 m): the card says why; one hour and a half needs no word */
+  assert(/rounded to a tenth of an hour/.test(c.note), "a rounded total is said: " + c.note);
+  const cs = add("study-hours", { links: { subject: "compsci" } }), cc = await counted(cs.id);
+  eq([cc.total, cc.note], [1.5, ""], "an exact one is not"); G.remove(cs.id);
   eq([c.total, c.rows.length, c.rows[0].title], [0.3, 1, "1.1 Methods of proof"], "Maths' stretch of the switched session");
   const m = add("cards-reviewed", { links: { subject: "maths" } }), mc = await counted(m.id);
   eq([mc.total, mc.sum, mc.rows.length], [5, 5, 1], "Maths' share of the mixed run");
@@ -381,6 +385,11 @@ step("G · the page: eight rows, then all; a bar shows its period, with the way 
 step("H · Hide amounts hides the rows, the total and the history", async () => {
   await show("goals", { id: W.monthly.id });
   assert(/£45\.30|£122\.30/.test(q("goal.records").textContent), "shown: " + q("goal.records").textContent.slice(0, 80));
+  /* over a bar the pence would run into the next one (48 px on a tablet); its label keeps them */
+  const now = qa("goal.period").pop();
+  assert(/^£\d+$/.test(now.firstElementChild.textContent) && /£\d+\.\d\d/.test(now.getAttribute("aria-label")), "a bar's figure in whole pounds: " + now.firstElementChild.textContent + " / " + now.getAttribute("aria-label"));
+  /* a part period's bar is the colour of the chosen period's ground, so it changes when chosen */
+  assert(/histbar\[data-state="none"\]\[aria-pressed="true"\] > i/.test(require("fs").readFileSync(require("path").join(__dirname, "../css/views/goals.css"), "utf8")), "a chosen part period keeps a visible bar");
   M.setHidden(true);
   try {
     await show("home"); await show("goals", { id: W.monthly.id });
