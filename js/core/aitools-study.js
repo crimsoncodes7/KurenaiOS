@@ -317,7 +317,7 @@
   function resultOut(t) {
     return T.tidy({ id: t.id, kind: t.kind, subject: t.subject, ref: t.ref, refs: KOS.tracker.refsOf(t), topic: t.topic, paper: t.paper, marks: t.marks, max: t.max,
       pct: KOS.tracker.pct(t), grade: t.grade, date: t.date, reviewed: !!t.reviewed, assessmentId: t.assessmentId, role: t.role, timed: t.timed || null, mins: t.mins,
-      well: clampText(t.well, 300), badly: clampText(t.badly, 300), notes: clampText(t.notes, 300) });
+      well: t.well, badly: t.badly, notes: t.notes });
   }
   function resultsBy(args) {
     return KOS.store.state.tracker.entries.filter(function (t) {
@@ -360,18 +360,21 @@
       if (badRefs) { cb(badRefs); return; }
       if (args.assessmentId && !(KOS.exams && KOS.exams.get(args.assessmentId))) { cb(fail("No assessment " + args.assessmentId + " — exams_overview lists them.")); return; }
       if (args.role === "result" && !args.assessmentId) { cb(fail("A result needs its assessmentId.")); return; }
-      var e = KOS.tracker.add(args);
-      cb(null, resultOut(e),
-        { label: "remove the logged result", run: function (ucb) { KOS.tracker.remove(e.id); ucb(null); } });
+      var e = KOS.tracker.add(args), all = KOS.store.state.sessions, paid = all[all.length - 1];
+      cb(null, resultOut(e), { label: "remove the logged result", run: function (ucb) {
+        KOS.tracker.remove(e.id);
+        /* and what logging it paid */
+        if (paid && paid.type === "tracker") KOS.sessions.undo(paid.id, (e.paper || e.topic || "Result") + " · undone", paid.ts);
+        ucb(null);
+      } });
     }
   });
 
   def("study_list_exam_results", {
-    desc: "List logged exam/paper results in full, by subject, kind or the assessment they were for.",
-    category: "study", tier: "read", read: true, params: RESULT_FILTERS,
+    desc: "List logged exam/paper results in full, the last logged first, by subject, kind or the assessment they were for.",
+    category: "study", tier: "read", read: true, params: Object.assign({ offset: T.OFFSET }, RESULT_FILTERS),
     run: function (args, cb) {
-      var rows = resultsBy(args);
-      cb(null, { total: rows.length, results: rows.slice(-100).map(resultOut) });
+      cb(null, T.paged("results", resultsBy(args).reverse(), args, 100, resultOut));
     }
   });
 
@@ -393,6 +396,8 @@
       var prev = KOS.store.state.tracker.entries.find(function (t) { return t.id === args.id; });
       if (!prev) { cb(fail("No tracker entry with id " + args.id + ".")); return; }
       if (args.changes.date && !validDate(args.changes.date)) { cb(fail("date must be a real YYYY-MM-DD date.")); return; }
+      var both = Object.assign({ marks: prev.marks, max: prev.max }, args.changes);
+      if (both.marks != null && both.max != null && both.marks > both.max) { cb(fail("marks cannot exceed max (" + both.max + ").")); return; }
       var badRefs = checkRefs(args.changes.refs);
       if (badRefs) { cb(badRefs); return; }
       var snapshot = JSON.parse(JSON.stringify(prev));
@@ -409,8 +414,23 @@
     match: function (args, cb) { cb(null, resultsBy(args)); },
     get: function (id, cb) { cb(KOS.tracker.get(id)); },
     name: function (t) { var p = KOS.tracker.pct(t); return (t.paper || t.topic || t.kind) + " · " + t.date + (p != null ? " · " + p + "%" : ""); },
+    /* its redo questions' review schedules come back with it */
+    snap: function (t) {
+      var held = {};
+      (t.questions || []).forEach(function (q) { var k = "x:" + t.uid + ":" + q.q, c = q.redo && KOS.store.state.srs[k]; if (c) held[k] = c; });
+      return Object.assign({ srs: held }, t);
+    },
+    list: function () { return KOS.store.state.tracker.entries; },
     remove: function (t, cb) { KOS.tracker.remove(t.id); cb(null); },
-    back: function (recs, cb) { recs.forEach(function (t) { KOS.tracker.restore(t); }); cb(null); }
+    back: function (recs, cb, was) {
+      recs.slice().sort(function (a, b) { return was.indexOf(a.id) - was.indexOf(b.id); }).forEach(function (t) {
+        var held = t.srs, r = Object.assign({}, t); delete r.srs;
+        KOS.tracker.restore(r, T.placeOf(KOS.store.state.tracker.entries, was, was.indexOf(t.id)));
+        Object.assign(KOS.store.state.srs, held);
+      });
+      KOS.store.save();
+      cb(null);
+    }
   });
 
   /* ---- generation (grounded, validated-before-save, atomic) ---- */

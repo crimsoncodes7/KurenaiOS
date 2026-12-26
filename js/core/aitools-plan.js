@@ -73,7 +73,8 @@
     },
     run: function (args, cb) {
       if (args.date && !validDate(args.date)) { cb(fail("date must be a real YYYY-MM-DD date.")); return; }
-      var before = KOS.itUnits.get(args.unit);
+      function exam() { return KOS.exams ? KOS.exams.all().filter(function (a) { return a.links.itUnit === args.unit; })[0] : null; }
+      var before = JSON.parse(JSON.stringify(KOS.itUnits.get(args.unit))), had = exam(), hadDate = had && had.date;
       var sc = window.KOS_IT_GRADES.units[args.unit];
       if (args.raw != null && args.raw > sc.rawMax) { cb(fail(args.unit + " is marked out of " + sc.rawMax + " raw.")); return; }
       var patch = {};
@@ -82,8 +83,11 @@
       if (args.clearResult && Object.keys(patch).length) after = KOS.itUnits.setUnit(args.unit, patch);
       var row = KOS.hub.it.units().filter(function (r) { return r.code === args.unit; })[0] || null;
       cb(null, { unit: args.unit, status: after.status, raw: after.raw, ums: row ? row.ums : after.ums,
-        grade: row ? row.grade : null, updated: Object.keys(patch).concat(args.clearResult ? ["cleared"] : []) },
+        grade: row ? row.grade : null, series: after.series, date: after.date, updated: Object.keys(patch).concat(args.clearResult ? ["cleared"] : []) },
         { label: "restore " + args.unit, run: function (ucb) {
+          /* the exam this date made, or moved, in the hub (KOS.exams.syncItUnit) */
+          var a = exam();
+          if (a && !had) KOS.exams.remove(a.id); else if (a && a.date !== hadDate) KOS.exams.update(a.id, { date: hadDate });
           KOS.itUnits.setUnit(args.unit, { status: before.status, raw: before.raw, ums: before.ums,
             series: before.series, date: before.date });
           ucb(null);
@@ -113,8 +117,14 @@
     var t = KOS.edits.get(sid, ref);
     return t && t[kind] != null ? JSON.parse(JSON.stringify(t[kind])) : null;
   }
-  function forkRestore(sid, ref, kind, snap) {
-    if (snap == null) KOS.edits.reset(sid, ref, kind); else KOS.edits.set(sid, ref, kind, snap);
+  /* the Undo of a change just made: only while the material is still as the change left it */
+  function forkUndo(label, sid, ref, kind, snap) {
+    var left = JSON.stringify(forkSnapshot(sid, ref, kind));
+    return { label: label, run: function (ucb) {
+      if (JSON.stringify(forkSnapshot(sid, ref, kind)) !== left) { ucb(fail("That topic has been edited since, so the Undo would lose the newer work. Nothing was changed.")); return; }
+      if (snap == null) KOS.edits.reset(sid, ref, kind); else KOS.edits.set(sid, ref, kind, snap);
+      ucb(null);
+    } };
   }
   function requireLeaf(sid, ref) {
     return KOS.spec.level(sid, ref) === "leaf" ? null
@@ -147,7 +157,7 @@
       else args.blocks.forEach(function (md) { mat.push({ md: md }); });
       KOS.edits.set(args.subject, args.ref, args.kind, mat);
       cb(null, { subject: args.subject, ref: args.ref, kind: args.kind, added: cards ? args.cards.length : args.blocks.length },
-        { label: "undo the edit", run: function (ucb) { forkRestore(args.subject, args.ref, args.kind, snap); ucb(null); } });
+        forkUndo("undo the edit", args.subject, args.ref, args.kind, snap));
     }
   });
 
@@ -184,7 +194,7 @@
       }
       KOS.edits.set(args.subject, args.ref, args.kind, mat);
       cb(null, { subject: args.subject, ref: args.ref, kind: args.kind, rowId: args.rowId, updated: args.remove ? ["removed"] : ["row"] },
-        { label: "undo the edit", run: function (ucb) { forkRestore(args.subject, args.ref, args.kind, snap); ucb(null); } });
+        forkUndo("undo the edit", args.subject, args.ref, args.kind, snap));
     }
   });
 
@@ -207,7 +217,7 @@
       var at = KOS.edits.move(args.subject, args.ref, args.kind, args.rowId, to);
       if (!at) { cb(fail("No row “" + args.rowId + "” in that material.")); return; }
       cb(null, { rowId: args.rowId, list: at.list, index: at.index, updated: ["order"] },
-        { label: "undo the move", run: function (ucb) { forkRestore(args.subject, args.ref, args.kind, snap); ucb(null); } });
+        forkUndo("undo the move", args.subject, args.ref, args.kind, snap));
     }
   });
 
@@ -226,7 +236,7 @@
       var r = KOS.edits.setSpecBreak(args.subject, args.ref, args.blockId == null ? null : args.blockId);
       if (r === false) { cb(fail("No Spec block “" + args.blockId + "” on that topic.")); return; }
       cb(null, { subject: args.subject, ref: args.ref, columnBreak: r, updated: ["columns"] },
-        { label: "undo", run: function (ucb) { forkRestore(args.subject, args.ref, "spec", snap); ucb(null); } });
+        forkUndo("undo", args.subject, args.ref, "spec", snap));
     }
   });
 
@@ -243,7 +253,7 @@
       if (snap == null) { cb(null, { subject: args.subject, ref: args.ref, kind: args.kind, unchanged: true }); return; }
       KOS.edits.reset(args.subject, args.ref, args.kind);
       cb(null, { subject: args.subject, ref: args.ref, kind: args.kind, status: "curriculum" },
-        { label: "restore the edits", run: function (ucb) { KOS.edits.set(args.subject, args.ref, args.kind, snap); ucb(null); } });
+        forkUndo("restore the edits", args.subject, args.ref, args.kind, snap));
     }
   });
 
@@ -262,7 +272,7 @@
       var b = KOS.edits.appendSpec(args.subject, args.ref, args.text, { src: "assistant" });
       if (!b) { cb(fail("Nothing to file.")); return; }
       cb(null, { subject: args.subject, ref: args.ref, added: 1, blockId: b.id, date: b.date },
-        { label: "remove the note", run: function (ucb) { forkRestore(args.subject, args.ref, "spec", snap); ucb(null); } });
+        forkUndo("remove the note", args.subject, args.ref, "spec", snap));
     }
   });
 
@@ -298,6 +308,7 @@
         (args.done === undefined || !!e.done === args.done) && (!q || (e.title + " " + e.detail).toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return a.wb < b.wb ? -1 : a.wb > b.wb ? 1 : 0; });
   }
+  function badWeeks(args) { return T.badDates(args, ["wb", "from", "to"]); }
   function noRow(id) { return fail("No plan row " + id + "."); }
   function weekOf(wb) {
     var w = wb ? KOS.pacing.weekAt(wb) : KOS.pacing.currentWeek();
@@ -338,7 +349,8 @@
     desc: "Plan rows across any weeks in one read, my plan and class: by week, a range of weeks, subject, whose, done, or words. 150 at a time.",
     category: "planner", tier: "read", read: true, params: Object.assign({ offset: { type: "integer", min: 0 } }, ROW_FILTERS),
     run: function (args, cb) {
-      var rows = rowsBy(args), at = args.offset || 0;
+      var bad = badWeeks(args), rows = rowsBy(args), at = args.offset || 0;
+      if (bad) { cb(bad); return; }
       cb(null, { total: rows.length, offset: at, rows: rows.slice(at, at + 150).map(paceRow) });
     }
   });
@@ -432,6 +444,10 @@
     day: { type: "string", enum: WEEKDAYS.concat(["none"]) },
     refs: { type: "array", maxLen: 20, items: { type: "string", maxLen: 60, pattern: SPEC_KEY }, desc: "\"subject:ref\" keys; a unit or parent expands to its leaves" }
   };
+  function otherSubject(refs, subject) {
+    var bad = (refs || []).filter(function (k) { return k.indexOf(subject + ":") !== 0; });
+    return bad.length ? fail(bad.join(", ") + ": a " + subject + " row links " + subject + " topics only.") : null;
+  }
   /* the plan stores leaves of the row's own subject (invariant 81) */
   function rowPatch(args, subject) {
     var p = {};
@@ -451,7 +467,7 @@
     run: function (args, cb) {
       var w = weekOf(args.wb);
       if (!w) { cb(fail("No plan week begins " + args.wb + " — pacing_set_week adds one.")); return; }
-      var badR = checkRefs(args.refs);
+      var badR = checkRefs(args.refs) || otherSubject(args.refs, args.subject);
       if (badR) { cb(badR); return; }
       var e = KOS.pacing.addEntry(Object.assign({ detail: "", kind: "Lessons", refs: [] }, rowPatch(args, args.subject), { source: args.source, subject: args.subject, wb: w.wb }));
       if (!e) { cb(fail("The plan refused that row.")); return; }
@@ -467,6 +483,7 @@
     run: function (args, cb) {
       var e = KOS.pacing.entryById(args.id), ch = args.changes, bad = checkRefs(ch.refs);
       if (!e) bad = noRow(args.id);
+      else if (!bad && otherSubject(ch.refs, ch.subject || e.subject)) bad = otherSubject(ch.refs, ch.subject || e.subject);
       else if (ch.wb && !weekOf(ch.wb)) bad = fail("No plan week begins " + ch.wb + ".");
       if (bad) { cb(bad); return; }
       var snap = JSON.parse(JSON.stringify(e)), p = rowPatch(ch, ch.subject || e.subject);
@@ -479,11 +496,11 @@
   T.remover("pacing_delete_rows", {
     desc: "Delete plan rows for good, class rows too: by ids, or every one a filter matches (a week, a range of weeks, a subject, mine or class, done, words), or all: true for the whole plan. The weeks stay (pacing_delete_weeks takes those).",
     category: "planner", noun: ["plan row", "plan rows"], idType: { type: "string", maxLen: 20 }, filters: Object.assign({ all: { type: "boolean", desc: "every row in every week" } }, ROW_FILTERS),
-    match: function (args, cb) { cb(null, rowsBy(args)); },
+    match: function (args, cb) { cb(badWeeks(args), rowsBy(args)); },
     get: function (id, cb) { cb(KOS.pacing.entryById(id)); },
     name: function (e) { return e.title + " (" + (e.source === "school" ? "class, " : "") + "week of " + e.wb + ")"; },
     remove: function (e, cb) { KOS.pacing.removeEntry(e.id); cb(null); },
-    back: function (recs, cb) { T.putBack(KOS.pacing.entries(), recs); cb(null); }
+    list: function () { return KOS.pacing.entries(); }
   });
   def("pacing_set_week", {
     desc: "Add weeks to the plan, or change ones that are there (label, note, or a new Monday in moveTo; its rows go with it), one or many.",
@@ -505,15 +522,20 @@
     desc: "Delete weeks from the plan AND every row in them, class rows too: by ids (each week's Monday), a range of weeks, or all: true.",
     category: "planner", noun: ["plan week", "plan weeks"], idType: { type: "string", maxLen: 10 },
     filters: { from: ROW_FILTERS.from, to: ROW_FILTERS.to, all: { type: "boolean" } },
-    match: function (args, cb) { cb(null, KOS.pacing.weeks().filter(function (w) { return (!args.from || w.wb >= args.from) && (!args.to || w.wb <= args.to); })); },
+    match: function (args, cb) { cb(badWeeks(args), KOS.pacing.weeks().filter(function (w) { return (!args.from || w.wb >= args.from) && (!args.to || w.wb <= args.to); })); },
     get: function (id, cb) { cb(KOS.pacing.weekAt(id)); },
     idOf: function (w) { return w.wb; },
     name: function (w) { var n = KOS.pacing.entries().filter(function (e) { return e.wb === w.wb; }).length; return w.label + (n ? " with " + KOS.ui.plural(n, "row") : ""); },
     snap: function (w) { return Object.assign({ rows: KOS.pacing.entries().filter(function (e) { return e.wb === w.wb; }) }, w); },
     remove: function (w, cb) { KOS.pacing.removeWeek(w.wb, { cascade: true }); cb(null); },
+    /* into the week made again since, if there is one */
     back: function (recs, cb) {
-      recs.forEach(function (w) { var rows = w.rows; delete w.rows; delete w.title; if (KOS.pacing.addWeek(w)) T.putBack(KOS.pacing.entries(), rows); });
-      cb(null);
+      var lost = recs.filter(function (w) {
+        var rows = w.rows, week = Object.assign({}, w); delete week.rows; delete week.title;
+        if (!KOS.pacing.addWeek(week) && !KOS.pacing.weekAt(w.wb)) return true;
+        T.putBack(KOS.pacing.entries(), rows);
+      });
+      cb(lost.length ? fail("Another week now covers those days: " + lost.map(function (w) { return w.wb; }).join(", ") + ". Its rows were not put back.") : null);
     }
   });
 
@@ -521,11 +543,11 @@
      Adding, changing, completing and deleting are the todo_ tools. */
   def("reminders_list", {
     desc: "Reminders in full by smart section (today, scheduled, upcoming, overdue, completed, all open), optionally by list, tag or words, with their subtasks.",
-    category: "planner", tier: "read", read: true, params: T.REMINDER_FILTERS,
+    category: "planner", tier: "read", read: true, params: Object.assign({ offset: T.OFFSET }, T.REMINDER_FILTERS),
     run: function (args, cb) {
       var rows = T.remindersBy(args);
       if (rows instanceof Error) { cb(rows); return; }
-      cb(null, { total: rows.length, reminders: rows.slice(0, 200).map(T.reminderOut) });
+      cb(null, T.paged("reminders", rows, args, 200, T.reminderOut));
     }
   });
 
@@ -533,7 +555,7 @@
   function asgOut(a) {
     return { id: a.id, title: a.title, subject: a.subject, type: a.type, status: a.status, progress: a.progress,
       priority: a.priority, assigned: a.assigned || undefined, due: a.due, dueTime: a.dueTime, overdue: KOS.assignments.isOverdue(a),
-      description: T.clampText(a.description, 600) || undefined, notes: T.clampText(a.notes, 600) || undefined, alerts: a.alerts && a.alerts.length ? a.alerts : undefined,
+      description: a.description || undefined, notes: a.notes || undefined, alerts: a.alerts && a.alerts.length ? a.alerts : undefined,
       estimateMins: a.estimateMins || 0, actualMins: a.actualMins || 0,
       refs: KOS.assignments.refsOf(a), topics: refsLabel(KOS.assignments.refsOf(a)),
       subtasks: (a.subtasks || []).map(function (s) { return { id: s.id, text: s.text, done: !!s.done }; }),
@@ -560,7 +582,10 @@
     countdown: { type: "string", enum: ["pin", "hide", "rule"], desc: "Countdowns: pin, hide, or back to the rule" },
     workOn: { type: "array", maxLen: 14, items: { type: "string", maxLen: 10 }, desc: "days you mean to work on it (YYYY-MM-DD); never moves the deadline" }
   };
-  function checkAsgPatch(p) {
+  function checkAsgPatch(p, cur) {
+    var due = p.due !== undefined ? p.due : cur && cur.due;
+    if (p.dueTime && !due) return fail("dueTime needs a due date too. Nothing was saved.");
+    if (p.progress !== undefined && cur && (cur.subtasks || []).length) return fail("Its progress follows its subtasks: tick those (assignments_subtask).");
     if (p.countdown === "rule") p.countdown = null;
     if (p.workOn && p.workOn.some(function (d) { return !validDate(d); })) return fail("workOn must be real YYYY-MM-DD dates.");
     if (p.assigned && !validDate(p.assigned)) return fail("assigned must be a real YYYY-MM-DD date.");
@@ -577,12 +602,12 @@
     search: { type: "string", maxLen: 80 }
   };
   function asgBy(args) { return KOS.assignments.query(Object.assign({ sort: "due" }, args)); }
+  var going = {};
   def("assignments_list", {
     desc: "Assignments (the canonical records) in full: filter by subject, status, open only, deadline window or words.",
-    category: "planner", tier: "read", read: true, params: ASG_FILTERS,
+    category: "planner", tier: "read", read: true, params: Object.assign({ offset: T.OFFSET }, ASG_FILTERS),
     run: function (args, cb) {
-      var rows = asgBy(args);
-      cb(null, { total: rows.length, assignments: rows.slice(0, 100).map(asgOut) });
+      cb(null, T.paged("assignments", asgBy(args), args, 100, asgOut));
     }
   });
 
@@ -621,7 +646,7 @@
       if (!a) { cb(fail("No assignment with id " + args.id + ".")); return; }
       var ch = args.changes || {};
       if (!Object.keys(ch).length && !args.status) { cb(fail("Nothing to change.")); return; }
-      var bad = checkAsgPatch(ch);
+      var bad = checkAsgPatch(ch, a);
       if (bad) { cb(bad); return; }
       var snap = JSON.parse(JSON.stringify(a));
       if (Object.keys(ch).length) KOS.assignments.update(args.id, ch);
@@ -680,7 +705,19 @@
     category: "planner", noun: ["assignment", "assignments"], idType: { type: "recordId" }, filters: ASG_FILTERS,
     match: function (args, cb) { cb(null, asgBy(args)); },
     get: function (id, cb) { cb(KOS.assignments.get(id)); },
-    name: function (a) { return a.title; },
+    /* the card names the files that go too: those nothing else links (invariant 150) */
+    load: function (cb) {
+      going = {};
+      if (!KOS.attach || !KOS.attach.available()) { cb(null); return; }
+      KOS.attach.listMeta(function (err, rows) {
+        (rows || []).forEach(function (f) {
+          var ls = KOS.attach.linksOf(f), id = ls[0] && ls[0].kind === "assignment" ? ls[0].id : null;
+          if (id && ls.every(function (l) { return l.kind === "assignment" && l.id === id; })) (going[id] = going[id] || []).push(f.name);
+        });
+        cb(null);
+      });
+    },
+    name: function (a) { var fs = going[String(a.id)]; return a.title + (fs ? " (and its " + (fs.length === 1 ? "file “" : "files “") + fs.join("”, “") + "”)" : ""); },
     remove: function (a, cb) { KOS.assignments.remove(a.id, function (e) { cb(e || null); }); }
   });
 
@@ -694,8 +731,8 @@
       name: { type: "string", minLen: 1, maxLen: 80 },
       steps: { type: "array", minLen: 1, maxLen: 40, items: { type: "object", props: { id: { type: "string", maxLen: 40 }, text: { type: "string", required: true, minLen: 1, maxLen: 160 }, mins: { type: "integer", min: 0, max: 240 }, optional: { type: "boolean" } } } },
       days: { type: "array", maxLen: 7, items: { type: "integer", min: 0, max: 6 } },
-      from: { type: "string", pattern: CLOCK, desc: "window start HH:MM" },
-      to: { type: "string", pattern: CLOCK, desc: "window end HH:MM" },
+      from: { type: "string", pattern: T.TIME_OR_NONE, desc: "window start HH:MM; empty with to = no window" },
+      to: { type: "string", pattern: T.TIME_OR_NONE, desc: "window end HH:MM" },
       times: { type: "array", maxLen: 6, items: { type: "string", pattern: CLOCK }, desc: "a habit's times in the day; [] for once a day" },
       remind: { type: "boolean" },
       archived: { type: "boolean" }
@@ -705,7 +742,8 @@
       if (!r) { cb(fail("No routine “" + args.id + "” — routines_list has them.")); return; }
       ["name", "days", "remind", "archived"].forEach(function (k) { if (args[k] !== undefined) p[k] = args[k]; });
       if ((args.from === undefined) !== (args.to === undefined)) { cb(fail("Give from and to together.")); return; }
-      if (args.from !== undefined) p.window = { from: args.from, to: args.to };
+      if (args.from !== undefined && (!args.from !== !args.to || (args.from && args.from === args.to))) { cb(fail("A window needs two different times, or both empty for none.")); return; }
+      if (args.from !== undefined) p.window = args.from ? { from: args.from, to: args.to } : null;
       if (args.times !== undefined) { if (r.kind !== "habit") { cb(fail("Only a habit has times.")); return; } p.times = args.times; }
       if (args.steps) {
         if (r.times && !(args.times && !args.times.length)) { cb(fail("This habit has a step for each of its times: change times instead.")); return; }
@@ -732,7 +770,7 @@
     get: function (id, cb) { cb(KOS.routines ? KOS.routines.resolve(id) : null); },
     name: function (r) { return r.name; },
     remove: function (r, cb) { KOS.routines.remove(r.id); cb(null); },
-    back: function (recs, cb) { T.putBack(KOS.store.state.routines.items, recs); cb(null); }
+    list: function () { return KOS.store.state.routines.items; }
   });
 
   /* ---------------- notifications ---------------- */
@@ -770,13 +808,13 @@
   });
 
   def("notifications_clear", {
-    desc: "Clear the whole notification feed for good. What the notifications were about is not touched.",
+    desc: "Clear the notification feed for good (a muted kind's notices stay). What the notifications were about is not touched.",
     category: "planner", tier: "consequential", read: false, params: {}, noun: ["notification", "notifications"],
     target: function (args, cb) { cb(KOS.notify.all().map(function (it) { return { desc: it.title, fp: String(it.id) }; })); },
     run: function (args, cb) {
-      var n = KOS.notify.all().length;
-      KOS.notify.clear();
-      cb(null, { deleted: n });
+      var ids = KOS.notify.all().map(function (it) { return it.id; });
+      KOS.notify.clear(ids);
+      cb(null, { deleted: ids.length });
     }
   });
 
@@ -855,7 +893,7 @@
   function quoteId(q, i) { return i + "." + (q.loggedAt || 0); }
   def("collection_list_quotes", {
     desc: "The quotes saved on Collection entries: one entry's, or every one with words in it. Each has the id collection_delete_quotes takes.",
-    category: "collection", tier: "read", read: true, params: { entryId: { type: "integer", min: 1 }, search: { type: "string", maxLen: 80 } },
+    category: "collection", tier: "read", read: true, params: { entryId: { type: "integer", min: 1 }, search: { type: "string", maxLen: 80 }, offset: T.OFFSET },
     run: function (args, cb) {
       var q = (args.search || "").toLowerCase(), out = [];
       function take(e) {
@@ -863,7 +901,7 @@
           if (!q || (x.text + " " + (x.context || "") + " " + e.title).toLowerCase().indexOf(q) >= 0) out.push(T.tidy({ entryId: e.id, title: e.title, quoteId: quoteId(x, i), text: x.text, context: x.context }));
         });
       }
-      function done() { cb(null, { total: out.length, quotes: out.slice(0, 100) }); }
+      function done() { cb(null, T.paged("quotes", out, args, 100, function (x) { return x; })); }
       if (args.entryId) { KOS.mediadb.get(args.entryId, function (err, e) { if (err || !e) { cb(fail("No collection entry with id " + args.entryId + ".")); return; } take(e); done(); }); return; }
       KOS.mediadb.query({}, function (err, rows) { if (err) { cb(err); return; } (rows || []).forEach(take); done(); });
     }
@@ -886,7 +924,7 @@
         KOS.mediadb.put(e, function (e2, rec) {
           if (e2) { cb(e2); return; }
           cb(null, { entryId: rec.id, title: rec.title, deleted: was.length - left.length, quoteCount: left.length }, { label: "put the quotes back", run: function (ucb) {
-            KOS.mediadb.get(args.entryId, function (e3, cur) { if (!cur) { ucb(null); return; } cur.quotes = was; KOS.mediadb.put(cur, function () { ucb(null); }); });
+            KOS.mediadb.get(args.entryId, function (e3, cur) { if (!cur) { ucb(null); return; } cur.quotes = T.giveBack(cur.quotes, was, left); KOS.mediadb.put(cur, function () { ucb(null); }); });
           } });
         });
       });

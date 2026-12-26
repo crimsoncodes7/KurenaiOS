@@ -44,12 +44,12 @@
     category: "archive", tier: "read", read: true,
     params: {
       subject: { type: "string", enum: SUBJECTS },
-      ref: { type: "string", maxLen: 40 }
+      ref: { type: "string", maxLen: 40 }, offset: T.OFFSET
     },
     run: function (args, cb) {
       if (!KOS.attach.available()) { cb(fail("Attachment storage is unavailable in this browser.")); return; }
       function shape(rows) {
-        return rows.map(function (r) {
+        return T.paged("attachments", rows, args, 200, function (r) {
           return { id: r.id, name: r.name, size: r.size, mime: r.mime || null,
             subject: r.subject || null, ref: r.ref || null, note: clampText(r.note, 300) };
         });
@@ -57,20 +57,31 @@
       if (args.subject && args.ref) {
         KOS.attach.list(args.subject, args.ref, function (err, rows) {
           if (err) { cb(err); return; }
-          cb(null, { attachments: shape(rows || []) });
+          cb(null, shape(rows || []));
         });
       } else {
         KOS.attach.listMeta(function (err, rows) {
           if (err) { cb(err); return; }
           /* your profile picture and banner are not attachments (KOS.profilePics) */
-          rows = (rows || []).filter(function (r) { return !(typeof r.origin === "string" && /^profile:/.test(r.origin)); });
-          cb(null, { attachments: shape(rows.slice(0, 200)) });
+          cb(null, shape((rows || []).filter(function (r) { return !(typeof r.origin === "string" && MINE.test(r.origin)) && filed(r, args); })));
         });
       }
     }
   });
 
   var MINE = /^profile:/;   // your profile picture and banner are not attachments
+  /* on that topic, or anywhere in that subject: by any of its links, not only the first */
+  function topicLinks(r, args) {
+    return KOS.attach.linksOf(r).filter(function (l) {
+      var i = String(l.id).indexOf(":");
+      return l.kind === "topic" && (!args.subject || String(l.id).slice(0, i) === args.subject) && (!args.ref || String(l.id).slice(i + 1) === args.ref);
+    });
+  }
+  function filed(r, args) {
+    if (!args.subject && !args.ref) return true;
+    return ((!args.subject || r.subject === args.subject) && (!args.ref || r.ref === args.ref)) || topicLinks(r, args).length > 0;
+  }
+  function elsewhere(r, args) { return args && (args.subject || args.ref) ? KOS.attach.linksOf(r).length - topicLinks(r, args).length : 0; }
   var metas = [];
   function loadMetas(cb) {
     KOS.attach.listMeta(function (err, rows) { metas = (rows || []).filter(function (r) { return !(typeof r.origin === "string" && MINE.test(r.origin)); }); cb(err || null); });
@@ -99,17 +110,21 @@
   });
 
   T.remover("attachments_delete", {
-    desc: "Delete attachments for good (also tombstones each cloud row and removes the remote binary): by ids, or every one on a topic, or with words in its name.",
+    desc: "Delete attachments for good (also tombstones each cloud row and removes the remote binary): by ids, or with words in its name; or every one on a topic, where a file also linked somewhere else only leaves the topic.",
     category: "archive", noun: ["attachment", "attachments"], idType: { type: "integer", min: 1 },
     filters: { subject: { type: "string", enum: SUBJECTS }, ref: { type: "string", maxLen: 40 }, search: { type: "string", maxLen: 80 } },
     load: loadMetas,
     match: function (args, cb) {
       var q = (args.search || "").toLowerCase();
-      cb(null, metas.filter(function (r) { return (!args.subject || r.subject === args.subject) && (!args.ref || r.ref === args.ref) && (!q || String(r.name).toLowerCase().indexOf(q) >= 0); }));
+      cb(null, metas.filter(function (r) { return filed(r, args) && (!q || String(r.name).toLowerCase().indexOf(q) >= 0); }));
     },
     get: function (id, cb) { cb(metas.filter(function (r) { return r.id === id; })[0] || null); },
-    name: function (r) { return r.name; },
-    remove: function (r, cb) { KOS.attach.remove(r.id, function (e) { cb(e || null); }); }
+    name: function (r) { var n = KOS.attach.linksOf(r).length; return r.name + (n > 1 ? " (linked in " + n + " places)" : ""); },
+    remove: function (r, cb, args) {
+      if (!elsewhere(r, args) || !r.fileId) { KOS.attach.remove(r.id, function (e) { cb(e || null); }); return; }
+      var ls = topicLinks(r, args);
+      (function next() { var l = ls.shift(); if (l) KOS.attach.removeLink(r.fileId, l, next); else cb(null, "off the topic only: it is linked somewhere else too"); })();
+    }
   });
 
   /* the Files page (invariants 150–153): a file's own details and its folders */
@@ -148,10 +163,13 @@
             KOS.files.refresh(function () { if (v.folder === undefined) done(null); else KOS.files.moveToFolder(args.fileId, v.folder || null, done); });
           });
         }
+        var isNew = args.folder && args.folder.trim() && !folderFor(args.folder);
         var to = args.folder === undefined ? undefined : args.folder.trim() ? (folderFor(args.folder) || KOS.files.addFolder(args.folder)).id : null;
         put({ name: args.name, kind: args.kind, note: args.note, folder: to }, function (err) {
           if (err) { cb(err); return; }
-          cb(null, fileOut(KOS.files.get(args.fileId) || r), { label: "restore the file's details", run: function (ucb) { put(was, function (e) { ucb(e || null); }); } });
+          cb(null, fileOut(KOS.files.get(args.fileId) || r), { label: "restore the file's details", run: function (ucb) { put(was, function (e) {
+            if (e || !isNew || KOS.files.all().some(function (x) { return KOS.files.folderOf(x) === to; })) ucb(e || null); else KOS.files.removeFolder(to, function () { ucb(null); });
+          }); } });
         });
       });
     }

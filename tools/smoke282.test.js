@@ -11,7 +11,10 @@
        exactly; a delete that names nothing deletes nothing.
    D · the approval card names what goes, and a target that changed since
        cancels it.
-   E · one bulk change to the Collection is one session. */
+   E · one bulk change to the Collection is one session.
+   F · the last review: blanks pick nothing, an edited record cancels its
+       approval, an Undo is exact and never takes newer work, a confirmed
+       bill stands, a field that cannot apply is an error, long lists page. */
 "use strict";
 const { boot } = require("./lib/app-harness");
 const steps = [], step = (n, f) => steps.push([n, f]);
@@ -21,6 +24,7 @@ let app, K, T, O;
 const ex = (name, args) => new Promise((r) => T.execute(name, args, (err, res, undo) => r({ err, res, undo })));
 const ok = async (name, args) => { const x = await ex(name, args); assert(!x.err, name + " failed: " + (x.err && x.err.message)); return x; };
 const undo = (x) => new Promise((r) => x.undo.run(r));
+const clone = (o) => JSON.parse(JSON.stringify(o));
 const count = (o) => Object.values(o).reduce((a, b) => a + b.length, 0);
 
 step("boot", async () => {
@@ -259,6 +263,87 @@ step("E · search finds plan rows, assignments, exams, mistakes, routines and ca
   const { res } = await ok("search_app", { query: "quokka" });
   eq(["plan", "assignments", "exams", "errorlog", "routines", "cards"].filter((k) => !(res[k] && res[k].length)), [], "scopes that found nothing");
   assert(!app.errors.filter((e) => !/env\.local/.test(e)).length, app.errors.join(" | "));
+});
+
+/* ---------------- F · what the last review found ---------------- */
+const no = async (name, args, why, m) => { const x = await ex(name, args); assert(x.err && why.test(x.err.message), (m || name) + ": " + (x.err ? x.err.message : "it went through " + JSON.stringify(x.res).slice(0, 200))); };
+step("F · deletes: null, blanks and false pick nothing; a date that isn't one is an error", async () => {
+  await ok("todo_add_task", { items: [{ text: "Stay 1" }, { text: "Stay 2" }] }); await ok("pacing_add_row", { source: "personal", subject: "maths", title: "Stay" });
+  const n = [K.reminders.all().length, K.pacing.entries().length];
+  for (const a of [{ search: "  " }, { openOnly: false }, { all: false }]) { const x = await ex("todo_delete_task", a); assert(x.err, JSON.stringify(a) + " deleted " + JSON.stringify(x.res)); }
+  for (const t of ["pacing_delete_rows", "pacing_delete_weeks"]) await no(t, { from: "next week" }, /real YYYY-MM-DD/, t);
+  await no("money_delete_transaction", { from: "2026-13-01" }, /real YYYY-MM-DD/); await no("pacing_list_rows", { wb: "soon" }, /real YYYY-MM-DD/);
+  eq([K.reminders.all().length, K.pacing.entries().length], n, "all still there");
+});
+step("F · an approval is for the record as it was: an edit since cancels it, and so does a No while it is being checked", async () => {
+  const g = (await ok("goals_add", { title: "Edited since", kind: "manual", target: 5 })).res, ev = await ask("goals_delete", { id: g.id });
+  await ok("goals_update", { id: g.id, changes: { target: 50 } }); assert(/changed/.test((await confirm(ev.card.confirmationId)).message), "cancelled"); await ev.done; assert(K.goals.all().some((x) => x.id === g.id), "still there");
+  const b = (await ok("collection_add_entry", { module: "game", title: "Kept by a No" })).res, c = await ask("collection_delete_entry", { entryId: b.id }), yes = confirm(c.card.confirmationId);
+  O.reject(c.card.confirmationId, () => {}); assert(/no longer active/.test((await yes || {}).message), "the No wins"); await c.done; await ok("collection_get_entry", { entryId: b.id });
+});
+step("F · put back where it was, the same record: order, id and every field", async () => {
+  const ids = (await ok("goals_add", { items: ["P1", "P2", "P3", "P4"].map((title) => ({ title, kind: "manual", target: 1 })) })).res.items.map((g) => g.id), order = () => K.goals.all().map((g) => g.id), was = order();
+  const x = await ok("goals_delete", { ids: [ids[0], ids[2]] }); await undo(x); eq(order(), was, "goals in order");
+  const r = (await ok("todo_add_task", { text: "Whole", notes: "All of it", tags: ["x"], recur: "weekly", date: "2027-01-05", time: "09:00", subtasks: ["a"] })).res, rec = clone(K.reminders.get(r.id));
+  await undo(await ok("todo_delete_task", { id: r.id })); eq(K.reminders.get(r.id), rec, "the reminder is the same one");
+  const e = (await ok("calendar_add_event", { title: "Whole", date: "2027-01-05", time: "09:00", type: "personal", location: "L" })).res, ev = clone(K.store.state.calendar.events.find((y) => y.id === e.id));
+  await undo(await ok("calendar_delete_event", { id: e.id })); eq(K.store.state.calendar.events.find((y) => y.id === e.id), ev, "the event is the same one");
+  const live = K.reminders.get(r.id), uid = live.uid; live.ext = { p: "todoist", id: "9", list: "1", base: null }; await undo(await ok("todo_delete_task", { id: r.id }));
+  assert(!K.reminders.get(r.id).ext && K.reminders.get(r.id).uid !== uid, "one linked to Todoist comes back as a new one to it");
+});
+step("F · an Undo never takes newer work with it", async () => {
+  const b = (await ok("collection_add_entry", { module: "books", title: "Quoted" })).res, q = async () => (await ok("collection_list_quotes", { entryId: b.id })).res.quotes;
+  await ok("collection_add_quote", { items: [{ entryId: b.id, text: "One" }, { entryId: b.id, text: "Two" }] });
+  const d = await ok("collection_delete_quotes", { entryId: b.id, quoteIds: [(await q())[0].quoteId] }); await ok("collection_add_quote", { entryId: b.id, text: "Newer" }); await undo(d);
+  eq((await q()).map((x) => x.text).sort(), ["Newer", "One", "Two"], "the quote added since stays");
+  const ref = Object.keys(K.hub.BYREF.compsci)[0], a = await ok("study_edit_append", { subject: "compsci", ref, kind: "notes", blocks: ["First"] }); await ok("study_edit_append", { subject: "compsci", ref, kind: "notes", blocks: ["Second"] });
+  assert(/edited since/.test((await undo(a) || {}).message), "refused"); assert(JSON.stringify(K.edits.material("compsci", ref, "notes")).includes("Second"), "the newer edit is still there");
+  const n = K.store.state.sessions.length, gold = K.store.state.governor.xp, t = await ok("study_log_exam_result", { subject: "maths", kind: "paper", marks: 40, max: 50 });
+  assert(K.store.state.governor.xp > gold && K.store.state.sessions.length === n + 1, "it paid"); await undo(t); eq(K.store.state.governor.xp, gold, "and the pay goes back with it");
+});
+step("F · bills: a confirmed one is never written over; a skip comes back; a later price is said", async () => {
+  const r = (await ok("money_add_rule", { name: "Phone", amount: 10, start: "2026-01-05" })).res;
+  const s = await ok("money_skip_bill", { rule: r.id, date: "2026-02-05" }), again = await ok("money_skip_bill", { rule: r.id, date: "2026-02-05" }); assert(again.res.unchanged && !again.undo, "already skipped");
+  const c = await ok("money_confirm_bill", { rule: r.id, date: "2026-02-05", amount: 12 }); assert(s.undo, "a skip has an Undo"); await undo(c); eq(K.money.rule(r.id).marks["2026-02-05"].s, "skip", "the skip is back");
+  await ok("money_confirm_bill", { rule: r.id, date: "2026-03-05" }); const tx = K.money.rule(r.id).marks["2026-03-05"].tx;
+  await no("money_confirm_bill", { rule: r.id, date: "2026-03-05", amount: 99 }, /already confirmed/); await no("money_skip_bill", { rule: r.id, date: "2026-03-05" }, /already confirmed/); await no("money_skip_bill", { rule: r.id, date: "2026-03-05", undo: true }, /delete it to clear it/);
+  eq(K.money.rule(r.id).marks["2026-03-05"].tx, tx, "its transaction stands");
+  const p = await ok("money_update_rule", { id: r.id, changes: { amount: 15, amountFrom: "2099-01-05" } }); eq(p.res.laterPrices, [{ from: "2099-01-05", amount: 15 }], "the price to come");
+  await no("money_update_rule", { id: r.id, changes: { amountFrom: "2099-01-05" } }, /needs the new amount/); await no("money_transactions", { from: "soon" }, /real YYYY-MM-DD/);
+});
+step("F · a field that cannot apply is an error, never a yes", async () => {
+  const leaf = "maths:" + Object.keys(K.hub.BYREF.maths)[0];
+  await no("pacing_add_row", { source: "personal", subject: "compsci", title: "X", refs: [leaf] }, /compsci topics only/); await no("todo_add_task", { text: "X", time: "25:00" }, /time/i); await no("todo_add_task", { text: "   " }, /too short|required/);
+  await no("goals_add", { title: "X", kind: "manual", target: 1, subject: "latin" }, /subject/i); await no("assignments_add", { title: "X", dueTime: "09:00" }, /due date/); await no("wishlist_update_item", { id: (await ok("wishlist_add_item", { module: "books", title: "Lamp" })).res.id, changes: { linkedEntryId: 987654 } }, /exist in the vault/);
+  const t = (await ok("study_log_exam_result", { subject: "maths", kind: "paper", marks: 40, max: 50 })).res; await no("study_update_exam_result", { id: t.id, changes: { marks: 60 } }, /cannot exceed/);
+  const ro = (await ok("routine_add", { name: "Win", steps: ["a"], from: "20:00", to: "21:00" })).res; await no("routine_add", { name: "Win", steps: ["a"], from: "20:00", to: "20:00" }, /two different/); await ok("routine_update", { id: ro.id, from: "", to: "" }); eq(K.routines.get(ro.id).window, null, "a window can be cleared");
+  const e = (await ok("calendar_add_event", { title: "Timed", date: "2027-01-05", time: "09:00", type: "personal" })).res; await no("calendar_update_event", { id: e.id, changes: { date: "" } }, /needs a date/); assert(!(await ok("calendar_update_event", { id: e.id, changes: { time: "" } })).res.time, "a time can be cleared");
+});
+step("F · a list says how many there are and where the rest starts; one alone is read whole", async () => {
+  const long = "word ".repeat(200).trim(); await ok("todo_add_task", { items: Array.from({ length: 50 }, (_, i) => ({ text: "Bulk " + i, notes: i ? "" : long })).concat() }); await ok("todo_add_task", { items: Array.from({ length: 50 }, (_, i) => ({ text: "Bulk " + (50 + i) })) });
+  for (let i = 0; i < 3; i++) await ok("todo_add_task", { items: Array.from({ length: 50 }, (_, k) => ({ text: "Bulk more " + i + "-" + k })) });
+  const p = (await ok("reminders_list", { search: "Bulk" })).res; eq([p.total, p.reminders.length, p.nextOffset], [250, 200, 200], "the first page"); const q = (await ok("reminders_list", { search: "Bulk", offset: 200 })).res; eq([q.reminders.length, q.nextOffset], [50, undefined], "the rest");
+  assert(new Set(p.reminders.concat(q.reminders).map((r) => r.id)).size === 250, "none twice"); const cut = p.reminders.concat(q.reminders).find((r) => r.cut); assert(cut && /999 characters/.test(cut.cut.notes), "says it was cut");
+  eq((await ok("reminders_list", { search: "Bulk 0" })).res.reminders[0].notes.length, 999, "whole when it is the only one"); await ok("todo_delete_task", { search: "Bulk" });
+});
+step("F · files: a shared one only leaves the topic; a delete names the files that go with it", async () => {
+  const W = app.window, ref = Object.keys(K.hub.BYREF.maths)[0], add = (n, link) => new Promise((r, j) => K.files.add([new W.File(["%PDF " + n], n, { type: "application/pdf" })], { link }, (e, res) => (e ? j(e) : r(res))));
+  const as = (await ok("assignments_add", { title: "With a file" })).res, topic = { kind: "topic", id: "maths:" + ref }, find = (n) => K.files.all().find((f) => f.name === n);
+  await add("Shared.pdf", topic); await add("Alone.pdf", topic); await add("Mine.pdf", { kind: "assignment", id: String(as.id) }); await new Promise((r) => K.files.refresh(r));
+  await new Promise((r) => K.attach.addLink(find("Shared.pdf").fileId, { kind: "assignment", id: String(as.id) }, r)); await new Promise((r) => K.files.refresh(r));
+  eq((await ok("attachments_list", { ref })).res.total, 2, "found by its topic alone");
+  const ev = await ask("assignments_delete", { id: as.id }); assert(/its file “Mine\.pdf”/.test(ev.card.target), "names what goes: " + JSON.stringify(ev.card.target)); await new Promise((r) => O.reject(ev.card.confirmationId, r)); await ev.done;
+  const gone = (await ok("attachments_delete", { subject: "maths", ref })).res; eq([gone.deleted, gone.kept.map((x) => x.title)], [1, ["Shared.pdf (linked in 2 places)"]], "says which one was kept"); await new Promise((r) => K.files.refresh(r)); eq([!!find("Shared.pdf"), !!find("Alone.pdf")], [true, false], "the shared one is kept"); eq((await ok("attachments_list", { ref })).res.total, 0, "and off the topic");
+});
+step("F · results, IT units and the feed: an Undo puts back what went with them", async () => {
+  const add = async (n) => (await ok("study_log_exam_result", { subject: "maths", kind: "paper", paper: n, marks: 4, max: 5 })).res.id, a = await add("R1"); await add("R2"); const t = K.store.state.tracker.entries.find((x) => x.id === a), was = K.store.state.tracker.entries.map((x) => x.id);
+  t.questions = [{ q: "3", redo: true }]; K.store.state.srs["x:" + t.uid + ":3"] = { due: "2027-02-01", reps: 4 }; const del = await ok("study_delete_exam_result", { id: a }); assert(!K.store.state.srs["x:" + t.uid + ":3"], "its redo card goes"); await undo(del);
+  eq([K.store.state.tracker.entries.map((x) => x.id), K.store.state.srs["x:" + t.uid + ":3"].reps], [was, 4], "in its place, with its schedule");
+  const exams = K.exams.all().length, it = await ok("it_units_set", { unit: "F201", status: "sitting", series: "January 2027", date: "2027-01-12" }); eq([it.res.series, it.res.date], ["January 2027", "2027-01-12"], "said back"); await undo(it); eq(K.exams.all().length, exams, "no exam left behind");
+});
+step("F · part of a list was so already: the Undo is for the rest", async () => {
+  const w = (await ok("wishlist_add_item", { items: [{ module: "books", title: "W1" }, { module: "books", title: "W2" }] })).res.items.map((i) => i.id); await ok("wishlist_set_status", { id: w[0], status: "waitingForRelease" });
+  const x = await ok("wishlist_set_status", { ids: w, status: "waitingForRelease" }); assert(x.undo, "there is one"); await undo(x); eq(w.map((i) => K.wishlist.get(i).status), ["waitingForRelease", "wantToBuy"], "only what it changed");
 });
 
 (async () => {

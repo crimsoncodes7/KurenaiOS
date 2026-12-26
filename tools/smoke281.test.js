@@ -11,11 +11,13 @@
      D · DISTRACTIONS are each device's own, and a session moved between devices keeps count.
      E · SPENDING: the same thing bought twice is paid for once, two things at one price are two.
      F · ONE DEED ONCE: the same tick, undo, lesson, routine or pull on both devices; the same
-         on another day, or two different ones, are two.
+         on another day, or two different ones, are two; the bonus, a routine's minimum and
+         top-up, and entries whose numbers were given out twice.
      G · 3,000 random histories against a plain list of what happened, merged both ways
          round, and the two devices agree after the next sync.
      H · WHOLE DEVICES: equal pay, a missed day on both, then three devices, through the
-         real tick, ledger, shop and sync; and nothing moves on a sync with no news.
+         real tick, ledger, shop and sync; clocks a day apart; an Undo after a sync; and
+         nothing moves on a sync with no news.
      I · THE RECORD: one name a loss, what was really lost, 120 days kept.
 
    Run: node tools/smoke281.test.js   (needs jsdom, fake-indexeddb) */
@@ -157,6 +159,28 @@ step("F6 · a number a fold gave back is a new entry's; an entry paid on both sa
   both(c, p, q, [101, 1060, 80], "the larger"); eq([M(c, p, q).doc.sessions[0].award.xp, M(c, q, p).doc.sessions[0].award.xp], [60, 60], "on the entry too");
   eq(M(c, p, M(c, q, p).doc).doc.governor.xp, 1060, "and no more at the next sync");
 });
+/* ---- the last review's cases: [gold, xp, hp] from 100, 1000, 50 ---- */
+const d50 = () => doc({ governor: { hp: 50 } });
+function put(d, id, t, e) { d.sessions.push(Object.assign({ id, ts: T0 + t, date: DAY, type: "todo", metrics: {} }, e)); ["gold", "xp", "hp"].forEach((k) => { d.governor[k] += e.award[k] || 0; }); }
+const ticked = (a) => ({ metrics: { assignmentId: a }, award: { xp: 5, gold: 1, hp: 2 } }), code = (ms) => ({ type: "code", metrics: { kind: "task", id: "c1.1" }, award: ms ? { xp: 12, gold: 9, ms: 7 } : { xp: 12, gold: 2 } });
+step("F7 · the bonus rides whichever entry is kept, and is never lost with one that goes", () => {
+  let b = d50(), [l, r] = sides(b); put(l, 1, 900, code(1)); put(r, 1, 100, code()); both(b, l, r, [109, 1012, 50], "the deed folded away held the bonus");
+  b = d50(); put(b, 1, 500, code(1)); l = clone(b); put(l, 2, 600, { type: "quiz", award: { xp: 10, gold: 2 } }); r = d50(); put(r, 2, 100, code(1)); both(b, l, r, [111, 1022, 50], "a bonus both knew, whose entry the other side replaced");
+});
+step("F8 · a routine: minimum on both then a top-up, and one that ran past midnight", () => {
+  const day = (o) => ({ metrics: Object.assign({ routine: "r", rday: DAY }, o) }), low = (e) => Object.assign(day({ min: true }), { award: Object.assign({ xp: 5, gold: 1, hp: 2 }, e) }), top = Object.assign(day({ topUp: true }), { award: { xp: 9, gold: 0, hp: 1 } }), full = Object.assign(day({ min: false }), { award: { xp: 14, gold: 1, hp: 3 } });
+  let b = d50(), [l, r] = sides(b); put(l, 1, 100, low()); put(r, 1, 200, low()); put(r, 2, 300, top); both(b, l, r, [101, 1014, 53], "one minimum and one top-up");
+  [l, r] = sides(b); put(l, 1, 900, low({ gold: 15, ms: 14 })); put(r, 1, 100, full); both(b, l, r, [115, 1014, 53], "minimum with the bonus against the whole day");
+  [l, r] = sides(b); put(l, 1, 100, low()); put(l, 2, 900, Object.assign({ date: "2026-09-25" }, top)); put(r, 1, 200, full); both(b, l, r, [101, 1014, 53], "topped up after midnight");
+});
+step("F9 · entries are known by number and time together", () => {
+  let b = d50(); put(b, 1, 300, ticked("a-0")); let l = clone(b); put(l, 2, 400, ticked("a-1")); let r = d50(); put(r, 2, 100, ticked("a-0")); put(r, 1, 200, ticked("a-1"));
+  both(b, l, r, [102, 1010, 54], "the same numbers on other deeds");
+  b = d50(); l = d50(); put(l, 5, 1, { type: "quiz", metrics: { undone: true }, award: { xp: 20, gold: 10 } }); r = clone(l);
+  const back = { type: "correction", metrics: { reverses: 5 }, award: { xp: -20, gold: -10 } }; put(l, 6, 2, back); put(r, 6, 3, back); both(b, l, r, [100, 1000, 50], "one undo of an entry the last sync hadn't seen");
+  b = d50(); put(b, 1, 500, { type: "focus", metrics: { fid: "f1" }, dur: 100, award: { xp: 35, gold: 5, hp: 6 } }); l = d50(); put(l, 2, 100, { type: "focus", metrics: { fid: "f1" }, dur: 200, award: { xp: 35, gold: 5, hp: 6 } }); r = clone(l); r.governor.gold -= 50; r.governor.owned.push("Y");
+  both(b, l, r, [55, 1035, 56], "a fold whose answer was lost, and a purchase since");
+});
 step("G · random histories against a plain list", () => {
   let s = 20261226; const rnd = (k) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % k; };
   for (let t = 0; t < 3000; t++) {
@@ -229,6 +253,17 @@ step("H2 · a device left open overnight does not take a day twice; the 7-day bo
   for (const d of [a, b, a]) await d.sync();
   const gold = a.g().gold, quiz = (d) => { d.K.sessions.log({ type: "quiz", subject: "compsci", metrics: { score: 5, total: 5, kind: "standard" } }); return d.g().gold - gold; }, alone = quiz(a); eq(quiz(b), alone, "each was paid the bonus");
   for (const d of [a, b, a]) await d.sync(); eq([a.g().gold - gold, b.g().gold - gold], [2 * alone - 7, 2 * alone - 7], "one bonus between them"); apps.splice(from);
+});
+step("H3 · clocks a day apart, and an Undo pressed after the entry was given a new number", async () => {
+  const from = apps.length, pair = async () => { const sv = { clock: Date.parse("2026-09-24T09:00:00Z"), state: null, pushes: 0 }, p = [await device(sv), await device(sv)]; p[0].K.reminders.add({ title: "Real data" }); p[0].g().hp = 90; p[0].K.store.save(); await settleAll(2); for (const d of [p[0], p[1], p[0]]) await d.sync(); return p; };
+  let [a, b] = await pair(); a.K.srs.todayISO = () => "2026-09-24"; b.K.srs.todayISO = () => "2026-09-25";
+  for (const d of [a, b]) { d.K.governor.tick(); await settleAll(3); await d.sync(); } const hp = b.g().hp;
+  for (let i = 0; i < 3; i++) for (const d of [a, b]) { await d.sync(); d.K.governor.tick(); await settleAll(3); await d.sync(); }
+  eq([a.g().hp, b.g().hp], [hp, hp], "each day is lost once, however often they sync");
+  [a, b] = await pair(); const rem = a.K.reminders.add({ title: "Buy milk" }); await settleAll(2); await a.sync(); await b.sync(); const was = a.now();
+  b.K.sessions.log({ type: "quiz", subject: "compsci", metrics: { score: 5, total: 5, pct: 100, kind: "standard" } }); await settleAll(2); const quiz = b.now().map((x, i) => x - was[i]); await b.sync();
+  const res = a.K.reminders.completeUndoable(rem.id, true); await settleAll(2); await a.sync(); res.undo(); await settleAll(2);
+  eq(a.now(), was.map((x, i) => x + quiz[i]), "the tick goes back, the other device's quiz stays"); apps.splice(from);
 });
 step("I · the record of what was lost", async () => {
   const g = one.g(), K = one.K; g.hp = 20; g.hpLost = { "2026-01-01:day": 15, "2026-09-01:day": 15 }; g.lastTick = "2026-09-22"; K.governor.tick(); await settleAll(3);

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var KOS = window.KOS, T = KOS.ai._kit;
-  var SUBJECTS = T.SUBJECTS, def = T.def, fail = T.fail, requireRef = T.requireRef, clampText = T.clampText, TIME_RE = T.TIME_RE, validDate = T.validDate, tidy = T.tidy, putBack = T.putBack;
+  var SUBJECTS = T.SUBJECTS, def = T.def, fail = T.fail, requireRef = T.requireRef, TIME_RE = T.TIME_RE, validDate = T.validDate, tidy = T.tidy, badDates = T.badDates, OFFSET = T.OFFSET, paged = T.paged;
 
   /* ======================================================================
      PLANNER — calendar · tasks/habits · wishlist (invariant #5a: the
@@ -14,8 +14,8 @@
   var EVENT = {
     title: { type: "string", minLen: 1, maxLen: 200 },
     date: { type: "string", maxLen: 10, desc: "YYYY-MM-DD" },
-    time: { type: "string", maxLen: 5, pattern: /^\d{2}:\d{2}$/, desc: "start, HH:MM; none = all day" },
-    endTime: { type: "string", maxLen: 5, pattern: /^\d{2}:\d{2}$/ },
+    time: { type: "string", maxLen: 5, pattern: T.TIME_OR_NONE, desc: "start, HH:MM; none = all day" },
+    endTime: { type: "string", maxLen: 5, pattern: T.TIME_OR_NONE },
     type: { type: "string", enum: EVENT_TYPES },
     subject: { type: "string", enum: SUBJECTS },
     ref: { type: "string", maxLen: 40 },
@@ -32,10 +32,6 @@
     var p = {};
     Object.keys(fields).forEach(function (k) { p[k] = names.indexOf(k) >= 0 ? Object.assign({ required: true }, fields[k]) : fields[k]; });
     return p;
-  }
-  function badDates(o, keys) {
-    var bad = keys.filter(function (k) { return o[k] && !validDate(o[k]); });
-    return bad.length ? fail(bad.join(", ") + " must be a real YYYY-MM-DD date.") : null;
   }
   function eventOut(e) {
     var o = tidy({ id: e.id, title: e.title, date: e.date, time: e.time, endTime: e.endTime, allDay: e.allDay || null, type: e.type,
@@ -55,14 +51,13 @@
     subject: { type: "string", enum: SUBJECTS }, search: { type: "string", maxLen: 80 } };
   def("calendar_list_events", {
     desc: "List calendar events in full, by dates, type, subject or words in the title.",
-    category: "planner", tier: "read", read: true, params: EVENT_FILTERS,
+    category: "planner", tier: "read", read: true, params: Object.assign({ offset: OFFSET }, EVENT_FILTERS),
     run: function (args, cb) {
       var bad = badDates(args, ["from", "to"]);
       if (bad) { cb(bad); return; }
-      var rows = eventsBy(args);
-      cb(null, { total: rows.length, events: rows.slice(0, 200).map(eventOut), upcomingDeadlines: KOS.calendar.deadlines().slice(0, 10).map(function (d) {
+      cb(null, Object.assign(paged("events", eventsBy(args), args, 200, eventOut), { upcomingDeadlines: KOS.calendar.deadlines().slice(0, 10).map(function (d) {
         return { id: d.ev && d.ev.id, title: d.ev && d.ev.title, date: d.date, days: d.days };
-      }) });
+      }) }));
     }
   });
 
@@ -81,9 +76,9 @@
   def("calendar_update_event", {
     desc: "Change calendar events: the same changes to every id, or an item for each. An empty string clears a field.",
     category: "planner", tier: "reversible", read: false, each: true, ids: "id",
-    params: { id: { type: "recordId", required: true }, changes: { type: "object", required: true, props: need(EVENT, []) } },
+    params: { id: { type: "recordId", required: true }, changes: { type: "object", required: true, props: Object.assign(need(EVENT, []), { subject: { type: "string", enum: SUBJECTS.concat([""]) } }) } },
     run: function (args, cb) {
-      var bad = badDates(args.changes, ["date", "recurUntil"]) || T.checkRefs(args.changes.refs), prev = eventById(args.id);
+      var bad = badDates(args.changes, ["date", "recurUntil"]) || (args.changes.date === "" ? fail("An event needs a date.") : null) || T.checkRefs(args.changes.refs), prev = eventById(args.id);
       if (bad) { cb(bad); return; }
       if (!prev) { cb(fail("No event with id " + args.id + ".")); return; }
       var snapshot = JSON.parse(JSON.stringify(prev)), ch = Object.assign({}, args.changes);
@@ -101,14 +96,21 @@
     get: function (id, cb) { cb(eventById(id)); },
     name: function (e) { return e.title + " (" + e.date + (e.time ? " " + e.time : "") + ")"; },
     remove: function (e, cb) { KOS.calendar.deleteEvent(e.id); cb(null); },
-    /* a new copy: the linked one at Google is on its way out (invariant 158) */
-    back: function (recs, cb) { recs.forEach(function (e) { delete e.ext; delete e.uid; KOS.calendar.addEvent(e); }); cb(null); }
+    list: function () { return KOS.store.state.calendar.events; },
+    back: function (recs, cb, was) { T.putBack(KOS.store.state.calendar.events, recs.map(unlinked), was); if (KOS.ext) KOS.ext.noteLocal("calendar"); cb(null); }
   });
+  /* back as it was; but the copy at Google or Todoist is on its way out, so a linked one
+     comes back as a new record to them (invariant 158) */
+  function unlinked(r) {
+    var x = r.ext;
+    if (x && ((x.g && x.g.id) || x.id)) { delete r.ext; r.uid = KOS.ext ? KOS.ext.newUid() : null; }
+    return r;
+  }
 
   /* what every reminder tool shows: the whole record */
   function reminderOut(m) {
     var o = tidy({ id: m.id, title: m.title, done: !!m.done, due: m.due, dueTime: m.dueTime, priority: m.priority || null, list: KOS.reminders.listName(m.listId),
-      tags: m.tags, notes: clampText(m.notes, 500), recur: m.recur, alerts: m.alerts, overdue: KOS.reminders.isOverdue(m) || null,
+      tags: m.tags, notes: m.notes, recur: m.recur, alerts: m.alerts, overdue: KOS.reminders.isOverdue(m) || null,
       subtasks: (m.subs || []).map(function (s) { return { id: s.id, text: s.text, done: !!s.done }; }) });
     return o;
   }
@@ -151,12 +153,13 @@
     return p;
   }
   def("todo_list", {
-    desc: "Today's auto-generated items, open reminders (with their lists and tags), and habits with streaks.",
+    desc: "Today's auto-generated items, the first 80 open reminders (reminders_list has them all), their lists and tags, and habits with streaks.",
     category: "planner", tier: "read", read: true, params: {},
     run: function (args, cb) {
+      var open = KOS.reminders.query({ section: "all", sort: "due" });
       cb(null, {
         auto: KOS.todo.autoItems().map(function (a) { return { key: a.key, text: a.text, done: !!a.done }; }),
-        reminders: KOS.reminders.query({ section: "all", sort: "due" }).slice(0, 80).map(reminderOut),
+        reminders: paged("rows", open, args, 80, reminderOut).rows, remindersTotal: open.length,
         lists: KOS.reminders.lists().map(function (l) { return { id: l.id, name: l.name }; }),
         tags: KOS.reminders.tags().map(function (t) { return t.tag; }),
         habits: KOS.todo.habits().map(habitOut)
@@ -167,18 +170,20 @@
   function habitOut(h) { return { id: h.id, text: h.text, streak: KOS.todo.habitStreak(h), doneToday: !!h.days[KOS.srs.todayISO()] }; }
   function habitById(id) { return KOS.todo.habits().filter(function (x) { return String(x.id) === String(id); })[0] || null; }
 
+  /* a list a call made goes with its Undo, if nothing else is in it */
+  function dropList(id) { if (id && !KOS.reminders.all().some(function (m) { return m.listId === id; })) KOS.reminders.deleteList(id); }
   def("todo_add_task", {
     desc: "Add reminders (tasks), one or many. `list` is a container (one each, made if new); `tags` are labels (many).",
     category: "planner", tier: "reversible", read: false, each: true,
     params: Object.assign(need(REMINDER, ["text"]), { subtasks: { type: "array", maxLen: 30, items: { type: "string", minLen: 1, maxLen: 300 } } }),
     run: function (args, cb) {
-      var p = reminderPatch(args);
+      var isNew = args.list && !listCalled(args.list), p = reminderPatch(args);
       if (p instanceof Error) { cb(p); return; }
       var t = KOS.reminders.add(p);
       if (!t) { cb(fail("A reminder needs some text.")); return; }
       (args.subtasks || []).forEach(function (x) { KOS.reminders.subAdd(t.id, x); });
       cb(null, reminderOut(KOS.reminders.get(t.id)),
-        { label: "remove the reminder", run: function (ucb) { KOS.reminders.remove(t.id); ucb(null); } });
+        { label: "remove the reminder", run: function (ucb) { KOS.reminders.remove(t.id); if (isNew) dropList(p.listId); ucb(null); } });
     }
   });
 
@@ -196,7 +201,7 @@
       var ids = (cur.subs || []).map(function (s) { return s.id; });
       var lost = [].concat(ch.tickSubtasks || [], ch.untickSubtasks || [], ch.removeSubtasks || []).filter(function (x) { return ids.indexOf(x) < 0; });
       if (lost.length) { cb(fail("No subtask " + lost.join(", ") + " on that reminder.")); return; }
-      var p = reminderPatch(ch, cur), snap = JSON.parse(JSON.stringify(cur));
+      var isNew = ch.list && !listCalled(ch.list), p = reminderPatch(ch, cur), snap = JSON.parse(JSON.stringify(cur));
       if (p instanceof Error) { cb(p); return; }
       if (Object.keys(p).length) R.update(args.id, p);
       (ch.addSubtasks || []).forEach(function (x) { R.subAdd(args.id, x); });
@@ -207,6 +212,7 @@
         { label: "restore the reminder", run: function (ucb) {
           R.update(args.id, { title: snap.title, due: snap.due, dueTime: snap.dueTime, recur: snap.recur || "", priority: snap.priority, tags: snap.tags,
             notes: snap.notes, alerts: snap.alerts, listId: snap.listId, subs: snap.subs });
+          if (isNew) dropList(p.listId);
           ucb(null);
         } });
     }
@@ -254,17 +260,21 @@
   def("errorlog_list", {
     desc: "The Error Log: logged mistakes, newest first, with their reasons and the rule to remember. Open ones by default.",
     category: "study", tier: "read", read: true,
-    params: { subject: { type: "string", enum: EL_SUBJ }, status: { type: "string", enum: ["open", "resolved", "all"] } },
+    params: { subject: { type: "string", enum: EL_SUBJ }, status: { type: "string", enum: ["open", "resolved", "all"] }, offset: OFFSET },
     run: function (args, cb) {
-      var items = mistakesBy({ subject: args.subject, status: args.status || "open" });
-      cb(null, { open: KOS.errorLog.openCount(), total: items.length, shown: Math.min(items.length, 100), items: items.slice(0, 100).map(elRow) });
+      var items = mistakesBy({ subject: args.subject, status: args.status || "open" }), res = paged("items", items, args, 100, elRow);
+      cb(null, Object.assign({ open: KOS.errorLog.openCount(), shown: res.items.length }, res));
     }
   });
+  /* a specification's topic has to be one of its own */
+  function badTopic(sid, ref) { return ref && SUBJECTS.indexOf(sid) >= 0 ? requireRef(sid, ref) : null; }
   def("errorlog_add", {
     desc: "Log mistakes in the Error Log, one or many: what went wrong and the rule to remember.",
     category: "study", tier: "reversible", read: false, each: true,
     params: need(MISTAKE, ["title"]),
     run: function (args, cb) {
+      var bad = badTopic(args.subject, args.topicRef);
+      if (bad) { cb(bad); return; }
       var r = KOS.errorLog.add(Object.assign({}, args, { source: "manual" }));
       cb(null, elRow(r), { label: "remove the mistake", run: function (ucb) { KOS.errorLog.remove(r.id); ucb(null); } });
     }
@@ -282,7 +292,8 @@
     run: function (args, cb) {
       withErrorLog(cb, function (L) {
         var cur = L.get(args.id), snap = cur && JSON.parse(JSON.stringify(cur));
-        if (!cur) { cb(fail("No logged mistake with id " + args.id + ".")); return; }
+        var bad = cur ? badTopic(args.changes.subject || cur.subject, args.changes.topicRef) : fail("No logged mistake with id " + args.id + ".");
+        if (bad) { cb(bad); return; }
         cb(null, Object.assign(elRow(L.update(args.id, args.changes)), { updated: Object.keys(args.changes) }),
           { label: "restore the mistake", run: function (ucb) { L.update(args.id, snap); ucb(null); } });
       });
@@ -310,7 +321,7 @@
     get: function (id, cb) { cb(KOS.errorLog.get(id)); },
     name: function (x) { return x.title; },
     remove: function (x, cb) { KOS.errorLog.remove(x.id); cb(null); },
-    back: function (recs, cb) { putBack(KOS.store.state.errorLog.items, recs); cb(null); }
+    list: function () { return KOS.store.state.errorLog.items; }
   });
 
   T.remover("todo_delete_task", {
@@ -320,7 +331,8 @@
     get: function (id, cb) { cb(KOS.reminders.get(id)); },
     name: function (m) { return m.title; },
     remove: function (m, cb) { KOS.reminders.remove(m.id); cb(null); },
-    back: function (recs, cb) { recs.forEach(function (m) { delete m.ext; delete m.uid; KOS.reminders.add(m); }); cb(null); }
+    list: function () { return KOS.reminders.all(); },
+    back: function (recs, cb, was) { T.putBack(KOS.reminders.all(), recs.map(unlinked), was); if (KOS.ext) KOS.ext.noteLocal("reminders"); cb(null); }
   });
 
   def("todo_edit_lists", {
@@ -360,15 +372,17 @@
     params: { id: { type: "recordId", required: true }, done: { type: "boolean", required: true } },
     run: function (args, cb) {
       if (!habitById(args.id)) { cb(fail("No habit with id " + args.id + ".")); return; }
-      KOS.todo.tickHabit(args.id, args.done);
-      cb(null, Object.assign(habitOut(habitById(args.id)), { doneToday: args.done }));
+      if (habitOut(habitById(args.id)).doneToday === args.done) { cb(null, Object.assign(habitOut(habitById(args.id)), { unchanged: true })); return; }
+      var t = KOS.todo.tickHabit(args.id, args.done);
+      cb(null, Object.assign(habitOut(habitById(args.id)), { doneToday: args.done }),
+        t && t.ok ? { label: "undo the tick", run: function (ucb) { KOS.routines.undoTick(t.undo); ucb(null); } } : null);
     }
   });
 
   function wishOut(it) {
     return tidy({ id: it.id, module: it.module, title: it.title, price: it.price, currency: it.currency, status: it.status, priority: it.priority,
       releaseDate: it.releaseDate, retailer: it.retailer, retailerUrl: it.retailerUrl, author: it.author, linkedEntryId: it.linkedEntryId,
-      volume: it.module === "books" ? it.physicalVolumeNumber : null, notes: clampText(it.notes, 300) });
+      volume: it.module === "books" ? it.physicalVolumeNumber : null, notes: it.notes });
   }
   var WISH = {
     title: { type: "string", minLen: 1, maxLen: 300 },
@@ -391,30 +405,28 @@
     module: { type: "string", enum: ["books", "vn", "game"] }, search: { type: "string", maxLen: 80 } };
   def("wishlist_list", {
     desc: "The Purchase/Budget Planner: items by status, module or title words, plus the month's budget ledger. (This module is pure logistics — no rewards, no network.)",
-    category: "planner", tier: "read", read: true, params: WISH_FILTERS,
+    category: "planner", tier: "read", read: true, params: Object.assign({ offset: OFFSET }, WISH_FILTERS),
     run: function (args, cb) {
-      var items = wishBy(args), b = KOS.wishlist.budget();
-      cb(null, { budget: { monthlyLimit: b.monthlyLimit, currency: b.currency, spentThisMonth: KOS.wishlist.currentMonthSpend() },
-        total: items.length, items: items.slice(0, 200).map(wishOut) });
+      var b = KOS.wishlist.budget();
+      cb(null, Object.assign({ budget: { monthlyLimit: b.monthlyLimit, currency: b.currency, spentThisMonth: KOS.wishlist.currentMonthSpend() } }, paged("items", wishBy(args), args, 200, wishOut)));
     }
   });
 
+  /* what is linked has to be in the vault */
+  function withEntry(id, cb, go) {
+    if (id == null) { go(); return; }
+    KOS.mediadb.get(id, function (err, entry) { if (err || !entry) cb(fail("linkedEntryId " + id + " doesn't exist in the vault.")); else go(); });
+  }
   def("wishlist_add_item", {
     desc: "Add items to the wishlist, one or many (planning only — nothing is spent until it's marked purchased).",
     category: "planner", tier: "reversible", read: false, each: true,
     params: Object.assign({ module: { type: "string", enum: ["books", "vn", "game"], required: true } }, need(WISH, ["title"])),
     run: function (args, cb) {
       if (args.releaseDate && !validDate(args.releaseDate)) { cb(fail("releaseDate must be a real YYYY-MM-DD date (release dates are manual by design).")); return; }
-      function doAdd() {
+      withEntry(args.linkedEntryId, cb, function () {
         var it = KOS.wishlist.add(Object.assign({}, args, { status: args.releaseDate ? "waitingForRelease" : "wantToBuy" }));
         cb(null, wishOut(it), { label: "remove the wishlist item", run: function (ucb) { KOS.wishlist.remove(it.id); ucb(null); } });
-      }
-      if (args.linkedEntryId != null) {
-        KOS.mediadb.get(args.linkedEntryId, function (err, entry) {
-          if (err || !entry) { cb(fail("linkedEntryId " + args.linkedEntryId + " doesn't exist in the vault.")); return; }
-          doAdd();
-        });
-      } else doAdd();
+      });
     }
   });
 
@@ -426,9 +438,11 @@
       if (args.changes.releaseDate && !validDate(args.changes.releaseDate)) { cb(fail("releaseDate must be YYYY-MM-DD.")); return; }
       var prev = KOS.wishlist.get(args.id);
       if (!prev) { cb(fail("No wishlist item with id " + args.id + ".")); return; }
-      var snapshot = JSON.parse(JSON.stringify(prev));
-      cb(null, Object.assign(wishOut(KOS.wishlist.update(args.id, args.changes)), { updated: Object.keys(args.changes) }),
-        { label: "restore previous values", run: function (ucb) { KOS.wishlist.update(args.id, snapshot); ucb(null); } });
+      withEntry(args.changes.linkedEntryId, cb, function () {
+        var snapshot = JSON.parse(JSON.stringify(KOS.wishlist.get(args.id)));
+        cb(null, Object.assign(wishOut(KOS.wishlist.update(args.id, args.changes)), { updated: Object.keys(args.changes) }),
+          { label: "restore previous values", run: function (ucb) { KOS.wishlist.update(args.id, snapshot); ucb(null); } });
+      });
     }
   });
 
@@ -440,10 +454,11 @@
       var it = KOS.wishlist.get(args.id);
       if (!it) { cb(fail("No wishlist item with id " + args.id + ".")); return; }
       if (it.status === "purchased") { cb(fail("“" + it.title + "” is already purchased — reverting a purchase is done in the Planner UI.")); return; }
-      var prev = it.status;
+      if (it.status === args.status) { cb(null, Object.assign(wishOut(it), { unchanged: true })); return; }
+      var prev = it.status, place = it.priority;
       KOS.wishlist.setStatus(args.id, args.status);
       cb(null, wishOut(KOS.wishlist.get(args.id)),
-        { label: "restore status " + prev, run: function (ucb) { KOS.wishlist.setStatus(args.id, prev); ucb(null); } });
+        { label: "restore status " + prev, run: function (ucb) { var now = KOS.wishlist.setStatus(args.id, prev); if (now) { now.priority = place; KOS.store.save(); } ucb(null); } });
     }
   });
 
@@ -477,7 +492,7 @@
     remove: function (it, cb) { KOS.wishlist.remove(it.id); cb(null); },
     /* a purchase's place in the budget history is not put back by an Undo */
     canBack: function (it) { return it.status !== "purchased"; },
-    back: function (recs, cb) { putBack(KOS.store.state.wishlist.items, recs); cb(null); }
+    list: function () { return KOS.store.state.wishlist.items; }
   });
 
   def("wishlist_set_budget", {
@@ -501,12 +516,13 @@
   def("goals_list", {
     desc: "Goals of every domain (study, productivity, money, code, collection, governor) with live progress, pace (ahead/on-track/behind) and, for a repeating goal, this period and the run of periods met.",
     category: "planner", tier: "read", read: true,
-    params: { domain: { type: "string", enum: ["study", "productivity", "money", "code", "collection", "governor"] }, search: { type: "string", maxLen: 80 } },
+    params: { domain: { type: "string", enum: ["study", "productivity", "money", "code", "collection", "governor"] }, search: { type: "string", maxLen: 80 }, offset: OFFSET },
     run: function (args, cb) {
       var q = (args.search || "").toLowerCase();
       KOS.goals.compute(function (err, rows) {
         if (err) { cb(err); return; }
-        cb(null, { goals: rows.filter(function (g) { return (!args.domain || g._domain === args.domain) && (!q || g.title.toLowerCase().indexOf(q) >= 0); }).map(function (g) {
+        rows = rows.filter(function (g) { return (!args.domain || g._domain === args.domain) && (!q || g.title.toLowerCase().indexOf(q) >= 0); });
+        cb(null, paged("goals", rows, args, 100, function (g) {
           var o = Object.assign(goalOut(g), { domain: g._domain, target: g._target, current: g._current, unit: g._unit || undefined, pct: g._pct,
             status: g._status, pace: g._pace || undefined, projectedFinish: g._projected || undefined,
             displayOnly: g._displayOnly || undefined, note: g._meta || undefined });
@@ -516,7 +532,7 @@
             o.recent = keys.map(function (k) { return { period: k, met: g.outcomes[k].met, value: g.outcomes[k].value }; });
           }
           return o;
-        }) });
+        }));
       });
     }
   });
@@ -537,7 +553,7 @@
 
   function goalOut(g) {
     var links = tidy(Object.assign({}, g.links));
-    return tidy({ id: g.id, title: g.title, detail: g.detail, notes: clampText(g.notes, 400), type: g.type, domain: g.domain, kind: g.kind, target: g.target,
+    return tidy({ id: g.id, title: g.title, detail: g.detail, notes: g.notes, type: g.type, domain: g.domain, kind: g.kind, target: g.target,
       current: g.kind === "manual" ? g.current : null, status: g.status, startDate: g.startDate, deadline: g.deadline, repeat: g.repeat, milestones: g.milestones,
       module: g.module, genre: g.genre, links: Object.keys(links).length ? links : null, pinned: g.pinned || null, archived: g.archived || null });
   }
@@ -578,6 +594,8 @@
       }
       var def = KOS.goals.types().filter(function (d) { return d.id === fields.type; })[0];
       if (!def) { cb(fail("Unknown goal type " + fields.type + " — goals_types lists them.")); return; }
+      if (args.subject && KOS.subjects.ids().indexOf(args.subject) < 0) { cb(fail("No subject " + args.subject + ": one of " + KOS.subjects.ids().join(", ") + ".")); return; }
+      if (args.current !== undefined && def.auto) { cb(fail("“" + def.label + "” is measured by the app: leave current out.")); return; }
       if (fields.repeat && !def.repeat) { cb(fail("“" + def.label + "” measures the present state, so it cannot repeat.")); return; }
       if (fields.repeat && fields.deadline) { cb(fail("A repeating goal has no deadline; each week or month is judged on its own.")); return; }
       if (def.fields.pot && !(args.pot && KOS.money && KOS.money.pot(args.pot))) { cb(fail("money-save needs a pot id — money_overview lists the pots.")); return; }
@@ -639,7 +657,7 @@
     get: function (id, cb) { cb(KOS.goals.get(id)); },
     name: function (g) { return g.title; },
     remove: function (g, cb) { KOS.goals.remove(g.id); cb(null); },
-    back: function (recs, cb) { putBack(KOS.store.state.goals.items, recs); cb(null); }
+    list: function () { return KOS.store.state.goals.items; }
   });
 
   /* ======================================================================
@@ -685,12 +703,14 @@
     return out;
   }
   def("exams_overview", {
-    desc: "The Exams hub: every assessment still ahead (real exams, mocks, topic tests, retrieval quizzes, deadlines) with its date, days left, start-by date and readiness band (Ready, On track, At risk with the signal holding it down, or not enough evidence), plus whether Exam Season is on.",
-    category: "study", tier: "read", read: true, params: {},
+    desc: "The Exams hub: every assessment still ahead (real exams, mocks, topic tests, retrieval quizzes, deadlines) with its date, days left, start-by date and readiness band (Ready, On track, At risk with the signal holding it down, or not enough evidence), plus whether Exam Season is on. past: true for the ones behind, newest first.",
+    category: "study", tier: "read", read: true,
+    params: { subject: { type: "string", enum: SUBJECTS }, tier: { type: "string", enum: ["real_exam", "mock", "topic_test", "retrieval_test", "deadline"] }, past: { type: "boolean" }, offset: OFFSET },
     run: function (args, cb) {
       if (!examsReady(cb)) return;
-      var sn = KOS.exams.season();
-      cb(null, { season: { on: !!sn.on, until: sn.last ? sn.last.date : null }, upcoming: KOS.exams.upcoming().slice(0, 30).map(examBrief) });
+      var sn = KOS.exams.season(), rows = (args.past ? KOS.exams.past() : KOS.exams.upcoming()).filter(function (a) { return (!args.subject || a.subject === args.subject) && (!args.tier || a.tier === args.tier); });
+      cb(null, Object.assign({ season: { on: !!sn.on, until: sn.last ? sn.last.date : null } }, paged(args.past ? "past" : "upcoming", rows, args, 30, examBrief),
+        { undated: KOS.exams.all().filter(function (a) { return !a.archived && !a.date; }).slice(0, 30).map(function (a) { return { id: a.id, title: a.title, tier: a.tier }; }) }));
     }
   });
   def("exam_detail", {
@@ -733,7 +753,7 @@
     var L = function (refs) { return (refs || []).map(function (k) { return k + " " + (KOS.spec.label(k) || ""); }).slice(0, 60); }, s = a.scope || {};
     return tidy({ id: a.id, title: a.title, tier: a.tier, subject: a.subject, date: a.date, time: a.time, durationMins: a.durationMins, board: a.board, paper: a.paper,
       location: a.location, seat: a.seat, provisional: a.provisional || null, marks: a.marks, calculator: a.calculator, extraTime: a.extraTime || null, startBy: a.startBy,
-      planHours: a.planHours, alerts: a.alerts, target: a.target, notes: clampText(a.notes, 400), capsReviews: a.cap || null, scope: L(s.include), scopeExcludes: L(s.exclude),
+      planHours: a.planHours, alerts: a.alerts, target: a.target, notes: a.notes, capsReviews: a.cap || null, scope: L(s.include), scopeExcludes: L(s.exclude),
       scopeFromPacingUpTo: s.pacing ? s.pacing.upTo : null, checklist: (a.checklist || []).map(function (c) { return { text: c.text, done: !!c.done }; }),
       milestones: (a.milestones || []).map(function (m) { return tidy({ text: m.text, date: m.date, done: !!m.done }); }),
       result: a.result ? tidy({ marks: a.result.marks, max: a.result.max, grade: a.result.grade, on: a.result.at }) : null });
@@ -743,7 +763,7 @@
     tier: { type: "string", enum: ["real_exam", "mock", "topic_test", "retrieval_test", "deadline"] },
     subject: { type: "string", enum: SUBJECTS },
     date: { type: "string", maxLen: 10 },
-    time: { type: "string", maxLen: 5, pattern: /^(\d{2}:\d{2})?$/ },
+    time: { type: "string", maxLen: 5, pattern: T.TIME_OR_NONE },
     durationMins: { type: "integer", min: 1, max: 600 },
     board: { type: "string", maxLen: 30 },
     paper: { type: "string", maxLen: 60 },
@@ -848,6 +868,7 @@
       });
     }
   });
+  function noCat(name) { return fail(name.trim() ? "No category " + name + "." : "A category can be changed, not cleared."); }
   function txOut(t) {
     return tidy({ id: t.syncId, date: t.date, amount: major(t.minor), kind: t.kind, category: t.cat ? catName(t.cat) : null, payee: t.payee, note: t.note, tags: t.tags,
       pot: t.pot, direction: t.dir, split: (t.splits || []).map(function (s) { return { category: catName(s.cat), amount: major(s.minor) }; }),
@@ -865,16 +886,20 @@
   var TX_FILTERS = { from: { type: "string", maxLen: 10 }, to: { type: "string", maxLen: 10 }, category: { type: "string", maxLen: 60 }, search: { type: "string", maxLen: 80 } };
   function txBy(args, limit, cb) {
     var cat = args.category ? catId(args.category) : null;
-    if (args.category && !cat) { cb(fail("No category " + args.category + ".")); return; }
+    var bad = args.category && !cat ? fail("No category " + args.category + ".") : badDates(args, ["from", "to"]);
+    if (bad) { cb(bad); return; }
     KOS.money.list({ from: args.from, to: args.to, cat: cat || undefined, search: args.search, limit: limit, before: args.before }, cb);
   }
   def("money_transactions", {
     desc: "Single transactions in full (date, amount, kind, category, payee, note, tags) — only when the user asks to see entries. Newest first.",
     category: "planner", tier: "read", read: true,
-    params: Object.assign({ limit: { type: "integer", min: 1, max: 200 } }, TX_FILTERS),
+    params: Object.assign({ limit: { type: "integer", min: 1, max: 200 }, before: { type: "string", maxLen: 100, desc: "older than this: nextBefore of the last answer" } }, TX_FILTERS),
     run: function (args, cb) {
       if (!needMoney(cb)) return;
-      txBy(args, args.limit || 60, function (err, rows) { if (err) cb(err); else cb(null, { transactions: rows.map(txOut) }); });
+      var at = args.before && args.before.split("|");
+      txBy(Object.assign({}, args, { before: at ? { date: at[0], syncId: at[1] || "" } : null }), args.limit || 60, function (err, rows, more) {
+        if (err) cb(err); else cb(null, tidy({ transactions: rows.map(txOut), nextBefore: more ? more.date + "|" + more.syncId : null }));
+      });
     }
   });
   def("money_add_transaction", {
@@ -899,7 +924,7 @@
     run: function (args, cb) {
       if (!needMoney(cb)) return;
       var ch = Object.assign({}, args.changes), bad = badDates(ch, ["date"]);
-      if (ch.category) { ch.cat = catId(ch.category); if (!ch.cat) bad = fail("No category " + ch.category + "."); }
+      if (ch.category !== undefined) { ch.cat = catId(ch.category); if (!ch.cat) bad = noCat(ch.category); }
       if (bad) { cb(bad); return; }
       KOS.money.getTx(args.id, function (err, was) {
         if (err || !was) { cb(err || fail("No transaction with id " + args.id + ".")); return; }
@@ -935,8 +960,8 @@
   });
 
   function ruleOut(r) {
-    var today = KOS.goals.todayISO();
-    return tidy({ id: r.id, name: r.name, amount: major(KOS.money.amountOn(r, today)), kind: r.kind, category: r.cat ? catName(r.cat) : null, pot: r.pot, payee: r.payee, note: r.note,
+    var today = KOS.goals.todayISO(), later = (r.prices || []).filter(function (p) { return p.from > today; });
+    return tidy({ id: r.id, name: r.name, amount: major(KOS.money.amountOn(r, today)), laterPrices: later.map(function (p) { return { from: p.from, amount: major(p.minor) }; }), kind: r.kind, category: r.cat ? catName(r.cat) : null, pot: r.pot, payee: r.payee, note: r.note,
       every: r.every.n + " " + r.every.unit, start: r.start, end: r.end, subscription: r.sub || null, trialEnd: r.trialEnd, archived: r.archived || null,
       perMonth: major(KOS.money.perMonth(r)), next: r.archived ? null : KOS.money.occurrences(r, today, "9999-12-31").slice(0, 3) });
   }
@@ -996,7 +1021,8 @@
     params: { id: { type: "string", required: true, maxLen: 40 }, changes: { type: "object", required: true, props: Object.assign(need(RULE, []), { amountFrom: { type: "string", maxLen: 10 }, archived: { type: "boolean" } }) } },
     run: function (args, cb) {
       var M = KOS.money, r = M.rule(args.id), ch = Object.assign({}, args.changes), bad = badDates(ch, ["start", "end", "trialEnd", "amountFrom"]);
-      if (ch.category) { ch.cat = catId(ch.category); if (!ch.cat) bad = fail("No category " + ch.category + "."); }
+      if (ch.category !== undefined) { ch.cat = catId(ch.category); if (!ch.cat) bad = noCat(ch.category); }
+      if (ch.amountFrom && ch.amount == null) bad = fail("amountFrom needs the new amount with it.");
       if (bad || !r) { cb(bad || fail("No rule " + args.id + ".")); return; }
       var snap = JSON.parse(JSON.stringify(r)), amount = ch.amount;
       if (ch.every || ch.unit) ch.every = { n: ch.every || r.every.n, unit: ch.unit || r.every.unit };
@@ -1004,7 +1030,7 @@
       if (ch.start) ch.dom = null;
       ["amount", "category", "unit", "subscription", "amountFrom"].forEach(function (k) { delete ch[k]; });
       if (Object.keys(ch).length && !M.updateRule(args.id, ch)) { cb(fail("That rule could not be changed.")); return; }
-      if (amount != null) M.setPrice(args.id, amount, args.changes.amountFrom);
+      if (amount != null) { r = M.rule(args.id); M.setPrice(args.id, amount, args.changes.amountFrom && args.changes.amountFrom < r.start ? r.start : args.changes.amountFrom); }
       cb(null, Object.assign(ruleOut(M.rule(args.id)), { updated: Object.keys(args.changes) }), { label: "restore the rule", run: function (ucb) {
         var list = M.data().rules, i = list.findIndex(function (x) { return x.id === snap.id; });
         if (i >= 0) { snap.marks = list[i].marks; snap.updatedAt = Date.now(); list[i] = snap; KOS.store.save(); }
@@ -1019,34 +1045,47 @@
     get: function (id, cb) { cb(KOS.money.rule(id)); },
     name: function (r) { return r.name; },
     remove: function (r, cb) { KOS.money.removeRule(r.id); cb(null); },
-    back: function (recs, cb) { putBack(KOS.money.data().rules, recs); cb(null); }
+    list: function () { return KOS.money.data().rules; }
   });
+  /* An occurrence already confirmed holds a real transaction, perhaps edited since: neither tool writes
+     over it. Undo puts a skip back where there was one. */
+  function taken(r, date) {
+    var m = r.marks[date];
+    return m && m.s === "done" ? fail("“" + r.name + "” on " + date + " is already confirmed: change its transaction (" + m.tx + ") with money_update_transaction, or delete it to clear it.") : null;
+  }
+  function unmark(r, date, was) {
+    return { label: was ? "put the skip back" : "leave it unconfirmed", run: function (ucb) {
+      KOS.money.unmark(r.id, date, function (e) { if (e || !was) ucb(e || null); else KOS.money.skip(r.id, date, function (e2) { ucb(e2 || null); }); });
+    } };
+  }
   def("money_confirm_bill", {
     desc: "Confirm occurrences of recurring rules as paid (or received), one or many, optionally at a different amount. Each becomes one transaction.",
     category: "planner", tier: "reversible", read: false, each: true,
     params: { rule: { type: "string", required: true, maxLen: 40 }, date: { type: "string", required: true, maxLen: 10 }, amount: { type: "number", min: 0.01, max: 1000000 } },
     run: function (args, cb) {
       var r = KOS.money.rule(args.rule);
-      if (!r) { cb(fail("No rule " + args.rule + ".")); return; }
+      var no = r ? taken(r, args.date) : fail("No rule " + args.rule + "."), was = r && r.marks[args.date];
+      if (no) { cb(no); return; }
       KOS.money.confirm(args.rule, args.date, { amount: args.amount }, function (err, t) {
         if (err) { cb(err); return; }
-        cb(null, { rule: args.rule, name: r.name, date: args.date, amount: major(t.minor), transaction: t.syncId, confirmed: true },
-          { label: "leave it unconfirmed", run: function (ucb) { KOS.money.unmark(args.rule, args.date, function (e) { ucb(e || null); }); } });
+        cb(null, { rule: args.rule, name: r.name, date: args.date, amount: major(t.minor), transaction: t.syncId, confirmed: true }, unmark(r, args.date, was));
       });
     }
   });
   def("money_skip_bill", {
-    desc: "Skip occurrences of recurring rules, one or many (it did not happen this time). undo: true clears a skip or a confirmation made by mistake.",
+    desc: "Skip occurrences of recurring rules, one or many (it did not happen this time). undo: true clears a skip made by mistake (a confirmed one: money_delete_transaction).",
     category: "planner", tier: "reversible", read: false, each: true,
     params: { rule: { type: "string", required: true, maxLen: 40 }, date: { type: "string", required: true, maxLen: 10 }, undo: { type: "boolean" } },
     run: function (args, cb) {
       var r = KOS.money.rule(args.rule);
       if (!r || KOS.money.occurrences(r, args.date, args.date)[0] !== args.date) { cb(fail("That is not an occurrence of this rule.")); return; }
-      if (args.undo) { KOS.money.unmark(args.rule, args.date, function (e) { if (e) cb(e); else cb(null, { rule: args.rule, name: r.name, date: args.date, status: "unconfirmed" }); }); return; }
+      var no = taken(r, args.date), was = r.marks[args.date];
+      if (no) { cb(no); return; }
+      if (!args.undo && was) { cb(null, { rule: args.rule, name: r.name, date: args.date, skipped: true, unchanged: true }); return; }
+      if (args.undo) { KOS.money.unmark(args.rule, args.date, function (e) { if (e) cb(e); else cb(null, { rule: args.rule, name: r.name, date: args.date, status: "unconfirmed" }, was ? { label: "skip it again", run: function (ucb) { KOS.money.skip(args.rule, args.date, function (e2) { ucb(e2 || null); }); } } : null); }); return; }
       KOS.money.skip(args.rule, args.date, function (err) {
         if (err) { cb(err); return; }
-        cb(null, { rule: args.rule, name: r.name, date: args.date, skipped: true },
-          { label: "leave it unconfirmed", run: function (ucb) { KOS.money.unmark(args.rule, args.date, function (e) { ucb(e || null); }); } });
+        cb(null, { rule: args.rule, name: r.name, date: args.date, skipped: true }, unmark(r, args.date));
       });
     }
   });
@@ -1085,6 +1124,8 @@
       var M = KOS.money, id = args.category ? catId(args.category) : null, c = id && M.category(id), snap = c && JSON.parse(JSON.stringify(c)), p = {};
       if (args.category && !c) { cb(fail("No category " + args.category + ".")); return; }
       if (!c && !args.name) { cb(fail("A new category needs a name.")); return; }
+      if (c && args.kind && args.kind !== c.kind) { cb(fail("A category keeps its kind (" + c.kind + "): add a new one instead.")); return; }
+      if (args.budget !== undefined && (c ? c.kind : args.kind) === "in") { cb(fail("An income category has no budget.")); return; }
       ["name", "rollover", "archived"].concat(c ? [] : ["kind"]).forEach(function (k) { if (args[k] !== undefined) p[k] = args[k]; });
       c = c ? M.updateCategory(id, p) : M.addCategory(p);
       if (args.budget !== undefined && c.kind !== "in") { M.setBudget(c.id, args.budget); c = M.category(c.id); }

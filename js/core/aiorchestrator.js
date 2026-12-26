@@ -977,6 +977,8 @@
       return;
     }
     resolveTarget(p.call.name, p.call.args, function (targetNow) {
+      /* declined, stopped or confirmed again while the records were being read */
+      if (pending !== p) { cb(new Error("That confirmation is no longer active.")); return; }
       if (p.target && (!targetNow || targetNow.gone || targetNow.fp !== p.target.fp)) {
         invalidatePending("invalidated: the target changed or disappeared");
         cb(new Error("The target changed since this was proposed — the action was cancelled, not run."));

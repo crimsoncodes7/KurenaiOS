@@ -219,16 +219,23 @@
   /* RC21: Undo what one ledger entry paid — ONE correction entry for its
      XP, gold (its streak bonus left alone) and the HP it restored — and
      mark the entry undone. Once only: a second call finds it marked and
-     returns null, so a double Undo never takes back more than was paid. */
-  function undo(entryId, title) {
-    var e = (store.state.sessions || []).filter(function (x) { return x.id === entryId; })[0];
+     returns null, so a double Undo never takes back more than was paid.
+     A sync may give the entry another number while an Undo waits on screen
+     (invariant 33a): a token holds the entry's `ts` too, and find() goes by it. */
+  function find(entryId, ts) {
+    var all = store.state.sessions || [];
+    return all.filter(function (x) { return x.id === entryId && (ts == null || x.ts === ts); })[0] ||
+      (ts == null ? null : all.filter(function (x) { return x.ts === ts; })[0]) || null;
+  }
+  function undo(entryId, title, ts) {
+    var e = find(entryId, ts);
     if (!e || undone(e)) return null;
     e.metrics = e.metrics || {};
     e.metrics.undone = true;
     var a = e.award || {};
     var xp = Math.max(0, a.xp || 0), gold = Math.max(0, (a.gold || 0) - (a.ms || 0)), hp = Math.max(0, a.hp || 0);
     if (!xp && !gold && !hp) { store.save(); return null; }
-    return log({ type: "correction", metrics: { xp: -xp, gold: -gold, hp: -hp, title: title, note: "Undo", reverses: entryId } });
+    return log({ type: "correction", metrics: { xp: -xp, gold: -gold, hp: -hp, title: title, note: "Undo", reverses: e.id } });
   }
   /* streak integrity (2c): an early-stopped focus session stays in the log as
      evidence (and still counts as "activity" for the HP day-drain), but only
@@ -347,7 +354,7 @@
     all: function () { return store.state.sessions; },
     forDate: forDate,
     hasActivity: hasActivity,
-    undo: undo, undone: undone,
+    undo: undo, find: find, undone: undone,
     hasStreakActivity: hasStreakActivity,
     streak: streak,
     streaks: streaks,

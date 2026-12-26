@@ -547,7 +547,7 @@
     else if (v.done && e.paid && e.paidAs === "min" && r.days !== null) { award = topUp(r, e, day, v, now); logged = lastPaid; how = "topUp"; }
     store.save();
     return { ok: true, state: v.done ? "done" : v.min ? "min" : "partial", award: award,
-      undo: { id: id, day: day, step: stepId, set: e.steps[stepId], was: was, how: how, entryId: logged ? logged.id : null } };
+      undo: { id: id, day: day, step: stepId, set: e.steps[stepId], was: was, how: how, entryId: logged ? logged.id : null, entryTs: logged ? logged.ts : null } };
   }
   /* HR-21: Undo a tick — the step goes back as it was (only while it still
      holds what the tick wrote), with the `paid` receipt the tick set, and
@@ -581,7 +581,7 @@
       /* a day this tick began, now holding nothing, goes as it came */
       if (w.created && !Object.keys(e.steps).length && !e.rest && !(e.no && Object.keys(e.no).length) && !e.paid && !e.mins) delete s.log[k];
     }
-    if (u.entryId != null) KOS.sessions.undo(u.entryId, (r ? r.name : "Routine") + " · undone");
+    if (u.entryId != null) KOS.sessions.undo(u.entryId, (r ? r.name : "Routine") + " · undone", u.entryTs);
     store.save();
     return true;
   }
@@ -1056,8 +1056,8 @@
         name: { type: "string", maxLen: 80 },
         steps: { type: "array", maxLen: 40, items: { type: "string", maxLen: 160 } },
         days: { type: "array", maxLen: 7, items: { type: "integer", min: 0, max: 6 } },
-        from: { type: "string", maxLen: 5, desc: "window start HH:MM" },
-        to: { type: "string", maxLen: 5, desc: "window end HH:MM" },
+        from: { type: "string", maxLen: 5, pattern: HM, desc: "window start HH:MM" },
+        to: { type: "string", maxLen: 5, pattern: HM, desc: "window end HH:MM" },
         times: { type: "array", maxLen: 6, items: { type: "string", maxLen: 5 }, desc: "a HABIT done several times a day (2–6 HH:MM, e.g. medicine): a tick per time; give one step, its name" }
       },
       run: function (args, cb) {
@@ -1065,6 +1065,7 @@
         if (args.times && args.times.length >= 2) { over.kind = "habit"; over.times = args.times; over.remind = true; }
         if (args.name) over.name = args.name;
         if (args.days) over.days = args.days;
+        if (!args.from !== !args.to || (args.from && args.from === args.to)) { cb(fail("A window needs two different times, from and to.")); return; }
         if (args.from && args.to) over.window = { from: args.from, to: args.to };
         var r = args.template ? fromTemplate(args.template, over)
           : (args.steps && args.steps.length ? add(Object.assign({ steps: args.steps.map(function (t) { return { text: t }; }) }, over)) : null);

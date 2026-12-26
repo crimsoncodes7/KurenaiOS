@@ -192,9 +192,11 @@
     (ids || []).forEach(function (id) { if (n.read[id]) { delete n.read[id]; changed = true; } });
     if (changed) { store.save(); emit(); }
   }
-  function clear() {
+  /* the whole feed, or only these ids */
+  function clear(ids) {
     var n = N();
-    n.items = []; n.read = {};
+    n.items = ids ? n.items.filter(function (it) { return ids.indexOf(it.id) < 0; }) : [];
+    if (ids) prune(n); else n.read = {};
     store.save(); emit();
   }
   /* the router's own address for a notice, so the service worker opens a

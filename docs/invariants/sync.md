@@ -168,13 +168,20 @@ Read this file before editing or testing anything in its domain.
     lesson or checkpoint, one provider pull) keeps one entry, and the other
     goes with its pay. Each entry answers for one other, so two pulls here and
     one there are two. A routine's day is one deed however it was paid (at its
-    minimum, topped up, in full): the fuller side stays, whole. A streak
-    milestone's bonus (`award.ms`) stays on one entry of its day
-    (`oneMilestone`). A new thing that pays once is named in `deed`.
+    minimum, topped up, in full), by its own day even past midnight: the
+    fuller side stays, whole; minimum folds with minimum and top-up with
+    top-up. A streak milestone's bonus (`award.ms`) is paid once a day
+    (`oneMilestone`), moves to the entry that is kept, and is never lost with
+    one that goes. A new thing that pays once is named in `deed`.
     A DAY TICKED STAYS TICKED: `lastTick` and `lastBacklogDrain` take the later
-    marker, or a device left open overnight would take a day's HP again. An
-    entry is known by its number AND its `ts`: a fold frees a number.
+    marker, or a device left open overnight would take a day's HP again, and
+    a day already named in `hpLost` is not taken again. An
+    entry is known by its number AND its `ts`, in the merge and in every Undo
+    token: a fold frees a number and a sync can change one.
     Without a base the larger total stands.
+    KNOWN LIMIT: HP stops at 0 and 100, so near either end, after an answer
+    from the cloud was lost, a merge can end a point or two off (about 1 in
+    100 random histories started at 98 HP; none away from the ends).
 34. Empty remote state cannot overwrite meaningful local state. First link is
     automatic in every case (adopt an empty device, upload to an empty account,
     merge two histories with no base); a restore/rebaseline is the only

@@ -392,7 +392,8 @@
         if (err || !entry) { cb(fail("No collection entry with id " + args.entryId + ".")); return; }
         if (entry.module !== "vn") { cb(fail("“" + entry.title + "” isn't a visual novel.")); return; }
         entry.quotes = entry.quotes || [];
-        entry.quotes.push({ text: args.text, context: args.context || "", loggedAt: Date.now() });
+        var stamp = Date.now();
+        entry.quotes.push({ text: args.text, context: args.context || "", loggedAt: stamp });
         var cardId = null;
         if (args.asFlashcard) {
           cardId = KOS.srs.addCustom(KOS.srs.PERSONAL_SID, "vn",
@@ -405,7 +406,7 @@
             { label: "remove the quote" + (cardId ? " and card" : ""), run: function (ucb) {
               KOS.mediadb.get(args.entryId, function (e3, cur) {
                 if (cur && cur.quotes) {
-                  cur.quotes = cur.quotes.filter(function (q) { return q.text !== args.text; });
+                  cur.quotes = cur.quotes.filter(function (q) { return !(q.text === args.text && q.loggedAt === stamp && q.context === (args.context || "")); });
                   KOS.mediadb.put(cur, function () {
                     if (cardId) KOS.srs.deleteCustom(cardId);
                     ucb(null);
@@ -539,7 +540,7 @@
           cb(null, { id: rec.id, title: rec.title, deleted: was.length - left.length, volumeCount: left.length }, { label: "put the volumes back", run: function (ucb) {
             KOS.mediadb.get(args.entryId, function (e3, cur) {
               if (!cur) { ucb(null); return; }
-              cur.physical = Object.assign({}, cur.physical, { owned: owned, volumes: was });
+              cur.physical = Object.assign({}, cur.physical, { owned: owned, volumes: T.giveBack(((cur.physical || {}).volumes || []), was.filter(function (v) { return left.indexOf(v) >= 0 || !((cur.physical || {}).volumes || []).some(function (x) { return x.number === v.number; }); }), left) });
               KOS.mediadb.put(cur, function () { ucb(null); });
             });
           } });

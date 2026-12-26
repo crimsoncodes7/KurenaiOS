@@ -216,20 +216,22 @@
      goes with it from its own side's gold, XP and HP. Every device that merges the pair chooses
      the same one: of two ends of one Focus session (`metrics.fid`) the longer, else the earlier.
      Each entry answers for one other: two that a side holds of one name are two deeds there.
-     A routine's day is one deed however it was paid (at its minimum and topped up, or in full):
-     the side that paid it more fully stays, whole.
+     A routine's day is one deed however it was paid: against a day paid in full, its minimum and
+     top-up are the same pay again, so the side that paid it more fully stays, whole; two days
+     paid in those parts fold part by part. A streak bonus on the entry that goes moves to the
+     one that stays.
      Needs the common ancestor: only against it are the counters sums. */
-  function deed(e, agreed) {
+  function deed(e, inBoth) {
     var m = isPlain(e) && isPlain(e.metrics) ? e.metrics : null;
     if (!m || m.undone) return null;
     if (m.fid) return "fid:" + m.fid;
     if (e.type === "correction") {
-      return m.reverses != null && agreed[String(m.reverses)] ? "undo:" + m.reverses : m.repair ? "repair:" + m.repair
+      return m.reverses != null && inBoth[String(m.reverses)] ? "undo:" + m.reverses : m.repair ? "repair:" + m.repair
         : m.refund && m.themes ? "refund:" + m.themes.join() : null;
     }
     var tick = e.type === "todo";
+    if (tick && m.routine) return ["routine", m.routine, m.rday].join("|");      /* its day runs past midnight */
     var what = tick && m.assignmentId != null ? ["assignment", m.assignmentId] : tick && m.reminderId != null ? ["reminder", m.reminderId]
-      : tick && m.routine ? ["routine", m.routine, m.rday]
       : m.action === "sync-reward" ? ["pull", m.module, m.entries, m.units, m.advances, (m.titles || []).join()]
       : m.first || (e.type === "code" && m.kind === "task" && !m.seen) ? [m.kind, m.id || m.key, m.unit, !!m.topup, !!m.phone] : null;
     return what && [e.date, e.type].concat(what).join("|");      /* on another day it is that day's activity too */
@@ -239,63 +241,86 @@
   function agreedIn(B) {
     var was = {};
     (Array.isArray(B.sessions) ? B.sessions : []).forEach(function (e) { if (isPlain(e)) was[String(e.id)] = e; });
-    return { ids: was, has: function (e) { var b = was[String(e.id)]; return !!b && !stampsDiffer(b, e); } };
+    function known(e) { var b = was[String(e.id)]; return b && !stampsDiffer(b, e) ? b : null; }
+    return { ids: was, has: function (e) { return !!known(e); }, ms: function (e) { var b = known(e); return b ? (b.award && b.award.ms) || 0 : null; } };
   }
+  function keysOf(S) { var o = {}; S.sessions.forEach(function (e) { if (isPlain(e)) o[entryKey(e)] = e; }); return o; }
   function unpay(doc, a) {
     var g = doc.governor;
     ["gold", "xp", "hp"].forEach(function (k) { if (isPlain(g) && typeof g[k] === "number") g[k] -= a[k] || 0; });
   }
   function foldSameDeed(B, L, R) {
     if (!B || !Array.isArray(L.sessions) || !Array.isArray(R.sessions)) return;
-    var agreed = agreedIn(B);
-    function groups(S, other) {
-      var out = {}, both = {};
-      other.sessions.forEach(function (e) { if (isPlain(e)) both[String(e.id)] = true; });
+    var agreed = agreedIn(B), inL = keysOf(L), inR = keysOf(R), inBoth = Object.assign({}, agreed.ids);
+    /* one number on both sides is one entry (rekeyCollisions) */
+    Object.keys(inL).forEach(function (x) { if (inR[x]) inBoth[String(inL[x].id)] = true; });
+    function groups(S, both) {
+      var out = {};
       S.sessions.forEach(function (e) {
-        var n = isPlain(e) && !both[String(e.id)] && !agreed.has(e) && deed(e, agreed.ids);
+        var n = isPlain(e) && !both[entryKey(e)] && !agreed.has(e) && deed(e, inBoth);
         if (n) (out[n] = out[n] || []).push(e);
       });
       return out;
     }
-    function drop(doc, e) { doc.sessions.splice(doc.sessions.indexOf(e), 1); unpay(doc, e.award || {}); }
-    function paid(list) { return list.reduce(function (n, e) { var a = e.award || {}; return n + (a.xp || 0) + (a.gold || 0) + (a.hp || 0); }, 0); }
+    function drop(doc, e, stays) {
+      var a = e.award || {}, to = isPlain(stays.award) ? stays.award : null;
+      doc.sessions.splice(doc.sessions.indexOf(e), 1); unpay(doc, a);
+      if (!(a.ms > 0) || !to || to.ms) return;
+      to.ms = a.ms; to.gold = (to.gold || 0) + a.ms; unpay(doc === L ? R : L, { gold: -a.ms });
+    }
+    function paid(list) { return list.reduce(function (n, e) { var a = e.award || {}; return n + (a.xp || 0) + (a.gold || 0) - (a.ms || 0) + (a.hp || 0); }, 0); }
+    function whole(e) { return !e.metrics.min && !e.metrics.topUp; }
     /* above 0: `b` is the one to keep */
     function later(a, b) { return (a.ts || 0) - (b.ts || 0) || (String(a.id) > String(b.id) ? 1 : -1); }
-    var mine = groups(L, R), theirs = groups(R, L);
+    function pairs(ls, rs) {
+      for (var i = 0; i < Math.min(ls.length, rs.length); i++) {
+        var e = ls[i], o = rs[i], d = (e.metrics.fid ? (o.dur || 0) - (e.dur || 0) : 0) || later(e, o);
+        if (d > 0) drop(L, e, o); else drop(R, o, e);
+      }
+    }
+    var mine = groups(L, inR), theirs = groups(R, inL);
     Object.keys(mine).forEach(function (n) {
       var ls = mine[n], rs = theirs[n];
       if (!rs) return;
-      if (ls[0].metrics.routine) {
+      if (!ls[0].metrics.routine) { pairs(ls, rs); return; }
+      if (ls.some(whole) || rs.some(whole)) {
         var keepR = (paid(rs) - paid(ls) || later(ls[0], rs[0])) > 0;
-        (keepR ? ls : rs).forEach(function (e) { drop(keepR ? L : R, e); });
+        (keepR ? ls : rs).slice().forEach(function (e) { drop(keepR ? L : R, e, (keepR ? rs : ls)[0]); });
         return;
       }
-      for (var i = 0; i < Math.min(ls.length, rs.length); i++) {
-        var e = ls[i], o = rs[i], d = (e.metrics.fid ? (o.dur || 0) - (e.dur || 0) : 0) || later(e, o);
-        if (d > 0) drop(L, e); else drop(R, o);
-      }
+      ["min", "topUp"].forEach(function (part) {
+        function of(list) { return list.filter(function (e) { return part === "topUp" ? e.metrics.topUp : !e.metrics.topUp; }); }
+        pairs(of(ls), of(rs));
+      });
     });
   }
   /* a streak's milestone is reached once (invariant 33e): its bonus (`award.ms`, part of the
      entry's gold) stays on one entry of the day, the one both sides know, else the earliest */
   function oneMilestone(B, L, R) {
     if (!B || !Array.isArray(L.sessions) || !Array.isArray(R.sessions)) return;
-    var agreed = agreedIn(B), keep = {}, plain = {};
-    [L, R].forEach(function (S) { S.sessions.forEach(function (e) { if (isPlain(e) && !(isPlain(e.award) && e.award.ms > 0)) plain[String(e.id)] = true; }); });
-    /* an entry the other side holds without its bonus has already given way */
+    var agreed = agreedIn(B), keep = {}, inL = keysOf(L), inR = keysOf(R);
+    function bonus(e) { return isPlain(e) && isPlain(e.award) && e.award.ms > 0; }
+    /* out of the running: an entry the other side holds without its bonus has given it up (unless
+       the base knows it that way: then it was given one since), and one the base knows that a side
+       no longer holds is going */
+    function out(e) {
+      var a = inL[entryKey(e)], b = inR[entryKey(e)];
+      if (a && b) return !(bonus(a) && bonus(b)) && agreed.ms(e) !== 0;
+      return agreed.has(e);
+    }
     function each(fn) {
       [L, R].forEach(function (S) { S.sessions.forEach(function (e) {
-        if (isPlain(e) && isPlain(e.award) && e.award.ms > 0) fn(S, e, e.date + "|" + e.award.ms);
+        if (bonus(e)) fn(S, e, e.date + "|" + e.award.ms);
       }); });
     }
-    function rank(e) { return agreed.has(e) ? 0 : 1; }
+    function rank(e) { return agreed.ms(e) ? 0 : 1; }
     each(function (S, e, k) {
-      if (plain[String(e.id)]) return;
+      if (out(e)) return;
       var h = keep[k];
       if (!h || (rank(e) - rank(h) || (e.ts || 0) - (h.ts || 0) || (String(e.id) < String(h.id) ? -1 : 1)) < 0) keep[k] = e;
     });
     each(function (S, e, k) {
-      if (!keep[k] || String(e.id) === String(keep[k].id) || agreed.has(e)) return;
+      if (!keep[k] || entryKey(e) === entryKey(keep[k]) || agreed.ms(e)) return;
       var ms = e.award.ms;
       unpay(S, { gold: ms }); e.award.gold = (e.award.gold || 0) - ms; delete e.award.ms;
     });
@@ -572,11 +597,14 @@
       if (!Array.isArray(L) || !Array.isArray(R) || !L.length || !R.length) return;
       var inR = {}, inB = {};
       R.forEach(function (r) { if (isPlain(r)) inR[String(r[spec.id])] = r; });
-      (B || []).forEach(function (r) { if (isPlain(r)) inB[String(r[spec.id])] = true; });
+      /* a ledger number is given out again once a fold frees it: there the moment has to agree too */
+      var ledger = spec.path === "sessions", key = ledger ? entryKey : function (r) { return String(r[spec.id]); };
+      (B || []).forEach(function (r) { if (isPlain(r)) inB[key(r)] = true; });
+      if (ledger) R.forEach(function (r) { if (isPlain(r)) inB[key(r)] = true; });
       L.forEach(function (rec) {
         if (!isPlain(rec)) return;
         var k = String(rec[spec.id]);
-        if (!inR[k] || inB[k]) return;
+        if (!inR[k] || inB[key(rec)]) return;
         if (deepEqual(rec, inR[k]) || sameOrigin(rec, inR[k])) return;
         var next = ceilingFor(spec) + 1;
         ceiling[spec.counter || spec.path] = next;
@@ -599,16 +627,15 @@
   function mergeRecords(B, L, R, spec, ctx) {
     var idf = spec.id;
     var bIdx = {}, lIdx = {}, rIdx = {};
-    (B || []).forEach(function (r) { if (isPlain(r)) bIdx[String(r[idf])] = r; });
-    L.forEach(function (r) { if (isPlain(r)) lIdx[String(r[idf])] = r; });
-    R.forEach(function (r) { if (isPlain(r)) rIdx[String(r[idf])] = r; });
+    /* a ledger entry that only shares a number is another one (agreedIn) */
+    var key = spec.path === "sessions" ? entryKey : function (r) { return String(r[idf]); };
+    (B || []).forEach(function (r) { if (isPlain(r)) bIdx[key(r)] = r; });
+    L.forEach(function (r) { if (isPlain(r)) lIdx[key(r)] = r; });
+    R.forEach(function (r) { if (isPlain(r)) rIdx[key(r)] = r; });
     var out = [];
-    /* a ledger entry that only shares the base's number is a new one (agreedIn) */
-    function baseOf(x) { var b = bIdx[String(x[idf])]; return b && spec.path === "sessions" && stampsDiffer(b, x) ? undefined : b; }
     L.forEach(function (l) {
       if (!isPlain(l)) { out.push(l); return; }
-      var k = String(l[idf]);
-      var r = rIdx[k], b = baseOf(l);
+      var k = key(l), r = rIdx[k], b = bIdx[k];
       if (r) {
         /* the same record on both sides: a later updatedAt names the side
            that wins a same-field edit war inside it */
@@ -626,9 +653,9 @@
     });
     R.forEach(function (r) {
       if (!isPlain(r)) return;
-      var k = String(r[idf]);
+      var k = key(r);
       if (lIdx[k]) return;
-      if (baseOf(r)) { ctx.stats.deleted++; return; }   // local deleted it
+      if (bIdx[k]) { ctx.stats.deleted++; return; }   // local deleted it
       out.push(r);                         // remote addition
       ctx.stats.added++;
     });
@@ -755,10 +782,16 @@
     var out = {}, had = {};
     function award(e) { var a = isPlain(e) && e.award; return isPlain(a) && typeof a[k] === "number" ? a[k] : 0; }
     (Array.isArray(B.sessions) ? B.sessions : []).forEach(function (e) { if (e) had[entryKey(e)] = award(e); });
+    var oldest = Infinity, held = {};
     (Array.isArray(S.sessions) ? S.sessions : []).forEach(function (e) {
       if (!e) return;
       var d = award(e) - (had[entryKey(e)] || 0);
+      held[entryKey(e)] = true; oldest = Math.min(oldest, e.ts || 0);
       if (d) out[entryKey(e)] = d;
+    });
+    /* an entry gone from this side took its pay with it (a fold), unless the 2,000 cap trimmed it */
+    (Array.isArray(B.sessions) ? B.sessions : []).forEach(function (e) {
+      if (e && !held[entryKey(e)] && (e.ts || 0) >= oldest && award(e)) out[entryKey(e)] = -award(e);
     });
     if (k === "hp") {
       var b = lostOf(B), l = lostOf(S);

@@ -233,7 +233,8 @@
     t.entries.splice(Math.max(0, Math.min(at == null ? t.entries.length : at, t.entries.length)), 0, e);
     store.save();
     syncRedo(e, null);
-    if (e.role === "result" && e.assessmentId && KOS.exams && KOS.exams.recordResult) KOS.exams.recordResult(e.assessmentId, e);
+    /* a result logged since stays the result */
+    if (e.role === "result" && e.assessmentId && KOS.exams && KOS.exams.recordResult && !(KOS.exams.get(e.assessmentId) || {}).result) KOS.exams.recordResult(e.assessmentId, e);
     return e;
   }
   function indexOf(id) { return T().entries.findIndex(function (x) { return x.id === id; }); }

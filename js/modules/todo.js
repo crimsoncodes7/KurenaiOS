@@ -229,8 +229,7 @@
   function tickHabit(id, val) {
     if (moved()) {
       var r = KOS.routines.resolve(id);
-      if (r && r.steps[0]) KOS.routines.tick(r.id, r.steps[0].id, !!val);
-      return;
+      return r && r.steps[0] ? KOS.routines.tick(r.id, r.steps[0].id, !!val) : undefined;
     }
     var h = habits().find(function (x) { return x.id === id; });
     if (!h) return;

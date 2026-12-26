@@ -437,11 +437,23 @@ Read this file before editing or testing anything in its domain.
     words the area's list uses, so a model never has to look again or doubt.
     A DELETE is made by `remover()`: by ids, or by the filter the area's list
     takes (a week, a subject, done, words, `all`), never both and never
-    neither. Asking for nothing deletes nothing. It is consequential: ONE
-    approval card, which names every record it would take (up to 200) and is
-    cancelled if they changed since. It is put back exactly where the domain can
+    neither. Asking for nothing (null, blanks, `all: false`) deletes nothing.
+    It is consequential: ONE
+    approval card, which names every record it would take (up to 200), the
+    files that go with them and nothing that will be refused, and is
+    cancelled if any was edited since. It is put back exactly where the domain can
     do that, and offers no Undo where it can't. A target that isn't there, or
     arguments that could never run, are answered at once, with no card.
+    AN UNDO IS EXACT AND NEVER TAKES NEWER WORK: the same record, id and place
+    in its list (one linked to Google or Todoist comes back unlinked, 158);
+    what was added since stays, or the Undo is refused and says so; what the
+    write paid or made elsewhere (a session, an exam, a list, a folder) goes
+    back with it. Records a list call found already so are `unchanged`.
+    A FIELD THAT CANNOT APPLY IS AN ERROR, never a yes: another subject's
+    topic, a time that isn't one, a kind that is fixed, a bill already
+    confirmed. An empty string clears a field that may be empty.
+    A LIST (`paged`) gives `total` and, when there are more, `nextOffset`;
+    of several records a long text is cut and says so in `cut`, one is whole.
     EVERY AREA CAN BE read, added to, changed and deleted from. What the
     Assistant leaves alone: credentials, audit logs, shipped content, what
     AniList holds, paid history, and themes and purchases.

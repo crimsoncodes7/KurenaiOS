@@ -258,10 +258,10 @@
        marked undone), and its place in the day's reward cap with it */
     if (r.entryId != null) {
       if (item.lastRewardedOn === a.rewardedOn) item.lastRewardedOn = p.lastRewardedOn;
-      var s = R(), e = (store.state.sessions || []).filter(function (x) { return x.id === r.entryId; })[0];
+      var s = R(), e = KOS.sessions.find(r.entryId, r.entryTs);
       var d = e ? e.date : a.rewardedOn;
       if (d && s.rewardLog[d]) s.rewardLog[d] = Math.max(0, s.rewardLog[d] - 1);
-      if (!KOS.sessions.undo(r.entryId, item.title + " · undone")) store.save();
+      if (!KOS.sessions.undo(r.entryId, item.title + " · undone", r.entryTs)) store.save();
     } else store.save();
     noteExt();
     return item;
@@ -327,7 +327,7 @@
     noteExt();
     /* Todoist's next date is worth fetching now, not at the next change */
     if (td && KOS.ext && KOS.ext.soon) KOS.ext.soon();
-    return { item: item, prev: prev, entryId: entry ? entry.id : null,
+    return { item: item, prev: prev, entryId: entry ? entry.id : null, entryTs: entry ? entry.ts : null,
       after: { recur: rolled, closeN: td ? item.ext.cn : null,
         due: item.due, completedAt: item.completedAt, stamp: stamp, rewardedOn: pays ? d : null } };
   }

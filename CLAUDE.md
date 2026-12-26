@@ -25,7 +25,7 @@ chronological diary here.
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
 - Service-worker version: `kos-assistant-1`
-- Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
+- Budgets the gate holds: boot JS 5,308,449 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
 - Required smoke gate: 262 / 262 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–282) — `npm test`;
@@ -429,7 +429,7 @@ domain file AND its line here, in the same commit.
 - **71** `KOS.search.run()` is a pure read across user data and never searches credentials, provider logs, sessions or Assistant audits.
 - **71a** Assistant tools read, add, change and delete in every domain but never read credentials or audit logs; topic-material edits wait for an approval card.
 - **171** The Assistant asks one chain of models with the user's own keys, sends a routed handful of tools, streams its words and names the model that answered; a key never leaves the device except to its own service.
-- **171a** One tool call can carry many records with one Undo, a write returns the record as saved, and a bulk delete is one approval card naming everything it takes.
+- **171a** One tool call can carry many records with one Undo, a write returns the record as saved, and a bulk delete is one approval card naming everything it takes; an Undo is exact and never takes newer work.
 - **71b** A scheduled Assistant message runs read-only and isolated, once per day, with the day claimed after a pull and before the model call.
 *The redraw policy, the view lifecycle and sessions in progress*
 - **164** Background changes reach a page only through `KOS.rerender` naming what moved, and each view declares the state keys it reads.

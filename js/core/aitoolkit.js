@@ -49,7 +49,7 @@
     }
     if (d.enum && d.enum.indexOf(v) === -1) errs.push(path + " must be one of: " + d.enum.join(", "));
     if (t === "string") {
-      if (d.minLen != null && v.length < d.minLen) errs.push(path + " is too short");
+      if (d.minLen != null && v.trim().length < d.minLen) errs.push(path + " is too short");
       if (d.maxLen != null && v.length > d.maxLen) errs.push(path + " is too long (max " + d.maxLen + ")");
       if (d.pattern && !d.pattern.test(v)) errs.push(path + " has an invalid format");
     }
@@ -181,7 +181,8 @@
       if (!out.length) { cb(fail("Nothing was done. " + failed.slice(0, 5).map(function (f) { return f.item + ": " + f.error; }).join(" "))); return; }
       var res = { count: out.length, items: out };
       if (failed.length) res.failed = failed;
-      cb(null, res, undos.length === out.length ? { label: "undo all " + out.length, run: function (ucb) {
+      /* what was already so has nothing to take back */
+      cb(null, res, undos.length && undos.length === out.filter(function (r) { return !(r && r.unchanged); }).length ? { label: "undo all " + out.length, run: function (ucb) {
         var left = undos.slice(), bad = null;
         (function back() {
           var u = left.pop();
@@ -228,14 +229,17 @@
      look in, once a call; match(args, cb): the records a filter picks;
      get(id, cb): the record or null; name(rec);
      idOf(rec) when that isn't rec.id; refuse(rec): why it can't go, or null;
-     remove(rec, cb); back(recs, cb): put them back (without it, or when
-     canBack(rec) says no, the delete is for good), given what snap(rec), or
-     the record itself, was. */
+     remove(rec, cb, args); list(): the state's list they live in, for an Undo
+     that puts them back where they were; or back(recs, cb, was): put them back
+     some other way, given what snap(rec), or the record itself, was, and the
+     list's order. With neither, or when canBack(rec) says no, it is for good. */
   function remover(name, o) {
     var key = o.ids || "id", keys = key + "s", params = Object.assign({}, o.filters || {});
     params[key] = o.idType;
-    /* what the call really asks for: an empty word or all: false picks nothing */
-    function given(args) { return Object.keys(args).filter(function (k) { return args[k] !== undefined && args[k] !== "" && !(k === "all" && !args[k]); }); }
+    /* what the call really asks for: an empty word, null, all: false or openOnly: false picks nothing */
+    function given(args) { return Object.keys(args).filter(function (k) { var v = args[k]; return v != null && String(v).trim() !== "" && !((k === "all" || k === "openOnly") && !v); }); }
+    function why(r) { return o.refuse ? o.refuse(r) : null; }
+    function snapOf(r) { return JSON.stringify(o.snap ? o.snap(r) : r); }
     function idOf(r) { return o.idOf ? o.idOf(r) : r.id; }
     function pick(args, cb) {
       if (o.load) o.load(function (err) { if (err) cb(errorOf(err)); else choose(args, cb); }); else choose(args, cb);
@@ -260,7 +264,10 @@
       desc: o.desc, category: o.category, tier: "consequential", read: false, ids: key, whole: true, params: params, noun: o.noun,
       target: function (args, cb) {
         pick(args, function (err, recs) {
-          cb(err ? [] : recs.map(function (r) { return { desc: o.name(r), fp: idOf(r) + "|" + o.name(r) }; }), err || (recs.length ? null : none(args)));
+          /* the card names only what will go; the whole record is what was approved */
+          var go = (recs || []).filter(function (r) { return !why(r); });
+          cb(err ? [] : go.map(function (r) { return { desc: o.name(r), fp: idOf(r) + "|" + digest(o.name(r) + snapOf(r)) }; }),
+            err || (go.length ? null : recs.length ? fail(why(recs[0])) : none(args)));
         });
       },
       run: function (args, cb) {
@@ -268,31 +275,73 @@
           if (err) { cb(err); return; }
           var asked = args[keys], one = asked && asked.length === 1;
           if (!recs.length) { cb(none(args)); return; }
-          var gone = [], rows = [], failed = missing.map(function (id) { return { id: id, error: "not found" }; });
+          var was = o.list ? o.list().map(idOf) : null, gone = [], rows = [], failed = missing.map(function (id) { return { id: id, error: "not found" }; });
           (function next(i) {
             if (i < recs.length) {
-              var r = recs[i], why = o.refuse ? o.refuse(r) : null, id = idOf(r), title = o.name(r), snap = JSON.parse(JSON.stringify(o.snap ? o.snap(r) : r));
-              if (why) { failed.push({ id: id, error: why }); next(i + 1); return; }
-              o.remove(r, function (e) {
-                if (e) failed.push({ id: id, error: e.message || String(e) }); else { gone.push(snap); rows.push({ id: id, title: title }); }
+              var r = recs[i], no = why(r), id = idOf(r), title = o.name(r), snap = JSON.parse(snapOf(r));
+              if (no) { failed.push({ id: id, error: no }); next(i + 1); return; }
+              /* `kept`: what was done instead of deleting it */
+              o.remove(r, function (e, kept) {
+                if (e) failed.push({ id: id, error: e.message || String(e) }); else { gone.push(snap); rows.push(kept ? { id: id, title: title, kept: kept } : { id: id, title: title }); }
                 next(i + 1);
-              });
+              }, args);
               return;
             }
             if (!gone.length) { cb(fail(failed.slice(0, 5).map(function (f) { return f.error; }).join(" "))); return; }
-            var res = one ? { id: rows[0].id, deleted: true, title: rows[0].title } : { deleted: gone.length, items: rows.slice(0, 25) };
+            var kept = rows.filter(function (x) { return x.kept; });
+            var res = one ? { id: rows[0].id, deleted: true, title: rows[0].title } : { deleted: gone.length - kept.length, items: rows.slice(0, 25) };
+            if (kept.length) res.kept = kept.slice(0, 25);
             if (failed.length) res.failed = failed.slice(0, 50);
-            var undo = o.back && (!o.canBack || gone.every(o.canBack));
-            cb(null, res, undo ? { label: "put " + (gone.length === 1 ? "it" : "them") + " back", run: function (ucb) { o.back(gone, ucb); } } : null);
+            var undo = (o.back || o.list) && (!o.canBack || gone.every(o.canBack));
+            cb(null, res, undo ? { label: "put " + (gone.length === 1 ? "it" : "them") + " back", run: function (ucb) {
+              if (o.back) o.back(gone, ucb, was); else { putBack(o.list(), gone, was); ucb(null); }
+            } } : null);
           })(0);
         });
       }
     });
   }
-  /* deleted records of a list in the state, back under their own ids */
-  function putBack(list, recs) {
-    recs.forEach(function (r) { if (!list.some(function (x) { return x.id === r.id; })) list.push(r); });
+  function digest(s) { for (var h = 5381, i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + "." + h; }
+  /* deleted records of a list in the state, back under their own ids and, when
+     `was` (the ids in their old order) is given, after the ones they followed */
+  function putBack(list, recs, was) {
+    function at(r) { return was ? was.indexOf(r.id) : -1; }
+    recs.slice().sort(function (a, b) { return at(a) - at(b); }).forEach(function (r) {
+      if (list.some(function (x) { return x.id === r.id; })) return;
+      list.splice(placeOf(list, was, at(r)), 0, r);
+    });
     KOS.store.save();
+  }
+  function placeOf(list, was, i) {
+    if (i < 0) return list.length;
+    for (var j = i - 1; j >= 0; j--) for (var k = 0; k < list.length; k++) if (list[k].id === was[j]) return k + 1;
+    return 0;
+  }
+  /* the items of a record's own list (quotes, volumes) an Undo gives back: only what is
+     missing now, so what was added since stays */
+  function giveBack(now, was, left) {
+    var out = (now || []).slice();
+    was.forEach(function (x, i) {
+      var s = JSON.stringify(x);
+      if (left.indexOf(x) < 0 && !out.some(function (y) { return JSON.stringify(y) === s; })) out.splice(Math.min(i, out.length), 0, x);
+    });
+    return out;
+  }
+  /* a list tool's answer: how many there are, `max` of them from `offset`, and where the
+     next ones start. Of several, a long text is cut and says its length; one alone is whole. */
+  var OFFSET = { type: "integer", min: 0, desc: "skip this many (nextOffset of the last answer)" }, LONG = 400;
+  function paged(name, rows, args, max, out) {
+    var from = args.offset || 0, part = rows.slice(from, from + max).map(out), res = { total: rows.length };
+    if (rows.length > 1) part.forEach(function (o) {
+      Object.keys(o).forEach(function (k) {
+        if (typeof o[k] !== "string" || o[k].length <= LONG) return;
+        (o.cut = o.cut || {})[k] = o[k].length + " characters: narrow the list to this one to read it whole";
+        o[k] = o[k].slice(0, LONG) + "…";
+      });
+    });
+    res[name] = part;
+    if (from + part.length < rows.length) res.nextOffset = from + part.length;
+    return res;
   }
   /* a record as a tool shows it: what is empty is left out, so what a
      result names is set and what it doesn't name isn't */
@@ -386,7 +435,11 @@
   }
 
   var DATE_RX = /^\d{4}-\d{2}-\d{2}$/;
-  var TIME_RE = /^\d{2}:\d{2}$/;
+  var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/, TIME_OR_NONE = /^(([01]\d|2[0-3]):[0-5]\d)?$/;
+  function badDates(o, keys) {
+    var bad = keys.filter(function (k) { return o[k] && !validDate(o[k]); });
+    return bad.length ? fail(bad.join(", ") + " must be a real YYYY-MM-DD date.") : null;
+  }
   function validDate(s) {
     if (!DATE_RX.test(s)) return false;
     var p = s.split("-");
@@ -436,6 +489,6 @@
   }
 
   KOS.ai = KOS.ai || {};
-  KOS.ai._kit = { TOOLS: TOOLS, SUBJECTS: SUBJECTS, MODULES: MODULES, TOPIC_STATUSES: TOPIC_STATUSES, validate: validate, toSchema: toSchema, offered: offered, runList: runList, remover: remover, putBack: putBack, tidy: tidy, def: def, fail: fail, refExists: refExists, requireRef: requireRef, clampText: clampText,
+  KOS.ai._kit = { TIME_OR_NONE: TIME_OR_NONE, badDates: badDates, OFFSET: OFFSET, paged: paged, giveBack: giveBack, placeOf: placeOf, TOOLS: TOOLS, SUBJECTS: SUBJECTS, MODULES: MODULES, TOPIC_STATUSES: TOPIC_STATUSES, validate: validate, toSchema: toSchema, offered: offered, runList: runList, remover: remover, putBack: putBack, tidy: tidy, def: def, fail: fail, refExists: refExists, requireRef: requireRef, clampText: clampText,
     sanEntry: sanEntry, putAndSync: putAndSync, TIME_RE: TIME_RE, validDate: validDate, blocksToText: blocksToText, checkRefs: checkRefs };
 })();
