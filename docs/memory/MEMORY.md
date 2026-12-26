@@ -7,7 +7,7 @@
 - [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 and the core bank all RELEASED (bank in kos-bank-1); tracks on the further backlog
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; Stage 1 whole, F3–F6 RELEASED 2026-12-26 (kos-spaces-1)
-- [Branch and release state](project-branch-and-release-state.md) — prod kos-spaces-1 (26 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
+- [Branch and release state](project-branch-and-release-state.md) — prod kos-ask-1 (26 Dec); Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
 - [Money and Goals](money-goals.md) — roadmap 5.4 RELEASED 2026-10-20 (084a628, sw kos-money-1); smoke84–87; gate adds 84–87
@@ -42,3 +42,4 @@
 - [Python path](python-path.md) — PY/PB/PA + T3 + D1 RELEASED 2026-12-22 (kos-code-25)
 - [Study space scope, holiday 2026](study-space-scope-holiday-2026.md) — only Japanese F3–F6, Art A4–A5 and the rest of Code's bank; NEVER list the further backlog unless the user brings it up; feedback on 31 Jan 2027
 - [Storage maintenance](storage-maintenance.md) — standing rule: `npm run tidy -- --clear` and clear own scratch after each release; ask before NuGet, venvs, worktrees; never the artwork
+- [Test browsers block outside hosts](test-browsers-block-outside-hosts.md) — js/env.local.js holds the real settings: a faked sign-in reaches the real Supabase, Google and Todoist unless hosts are blocked first

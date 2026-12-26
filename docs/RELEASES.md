@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-ask-1` (26 December 2026, main MAINHASH; immutable
-  IMMUTABLE). Branch `feat/small-improvements`; smoke272 to smoke278 are new, gate 258:
+- Latest release: sw `kos-ask-1` (26 December 2026, main 1a940883; immutable
+  https://7c484c94.kurenai-os.pages.dev). Branch `feat/small-improvements`; smoke272 to smoke278 are new, gate 258:
   **Ask Claude or Gemini** (invariant 170): goals, exams, the week, assignments, topics and
   reports each make one copy for a model the user chooses; its JSON reply comes back as
   changes to tick, made through each record's owner, with Undo for a week. A Creatives

@@ -1,6 +1,6 @@
 ---
 name: project-branch-and-release-state
-description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-bank-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
+description: "Which git branch is live, what is deployed — check git before trusting this; prod kos-ask-1; Phase 6 built on feat/phase-6, waiting for the user's device check"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**26 Dec 2026 (newest): kos-spaces-1 RELEASED** (main 2be20471 + docs, tag kos-spaces-1, immutable https://2688489a.kurenai-os.pages.dev, gate 251). Creatives as three spaces (156a), Japanese Stage 1 complete (F3–F6), Art Construction complete (A4–A5). Its three branches (feat/ja-f3-f6, feat/art-a4-a5, feat/creative-spaces) are deleted, here and on GitHub. Waiting on the user: three desk pictures (`app.hero.desk.art|design|write`), a listen to the new voices. feat/phase-6 still waits for the W10 checklist.
+**26 Dec 2026 (newest): kos-ask-1 RELEASED** (main 1a940883 + docs, tag kos-ask-1, immutable https://7c484c94.kurenai-os.pages.dev, gate 258, smoke272-278, invariant 170). Ask Claude or Gemini everywhere it helps (goals, exams, week, assignments, topics, reports, Creatives critiques) plus six smaller improvements. The gate at `--jobs 3` takes about 20 min and is kind to the 16 GB Mac, which froze on 26 Dec from too many parallel suites: never use the default pool while the user is working. Open: the Assistant (128 tools sent every step; models compared, the user decides: slim the requests first, then a blind trial of Haiku 5.5 and GPT-6 Luna); an old bug where two devices earning exactly equal XP or gold between syncs lose one (cloud merge lacks the tab merge's sumEqual; the obvious fix could double the daily HP drain). Next suite number 279, next invariant 171. feat/phase-6 still waits for the user's W10 check.
+
+**26 Dec 2026: kos-spaces-1 RELEASED** (main 2be20471 + docs, tag kos-spaces-1, immutable https://2688489a.kurenai-os.pages.dev, gate 251). Creatives as three spaces (156a), Japanese Stage 1 complete (F3–F6), Art Construction complete (A4–A5). Its three branches (feat/ja-f3-f6, feat/art-a4-a5, feat/creative-spaces) are deleted, here and on GitHub. Waiting on the user: three desk pictures (`app.hero.desk.art|design|write`), a listen to the new voices. feat/phase-6 still waits for the W10 checklist.
 
 **24 Dec 2026: kos-bank-1 RELEASED** (main 5677909a + docs, tag kos-bank-1, immutable https://046f5b14.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B). Code's core bank at its targets: 100 katas, 30 weekend projects, 158 decoder entries. Next in hand: Japanese F3-F6 on feat/ja-f3-f6, written, NOT merged: the user wants a summary first, then to sort out its 16 pictures and the voices with them. Under load (the user at the Mac) the gate takes ~30 min and about ten browser suites fail, then pass alone.
 
