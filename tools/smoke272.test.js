@@ -16,6 +16,7 @@
          back; a redraw keeps the place, a visit starts afresh; one line when there is nothing;
          no card for a count kept by hand.
      H · HIDE AMOUNTS hides the rows, the total and the history's figures.
+     I · A PULL that re-keys the goal under an open page: the bars still act on this goal.
 
    Run: node tools/smoke272.test.js   (needs jsdom, fake-indexeddb) */
 "use strict";
@@ -389,6 +390,25 @@ step("H · Hide amounts hides the rows, the total and the history", async () => 
     assert(!/£|\d\.\d\d/.test(bare(q("goal.records"))), "the total: " + bare(q("goal.records")));
     qa("goal.period").forEach((b) => assert(b.querySelector(".k-amount[data-state~='hidden']") && !/£\d|\d\.\d\d/.test(b.getAttribute("aria-label")), "a bar's figure: " + bare(b) + " / " + b.getAttribute("aria-label")));
   } finally { M.setHidden(false); }
+  eq(app.errors, [], "no error");
+});
+
+/* ---------------- I ---------------- */
+step("I · a pull that gives this goal another number: a bar still shows this goal's records (GO-28)", async () => {
+  const items = S.goals.items, mine = items.find((g) => g.id === W.weekly.id), was = mine.id;
+  mine.createdAt += 7;                                    // the suite's clock stands still: this goal's own moment
+  await show("goals", { id: was });
+  const theirs = G.normalise({ id: was, title: "THEIR goal", type: "mind-lessons", target: 5, startDate: FROM, createdAt: 1764000900000 });
+  mine.id = 990; items.push(theirs);                      // the pull lands with the page drawn
+  qa("goal.period")[1].click(); await settle();
+  assert(/Week of 9 Nov · \d+ record/.test(q("goal.records").textContent) && titles().includes("Stats homework"), "this goal's week, not theirs: " + q("goal.records").textContent.slice(0, 80));
+  /* and once it is gone, a bar says so and leaves what is shown */
+  items.splice(items.indexOf(mine), 1);
+  const before = titles();
+  qa("goal.period")[0].click(); await settle();
+  eq([titles(), q("goal.records").getAttribute("aria-busy"), qa("goal.period")[1].getAttribute("aria-pressed")], [before, "false", "true"], "a goal that is gone");
+  assert(/Look again/.test(D.getElementById("toast").textContent), "said");
+  items.splice(items.indexOf(theirs), 1); mine.id = was; items.push(mine);
   eq(app.errors, [], "no error");
 });
 

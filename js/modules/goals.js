@@ -794,27 +794,29 @@
       ].filter(Boolean).forEach(function (n) { node.appendChild(n); });
       node.setAttribute("aria-busy", "false");
     }
-    function read(said) {
+    function read(id, said) {
       var my = ++asked;
       node.setAttribute("aria-busy", "true");
-      G.counted(g.id, function (c) {
-        if (my !== asked || !c) return;
+      G.counted(id, function (c) {
+        if (my !== asked) return;
+        if (!c) { node.setAttribute("aria-busy", "false"); return; }
         draw(c);
         /* a count only: no title or amount is ever spoken unasked */
         if (said) announce((pick.period ? periodName(g, pick.period) : "This " + (g.repeat === "week" ? "week" : "month")) + ", " + U.plural(c.rows.length, "record"));
       }, pick.period);
     }
     function show(key) {
-      if (key === undefined) return pick.period;
+      /* GO-28: the live goal this card was drawn from; gone, nothing moves */
+      var id = liveId(g);
+      if (id == null) return;
       pick.period = key; pick.shown = FIRST_ROWS;
       var back = node.contains(document.activeElement);
       listeners.forEach(function (fn) { fn(key); });
       if (back) { node.setAttribute("tabindex", "-1"); node.focus(); }
-      read(true);
-      return key;
+      read(id, true);
     }
     show.on = function (fn) { listeners.push(fn); fn(pick.period); };
-    read(false);
+    read(g.id, false);
     return { node: node, show: show };
   }
   /* value: a word or a node (a masked amount); sub: a string or parts */
