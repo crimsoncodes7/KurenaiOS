@@ -130,7 +130,7 @@ C["compsci:4.3.1.1"] = {
     { q: "Which traversal visits all neighbours before going deeper?", opts: ["breadth-first", "depth-first", "in-order", "post-order"], ans: 0, why: "Breadth-first search visits all neighbours at one level before going deeper, using a queue." },
     { q: "Navigating a maze is the spec's example for", opts: ["depth-first", "breadth-first", "Dijkstra", "binary search"], ans: 0, why: "Follow, then backtrack." },
     { q: "A recursive function calling itself on the first unvisited neighbour is", opts: ["depth-first", "breadth-first", "a binary search", "a bubble sort"], ans: 0, why: "A-level 2022 Q04.7." },
-    { q: "BFS from 1 in the 2025 graph never outputs", opts: ["4", "6", "7", "3"], ans: 0, why: "4–5 is a separate component." }
+    { q: "A graph has the edges 1–2, 1–3, 1–7, 2–6, 3–6, 3–7 and 4–5. Which node does a breadth-first search from node 1 never output?", opts: ["4", "6", "7", "3"], ans: 0, why: "4 and 5 join only each other, so no path from 1 reaches them." }
   ],
   sims: ["tl-queue", "tl-stack", "graph-traversal"]
 };
@@ -238,7 +238,7 @@ C["compsci:4.3.2.1"] = {
     { q: "In-order traversal of a BST outputs", opts: ["the values in ascending order", "the root first, then each subtree", "the leaves first, then their parents", "the values level by level from the root"], ans: 0, why: "Left, node, right." },
     { q: "Which traversal is used to empty a tree?", opts: ["post-order", "pre-order", "in-order", "breadth-first"], ans: 0, why: "Children before parents." },
     { q: "For the tree C(I(E, H), B(Y, Q)), pre-order is", opts: ["C I E H B Y Q", "E I H C Y B Q", "E H I Y Q B C", "C B Q Y I H E"], ans: 0, why: "Pre-order visits the node, then the left subtree, then the right: C I E H B Y Q." },
-    { q: "2024's algorithm outputs Y K H U M. Swapping Dir1 and Dir2 gives", opts: ["M U H K Y", "U K Y H M", "Y H K M U", "K Y U H M"], ans: 0, why: "Exactly reversed." }
+    { q: "An in-order traversal of a binary tree outputs Y K H U M. Visiting each right subtree before the left one instead gives", opts: ["M U H K Y", "U K Y H M", "Y H K M U", "K Y U H M"], ans: 0, why: "Right, node, left is in-order exactly reversed." }
   ],
   sims: ["tl-tree"]
 };
