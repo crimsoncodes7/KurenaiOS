@@ -575,3 +575,46 @@ Read this file before editing or testing anything in its domain.
     it shares several — and its dialog links every leaf. No shared refs
     draws no diagram. The legend names every mark, so the tab carries no
     explanatory header — the long version is a Help & Guide entry.
+
+### Ask Claude or Gemini (170; `js/core/outpack.js`, `js/modules/outpackui.js`, `js/modules/crout.js`)
+
+170. A PLAN GOES OUT BY HAND AND COMES BACK AS CHANGES YOU TICK (26 December
+    2026, smoke278). `KOS.outPack.gather(kind, arg)` reads one question's facts
+    from their owners — a goal, all goals, an exam, the week, an assignment, a
+    topic, a report — and `build` makes one copy of them with the instructions
+    and the exact reply wanted. THE APP SENDS NOTHING: no request, no key, no
+    in-app model; the user pastes it into a model they chose. Gathering writes
+    nothing, pays nothing and logs nothing.
+    WHAT IS IN IT IS SHOWN FIRST. Every part has a name and a line saying what
+    it holds; every part but the subject of the question can be switched off,
+    and Preview is the copy itself. Names of personal events and the titles of
+    reminders start OFF (`private`): a personal event is only "busy" until then.
+    NEVER IN ANY PACK, with no switch for it: Money and its goals, Governor
+    goals, the Mind Journal and positions, the Practice Log, mined Japanese, the
+    sessions of an account, tokens and credentials, the Assistant's chats.
+    THE REPLY is one JSON object (`kos: "plan/1"`) with the pack's own id; an
+    answer to another question, another format or an unreadable block is refused
+    whole, with the reason. Its changes are read ONE BY ONE: a bad one never
+    costs the rest, and at most `MAX_CHANGES` are read. A change is one of
+    `VERBS`, and only one its kind offers. A verb ADDS or MOVES; none deletes,
+    ticks, marks done, pays, or touches the user's words. Each is checked
+    against the record it names (a real leaf, a date that exists and has not
+    passed, a goal type that can be made by hand, a personal plan row, never a
+    class one), says when the thing is there already, and names a clash. Text
+    from a reply is drawn as text.
+    NOTHING CHANGES UNTIL IT IS PRESSED. The changes are listed with what each
+    will do; the clear ones start ticked, one that lands on something else waits
+    for the user. `apply` reads every change again first, writes through the
+    record's OWNER (`KOS.pacing`, `KOS.goals`, `KOS.calendar`, `KOS.reminders`,
+    `KOS.assignments`, `KOS.routines`, `KOS.examSession`, the user's own cards)
+    and keeps the run: what was said and what was made
+    (`state.outside.runs`, the newest `KEEP`, synced; the ids inside a run are
+    registered with the merge's re-key, 33a). UNDO, for seven days, takes back
+    only what still stands as it was made: a thing done, edited or moved since
+    is the user's and stays, and the answer says how many. The next copy about
+    the same thing carries the last answer and how each change went.
+    A new kind, part or verb is added to the registries in `outpack.js` and
+    fails smoke278 until it has a case there. `KOS.outUI.hand(cfg)` is the same
+    dialog for a reply of another shape: a Creatives critique
+    (`KOS.crCritiqueOut`) uses it under invariant 155's own rules. Exams'
+    feedback pack is separate (130a). All of it is the `outside` bundle (168).

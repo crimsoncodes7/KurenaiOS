@@ -83,7 +83,8 @@
         "Tick a row when it is done. A tick is only the plan's; the topic page still says how well you know it.",
         "A row of yours left unticked carries into the next week, until you tick it or move it.",
         "“Add row” and “Edit week” change the plan. Link a row to its topics so it can open them.",
-        "“Shift plan” moves everything when the class falls behind or races ahead."
+        "“Shift plan” moves everything when the class falls behind or races ahead.",
+        "“Ask Claude or Gemini” copies your week for a model you choose; the changes in its reply are added only when you tick them."
       ],
       open: ["Open Pacing", "pacing"],
       pic: { id: "pacing", view: "pacing", arg: { wb: "2026-12-07" }, alt: "Pacing's week page: the ribbon of weeks, this week's banner and three subject columns with class and personal rows.",

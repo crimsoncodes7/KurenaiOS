@@ -75,7 +75,8 @@
       points: [
         "Choose from study, focus, routines, money, the Collection and more, or keep a goal you move by hand.",
         "A goal can repeat each week or month. Each period is judged once, when it ends.",
-        "An exam's goals follow its date if it moves."
+        "An exam's goals follow its date if it moves.",
+        "“Ask Claude or Gemini” copies the goal with your hours, plan and calendar for a model you choose. Paste its reply back, tick the changes you want, and undo them for a week."
       ],
       open: ["Open Goals", "goals"],
       pic: { id: "goals", view: "goals", alt: "Goals: the one that needs you first, then each goal as a card with its progress, and ideas for new ones.",
