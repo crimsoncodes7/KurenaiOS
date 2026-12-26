@@ -337,8 +337,9 @@
           if (o.onLeave) o.onLeave();
           KOS.show("focus", { assignmentId: id });
         } }),
+        fin ? null : KOS.askOutBtn("assignment", rid, "", { onDone: function (changed) { if (changed) { repaint(); if (o.onChange) o.onChange(); } } }),
         actions
-      ]));
+      ].filter(Boolean)));
     }
     function stat(k, v) {
       return el("div", { class: "k-asg-stat" }, [el("span", { text: k }), el("b", { text: v })]);

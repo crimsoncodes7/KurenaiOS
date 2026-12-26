@@ -536,6 +536,7 @@
         return el("option", { value: String(h), selected: h === hours ? "" : null, text: h + " h a week" });
       }));
     sectionHead(content, "Plan", hours + " h a week for " + a.title + (all ? " · of your " + all + " h" : ""), [field,
+      a.archived || (KOS.exams.daysTo(a) || 0) < 0 ? null : KOS.askOutBtn("exam", a.id, "k-btn--sm"),
       sch.sessions ? btn(sch.sent ? "Update the plan" : "Send to the plan", "primary sm", function () { send(a, sch); }, { "data-ui": "exams.plan-send" }) : null]);
     if (!a.date || !E().leaves(a).length) {
       content.appendChild(el("div", { class: "k-card k-xs-quietcard" }, [el("span", { text: a.date ? "Set the scope to plan." : "Give it a date to plan." }),
@@ -623,14 +624,14 @@
   }
   /* ⋯ on an exam (audit U11): its details, Archive, Delete */
   function examMenuItems(a) {
-    return [
+    return (a.archived || !a.date || KOS.exams.daysTo(a) < 0 ? [] : [{ label: "Ask Claude or Gemini", onSelect: function () { KOS.askOut("exam", a.id); } }]).concat([
       { label: "Edit details", onSelect: function () { KOS.examEditor(a, {}, function () { KOS.rerender(); }); } },
       { label: a.archived ? "Bring back from the archive" : "Archive", onSelect: function () {
         E().update(a.id, { archived: !a.archived });
         announce(a.archived ? a.title + " is back." : a.title + " archived: off the list and the plan, kept with its attempts.");
         KOS.rerender();
       } },
-      { label: "Delete…", onSelect: function () { if (KOS.examDelete) KOS.examDelete(a); } }];
+      { label: "Delete…", onSelect: function () { if (KOS.examDelete) KOS.examDelete(a); } }]);
   }
   function examMenu(a) {
     var m = KOS.ui.menu({ label: "⋯", className: "k-btn--quiet", hint: "Edit, archive or delete " + a.title, align: "end", items: examMenuItems(a) });

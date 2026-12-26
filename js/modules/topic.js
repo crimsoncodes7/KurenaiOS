@@ -1064,6 +1064,12 @@
         el("h2", { class: "k-kicker", text: "Ask Kurenai" }), asstStrip
       ]));
     }
+    /* an exam subject's topic goes out to a model you choose (170) */
+    if (!cx && KOS.subjects.ids("exam").indexOf(sid) !== -1) {
+      body.appendChild(el("section", { class: "k-insp-sec", "aria-label": "Get it explained" }, [
+        el("h2", { class: "k-kicker", text: "Get it explained" }), KOS.askOutBtn("topic", sid + ":" + ref, "k-btn--sm")
+      ]));
+    }
 
     var toggle = el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "topic.inspector-toggle",
       onclick: function () {

@@ -1374,7 +1374,7 @@
       /* the offset rule lives in Help & Guide, not in a paragraph the page
          has to carry every time it is opened */
       sub: "School, my own curriculum and IT F201 on one timeline.",
-      actions: [subjSeg, viewTabs].filter(Boolean)
+      actions: [subjSeg, tab === "braid" ? null : KOS.askOutBtn("week", null), viewTabs].filter(Boolean)
     }));
 
     if (!weeks.length) {

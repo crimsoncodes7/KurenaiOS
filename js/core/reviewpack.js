@@ -309,4 +309,24 @@
     return r && r.err ? { err: r.err } : null;
   }
   root.KOS.reviewPack = { VERSION: VERSION, TYPES: TYPES, SCHEMA: SCHEMA, build: build, parse: parse, partKey: partKey, plan: plan, pagesPDF: pagesPDF, readJSON: readJSON };
+
+  /* ASK CLAUDE OR GEMINI from any page (invariant 170): the engine
+     (outpack.js), its dialog (outpackui.js) and what an exam's figures are
+     read from load at the press, so a pack never holds a figure read from
+     content that was not in yet. */
+  root.KOS.askOut = function (kind, arg, opts) {
+    var K = root.KOS, L = K.lazy, x = kind === "exam" ? { id: arg } : undefined;
+    var want = ["outside"].concat(L.needsFor("exams", x), kind === "topic" ? L.needsFor("ref", { subject: String(arg).split(":")[0], ref: String(arg).split(":")[1] }) : []);
+    return L.need(want.filter(function (n, i) { return want.indexOf(n) === i; })).then(function () { return K.outUI.ask(kind, arg, opts); },
+      function () { K.ui.toast("This could not be loaded. Check the connection and try again.", true); return null; });
+  };
+  root.KOS.askOutBtn = function (kind, arg, cls, opts) {
+    var label = "Ask Claude or Gemini", b = root.KOS.ui.el("button", { type: "button", class: "k-btn" + (cls ? " " + cls : ""), "data-ui": "out.ask", "data-kind": kind, text: label, onclick: function () {
+      if (b.getAttribute("aria-busy") === "true") return;
+      b.setAttribute("aria-busy", "true"); b.textContent = "Gathering…";
+      var back = function () { b.removeAttribute("aria-busy"); b.textContent = label; };
+      root.KOS.askOut(kind, typeof arg === "function" ? arg() : arg, opts).then(back, back);
+    } });
+    return b;
+  };
 })();

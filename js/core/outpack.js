@@ -416,7 +416,7 @@
         var k = String(c.topic || pack.topic || ""), p = KOS.spec.parse(k), n = p ? KOS.spec.node(p.subject, p.ref) : null, q = cap(c.q, 1000), a = cap(c.a, 2000);
         if (!n || KOS.spec.level(p.subject, p.ref) !== "leaf") return { bad: "“" + cap(k, 30) + "” is not a topic." };
         if (!q || !a) return { bad: "It needs a question and an answer." };
-        if (KOS.srs.cardsFor(p.subject, p.ref).some(function (z) { return same(z.q, q); })) return { same: "This topic already has that card." };
+        if (KOS.srs.cardsFor(p.subject, p.ref).some(function (z) { return same(z.q, q) || same(z.q, x(q)); })) return { same: "This topic already has that card." };
         return { args: { sid: p.subject, ref: p.ref, q: x(q), a: x(a) }, line: q, sub: a };
       },
       run: function (a) { var c = KOS.srs.addCustom(a.sid, a.ref, a.q, a.a); return c && { cardId: c.id }; },

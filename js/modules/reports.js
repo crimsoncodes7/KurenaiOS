@@ -580,6 +580,7 @@
   function shareActions(rep) {
     if (!KOS.reportShare) return [];
     return [
+      KOS.askOutBtn("review", null, "k-btn--sm"),
       el("button", { type: "button", class: "k-rp-pillbtn", "data-ui": "reports.share", onclick: function () { KOS.reportShare.dialog(rep, { format: "png" }); } },
         [KOS.ui.icon("share"), el("span", { text: "Share" })]),
       el("button", { type: "button", class: "k-rp-pillbtn", "data-ui": "reports.export", onclick: function () { KOS.reportShare.dialog(rep, { format: "pdf" }); } },
