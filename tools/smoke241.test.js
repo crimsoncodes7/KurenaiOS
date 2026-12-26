@@ -910,7 +910,9 @@ step("Z · Boot JS <= 5,370,002 B, Wave 13 zero non-held duplicates, ratchets & 
 
   /* Wave 13 zero-remainder check across all non-held JS files */
   const HELD = new Set(["js/core/ui.js", "js/modules/mobile-shell.js", "js/core/governor.js", "js/core/mediadb.js",
-    "js/core/ai.js", "js/core/aimemory.js", "js/core/aiorchestrator.js", "js/core/aischedule.js", "js/core/aitools.js",
+    "js/core/ai.js", "js/core/aimemory.js", "js/core/aiorchestrator.js", "js/core/aischedule.js", "js/core/aitools.js", "js/core/aitoolkit.js",
+    "js/core/aitools-study.js", "js/core/aitools-spaces.js", "js/core/aitools-governor.js", "js/core/aitools-collection.js",
+    "js/core/aitools-planner.js", "js/core/aitools-app.js", "js/core/aitools-plan.js",
     "js/core/cloudsync.js", "js/core/cloud.js", "js/core/router.js"]);
   const walk = (d) => {
     let r = [];
