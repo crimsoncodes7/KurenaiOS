@@ -37,6 +37,8 @@
          scaffold ships the lump and two empty projects, not the answer.
      M · THE TOOLS' FOLDERS. tools/lib/cstmp.mjs clears what a C# check left
          in the temporary folder, and never a running check's or another's.
+     N · TIDY. tools/tidy.mjs --clear deletes this checkout's build output
+         and nothing else, and keeps what changed in the last 15 minutes.
      E · UNIT 10. The Lending Library's real report (validator 1.1.0: own
          tests, planted bugs, warnings, source checks) passes all six
          milestones and pays once; a Bridge report from validator 1.0.0 is
@@ -349,6 +351,20 @@ step("M · the C# tools' folders: leftovers go, and nothing else", async () => {
     const is = (a, b, m) => { if (a !== b) throw new Error(m + ": " + a + " — not " + b); };
     is(sweepCs(root).sort().join(), go.concat(aged).sort().join(), "deleted");
     is(fs.readdirSync(root).sort().join(), stay.concat("kos-validator-ZyX987", "kos-" + "f".repeat(32), "kos-csdiff-cache.json").sort().join(), "kept");
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+step("N · tidy clears the build output, and nothing else", async () => {
+  const fs = require("fs"), path = require("path"), root = fs.mkdtempSync(path.join(require("os").tmpdir(), "swp-"));
+  const { clear, CLEARS } = await import("./tidy.mjs"), later = Date.now() + 36e5;
+  const mine = ["assets/code/runtime/csw-1", "audit-evidence", "art-source/app/inbox", "tools/cs-wasm/src", "js"];
+  const is = (a, b, m) => { if (a !== b) throw new Error(m + ": " + a + " — not " + b); };
+  CLEARS.concat(mine).forEach((d) => { fs.mkdirSync(path.join(root, d), { recursive: true }); fs.writeFileSync(path.join(root, d, "x"), "x"); });
+  try {
+    const now = clear(root); is(now.gone.join() + "|" + now.busy.join(), "|" + CLEARS.join(), "changed just now: kept");
+    is(clear(root, later).gone.join(), CLEARS.join(), "cleared");
+    is(CLEARS.filter((d) => fs.existsSync(path.join(root, d))).join(), "", "gone"); is(mine.filter((d) => !fs.existsSync(path.join(root, d, "x"))).join(), "", "kept");
+    fs.symlinkSync(path.join(root, "js"), path.join(root, "dist")); is(clear(root, later).gone.join(), "", "a link is left alone");
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

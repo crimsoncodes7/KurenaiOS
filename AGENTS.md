@@ -180,6 +180,8 @@ Also run:
   shared-component changes;
 - `node tools/visual_audit.mjs` after image, hero, chart or broad visual changes;
 - `tools/deploy_pages.sh --stage` before every production upload.
+- `npm run tidy -- --clear` once a release is checked live, and after heavy
+  C# work: it deletes old builds and leftovers. `npm run tidy` only lists.
 
 An empty-state screenshot is not a responsive proof. Use dense seeded data, test
 both themes and inspect interaction states that geometry probes cannot see.

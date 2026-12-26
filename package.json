@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "test": "node tools/run_smoke.mjs"
+    "test": "node tools/run_smoke.mjs",
+    "tidy": "node tools/tidy.mjs"
   },
   "dependencies": {
     "jsdom": "^29.1.1"

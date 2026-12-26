@@ -140,6 +140,12 @@ deployment and production alias. `js/env.local.js` is the sole local browser
 configuration and must remain untracked; `js/env.example.js` is documentation and
 must not enter the runtime package.
 
+**Storage (a standing rule, 26 December 2026).** Keep the disk tidy without
+being asked. Once a release is checked live, run `npm run tidy -- --clear`
+(`tools/tidy.mjs`: old builds and C# leftovers) and clear your own scratch
+files. A tool that writes temporary files deletes them. Ask before clearing
+what the tidy list marks "Ask first"; never clear original artwork.
+
 ### Assets the user makes
 
 The user can make raster art in the Gemini app (by hand: never automate
