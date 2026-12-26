@@ -810,7 +810,6 @@
   function topicOfKey(k) { var i = k.indexOf(":"); return topic(k.slice(0, i), k.slice(i + 1)); }
   function when(e) { return { date: e.date, at: e.ts || 0 }; }
   function join() { return Array.prototype.filter.call(arguments, Boolean).join(" · "); }
-  function some(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
   /* records on one day as one pick: x = {date, n, one (the first)}, v = the day's share */
   function byDay(list, dateOf, valueOf) {
     var days = {};
@@ -855,7 +854,7 @@
     var parts = KOS.sessions.parts(e).filter(function (p) { return p.subject && p.subject !== "media" && (!g.links.subject || p.subject === g.links.subject); });
     var p = parts.filter(function (x) { return leafOf(x.subject, x.ref); })[0] || parts[0] || {};
     return Object.assign(topic(p.subject, p.ref), p.subject ? {} : { title: "Focus session" }, when(e),
-      parts.length > 1 ? { sub: some(parts.length, "stretch", "stretches") + " in one session" } : {});
+      parts.length > 1 ? { sub: KOS.ui.plural(parts.length, "stretch", "stretches") + " in one session" } : {});
   }
   function hoursOf(secs) { return secs / 3600; }
   register({ id: "study-hours", domain: "study", label: "Study for a number of hours", icon: "時", unit: "hours",
@@ -903,7 +902,7 @@
     list: function (g, ctx, cb, m) {
       var rows = reviews(g, ctx).filter(function (r) { return r.n; });
       cb({ rows: rows.map(function (r) {
-        return Object.assign(reviewRow(r, g), { value: Math.max(0, Math.round(100 * (r.n - r.again) / r.n)), sub: some(r.n, "card") + ", " + r.again + " forgotten" });
+        return Object.assign(reviewRow(r, g), { value: Math.max(0, Math.round(100 * (r.n - r.again) / r.n)), sub: KOS.ui.plural(r.n, "card") + ", " + r.again + " forgotten" });
       }), note: m.current == null ? m.meta + "." : rows.length ? "The figure is every card taken together, not the average of these rows." : "" });
     } });
   register({ id: "topics-green", domain: "study", label: "Move topics to Green", icon: "緑", unit: "topics",
@@ -1148,7 +1147,7 @@
   function practiceRow(one, many) {
     return function (x) {
       var tid = x.one.track || (KOS.creatives && KOS.creatives.trackOf ? KOS.creatives.trackOf(x.one.ref) : null);
-      return { title: some(x.n, one, many), tone: "creatives", date: x.date, go: { view: "creatives", arg: { space: tid, page: "log" } } };
+      return { title: KOS.ui.plural(x.n, one, many), tone: "creatives", date: x.date, go: { view: "creatives", arg: { space: tid, page: "log" } } };
     };
   }
   register({ id: "cr-studies", domain: "creatives", label: "Pass Creatives micro-studies", icon: "創", unit: "studies",
@@ -1157,7 +1156,7 @@
   register({ id: "cr-drill-days", domain: "creatives", label: "Drill days", icon: "練", unit: "days",
     repeat: true,
     pick: function (g, ctx, done) { done(byDay(crEntries(ctx, "drill"), dayOf).map(function (p) { return { x: p.x, v: 1 }; })); },
-    row: function (x) { return { title: some(x.n, "drill batch", "drill batches"), tone: "creatives", date: x.date, go: { view: "creatives", arg: { space: "design", page: "drills" } } }; } });
+    row: function (x) { return { title: KOS.ui.plural(x.n, "drill batch", "drill batches"), tone: "creatives", date: x.date, go: { view: "creatives", arg: { space: "design", page: "drills" } } }; } });
   register({ id: "cr-projects", domain: "creatives", label: "Finish Creatives projects", icon: "作", unit: "projects",
     repeat: true,
     pick: function (g, ctx, done) { done(ones(crEntries(ctx, "project").filter(function (e) { return e.metrics.first; }))); },
