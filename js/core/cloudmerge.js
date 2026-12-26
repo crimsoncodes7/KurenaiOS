@@ -71,6 +71,7 @@
         { kind: "review", path: "dayReview.days", name: "assignment" }] },
     { path: "reminders.items", id: "id", counter: "reminders.nextId",
       refs: [{ kind: "review", path: "dayReview.days", name: "reminder" },
+        { kind: "deep", path: "sessions", field: "metrics.reminderId" },
         { kind: "deep", path: "outside.runs", map: true, list: "made", field: "reminderId" }] },
     { path: "reminders.lists", id: "id", counter: "reminders.nextId",
       refs: [{ kind: "field", path: "reminders.items", field: "listId" }] },
@@ -109,6 +110,7 @@
     "governor.gold": { min: 0 },
     "governor.xp": { min: 0 }
   };
+  var LOST_PATH = /^governor\.hpLost\./;
   var SETS = { "governor.owned": true };
   /* record FIELDS that are sets wherever they appear: `refs`, the "sid:ref"
      topic links on assignments, events, papers, sessions and plan rows
@@ -209,26 +211,41 @@
       .sort(function (x, y) { return y.at - x.at || (y.id > x.id ? 1 : -1); })
       .reduce(function (rest, h) { h = clone(h); if (rest) h.next = rest; else delete h.next; return h; }, null);
   }
-  /* ONE FOCUS SESSION, PAID ONCE (invariant 33b): two devices (or tabs) that both ended the same
-     session (`metrics.fid`), neither having seen the other's entry, keep the longer one; the
-     other goes, and what it paid goes with it from its own side's gold, XP and HP. Every device
-     that merges the pair chooses the same one. Needs the common ancestor: only against it are
-     the counters sums. */
-  function foldSameSession(B, L, R) {
+  /* ONE DEED, PAID ONCE (invariants 33b, 33e): the same thing done on two devices (or tabs),
+     neither having seen the other's entry, keeps ONE entry; the other goes, and what it paid
+     goes with it from its own side's gold, XP and HP. Every device that merges the pair chooses
+     the same one: of two ends of one Focus session (`metrics.fid`) the longer, else the earlier.
+     Needs the common ancestor: only against it are the counters sums. */
+  function deed(e, agreed) {
+    var m = isPlain(e) && isPlain(e.metrics) ? e.metrics : null;
+    if (!m || m.undone) return null;
+    if (m.fid) return "fid:" + m.fid;
+    if (e.type === "correction") {
+      return m.reverses != null && agreed[String(m.reverses)] ? "undo:" + m.reverses : m.repair ? "repair:" + m.repair
+        : m.refund && m.themes ? "refund:" + m.themes.join() : null;
+    }
+    var tick = e.type === "todo";
+    var what = tick && m.assignmentId != null ? ["assignment", m.assignmentId] : tick && m.reminderId != null ? ["reminder", m.reminderId]
+      : tick && m.routine ? ["routine", m.routine, m.rday, !!m.min, !!m.topUp]
+      : m.action === "sync-reward" ? ["pull", m.module, m.entries, m.units, m.advances, (m.titles || []).join()]
+      : m.first || (e.type === "code" && m.kind === "task" && !m.seen) ? [m.kind, m.id || m.key, m.unit, !!m.topup, !!m.phone] : null;
+    return what && [e.date, e.type].concat(what).join("|");      /* on another day it is that day's activity too */
+  }
+  function foldSameDeed(B, L, R) {
     if (!B || !Array.isArray(L.sessions) || !Array.isArray(R.sessions)) return;
     var agreed = {}, theirs = {};
     (B.sessions || []).forEach(function (e) { if (e) agreed[String(e.id)] = true; });
-    function fid(e) { return isPlain(e) && !agreed[String(e.id)] && isPlain(e.metrics) && e.metrics.fid; }
-    R.sessions.forEach(function (e) { if (fid(e)) theirs[fid(e)] = e; });
+    function name(e) { return isPlain(e) && !agreed[String(e.id)] && deed(e, agreed); }
+    R.sessions.forEach(function (e) { var n = name(e); if (n) theirs[n] = e; });
     function drop(doc, e) {
       var g = doc.governor, a = e.award || {};
       doc.sessions.splice(doc.sessions.indexOf(e), 1);
       ["gold", "xp", "hp"].forEach(function (k) { if (isPlain(g) && typeof g[k] === "number") g[k] -= a[k] || 0; });
     }
     L.sessions.slice().forEach(function (e) {
-      var o = fid(e) && theirs[fid(e)];
+      var n = name(e), o = n && theirs[n];
       if (!o || o.id === e.id) return;
-      var d = (e.dur || 0) - (o.dur || 0) || (o.ts || 0) - (e.ts || 0);
+      var d = (e.metrics.fid ? (e.dur || 0) - (o.dur || 0) : 0) || (o.ts || 0) - (e.ts || 0);
       if (d > 0) drop(R, o); else drop(L, e);
     });
   }
@@ -574,31 +591,10 @@
     return out;
   }
 
-  /* the document, or an object on the way to an ADDITIVE counter */
-  function holdsAdditive(path) {
-    if (path === "") return true;
-    if (typeof path !== "string") return false;
-    for (var k in ADDITIVE) if (k.indexOf(path + ".") === 0) return true;
-    return false;
-  }
-
   /* ---------------- the generic three-way merge ---------------- */
   function mergeValue(b, l, r, ctx, path) {
     var hasBase = b !== undefined;
-    /* two TABS that each earned the same amount (store.js, RC5): equal is
-       not "the same change" for a counter. Only the tab merge asks for this
-       (opts.sumEqual), and merge() grants it only when EACH side logged
-       sessions the other does not hold: the same change made in both tabs
-       (one cloud document applied by each, the day's HP drain run by each)
-       brings the same sessions or none, and is one change. */
-    if (ctx.sumEqual && hasBase && path !== null && ADDITIVE[path] && typeof l === "number" && typeof r === "number" &&
-        typeof b === "number" && l === r && l !== b) {
-      var ar = ADDITIVE[path], av = b + (l - b) + (r - b);
-      if (ar.min !== undefined) av = Math.max(ar.min, av);
-      if (ar.max !== undefined) av = Math.min(ar.max, av);
-      return av;
-    }
-    if (deepEqual(l, r) && !(ctx.sumEqual && hasBase && holdsAdditive(path) && isPlain(l) && !deepEqual(l, b))) return l;
+    if (deepEqual(l, r)) return l;
     if (hasBase && deepEqual(l, b)) return r;      // only remote moved
     if (hasBase && deepEqual(r, b)) return l;      // only local moved
 
@@ -616,12 +612,9 @@
       /* who picked a session up: two at once, the one the cloud heard first */
       if (path === "focus.taken") return r;
       if (ADDITIVE[path] && typeof l === "number" && typeof r === "number") {
-        var rule = ADDITIVE[path];
-        var v = (hasBase && typeof b === "number") ? b + (l - b) + (r - b) : Math.max(l, r);
-        if (rule.min !== undefined) v = Math.max(rule.min, v);
-        if (rule.max !== undefined) v = Math.min(rule.max, v);
-        return v;
+        return Math.max(l, r);          // against a base, settlePay() says what it is
       }
+      if (LOST_PATH.test(path) && typeof l === "number" && typeof r === "number") return Math.max(l, r);
       if (SETS[path] && Array.isArray(l) && Array.isArray(r)) return mergeSet(b, l, r);
       if (MIN[path] && typeof l === "number" && typeof r === "number") return Math.min(l, r);
       if (COUNTER_PATHS[path] && typeof l === "number" && typeof r === "number") return Math.max(l, r);
@@ -691,42 +684,89 @@
     });
   }
 
-  /* did EACH side log at least one session of its own since the base, and
-     none the other also holds? (after the re-keying, so an id is one entry) */
-  function ownSessions(B, L, R) {
-    if (!B) return false;
-    function ids(d) {
-      var o = {};
-      (Array.isArray(d.sessions) ? d.sessions : []).forEach(function (e) { if (e && e.id != null) o[String(e.id)] = true; });
-      return o;
+  /* GOLD, XP AND HP AGAINST THE BASE (invariant 33e). A total alone cannot
+     say whether two sides made the same change or one each, so what moved it
+     is read piece by piece from the record both sides carry:
+       · a ledger entry's `award`, by the entry's id;
+       · an HP loss, by its name in `governor.hpLost` (a missed day, the
+         backlog's day, a Focus session's distractions).
+     A piece both sides hold is one piece (the larger, when one side saw more
+     of it); a piece only one side holds is its own. Whatever is left over is
+     a purchase, or a change made by a copy of the app that keeps no
+     `hpLost`: the same on both sides is one change, different ones add up. */
+  function pieces(B, S, k) {
+    var out = {}, had = {};
+    function award(e) { var a = isPlain(e) && e.award; return isPlain(a) && typeof a[k] === "number" ? a[k] : 0; }
+    (Array.isArray(B.sessions) ? B.sessions : []).forEach(function (e) { if (e) had["s" + e.id] = award(e); });
+    (Array.isArray(S.sessions) ? S.sessions : []).forEach(function (e) {
+      if (!e) return;
+      var d = award(e) - (had["s" + e.id] || 0);
+      if (d) out["s" + e.id] = d;
+    });
+    if (k === "hp") {
+      var b = lostOf(B), l = lostOf(S);
+      Object.keys(l).forEach(function (key) { var d = (b[key] || 0) - l[key]; if (d) out["l" + key] = d; });
     }
-    var b = ids(B), l = ids(L), r = ids(R), nl = 0, nr = 0, shared = 0;
-    Object.keys(l).forEach(function (k) { if (!b[k]) { if (r[k]) shared++; else nl++; } });
-    Object.keys(r).forEach(function (k) { if (!b[k] && !l[k]) nr++; });
-    return nl > 0 && nr > 0 && shared === 0;
+    return out;
+  }
+  function lostOf(d) { return isPlain(d.governor.hpLost) ? d.governor.hpLost : {}; }
+  function sumOf(o) { return Object.keys(o).reduce(function (n, x) { return n + o[x]; }, 0); }
+  /* a day the other side recorded losing HP for, which this side's marker
+     says it ticked too, without a record: the same loss, not a second one */
+  function sameLoss(mine, theirs, S, rest) {
+    if (rest >= 0) return rest;
+    var g = S.governor, known = 0;
+    Object.keys(theirs).forEach(function (x) {
+      if (x.charAt(0) !== "l" || mine[x]) return;
+      var day = x.slice(1, 11), kind = x.slice(12);
+      if (kind === "day" ? String(g.lastTick || "") > day : kind === "backlog" && g.lastBacklogDrain === day) known -= theirs[x];
+    });
+    return Math.min(0, rest + known);
+  }
+  function settlePay(B, L, R, doc) {
+    if (!B || !isPlain(B.governor) || !isPlain(L.governor) || !isPlain(R.governor) || !isPlain(doc.governor)) return;
+    var owned = function (d) { return Array.isArray(d.governor.owned) ? d.governor.owned : []; };
+    var fresh = function (d) { return owned(d).filter(function (x) { return owned(B).indexOf(x) === -1; }).sort(); };
+    ["gold", "xp", "hp"].forEach(function (k) {
+      var b = B.governor[k], l = L.governor[k], r = R.governor[k], rule = ADDITIVE["governor." + k];
+      if (typeof b !== "number" || typeof l !== "number" || typeof r !== "number") return;
+      var pl = pieces(B, L, k), pr = pieces(B, R, k), v = b;
+      Object.keys(pl).forEach(function (x) { v += pr[x] && Math.abs(pr[x]) > Math.abs(pl[x]) ? pr[x] : pl[x]; });
+      Object.keys(pr).forEach(function (x) { if (!pl[x]) v += pr[x]; });
+      var restL = l - b - sumOf(pl), restR = r - b - sumOf(pr);
+      if (k === "hp") { restL = sameLoss(pl, pr, L, restL); restR = sameLoss(pr, pl, R, restR); }
+      var one = restL === restR;
+      if (k === "gold") {
+        var fl = fresh(L), fr = fresh(R), both = fl.filter(function (x) { return fr.indexOf(x) !== -1; });
+        one = one && deepEqual(fl, fr);
+        /* the same thing bought on both is owned once, so it is paid for once */
+        var price = one ? 0 : both.reduce(function (n, id) { var it = KOS.governor && KOS.governor.item && KOS.governor.item(id); return n + ((it && it.price) || 0); }, 0);
+        if (restL <= -price && restR <= -price) v += price;
+      }
+      v += one ? restL : restL + restR;
+      doc.governor[k] = Math.min(rule.max === undefined ? Infinity : rule.max, Math.max(rule.min, v));
+    });
   }
 
-  /* merge(base, local, remote[, opts]) → { doc, stats, rekeyed, renames }
-     `base` may be null (no common ancestor). Inputs are not mutated.
-     opts.sumEqual: an additive counter moved by the SAME amount on both
-     sides is summed, not taken as one change (the tab merge only, and only
-     when each side logged sessions of its own: ownSessions). */
-  function merge(base, local, remote, opts) {
+  /* merge(base, local, remote) → { doc, stats, rekeyed, renames }
+     `base` may be null (no common ancestor). Inputs are not mutated. */
+  function merge(base, local, remote) {
     var B = isPlain(base) ? clone(base) : null;
     var L = clone(isPlain(local) ? local : {});
     var R = clone(isPlain(remote) ? remote : {});
     var stats = { added: 0, deleted: 0, conflicts: 0 };
     var renames = [];
     var rekeyed = rekeyCollisions(B, L, R, renames);
-    foldSameSession(B, L, R);
+    foldSameDeed(B, L, R);
     var preferRemote = false;
     if (!B) {
       var ls = Array.isArray(L.sessions) ? L.sessions.length : 0;
       var rs = Array.isArray(R.sessions) ? R.sessions.length : 0;
       preferRemote = rs > ls;
     }
-    var ctx = { preferRemote: preferRemote, stats: stats, sumEqual: !!(opts && opts.sumEqual) && ownSessions(B, L, R) };
+    var ctx = { preferRemote: preferRemote, stats: stats };
     var doc = mergeValue(B === null ? undefined : B, L, R, ctx, "");
+    settlePay(B, L, R, doc);
     reconcileProgress(doc);
     return { doc: doc, stats: stats, rekeyed: rekeyed, renames: renames };
   }

@@ -355,17 +355,16 @@ step("K · P0: the same external document applied in two tabs counts once", asyn
   eq([K.store.state.governor.gold - g0, L.store.state.governor.gold - g0], [50, 50], "both tabs hold it once");
   eq(stored().sessions.filter((e) => e.id === 99001).length, 1, "and its session once");
 
-  /* the merge's own rule: equal deltas are summed only when both sides
-     logged sessions of their own */
+  /* the merge's own rule (33e): each entry's pay once, whoever holds it */
   const M = K.cloudmerge, T0 = 1790000000000;
   const base = { governor: { gold: 10, xp: 0, hp: 80 }, sessions: [] };
   const pulled = { governor: { gold: 60, xp: 100, hp: 80 }, sessions: [{ id: 1, ts: T0, type: "todo" }] };
-  eq(M.merge(base, pulled, pulled, { sumEqual: true }).doc.governor.gold, 60, "the same session on both sides: one change");
+  eq(M.merge(base, pulled, pulled).doc.governor.gold, 60, "the same session on both sides: one change");
   const drained = { governor: { gold: 10, xp: 0, hp: 35 }, sessions: [] };
-  eq(M.merge(base, drained, drained, { sumEqual: true }).doc.governor.hp, 35, "an equal change with no session behind it: one change");
-  const mine = { governor: { gold: 14, xp: 0, hp: 80 }, sessions: [{ id: 1, ts: T0 + 1, type: "todo", metrics: { item: "a" } }] };
-  const theirs = { governor: { gold: 14, xp: 0, hp: 80 }, sessions: [{ id: 2, ts: T0 + 2, type: "todo", metrics: { item: "b" } }] };
-  eq(M.merge(base, mine, theirs, { sumEqual: true }).doc.governor.gold, 18, "each side's own session: summed");
+  eq(M.merge(base, drained, drained).doc.governor.hp, 35, "an equal change with no session behind it: one change");
+  const mine = { governor: { gold: 14, xp: 0, hp: 80 }, sessions: [{ id: 1, ts: T0 + 1, type: "todo", metrics: { item: "a" }, award: { xp: 0, gold: 4 } }] };
+  const theirs = { governor: { gold: 14, xp: 0, hp: 80 }, sessions: [{ id: 2, ts: T0 + 2, type: "todo", metrics: { item: "b" }, award: { xp: 0, gold: 4 } }] };
+  eq(M.merge(base, mine, theirs).doc.governor.gold, 18, "each side's own session: summed");
 });
 
 step("L · the day's HP drain runs once however many tabs tick (P1)", async () => {

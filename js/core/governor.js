@@ -66,23 +66,32 @@
 
       /* drain each fully-elapsed day that had no session activity */
       var cursor = g.lastTick;
-      var drained = 0;
       while (cursor < today) {
-        if (!KOS.sessions.hasActivity(cursor, null)) drained += DAY_DRAIN;
+        if (!KOS.sessions.hasActivity(cursor, null)) lose(DAY_DRAIN, cursor + ":day");
         cursor = KOS.srs.addDays(cursor, 1);
       }
-      if (drained) g.hp = clamp(g.hp - drained);
 
       /* backlog pressure: due queue past the threshold costs HP once a day,
          unless a catch-up plan is being kept (invariant 111d) */
       if (g.lastBacklogDrain !== today && !(KOS.catchup && KOS.catchup.pausing(today)) && KOS.srs.dueCount() > BACKLOG_LIMIT && !held()) {
-        g.hp = clamp(g.hp - BACKLOG_DRAIN);
+        lose(BACKLOG_DRAIN, today + ":backlog");
         g.lastBacklogDrain = today;
       }
       g.lastTick = today;
     }
     if (store.transact) store.transact(body, function () { if (KOS.refreshHUD) KOS.refreshHUD(); });
     else { body(); store.save(); }
+  }
+
+  /* EVERY HP LOSS HAS A NAME (invariant 33e): `hpLost` keeps what each one
+     took, "<day>:day", "<day>:backlog" or "<day>:focus:<session>", so two
+     devices that both lost it for the same thing lose it once between them.
+     120 days are kept. */
+  function lose(amount, name) {
+    var g = G(), was = g.hp, old = KOS.srs.addDays(KOS.srs.todayISO(), -120), lost = g.hpLost || (g.hpLost = {});
+    g.hp = clamp(g.hp - amount);
+    if (g.hp < was) lost[name] = (lost[name] || 0) + was - g.hp;
+    Object.keys(lost).forEach(function (k) { if (k < old && k !== name) delete lost[k]; });
   }
 
   /* HP restore — halved trickle while Critical so it can't be gamed back
@@ -94,9 +103,9 @@
   }
 
   /* immediate HP nick (Build 2b: focus-session distraction penalty) */
-  function drainHp(amount) {
+  function drainHp(amount, what) {
     var g = G();
-    g.hp = clamp(g.hp - amount);
+    lose(amount, KOS.srs.todayISO() + ":" + what);
     store.save();
     if (KOS.refreshHUD) KOS.refreshHUD();
     return g.hp;

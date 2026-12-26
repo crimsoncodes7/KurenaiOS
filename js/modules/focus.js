@@ -822,7 +822,7 @@
     if (document.visibilityState === "hidden") {
       S.distractions.push(now());
       var charge = F().penalizeDistractions !== false && S.distractions.length > DISTRACT_FREE;
-      if (charge) KOS.governor.drainHp(DISTRACT_HP);
+      if (charge) KOS.governor.drainHp(DISTRACT_HP, "focus:" + S.id + "@" + S.startedAt);
       pendingDistractToast = true;
       store.save();
     } else if (pendingDistractToast) {

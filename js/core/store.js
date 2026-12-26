@@ -467,13 +467,10 @@
                                         by field (later updatedAt wins a
                                         field both changed)
        *.nextId counters .............. the larger
-       governor.gold / xp / hp ........ ADDITIVE: base + Δthis + Δother — and,
-                                        between tabs only (TAB_MERGE.sumEqual),
-                                        also when both earned the SAME amount
-                                        AND each logged sessions of its own
-                                        (the same change made in both — a
-                                        pulled document, the day's drain —
-                                        has no such sessions and counts once)
+       governor.gold / xp / hp ........ piece by piece (invariant 33e): each
+                                        ledger entry's award and each named HP
+                                        loss once, however many tabs hold it;
+                                        the rest adds up, the same change once
        governor.owned ................. a set (union, a removal on either wins)
        refs/include/exclude/workOn/completions inside a record ... sets
        achievements.earned/months ..... monotonic (never taken back)
@@ -532,7 +529,6 @@
   var LOCK_NAME = "kos-state-write" + KOS.dataMode.suffix;
   var MIRROR_DB = "kurenai-os-statemirror" + KOS.dataMode.suffix;
   var MIRROR_GAP = 2000;
-  var TAB_MERGE = { sumEqual: true };   // see cloudmerge: equal gold earned in two tabs is summed
 
   var health = { primary: "localStorage", lastSaveOk: null, lastError: null, rev: 0, bytes: 0,
     mirroredRev: 0, merges: 0, quarantine: null, recovered: null };
@@ -671,7 +667,7 @@
             var other = parseDoc(cur.json);
             if (other) {
               var bj = mJson != null ? mJson : lsJson;
-              var mres = KOS.cloudmerge.merge(bj != null ? parseDoc(bj) : null, jclone(state), other, TAB_MERGE);
+              var mres = KOS.cloudmerge.merge(bj != null ? parseDoc(bj) : null, jclone(state), other);
               applyDoc(mres.doc, mres.renames);
               health.merges++;
             }
@@ -698,7 +694,7 @@
       var bj = mJson != null ? mJson : lsJson, base = bj != null ? parseDoc(bj) : null;
       var clean = !!base && KOS.cloudmerge.deepEqual(jclone(state), base);
       if (clean) applyDoc(other);
-      else { var mm = KOS.cloudmerge.merge(base, jclone(state), other, TAB_MERGE); applyDoc(mm.doc, mm.renames); }
+      else { var mm = KOS.cloudmerge.merge(base, jclone(state), other); applyDoc(mm.doc, mm.renames); }
       mJson = rec.json; mRev = rec.rev || 0;
       lastRev = Math.max(lastRev, mRev); health.rev = Math.max(health.rev, mRev);
       health.merges++;
@@ -893,7 +889,7 @@
   function isSibling(rev) { return rev <= lsRev && prevJson != null; }
   function mergeIn(other, raw, rev) {
     var bj = isSibling(rev) ? prevJson : lsJson;
-    var res = KOS.cloudmerge.merge(bj != null ? parseDoc(bj) : null, jclone(state), other, TAB_MERGE);
+    var res = KOS.cloudmerge.merge(bj != null ? parseDoc(bj) : null, jclone(state), other);
     applyDoc(res.doc, res.renames);
     setBase(raw, rev);
     health.merges++;
@@ -1146,7 +1142,7 @@
     if (now !== lsJson) return false;
     var other = parseDoc(e.newValue);
     if (!other) return false;
-    var ow = KOS.cloudmerge.merge(parseDoc(prevJson), jclone(state), other, TAB_MERGE);
+    var ow = KOS.cloudmerge.merge(parseDoc(prevJson), jclone(state), other);
     applyDoc(ow.doc, ow.renames);
     health.merges++;
     save();
@@ -1189,7 +1185,7 @@
           var empty = lsEmpty && seenRev === 0;
           if (!empty && !newer()) return null;
           if (empty || !KOS.cloudmerge) applyDoc(doc);
-          else { var rm = KOS.cloudmerge.merge(parseDoc(lsJson), jclone(state), doc, TAB_MERGE); applyDoc(rm.doc, rm.renames); }
+          else { var rm = KOS.cloudmerge.merge(parseDoc(lsJson), jclone(state), doc); applyDoc(rm.doc, rm.renames); }
           mJson = rec.json; mRev = rec.rev || 0;
           health.recovered = { from: "indexeddb", rev: rec.rev || 0, at: rec.at || null, merged: !empty };
           return health.recovered;

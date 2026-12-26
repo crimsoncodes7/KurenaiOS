@@ -89,7 +89,7 @@ Read this file before editing or testing anything in its domain.
     document never held it (or it has since signed out). Two devices in the
     same second: each writes `focus.taken` {id, by}, the merge keeps the
     cloud's, and the other gives the untouched session up. Should two still
-    end the same session, THE MERGE PAYS IT ONCE (`foldSameSession`): of two
+    end the same session, THE MERGE PAYS IT ONCE (`foldSameDeed`): of two
     entries with one fid, neither in the base, the longer stays, and the
     other goes with its `award` from its own side's gold, XP and HP before
     they are summed. A second hand-over while one waits, and picking one up
@@ -106,9 +106,8 @@ Read this file before editing or testing anything in its domain.
     would make by itself (the day's HP drain, a cloud document applied, the
     recovery from the mirror) goes through `KOS.store.transact(fn)` — under
     the lock, on top of what the other tabs wrote, written at once — so it
-    happens once. Equal changes to gold, XP or HP in two tabs are summed
-    only when each tab logged sessions of its own (`ownSessions`); the same
-    document applied twice is one change. A merge or adopt changes the
+    happens once. Gold, XP and HP follow 33e between
+    tabs as between devices: the same document applied twice is one change. A merge or adopt changes the
     state IN PLACE (object identity kept), so a module's reference stays
     live. An unreadable stored document is copied aside first (one slot in
     localStorage, the rest in the mirror; Storage lists each with Download
@@ -148,6 +147,27 @@ Read this file before editing or testing anything in its domain.
     upload on an older-version device) takes the slot over a local move.
     `KOS.cloudsync.settled()` says this page load holds the account's copy
     or has none to wait for.
+33e. GOLD, XP AND HP ARE MERGED PIECE BY PIECE (`cloudmerge.js` `settlePay`,
+    26 December 2026; smoke281). A total cannot say whether two sides made
+    the same change or one each, so against the base the merge reads WHAT
+    moved it: each ledger entry's `award` by the entry's id, and each HP loss
+    by its name in `governor.hpLost` ("<day>:day", "<day>:backlog",
+    "<day>:focus:<session>"; what was really lost, 120 days kept). A piece
+    both sides hold counts once, the larger when one saw more of it; a piece
+    one side holds is its own. So equal pay on two devices is two amounts,
+    and a missed day costs its HP once however unequal the rest of the day
+    was. EVERY HP loss goes through the Governor's `lose(amount, name)`.
+    What no piece explains is a purchase (one thing bought on both is paid
+    for once, by `governor.owned` and its price) or a copy of the app from
+    before this rule: the same on both sides is one change, different ones
+    add up, and a loss such a copy's own marker (`lastTick`,
+    `lastBacklogDrain`) says it ticked is not taken a second time.
+    ONE DEED, PAID ONCE (`foldSameDeed`): what pays once and was done on both
+    before either heard of it (a Focus session, an Undo, a repair; on the same
+    day an assignment, a reminder, a routine's day, a Code task, a first
+    lesson or checkpoint, one provider pull) keeps one entry, and the other
+    goes with its pay. A new thing that pays once is named in `deed`.
+    Without a base the larger total stands.
 34. Empty remote state cannot overwrite meaningful local state. First link is
     automatic in every case (adopt an empty device, upload to an empty account,
     merge two histories with no base); a restore/rebaseline is the only

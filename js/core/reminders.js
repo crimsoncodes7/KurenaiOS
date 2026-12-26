@@ -320,7 +320,7 @@
       item.lastRewardedOn = d;
       s.rewardLog[d] = (s.rewardLog[d] || 0) + 1;
       /* the ONE sanctioned path — governor prices it like any other tick */
-      entry = KOS.sessions.log({ type: "todo", metrics: { item: item.title, source: "reminder" } });
+      entry = KOS.sessions.log({ type: "todo", metrics: { item: item.title, source: "reminder", reminderId: item.id } });
     } else {
       store.save();
     }
