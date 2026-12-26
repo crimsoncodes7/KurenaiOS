@@ -5,12 +5,19 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 251 / 251 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–271; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 258 / 258 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–278; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
 
 266 is Japanese on first use (invariant 168, `content-ja`): one account with work in both stages booted eager and lazy agrees on the spine, evidence, locks, stats, due queue, plan, timeline, badges and goals before the bundle is in, with nothing read early; the real units take their stand-ins' places; every page opened cold shows the eager words; the Assistant's `ja_lesson` waits for the bundle.
+278 is Ask Claude or Gemini (invariant 170, 26 December 2026): every kind of pack gathers and writes nothing, what is private is in none, a reply is read whole or refused with a reason, every verb writes through its owner and is taken back, Undo keeps what was done since, a merge moves a run's references, and the dialog from the copy to the undo; a Creatives critique by the same dialog.
+277 is Creatives' Portfolio at full size and sharing one piece by a press (invariant 156).
+276 is Connections' "Needs a look" (invariants 157–160): refused changes with Try again, and duplicates left unjoined with Join duplicates.
+275 is Scan pages finding the page's corners by itself (invariant 153), on generated photos whose corners are known.
+274 is "Move to another device" for a Focus session (invariant 33b): one entry, one pay, never by itself.
+273 is the picture picks that follow you between devices (invariant 30a): the whitelist, the merge, no credential in a push.
+272 is a goal's What counted (invariant 5b): the records behind every automatic figure, adding up to it.
 267 is question-type mastery (invariant 130c): the catalogue's codes and questions, mixed sets rebuilt from their seeds, placement on proof only, the tag through edits, two devices and a restore, and the page.
 271 is Creatives' three spaces (invariant 156a, 25 December 2026): Art, Graphic design and Writing each with its hue, pages, desk, figures, days and minutes, and Editing nowhere; the switch and its way back; every address, those from before the spaces included; another space's work in no card; the Toolkit's figures; a prompt that stays with its draft; a sketchbook that writes nothing until there is ink.
 270 is Japanese's form exercises (24 December 2026, F3 to F6): a form to pick offers four distinct options with one right, made of known slips and of forms already taught, and says why a slip is wrong; a form to type takes romaji, explains a slip and lets a near miss be retried; a picture not made yet leaves a described ground; a sentence typed, built from tiles or filled in agrees with itself in every pattern of the course, and no word's note gives it away. (82 gained H, from F3 on nothing is taught twice and no kanji shows without its reading; it counts the pictures and recordings that F3 to F6 still await.)

@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 251 / 251 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–271) — `npm test`;
+- Required smoke gate: 258 / 258 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–278) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -291,7 +291,7 @@ domain file AND its line here, in the same commit.
 | [`spaces.md`](docs/invariants/spaces.md) | Code, Japanese, Creatives, Mind |
 | [`exams.md`](docs/invariants/exams.md) | the Exams & Deadlines hub |
 | [`ink-files.md`](docs/invariants/ink-files.md) | the ink engine, Files |
-| [`productivity.md`](docs/invariants/productivity.md) | notifications, routines, integrations, Reports, the plan |
+| [`productivity.md`](docs/invariants/productivity.md) | notifications, routines, integrations, Reports, the plan, Ask Claude or Gemini |
 
 
 ### `core.md`
@@ -574,6 +574,8 @@ domain file AND its line here, in the same commit.
 - **83** Ahead, aligned, behind or unplanned is set arithmetic over linked refs, and a week whose class rows have no refs makes no claim.
 - **84** The plan is edited only through `KOS.pacing`: a row's `wk` is derived on every write, a week begins on a Monday and deletes ask first.
 - **85** The braid is a one-subject picture of alignment evidence, not a second dataset, with a keyboard route of real buttons beneath it.
+*Ask Claude or Gemini*
+- **170** A plan goes out by hand and comes back as changes you tick: the app sends nothing, private parts start off or are never in, each change writes through its owner, and Undo takes back only what still stands.
 
 ## Extension notes
 
