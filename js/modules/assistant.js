@@ -998,7 +998,7 @@
       })) : null,
       p.targets && p.targets.length ? el("details", { class: "k-asst-exact", "data-ui": "asst.confirm-targets", open: p.targets.length <= 12 ? "" : null }, [
         el("summary", { text: "Everything it would act on" }),
-        el("pre", { class: "k-asst-args", text: p.targets.join("\n") })
+        el("pre", { class: "k-asst-args", "data-wrap": "", text: p.targets.join("\n") })
       ]) : null,
       el("details", { class: "k-asst-exact" }, [
         el("summary", { text: "Review the exact request" }),

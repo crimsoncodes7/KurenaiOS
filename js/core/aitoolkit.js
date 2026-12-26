@@ -280,7 +280,7 @@
               return;
             }
             if (!gone.length) { cb(fail(failed.slice(0, 5).map(function (f) { return f.error; }).join(" "))); return; }
-            var res = one ? { id: rows[0].id, deleted: true, title: rows[0].title } : { deleted: gone.length, items: rows.slice(0, 100) };
+            var res = one ? { id: rows[0].id, deleted: true, title: rows[0].title } : { deleted: gone.length, items: rows.slice(0, 25) };
             if (failed.length) res.failed = failed.slice(0, 50);
             var undo = o.back && (!o.canBack || gone.every(o.canBack));
             cb(null, res, undo ? { label: "put " + (gone.length === 1 ? "it" : "them") + " back", run: function (ucb) { o.back(gone, ucb); } } : null);

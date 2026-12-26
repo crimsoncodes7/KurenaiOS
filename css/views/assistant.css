@@ -316,6 +316,7 @@ transition: opacity .16s ease, scale .35s cubic-bezier(.3,.9,.3,1);
 .k-asst-exact > summary:hover { color: var(--text-2); }
 .k-asst-exact .k-asst-id { display: block; margin-block: var(--sp-8) var(--sp-6); }
 .k-asst-args { margin: 0; padding: var(--sp-10) var(--sp-12); max-block-size: calc(var(--sp-64) * 3); overflow: auto; border-radius: var(--r-12); background: var(--code-bg); font: var(--fs-12) / 1.5 var(--font-mono); color: var(--text-2); }
+.k-asst-args[data-wrap] { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
 .k-asst-card-note { margin: var(--sp-8) 0 0; font-size: var(--fs-11-5); color: var(--muted); }
 .k-asst-go { background: var(--amber); color: var(--asst-go-ink); box-shadow: none; font-weight: var(--weight-semibold); }
 .k-asst-go:hover { background: var(--amber); filter: brightness(1.06); }

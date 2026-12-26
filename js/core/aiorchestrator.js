@@ -933,7 +933,7 @@
         confirmationId: pending.id,
         tool: call.name,
         tier: tool.tier,
-        description: KOS.ai.tools.get(call.name).desc,
+        description: KOS.ai.tools.BLURBS[call.name] || KOS.ai.tools.get(call.name).desc,   // the user's words, not the model's
         target: target ? target.desc : null,
         targets: target ? target.names : [],
         args: sanitizeArgs(call.args, CARD_NAMES),

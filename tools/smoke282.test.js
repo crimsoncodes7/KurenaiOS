@@ -217,6 +217,7 @@ const confirm = (id) => new Promise((r) => O.confirm(id, (e) => r(e || null)));
 step("D · one card for the whole plan, naming every row; nothing goes before Confirm", async () => {
   const n = K.pacing.entries().length, ev = await ask("pacing_delete_rows", { all: true });
   assert(ev.card && ev.card.target.startsWith(n + " plan rows: "), "says how many of what: " + (ev.card && ev.card.target));
+  assert(ev.card.description === T.BLURBS.pacing_delete_rows, "in the user's words, not the model's");
   eq(ev.card.targets.length, Math.min(n, 201), "names them"); eq(K.pacing.entries().length, n, "all still there");
   await new Promise((r) => O.reject(ev.card.confirmationId, r)); await ev.done; eq(K.pacing.entries().length, n, "a no leaves all of it");
   const again = await ask("pacing_delete_rows", { all: true }); eq(await confirm(again.card.confirmationId), null, "confirmed"); await again.done;
