@@ -763,9 +763,8 @@
             }))
           ]));
         }
-        /* the Focus side starts the session it just configured; the
-           recommendation stays one press away on its title (review A: the
-           button used to hand off to Pacing instead of starting anything) */
+        /* the Focus side sets up the session it recommends; the thing
+           itself stays one press away on its title (review A) */
         if (running || n.own) { cta = n.cta; go = n.go; }
         else {
           cta = "Set up focus →";
@@ -790,6 +789,7 @@
       foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "home.next-go",
         "data-intent": "primary", text: cta, onclick: go }));
       upnext.appendChild(foot);
+      if (!running) KOS.focusHand.card(upnext);
     }
     paintUpNext();
     mid.appendChild(upnext);

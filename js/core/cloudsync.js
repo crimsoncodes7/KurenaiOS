@@ -246,10 +246,12 @@
   function deviceSnapshot(s) {
     return DEVICE_PATHS.map(function (p) {
       var v = pathGet(s, p);
-      return [p, v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v];
+      return [p, v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v, v];
     });
   }
-  /* put them back afterwards — the remote copy must never win */
+  /* put them back afterwards — the remote copy must never win — INTO the
+     object that was there: a running Focus session, held by its module, was
+     left holding a detached one, so nothing it banked after a pull was saved */
   function restoreDevice(s, snap) {
     snap.forEach(function (pair) {
       var path = pair[0], val = pair[1], cur = s, i;
@@ -260,8 +262,13 @@
         cur = cur[path[i]];
       }
       var leaf = path[path.length - 1];
-      if (val === undefined) delete cur[leaf];
-      else cur[leaf] = val;
+      if (val === undefined) { delete cur[leaf]; return; }
+      var live = pair[2];
+      if (val && live && typeof live === "object" && !Array.isArray(live)) {
+        Object.keys(live).forEach(function (k) { delete live[k]; });
+        val = Object.assign(live, val);
+      }
+      cur[leaf] = val;
     });
   }
 
@@ -307,7 +314,7 @@
     "mind.cards", "mind.lessons", "mind.explains", "mind.positions", "mind.parked", "mind.checkpoints",
     "mind.tensions", "mind.bq", "mind.paths", "mind.climb",
     "achievements.earned", "media.shrine.order", "media.shrine.notes",
-    "exams.prefs", "artSlots", "visuals", "todo.autoChecked", "oop.links", "folders"
+    "exams.prefs", "artSlots", "visuals", "focus.handoff", "todo.autoChecked", "oop.links", "folders"
   ];
   /* SETTINGS a fresh device already holds at their shipped value: one
      counts as the user's once it differs (the IT Year 1 grade, the card
@@ -2159,6 +2166,10 @@
     dropPreLinked: dropPreLinked,
     /* this page load holds the account's copy, or there is none to wait for */
     settled: settled,
+    /* signed in with sync on: what is written here can reach another device */
+    account: function () { return ready() && !!uid(); },
+    /* cb(document|null): the last one this device and the cloud agreed on */
+    agreed: loadBase,
     awaiting: awaiting,
     /* {n, at, reason, consent} while the first link waits on a backup that
        will not verify (consent: the user may now link without one), or null */

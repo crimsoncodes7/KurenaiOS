@@ -51,6 +51,7 @@
         { kind: "deep", path: "goals.items", field: "links.eventId" },
         { kind: "deep", path: "sessions", field: "metrics.eventId" },
         { kind: "deep", path: "focus.active", one: true, field: "eventId" },
+        { kind: "deep", path: "focus.handoff", one: true, field: "snap.eventId" },
         { kind: "deep", path: "exams.assessments", map: true, field: "links.calendarId" },
         { kind: "review", path: "dayReview.days", name: "event" }] },
     { path: "assignments.items", id: "id", counter: "assignments.nextId",
@@ -61,6 +62,8 @@
         { kind: "deep", path: "sessions", list: "metrics.segments", field: "assignmentId" },
         { kind: "deep", path: "focus.active", one: true, field: "assignmentId" },
         { kind: "deep", path: "focus.active", one: true, list: "segs", field: "assignmentId" },
+        { kind: "deep", path: "focus.handoff", one: true, field: "snap.assignmentId" },
+        { kind: "deep", path: "focus.handoff", one: true, list: "snap.segs", field: "assignmentId" },
         { kind: "review", path: "dayReview.days", name: "assignment" }] },
     { path: "reminders.items", id: "id", counter: "reminders.nextId",
       refs: [{ kind: "review", path: "dayReview.days", name: "reminder" }] },
@@ -184,6 +187,42 @@
       out[k] = a;
     });
     return out;
+  }
+  /* a Focus session put down for another device (state.focus.handoff, invariant 33b): one
+     value, taken by removing it. Taken on either side it is gone; two devices that each put one
+     down while neither had heard of the other keep BOTH, the older first and the newer behind it
+     (`next`), so no work is lost. */
+  function handoffMerge(b, l, r) {
+    function chain(h) { var out = []; for (; isPlain(h) && h.id; h = h.next) out.push(h); return out; }
+    function lacks(list) { return function (h) { return !list.some(function (x) { return x.id === h.id; }); }; }
+    var B = chain(b), L = chain(l), R = chain(r), newHere = lacks(B);
+    return L.filter(function (h) { return newHere(h) || !lacks(R)(h); })
+      .concat(R.filter(function (h) { return newHere(h) && lacks(L)(h); }))
+      .sort(function (x, y) { return y.at - x.at || (y.id > x.id ? 1 : -1); })
+      .reduce(function (rest, h) { h = clone(h); if (rest) h.next = rest; else delete h.next; return h; }, null);
+  }
+  /* ONE FOCUS SESSION, PAID ONCE (invariant 33b): two devices (or tabs) that both ended the same
+     session (`metrics.fid`), neither having seen the other's entry, keep the longer one; the
+     other goes, and what it paid goes with it from its own side's gold, XP and HP. Every device
+     that merges the pair chooses the same one. Needs the common ancestor: only against it are
+     the counters sums. */
+  function foldSameSession(B, L, R) {
+    if (!B || !Array.isArray(L.sessions) || !Array.isArray(R.sessions)) return;
+    var agreed = {}, theirs = {};
+    (B.sessions || []).forEach(function (e) { if (e) agreed[String(e.id)] = true; });
+    function fid(e) { return isPlain(e) && !agreed[String(e.id)] && isPlain(e.metrics) && e.metrics.fid; }
+    R.sessions.forEach(function (e) { if (fid(e)) theirs[fid(e)] = e; });
+    function drop(doc, e) {
+      var g = doc.governor, a = e.award || {};
+      doc.sessions.splice(doc.sessions.indexOf(e), 1);
+      ["gold", "xp", "hp"].forEach(function (k) { if (isPlain(g) && typeof g[k] === "number") g[k] -= a[k] || 0; });
+    }
+    L.sessions.slice().forEach(function (e) {
+      var o = fid(e) && theirs[fid(e)];
+      if (!o || o.id === e.id) return;
+      var d = (e.dur || 0) - (o.dur || 0) || (o.ts || 0) - (e.ts || 0);
+      if (d > 0) drop(R, o); else drop(L, e);
+    });
   }
   function isAtomic(path) {
     if (typeof path !== "string") return false;
@@ -565,6 +604,9 @@
         if (!isPlain(l) || !isPlain(r)) return isPlain(l) ? l : r;
         return String(l.start) + String(l.end) >= String(r.start) + String(r.end) ? l : r;
       }
+      if (path === "focus.handoff") return handoffMerge(b, l, r);
+      /* who picked a session up: two at once, the one the cloud heard first */
+      if (path === "focus.taken") return r;
       if (ADDITIVE[path] && typeof l === "number" && typeof r === "number") {
         var rule = ADDITIVE[path];
         var v = (hasBase && typeof b === "number") ? b + (l - b) + (r - b) : Math.max(l, r);
@@ -668,6 +710,7 @@
     var stats = { added: 0, deleted: 0, conflicts: 0 };
     var renames = [];
     var rekeyed = rekeyCollisions(B, L, R, renames);
+    foldSameSession(B, L, R);
     var preferRemote = false;
     if (!B) {
       var ls = Array.isArray(L.sessions) ? L.sessions.length : 0;

@@ -69,9 +69,8 @@
     return !!S && S.cycles >= 1;
   }
 
-  /* Build 6.5 — fill in fields a snapshot predating this build has no idea
-     about. Restore reads whatever localStorage holds, so every consumer
-     below can assume the arrays exist. */
+  /* the fields a snapshot from an older version lacks, so every reader
+     below can assume them */
   function hydrate(s) {
     if (!s) return s;
     if (typeof s.objective !== "string") s.objective = "";
@@ -95,9 +94,8 @@
     return s;
   }
 
-  /* the live assignment record, resolved fresh every read — the session
-     stores an id, never a copy, so a deleted assignment simply stops
-     resolving instead of leaving a stale title on the stage */
+  /* the live assignment record, read fresh: the session stores an id,
+     never a copy */
   function linkedAssignment(sess) {
     var s = sess || S;
     if (!s || s.assignmentId == null || !KOS.assignments) return null;
@@ -329,11 +327,9 @@
     var mine = S;
     own(function (ok) {
       if (ok || S !== mine) return;
-      clearInterval(timer); timer = null;
-      S = null;
+      leave();
       if (F().active && F().active.id === mine.id && F().active.tab === mine.tab) F().active = null;
       store.save();
-      exitMode();
       elsewhere();
     });
     enterMode();
@@ -547,13 +543,32 @@
        early-end decision (the assistant's explicit early:true) skips the
        modal — same finish path, no second ask. The UI keeps the modal. */
     if (opts && opts.confirmed) { finish(false, opts); return; }
+    askEarly(S, function () { finish(false, opts); });
+  }
+  function askEarly(sess, yes) {
     KOS.ui.confirm({ title: "End early?", confirm: "End session",
-      body: S.kind === "reading"
+      body: sess.kind === "reading"
         ? "The time you read still gets logged — nothing is forfeited, reading is rest."
-        : KOS.governor.focusRule(S.mode) === "blocks"
+        : KOS.governor.focusRule(sess.mode) === "blocks"
           ? "It is logged, and you keep the award for every full 10 minutes already done."
-          : "It still gets logged — the data point matters — but the XP and gold award is forfeited." },
-      function () { finish(false, opts); });
+          : "It still gets logged — the data point matters — but the XP and gold award is forfeited." }, yes);
+  }
+  /* this tab lets the session go: its timer, the stage and the lock */
+  function leave() {
+    clearInterval(timer); timer = null;
+    S = null;
+    exitMode();
+    disown();
+  }
+  /* moved to another device (focushand.js, invariant 33b), inside its store
+     transaction: the clock banked, never a pause, a loss or an entry */
+  function putDown() {
+    var s = S;
+    if (s.state === "running") { s.phaseAccum = Math.min(phaseTarget(), phaseElapsed()); s.state = "paused"; }
+    s.hiddenAt = s.idleWarnedAt = null;
+    delete s.tab;
+    S = F().active = null;
+    return s;
   }
   function endComplete(opts) {
     if (!S || !canComplete()) return;
@@ -583,12 +598,9 @@
     /* under the blocks rule the session is complete (streak-worthy) when it
        holds a full block, however it ended — ending early keeps them */
     if (rule === "blocks") complete = Math.floor(dur / KOS.governor.FOCUS_BLOCK.secs) >= 1;
-    clearInterval(timer); timer = null;
-    S = null;
     F().active = null;
     store.save();
-    exitMode();
-    disown();
+    leave();
     /* PAID ONCE, by session: a copy of a session the ledger already holds
        (a tab without Web Locks restored it, an old backup brought it back)
        ends here and logs nothing */
@@ -622,7 +634,7 @@
     }
 
     /* activity attribution summary (FR-3.2's "activities done") */
-    var acts = KOS.sessions.all().filter(function (e) { return e.focusId === sess.id; });
+    var acts = KOS.sessions.all().filter(function (e) { return e.focusId === sess.id && e.ts >= sess.startedAt; });
     var counts = { cards: 0, reviews: 0, quizzes: 0, exams: 0, todos: 0 };
     acts.forEach(function (e) {
       if (e.type === "flashcards" || e.type === "due-review") {
@@ -1301,6 +1313,7 @@
       el("span", { class: "k-fx-top-t", text: (reading ? "Reading session · " : "Focus session · ") + modeLabel() +
         (S.mode === "pomodoro" || (S.mode === "custom" && !reading) ? " " + S.workMin + " / " + (S.breakMin || "–") : "") }),
       el("span", { class: "k-spacer" }),
+      KOS.focusHand && KOS.focusHand.button("k-btn--sm k-fx-move"),
       endEarlyBtn,
       el("button", { type: "button", class: "k-btn k-btn--sm k-fx-min", "data-ui": "focus.minimise",
         "aria-label": "Minimise the timer", title: reading ? "Minimise the clock" : "Minimise the timer and study in the app",
@@ -2215,6 +2228,7 @@
         el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-pause", text: paused ? "▶ Resume" : "⏸ Pause",
           onclick: function () { if (S.state === "paused") resume(); else pause(); if (KOS.rerender) KOS.rerender(); } }),
         S.kind !== "reading" ? el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-switch", text: "Switch…", onclick: promptSwitch }) : null,
+        KOS.focusHand && KOS.focusHand.button(),
         el("button", { type: "button", class: "k-btn", "data-ui": "focus.live-end",
           text: open ? "■ Stop" : canComplete() ? "✓ End session" : "End early",
           onclick: function () { if (open) stopNow(); else if (canComplete()) endComplete(); else endEarly(); } }),
@@ -2232,6 +2246,7 @@
     main.appendChild(KOS.ui.pageHeader({ kicker: "The quiet hour", title: "Focus Timer",
       sub: "The session records what you actually did while the clock ran." }));
 
+    if (KOS.focusHand) KOS.focusHand.card(main);
     if (S) { livePage(main); return; }
 
     /* SY-30: the reader's unstarted set-up survives a redraw of this visit */
@@ -2875,6 +2890,9 @@
     IDLE: { warn: IDLE_WARN, grace: IDLE_GRACE },
     noteActivity: function () { noteActivity(true); },
     idleCheck: idleCheck,
+    /* focushand.js */
+    _hand: { own: own, disown: disown, elsewhere: elsewhere, leave: leave, putDown: putDown, askEarly: askEarly, restore: restoreSession,
+      end: function (snap) { S = hydrate(snap); finish(canComplete()); } },
     clampMini: clampMini,
     MINI: MINI,
     miniRect: miniRect,
