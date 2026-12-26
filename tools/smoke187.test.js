@@ -166,8 +166,8 @@ step("E · attempts delete with Undo; exams carry Edit, Archive and Delete", asy
   const em = q("[data-ui~='exams.exam-more']");
   assert(em, "the exam's header has ⋯");
   em.click(); await app.settle();
-  eq(qa("[role='menuitem']").map((b) => b.textContent), ["Edit details", "Archive", "Delete…"], "edit, archive, delete");
-  qa("[role='menuitem']")[1].click(); await app.settle();
+  eq(qa("[role='menuitem']").map((b) => b.textContent), ["Ask Claude or Gemini", "Edit details", "Archive", "Delete…"], "ask, edit, archive, delete");
+  qa("[role='menuitem']")[2].click(); await app.settle();
   assert(K.exams.get(M.id).archived, "archived");
   K.show("exams"); await app.settle();
   assert(q("[data-ui~='exams.archived']") && q("[data-ui~='exams.archived'] [data-id='" + M.id + "']"), "an archived exam stays reachable");
