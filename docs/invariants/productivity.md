@@ -590,11 +590,17 @@ Read this file before editing or testing anything in its domain.
     and Preview is the copy itself. Names of personal events and the titles of
     reminders start OFF (`private`): a personal event is only "busy" until then.
     NEVER IN ANY PACK, with no switch for it: Money and its goals, Governor
-    goals, the Mind Journal and positions, the Practice Log, mined Japanese, the
+    goals (a goal of your own FILED under either counts: `offLimits`), the Mind Journal and positions, the Practice Log, mined Japanese, the
     sessions of an account, tokens and credentials, the Assistant's chats.
     THE REPLY is one JSON object (`kos: "plan/1"`) with the pack's own id; an
     answer to another question, another format or an unreadable block is refused
-    whole, with the reason. Its changes are read ONE BY ONE: a bad one never
+    whole, with the reason. The LAST block that says it is the answer is the
+    one read, so an example or a draft before it does no harm; a value of the
+    wrong kind is no text, no date and no id, never a stored record. A goal and
+    a plan row are named by id AND a mark (`idFor`), because a merge can hand
+    their counter ids to another record: a reply finds the same one or none.
+    A pasted reply not yet used is kept while the app stays open, and a copy
+    shown and taken by hand is known by its reply too. Its changes are read ONE BY ONE: a bad one never
     costs the rest, and at most `MAX_CHANGES` are read. A change is one of
     `VERBS`, and only one its kind offers. A verb ADDS or MOVES; none deletes,
     ticks, marks done, pays, or touches the user's words. Each is checked
@@ -611,7 +617,10 @@ Read this file before editing or testing anything in its domain.
     (`state.outside.runs`, the newest `KEEP`, synced; the ids inside a run are
     registered with the merge's re-key, 33a). UNDO, for seven days, takes back
     only what still stands as it was made: a thing done, edited or moved since
-    is the user's and stays, and the answer says how many. The next copy about
+    is the user's and stays (`face`: every field of the record but its
+    bookkeeping; a reviewed card and a kept habit count as used; a reached goal
+    is never reopened), and the answer says how many. What the change moved
+    beside it goes back too (a goal's milestones, an assignment's own progress). The next copy about
     the same thing carries the last answer and how each change went.
     A new kind, part or verb is added to the registries in `outpack.js` and
     fails smoke278 until it has a case there. `KOS.outUI.hand(cfg)` is the same

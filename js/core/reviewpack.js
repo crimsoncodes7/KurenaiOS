@@ -302,10 +302,13 @@
   }
 
   /* the first JSON object in a pasted reply that parses, forgiving the same
-     noise as parse (a finished Code project's feedback reads it too) */
-  function readJSON(text) {
-    var c = candidates(String(text == null ? "" : text)), r = null;
-    for (var i = 0; i < c.length; i++) { r = tryJSON(c[i].src); if (r.v && typeof r.v === "object") return r; }
+     noise as parse (a finished Code project's feedback reads it too). With
+     `want`, the LAST block that says it is that answer comes first: a reply
+     can show an example, or a draft it then corrects, before its answer */
+  function readJSON(text, want) {
+    var c = candidates(String(text == null ? "" : text)), r = null, i;
+    if (want) for (i = c.length - 1; i >= 0; i--) { r = tryJSON(c[i].src); if (r.v && r.v.kos === want) return r; }
+    for (i = 0; i < c.length; i++) { r = tryJSON(c[i].src); if (r.v && typeof r.v === "object") return r; }
     return r && r.err ? { err: r.err } : null;
   }
   root.KOS.reviewPack = { VERSION: VERSION, TYPES: TYPES, SCHEMA: SCHEMA, build: build, parse: parse, partKey: partKey, plan: plan, pagesPDF: pagesPDF, readJSON: readJSON };

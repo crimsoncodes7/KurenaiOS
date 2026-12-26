@@ -23,11 +23,11 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   /* → {ok, data: {worked, next, model}, errors, warnings} */
   function parse(text, wid, lid) {
-    var got = KOS.reviewPack.readJSON(text), j = got && got.v, errors = [];
+    var got = KOS.reviewPack.readJSON(text, VERSION), j = got && got.v, errors = [];
     if (!j) return { ok: false, errors: [got && got.err ? "The JSON block could not be read: " + got.err + "." : "No JSON block was found. Paste the whole reply, including the ```json block at its end."], warnings: [] };
     if (j.kos !== VERSION) errors.push("This reply is not a critique.");
-    else if (j.pack != null && String(j.pack) !== uid(wid)) errors.push("This reply is about another piece.");
-    var d = { worked: typeof j.worked === "string" ? j.worked.trim().slice(0, 600) : "", next: typeof j.next === "string" ? j.next.trim().slice(0, 400) : "", model: String(j.model || "").slice(0, 60) };
+    else if (j.pack != null && j.pack !== uid(wid)) errors.push("This reply is about another piece.");
+    var d = { worked: typeof j.worked === "string" ? j.worked.trim().slice(0, 600) : "", next: typeof j.next === "string" ? j.next.trim().slice(0, 400) : "", model: typeof j.model === "string" ? j.model.slice(0, 60) : "" };
     if (!errors.length && !d.worked) errors.push("It does not say what worked.");
     if (!errors.length && CR().stray(d, lid)) errors.push("It judges a skill this unit does not teach yet, or compares you with professionals. Ask it to judge only this unit's skill.");
     return { ok: !errors.length, data: errors.length ? null : d, errors: errors, warnings: j.pack == null && !errors.length ? ["The reply does not say which piece it is about."] : [] };
@@ -61,8 +61,9 @@
               finish({ nodes: [el("p", { class: "k-out-summary", "data-ui": "out.result", text: kept ? "Kept with this rep." : "This piece is no longer here." })], say: kept ? "Critique kept." : "" });
             } };
         },
+        keep: uid(wid),
         onDone: function () { if (kept) { if (opts.onKept) opts.onKept(); else KOS.rerender(); } } });
-    });
+    }).catch(function (e) { if (window.console) console.error("[crout]", e); KOS.ui.toast("This could not be loaded. Check the connection and try again.", true); return null; });
   }
   KOS.crCritiqueOut = { open: open, build: build, parse: parse, VERSION: VERSION };
 })();

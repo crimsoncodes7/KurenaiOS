@@ -681,7 +681,7 @@
             announce(g.pinned ? "Unpinned" : "Pinned to the morning review");
             redraw();
           }, "goal.pin")].concat(headActions(g), [
-          g.archived || finishedRow(g) || g._unlinked || g._domain === "money" || g._domain === "governor" ? null : KOS.askOutBtn("goal", function () { return liveId(g); }),
+          g.archived || finishedRow(g) || g._unlinked || g._domain === "money" || g._domain === "governor" || g.domain === "money" || g.domain === "governor" ? null : KOS.askOutBtn("goal", function () { return liveId(g); }),
           btn("Edit", "", function () { var lid = liveId(g); if (lid != null) goalDialog(G.get(lid)); }, "goal.edit"), more]).filter(Boolean) }));
       var mainCol = el("div", { class: "k-mn-stack" }), side = el("div", { class: "k-mn-side" });
       page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [mainCol, side]));

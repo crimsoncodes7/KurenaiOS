@@ -35,6 +35,7 @@ const one = (p, c) => { const r = O.parse(say(p, [c]), p); assert(r.ok, "the rep
 const make = (p, cs) => { const r = O.parse(say(p, cs), p); assert(r.ok, "reads: " + r.errors); return O.apply(p, r.data, r.data.changes.map((c) => c.i)); };
 const q = (h, r) => (r || D).querySelector(`[data-ui~='${h}']`), qa = (h, r) => Array.from((r || D).querySelectorAll(`[data-ui~='${h}']`));
 const type = (ta, v) => { ta.value = v; ta.dispatchEvent(new W.Event("input", { bubbles: true })); };
+const goalId = (id) => O.idFor("goal", K.goals.get(id || ids.goal)), rowId = () => O.idFor("plan", K.pacing.entryById(ids.row));
 const plus = (n) => K.srs.addDays(K.srs.todayISO(), n);
 const nextMon = () => { const w = K.pacing.weeks(), c = K.pacing.currentWeek(); return w[K.pacing.indexOfWb(c.wb) + 1].wb; };
 
@@ -118,11 +119,11 @@ step("C · the reply: read whole, or refused with a reason", async () => {
 const CASES = {
   "plan.add": { kind: "goal", ok: () => ({ week: nextMon(), subject: "maths", title: "Proof practice", topics: ["maths:1.1", "maths:99.9"] }), bad: [() => ({ week: "2020-01-06", subject: "maths", title: "x" }), () => ({ week: nextMon(), subject: "history", title: "x" }), () => ({ week: nextMon(), subject: "maths" })],
     there: (m) => { const e = K.pacing.entryById(m.planId); return e && e.source === "personal" && e.refs.join() === "1.1" && e.wb === nextMon(); }, gone: (m) => !K.pacing.entryById(m.planId) },
-  "plan.move": { kind: "week", ok: () => ({ id: ids.row, week: plus(21) }), bad: [() => ({ id: "p99999", week: nextMon() }), () => ({ id: ids.school, week: nextMon() }), () => ({ id: ids.row, week: "2020-01-06" })], repeats: true,
+  "plan.move": { kind: "week", ok: () => ({ id: rowId(), week: plus(21) }), bad: [() => ({ id: "p99999", week: nextMon() }), () => ({ id: O.idFor("plan", K.pacing.entryById(ids.school)), week: nextMon() }), () => ({ id: rowId(), week: "2020-01-06" })], repeats: true,
     there: (m) => K.pacing.entryById(ids.row).wb > nextMon(), gone: () => K.pacing.entryById(ids.row).wb === nextMon() },
   "goal.add": { kind: "goal", ok: () => ({ title: "Five hours of IT", type: "study-hours", target: 5, repeat: "week", subject: "it" }), bad: [() => ({ title: "x", type: "level-reach", target: 1 }), () => ({ title: "x", type: "study-hours", target: -3 }), () => ({ title: "x", type: "recall-rate", target: 140 }), () => ({ title: "x", type: "custom-manual", target: 3, repeat: "week" }), () => ({ title: "x", type: "custom-manual", target: 3, deadline: plus(-1) })],
     there: (m) => { const g = K.goals.get(m.goalId); return g && g.repeat === "week" && g.links.subject === "it" && g.target === 5; }, gone: (m) => !K.goals.get(m.goalId) },
-  "goal.change": { kind: "goal", ok: () => ({ id: ids.goal, target: 7 }), bad: [() => ({ id: 98765, target: 3 }), () => ({ id: ids.money, target: 3 }), () => ({ id: ids.goal, target: 0 })],
+  "goal.change": { kind: "goal", ok: () => ({ id: goalId(), target: 7 }), bad: [() => ({ id: 98765, target: 3 }), () => ({ id: goalId(ids.money), target: 3 }), () => ({ id: ids.goal, target: 3 }), () => ({ id: goalId(), target: 0 })],
     there: () => K.goals.get(ids.goal).target === 7, gone: () => K.goals.get(ids.goal).target === 10 },
   "event.add": { kind: "goal", ok: () => ({ title: "Maths block", date: plus(3), time: "17:00", minutes: 50, subject: "maths" }), bad: [() => ({ title: "x", date: "2026-02-31", time: "17:00" }), () => ({ title: "x", date: plus(-1), time: "17:00" }), () => ({ title: "x", date: plus(3) }), () => ({ title: "x", date: plus(3), time: "23:50", minutes: 60 }), () => ({ title: "x", date: plus(900), time: "10:00" })],
     there: (m) => { const e = S.calendar.events.find((v) => v.id === m.eventId); return e && e.type === "study" && e.endTime === "17:50" && e.subject === "maths"; }, gone: (m) => !S.calendar.events.some((v) => v.id === m.eventId) },
@@ -135,7 +136,7 @@ const CASES = {
   "target.add": { kind: "exam", ok: () => ({ text: "State the domain every time", kind: "technique" }), bad: [() => ({})],
     there: (m) => K.examSession.targets(ids.exam).some((t) => t.id === m.targetId && t.state === "open"), gone: (m) => !K.examSession.targets(ids.exam).some((t) => t.id === m.targetId) },
   "card.add": { kind: "topic", ok: () => ({ topic: "maths:1.1", q: "What does <b>QED</b> mean?", a: "It is shown." }), bad: [() => ({ topic: "maths:99", q: "a", a: "b" }), () => ({ topic: "maths:1.1", q: "a" })],
-    there: (m) => { const c = S.custom.cards.find((v) => v.id === m.cardId); return c && c.q.includes("&lt;b&gt;"); }, gone: (m) => !S.custom.cards.some((v) => v.id === m.cardId) }
+    there: (m) => { const c = S.custom.cards.find((v) => v.id === m.cardId); return c && c.q === "What does <b>QED</b> mean?" && K.content.inline(c.q).includes("&lt;b&gt;QED") && !K.content.inline(c.q).includes("&amp;lt;"); }, gone: (m) => !S.custom.cards.some((v) => v.id === m.cardId) }
 };
 step("D · every verb has a case, and is offered by a pack", () => {
   eq(Object.keys(CASES).sort(), Object.keys(O.VERBS).sort(), "the cases");
@@ -164,7 +165,7 @@ step("D · a clash is flagged, not refused", async () => {
 });
 step("E · undo keeps what was done or changed since", async () => {
   const p = await gather("goal", ids.goal);
-  const { run } = make(p, [{ do: "reminder.add", title: "Done since" }, { do: "goal.change", id: ids.goal, target: 8 }, { do: "reminder.add", title: "Not done" }]);
+  const { run } = make(p, [{ do: "reminder.add", title: "Done since" }, { do: "goal.change", id: goalId(), target: 8 }, { do: "reminder.add", title: "Not done" }]);
   K.reminders.get(run.made[0].reminderId).done = true;
   K.goals.update(ids.goal, { target: 12 });
   eq(O.undo(run.id), { undone: 1, kept: 2 }, "one of three");
@@ -272,7 +273,7 @@ step("G · a refused clipboard shows the text", async () => {
   D.execCommand = () => false;
   const d = await openPack("goals", null); q("out.copy", d).click(); await wait();
   assert(!q("out.preview", d).hidden && !/Copied/.test(q("out.copy", d).textContent), "never says copied when it was not");
-  assert(!Object.keys(O.copies()).some((k) => O.copies()[k].kind === "goals"), "and does not wait for an answer");
+  assert(!Object.keys(O.copies()).some((k) => O.copies()[k].kind === "goals" && !O.copies()[k].look), "and does not wait for an answer");
   q("ui.dialog-close", d).click(); await wait();
 });
 step("G · a Creatives critique goes out by the same dialog, under its own rules", async () => {
@@ -292,6 +293,97 @@ step("G · a Creatives critique goes out by the same dialog, under its own rules
   q("out.apply", d).click(); await wait();
   eq(CR.work(w).critique.worked, good.worked, "kept with the rep"); eq(CR.tip("W1.1", "a").text, good.next, "its tip pinned"); eq(S.governor.xp, xp, "nothing paid");
   q("out.done", d).click(); await wait();
+});
+step("B · a goal of your own filed under Money or Level is private too", async () => {
+  const g = K.goals.add({ title: "SECRETRENT", type: "custom-manual", domain: "money", target: 500, detail: "SECRETWHY" });
+  eq(g.domain, "money", "it is filed there"); eq(await gather("goal", g.id), null, "no pack of its own");
+  for (const k of O.kinds()) { const p = await gather(k, ARGS()[k]); assert(!/SECRETRENT|SECRETWHY/.test(O.build(p, { on: all(p) })), "not in " + k); }
+  assert(one(await gather("goals"), { do: "goal.change", id: goalId(g.id), target: 9 }).state === "bad", "and no reply changes it");
+  K.goals.remove(g.id);
+});
+step("A · a topic's copy has its mistakes", async () => {
+  K.errorLog.add({ subject: "maths", topicRef: "1.1", title: "MISTAKEHERE", ruleNote: "The rule" }); K.errorLog.add({ subject: "maths", topicRef: "2.8", title: "MISTAKETHERE" }); await wait();
+  const t = O.build(await gather("topic", "maths:1.1"));
+  assert(t.includes("MISTAKEHERE") && !t.includes("MISTAKETHERE"), "this topic's, and no other's");
+});
+step("C · the wrong kinds of value are refused, never thrown or stored", async () => {
+  const p = await gather("goal", ids.goal), odd = [{ a: 1 }, ["12:00"], { toString: 1 }, true, null];
+  for (const o of odd) {
+    const r = O.parse(say(p, [{ do: "reminder.add", title: o }, { do: "event.add", title: "x", date: plus(4), time: o }, { do: "event.add", title: "x", date: o, time: "10:00" }, { do: "goal.change", id: o, target: 5 }, { do: "goal.add", title: "x", type: "custom-manual", target: o }], { summary: o, advice: [{ title: o, text: o }], model: o }), p);
+    if (r.ok) eq(r.data.changes.map((c) => c.state), ["bad", "bad", "bad", "bad", "bad"], "refused: " + JSON.stringify(o));
+  }
+  assert(one(p, { do: "plan.add", week: nextMon(), subject: "constructor", title: "x" }).state === "bad", "a prototype name is no subject");
+  const ev = one(p, { do: "event.add", title: "x", date: plus(4), time: "10:00", subject: "constructor" }); assert(ev.state !== "ok" || ev.args.subject === null, "nor on an event");
+  assert(!O.parse(say(p, [], { pack: "constructor" }), p).ok, "nor a pack");
+});
+step("C · an example or a draft before the answer does not hide it", async () => {
+  const p = await gather("topic", "maths:1.1"), good = say(p, [{ do: "reminder.add", title: "The real one" }]);
+  const r = O.parse("An example:\n```json\n{\"name\": \"Ada\"}\n```\n" + say(p, [{ do: "reminder.add", title: "A draft" }]) + "\nBetter:\n" + good, p);
+  assert(r.ok, "read: " + r.errors); eq(r.data.changes.map((c) => c.line), ["The real one"], "the last answer counts");
+});
+step("D · goals of your own are told apart by title; a target is kept as the record keeps it", async () => {
+  const p = await gather("goal", ids.goal), r = make(p, [{ do: "goal.add", title: "Read ten chapters", type: "custom-manual", target: 10 }, { do: "goal.add", title: "Do ten papers", type: "custom-manual", target: 10 }, { do: "goal.change", id: goalId(), target: 12.345 }]);
+  eq(r.left, [], "all are made"); eq(K.goals.get(ids.goal).target, 12.35, "two places");
+  eq(O.undo(r.run.id), { undone: 3, kept: 0 }, "all taken back"); eq(K.goals.get(ids.goal).target, 10, "as it was"); O.removeRun(r.run.id);
+  assert(one(p, { do: "goal.change", id: goalId(), target: 0.5 }).state === "bad", "under one is refused");
+});
+step("E · a goal's change is taken back whole, and never once the goal is reached", async () => {
+  const g = K.goals.add({ title: "Hundred pages", type: "custom-manual", target: 100, current: 6, milestones: [25, 50, 75] }), p = await gather("goals");
+  let run = make(p, [{ do: "goal.change", id: goalId(g.id), target: 60 }]).run;
+  eq(K.goals.get(g.id).milestones, [25, 50], "the owner drops one past the end");
+  eq(O.undo(run.id), { undone: 1, kept: 0 }, "taken back"); eq(K.goals.get(g.id).milestones, [25, 50, 75], "and it returns"); O.removeRun(run.id);
+  run = make(p, [{ do: "goal.change", id: goalId(g.id), target: 5 }]).run; K.goals.update(g.id, { status: "completed" });
+  if (K.goals.get(g.id).status === "completed") eq(O.undo(run.id), { undone: 0, kept: 1 }, "a reached goal stays reached");
+  O.removeRun(run.id); K.goals.remove(g.id);
+});
+step("D · an exam goal keeps its exam's date", async () => {
+  const g = K.goals.add({ title: "Topics green", type: "exam_topics_green", target: 5, links: { examId: ids.exam } }), p = await gather("exam", ids.exam);
+  const r = one(p, { do: "goal.change", id: goalId(g.id), deadline: plus(5) });
+  assert(p.verbs.includes("goal.change") ? r.state === "bad" && /exam/.test(r.note) : r.state === "bad", "not offered as done");
+  const q2 = one(await gather("goals"), { do: "goal.change", id: goalId(g.id), deadline: plus(5) }); assert(q2.state === "bad" && /exam's date/.test(q2.note), "it says why: " + q2.note);
+  K.goals.remove(g.id);
+});
+step("E · a step gives back the progress it took over", async () => {
+  const a = K.assignments.add({ title: "Hand-set", subject: "it", due: plus(8), progress: 60 }), p = await gather("assignment", a.id);
+  const run = make(p, [{ do: "step.add", text: "One" }, { do: "step.add", text: "Two" }]).run;
+  eq(K.assignments.get(a.id).progress, 0, "steps own it"); eq(O.undo(run.id), { undone: 2, kept: 0 }, "both gone");
+  eq(K.assignments.get(a.id).progress, 60, "as it was set"); O.removeRun(run.id);
+});
+step("E · any field you fill in makes a thing yours", async () => {
+  const p = await gather("goal", ids.goal), R = (t) => ({ do: "reminder.add", title: t }), E = (t, n) => ({ do: "event.add", title: t, date: plus(n), time: "09:00" });
+  const { run } = make(p, [R("F1"), R("F2"), R("F3"), R("F4"), E("F5", 14), E("F6", 15), { do: "plan.add", week: nextMon(), subject: "it", title: "F7" }, { do: "goal.add", title: "F8", type: "custom-manual", target: 3 }, { do: "goal.add", title: "F9", type: "custom-manual", target: 3 }, { do: "habit.add", text: "F10" }, R("F11 untouched"), E("F12 untouched", 16), { do: "goal.add", title: "F13 untouched", type: "study-hours", target: 9, subject: "it", repeat: "week" }]), m = run.made;
+  eq(m.length, 13, "all made");
+  K.reminders.update(m[0].reminderId, { priority: 2 }); K.reminders.update(m[1].reminderId, { tags: ["a"] }); K.reminders.update(m[2].reminderId, { due: plus(3), recur: "weekly" }); K.reminders.subAdd ? K.reminders.subAdd(m[3].reminderId, "mine") : K.reminders.update(m[3].reminderId, { priority: 1 });
+  K.calendar.updateEvent(m[4].eventId, { description: "mine" }); K.calendar.updateEvent(m[5].eventId, { assignmentId: ids.asg }); K.pacing.updateEntry(m[6].planId, { note: "mine" });
+  K.goals.update(m[7].goalId, { notes: "mine" }); K.goals.update(m[8].goalId, { milestones: [1, 2] }); K.routines.update(m[9].routineId, { remind: true, window: { from: "07:00", to: "08:00" } });
+  await new Promise((r) => K.goals.compute(() => r())); await wait();
+  eq(O.undo(run.id), { undone: 3, kept: 10 }, "only the untouched three go: " + run.made.map((v) => v.line + ":" + (v.undone ? "gone" : "kept")).join(" ")); O.removeRun(run.id);
+});
+step("F · a reply finds its goal after a merge gave the id to another", async () => {
+  const g = K.goals.add({ title: "MINE", type: "custom-manual", target: 7 }), p = await gather("goal", g.id), t = goalId(g.id); O.copied(p);
+  const rec = S.goals.items.find((v) => v.id === g.id), theirs = JSON.parse(JSON.stringify(rec)); rec.id = 9001; Object.assign(theirs, { title: "THEIRS", createdAt: rec.createdAt - 5000 }); S.goals.items.push(theirs);
+  const r = one(p, { do: "goal.change", id: t, target: 3 }); eq([r.state, r.line, r.args.id], ["ok", "MINE", 9001], "the same goal, by its new id");
+  const p2 = await gather("goal", 9001); assert(O.parse(say(p, []), p2).ok, "and the old copy still answers it");
+  assert(!O.parse(say(p, []), await gather("goal", theirs.id)).ok, "never the other one");
+  eq(make(p, []).run.goalId, 9001, "the record points at it"); O.runs().filter((v) => v.kind === "goal" && v.goalId === 9001).forEach((v) => O.removeRun(v.id));
+  K.goals.remove(9001); K.goals.remove(theirs.id);
+});
+step("G · a pasted reply survives Escape, and a copy taken by hand is known", async () => {
+  await K.outUI.ask("goals"); await wait(8); let d = q("out.dialog");
+  q("out.preview-toggle", d).click(); const uid = /"pack": "([^"]+)"/.exec(q("out.preview", d).textContent)[1];
+  assert(O.copies()[uid] && O.copies()[uid].look, "shown is remembered, as shown");
+  D.querySelector(".k-dialog-overlay").close(); await K.outUI.ask("goals"); await wait(8); d = q("out.dialog");
+  assert(!q("out.paste", d), "a look does not wait for an answer");
+  q("out.next", d).click(); const text = "```json\n" + JSON.stringify({ kos: "plan/1", pack: uid, summary: "Kept.", advice: [], changes: [] }) + "\n```";
+  type(q("out.paste", d), text); assert(/Read/.test(q("out.status", d).textContent), "the reply to the shown copy reads");
+  D.querySelector(".k-dialog-overlay").close(); await K.outUI.ask("goals"); await wait(8); d = q("out.dialog");
+  assert(q("out.paste", d), "opens on the reply"); assert(q("out.paste", d).value === text && /Read/.test(q("out.status", d).textContent), "it is still there");
+  type(q("out.paste", d), ""); D.querySelector(".k-dialog-overlay").close();
+});
+step("G · a critique that cannot load says so", async () => {
+  const need = K.lazy.need, toast = K.ui.toast, said = []; K.lazy.need = () => Promise.reject(new Error("offline")); K.ui.toast = (t) => said.push(t);
+  try { const c = K.creatives.critiqueOf; K.creatives.critiqueOf = () => ({}); try { eq(await K.crCritiqueOut.open("w"), null, "nothing opens"); } finally { K.creatives.critiqueOf = c; } } finally { K.lazy.need = need; K.ui.toast = toast; }
+  assert(/could not be loaded/.test(said.join()), "said");
 });
 step("H · the buttons are where the work is, and one opens its pack", async () => {
   const has = async (view, arg, kind) => { K.show(view, arg); await wait(10); assert(qa("out.ask", D.querySelector("#main")).some((b) => b.getAttribute("data-kind") === kind), view + " offers " + kind); };

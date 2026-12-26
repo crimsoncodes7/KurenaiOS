@@ -19,6 +19,9 @@
   var KOS = window.KOS, el = KOS.ui.el, O = KOS.outPack;
   var SITES = [["Open Claude", "https://claude.ai/new"], ["Open Gemini", "https://gemini.google.com/app"]];
   var RECENT = 36 * 3600000;
+  /* a reply pasted and not used yet, by question: closing the dialog (or
+     Escape) never loses it while the app stays open */
+  var drafts = {};
 
   function btn(text, cls, fn, hook, more) {
     return el("button", Object.assign({ type: "button", class: "k-btn" + (cls ? " " + cls : ""), "data-ui": hook || null, "data-intent": /primary/.test(cls || "") ? "primary" : null, text: text, onclick: fn }, more || {}));
@@ -41,7 +44,7 @@
   }
 
   function hand(cfg) {
-    var tab = cfg.start || "copy", on = {}, words = "", reply = "", closed = false, live = null, shown = false;
+    var kept = cfg.keep && drafts[cfg.keep] || {}, tab = kept.reply ? "back" : cfg.start || "copy", on = {}, words = kept.words || "", reply = kept.reply || "", closed = false, live = null, shown = false;
     var title = el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: cfg.title });
     var tabsHost = el("div", { class: "k-out-tabs" }), body = el("div", { class: "k-dialog-body k-out-body" }), foot = el("div", { class: "k-dialog-foot" });
     var overlay = el("div", { class: "k-dialog-overlay" }, [el("div", { class: "k-dialog k-out", role: "dialog", "data-ui": "ui.dialog out.dialog" + (cfg.hook ? " " + cfg.hook : "") }, [
@@ -49,7 +52,7 @@
         el("div", { class: "k-out-titles" }, [title, cfg.sub ? muted(cfg.sub) : null].filter(Boolean)),
         el("button", { type: "button", class: "k-iconbtn", "data-ui": "ui.dialog-close", "aria-label": "Close", text: "✕", onclick: function () { overlay.close(); } })]),
       tabsHost, body, foot])]);
-    overlay.close = function () { if (closed) return; closed = true; overlay.remove(); if (cfg.onDone) cfg.onDone(); };
+    overlay.close = function () { if (closed) return; closed = true; if (cfg.keep) { if (reply.trim() || words.trim()) drafts[cfg.keep] = { reply: reply, words: words }; else delete drafts[cfg.keep]; } overlay.remove(); if (cfg.onDone) cfg.onDone(); };
     (cfg.sections || []).forEach(function (s) { on[s.id] = s.on; });
 
     function setFoot(list) { foot.textContent = ""; foot.appendChild(el("span")); list.filter(Boolean).forEach(function (b) { foot.appendChild(b); }); }
@@ -67,6 +70,7 @@
       var pre = el("pre", { class: "k-out-pre", "data-ui": "out.preview", tabindex: "0", "aria-label": "The whole copy", hidden: shown ? null : "" });
       var size = muted("", "k-out-size"), copyB, n = 1;
       size.setAttribute("data-ui", "out.size");
+      pre.addEventListener("copy", function () { if (cfg.copied) cfg.copied(); });   // selected and copied by hand
       function paint() {
         var text = cfg.build(on, words);
         size.textContent = "One copy · " + text.length.toLocaleString("en-GB") + " characters";
@@ -95,9 +99,9 @@
       copyB = btn("Copy", "k-btn--primary", function () {
         var text = paint();
         copyText(text, function () { copyB.textContent = "✓ Copied"; if (cfg.copied) cfg.copied(); KOS.a11y.announce("Copied. Paste it into Claude or Gemini."); },
-          function () { shown = true; pre.hidden = false; more.textContent = "Hide"; pre.focus(); KOS.ui.toast("The copy was refused here. Select the text and copy it by hand.", true); });
+          function () { shown = true; pre.hidden = false; if (cfg.shown) cfg.shown(); more.textContent = "Hide"; pre.focus(); KOS.ui.toast("The copy was refused here. Select the text and copy it by hand.", true); });
       }, "out.copy");
-      var more = btn(shown ? "Hide" : "Preview", "", function () { shown = !shown; pre.hidden = !shown; more.textContent = shown ? "Hide" : "Preview"; more.setAttribute("aria-expanded", shown ? "true" : "false"); }, "out.preview-toggle", { "aria-expanded": shown ? "true" : "false" });
+      var more = btn(shown ? "Hide" : "Preview", "", function () { shown = !shown; pre.hidden = !shown; if (shown && cfg.shown) cfg.shown(); more.textContent = shown ? "Hide" : "Preview"; more.setAttribute("aria-expanded", shown ? "true" : "false"); }, "out.preview-toggle", { "aria-expanded": shown ? "true" : "false" });
       body.appendChild(step(n++, "Copy, then paste it into Claude or Gemini", [
         el("div", { class: "k-out-row" }, [copyB, more].concat(SITES.map(function (s) { return el("a", { class: "k-btn", href: s[1], target: "_blank", rel: "noopener noreferrer", text: s[0] + " ↗" }); }), [size])), pre
       ].concat(cfg.files || [])));
@@ -117,7 +121,8 @@
       function read() {
         reply = ta.value; found.textContent = ""; live = null;
         if (!reply.trim()) { chip.textContent = "Waiting for a reply"; chip.setAttribute("data-tone", "muted"); count(); return; }
-        var r = cfg.read(reply, count);
+        var r;
+        try { r = cfg.read(reply, count); } catch (e) { if (window.console) console.warn("[outpack] read", e); r = { ok: false, errors: ["The reply could not be read."] }; }
         if (!r.ok) {
           chip.textContent = "! Can't use this"; chip.setAttribute("data-tone", "amber");
           found.appendChild(el("div", { class: "k-out-bad", "data-ui": "out.bad" }, [el("b", { text: "Nothing has changed." }), el("ul", {}, r.errors.map(function (e) { return el("li", { text: e }); }))]));
@@ -140,7 +145,7 @@
     }
     /* what was made, with its one Undo */
     function finish(res) {
-      reply = ""; body.textContent = ""; tabsHost.textContent = "";
+      reply = ""; words = ""; body.textContent = ""; tabsHost.textContent = "";
       res.nodes.forEach(function (n) { body.appendChild(n); });
       var done = btn("Done", "k-btn--primary", function () { overlay.close(); }, "out.done");
       setFoot([res.undo ? btn("Undo all", "", function () { var u = res.undo(); body.textContent = ""; body.appendChild(el("h3", { class: "k-out-h", role: "status", "data-ui": "out.undone", text: u.line })); u.nodes.forEach(function (n) { body.appendChild(n); }); setFoot([done]); done.focus(); }, "out.undo") : null, done]);
@@ -199,11 +204,11 @@
     return O.gather(kind, arg).then(function (pack) {
       if (!pack) { KOS.ui.toast("That is no longer here.", true); return null; }
       var runs = O.runsFor(kind, arg), cs = O.copies(), changed = false;
-      var last = Object.keys(cs).map(function (k) { return cs[k]; }).filter(function (c) { return c.kind === kind && String(c.arg) === String(pack.arg); }).sort(function (a, b) { return b.at - a.at; })[0];
+      var last = Object.keys(cs).map(function (k) { return cs[k]; }).filter(function (c) { return !c.look && O.sameAsk(c, pack); }).sort(function (a, b) { return b.at - a.at; })[0];
       var waiting = last && Date.now() - last.at < RECENT && !(runs[0] && runs[0].at > last.at);
-      return hand({ title: pack.title, mark: "問", sub: pack.about, sections: pack.sections, missing: pack.missing, hook: "out.pack", start: opts.start || (waiting ? "back" : "copy"),
+      return hand({ title: pack.title, mark: "問", sub: pack.about, sections: pack.sections, missing: pack.missing, hook: "out.pack", keep: kind + "|" + (pack.tok || pack.arg), start: opts.start || (waiting ? "back" : "copy"),
         build: function (on, words) { return O.build(pack, { on: on, words: words }); },
-        copied: function () { O.copied(pack); },
+        copied: function () { O.copied(pack); }, shown: function () { O.copied(pack, true); },
         earlier: function () { return O.runsFor(kind, arg).map(runNode); },
         read: function (text, count) {
           var r = O.parse(text, pack);
