@@ -70,7 +70,7 @@
      the least of red, green and blue, so a wooden desk stands away from paper of the same
      brightness. Dark print is closed over first, so text, rules and a table leave no edges, and
      every line knows its bright side: a page is four lines whose bright sides face each other. */
-  var FIND = { hi: 1200, lo: 400, print: 3, lines: 40, area: 0.2, mean: 0.7, least: 0.45, corner: 45, over: 0.06 };
+  var FIND = { hi: 1200, lo: 400, print: 3, lines: 40, area: 0.2, mean: 0.7, least: 0.45, corner: 45, over: 0.06, rival: 0.15, sure: 0.84 };
   function whiteness(src) {
     var W = src.width, H = src.height, data = src.data, f = Math.min(1, FIND.hi / Math.max(W, H)), w = Math.round(W * f), h = Math.round(H * f), x, y;
     if (!data) {
@@ -191,15 +191,17 @@
   function spot(L, p) { return Math.max(0, Math.min(2 * L.T, Math.round(-L.ny * (p[0] - L.ox) + L.nx * (p[1] - L.oy) + L.T))); }
   function meet(A, B) { var z = A.nx * B.ny - A.ny * B.nx; return Math.abs(z) < 1e-6 ? null : [(A.r * B.ny - B.r * A.ny) / z, (A.nx * B.r - B.nx * A.r) / z]; }
   function side(L, p, q) {
-    var a = spot(L, p), b = spot(L, q);
-    if (a > b) { var t = a; a = b; b = t; }
+    var a = spot(L, p), b = spot(L, q), flip = a > b;
+    if (flip) { var t = a; a = b; b = t; }
     if (b - a < 12) return null;
     /* the last few pixels at a corner belong to the other side too */
     var i = a + 3, j = b - 3, seen = L.seen[j] - L.seen[i], len = j - i;
     if (seen < len * 0.35) return null;
-    function past(u, v) { var n = L.seen[Math.max(u, v)] - L.seen[Math.min(u, v)]; return n < 5 ? 0 : (L.sup[Math.max(u, v)] - L.sup[Math.min(u, v)]) / n; }
-    var top = 2 * L.T + 1, e1 = past(Math.max(0, a - 6), Math.max(0, a - 22)), e2 = past(Math.min(top, b + 6), Math.min(top, b + 22));
-    return { v: (L.sup[j] - L.sup[i]) / seen, past: (e1 + e2) / 2, inn: (L.inn[j] - L.inn[i]) / seen, outer: (L.outer[j] - L.outer[i]) / seen };
+    /* just past a corner: how clear the edge still is there, and its step beside the side's own */
+    function over(u, v) { var n = L.seen[v] - L.seen[u]; return n < 5 ? [0, 0] : [(L.sup[v] - L.sup[u]) / n, (L.inn[v] - L.inn[u] - L.outer[v] + L.outer[u]) / n / step]; }
+    var inn = (L.inn[j] - L.inn[i]) / seen, outer = (L.outer[j] - L.outer[i]) / seen, step = Math.max(1, inn - outer), top = 2 * L.T + 1;
+    var e1 = over(Math.max(0, a - 22), Math.max(0, a - 6)), e2 = over(Math.min(top, b + 6), Math.min(top, b + 22));
+    return { v: (L.sup[j] - L.sup[i]) / seen, past: (e1[0] + e2[0]) / 2, on: Math.min(e1[0], e2[0]), before: flip ? e2[1] : e1[1], after: flip ? e1[1] : e2[1], inn: inn, outer: outer };
   }
   function area(q) { var s = 0; for (var i = 0; i < 4; i++) { var a = q[i], b = q[(i + 1) % 4]; s += a[0] * b[1] - a[1] * b[0]; } return Math.abs(s) / 2; }
   function bestQuad(lines, m) {
@@ -215,13 +217,13 @@
       var got = weigh(S, m);
       if (!got) continue;
       if (!best || got.score > best.score) best = got;
-      if (got.score > best.score - 0.1) near.push(got);
+      if (got.score > best.score - FIND.rival) near.push(got);
     }
-    /* a sheet half under the page makes a rival quad of both, never quite clean: a side with a gap
-       in it, or one that runs on past its corner. A clean page inside it is the page itself */
-    if (best && best.flaw > 0.03) near.forEach(function (g) {
-      if (g.score < best.score - 0.1 || g.least < 0.95 || g.part < 0.7 * best.part || g.part > 0.985 * best.part) return;
-      if (g.q.every(function (p) { return best.S.every(function (L) { return L.nx * p[0] + L.ny * p[1] - L.r > -4; }); })) { if (!inner || g.score > inner.score) inner = g; }
+    /* a sheet half under the page makes a rival quad of both. A page as sure as that inside it is
+       the page itself, unless a side runs on past both its corners: that is a shadow's edge */
+    if (best) near.forEach(function (g) {
+      if (g.score < best.score - FIND.rival || g.least < 0.92 || g.on > 0.6 || g.part < 0.7 * best.part || g.part > 0.985 * best.part || inner && g.score <= inner.score) return;
+      if (g.q.every(function (p) { return best.S.every(function (L) { return L.nx * p[0] + L.ny * p[1] - L.r > -4; }); })) inner = g;
     });
     return inner || best;
   }
@@ -237,14 +239,18 @@
       var a = q[(k + 3) % 4], b = q[k], e = q[(k + 1) % 4], ang = turnBetween(Math.atan2(a[1] - b[1], a[0] - b[0]), Math.atan2(e[1] - b[1], e[0] - b[0])) * 180 / Math.PI;
       if (ang < FIND.corner || ang > 180 - FIND.corner) return null;
     }
-    var mean = 0, least = 1, past = 0, inn = 0, outer = 0, n = 0, rim = -1, thin = 255;
+    var mean = 0, least = 1, past = 0, inn = 0, outer = 0, n = 0, rim = -1, thin = 255, on = 0, ran = [];
     for (k = 0; k < 4; k++) {
       if (S[k].rim) { rim = k; continue; }
       var s = side(S[k], q[k], q[(k + 1) % 4]);
-      if (!s || s.v < FIND.least) return null;
-      thin = Math.min(thin, s.inn - s.outer); mean += s.v; least = Math.min(least, s.v); past += s.past; inn += s.inn; outer += s.outer; n++;
+      /* a faint side, as over another sheet, has to be whole */
+      if (!s || s.v < FIND.least || s.inn - s.outer < 20 && s.v < 0.92) return null;
+      thin = Math.min(thin, s.inn - s.outer); mean += s.v; least = Math.min(least, s.v); past += s.past; on = Math.max(on, s.on); ran[k] = s; inn += s.inn; outer += s.outer; n++;
     }
     mean /= n; past /= n;
+    /* both neighbours running on past a side (the photo's own edge always does): the page runs on
+       too, and this is a rule or a shadow on it */
+    for (k = 0; k < 4; k++) { var u0 = ran[(k + 3) % 4], v0 = ran[(k + 1) % 4]; if (ran[k] && (!u0 || u0.after > 0.45) && (!v0 || v0.before > 0.45)) return null; }
     if (mean < FIND.mean) return null;
     if (rim >= 0) {
       /* the page runs off the photo here: the other three must be plain, and what is at the
@@ -258,12 +264,13 @@
       if (like / (N - 1) < 0.6) return null;
       mean = (mean * 3 + 0.6) / 4;
     }
-    return { q: q, S: S, part: part, least: least, flaw: Math.max(1 - least, past), score: 0.45 * mean + 0.45 * least + 0.1 * Math.min(1, part / 0.5) - 0.3 * past };
+    return { q: q, S: S, part: part, least: least, on: on, score: 0.45 * mean + 0.45 * least + 0.1 * Math.min(1, part / 0.5) - 0.3 * past };
   }
   /* each side again on the finer picture: the sharpest step near the line, then a line through
-     those points that lets the odd ones out go */
+     those points that lets the odd ones out go. Paper seldom lies flat, so the side may bow: the
+     curve through the same points says where it really ends */
   function refine(L, p, q, m, f) {
-    var N = 56, R = Math.ceil(2.4 * f), w = m.w, h = m.h, d = m.d, pts = [], len = Math.hypot(q[0] - p[0], q[1] - p[1]) * f;
+    var N = 56, R = Math.ceil(4 * f), w = m.w, h = m.h, d = m.d, pts = [], len = Math.hypot(q[0] - p[0], q[1] - p[1]) * f;
     if (L.rim) return { nx: L.nx, ny: L.ny, a: L.a, r: L.r * f };
     function at(x, y) { x = Math.floor(x); y = Math.floor(y); return x < 0 || y < 0 || x >= w || y >= h ? NaN : d[y * w + x]; }
     var tx = (q[0] - p[0]) * f / len, ty = (q[1] - p[1]) * f / len;
@@ -279,12 +286,48 @@
     var out = { nx: L.nx, ny: L.ny, a: L.a, r: L.r * f };
     if (pts.length < N * 0.3) return out;
     for (var go = 0; go < 6; go++) {
-      var tol = [2 * f, 1.4 * f, f, 0.8 * f, 0.6 * f, 0.6 * f][go];
+      var tol = [4, 3, 2.4, 2, 2, 2][go] * f;
       pts.forEach(function (o) { var e = (out.nx * o.x + out.ny * o.y - out.r) / tol; o.m = Math.abs(e) < 1 ? o.w * (1 - e * e) * (1 - e * e) : 0; });
       if (pts.filter(function (o) { return o.m > 0; }).length < N * 0.25) break;
       out = fitLine(pts, out);
     }
-    return out;
+    return bow(out, pts, f, len);
+  }
+  /* off(t) = a + b·t + c·t², t along the line from the middle of its points, by the same letting go */
+  function bow(L, pts, f, len) {
+    var use = pts.filter(function (o) { return Math.abs(L.nx * o.x + L.ny * o.y - L.r) < 3.4 * f; }), x0 = 0, y0 = 0, got = [0, 0, 0], n = use.length;
+    if (n < 24) return L;
+    use.forEach(function (o) { x0 += o.x / n; y0 += o.y / n; });
+    use.forEach(function (o) { o.t = (-L.ny * (o.x - x0) + L.nx * (o.y - y0)) / len; o.e = L.nx * o.x + L.ny * o.y - L.r; });
+    var lo = Math.min.apply(null, use.map(function (o) { return o.t; })), hi = Math.max.apply(null, use.map(function (o) { return o.t; }));
+    if (hi - lo < 0.75) return L;
+    for (var go = 0; go < 6; go++) {
+      var tol = [3.4, 2, 1.2, 0.8, 0.6, 0.6][go] * f, A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0], kept = 0;
+      use.forEach(function (o) {
+        var e = (o.e - got[0] - got[1] * o.t - got[2] * o.t * o.t) / tol, u = Math.abs(e) < 1 ? o.w * (1 - e * e) * (1 - e * e) : 0, v = [1, o.t, o.t * o.t];
+        if (u) kept++;
+        for (var i = 0; i < 3; i++) { b[i] += u * v[i] * o.e; for (var j = 0; j < 3; j++) A[i][j] += u * v[i] * v[j]; }
+      });
+      if (kept < n * 0.6) return L;
+      var next = solve(A, b);
+      if (!next) return L;
+      got = next;
+    }
+    /* more than paper does is something else */
+    if (Math.abs(got[2]) > len * 0.2) return L;
+    L.end = function (P) { var t = (-L.ny * (P[0] - x0) + L.nx * (P[1] - y0)) / len; return { nx: L.nx, ny: L.ny, r: L.r + got[0] + got[1] * t + got[2] * t * t, slope: (got[1] + 2 * got[2] * t) / len }; };
+    return L;
+  }
+  /* where two sides meet, each followed along its bow: the line touching it there, a few times over */
+  function corner(A, B) {
+    var P = meet(A, B);
+    function touch(L) {
+      if (!L.end) return L;
+      var e = L.end(P), nx = e.nx + L.ny * e.slope, ny = e.ny - L.nx * e.slope, k = (e.nx * P[0] + e.ny * P[1]) - e.r;
+      return { nx: nx, ny: ny, r: nx * (P[0] - k * e.nx) + ny * (P[1] - k * e.ny) };
+    }
+    for (var go = 0; go < 3 && P; go++) P = meet(touch(A), touch(B));
+    return P;
   }
   function detect(photo) {
     var W = photo && photo.width, H = photo && photo.height;
@@ -293,9 +336,10 @@
     lo = pass(pass(lo, FIND.print, 1), FIND.print, -1);
     var lines = houghLines(edges(lo), lo.w, lo.h).map(function (L) { return profile(L, lo); });
     var got = bestQuad(lines, lo);
-    if (!got) return null;
+    /* a page wholly in the photo has no excuse for a doubtful edge */
+    if (!got || got.score < FIND.sure && !got.S.some(function (L) { return L.rim; })) return null;
     var fine = got.S.map(function (L, k) { return refine(L, got.q[k], got.q[(k + 1) % 4], hi, f); }), q = [];
-    for (var k = 0; k < 4; k++) { var p = meet(fine[(k + 3) % 4], fine[k]); if (!p) return null; q.push([Math.max(0, Math.min(W, p[0] * W / hi.w)), Math.max(0, Math.min(H, p[1] * H / hi.h))]); }
+    for (var k = 0; k < 4; k++) { var p = corner(fine[(k + 3) % 4], fine[k]); if (!p) return null; q.push([Math.max(0, Math.min(W, p[0] * W / hi.w)), Math.max(0, Math.min(H, p[1] * H / hi.h))]); }
     /* clockwise as seen, from the corner that makes the top edge run most nearly left to right */
     if ((q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) < 0) q.reverse();
     var first = 0, flat = -2;

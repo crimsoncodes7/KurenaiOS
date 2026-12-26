@@ -5,7 +5,7 @@
          (tools/lib/scan-photos.js): white paper on a dark, a grey, a wooden and a pale desk; ruled
          lines, dense text, a table and a dark figure, never locked on to; the page turned any of
          the four ways and up to 35 degrees more; perspective; a shadow across it; one side out of
-         the photo; a second sheet partly behind; grain and blur. The mean error is under 1.5% of
+         the photo; a second sheet partly behind; a page that bows; grain and blur. The mean error is under 1.5% of
          the photo's diagonal (it prints what it was) and no found corner is far out.
      B · THE ORDER. Top left, top right, bottom right, bottom left as seen in the photo, inside it.
      C · NULL WHEN UNSURE. Bare desks, planks, shadows and other things on a desk; a page too small;
@@ -62,9 +62,10 @@ step("A · turned, in perspective, in shadow, out of the photo, over another she
   measure("turned", turned);
   measure("perspective", [0, 90, 180, 270].map((lean, j) => ({ seed: 90 + j, desk: DESKS[j], page: PAGES[j], tilt: 32, lean, size: 0.72, turn: 5 })));
   measure("a shadow across it", [0, 1, 2, 3, 4, 5].map((j) => ({ seed: 100 + j, desk: DESKS[j % 4], page: PAGES[j % 5], shadow: 0.25 + 0.05 * j, tilt: 10, turn: 3 * j })));
-  measure("one side out", [[0, 0.13], [0, -0.13], [0, 0.16], [0, -0.16]].map((at, j) => ({ seed: 110 + j, desk: DESKS[j], page: PAGES[j], at, size: 0.92, turn: 3 })));
+  measure("one side out", [[0, 0.13], [0, -0.13], [0, 0.16], [0, -0.16]].map((at, j) => ({ seed: 110 + j, desk: DESKS[j], page: PAGES[j], at, size: 0.92, turn: 3 })).concat([0.33, -0.33].map((x, j) => ({ seed: 116 + j, desk: DESKS[j], page: "text", at: [x, 0], size: 0.8, turn: 4 }))));
   measure("over another sheet", [0, 1, 2, 3, 4, 5, 6, 7].map((j) => ({ seed: 120 + j, desk: DESKS[j % 4], page: PAGES[j % 5], behind: true, turn: 2 * j - 7, tilt: 10, size: 0.78 })));
   measure("grain and blur", [0, 1, 2, 3].map((j) => ({ seed: 130 + j, desk: DESKS[j], page: PAGES[(j + 1) % 5], noise: 12, blur: 2, tilt: 8, turn: 4 * j })));
+  measure("not lying flat", [3, -3, 4, -4].map((bow, j) => ({ seed: 140 + j, desk: DESKS[j], page: PAGES[j], bow, tilt: 8, turn: 5 * j - 7 })));
   const mean = tally.sum / tally.n;
   console.log("      ALL: " + tally.n + "/" + tally.all + " found, mean " + mean.toFixed(3) + "%, worst corner " + tally.worst.toFixed(2) + "% of the diagonal");
   assert(mean < 0.5, "the mean over all of them is " + mean.toFixed(2) + "%");

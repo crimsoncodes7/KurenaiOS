@@ -5,7 +5,7 @@
      photo(o) -> { width, height, data, truth: [TL, TR, BR, BL] | null, raw }
        o.seed      every random choice comes from it: the same seed is the same photo
        o.w, o.h    the photo's size in pixels
-       o.desk      dark | grey | wood | pale (a light wooden desk is "wood")
+       o.desk      dark | grey | wood | pale | white (a light wooden desk is "wood")
        o.page      ruled | text | table | plain | figure, or null for a desk with no page
        o.turn      degrees the page lies at; o.quarter 0..3 quarter turns on top
        o.tilt      degrees the camera leans; o.lean which way
@@ -13,6 +13,7 @@
        o.at        [x, y] shift of the page, as a share of the photo
        o.shadow    0..1, a soft shadow across the page and the desk
        o.behind    true: a second sheet partly under the page
+       o.bow       mm the sides bow by, as paper that does not lie flat; the corners stay
        o.noise     grain, one standard deviation in levels; o.blur a radius in pixels
      truth is in photo pixels, inside the photo: a side wholly out of the frame is replaced by the
      frame's own edge, a corner alone outside is brought to the nearest edge. raw is unclamped. */
@@ -48,7 +49,7 @@ function pageTexture(kind) {
   if (kind === "figure") { for (let y = 20; y < 90; y += 5) words(18, 190, y, 2.2); rect(30, 100, 150, 95, 0.75); rect(38, 108, 60, 40, 0.15); for (let y = 205; y < 275; y += 5) words(18, 190, y, 2.2); }
   return (texCache[kind] = { W, H, t });
 }
-const DESKS = { dark: [52, 44, 40], grey: [128, 129, 131], wood: [206, 172, 128], pale: [214, 200, 178] };
+const DESKS = { dark: [52, 44, 40], grey: [128, 129, 131], wood: [206, 172, 128], pale: [214, 200, 178], white: [232, 231, 228] };
 
 /* a pinhole camera leaning over the desk: desk mm -> photo px, and back */
 function camera(o, r) {
@@ -96,7 +97,8 @@ function photo(o) {
   const things = o.things || [];
   let deep = false; // desk well away from an edge: one sample is enough
   function at(u, v, c) {
-    const p = cam.from(u, v), X = p[0], Y = p[1], x = X * ct + Y * st, y = -X * st + Y * ct, d = tex ? box(x, y) : 1e9;
+    const p = cam.from(u, v), X = p[0], Y = p[1], x0 = X * ct + Y * st, y0 = -X * st + Y * ct;
+    const x = x0 + (o.bow || 0) * (1 - (2 * y0 / PH) ** 2), y = y0 - (o.bow || 0) * (1 - (2 * x0 / PW) ** 2), d = tex ? box(x, y) : 1e9;
     deep = d > 3 && !o.behind && !things.length;
     if (d < 0) {
       const tx = Math.min(tex.W - 1, Math.floor((x + PW / 2) * TS)), ty = Math.min(tex.H - 1, Math.floor((y + PH / 2) * TS)), k = 1 - 0.85 * tex.t[ty * tex.W + tx];
