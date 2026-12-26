@@ -247,7 +247,7 @@
     var rows = KOS.errorLog._k.rawItems().filter(function (r) { return r.status !== "resolved" && (!ctx.subject || r.subject === ctx.subject) && (!ctx.topic || (r.refs || []).indexOf(ctx.topic) >= 0 || (r.subject + ":" + r.ref) === ctx.topic); }).slice(0, 30);
     return rows.length ? tag("mistakes", {}, "\n" + rows.map(function (r) { return tag("mistake", { subject: r.subject, kinds: (r.mistakeTypes || []).join(" ") }, x(cap(r.title, 200)) + (r.wrongNote ? tag("wrong", {}, x(cap(r.wrongNote, 300))) : "") + (r.ruleNote ? tag("rule", {}, x(cap(r.ruleNote, 300))) : "")); }).join("\n") + "\n") : "";
   } });
-  part("topic", { label: "This topic", note: "Its title, your confidence, your notes on it and the cards you find hardest", always: true, read: function (ctx) {
+  part("topic", { label: "This topic", note: "Its title, your confidence, the questions on its cards and the ones you find hardest", always: true, read: function (ctx) {
     var p = KOS.spec.parse(ctx.topic); if (!p) return "";
     var n = KOS.spec.node(p.subject, p.ref);
     var cards = KOS.srs.cardsFor(p.subject, p.ref).map(function (c) { return { c: c, m: KOS.srs.peek(c.key) }; });
@@ -347,6 +347,8 @@
         if (m < 10 || m > 480) return { bad: "It lasts " + m + " minutes." };
         var from = +c.time.slice(0, 2) * 60 + +c.time.slice(3), to = from + m, hit = null, dup = false;
         if (to > 1439) return { bad: "It would run past midnight." };
+        var nowD = new Date();
+        if (c.date === today() && from < nowD.getHours() * 60 + nowD.getMinutes()) return { bad: c.time + " today has passed." };
         KOS.calendar.eventsOn(c.date).forEach(function (e) {
           if (same(e.title, t) && e.time === c.time) dup = true;
           if (!e.time) return;
@@ -428,6 +430,33 @@
   function cardOf(id) { return byId(store.state.custom && store.state.custom.cards, id); }
   function targetOf(id) { var t = store.state.exams && store.state.exams.targets; return t && t[id] || null; }
   function stepOf(m) { var a = KOS.assignments.get(m.assignmentId); return a ? byId(a.subtasks, m.stepId) : null; }
+  /* a thing you have edited since is yours, and Undo leaves it: `is` holds
+     the fields you could have changed, as they were when it was made. A
+     habit already kept and a card already reviewed count as used. */
+  function face(m) {
+    var o, f = function (r, ks) { return r ? JSON.stringify(ks.map(function (k) { return r[k] == null || r[k] === "" ? null : r[k]; })) : null; }, s = null;
+    if (m.was) return null;                       // a change compares the fields it made
+    if (m.planId != null) s = f(KOS.pacing.entryById(m.planId), ["title", "wb", "subject", "detail", "kind", "refs"]);
+    else if (m.goalId != null) s = f(KOS.goals.get(m.goalId), ["title", "target", "repeat", "deadline", "detail", "current", "links"]);
+    else if (m.eventId != null) s = f(eventOf(m.eventId), ["title", "date", "time", "endTime", "type", "subject", "notes", "recur"]);
+    else if (m.reminderId != null) { o = KOS.reminders.get(m.reminderId); s = o && f(o, ["title", "due", "dueTime", "notes", "list", "repeat"]) + (o.subtasks || o.steps || []).length; }
+    else if (m.stepId != null) s = f(stepOf(m), ["text"]);
+    else if (m.routineId != null) { o = KOS.routines.get(m.routineId); s = o && f(o, ["name", "days", "archived"]) + o.steps.map(function (q) { return q.text; }).join("|"); }
+    else if (m.targetId != null) s = f(targetOf(m.targetId), ["text"]);
+    else if (m.cardId != null) s = f(cardOf(m.cardId), ["q", "a"]);
+    if (s == null) return null;
+    for (var h = 5381, i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  function used(m) {
+    if (m.routineId != null) {
+      var log = store.state.routines && store.state.routines.log || {}, pre = m.routineId + "|";
+      return Object.keys(log).some(function (k) { return k.indexOf(pre) === 0; });
+    }
+    if (m.cardId != null) return !!KOS.srs.peek("u" + m.cardId);
+    return false;
+  }
+  function yours(m) { return used(m) || (m.is != null && face(m) !== m.is); }
   /* what became of a change, for the follow-up: read from the record itself */
   function outcome(m) {
     var o;
@@ -448,7 +477,7 @@
   var KINDS = {
     goal: { parts: ["now", "goal", "focus", "plan", "time", "calendar", "exams", "weak", "reviews", "work", "goals", "routines", "personal", "before"],
       verbs: ["plan.add", "plan.move", "goal.add", "goal.change", "event.add", "reminder.add", "habit.add"],
-      open: function (id) { var g = KOS.goals.get(store.idOf ? store.idOf(id) : id); return g && KOS.goals.typeDef(g.type).domain !== "money" && { goalId: g.id, about: g.title, subject: (g.links && g.links.subject) || (function () { var a = g.links && g.links.examId && KOS.exams.get(g.links.examId); return a ? a.subject : null; })() }; },
+      open: function (id) { var g = KOS.goals.get(store.idOf ? store.idOf(id) : id); return g && ["money", "governor"].indexOf(KOS.goals.typeDef(g.type).domain) < 0 && { goalId: g.id, about: g.title, subject: (g.links && g.links.subject) || (function () { var a = g.links && g.links.examId && KOS.exams.get(g.links.examId); return a ? a.subject : null; })() }; },
       title: "How do I reach this goal?", ask: "Work out how this student can reach <main_goal>. Say honestly whether it is realistic at the present pace, what is holding it back, and what to do week by week. Then turn that into changes to the plan." },
     goals: { parts: ["now", "goals", "focus", "plan", "time", "calendar", "exams", "reviews", "work", "routines", "personal", "before"],
       verbs: ["goal.add", "goal.change", "plan.add", "event.add", "reminder.add", "habit.add"], open: function () { return { about: "All your goals" }; },
@@ -554,7 +583,7 @@
      state.outside.runs: what you brought back, one a reply, the newest
      KEEP. state.ui.outCopies (this device): which pack a reply answers. */
   function peek() { var o = store.state.outside; return o && o.runs && typeof o.runs === "object" ? o.runs : {}; }
-  function runs() { var r = peek(); return Object.keys(r).map(function (k) { return r[k]; }).sort(function (a, b) { return b.at - a.at; }); }
+  function runs() { var r = peek(); return Object.keys(r).map(function (k) { return r[k]; }).filter(function (q) { return q && Array.isArray(q.made); }).sort(function (a, b) { return b.at - a.at; }); }
   /* a run points at its record by name (goalId, assignmentId…), so a cloud
      merge that re-keys the record can rewrite it (invariant 33a) */
   var ARG = { goal: "goalId", exam: "examId", assignment: "assignmentId", topic: "topic" };
@@ -577,7 +606,9 @@
       var now = readOne(c.raw, pack, c.i), r = null;
       if (now.state === "ok") { try { r = VERBS[c.verb].run(JSON.parse(JSON.stringify(now.args))); } catch (e) { if (window.console) console.warn("[outpack] " + c.verb, e); } }
       if (!r) { left.push({ line: c.line, note: now.note || "It could not be made." }); return; }
-      made.push(Object.assign({ do: c.verb, line: cap(c.line, 160), sub: cap(now.sub, 160) }, r));
+      r = Object.assign({ do: c.verb, line: cap(c.line, 160), sub: cap(now.sub, 160) }, r);
+      var is = face(r); if (is) r.is = is;
+      made.push(r);
     });
     var o = store.state.outside = store.state.outside && typeof store.state.outside === "object" ? store.state.outside : {};
     o.runs = peek();
@@ -591,14 +622,14 @@
   }
   /* what Undo can still take back: for a week, and never a thing already
      done, reached or changed by hand since */
-  function canUndo(id) { var r = peek()[id]; return !!r && r.date >= addDays(today(), -7) && r.made.some(function (m) { return !m.undone; }); }
+  function canUndo(id) { var r = peek()[id]; return !!r && Array.isArray(r.made) && r.date >= addDays(today(), -7) && r.made.some(function (m) { return !m.undone; }); }
   function undoRun(id) {
     var r = peek()[id], out = { undone: 0, kept: 0 };
     if (!canUndo(id)) return out;
     r.made.slice().reverse().forEach(function (m) {
       if (m.undone) return;
       var ok = false;
-      try { ok = !!VERBS[m.do] && VERBS[m.do].undo(m); } catch (e) { if (window.console) console.warn("[outpack] undo " + m.do, e); }
+      try { ok = !!VERBS[m.do] && !yours(m) && VERBS[m.do].undo(m); } catch (e) { if (window.console) console.warn("[outpack] undo " + m.do, e); }
       if (ok) { m.undone = true; out.undone++; } else out.kept++;
     });
     store.save();

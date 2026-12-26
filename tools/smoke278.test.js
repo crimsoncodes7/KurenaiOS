@@ -171,6 +171,27 @@ step("E · undo keeps what was done or changed since", async () => {
   eq(K.goals.get(ids.goal).target, 12, "your own edit stands"); assert(K.reminders.get(run.made[0].reminderId), "the done one stays");
   K.goals.update(ids.goal, { target: 10 }); O.removeRun(run.id);
 });
+step("E · undo leaves what you have edited or used, of every kind that can be", async () => {
+  const p = await gather("goal", ids.goal), t = await gather("topic", "maths:1.1");
+  const adds = [{ do: "event.add", title: "Block A", date: plus(12), time: "10:00" }, { do: "event.add", title: "Block B", date: plus(13), time: "10:00" }, { do: "plan.add", week: nextMon(), subject: "it", title: "Row A" },
+    { do: "reminder.add", title: "Rem A" }, { do: "goal.add", title: "Goal A", type: "custom-manual", target: 4 }, { do: "habit.add", text: "Habit A" }, { do: "habit.add", text: "Habit B" }];
+  const { run } = make(p, adds), m = run.made; eq(m.length, adds.length, "all made");
+  K.calendar.updateEvent(m[0].eventId, { time: "15:00" }); K.pacing.updateEntry(m[2].planId, { title: "Row A, my way" });
+  K.reminders.update(m[3].reminderId, { notes: "mine" }); K.goals.update(m[4].goalId, { current: 1 });
+  const h = K.routines.get(m[5].routineId); K.routines.tick(h.id, h.steps[0].id); await wait();
+  eq(O.undo(run.id), { undone: 2, kept: 5 }, "only the untouched event and habit go");
+  assert(S.calendar.events.some((e) => e.id === m[0].eventId) && K.goals.get(m[4].goalId) && K.pacing.entryById(m[2].planId) && K.routines.get(h.id), "yours stay");
+  const c = make(t, [{ do: "card.add", topic: "maths:1.1", q: "Used?", a: "Yes" }, { do: "card.add", topic: "maths:1.1", q: "Fresh?", a: "Yes" }]).run;
+  K.srs.rate("u" + c.made[0].cardId, "good"); await wait();
+  eq(O.undo(c.id), { undone: 1, kept: 1 }, "a card you have reviewed stays");
+  O.removeRun(run.id); O.removeRun(c.id);
+});
+step("E · a time already gone today is refused; a Governor goal makes no pack", async () => {
+  const p = await gather("goal", ids.goal), d = new W.Date();
+  if (d.getHours() > 0) assert(/today has passed/.test(one(p, { do: "event.add", title: "Late", date: plus(0), time: "00:00", minutes: 15 }).note), "midnight has gone");
+  const lv = K.goals.types().find((x) => x.domain === "governor"), g = K.goals.add({ title: "SECRETLEVEL", type: lv.type || lv.id, target: 50 });
+  if (g) eq(await gather("goal", g.id), null, "none");
+});
 step("E · apply reads the world again", async () => {
   const p = await gather("goal", ids.goal), r = O.parse(say(p, [{ do: "reminder.add", title: "Meanwhile" }]), p);
   K.reminders.add({ title: "Meanwhile" });
