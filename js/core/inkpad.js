@@ -244,11 +244,7 @@
   /* ================= Kurenai reads handwriting, when asked ================= */
   function reads() { return !!(KOS.inkSettings && KOS.inkSettings.readsHandwriting()); }
   function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }
-  function ready() { return reads() && KOS.ai && KOS.ai.edgeReady && KOS.ai.edgeReady(); }
-  function route() {
-    var r = KOS.ai.config && KOS.ai.config().routing && KOS.ai.config().routing.tutor;
-    return r && r.provider === "gemini" ? r.model : KOS.ai.DEFAULT_MODEL.gemini;
-  }
+  function ready() { return reads() && KOS.ai && KOS.ai.online && KOS.ai.online(); }
   /* Kurenai's words carry maths: asked for as $…$, and any LaTeX she still
      leaves bare (\sqrt{18}, a^{1/2}, a^2) is wrapped, so it draws as maths
      beside the scheme instead of as code (27 October 2026) */
@@ -291,18 +287,19 @@
       var send = el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "pad.sent-send", text: "Send", onclick: function () {
         if (!online()) { status.textContent = "This needs a connection."; return; }
         send.disabled = true; status.textContent = "Kurenai is reading your page…";
-        KOS.ai.chatWith("gemini", route(), {
+        var r = KOS.ai.pictureRoute();
+        KOS.ai.chatWith(r.provider, r.model, {
           category: "tutor", system: o.system + " Write any maths in your words as LaTeX between $ signs, such as $\\sqrt{18} = 3\\sqrt{2}$.", temperature: 0.1, maxTokens: 2000, noRetry: false,
-          /* Gemini's "high demand" spikes outlast one 2 s retry (27 October
+          /* a "high demand" spike outlast one 2 s retry (27 October
              2026): this one deliberate request waits patiently, and says so */
-          busyRetries: 3, onBusy: function (n, of) { status.textContent = "Gemini is busy right now — trying again (" + n + " of " + of + ")…"; },
+          busyRetries: 3, onBusy: function (n, of) { status.textContent = "Kurenai is busy right now — trying again (" + n + " of " + of + ")…"; },
           structured: o.schema ? { schema: o.schema } : undefined,
           messages: [{ role: "user", content: o.prompt, images: [{ mime: "image/jpeg", data: o.image }] }]
         }, function (err, res) {
           if (err) {
             send.disabled = false;
             status.textContent = /HTTP 503|overloaded|UNAVAILABLE|high demand/i.test(err.message || "")
-              ? "Gemini is still too busy (high demand on Google's side). Try Send again in a minute, or tick the marks yourself."
+              ? "Kurenai is still too busy. Try Send again in a minute, or tick the marks yourself."
               : "Kurenai couldn't read it — " + (err.message || "try again") + ". Tick the marks yourself.";
             return;
           }

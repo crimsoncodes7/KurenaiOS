@@ -8,9 +8,8 @@
 
    TESTED PROPERTIES:
    1. ai.js loads inert: no state.assistant until used, zero network at load.
-   2. Per-category routing defaults match the spec (tutor/complex/
-      generation → gemini gemini-3.6-flash, crud → ollama; generation left
-      DeepSeek on 12 October 2026, the deployment holds no DeepSeek key);
+   2. Per-category routing defaults match the spec: "auto", the model
+      chain (invariant 171; the chain itself is suite 279);
       setRouting/setFallback validate their inputs.
    3. Ollama transport: exact /api/chat request shape (stream:false, system
       message first, tools + assistant tool_calls + tool-result translation,
@@ -106,18 +105,14 @@ console.log("== routing defaults + validation ==");
 
 step("defaults match the spec; setRouting/setFallback validate", async () => {
   const a = KOS.ai.config();
-  assert(a.routing.tutor.provider === "gemini" && a.routing.tutor.model === "gemini-3.6-flash", "tutor default wrong");
-  /* AA-18: crud defaults to Gemini (an Ollama route with no model was a dead status) */
-  assert(a.routing.crud.provider === "gemini" && a.routing.crud.model === "gemini-3.6-flash", "crud default wrong");
-  assert(a.routing.generation.provider === "gemini" && a.routing.generation.model === "gemini-3.6-flash", "generation default wrong");
-  assert(a.routing.complex.provider === "gemini", "complex default wrong");
+  ["tutor", "crud", "generation", "complex"].forEach((c) => assert(a.routing[c].provider === "auto" && a.routing[c].model === "", c + " default wrong"));
   assert(a.fallback.crud === null && a.fallback.tutor === null, "fallback must default OFF");
   assert(KOS.ai.setRouting("nope", "gemini", "m") === false, "bad category accepted");
   assert(KOS.ai.setRouting("crud", "openai", "m") === false, "unknown provider accepted");
   assert(KOS.ai.setFallback("crud", { provider: "banana", model: "m" }) === false, "unknown fallback provider accepted");
   assert(KOS.ai.setRouting("crud", "ollama", "qwen3:4b") === true, "valid setRouting refused");
   assert(KOS.ai.config().routing.crud.model === "qwen3:4b", "model not stored");
-  ["gemini", "deepseek", "ollama"].forEach(p => {
+  ["auto", "anthropic", "gemini", "deepseek", "ollama"].forEach(p => {
     const c = KOS.ai.capabilities(p);
     assert(c && typeof c.toolCalling === "boolean" && typeof c.structuredOutput === "boolean"
       && typeof c.streaming === "boolean", "capability flags missing for " + p);

@@ -122,7 +122,7 @@ async function recordUsage(row: {
 
 function toGemini(body: {
   system?: string; messages: NormMessage[]; tools?: NormTool[];
-  structured?: { schema: Record<string, unknown> }; temperature?: number; maxTokens?: number;
+  structured?: { schema: Record<string, unknown> }; temperature?: number; maxTokens?: number; thinking?: string;
 }): Record<string, unknown> {
   const contents = body.messages.map((m) => {
     if (m.role === "tool") {
@@ -158,6 +158,9 @@ function toGemini(body: {
     }];
   }
   const gen: Record<string, unknown> = {};
+  /* gemini-helium thinks at "high" unless told otherwise; the app names a
+     level for every model that takes one (invariant 171) */
+  if (body.thinking) gen.thinkingConfig = { thinkingLevel: body.thinking.toUpperCase() };
   if (typeof body.temperature === "number") gen.temperature = body.temperature;
   /* Gemini 2.5+/3.x think first, and the thinking counts against
      maxOutputTokens: a 2000-token marking reply came back cut off mid-JSON
@@ -443,6 +446,7 @@ function validate(input: Record<string, unknown>): { error?: string; body?: {
         system: typeof input.system === "string" ? input.system.slice(0, MAX_CONTENT_CHARS) : undefined,
         messages, tools, structured,
         temperature: typeof input.temperature === "number" ? Math.max(0, Math.min(2, input.temperature)) : undefined,
+        thinking: ["minimal", "low", "medium", "high"].includes(String(input.thinking)) ? String(input.thinking) : undefined,
         maxTokens: typeof input.maxTokens === "number" ? Math.max(1, Math.min(32768, Math.floor(input.maxTokens))) : undefined,
       },
     },

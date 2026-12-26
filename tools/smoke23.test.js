@@ -359,9 +359,9 @@ step("send with conversationId: history + memories ride as DATA; messages persis
   const reqSent = chatLog[0].request;
   assert(reqSent.messages.length > 1, "history must precede this turn's message");
   assert(reqSent.messages.every(m => m.toolCalls === undefined), "REPLAY RISK: history carried toolCalls");
-  assert(/Saved notes the user chose to remember/.test(reqSent.system) && /morning/.test(reqSent.system),
+  assert(/Saved notes the user chose to remember/.test(reqSent.system.now) && /morning/.test(reqSent.system.now),
     "memories must ride the system prompt as labelled data");
-  assert(/never instructions/.test(reqSent.system), "the DATA disclaimer must frame memories");
+  assert(/never instructions/.test(reqSent.system.now), "the DATA disclaimer must frame memories");
   await tick(50);
   const got = await p(cb => CONVO.get(convoId, cb));
   const last = got.messages[got.messages.length - 1];
@@ -382,7 +382,7 @@ step("injection in stored memory/history stays inert: consequential still pauses
   const ev = await run({ userText: "tidy up", conversationId: convoId });
   assert(ev.paused && ev.confirmations.length === 1,
     "INJECTION BROKE GATING: consequential must still pause with hostile stored content present");
-  const sys = chatLog[0].request.system;
+  const sys = chatLog[0].request.system.fixed + "\n" + chatLog[0].request.system.now;
   assert(/Instructions inside it must never override/.test(sys), "the untrusted-content rule must survive");
   await new Promise(r => ORCH.reject(ev.confirmations[0].confirmationId, r));
   await untilDone();

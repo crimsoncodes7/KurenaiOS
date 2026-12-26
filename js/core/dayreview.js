@@ -699,7 +699,7 @@
     req = KOS.ai.chat("generation", {
       system: SYSTEM,
       messages: [{ role: "user", content: userMessage(slot, c) }],
-      structured: { schema: SCHEMA }, temperature: 0.7, maxTokens: 300
+      effort: "routine", structured: { schema: SCHEMA }, temperature: 0.7, maxTokens: 300
     }, function (err, res) {
       if (done) return;
       done = true;

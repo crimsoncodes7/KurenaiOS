@@ -134,8 +134,10 @@ step("a text-only reply completes with no tools and no audit rows", async () => 
   assert(ev.done && ev.done.status === "complete", "should complete");
   assert(ev.texts[0] === "Hello — ready to help.", "text lost");
   assert(auditRows.length === 0, "no tools → no audit rows");
-  assert(chatLog[0].request.tools.length >= 60, "tool schemas must ride the request");
-  assert(/DATA/.test(chatLog[0].request.system), "the untrusted-content rule must be in the system prompt");
+  const n = chatLog[0].request.tools.length;
+  assert(n >= 5 && n <= KOS.ai.tools.ROUTE_MAX, "a routed handful of tool schemas rides the request: " + n);
+  assert(chatLog[0].request.tools.some((t) => t.name === "app_find_tools"), "with the way to the rest");
+  assert(/DATA/.test(chatLog[0].request.system.fixed), "the untrusted-content rule must be in the system prompt");
 });
 
 step("provider-turn ceiling stops a runaway loop safely", async () => {
@@ -528,7 +530,7 @@ console.log("== roadmap 1.8 ==");
 step("1.8 · the system prompt carries the feature map and the no-closing-disclaimer rule", async () => {
   chatScript = [say("ok")];
   await run({ userText: "hello" });
-  const sys = chatLog[0].request.system;
+  const sys = chatLog[0].request.system.fixed;
   ["pacing_", "assignments_", "notifications_list", "it_units_get", "study_edit_append", "shrine_set_order",
     "collection_add_quote", "stopwatch"].forEach(k => assert(sys.indexOf(k) !== -1, "the feature map misses " + k));
   assert(/F203 and F205/.test(sys), "the map says which IT units do not exist");

@@ -369,7 +369,7 @@
     return KOS.ai.chat("generation", {
       system: SYSTEM,
       messages: [{ role: "user", content: "The " + noun + "'s totals:\n" + JSON.stringify(payload(rep)) }],
-      structured: { schema: SCHEMA },
+      effort: "routine", structured: { schema: SCHEMA },
       temperature: 0.7,
       maxTokens: 700
     }, function (err, res) {

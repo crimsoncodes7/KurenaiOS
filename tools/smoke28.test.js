@@ -77,7 +77,7 @@ KOS.ai.chat = function (category, request, cb) {
     return;
   }
   const snapshot = (request.messages || []).map(m => ({ role: m.role, content: m.content }));
-  chatLog.push({ category, request, messages: snapshot, tools: request.tools, numCtx: request.numCtx, system: request.system });
+  chatLog.push({ category, request, messages: snapshot, tools: request.tools, numCtx: request.numCtx, system: request.system.fixed + "\n" + request.system.now });
   const next = chatScript.shift();
   if (!next) { cb(null, { text: "…", toolCalls: [], provider: "stub", model: "stub" }); return; }
   setTimeout(() => next(request, cb), 0);
@@ -316,13 +316,13 @@ step("a malformed batch fails cleanly — nothing held, nothing saved (no partia
 /* ============ 10 · cloud + Phase C unchanged ============ */
 console.log("== gemini/deepseek + confirmation unchanged ==");
 
-step("Gemini routing still sends the full tool list and no num_ctx (unchanged)", async () => {
+step("Gemini routing sends the routed tools and no num_ctx (171)", async () => {
   KOS.ai.setRouting("complex", "gemini", "gemini-3.8-flash");
   chatScript = [say("hi from gemini")];
   await runCollect({ userText: "hello", category: "complex", conversationKey: "c-gem" });
   await untilIdle();
   assert(chatLog[0].numCtx === undefined, "gemini must not receive num_ctx");
-  assert(chatLog[0].tools.length > 20, "gemini must get the full tool list, got " + chatLog[0].tools.length);
+  assert(chatLog[0].tools.length <= KOS.ai.tools.ROUTE_MAX && chatLog[0].tools.some(t => t.name === "app_find_tools"), "a routed handful, got " + chatLog[0].tools.length);
   KOS.ai.setRouting("complex", "ollama", "qwen3:4b-instruct");
 });
 

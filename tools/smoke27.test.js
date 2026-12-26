@@ -62,7 +62,7 @@ KOS.ai.chat = function (category, request, cb) {
      req.messages (appending the assistant reply) after the call returns, and
      request.messages is that same array by reference */
   const snapshot = (request.messages || []).map(m => ({ role: m.role, content: m.content }));
-  chatLog.push({ category, request, messages: snapshot, tools: request.tools, numCtx: request.numCtx, system: request.system });
+  chatLog.push({ category, request, messages: snapshot, tools: request.tools, numCtx: request.numCtx, system: request.system.fixed + "\n" + request.system.now });
   const next = chatScript.shift();
   if (!next) { cb(null, { text: "…", toolCalls: [], provider: "stub", model: "stub" }); return; }
   setTimeout(() => next(request, cb), 0);
@@ -240,41 +240,20 @@ step("a live pending artifact injects a save hint into the system prompt", async
 /* ============ 8 · cloud providers unchanged ============ */
 console.log("== gemini/deepseek unchanged ==");
 
-step("a Gemini turn sends NO num_ctx and the FULL tool list (not shortlisted)", async () => {
+step("an online turn sends NO num_ctx and a routed handful of tools, well under ai-chat's MAX_TOOLS (171)", async () => {
   KOS.ai.setRouting("complex", "gemini", KOS.ai.DEFAULT_MODEL.gemini);
-  chatScript = [say("ok")];
-  await run({ userText: "hi gemini", category: "complex", conversationKey: "conv-gem" });
-  assert(chatLog[0].numCtx === undefined, "gemini must not receive num_ctx");
-  const allowed = ORCH.allowedToolNames().length;
-  assert(chatLog[0].tools.length === Math.min(allowed, ORCH.LIMITS.cloudTools),
-    "gemini must get every permitted tool up to the cap, got " + chatLog[0].tools.length + " of " + allowed);
-  KOS.ai.setRouting("complex", "ollama", "qwen3:4b-instruct");   // restore
-});
-
-/* "Bad tools list." (12 October 2026): 115 tools against the server's 96
-   failed every online request. The client's cap IS the server's, and a
-   registry past it is ranked and cut, never sent whole. */
-step("the cloud tool cap equals ai-chat's MAX_TOOLS, and a longer list is ranked and cut", async () => {
-  const fnSrc = fs.readFileSync(path.join(ROOT, "supabase/functions/ai-chat/index.ts"), "utf8");
-  const m = /const MAX_TOOLS = (\d+);/.exec(fnSrc);
-  assert(m && Number(m[1]) === ORCH.LIMITS.cloudTools, "client cloudTools (" + ORCH.LIMITS.cloudTools + ") must equal ai-chat MAX_TOOLS (" + (m && m[1]) + ")");
-  const keep = ORCH.LIMITS.cloudTools;
-  ORCH.LIMITS.cloudTools = 20;
   try {
-    KOS.ai.setRouting("complex", "gemini", KOS.ai.DEFAULT_MODEL.gemini);
     chatScript = [say("ok")];
-    await run({ userText: "cut", category: "complex", conversationKey: "conv-cap" });
+    await run({ userText: "hi gemini", category: "complex", conversationKey: "conv-gem" });
+    assert(chatLog[0].numCtx === undefined, "gemini must not receive num_ctx");
     const names = chatLog[0].tools.map(t => t.name);
-    assert(names.length === 20, "a list past the cap must be cut to it, got " + names.length);
-    assert(names[0] === "app_get_context" && names[1] === "search_app", "the universal tools must lead the ranked list");
-    assert(new Set(names).size === names.length, "no tool twice");
+    assert(names.length <= KOS.ai.tools.ROUTE_MAX && new Set(names).size === names.length, "a handful, none twice: " + names.length);
+    const m = /const MAX_TOOLS = (\d+);/.exec(fs.readFileSync(path.join(ROOT, "supabase/functions/ai-chat/index.ts"), "utf8"));
+    assert(m && KOS.ai.tools.ROUTE_MAX <= Number(m[1]), "never more than the server takes");
     chatScript = [say("ok")];
-    await run({ userText: "cut again", category: "complex", conversationKey: "conv-cap2" });
-    assert(JSON.stringify(chatLog[0].tools.map(t => t.name)) === JSON.stringify(names), "the cut must be deterministic");
-  } finally {
-    ORCH.LIMITS.cloudTools = keep;
-    KOS.ai.setRouting("complex", "ollama", "qwen3:4b-instruct");
-  }
+    await run({ userText: "hi gemini", category: "complex", conversationKey: "conv-gem2" });
+    assert(JSON.stringify(chatLog[0].tools.map(t => t.name)) === JSON.stringify(names), "the pick is deterministic");
+  } finally { KOS.ai.setRouting("complex", "ollama", "qwen3:4b-instruct"); }
 });
 
 /* the retired gemini-3.5-flash and the old DeepSeek generation default
@@ -288,12 +267,13 @@ step("retired model ids and untouched old defaults migrate to the current defaul
     KOS.store.state.assistant.routing.crud = { provider: "deepseek", model: "deepseek-reasoner" };
     KOS.store.state.assistant.fallback.complex = { provider: "gemini", model: "gemini-3.5-flash" };
     const view = KOS.ai.routing();
-    assert(view.tutor.model === KOS.ai.DEFAULT_MODEL.gemini, "the read view must show the successor");
+    assert(view.tutor.provider === "auto", "the read view must show the chain");
     const a = KOS.ai.config();
-    assert(a.routing.tutor.provider === "gemini" && a.routing.tutor.model === KOS.ai.DEFAULT_MODEL.gemini, "a retired id must move to its successor");
-    assert(a.routing.generation.provider === "gemini", "the untouched old DeepSeek default must follow the new default");
+    assert(a.routing.tutor.provider === "auto", "a retired default must follow the chain");
+    assert(a.routing.generation.provider === "auto", "the untouched old DeepSeek default must follow the new default");
     assert(a.routing.crud.provider === "deepseek" && a.routing.crud.model === "deepseek-reasoner", "a customised route must be left alone");
-    assert(a.fallback.complex.model === KOS.ai.DEFAULT_MODEL.gemini, "a retired fallback id must move too");
+    assert(a.fallback.complex.model === "gemini-3.6-flash", "a retired fallback id must move too");
+    assert(KOS.ai.setRouting("tutor", "gemini", "gemini-3.6-flash") && KOS.ai.config().routing.tutor.model === "gemini-3.6-flash", "an old default picked on purpose stays");
   } finally {
     KOS.store.state.assistant.routing = keepR;
     KOS.store.state.assistant.fallback = keepF;
@@ -348,8 +328,8 @@ step("a due schedule runs read-only and isolated, keeps its reply and rings the 
   SCH.tick();
   await tick(30); await untilIdle(); await tick(30);
   assert(chatLog.length >= 1, "the schedule sent a request");
-  const offered = (chatLog[0].tools || []).map(t => t.name);
-  assert(offered.length && offered.every(n => KOS.ai.tools.get(n).read), "only reading tools are offered: " + offered.filter(n => !KOS.ai.tools.get(n).read).join(","));
+  const offered = (chatLog[0].tools || []).map(t => t.name), META = KOS.ai.tools.META.map(t => t.name);
+  assert(offered.length && offered.every(n => META.includes(n) || KOS.ai.tools.get(n).read), "only reading tools are offered: " + offered.join(","));
   assert(!offered.includes("app_navigate"), "navigation never runs unattended");
   assert(chatLog[0].messages.length === 1 && chatLog[0].messages[0].content === "Tell me the plan for today", "isolated: no live history seeded");
   assert(/SCHEDULED prompt/.test(chatLog[0].system), "the system prompt says it is scheduled");

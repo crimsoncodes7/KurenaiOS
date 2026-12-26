@@ -586,10 +586,6 @@
   /* ---------------- Ask Kurenai for a critique (31r, invariant 155) ---------------- */
   var EMBLEM = "assets/assistant/logo/whispering-bloom-emblem-production.png";
   function online() { return typeof navigator === "undefined" || navigator.onLine !== false; }
-  function geminiModel() {
-    var r = KOS.ai.config && KOS.ai.config().routing && KOS.ai.config().routing.tutor;
-    return r && r.provider === "gemini" ? r.model : KOS.ai.DEFAULT_MODEL.gemini;
-  }
   function critiqueBtn(wid, o) {
     if (!CR().critiqueOf(wid)) return null;
     var off = !online();
@@ -656,8 +652,9 @@
         if (!json || !json.worked) { send.disabled = false; status.textContent = "Kurenai's reply couldn't be read. Send again?"; return; }
         reply({ worked: String(json.worked).trim(), next: String(json.next || "").trim() });
       };
-      /* a picture needs a provider that reads images (Gemini); text goes by the tutor route */
-      req = rq.image ? (KOS.ai.chatWith("gemini", geminiModel(), request, cb) || true) : (KOS.ai.chat("tutor", request, cb) || true);
+      /* a picture needs a model that reads images; text goes by the tutor route */
+      var pr = KOS.ai.pictureRoute();
+      req = rq.image ? (KOS.ai.chatWith(pr.provider, pr.model, request, cb) || true) : (KOS.ai.chat("tutor", request, cb) || true);
     }
     function reply(r) {
       body.innerHTML = "";

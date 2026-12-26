@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var el = KOS.ui.el, K = KOS.assistant._k;
-  var EMBLEM = K.EMBLEM, titleWords = K.titleWords, toolDisplayName = K.toolDisplayName, tierLabel = K.tierLabel, providerName = K.providerName, workspaceCfg = K.workspaceCfg, saveWorkspace = K.saveWorkspace, conversationKey = K.conversationKey, projectFor = K.projectFor, assignProject = K.assignProject, togglePin = K.togglePin, S = K.S, notify = K.notify, stopAudio = K.stopAudio, playStateCue = K.playStateCue, mascotNode = K.mascotNode, canPersist = K.canPersist, newConversation = K.newConversation, openConversation = K.openConversation, clampText = K.clampText, assistantRichText = K.assistantRichText, buildThreadArea = K.buildThreadArea, ask = K.ask, loadAudit = K.loadAudit;
+  var EMBLEM = K.EMBLEM, titleWords = K.titleWords, toolDisplayName = K.toolDisplayName, tierLabel = K.tierLabel, providerName = K.providerName, routeLabel = K.routeLabel, workspaceCfg = K.workspaceCfg, saveWorkspace = K.saveWorkspace, conversationKey = K.conversationKey, projectFor = K.projectFor, assignProject = K.assignProject, togglePin = K.togglePin, S = K.S, notify = K.notify, stopAudio = K.stopAudio, playStateCue = K.playStateCue, mascotNode = K.mascotNode, canPersist = K.canPersist, newConversation = K.newConversation, openConversation = K.openConversation, clampText = K.clampText, assistantRichText = K.assistantRichText, buildThreadArea = K.buildThreadArea, ask = K.ask, loadAudit = K.loadAudit;
 
   /* ================= the dedicated page (frames 13a, 13c–13f) =========
      A second sidebar beside the page: New chat and search, the six pages
@@ -406,7 +406,7 @@
       foot.appendChild(el("div", { class: "k-asst-model", "data-provider": r.provider }, [
         el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }),
         el("span", { text: providerName(r.provider) + (r.provider === "ollama" ? " · local" : "") }),
-        el("span", { class: "k-asst-model-id", text: r.model ? clampText(r.model, 18) : "no model set" })
+        el("span", { class: "k-asst-model-id", text: r.provider === "auto" ? (KOS.ai.lead() ? clampText(KOS.ai.modelName(KOS.ai.lead()), 18) : "add a key") : r.model ? clampText(r.model, 18) : "no model set" })
       ]));
     });
     if (foot.children.length) nav.appendChild(foot);
@@ -457,7 +457,7 @@
             "aria-pressed": currentPinned ? "true" : "false",
             onclick: function () { togglePin(); KOS.show("assistant", { tab: "chat" }); } }),
           route ? el("span", { class: "k-chip", "data-tone": "muted", title: "Each kind of request is routed to its own model (Settings)",
-            text: providerName(route.provider) + " · auto" }) : null,
+            text: routeLabel(route) }) : null,
           el("button", { class: "k-iconbtn k-iconbtn--sm", type: "button", text: "＋", "aria-label": "New conversation", title: "New conversation", onclick: function () {
             newConversation(); KOS.show("assistant", { tab: "chat" });
           } })
@@ -578,6 +578,77 @@
     render();
   }
 
+  /* the user's own model keys (invariant 171): typed here, kept in this
+     device's kv store, never shown again */
+  var KEYS = [
+    { id: "anthropic", name: "Anthropic", use: "Claude Haiku 5.5, asked first", ph: "Paste the key", at: "platform.claude.com → API keys", href: "https://platform.claude.com/settings/keys" },
+    { id: "gemini", name: "Google AI Studio", use: "Gemini Helium, then 3.5 Flash-Lite", ph: "Paste the key", at: "aistudio.google.com → Get API key", href: "https://aistudio.google.com/apikey" }
+  ];
+  function keysCard(changed) {
+    var box = el("div", { class: "k-asst-keys", "data-ui": "asst.keys" });
+    function row(k, saved) {
+      var msg = el("p", { class: "k-asst-muted", role: "status", "data-ui": "asst.key-status" });
+      function say(t, bad) { msg.textContent = t; msg.setAttribute("data-tone", bad ? "red" : "muted"); }
+      function check() {
+        say("Checking…");
+        KOS.ai.keys.check(k.id, function (r) {
+          say(r.ok ? "The key works." : r.refused ? r.why : (r.why || "It couldn't be checked.") + " The key is kept.", !r.ok);
+        });
+      }
+      var acts;
+      if (saved) {
+        acts = el("div", { class: "k-asst-key-act" }, [
+          el("span", { class: "k-chip", "data-tone": "green", text: "Saved on this device" }),
+          el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "asst.key-check", text: "Check", "aria-label": "Check the " + k.name + " key", onclick: check }),
+          el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "asst.key-remove", text: "Remove", "aria-label": "Remove the " + k.name + " key", onclick: function () {
+            KOS.ai.keys.remove(k.id, function (err) {
+              if (err) { say(err, true); return; }
+              KOS.a11y.announce("The " + k.name + " key was removed from this device.");
+              draw(k.id); changed();
+            });
+          } })
+        ]);
+      } else {
+        var input = el("input", { type: "password", class: "k-input k-asst-mono", "data-ui": "asst.key-input", placeholder: k.ph, autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": k.name + " API key" });
+        var save = el("button", { type: "submit", class: "k-btn k-btn--sm", "data-ui": "asst.key-save", text: "Save", "aria-label": "Save the " + k.name + " key" });
+        acts = el("form", { class: "k-asst-key-act", onsubmit: function (e) {
+          e.preventDefault();
+          var v = input.value;
+          input.value = "";
+          save.disabled = true;
+          KOS.ai.keys.set(k.id, v, function (err) {
+            save.disabled = false;
+            if (err) { say(err, true); input.focus(); return; }
+            KOS.a11y.announce("The " + k.name + " key is saved on this device.");
+            draw(k.id, true); changed();
+          });
+        } }, [input, save]);
+      }
+      var node = el("div", { class: "k-asst-key", "data-ui": "asst.key-row", "data-key": k.id }, [
+        el("div", { class: "k-asst-route-k" }, [el("b", { text: k.name }), el("span", { class: "k-asst-muted", text: k.use })]),
+        acts,
+        saved ? null : el("a", { class: "k-link k-asst-key-at", href: k.href, target: "_blank", rel: "noopener noreferrer", text: k.at }),
+        msg
+      ].filter(Boolean));
+      node._check = check;
+      return node;
+    }
+    function draw(focus, check) {
+      KOS.ai.keys.saved(function (h) {
+        box.innerHTML = "";
+        KEYS.forEach(function (k) { box.appendChild(row(k, h[k.id])); });
+        var at = focus && box.querySelector("[data-key='" + focus + "']");
+        if (at) { var f = at.querySelector("input, button"); if (f) f.focus(); if (check) at._check(); }
+      });
+    }
+    draw();
+    return card("Your model keys", "on this device only", [
+      el("p", { class: "k-asst-muted", text: "A key goes only to its own service. It stays on this device: never in a backup, your cloud copy or a log. Add it again on your other devices." }),
+      box,
+      el("p", { class: "k-asst-muted", text: "Haiku is billed to your Anthropic account, so set a spending limit there. Google may use what you send on its free tier to improve its products, except in the UK, the EEA and Switzerland." })
+    ]);
+  }
+
   function pageSettings(body) {
     var CATS = [
       ["tutor", "Explanations & tutoring"],
@@ -585,7 +656,7 @@
       ["complex", "Multi-step requests"]
     ];
     /* the legend under the table says which is local and which is billed */
-    var PROVIDERS = [["ollama", "Ollama"], ["gemini", "Gemini"], ["deepseek", "DeepSeek"]];
+    var PROVIDERS = [["auto", "Automatic"], ["anthropic", "Claude"], ["gemini", "Gemini"], ["ollama", "Ollama"], ["deepseek", "DeepSeek"]];
     var cfg = KOS.ai.config();
     sectionIntro(body, "Control room", "Settings", "Which model answers each kind of request. Safety tiers and approvals do not change with the provider.");
 
@@ -604,8 +675,8 @@
       health.innerHTML = "";
       health.appendChild(el("p", { class: "k-asst-muted", text: "Checking…" }));
       var out = [];
-      var todo = 3;
-      ["ollama", "gemini", "deepseek"].forEach(function (p) {
+      var todo = 4;
+      ["anthropic", "gemini", "ollama", "deepseek"].forEach(function (p) {
         KOS.ai.health(p, function (e, h) {
           out.push(h || { provider: p, available: false, reason: "no answer" });
           if (--todo === 0) {
@@ -653,10 +724,22 @@
       var modelIn = el("input", { type: "text", class: "k-input", value: route.model || "",
         placeholder: "model id (e.g. " + KOS.ai.DEFAULT_MODEL.gemini + ")", "aria-label": cat[1] + " model id",
         list: "asst-models-" + route.provider });
+      function paintAuto() {
+        var auto = provSel.value === "auto";
+        modelIn.disabled = auto; fbSel.disabled = auto;
+        modelIn.placeholder = auto ? "chosen for you" : "model id (e.g. " + (KOS.ai.DEFAULT_MODEL[provSel.value] || "qwen3:8b") + ")";
+        fbSel.options[0].text = auto ? "Built in" : "No fallback";
+        if (auto) fbSel.value = "";
+      }
       function save() {
         if (!KOS.ai.setRouting(cat[0], provSel.value, modelIn.value)) KOS.ui.toast("That routing isn't valid.", true);
       }
-      provSel.addEventListener("change", save);
+      provSel.addEventListener("change", function () {
+        modelIn.value = KOS.ai.DEFAULT_MODEL[provSel.value] || "";   // the last one's id means nothing here
+        modelIn.setAttribute("list", "asst-models-" + provSel.value);
+        paintAuto();
+        save();
+      });
       /* persist on every keystroke (input), not just blur (change): a typed
          model that never blurs — because the user switches tab or submits —
          would otherwise be discarded when KOS.show destroys this input,
@@ -679,6 +762,7 @@
         KOS.ai.setFallback(cat[0], { provider: v, model: model });
         KOS.ui.toast("Fallback enabled for " + cat[1] + " — switches are always labelled, never silent.");
       });
+      paintAuto();
       grid.appendChild(el("div", { class: "k-asst-route", "data-ui": "asst.route-row", role: "row" }, [
         el("span", { class: "k-asst-route-k", role: "rowheader" }, [el("b", { text: cat[1] }), el("span", { class: "k-asst-id", text: cat[0] + " requests" })]),
         el("span", { role: "cell" }, [provSel]),
@@ -686,14 +770,18 @@
         el("span", { role: "cell" }, [fbSel])
       ]));
     });
+    /* a new key changes what the foot of the sidebar can say */
+    body.appendChild(keysCard(function () {
+      var id = document.querySelector("[data-provider='auto'] > .k-asst-model-id"), m = KOS.ai.lead();
+      if (id) id.textContent = m ? clampText(KOS.ai.modelName(m), 18) : "add a key";
+    }));
     body.appendChild(card("Model control", "routing by task type", [
       grid,
       el("div", { class: "k-asst-legend" }, [
-        el("span", { "data-provider": "ollama" }, [el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }), el("b", { text: "Ollama" }), " local, free"]),
-        el("span", { "data-provider": "gemini" }, [el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }), el("b", { text: "Gemini" }), " online, billable"]),
-        el("span", { "data-provider": "deepseek" }, [el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }), el("b", { text: "DeepSeek" }), " online, billable"])
+        el("span", { "data-provider": "auto" }, [el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }), el("b", { text: "Automatic" }), " " + KOS.ai.CHAIN.map(function (c) { return KOS.ai.modelName(c.model); }).join(", then ")]),
+        el("span", { "data-provider": "ollama" }, [el("span", { class: "k-asst-model-dot", "aria-hidden": "true" }), el("b", { text: "Ollama" }), " local, free"])
       ]),
-      el("p", { class: "k-asst-muted", text: "Online providers use your cloud account and daily cap. API keys live only on the server and are never shown here." }),
+      el("p", { class: "k-asst-muted", text: "Automatic moves on when a model is busy, over its limit or has no key, and the reply says which one answered. Without a Gemini key on this device, Gemini goes through your cloud account and its daily cap." }),
       health
     ], checkBtn));
 
@@ -1160,7 +1248,7 @@
         onclick: function () { if (window.history.length > 1) window.history.back(); else KOS.show("home"); } }),
       el("div", { class: "k-asst-phead-t" }, [
         el("b", { text: tab === "chat" ? (S.conversationTitle || "A fresh thread") : pageName }),
-        route ? el("span", { text: providerName(route.provider) + " · auto" }) : null
+        route ? el("span", { text: routeLabel(route) }) : null
       ].filter(Boolean)),
       el("button", { class: "k-iconbtn", type: "button", text: "＋", "aria-label": "New conversation",
         onclick: function () { newConversation(); KOS.show("assistant", { tab: "chat" }); } }),

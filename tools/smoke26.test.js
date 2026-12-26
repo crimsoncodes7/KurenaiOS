@@ -192,11 +192,11 @@ step("shortlist is ≤12, universal-first, category+view relevant, deterministic
   assert(restricted.length === 1 && restricted[0] === "app_get_context", "shortlist must intersect with allowed names");
 });
 
-step("the orchestrator shortlists ONLY for ollama; cloud providers get the full set", async () => {
+step("the orchestrator shortlists by category for ollama; online models get the routed set (171)", async () => {
   const orchSrc = fs.readFileSync(path.join(ROOT, "js/core/aiorchestrator.js"), "utf8");
   assert(/route\.provider === "ollama"/.test(orchSrc), "shortlisting must be gated on the ollama provider");
   assert(/KOS\.ai\.tools\.shortlist\(/.test(orchSrc), "the orchestrator must call the shortlist");
-  assert(/var toolNames = allowed;/.test(orchSrc), "non-ollama providers must default to the full allowed set");
+  assert(/KOS\.ai\.tools\.route\(/.test(orchSrc), "online models are offered the routed set");
 });
 
 /* ============ 7 · surfaced error body ============ */

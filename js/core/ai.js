@@ -752,6 +752,11 @@
     keys: { saved: function (cb) { readKeys(function () { cb({ anthropic: have.anthropic, gemini: have.gemini }); }); },
       set: setKey, remove: removeKey, check: checkKey },
     online: online,
+    /* the model that would be asked first from here, or null */
+    lead: function () {
+      var l = CHAIN.filter(function (c) { return have[c.provider] || (c.provider === "gemini" && edgeReady()); })[0];
+      return l ? l.model : null;
+    },
     capabilities: function (provider) { return CAPABILITIES[provider] || null; },
     config: cfg,
     routing: routingView,
