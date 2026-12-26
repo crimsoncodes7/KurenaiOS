@@ -507,10 +507,6 @@
     "compsci:4.3.6.1 · \"true or false dijkstra s algorithm can be used to …\"": 1,
     "compsci:4.4.2.4 · \"bnf can describe languages that regular expression…\"": 1
   },
-  "leaningStems": {
-    "compsci:4.3.1.1 · \"dfs from a in the same graph visits\"": 1,
-    "compsci:4.3.2.1 · \"post order of the same tree\"": 1,
-    "compsci:4.3.2.1 · \"pre order of the same tree\"": 1
-  },
+  "leaningStems": {},
   "drawnMarkdown": {}
 }
