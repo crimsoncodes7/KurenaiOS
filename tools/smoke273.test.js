@@ -134,7 +134,8 @@ step("A · the whitelist, both ways", async () => {
   await a.full();
   const sent = JSON.stringify(sv.state) + JSON.stringify([...sv.files.values()]);
   assert(!/SECRET|token/i.test(JSON.stringify(sv.state.state_json.visuals || {})) && !/SECRET/.test(sent), "no token is sent");
-  /* the way down: a document that names them */
+  /* the way down: a document that names them, and a picture that is here but is another key's */
+  await wait(a.K.profilePics.writeVerified("avatar", img(9), { fileId: "profile-avatar-abc" }));
   sv.state.state_json.visuals = { "anilist.token": { updatedAt: 9e15, url: "https://x/a.jpg" }, "vndb.token": { updatedAt: 9e15, off: true }, "cloudsync.meta.u1": { updatedAt: 9e15, off: true },
     "hero.season.WINTER": { updatedAt: 9e15, file: "profile-avatar-abc" }, "hero.season.SPRING": { updatedAt: 9e15, url: "javascript:alert(1)" },
     "hero.season.FALL": { updatedAt: "soon", url: "https://x/a.jpg" }, "art.own.home": { updatedAt: 9e15, file: "profile-visual-hero-anime-abc" } };
