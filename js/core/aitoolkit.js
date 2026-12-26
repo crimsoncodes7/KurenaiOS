@@ -81,7 +81,7 @@
     return v;
   }
 
-  /* ================= one or many (171c) =================
+  /* ================= one or many (171a) =================
      A tool's run() is written for ONE record; two marks on its spec let one
      call carry a list:
        each: true — offered as {items: [{…its arguments…}]};

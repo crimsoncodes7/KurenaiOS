@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 260 / 260 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–280) — `npm test`;
+- Required smoke gate: 262 / 262 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–282) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -84,7 +84,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb katex@0.16.11   # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..271}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..282}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -427,8 +427,9 @@ domain file AND its line here, in the same commit.
 - **69** Visual hit areas are at least 32px (44px on coarse pointers) without overlapping invisible targets; round controls stay circular; smoke230 ratchets it on touch.
 - **70** Stacking uses the shared `--z-*` tokens, accounting for ancestor stacking contexts; a plain −3 to 4 orders things inside one component only.
 - **71** `KOS.search.run()` is a pure read across user data and never searches credentials, provider logs, sessions or Assistant audits.
-- **71a** Assistant tools cover every domain but never read credentials or audit logs; topic-material edits wait for an approval card.
+- **71a** Assistant tools read, add, change and delete in every domain but never read credentials or audit logs; topic-material edits wait for an approval card.
 - **171** The Assistant asks one chain of models with the user's own keys, sends a routed handful of tools, streams its words and names the model that answered; a key never leaves the device except to its own service.
+- **171a** One tool call can carry many records with one Undo, a write returns the record as saved, and a bulk delete is one approval card naming everything it takes.
 - **71b** A scheduled Assistant message runs read-only and isolated, once per day, with the day claimed after a pull and before the model call.
 *The redraw policy, the view lifecycle and sessions in progress*
 - **164** Background changes reach a page only through `KOS.rerender` naming what moved, and each view declares the state keys it reads.

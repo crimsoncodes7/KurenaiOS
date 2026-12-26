@@ -5,12 +5,14 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 260 / 260 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–280; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 262 / 262 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–282; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
 
 266 is Japanese on first use (invariant 168, `content-ja`): one account with work in both stages booted eager and lazy agrees on the spine, evidence, locks, stats, due queue, plan, timeline, badges and goals before the bundle is in, with nothing read early; the real units take their stand-ins' places; every page opened cold shows the eager words; the Assistant's `ja_lesson` waits for the bundle.
+282 is the Assistant's tools (invariant 171a): every write returns every field it was given, one or many in a call with one Undo, part failures, deletes by ids or a filter (the whole plan in one call, put back exactly), the approval card naming what goes and cancelled when it changed, and one session for a bulk change to the Collection.
+281 is equal pay on two devices (invariant 33e): the same amount of XP or gold earned on each is two amounts, a missed day costs its HP once, and one deed done on both is paid once, for two and three devices and for tabs.
 280 is the Assistant from the box to the reply (invariant 171): what each request is offered and how hard the model thinks, the found tool through every gate, the same bytes at every step, words on screen as they arrive, Stop, the model line, and the keys in Settings.
 
 279 is the model chain and the user's own keys (invariant 171), all services played by fakes: each request's address, headers and body, streams cut into single bytes, every way a model can fail and who answers next, Stop, one model's work handed to another, and the keys in no state, backup, checkpoint, error or page.

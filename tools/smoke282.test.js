@@ -1,6 +1,6 @@
 /* Kurenai OS — smoke282.test.js
    The Assistant's tools: everything in every area, one or many in a call,
-   and what was saved said back (invariants 71a, 171c; core.md 5).
+   and what was saved said back (invariants 71a, 171a; core.md 5).
 
    Run:  node tools/smoke282.test.js
 

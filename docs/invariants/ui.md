@@ -378,7 +378,8 @@ Read this file before editing or testing anything in its domain.
     question that asked for no change ends where the answer ends: a closing
     "I have not made any modifications…" line is stripped
     (`stripNoChangeTail`); when a change WAS asked for, that truth stays.
-    A request is offered a routed handful of tools (171), never all of them,
+    Every area can be read, added to, changed and deleted from, one or many in a
+    call (171a). A request is offered a routed handful of tools (171), never all of them,
     and always the way to the rest; a tool reached that way passes every gate
     here as if it had been called itself. A retired model id
     (`RETIRED_MODELS` in `ai.js`) moves to its successor on read. A
@@ -425,6 +426,25 @@ Read this file before editing or testing anything in its domain.
     key a signed-in device uses `ai-chat` and its daily cap. The closed-app
     runner is only ever given a model the server can call (`serverRoute`).
     No test speaks to a real service.
+171a. ONE CALL FOR MANY, AND A WRITE SAYS WHAT IT SAVED (`js/core/aitoolkit.js`,
+    smoke282).
+    A tool is written for ONE record; marks on its spec offer it for many:
+    `each` as `items`, `ids` as a list for the same change. The single form is
+    still read. A list is at most 100, is checked whole before any of it runs,
+    and runs in order; what fails is named in `failed` beside what was saved, and
+    if nothing was saved it is an error. One Undo takes back all of it.
+    A WRITE RETURNS THE RECORD AS SAVED, every field it was given, by the same
+    words the area's list uses, so a model never has to look again or doubt.
+    A DELETE is made by `remover()`: by ids, or by the filter the area's list
+    takes (a week, a subject, done, words, `all`), never both and never
+    neither. Asking for nothing deletes nothing. It is consequential: ONE
+    approval card, which names every record it would take (up to 200) and is
+    cancelled if they changed since. It is put back exactly where the domain can
+    do that, and offers no Undo where it can't. A target that isn't there, or
+    arguments that could never run, are answered at once, with no card.
+    EVERY AREA CAN BE read, added to, changed and deleted from. What the
+    Assistant leaves alone: credentials, audit logs, shipped content, what
+    AniList holds, paid history, and themes and purchases.
 71b. A scheduled message (`state.assistant.schedules`, synced; cloudmerge
     keys it on its random string `id`) is sent at its time while the app is
     open, or on the first open later THAT day — a day never opened is

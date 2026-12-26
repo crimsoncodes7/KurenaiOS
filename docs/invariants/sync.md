@@ -23,7 +23,7 @@ Read this file before editing or testing anything in its domain.
     device and the cloud agreed on (`cloudsync.base.<uid>` kv): records merge
     by id (additions from both sides survive, a deletion on either side wins,
     a record edited on both keeps the later `updatedAt` field by field), gold,
-    XP and HP are additive against the base, owned cosmetics union, keyed maps
+    XP and HP merge piece by piece (33e), owned cosmetics union, keyed maps
     merge per key (Mind's writing and its answers whole, invariant 137; a
     picture pick, `visuals`, whole by its later `updatedAt`, a tie the same on
     every device, invariant 30a).

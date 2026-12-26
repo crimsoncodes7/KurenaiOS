@@ -62,8 +62,10 @@ record of what was asked for and decided. **What is left:**
    **The Assistant's overhaul** (26 December 2026, `kos-assistant-1`,
    invariant 171): done. Claude Haiku 5.5
    with two Gemini models behind it on the user's own keys, a routed handful of
-   tools, caching, streaming, and the model named under each reply. Still to
-   do: a first try with real keys, which only the user can type in.
+   tools, caching, streaming, and the model named under each reply. Tried by the
+   user with real keys the same day. After it, on `feat/sync-and-tools`: every
+   area can be read, added to, changed and deleted from, one or many in a call
+   (invariant 171a).
 3. **The backlog:** 5.19's remainder, 5.20 and 5.23. (The old sync bug that lost one
    of two equal amounts of XP or gold is fixed on `feat/sync-and-tools`,
    invariant 33e.)

@@ -122,7 +122,7 @@ step("schemas are real JSON Schemas with additionalProperties:false", async () =
     assert(s.name && s.description && s.parameters.type === "object", "schema shell wrong");
     assert(s.parameters.additionalProperties === false, "additionalProperties must be false");
   });
-  /* one call may add many (171c): the fields sit inside items */
+  /* one call may add many (171a): the fields sit inside items */
   const add = schemas[0].parameters.properties.items.items;
   assert(add.required.includes("subject") && add.required.includes("q"), "required list wrong");
   assert(add.properties.subject.enum.includes("personal"), "subject enum lost");

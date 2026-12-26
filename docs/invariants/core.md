@@ -166,7 +166,10 @@ Read this file before editing or testing anything in its domain.
    it has earned so far, live); while it is on screen the mini-player
    hides (`data-fx-page` on the root) and it returns on leaving.
 5. One deliberate bulk/sync action produces at most one session. Autonomous
-   multi-provider sync batches rewards; XML import does not reward.
+   multi-provider sync batches rewards; XML import does not reward. A bulk
+   change by the Assistant (`collection_update_entry` on many titles) is one
+   `bulk-update` entry (`KOS.media.logActivityBatch`, smoke282); its Undo pays
+   nothing and takes nothing.
 5a. Money (`KOS.money`, roadmap 5.4) and the Budget Planner are logistics:
    zero Governor traffic and zero provider/network traffic. Purchase handoff
    is exact, local and cannot downgrade Collection data. Decision B: the small
