@@ -53,6 +53,12 @@ record of what was asked for and decided. **What is left:**
    All other study space content is in "Further backlog", below. **At the end of
    January 2027** the user gives feedback on the spaces after a month of using
    them (changes, features, pacing).
+   **Smaller improvements** (26 December 2026, `kos-ask-1`): done. The Assistant's
+   tools split by area, *What counted* on a goal, picture picks and a Focus
+   session that move between devices, Scan pages finding the corners, *Needs a
+   look* in Connections, and the Portfolio at full size. In the same release:
+   **Ask Claude or Gemini** (invariant 170), the hand-off on goals, exams, the
+   week, assignments, topics, reports and a Creatives critique.
 3. **The backlog:** 5.19's remainder, 5.20 and 5.23.
 4. **Next piece of infrastructure: the state document from `localStorage` to
    IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until

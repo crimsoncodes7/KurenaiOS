@@ -10,6 +10,17 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-ask-1"], d: "2026-12-26", t: "Ask Claude or Gemini for a plan, and six smaller things", p: [
+    "Your goals, exams, week, assignments, topics and reports have an Ask Claude or Gemini button. It copies what matters, such as your hours, plan and marks, for you to paste into a model you choose.",
+    "Paste its reply back and it becomes a list of changes. Tick the ones you want; you can undo them for a week.",
+    "You see what goes in and can leave any part out. Money and your Journal are never in it, and the app sends nothing itself.",
+    "In Creatives, a critique can go to a model you choose as well as to Kurenai.",
+    "A goal's page has What counted: every session, card or title behind its figure, for this week or an earlier one.",
+    "A Focus session can move to another device and carry on there.",
+    "The pictures you pick for the Collection, the seasons and your pages now follow you between devices.",
+    "Scan pages finds the corners of the page by itself.",
+    "Settings shows any change Google or Todoist refused, with Try again.",
+    "A Portfolio piece opens at full size, and you can share one at a time."], open: ["Open Goals", "goals"] },
   { v: ["kos-spaces-1"], d: "2026-12-26", t: "Three creative spaces, and Japanese's first stage complete", p: [
     "Creatives is now three spaces: Art, Graphic design and Writing. Each has its own desk, colour, days, Practice Log and Portfolio, and you switch between them at the top of the page.",
     "Art has a Sketchbook. Draw anything, with or without a reference or a timer, and save it to your Practice Log when you like it.",
