@@ -24,6 +24,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import crypto from "crypto";
+import { csTemp, drop, sweepCs } from "./lib/cstmp.mjs";
 
 const require = createRequire(import.meta.url);
 const { loadCode, programs, runnerOf } = require("./lib/code-content.js");
@@ -36,8 +37,9 @@ const list = programs(K, content).map((p) => Object.assign(p, { runner: runnerOf
 if (!list.length) { console.error("cs_diff: no program matches --only " + (only || []).join(",")); process.exit(2); }
 const wasm = list.some((p) => p.runner === "wasm") ? await loadWasm() : null;
 if (list.some((p) => p.runner === "wasm") && !wasm) { console.error("cs_diff: units 7+ need the full runtime — run tools/build_cs_wasm.sh"); process.exit(2); }
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-csdiff-"));
-process.on("exit", () => fs.rmSync(dir, { recursive: true, force: true }));
+sweepCs();
+const dir = csTemp("csdiff");
+process.on("exit", () => drop(dir));
 const cacheFile = path.join(os.tmpdir(), "kos-csdiff-cache.json");
 const cache = !process.argv.includes("--no-cache") && fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, "utf8")) : {};
 const norm = (s) => String(s || "").split("\n").filter((l) => !/\.cs\(\d+,\d+\): warning /.test(l) && !/\.csproj : warning NU\d+/.test(l) && !/: warning MSB3026: /.test(l)).join("\n").replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");

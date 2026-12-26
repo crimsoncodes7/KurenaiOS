@@ -47,6 +47,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs
 import { cpus, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { sweepCs } from "./lib/cstmp.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..");
@@ -102,6 +103,7 @@ const label = (s) => s.replace(/\.test\.js$/, "");
 /* one temp folder for the run, one inside it for each suite. The names are
    short: Chrome puts a socket under TMPDIR, and its path may be 104 letters. */
 const TMP = mkdtempSync(path.join(tmpdir(), "kg-"));
+{ const old = sweepCs(); if (old.length) console.log("cleared " + old.length + " folder(s) an earlier C# check left behind"); }
 const live = new Set(), litter = new Set();
 let runs = 0;
 function stopGroup(child) { try { process.kill(-child.pid, "SIGKILL"); } catch (e) { /* the group is empty */ } }

@@ -13,8 +13,8 @@
 import { createRequire } from "module";
 import { spawn } from "child_process";
 import fs from "fs";
-import os from "os";
 import path from "path";
+import { csTemp, drop, sweepCs } from "./lib/cstmp.mjs";
 const require = createRequire(import.meta.url);
 const { loadCode } = require("./lib/code-content.js");
 const { loadWasm } = require("./lib/cs-wasm-node.js");
@@ -42,8 +42,9 @@ const P = {
   ObjectDisposedException: 'var w = new StreamWriter(new MemoryStream());\nw.Dispose();\nw.WriteLine("late");\nw.Flush();\n',
   OperationCanceledException: 'var stop = new CancellationTokenSource();\nstop.Cancel();\nstop.Token.ThrowIfCancellationRequested();\n'
 };
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-cserr-"));
-process.on("exit", () => fs.rmSync(dir, { recursive: true, force: true }));
+sweepCs();
+const dir = csTemp("cserr");
+process.on("exit", () => drop(dir));
 const net = (id, src) => new Promise((resolve) => {
   const d = path.join(dir, id); fs.mkdirSync(d);
   fs.writeFileSync(path.join(d, "p.cs"), src);

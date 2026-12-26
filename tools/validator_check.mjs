@@ -60,6 +60,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
+import { csTemp, drop, sweepCs } from "./lib/cstmp.mjs";
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -71,8 +72,20 @@ window.KOS.code = { project: (id) => K.PROJECTS[id] || null };
 window.KOS.codeProject._setValidator(fs.readFileSync(path.join(ROOT, "assets/code/validator/validate.cs"), "utf8"));
 
 let files = await window.KOS.codeProject.files("rp-bridge-hello");
+/* one project on the disk at a time: a new one deletes the last, unless a check
+   in it failed. A kept folder goes when the next C# tool or npm test starts. */
+sweepCs();
+let bad = 0, now = null;
+function done(failed) {
+  if (!now) return;
+  if (failed || bad > now.bad) console.log("  kept to read until the next run: " + now.dir);
+  else { drop(now.dir); drop(now.dir + "-clone"); }
+  now = null;
+}
+process.on("exit", (code) => done(code !== 0 && !bad));
 function fresh() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-validator-"));
+  done();
+  const dir = csTemp("validator"); now = { dir, bad };
   for (const [p, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.writeFileSync(path.join(dir, p), t); }
   return dir;
 }
@@ -87,7 +100,6 @@ function validate(dir) {
   return { exit: r.status, out: r.stdout, text, rep: JSON.parse(text) };
 }
 const ms = (rep) => rep.milestones.filter((m) => m.ok).map((m) => m.id).join(",");
-let bad = 0;
 const expect = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) bad++; };
 
 let d = fresh(), v = validate(d);

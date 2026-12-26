@@ -103,6 +103,7 @@ node tools/py_diff.mjs PY PA PB        # Code's Python against python3 3.14 (doc
 tools/build_cs_wasm.sh                 # Code's full C# runtime (units 7+), once per change to tools/cs-wasm
 node tools/cs_wasm_check.mjs           # that runtime against native .NET
 node tools/validator_check.mjs         # the Rider validator end to end (needs NuGet and git)
+                                       # (the C# tools delete their build folders, and npm test clears any left: tools/lib/cstmp.mjs)
 node tools/gen_code_projects.mjs       # after editing a Rider project's scaffold in tools/code-projects/
 node tools/gen_lazy_index.mjs          # js/data/lazy-index.js, after changing any file inside a <template data-lazy> block (--check)
 node tools/gen_help_shots.mjs           # the guide's 36 pictures from the Sample account, after a page or its marks change (~15 s; ids to take a few; --check)

@@ -11,8 +11,8 @@
 import { createRequire } from "module";
 import { spawnSync } from "child_process";
 import fs from "fs";
-import os from "os";
 import path from "path";
+import { csTemp, drop, sweepCs } from "./lib/cstmp.mjs";
 const require = createRequire(import.meta.url);
 const { loadWasm } = require("./lib/cs-wasm-node.js");
 
@@ -46,12 +46,13 @@ const P = [
 ];
 
 function dotnet(src, stdin) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kos-wasmchk-"));
+  const dir = csTemp("wasmchk");
   const lines = src.split("\n"), usings = [];
   while (lines.length && /^\s*using\s+[\w.]+\s*;\s*$/.test(lines[0])) usings.push(lines.shift());
   const f = path.join(dir, "p.cs");
   fs.writeFileSync(f, "#:property Nullable=enable\n#:property InvariantGlobalization=false\n#:property JsonSerializerIsReflectionEnabledByDefault=true\n" + usings.join("\n") + (usings.length ? "\n" : "") + "System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo(\"en-GB\");\n" + lines.join("\n") + "\n");
   const r = spawnSync("dotnet", ["run", f], { input: stdin || "", encoding: "utf8", cwd: dir, timeout: 120000 });
+  drop(dir);
   const out = (r.stdout || "").split("\n").filter((l) => !/\.cs\(\d+,\d+\): warning /.test(l) && !/\.csproj : warning NU\d+/.test(l)).join("\n");
   const all = out + (r.stderr || "");
   const ce = /error (CS\d{4})/.exec(all), ex = /Unhandled exception\. System\.([\w.]+)/.exec(all);
@@ -59,6 +60,7 @@ function dotnet(src, stdin) {
 }
 const norm = (s) => String(s || "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
 
+sweepCs();
 const wasm = await loadWasm();
 if (!wasm) { console.error("cs_wasm_check: no runtime built — run tools/build_cs_wasm.sh"); process.exit(2); }
 console.log(`runtime ${wasm.id}: started in ${wasm.bootMs} ms, first compile ${wasm.warmMs} ms`);

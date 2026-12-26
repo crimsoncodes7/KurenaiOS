@@ -35,6 +35,8 @@
      L3 · D4C. The Revision Planner, re-architected: its real report passes
          its five milestones and pays once, under Module D4 · D4C; the
          scaffold ships the lump and two empty projects, not the answer.
+     M · THE TOOLS' FOLDERS. tools/lib/cstmp.mjs clears what a C# check left
+         in the temporary folder, and never a running check's or another's.
      E · UNIT 10. The Lending Library's real report (validator 1.1.0: own
          tests, planted bugs, warnings, source checks) passes all six
          milestones and pays once; a Bridge report from validator 1.0.0 is
@@ -330,6 +332,24 @@ step("L5 · D6B: Publish a NuGet package, under Module D6", async (app) => {
   K.show("code", { page: "project", id }); await app.settle();
   assert(/Module D6 · D6B/.test(app.document.querySelector("#main").textContent), "the hub names Module D6 · D6B");
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
+step("M · the C# tools' folders: leftovers go, and nothing else", async () => {
+  const fs = require("fs"), path = require("path"), root = fs.mkdtempSync(path.join(require("os").tmpdir(), "swp-"));
+  const { sweepCs } = await import("./lib/cstmp.mjs"), hex = "0123456789abcdef".repeat(2), dead = 99999999;
+  const day = new Date(Date.now() - 864e5), put = (n, old, inside) => { const d = path.join(root, n); fs.mkdirSync(path.join(d, inside || "src"), { recursive: true }); if (old) fs.utimesSync(d, day, day); };
+  /* go: a run that has ended; an older tool's, a test's and Stryker's once they are old */
+  const go = ["kos-validator-" + dead + "-AbC123", "kos-validator-" + dead + "-AbC123-clone", "kos-csdiff-" + dead + "-x1y2z3"], aged = ["kos-validator-AbC123", "kos-" + hex, "ab12cd34.xyz"];
+  go.forEach((n) => put(n)); aged.forEach((n) => put(n, true, n === "ab12cd34.xyz" ? ".vstest" : ""));
+  /* stay: a run still going, however old; the same names while new; anyone else's folder */
+  const stay = ["kos-validator-" + process.pid + "-AbC123", "kos-smoke-abc123", "kos-notes", "com.apple.x", "ef56ab78.xyz"];
+  stay.forEach((n) => put(n, true)); put("kos-validator-ZyX987"); put("kos-" + "f".repeat(32));
+  fs.writeFileSync(path.join(root, "kos-csdiff-cache.json"), "{}");
+  try {
+    const is = (a, b, m) => { if (a !== b) throw new Error(m + ": " + a + " — not " + b); };
+    is(sweepCs(root).sort().join(), go.concat(aged).sort().join(), "deleted");
+    is(fs.readdirSync(root).sort().join(), stay.concat("kos-validator-ZyX987", "kos-" + "f".repeat(32), "kos-csdiff-cache.json").sort().join(), "kept");
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
 (async () => {

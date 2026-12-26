@@ -41,3 +41,4 @@
 - [Check design changes on iPad](check-design-changes-on-ipad.md) — rule 2026-12-10: view every layout change at iPad sizes before shipping; ink bar one row; nothing clipped off a page
 - [Python path](python-path.md) — PY/PB/PA + T3 + D1 RELEASED 2026-12-22 (kos-code-25)
 - [Study space scope, holiday 2026](study-space-scope-holiday-2026.md) — only Japanese F3–F6, Art A4–A5 and the rest of Code's bank; NEVER list the further backlog unless the user brings it up; feedback on 31 Jan 2027
+- [Clear C# caches](clear-csharp-caches.md) — delete C# test leftovers whenever they build up; tools/lib/cstmp.mjs does it; ask before touching ~/.nuget
