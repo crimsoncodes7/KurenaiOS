@@ -545,7 +545,7 @@ Read this file before editing or testing anything in its domain.
     a lazy boot builds exactly the eager boot's content (CC-29; smoke142 M
     compares every key with lazy-index's eager counts). PAGE MODULES ride bundles too
     (W8, AP-01 stage 2): `exams-pages`, and `page-money`, `page-governor`,
-    `page-code`, `page-mind`, `page-ja`, `page-help`, `page-shrine`,
+    `page-code`, `page-mind`, `page-ja`, `page-help`, `outside` (Ask Claude or Gemini, 170), `page-shrine`,
     `page-reports`, `page-sync`, `page-data` (Backup & Restore) and `page-creatives` (Creatives' desk,
     pages, Writing Desk, Drills, References, Sketch and topic page; the nav's
     list of its pages stays at boot in `js/data/creatives.js`, `KOS.crOpenWork`

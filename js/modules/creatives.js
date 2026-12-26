@@ -636,7 +636,9 @@
       var status = el("p", { class: "k-muted", "aria-live": "polite" });
       body.appendChild(status);
       var send = btn("Send", "k-btn--primary", function () { go(send, status); }, "cr.critique-send");
-      setFoot([cancel, send]);
+      /* the same request, copied out by hand to a model you choose (170) */
+      var out = KOS.crCritiqueOut ? btn("Ask Claude or Gemini", "", function () { close(); KOS.crCritiqueOut.open(wid); }, "cr.critique-out") : null;
+      setFoot([cancel, out, send]);
       cancel.focus();
     }
     function go(send, status) {

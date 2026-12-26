@@ -13,7 +13,7 @@
   function uid(wid) { return "c-" + wid; }
 
   function build(rq, wid, words) {
-    return ["<instructions>", rq.system, "Write to the learner in plain British English. Never rewrite, redraw or finish the piece.",
+    return ["<instructions>", "You are a kind critic for a complete beginner learning a creative skill for fun. You critique; you never rewrite, redraw, finish or produce any part of the piece. Write to the learner in plain British English.",
       rq.image ? "The learner's picture is attached to this message. If you cannot see one, say so and stop." : null,
       "First say it in words. Then give ONE fenced ```json block exactly as in <answer_format>, with nothing after it.", "</instructions>",
       words ? "<in_their_words>" + esc(words) + "</in_their_words>" : null,

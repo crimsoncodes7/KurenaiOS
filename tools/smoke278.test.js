@@ -254,6 +254,24 @@ step("G · a refused clipboard shows the text", async () => {
   assert(!Object.keys(O.copies()).some((k) => O.copies()[k].kind === "goals"), "and does not wait for an answer");
   q("ui.dialog-close", d).click(); await wait();
 });
+step("G · a Creatives critique goes out by the same dialog, under its own rules", async () => {
+  const CR = K.creatives, X = K.crCritiqueOut, w = await new Promise((r) => CR.addWork({ lesson: "W1.1", study: "a", kind: "text", title: "SECRETTITLE", words: 4, name: "text" }, { text: "The <kettle> hisses." }, (id) => r(id)));
+  await wait(); assert(w, "a piece is kept");
+  X.open(w); for (let i = 0; i < 60 && !q("out.critique"); i++) await app.settle();
+  const d = q("out.critique"); assert(d, "opens"); q("out.preview-toggle", d).click();
+  const t = q("out.preview", d).textContent;
+  assert(t.includes("The &lt;kettle&gt; hisses.") && t.includes(CR.lesson("W1.1").check.skill) && !t.includes("SECRETTITLE") && !/Kurenai/.test(t), "the piece and the one skill, never its title");
+  assert(/"kos": "critique\/1"/.test(t) && !/Return \{/.test(t), "one format asked for");
+  const good = { kos: "critique/1", pack: "c-" + w, model: "M", worked: "Each sentence does one thing.", next: "Cut one adjective." }, rep = (o) => "```json\n" + JSON.stringify(Object.assign({}, good, o)) + "\n```";
+  assert(!X.parse(rep({ pack: "c-other" }), w, "W1.1").ok, "another piece's");
+  assert(!X.parse(rep({ worked: "" }), w, "W1.1").ok, "an empty one");
+  assert(!X.parse(rep({ worked: "Better than most professional writers." }), w, "W1.1").ok, "one that compares with professionals is refused");
+  q("out.next", d).click(); type(q("out.paste", d), rep({}));
+  assert(!CR.work(w).critique, "kept only when pressed"); const xp = S.governor.xp;
+  q("out.apply", d).click(); await wait();
+  eq(CR.work(w).critique.worked, good.worked, "kept with the rep"); eq(CR.tip("W1.1", "a").text, good.next, "its tip pinned"); eq(S.governor.xp, xp, "nothing paid");
+  q("out.done", d).click(); await wait();
+});
 step("H · the buttons are where the work is, and one opens its pack", async () => {
   const has = async (view, arg, kind) => { K.show(view, arg); await wait(10); assert(qa("out.ask", D.querySelector("#main")).some((b) => b.getAttribute("data-kind") === kind), view + " offers " + kind); };
   await has("goals", "all", "goals"); await has("goals", { id: ids.goal }, "goal"); await has("pacing", undefined, "week");
