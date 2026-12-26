@@ -215,4 +215,18 @@ Read this file before editing or testing anything in its domain.
     empty). Getting files in: Add, drop on a topic, an assignment, an
     assessment or Files, paste, Scan pages (the device's camera, four
     corner handles, a projective warp, one PDF; no library), Share to
-    KurenaiOS (the Web Share Target) and the folder import.
+    KurenaiOS (the Web Share Target) and the folder import. SCAN PAGES
+    FINDS THE CORNERS: `KOS.fileScan.detect(photo)` → `{corners: [TL, TR,
+    BR, BL], score}` in the photo's own pixels, or null, worked out on the
+    device with no network, one photo at a time with a pause between. A
+    found page only places the four handles ("Corners found. Check them,
+    then Straighten."); nothing is straightened until you press Straighten,
+    and "Find the corners" runs it again after you moved them. UNSURE IS
+    NULL — a page under a fifth of the photo, a doubtful side, a page cut
+    by two edges of the photo — and then the handles start on the inset
+    frame with the drag hint, or stay where you put them. It reads
+    whiteness (the least of red, green and blue) with the print closed
+    over, so ruled lines, text and a table are never the page. A photo
+    that cannot be read is named and the others still come in. A change to
+    it is measured on photos with known corners (`tools/lib/scan-photos.js`,
+    smoke275).

@@ -429,6 +429,7 @@
         active = Math.max(0, Math.min(shots.length - 1, i));
         var s = shots[active];
         paintHint();
+        [].forEach.call(strip.querySelectorAll("button"), function (b, n) { b.setAttribute("aria-current", String(n === active)); });
         stage.innerHTML = "";
         if (!s) { stage.appendChild(el("p", { class: "k-muted k-scan-empty", text: "Take a photo of a page, or choose photos you already have." })); return; }
         var frame = el("div", { class: "k-scan-frame" });

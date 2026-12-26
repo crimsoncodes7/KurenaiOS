@@ -152,6 +152,7 @@ step("E · the dialog starts on the found page; the user straightens", async () 
   near(page2, "the first of the new ones is open"); eq(hint(), FOUND, "found");
   const go = (i) => q("scan.pages").children[i].querySelector("button").click();
   go(2); inset(bare, "no page: the inset frame"); eq(hint(), DRAG, "and the drag hint");
+  eq(Array.from(q("scan.pages").querySelectorAll("button")).map((b) => b.getAttribute("aria-current")), ["false", "false", "true", "false"], "the strip marks the page you opened");
   go(3); near(page1, "each photo has its own"); eq(hint(), FOUND, "and its own hint");
 });
 

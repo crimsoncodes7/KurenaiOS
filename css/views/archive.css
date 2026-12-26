@@ -421,6 +421,7 @@ button.k-files-way:hover { background: var(--s2); }
 @media (max-width: 700px) {
 .k-scan-body { grid-template-columns: minmax(0, 1fr); }
 .k-scan-strip { flex-direction: row; max-block-size: none; overflow-x: auto; }
+.k-scan .k-dialog-foot > .k-btn--primary { flex: 1 0 auto; }
 }
 /* the report's summary and file/scan controls on touch (invariant 69) */
 @media (pointer: coarse) {
