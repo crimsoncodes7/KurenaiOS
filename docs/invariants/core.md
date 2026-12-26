@@ -330,6 +330,24 @@ Read this file before editing or testing anything in its domain.
    words' payload gets their totals and counts only, never a payee,
    category or goal title (invariant 102b). The Reports pages draw them as
    the Money and Goals cards with "What Kurenai sees" (27o).
+   WHAT COUNTED. A goal's page lists the records behind its figure, newest
+   first, each opening its source: `KOS.goals.counted(id, cb, period?)`, a
+   pure read over exactly the days `compute()` measures (the current
+   period, a past one by its outcome's key, a part first one from the
+   goal's start). A type whose figure is a sum declares ONE `pick` (the
+   records and each one's share) and a `row`; `register()` builds both its
+   `measure` and its `list` from them, so the two cannot drift. Any other
+   type gives `list` beside its `measure`, with `adds` when its rows still
+   sum to the figure. Every `adds` type's rows add up to its figure
+   (smoke272, by a case for each); one measured from a baseline says so,
+   and one no record makes (a level, the gold held, an exam's recall) gives
+   one honest line instead of rows. When a past period's records have
+   changed since it was judged, the saved outcome stands and the page says
+   both figures. Money rows, the total and the history's figures use the
+   masked amount (Hide amounts). No private text is ever in a row: Journal
+   entries never appear, Creatives practice is a count and its date, and a
+   Focus objective is not shown (invariants 139, 156). Nothing is stored,
+   and only a period and a count of records are announced.
 
 ### Achievements, the Badge Wall (161–163; docs/achievements-plan.md)
 

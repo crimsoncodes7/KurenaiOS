@@ -1032,7 +1032,7 @@
       var w = KOS.pacing && KOS.pacing.dueThisWeek ? KOS.pacing.dueThisWeek() : null;
       done(w ? ones(w.carried) : null, { target: 0 });
     },
-    row: function (r) { return Object.assign(planRow(r), { date: cleanDate(r.wb) }); }, note: "What is carried over now, by the week it was planned for." });
+    row: function (r) { return Object.assign(planRow(r.entry), { date: cleanDate(r.fromWb) }); }, note: "What is carried over now, by the week it was planned for." });
 
   /* ---- Money (reads KOS.money; nothing here writes it) ---- */
   function currency() { return KOS.money.data().currency; }

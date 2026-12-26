@@ -894,6 +894,11 @@
       if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { ro.disconnect(); });
     }
   }
+  /* the figure over a bar; money through the masked amount */
+  function histFig(g, v, cls) {
+    return el("span", isMoney(g) ? { class: cls } : { class: cls, text: g._unit === "hours" ? (Math.round(v * 10) / 10).toFixed(1) : String(Math.round(v)) },
+      isMoney(g) ? [U.amount(Math.round(v * 100), { size: "11-5", whole: true, w: "500" })] : []);
+  }
   /* a bar is a button: it shows what counted in that period */
   function histBar(g, key, attrs, kids, height, show) {
     var b = el("button", Object.assign({ type: "button", class: "k-gl-histbar", "data-ui": "goal.period", onclick: function () { show(key); } }, attrs), kids);
@@ -912,11 +917,11 @@
       var o = g.outcomes[k];
       return histBar(g, k, { "data-state": o.met ? "met" : o.partial ? "none" : "missed",
         "aria-label": (g.repeat === "week" ? "Week of " : "") + shortDate(k.length === 7 ? k + "-01" : k) + ", " + word(g, o.value) + ", " + outcomeWord(g, o) }, [
-        el("span", { class: "k-mono k-muted k-gl-tiny", text: g._unit === "hours" ? (Math.round(o.value * 10) / 10).toFixed(1) : String(Math.round(o.value)) }),
+        histFig(g, o.value, "k-mono k-muted k-gl-tiny"),
         el("i"), el("b", { text: o.met ? "✓" : o.partial ? "–" : "✕" }), el("span", { class: "k-muted k-gl-tiny", text: shortDate(k.length === 7 ? k + "-01" : k).split(" ")[0] })], o.value / top, show);
     }).concat([
       histBar(g, null, { "data-state": "open", "aria-label": "This period so far, " + word(g, g._current) }, [
-        el("span", { class: "k-mono k-gl-tiny", text: g._unit === "hours" ? (Math.round((g._current || 0) * 10) / 10).toFixed(1) : String(Math.round(g._current || 0)) }),
+        histFig(g, g._current || 0, "k-mono k-gl-tiny"),
         el("i"), el("b", { text: "●" }), el("span", { class: "k-gl-tiny", text: "now" })], (g._current || 0) / top, show)]));
     bars.style.setProperty("--target", ((g._target || g.target) / top).toFixed(3));
     var histNode = U.scroller ? U.scroller(bars, { label: "History by period" }) : bars;

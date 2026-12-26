@@ -309,7 +309,7 @@ domain file AND its line here, in the same commit.
 - **4e** Session set-up (mode, length, break, nudge, limit) is chosen only on the Focus page; every other entry point just opens it pre-filled.
 - **5** One deliberate bulk or sync action produces at most one session; autonomous multi-provider sync batches rewards and XML import gives none.
 - **5a** Money and the Budget Planner have zero Governor and network traffic; amounts are integer minor units and imports are undoable.
-- **5b** Goals are a registry of types measured by reading the owning domain's data; repeating goals judge each ended period once and pay nothing extra.
+- **5b** Goals are a registry of types measured by reading the owning domain's data; repeating goals judge each ended period once and pay nothing extra; a goal's page lists the records behind its figure, read by the same code.
 *Achievements, the Badge Wall*
 - **161** Badges read their owner's record and never pay or track anything new; progress is never stored, only the earned tier.
 - **162** An earned badge tier is never taken back, and the cloud merge treats earned and monthly rollup values monotonically.

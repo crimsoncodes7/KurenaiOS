@@ -107,7 +107,7 @@
 
   reg("titles-completed", "Complete a number of titles", "✓", { module: true }, function (g, ctx, cb) {
     inPeriod(ctx, function (p, m) { cb({ current: sum(m, g.module, "completed"), unit: "titles", meta: moduleLabel(g.module) }); });
-  }, listed(doneList));
+  }, listed(function (g, ctx, cb) { doneList(g, ctx, cb); }));
   reg("episodes-watched", "Watch episodes", "映", {}, function (g, ctx, cb) { inPeriod(ctx, function (p, m) { cb({ current: m("anime").progress || 0, unit: "episodes" }); }); }, listed(steps("anime", ["progress"])));
   reg("chapters-read", "Read chapters", "頁", {}, function (g, ctx, cb) { inPeriod(ctx, function (p, m) { cb({ current: (m("books").progress || 0) + (m("books").chapter || 0), unit: "chapters" }); }); }, listed(steps("books", ["progress", "chapter"])));
   reg("volumes-read", "Read volumes", "冊", {}, function (g, ctx, cb) { inPeriod(ctx, function (p, m) { cb({ current: m("books").volumes || 0, unit: "volumes" }); }); }, listed(steps("books", ["volumes"])));

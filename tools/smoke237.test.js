@@ -871,7 +871,9 @@ step("Z · Boot JS <= 5,370,002 B, per-file boot deltas <= 0 B, smoke230 & smoke
        size to notice */
     ["js/core/creatives.js", 40000],
     ["js/modules/creatives.js", 72500],
-    ["js/core/goals.js", 66127]
+    /* raised on 26 December 2026 for What counted (invariant 5b): each type's list sits beside its
+       measure and shares its filter. The boot total above still holds */
+    ["js/core/goals.js", 83000]
   ];
   for (const [f, cap] of bootCaps) {
     const sz = fs.statSync(path.join(ROOT, f)).size;
