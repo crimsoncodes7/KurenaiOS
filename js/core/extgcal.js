@@ -434,7 +434,7 @@
             else if (r.status === 410) { X().inbound(function () { KOS.calendar.deleteEvent(ev.id); }); }
             else if (r.status === 404) { unlink(ev); counts.unlinked = (counts.unlinked || 0) + 1; }
             /* 412: changed there since the pull; the next pull merges it */
-            else X().refuse(counts, r, "event", ev.id);
+            else X().refuse(counts, r, "event", ev.uid);
           });
         }
         if (isOld(ev)) return null;
@@ -442,7 +442,7 @@
         var body = Object.assign(noNulls(toBody(L, FIELDS)), { id: id, extendedProperties: { private: { kosUid: ev.uid, kosType: ev.type || "personal" } } });
         return req(tok, "POST", "/calendars/primary/events", body).then(function (r) {
           if (r.ok) { setLink(ev, { id: r.json.id, etag: r.json.etag, base: L, link: r.json.htmlLink || null }); counts.created++; return null; }
-          if (r.status !== 409) { X().refuse(counts, r, "event", ev.id); return null; }
+          if (r.status !== 409) { X().refuse(counts, r, "event", ev.uid); return null; }
           /* already there: another device made it, or an earlier try */
           return req(tok, "GET", "/calendars/primary/events/" + id).then(function (g) {
             if (!g.ok) return;
@@ -544,8 +544,8 @@
   function look(counts) {
     var q = X().S().deletes, out = [];
     ((counts && counts.refusedItems) || []).forEach(function (r) {
-      var ev = r.kind === "event" ? own().filter(function (e) { return e.id === r.id; })[0] : null;
-      if (ev) out.push({ key: "event:" + ev.id, kind: "event", id: ev.id, title: ev.title || "", why: r.why });
+      var ev = r.kind === "event" ? own().filter(function (e) { return e.uid === r.id; })[0] : null;
+      if (ev) out.push({ key: "event:" + ev.uid, kind: "event", uid: ev.uid, title: ev.title || "", why: r.why });
       else if (r.kind === "deletion" && q[r.id]) out.push({ key: r.id, kind: "deletion", id: r.id, title: "", what: "event", why: r.why });
     });
     return { refused: out, twins: [] };

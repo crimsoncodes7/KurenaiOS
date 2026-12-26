@@ -140,7 +140,7 @@ step("B · clearing the mark is the page's work, never a change sent back", asyn
   td.no.Quiet = "No"; await d.sync();
   let noted = [], up = K.reminders.update;
   K.reminders.update = function (id, p) { noted.push(X.isInbound()); return up.call(K.reminders, id, p); };
-  K.extTasks.retry("todoist", { kind: "reminder", id: r0.id });
+  K.extTasks.retry("todoist", { kind: "reminder", uid: K.reminders.get(r0.id).uid });
   K.reminders.update = up;
   eq(noted, [true], "written inside inbound");
   eq(K.reminders.get(r0.id).ext, { p: "todoist", list: "P1" }, "only the refusal is gone");
@@ -168,7 +168,21 @@ step("C · Google: a no to an event or a task is named; a limit or Google's own 
   let opened = null; const show = K.show, det = K.calendar.eventDetail; K.show = () => {}; K.calendar.eventDetail = (e) => { opened = e.id; };
   d.qa("cx.refused-open", d.q("cx.google-look")).find((b) => b.textContent === "Mock exam").click(); K.show = show; K.calendar.eventDetail = det;
   eq(opened, ev.id, "an event opens as the event");
-  g.write = null; d.q("cx.refused-retry", d.q("cx.google-look")).click(); await d.settle();
+  /* a merge gave its id to another reminder (33a): the same one is still named, opened and not mixed up */
+  const uid = r1.uid || K.reminders.get(r1.id).uid, rec = K.reminders.get(r1.id), other = K.reminders.add({ title: "Buy milk", listId: null }), was = [rec.id, other.id];
+  K.reminders.get(was[1]).id = was[0]; rec.id = was[1]; await d.page();
+  eq(d.titles("google").sort(), ["Mock exam", "Post the form"], "still the one that was refused");
+  let went = null; K.show = (v, a) => { went = [v, a && a.id]; }; d.qa("cx.refused-open", d.q("cx.google-look")).find((b) => b.textContent === "Post the form").click(); K.show = show;
+  eq(went, ["reminders", K.reminders.all().find((r) => r.uid === uid).id], "and the one that opens");
+  K.reminders.all().filter((r) => r.title === "Buy milk").forEach((r) => { r.id = was[1]; }); rec.id = was[0];
+  /* Google busy or away at the press: never said to be sent */
+  for (const no of [[503, {}], [429, {}], [412, {}]]) {
+    g.write = [400, { error: { message: "Invalid start time." } }]; await d.sync("google"); await d.page();
+    g.write = no; d.D.getElementById("toast").textContent = ""; d.q("cx.refused-retry", d.q("cx.google-look")).click(); await d.settle();
+    assert(!/Sent/.test(d.toast()) && /didn't take it this time/.test(d.toast()), no[0] + " at the press: " + d.toast());
+  }
+  g.write = [400, { error: { message: "Invalid start time." } }]; await d.sync("google"); await d.page();
+  g.write = null; d.q("cx.refused-retry", d.q("cx.google-look")).click(); await d.settle(); assert(/Sent/.test(d.toast()), "taken, and said: " + d.toast());
   assert(d.q("cx.google-look").hidden, "taken: nothing left");
   assert(K.reminders.get(r1.id).ext.id && K.store.state.calendar.events.find((e) => e.id === ev.id).ext.g.id, "both linked");
   g.write = [403, { error: { errors: [{ reason: "forbiddenForNonOrganizer" }] } }];
@@ -194,6 +208,9 @@ step("D · duplicates left unjoined are listed, and Join duplicates runs the che
   labels.length = 0; await press(false); eq([labels.length, twice().length], [0, 2], "Cancel does nothing");
   await press(true); eq([labels.length, twice().length], [1, 2], "no verified backup: nothing changed");
   assert(/No backup could be verified/.test(d.toast()), "and it says so: " + d.toast()); assert(d.q("cx.twins-join"), "still offered");
+  /* joined elsewhere (another tab, a cycle) while the question was open */
+  const fold = K.extTasks.foldTwins; K.extTasks.foldTwins = () => Promise.resolve(0); await press(true); K.extTasks.foldTwins = fold;
+  assert(/already joined/.test(d.toast()), "nothing left to join is not a failed backup: " + d.toast());
   K.backup.withCheckpoint = (l, fn) => { labels.push(l); return real.call(K.backup, l, fn); };
   const reads = d.td.reads;
   await press(true); for (let i = 0; i < 40 && twice().length > 1; i++) await wait(50); await d.settle();

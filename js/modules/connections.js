@@ -56,8 +56,10 @@
     return r.title ? "Delete “" + r.title + "”" : "Delete " + (r.what === "event" ? "an event" : "a reminder") + " there";
   }
   function openRecord(r) {
-    if (r.kind === "reminder") { KOS.show("reminders", { id: r.id, section: "all" }); return; }
-    var ev = KOS.store.state.calendar.events.filter(function (e) { return e.id === r.id; })[0];
+    /* found by uid at the press: a merge may have given its id to another record */
+    function mine(list) { return list.filter(function (x) { return x.uid === r.uid; })[0]; }
+    if (r.kind === "reminder") { var it = mine(KOS.reminders.all()); KOS.show("reminders", it ? { id: it.id, section: "all" } : undefined); return; }
+    var ev = mine(KOS.store.state.calendar.events);
     KOS.show("calendar");
     if (ev && KOS.calendar.eventDetail) KOS.calendar.eventDetail(ev, ev.date, function () {});
   }
@@ -162,7 +164,9 @@
     function tryAgain(p, r) {
       memo.back = p;
       if (SERVICE[r.from]) KOS.extTasks.retry(SERVICE[r.from], r);
-      syncNow(p, function () {
+      syncNow(p, function (res) {
+        var id = r.kind === "deletion" ? r.id : r.uid, c = (res.counts || {})[r.from] || {};
+        if ((c.waitingItems || []).some(function (x) { return x.kind === r.kind && x.id === id; })) return { text: FROM[r.from] + " didn't take it this time. It is tried again at the next sync.", bad: true };
         return X().look(p).then(function (o) {
           var still = o.refused.filter(function (x) { return x.key === r.key && x.from === r.from; })[0];
           return still ? { text: "Refused again. " + whyLine(still), bad: true } : { text: "Sent." };
@@ -176,12 +180,13 @@
         body: "A backup is taken first, and if it can't be verified nothing changes. One reminder of each is kept: it takes what it has none of (date, repeat, priority) from the other, and keeps both's notes, tags, alerts and sub-tasks. Nothing is deleted in " + X().NAME[p] + "."
       }, function () {
         busy[p] = true; memo.back = p; repaint();
-        var again = KOS.view.redrawIfStill();
+        var again = KOS.view.redrawIfStill(), held = 0;
         Object.keys(from).reduce(function (chain, f) {
-          return chain.then(function (a) { return KOS.extTasks.foldTwins(SERVICE[f], {}).then(function (x) { return a + x; }); });
+          return chain.then(function (a) { var c = {}; return KOS.extTasks.foldTwins(SERVICE[f], c).then(function (x) { held += c.foldHeld || 0; return a + x; }); });
         }, Promise.resolve(0)).then(function (done) {
           busy[p] = false;
-          KOS.ui.toast(done ? done + (done === 1 ? " duplicate joined." : " duplicates joined.") + " A backup was taken first." : "No backup could be verified, so nothing was joined.", !done);
+          KOS.ui.toast(done ? done + (done === 1 ? " duplicate joined." : " duplicates joined.") + " A backup was taken first." + (held ? " " + held + " left: no backup could be verified for " + (held === 1 ? "it." : "them.") : "") :
+            held ? "No backup could be verified, so nothing was joined." : "They were already joined.", held > 0);
           again();
         });
       });

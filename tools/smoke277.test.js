@@ -10,6 +10,9 @@
      D · SHARE sends exactly the chosen piece and only at the press, after a line that says what:
          a picture's own bytes under its title, a text as .txt or .md, a link as its address; with no
          share sheet it is saved, or the link copied.
+     D2 · A PHOTO GOES WITHOUT WHERE AND WHEN IT WAS TAKEN: a JPEG, PNG or WebP loses its Exif, XMP,
+         IPTC, comment and hidden second picture, keeps every byte of the picture, its colour profile
+         and which way up it is; a kind that cannot be read (HEIC) says it may carry them.
      E · NEVER THE PRACTICE LOG: a piece not promoted gives nothing to share and opens no viewer; one
          taken out while the panel is open is refused at the press; no other piece's title goes.
      F · NOTHING IS STORED, SENT OR PAID by looking or sharing; "Details" opens the piece's dialog.
@@ -144,6 +147,28 @@ step("D · one piece, only at the press, after saying what", async () => {
   q("cv.share").click(); q("cv.share-go").click(); await settle(); assert(!/work/.test(D.getElementById("toast").textContent), "a cancel is quiet");
   W.navigator.share = () => Promise.reject(new Error("no")); q("cv.share-go").click(); await settle(); assert(/Copy the link instead/.test(D.getElementById("toast").textContent), "a failure is said");
   W.navigator.share = (d) => { shared.push(d); return Promise.resolve(); };
+});
+
+step("D2 · a photo goes without the place, time and camera in its file", async () => {
+  const L = (s) => Buffer.from(s, "latin1"), seg = (m, b) => Buffer.concat([Buffer.from([0xff, m, (b.length + 2) >> 8, (b.length + 2) & 255]), b]);
+  const send = async (type, buf) => { const s = V.share({ portfolio: 1, kind: "image", title: "P" }, { dataUrl: "data:" + type + ";base64," + buf.toString("base64") }); return [Buffer.from(await bytes(s.blob), "base64"), s.line]; };
+  const exif = (turn, le) => { const b = Buffer.alloc(26); b.write(le ? "II" : "MM", 0, "latin1"); const w2 = (v, o) => le ? b.writeUInt16LE(v, o) : b.writeUInt16BE(v, o), w4 = (v, o) => le ? b.writeUInt32LE(v, o) : b.writeUInt32BE(v, o); w2(42, 2); w4(8, 4); w2(1, 8); w2(0x0112, 10); w2(3, 12); w4(1, 14); w2(turn, 18); return Buffer.concat([L("Exif\0\0"), b, L("GPS 51.5007N 0.1246W")]); };
+  const soi = Buffer.from([0xff, 0xd8]), eoi = Buffer.from([0xff, 0xd9]), jfif = seg(0xe0, L("JFIF\0\x01\x02\0\0\x01\0\x01\0\0")), icc = seg(0xe2, L("ICC_PROFILE\0\x01\x01P3")), dqt = seg(0xdb, L("table"));
+  /* a stuffed FF and a restart marker inside the picture, two scans, then a second picture after the end */
+  const scan = Buffer.concat([seg(0xda, L("head")), Buffer.from([1, 2, 0xff, 0, 3, 0xff, 0xd0, 4]), seg(0xc4, L("huff")), seg(0xda, L("head")), Buffer.from([9, 0xff, 0, 8])]);
+  for (const le of [true, false]) {
+    const j = Buffer.concat([soi, jfif, seg(0xe1, exif(6, le)), seg(0xe1, L("http://ns.adobe.com/xap/1.0/\0GPS xmp")), icc, seg(0xe2, L("MPF\0GPS")), seg(0xed, L("Photoshop GPS")), seg(0xfe, L("GPS note")), dqt, scan, eoi, soi, seg(0xe1, exif(1, le)), eoi]);
+    const [out, line] = await send("image/jpeg", j);
+    assert(!/GPS/.test(out.toString("latin1")), "no place in what goes"); assert(/place, time and camera details in the file are left out/.test(line), "and it says so: " + line);
+    const turned = out.subarray(2, 38); eq([turned.subarray(0, 10).toString("latin1"), turned[29]], ["\xff\xe1\0\x22Exif\0\0", 6], "it stays the right way up");
+    eq(Buffer.concat([out.subarray(0, 2), out.subarray(38)]).toString("hex"), Buffer.concat([soi, jfif, icc, dqt, scan, eoi]).toString("hex"), "the picture, byte for byte");
+  }
+  const plain = Buffer.concat([soi, jfif, dqt, scan, eoi]), same = await send("image/jpeg", plain); eq(same[0].toString("hex"), plain.toString("hex"), "one with nothing to leave out is unchanged"); assert(!/left out/.test(same[1]), "and says nothing of it");
+  const chunk = (t, b) => { const n = Buffer.alloc(4); n.writeUInt32BE(b.length); return Buffer.concat([n, L(t), b, Buffer.alloc(4)]); }, png = Buffer.from(PNG, "base64"), ihdr = png.subarray(0, 33), rest = png.subarray(33);
+  eq((await send("image/png", Buffer.concat([ihdr, chunk("eXIf", L("GPS")), chunk("tEXt", L("GPS")), chunk("iTXt", L("GPS")), rest])))[0].toString("base64"), PNG, "a PNG");
+  const rc = (t, b) => { const n = Buffer.alloc(4); n.writeUInt32LE(b.length); return Buffer.concat([L(t), n, b, Buffer.alloc(b.length % 2)]); }, riff = (b) => { const n = Buffer.alloc(4); n.writeUInt32LE(b.length + 4); return Buffer.concat([L("RIFF"), n, L("WEBP"), b]); }, x = (f) => rc("VP8X", Buffer.from([f, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+  eq((await send("image/webp", riff(Buffer.concat([x(0x1c), rc("VP8L", L("abc")), rc("EXIF", L("GPS")), rc("XMP ", L("GPS"))]))))[0].toString("hex"), riff(Buffer.concat([x(0x10), rc("VP8L", L("abc"))])).toString("hex"), "a WebP");
+  const heic = await send("image/heic", L("\0\0\0\x18ftypheic GPS")); assert(/can carry the place and time/.test(heic[1]), "a kind it cannot read says so: " + heic[1]);
 });
 
 step("E · never a Practice Log piece, and no other piece's title", async () => {

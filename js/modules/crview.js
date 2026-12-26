@@ -7,8 +7,8 @@
                        Portfolio by button, arrow key or swipe; Details is the
                        dialog the Practice Log opens.
      share(work, file) what a press on "Share or save" would send, or null:
-                       {kind, blob, name, line} for a picture (its own bytes) or a
-                       text, {kind: "link", url, line} for a link. PURE.
+                       {kind, blob, name, line} for a picture (its own bytes, less
+                       what a camera writes beside it: bare()) or a text, {kind: "link", url, line} for a link. PURE.
 
    ONLY A PORTFOLIO PIECE can be shared, one at a time, by that press: a work
    that was never promoted, or has been taken out since, gives null here, so
@@ -28,25 +28,84 @@
     var t = String(title || "").replace(/[\u0000-\u001f\/\\:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).replace(/^[. ]+|[. ]+$/g, "");
     return (t || "Untitled") + "." + ext;
   }
-  /* a data: address → the very bytes it was read from */
+  /* a data: address → the bytes it was read from */
   function bytesOf(url) {
     var m = /^data:([^;,]*)((?:;[^;,]*)*),([\s\S]*)$/.exec(String(url || "")); if (!m) return null;
     try {
-      if (!/;base64/i.test(m[2])) return new Blob([decodeURIComponent(m[3])], { type: m[1] || "text/plain" });
-      var s = atob(m[3]), a = new Uint8Array(s.length);
+      var s = /;base64/i.test(m[2]) ? atob(m[3]) : unescape(m[3]), a = new Uint8Array(s.length);
       for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
-      return new Blob([a], { type: m[1] || "application/octet-stream" });
+      return a;
     } catch (e) { return null; }
+  }
+  /* A PHOTO CARRIES MORE THAN THE PICTURE: where and when it was taken, the camera, a thumbnail of
+     the whole frame. bare(bytes) leaves that out of a JPEG, PNG or WebP without touching the
+     picture (a JPEG's turn is kept), or gives null for a kind it cannot read (HEIC). */
+  function be(a, i) { return a[i] * 256 + a[i + 1]; }
+  function tag4(a, i) { return String.fromCharCode(a[i], a[i + 1], a[i + 2], a[i + 3]); }
+  /* 1..8 from an Exif block, 1 when it says nothing */
+  function turnOf(a, at, end) {
+    var t = at + 6, le = a[t] === 0x49;
+    function n2(i) { return i + 1 < end ? (le ? a[i] + a[i + 1] * 256 : be(a, i)) : 0; }
+    function n4(i) { return le ? n2(i) + n2(i + 2) * 65536 : n2(i) * 65536 + n2(i + 2); }
+    var d = t + n4(t + 4), n = n2(d);
+    for (var i = 0; i < n && d + 14 + 12 * i <= end; i++) if (n2(d + 2 + 12 * i) === 0x0112) { var v = n2(d + 10 + 12 * i); return v > 0 && v < 9 ? v : 1; }
+    return 1;
+  }
+  function bareJpeg(a) {
+    var out = [a.subarray(0, 2)], i = 2, turn = 1;
+    while (i + 3 < a.length) {
+      if (a[i] !== 0xff) { i++; continue; }
+      var m = a[i + 1];
+      if (m === 0xff) { i++; continue; }
+      if (m === 0xd9) { out.push(a.subarray(i, i + 2)); i = a.length; break; }      // what follows the end is another picture
+      if (m === 0 || m === 1 || m >= 0xd0 && m <= 0xd8) { i += 2; continue; }
+      var end = Math.min(a.length, i + 2 + be(a, i + 2)), p = i + 4;
+      if (m === 0xe1 && tag4(a, p) === "Exif") turn = turnOf(a, p, end);
+      var keep = m < 0xe0 || m === 0xe0 && tag4(a, p) === "JFIF" || m === 0xe2 && tag4(a, p) === "ICC_" || m === 0xee && tag4(a, p) === "Adob";
+      if (m === 0xda) { while (end + 1 < a.length && !(a[end] === 0xff && a[end + 1] !== 0 && a[end + 1] !== 0xff && !(a[end + 1] >= 0xd0 && a[end + 1] <= 0xd7))) end++; if (end + 1 >= a.length) end = a.length; }
+      if (keep) out.push(a.subarray(i, end));
+      i = end;
+    }
+    if (i < a.length) out.push(a.subarray(i));
+    if (turn > 1) out.splice(1, 0, new Uint8Array([0xff, 0xe1, 0, 34, 69, 120, 105, 102, 0, 0, 77, 77, 0, 42, 0, 0, 0, 8, 0, 1, 1, 18, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0]));
+    return out;
+  }
+  function barePng(a) {
+    var out = [a.subarray(0, 8)], ok = /^([A-Z]...|tRNS|cHRM|gAMA|iCCP|sBIT|sRGB|cICP|bKGD|pHYs|hIST|sPLT|acTL|fcTL|fdAT)$/;
+    for (var i = 8; i + 12 <= a.length;) {
+      var t = tag4(a, i + 4), end = Math.min(a.length, i + 12 + be(a, i) * 65536 + be(a, i + 2));
+      if (ok.test(t)) out.push(a.subarray(i, end));
+      i = t === "IEND" ? a.length : end;
+    }
+    return out;
+  }
+  function bareWebp(a) {
+    var out = [a.slice(0, 12)], n = 4;
+    for (var i = 12; i + 8 <= a.length;) {
+      var t = tag4(a, i), len = a[i + 4] + a[i + 5] * 256 + a[i + 6] * 65536 + a[i + 7] * 16777216, end = Math.min(a.length, i + 8 + len + len % 2);
+      if (/^(VP8[ LX]|ALPH|ANIM|ANMF|ICCP)$/.test(t)) { var c = a.slice(i, end); if (t === "VP8X") c[8] &= 0xf3; out.push(c); n += c.length; }
+      i = end;
+    }
+    for (var k = 0; k < 4; k++) out[0][4 + k] = Math.floor(n / Math.pow(256, k)) % 256;
+    return out;
+  }
+  function bare(a) {
+    if (a[0] === 0xff && a[1] === 0xd8) return bareJpeg(a);
+    if (a[0] === 0x89 && tag4(a, 0).slice(1) === "PNG") return barePng(a);
+    if (tag4(a, 0) === "RIFF" && tag4(a, 8) === "WEBP") return bareWebp(a);
+    return null;
   }
   function sizeWords(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
   function address(w) { return w.kind === "link" && /^https?:\/\//i.test(w.url || "") ? w.url : null; }
   function share(w, f) {
     if (!w || !w.portfolio) return null;
     if (address(w)) return { kind: "link", url: w.url, line: "What is shared: this link's address, and nothing else." };
-    var pic = f && (f.blob || (f.dataUrl ? bytesOf(f.dataUrl) : null));
-    if (pic) {
+    var raw = f && f.dataUrl ? bytesOf(f.dataUrl) : null;
+    if (raw) {
+      var type = (/^data:([^;,]+)/.exec(f.dataUrl) || [])[1] || "image/png", clean = bare(raw), pic = new Blob(clean || [raw], { type: type });
+      var more = pic.size !== raw.length ? " The place, time and camera details in the file are left out." : clean || /svg|gif|bmp|icon/.test(type) ? "" : " A photo of this kind can carry the place and time it was taken.";
       var x = EXT[pic.type] || String(pic.type).replace(/^image\//, "").replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
-      return { kind: "image", blob: pic, name: fileName(w.title, x), line: "What is shared: this picture alone, as “" + fileName(w.title, x) + "” (" + sizeWords(pic.size) + ")." };
+      return { kind: "image", blob: pic, name: fileName(w.title, x), line: "What is shared: this picture alone, as “" + fileName(w.title, x) + "” (" + sizeWords(pic.size) + ")." + more };
     }
     if (!f || !f.text) return null;
     var md = /\.(md|markdown)$/i.test(f.name || ""), n = fileName(w.title, md ? "md" : "txt");
@@ -126,7 +185,7 @@
   function open(wid, space) {
     var list = CR().portfolio(space).map(function (w) { return w.id; }), at = list.indexOf(wid);
     if (at < 0) { if (KOS.crOpenWork) KOS.crOpenWork(wid); return null; }
-    var w = null, file = null, pic = null, url = null, gen = 0, closed = false;
+    var w = null, file = null, pic = null, gen = 0, closed = false;
     var many = list.length > 1;
     var title = el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title" });
     var meta = el("p", { class: "k-muted k-cv-meta", "data-ui": "cv.meta" });
@@ -151,7 +210,7 @@
     function close() { overlay.close(); }
     overlay.close = function () { if (closed) return; closed = true; clear(); window.removeEventListener("resize", onSize); overlay.remove(); };
     function onSize() { if (pic) pic.resize(); }
-    function clear() { gen++; file = null; if (pic) { pic.off(); pic = null; } if (url) { URL.revokeObjectURL(url); url = null; } }
+    function clear() { gen++; file = null; if (pic) { pic.off(); pic = null; } }
     function go(d) {
       var n = at + d; if (n < 0 || n >= list.length) return;
       at = n; draw(); announce(title.textContent + ", " + count.textContent);
@@ -203,11 +262,13 @@
         return;
       }
       stage.appendChild(el("p", { class: "k-muted k-cv-note", text: "Loading…" }));
-      CR().files.get(w.id, function (err, f) {
+      CR().files.get(w.id, function read(err, f) {
         if (closed || g !== gen) return;
+        /* a file kept as a blob is read once, so it is shown and shared like any other */
+        if (f && f.blob && !f.dataUrl) { var rd = new FileReader(); rd.onloadend = function () { read(null, { dataUrl: rd.result || "", name: f.name }); }; rd.readAsDataURL(f.blob); return; }
         file = f;
         stage.innerHTML = "";
-        var src = f && (f.dataUrl || (f.blob ? (url = URL.createObjectURL(f.blob)) : null));
+        var src = f && f.dataUrl;
         if (src) {
           var img = el("img", { class: "k-cv-img", "data-ui": "cv.img", alt: w.title, draggable: "false" });
           img.onload = function () {

@@ -508,7 +508,7 @@
   }
 
   /* ---------------- "Needs a look" on Connections ----------------
-     look(service, counts) → {refused: [{key, kind, id, title, why}], twins:
+     look(service, counts) → {refused: [{key, kind, uid | id, title, why}], twins:
      [{title, n}]}: the changes the service said no to and the reminders
      that are on one task twice, as they stand NOW. A read: it writes
      nothing. Todoist's refusals are remembered on the reminder or the
@@ -517,6 +517,7 @@
      retry(service, item): the refused mark goes, so the next sync sends it
      again. Written inside `inbound`: it is no change of the user's own, so
      it starts no cycle; the page asks for the one it needs. */
+  function byUid(u) { return items().filter(function (it) { return it.uid === u; })[0] || null; }
   function look(p, counts) {
     var out = { refused: [], twins: twinGroups(p).map(function (g) { return { title: g[0].title, n: g.length }; }) };
     var q = X().S().deletes, gone = [];
@@ -527,12 +528,12 @@
         var lk = linkOfList(it.listId), L = fromLocal(p, it);
         if (e.refused !== sigOf(L, lk, e.cn)) return;                      // changed since: it goes with the next sync
         if (e.id ? !toSend(it, L, lk).any : it.done || !lk || lk.p !== p) return;
-        out.refused.push({ key: "task:" + it.id, kind: "reminder", id: it.id, title: it.title, why: e.why });
+        out.refused.push({ key: "task:" + it.uid, kind: "reminder", uid: it.uid, title: it.title, why: e.why });
       });
       gone = Object.keys(q).filter(function (k) { return q[k].p === p && q[k].refusedAt; }).map(function (k) { return { k: k, why: q[k].refused }; });
     } else ((counts && counts.refusedItems) || []).forEach(function (r) {
-      var it = r.kind === "reminder" ? KOS.reminders.get(r.id) : null;
-      if (it) out.refused.push({ key: "task:" + it.id, kind: r.kind, id: it.id, title: it.title, why: r.why });
+      var it = r.kind === "reminder" ? byUid(r.id) : null;
+      if (it) out.refused.push({ key: "task:" + it.uid, kind: r.kind, uid: it.uid, title: it.title, why: r.why });
       else if (r.kind === "deletion" && q[r.id]) gone.push({ k: r.id, why: r.why });
     });
     if (!gone.length) return Promise.resolve(out);
@@ -551,7 +552,7 @@
       var d = X().S().deletes[item.id];
       if (d) { delete d.refused; delete d.refusedAt; }
     } else {
-      var it = KOS.reminders.get(item.id);
+      var it = byUid(item.uid);
       if (it && it.ext && it.ext.refused) {
         var ext = Object.assign({}, it.ext);
         delete ext.refused; delete ext.why;
@@ -953,7 +954,7 @@
                unlinked, and a pull that names it deleted is the only thing
                that deletes it here */
             if (r.status === 404) { clearExt(it); counts.unlinked = (counts.unlinked || 0) + 1; return null; }
-            if (!r.ok) { X().refuse(counts, r, "reminder", it.id); return null; }
+            if (!r.ok) { X().refuse(counts, r, "reminder", it.uid); return null; }
             if (diff.indexOf("subs") === -1) { setExt(it, { base: L }); counts.pushed++; return null; }
             return gtSubs(tok, list, it, (mir[list] && mir[list].tasks) || {}).then(function (subs) {
               X().inbound(function () { KOS.reminders.update(it.id, { subs: subs, ext: Object.assign({}, it.ext, { base: L }) }); });
@@ -970,7 +971,7 @@
     if (!b.due) delete b.due;
     delete b.completed;
     return gt(tok, "POST", path, b).then(function (r) {
-      if (!r.ok) { X().refuse(counts, r, "reminder", it.id); return null; }
+      if (!r.ok) { X().refuse(counts, r, "reminder", it.uid); return null; }
       var withId = Object.assign({}, it, { ext: { p: "gtasks", id: r.json.id, list: lk.id } });
       return gtSubs(tok, lk.id, withId, {}).then(function (subs) {
         X().inbound(function () { KOS.reminders.update(it.id, { subs: subs, ext: linkOf(it, "gtasks", r.json.id, Object.assign({ list: lk.id }, L)) }); });

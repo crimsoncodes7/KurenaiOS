@@ -469,7 +469,11 @@ Read this file before editing or testing anything in its domain.
     from the Portfolio page and the desk's side card), "Share or save" says in
     one line what goes, and only the press after it hands THAT piece to the
     device's share sheet or saves it: a picture's own bytes or a text (.txt,
-    .md) under its title, or a link's address. `KOS.crView.share` gives nothing
+    .md) under its title, or a link's address. A PHOTO GOES WITHOUT WHERE
+    AND WHEN IT WAS TAKEN: a JPEG, PNG or WebP loses its Exif, XMP, IPTC,
+    comments and any second picture behind it, never a byte of the picture,
+    its colour profile or which way up it is, and the line says so; a kind
+    that cannot be read (HEIC) says it may carry them. `KOS.crView.share` gives nothing
     for a work that is not in the Portfolio, and it is asked again at the press,
     so a Practice Log piece can never be shared; no other piece's title goes,
     nothing is uploaded by the app, and nothing is stored, logged or paid.

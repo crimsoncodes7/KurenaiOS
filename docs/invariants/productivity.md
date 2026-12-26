@@ -306,8 +306,10 @@ Read this file before editing or testing anything in its domain.
     sends nothing, and a title is shown there and kept or logged nowhere.
     Google is asked again every cycle, so its refusals of ONE change (a 4xx
     that is not a limit, a timeout, a sign-in, "not found" or "changed
-    there") are the last cycle's, named by id only in this device's status
-    (`counts.refusedItems`, `KOS.ext.refuse`). "Try again" clears the mark
+    there") are the last cycle's, named by `uid` only (a merge may give
+    an id to another record, 33a) in this device's status
+    (`counts.refusedItems`, `KOS.ext.refuse`); a change that only has to wait
+    is `counts.waitingItems`, and is never said to be sent. "Try again" clears the mark
     inside `KOS.ext.inbound` (`KOS.extTasks.retry`), so it starts no cycle
     of its own, and asks for one cycle of that provider. "Join duplicates"
     asks first and runs the SAME checkpointed `foldTwins`: the rules of the

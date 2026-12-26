@@ -488,7 +488,7 @@ domain file AND its line here, in the same commit.
 *Creatives*
 - **154** Creative checks are derived from evidence in `state.creatives`; pay once through `KOS.creatives.award`, and volume or re-saving pays nothing.
 - **155** Kurenai critiques Creatives work but never creates it; a critique sends only what What is sent shows and pays, rates and ticks nothing.
-- **156** The Practice Log is private and drawn only when opened; only a deliberate Promote enters the Portfolio, whose pieces may be shared one at a time by a deliberate press; works live in their own IndexedDB.
+- **156** The Practice Log is private and drawn only when opened; only a deliberate Promote enters the Portfolio, whose pieces may be shared one at a time by a deliberate press, a photo without where and when it was taken; works live in their own IndexedDB.
 - **156a** Creatives is one subject shown as three spaces (Art, Graphic design, Writing), each with its own desk, colour, pages and days; Editing has no surface until it has content, and `KOS.creatives.place` is the one address reader.
 *Mind*
 - **137** A Mind concept is the unit of retention: its ladder is derived from evidence, never stored, every concept of a released unit can reach all four rungs, and writing, Journal and Kurenai pay nothing.
@@ -529,7 +529,7 @@ domain file AND its line here, in the same commit.
 - **150** `KOS.files` indexes the file stores: one file per hash with many links, deleted only when nothing else links it; profile pictures and picture picks (`profile:…`) are in no list.
 - **151** The original file is never changed; writing on it is an ink layer, one per attempt on a past paper; every Download or Share of a written-on file gives a new PDF with the writing unless switched off.
 - **152** Every surface opens a file through `KOS.files.open` and the one viewer; no surface builds its own, and PDF text is indexed on-device with no OCR.
-- **153** Every way of getting files in reports each file's outcome and reason; nothing is skipped silently.
+- **153** Every way of getting files in reports each file's outcome and reason; nothing is skipped silently. Scan pages finds a page's corners on the device and only proposes them; unsure is null.
 
 
 ### `productivity.md`

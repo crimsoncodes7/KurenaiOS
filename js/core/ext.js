@@ -380,10 +380,16 @@
   /* Google's answer to ONE change, when it says no to that change for good:
      counted and named on Connections like Todoist's (DI-12), by id only.
      "Later" (a limit, a timeout, its own trouble), "sign in again" and
-     "changed there" are not refusals: the next cycle settles those. */
+     "changed there" are not refusals: the next cycle settles those, and the
+     ones that did not go (`waitingItems`) are kept from being called sent.
+     `id` is a deletion's queue key, else the record's `uid`: a merge may
+     give its `id` to another record (invariant 33a). */
   function refuse(counts, r, kind, id) {
     var s = r.status, e = (r.json && r.json.error) || {}, why0 = JSON.stringify(e.errors || "") + (e.status || "");
-    if (s < 400 || s >= 500 || [401, 404, 408, 409, 410, 412, 429].indexOf(s) !== -1 || /limit|quota|EXHAUSTED/i.test(why0)) return;
+    if (s < 400 || s >= 500 || [401, 404, 408, 409, 410, 412, 429].indexOf(s) !== -1 || /limit|quota|EXHAUSTED/i.test(why0)) {
+      (counts.waitingItems = counts.waitingItems || []).push({ kind: kind, id: id });
+      return;
+    }
     var why = s === 403 ? "this Google account isn't allowed to change it" : String(e.message || "Google refused it").slice(0, 140);
     counts.refused = (counts.refused || 0) + 1;
     if (!counts.refusedWhy) counts.refusedWhy = why;
