@@ -449,11 +449,11 @@ step("J · new assignments, reminders, lists, steps and events take random strin
   /* the Assistant: a record id is an old number or a new string */
   const T = K.ai.tools;
   const ok = T.validate("todo_delete_task", { id: r.id });
-  eq([ok.ok, ok.args && ok.args.id], [true, r.id], "a tool takes a string id");
+  eq([ok.ok, ok.list[0].ids[0]], [true, r.id], "a tool takes a string id");
   const old = T.validate("calendar_delete_event", { id: "41" });
-  eq([old.ok, old.args && old.args.id], [true, 41], "\"41\" is the old number 41");
+  eq([old.ok, old.list[0].ids[0]], [true, 41], "\"41\" is the old number 41");
   assert(!T.validate("calendar_delete_event", { id: "drop table" }).ok && T.validate("todo_tick_habit", { id: "s_ab12cd34", done: true }).ok, "anything else is refused; a routine habit's id is taken");
-  const sch = T.schemas(["calendar_delete_event"])[0].parameters.properties.id;
+  const sch = T.schemas(["calendar_delete_event"])[0].parameters.properties.ids.items;
   eq(sch.type, "string", "the provider sees a string");
   K.store.state.assignments.items = K.store.state.assignments.items.filter((x) => x.id !== 41);
 });

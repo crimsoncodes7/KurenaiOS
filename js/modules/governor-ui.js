@@ -101,7 +101,7 @@
 
   var ACTION_TEXT = { progress: "Progress saved", completed: "Completed", added: "Added to the vault",
     status: "Status changed", dropped: "Set down", "reading-session": "Reading session",
-    chapter: "Chapter completed", quote: "Quote saved", route: "Route cleared" };
+    chapter: "Chapter completed", quote: "Quote saved", route: "Route cleared", "bulk-update": "Titles updated together" };
   /* the chip tone of each category (frame 12d) */
   var CAT_TONE = { study: "teal", focus: "crimson", tasks: "green", papers: "amber", collection: "bloom", system: "muted" };
 

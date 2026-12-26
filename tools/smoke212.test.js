@@ -464,7 +464,7 @@ step("F · CL-47, CL-49, CL-51, CR-44, AA-36, AA-37", async () => {
   eq(toolNames.filter((n) => !rowsByName.has(n)), [], "AA-37: every tool has a Permissions row");
   const generic = toolNames.filter((n) => /Assistant action in /.test(rowsByName.get(n).textContent));
   eq(generic, [], "AA-37: tools still on the generic 'Assistant action in …' blurb");
-  assert(toolNames.length >= 156, "AA-37: expected all 156 tools, got " + toolNames.length);
+  assert(toolNames.length >= 188, "AA-37: expected all 188 tools, got " + toolNames.length);
   eq(app.errors.filter((e) => !/env\.local\.js/.test(e)), [], "Step F runtime errors");
 });
 

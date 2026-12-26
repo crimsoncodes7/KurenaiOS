@@ -10,7 +10,7 @@
      COLLECTION MATRIX
      ====================================================================== */
   def("collection_list_entries", {
-    desc: "Query one module's vault by real DB indexes. Paged (60); results are summaries — use collection_get_entry for detail.",
+    desc: "Query one module's vault by real DB indexes. Paged (100); results are summaries — use collection_get_entry for detail.",
     category: "collection", tier: "read", read: true,
     params: {
       module: { type: "string", enum: MODULES, required: true },
@@ -34,14 +34,14 @@
         if (err) { cb(err); return; }
         var off = args.offset || 0;
         cb(null, { total: rows.length, offset: off,
-          entries: rows.slice(off, off + 60).map(function (e) { return sanEntry(e, false); }) });
+          entries: rows.slice(off, off + 100).map(function (e) { return sanEntry(e, false); }) });
       });
     }
   });
 
   def("collection_get_entry", {
-    desc: "One vault entry in full (sanitized) detail, including module-specific axes.",
-    category: "collection", tier: "read", read: true,
+    desc: "Vault entries in full (sanitized) detail, one or many, including module-specific axes.",
+    category: "collection", tier: "read", read: true, ids: "entryId", idsMax: 25,
     params: { entryId: { type: "integer", required: true, min: 1 } },
     run: function (args, cb) {
       KOS.mediadb.get(args.entryId, function (err, e) {
@@ -80,8 +80,8 @@
   }
 
   def("collection_add_entry", {
-    desc: "Create a manual vault entry (normalise is the schema gate). Anime and digital Books MIRROR AniList: a manual row there is removed by the next pull — use collection_search_external + collection_add_from_external so it is created on AniList first.",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Create manual vault entries, one or many (normalise is the schema gate). Anime and digital Books MIRROR AniList: a manual row there is removed by the next pull — use collection_search_external + collection_add_from_external so it is created on AniList first.",
+    category: "collection", tier: "reversible", read: false, each: true,
     params: (function () {
       var p = {
         module: { type: "string", enum: MODULES, required: true },
@@ -96,7 +96,7 @@
       Object.keys(ADD_AXES).forEach(function (k) { p[k] = ADD_AXES[k]; });
       return p;
     })(),
-    run: function (args, cb) {
+    run: function (args, cb, batch) {
       for (var k in ADD_AXES) {
         if (args[k] !== undefined && !axisAllowed(args.module, k)) {
           cb(fail("“" + k + "” doesn't apply to the " + args.module + " module.")); return;
@@ -123,11 +123,11 @@
         Object.keys(ADD_AXES).forEach(function (k2) { if (args[k2] !== undefined) draft[k2] = args[k2]; });
         KOS.mediadb.add(draft, function (err, rec) {
           if (err) { cb(err); return; }
-          KOS.media.logActivity(rec, "added");
-          cb(null, { id: rec.id, title: rec.title, module: rec.module, status: rec.status,
-              note: (rec.module === "anime" || rec.module === "books")
+          if (batch) batch.media.push([rec, "added"]); else KOS.media.logActivity(rec, "added");
+          cb(null, Object.assign(sanEntry(rec, true), {
+              mirrorNote: (rec.module === "anime" || rec.module === "books")
                 ? "This vault mirrors AniList: the row stays until the next AniList pull, which removes what the list does not carry."
-                : undefined },
+                : undefined }),
             { label: "remove the created entry", run: function (ucb) { KOS.mediadb.remove(rec.id, function () { ucb(null); }); } });
         });
       });
@@ -135,8 +135,8 @@
   });
 
   def("collection_update_entry", {
-    desc: "Update a vault entry (status/progress/score/notes/module axes) through the same path as the in-app quick edit — push scheduling and reward accounting stay the domain layer's.",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Update vault entries (status/progress/score/notes/module axes) through the same path as the in-app quick edit — push scheduling and reward accounting stay the domain layer's. The same changes to every id, or an item for each.",
+    category: "collection", tier: "reversible", read: false, each: true, ids: "entryId",
     params: {
       entryId: { type: "integer", required: true, min: 1 },
       changes: { type: "object", required: true, props: (function () {
@@ -156,7 +156,7 @@
         return p;
       })() }
     },
-    run: function (args, cb) {
+    run: function (args, cb, batch) {
       KOS.mediadb.get(args.entryId, function (err, entry) {
         if (err || !entry) { cb(fail("No collection entry with id " + args.entryId + ".")); return; }
         var ch = args.changes;
@@ -190,37 +190,29 @@
         else if (ch.progressCurrent !== undefined && ch.progressCurrent > (snapshot.progress.current || 0)) action = "progress";
         putAndSync(entry, pushBefore, action, function (err2, rec) {
           if (err2) { cb(err2); return; }
-          cb(null, { id: rec.id, title: rec.title, updated: Object.keys(ch),
-            status: rec.status, pushScheduled: !!(KOS.mediapush.eligible(rec)) },
+          cb(null, Object.assign(sanEntry(rec, true), { updated: Object.keys(ch), pushScheduled: !!(KOS.mediapush.eligible(rec)) }),
             { label: "restore previous values", run: function (ucb) {
               putAndSync(snapshot, KOS.mediapush.snapshot(rec), null, function () { ucb(null); });
             } });
-        });
+        }, batch);
       });
     }
   });
 
-  def("collection_delete_entry", {
-    desc: "Delete a vault entry (records a cloud tombstone). Permanent.",
-    category: "collection", tier: "consequential", read: false,
-    params: { entryId: { type: "integer", required: true, min: 1 } },
-    run: function (args, cb) {
-      KOS.mediadb.get(args.entryId, function (err, entry) {
-        if (err || !entry) { cb(fail("No collection entry with id " + args.entryId + ".")); return; }
-        if (entry.syncSource === "anilist") {
-          cb(fail("“" + entry.title + "” mirrors AniList — remove it from the AniList list and the next pull removes it here.")); return;
-        }
-        KOS.mediadb.remove(args.entryId, function (err2) {
-          if (err2) { cb(err2); return; }
-          cb(null, { id: args.entryId, deleted: true, title: entry.title });
-        });
-      });
-    }
+  T.remover("collection_delete_entry", {
+    desc: "Delete vault entries for good (each records a cloud tombstone): by ids, or every one of a module, status, or with words in the title. Titles that mirror AniList can't be deleted here.",
+    category: "collection", noun: ["title", "titles"], ids: "entryId", idType: { type: "integer", min: 1 },
+    filters: { module: { type: "string", enum: MODULES }, status: { type: "string", enum: ["planned", "inProgress", "onHold", "completed", "dropped"] }, search: { type: "string", maxLen: 120 } },
+    match: function (args, cb) { KOS.mediadb.query(args, function (err, rows) { cb(err, rows); }); },
+    get: function (id, cb) { KOS.mediadb.get(id, function (e, rec) { cb(rec || null); }); },
+    name: function (e) { return e.title; },
+    refuse: function (e) { return e.syncSource === "anilist" ? "“" + e.title + "” mirrors AniList — remove it from the AniList list and the next pull removes it here." : null; },
+    remove: function (e, cb) { KOS.mediadb.remove(e.id, cb); }
   });
 
   def("collection_set_custom_lists", {
-    desc: "Add/remove an entry's custom-list memberships (the union axis every module shares).",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Add/remove entries' custom-list memberships, one or many (the union axis every module shares).",
+    category: "collection", tier: "reversible", read: false, ids: "entryId",
     params: {
       entryId: { type: "integer", required: true, min: 1 },
       add: { type: "array", maxLen: 6, items: { type: "string", minLen: 1, maxLen: 60 } },
@@ -244,7 +236,7 @@
           if (i >= (args.add || []).length) {
             KOS.mediadb.put(entry, function (err2, rec) {
               if (err2) { cb(err2); return; }
-              cb(null, { id: rec.id, customLists: rec.customLists },
+              cb(null, { id: rec.id, title: rec.title, module: rec.module, customLists: rec.customLists },
                 { label: "restore previous lists", run: function (ucb) {
                   KOS.mediadb.get(args.entryId, function (e3, cur) {
                     if (!cur) { ucb(null); return; }
@@ -300,8 +292,8 @@
   });
 
   def("collection_add_from_external", {
-    desc: "Add a search result to the vault via the create-then-mirror path (mirrors to AniList/VNDB when connected; IGDB adds stay local). Pass the candidate object exactly as returned by collection_search_external.",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Add search results to the vault, one or many, via the create-then-mirror path (mirrors to AniList/VNDB when connected; IGDB adds stay local). Pass each candidate object exactly as returned by collection_search_external.",
+    category: "collection", tier: "reversible", read: false, each: true,
     params: {
       module: { type: "string", enum: MODULES, required: true },
       candidate: { type: "object", required: true, desc: "one result object from collection_search_external, unmodified" },
@@ -319,7 +311,7 @@
           cb(null, { alreadyInVault: true, id: out.existing.id, title: out.existing.title, status: out.existing.status });
           return;
         }
-        cb(null, { id: out.rec.id, title: out.rec.title, mirroredRemotely: !!out.remote, note: out.note || null },
+        cb(null, Object.assign(sanEntry(out.rec, false), { mirroredRemotely: !!out.remote, note: out.note || null }),
           { label: "remove the created entry", run: function (ucb) { KOS.mediadb.remove(out.rec.id, function () { ucb(null); }); } });
       });
     }
@@ -388,7 +380,7 @@
 
   def("vn_add_quote", {
     desc: "Log a quote on a VN entry; optionally also make it a personal-deck flashcard (the existing quote→flashcard path).",
-    category: "collection", tier: "reversible", read: false,
+    category: "collection", tier: "reversible", read: false, each: true,
     params: {
       entryId: { type: "integer", required: true, min: 1 },
       text: { type: "string", required: true, minLen: 1, maxLen: 2000 },
@@ -409,7 +401,7 @@
         }
         KOS.mediadb.put(entry, function (err2, rec) {
           if (err2) { cb(err2); return; }
-          cb(null, { id: rec.id, quoteCount: rec.quotes.length, flashcardId: cardId },
+          cb(null, { id: rec.id, title: rec.title, text: args.text, context: args.context, quoteCount: rec.quotes.length, flashcardId: cardId },
             { label: "remove the quote" + (cardId ? " and card" : ""), run: function (ucb) {
               KOS.mediadb.get(args.entryId, function (e3, cur) {
                 if (cur && cur.quotes) {
@@ -469,7 +461,7 @@
            mirror quickEdit: schedule only when it actually changed */
         putAndSync(entry, pushBefore, null, function (err2, rec) {
           if (err2) { cb(err2); return; }
-          cb(null, { id: rec.id, routes: rec.routes.map(function (r) { return { name: r.name, cleared: r.cleared }; }),
+          cb(null, { id: rec.id, title: rec.title, routes: rec.routes.map(function (r) { return { name: r.name, cleared: r.cleared }; }),
             progress: rec.progress },
             { label: "restore previous routes", run: function (ucb) {
               KOS.mediadb.get(args.entryId, function (e3, cur) {
@@ -483,9 +475,13 @@
     }
   });
 
+  T.volumeOut = function (v) {
+    return T.tidy({ number: v.number, condition: v.condition, price: v.price, purchaseDate: v.purchaseDate, status: v.status, chaptersRead: v.chaptersRead,
+      chaptersTotal: v.chaptersTotal, pagesRead: v.pagesRead, pagesTotal: v.pagesTotal, score: v.score, started: v.started, finished: v.finished });
+  };
   def("books_add_physical_volume", {
-    desc: "Add a physical volume to a book entry's vault half (the manual layer that always survives sync).",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Add physical volumes to a book entry's vault half, one or many (the manual layer that always survives sync).",
+    category: "collection", tier: "reversible", read: false, each: true, ids: "number",
     params: {
       entryId: { type: "integer", required: true, min: 1 },
       number: { type: "integer", required: true, min: 1, max: 2000 },
@@ -507,7 +503,7 @@
           price: args.price != null ? args.price : null, purchaseDate: args.purchaseDate || null });
         KOS.mediadb.put(entry, function (err2, rec) {
           if (err2) { cb(err2); return; }
-          cb(null, { id: rec.id, volumeCount: rec.physical.volumes.length },
+          cb(null, Object.assign(T.volumeOut(rec.physical.volumes.filter(function (v) { return v.number === args.number; })[0]), { id: rec.id, title: rec.title, volumeCount: rec.physical.volumes.length }),
             { label: "remove volume " + args.number, run: function (ucb) {
               KOS.mediadb.get(args.entryId, function (e3, cur) {
                 if (cur && cur.physical) {
@@ -517,6 +513,36 @@
                 } else ucb(null);
               });
             } });
+        });
+      });
+    }
+  });
+  def("books_remove_volumes", {
+    desc: "Take physical volumes off a book entry's shelf, one or many; the entry itself stays.",
+    category: "collection", tier: "consequential", read: false, noun: ["volume", "volumes"],
+    params: { entryId: { type: "integer", required: true, min: 1 }, numbers: { type: "array", required: true, minLen: 1, maxLen: 500, items: { type: "number", min: 0, max: 9999 } } },
+    target: function (args, cb) {
+      KOS.mediadb.get(args.entryId, function (err, e) {
+        cb(((e && e.physical && e.physical.volumes) || []).filter(function (v) { return args.numbers.indexOf(v.number) >= 0; }).map(function (v) { return { desc: e.title + " volume " + v.number, fp: JSON.stringify(v) }; }));
+      });
+    },
+    run: function (args, cb) {
+      KOS.mediadb.get(args.entryId, function (err, entry) {
+        var was = entry && entry.physical && entry.physical.volumes, left = (was || []).filter(function (v) { return args.numbers.indexOf(v.number) < 0; });
+        if (err || !entry) { cb(fail("No collection entry with id " + args.entryId + ".")); return; }
+        if (!was || left.length === was.length) { cb(fail("“" + entry.title + "” has none of those volumes.")); return; }
+        var owned = entry.physical.owned;
+        entry.physical.volumes = left;
+        if (!left.length) entry.physical.owned = false;
+        KOS.mediadb.put(entry, function (err2, rec) {
+          if (err2) { cb(err2); return; }
+          cb(null, { id: rec.id, title: rec.title, deleted: was.length - left.length, volumeCount: left.length }, { label: "put the volumes back", run: function (ucb) {
+            KOS.mediadb.get(args.entryId, function (e3, cur) {
+              if (!cur) { ucb(null); return; }
+              cur.physical = Object.assign({}, cur.physical, { owned: owned, volumes: was });
+              KOS.mediadb.put(cur, function () { ucb(null); });
+            });
+          } });
         });
       });
     }

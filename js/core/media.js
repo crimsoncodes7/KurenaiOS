@@ -169,6 +169,14 @@
     });
   }
 
+  /* one instruction that moved several titles on: one act, one session (invariant 5) */
+  function logActivityBatch(acts) {
+    if (acts.length === 1) return logActivity(acts[0][0], acts[0][1]);
+    return KOS.sessions.log({ type: "media", subject: null, ref: null, dur: null,
+      metrics: { module: acts[0][0].module, action: "bulk-update", count: acts.length, title: acts.length + " titles",
+        titles: acts.slice(0, 5).map(function (a) { return a[0].title; }) } });
+  }
+
   /* Reward-on-sync (Build 3j): a pull that discovered progress made
      elsewhere (mal-sync bumping AniList, edits on the sites) logs exactly
      ONE session per sync, proportional to what was discovered — the same
@@ -687,7 +695,7 @@
     CONDITION_LABEL: CONDITION_LABEL,
     CONDITION_COLOR: CONDITION_COLOR,
     parseXML: parseXML,
-    logActivity: logActivity,
+    logActivity: logActivity, logActivityBatch: logActivityBatch,
     logSyncRewards: logSyncRewards, noteSyncResult: noteSyncResult,
     logSyncRewardBatch: logSyncRewardBatch,
     dedupeVault: dedupeVault,

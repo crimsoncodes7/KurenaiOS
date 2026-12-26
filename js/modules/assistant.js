@@ -996,6 +996,10 @@
       facts.length ? el("div", { class: "k-asst-facts" }, facts.map(function (f) {
         return el("p", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: f[0] }), el("span", { class: "k-card-row-v", text: f[1] })]);
       })) : null,
+      p.targets && p.targets.length ? el("details", { class: "k-asst-exact", "data-ui": "asst.confirm-targets", open: p.targets.length <= 12 ? "" : null }, [
+        el("summary", { text: "Everything it would act on" }),
+        el("pre", { class: "k-asst-args", text: p.targets.join("\n") })
+      ]) : null,
       el("details", { class: "k-asst-exact" }, [
         el("summary", { text: "Review the exact request" }),
         el("code", { class: "k-asst-id", "data-ui": "asst.technical-id", text: p.tool }),

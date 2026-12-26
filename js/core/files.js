@@ -500,10 +500,10 @@
             var list = args.q ? search(args.q, 60).map(function (h) { return h.rec; }) : recs.slice();
             if (args.kind) list = list.filter(function (r) { return r.kind === args.kind; });
             if (args.subject) list = list.filter(function (r) { return r.subject === args.subject; });
-            cb(null, { total: list.length, files: list.slice(0, 40).map(function (r) {
+            cb(null, { total: list.length, files: list.slice(0, 100).map(function (r) {
               var t = textOf(r.fileId);
               return { fileId: r.fileId, name: r.name, kind: r.kind, size: r.size, pages: t ? t.length : null, textIndexed: !!t,
-                linked: r.links.map(linkLabel).slice(0, 6), deviceOnly: !!r.local };
+                linked: r.links.map(linkLabel).slice(0, 6), note: r.note || undefined, deviceOnly: !!r.local };
             }) });
           });
         });

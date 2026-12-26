@@ -340,17 +340,16 @@ step("a consequential tool STILL pauses for explicit confirmation (Phase C uncha
   await untilIdle();
   KOS.ai.tools.clearPendingArtifact();
   // a real, existing target so we reach the confirmation gate (not arg/target validation)
-  KOS.todo.addManual("smoke28 delete-me task");
-  const task = KOS.store.state.todo.manual[KOS.store.state.todo.manual.length - 1];
+  const task = KOS.reminders.add({ title: "smoke28 delete-me task" });
   const ev = await runToolCollect("todo_delete_task", { id: task.id });
   assert(ev.confirmation && ev.confirmation.tool === "todo_delete_task",
     "a consequential tool must pause for confirmation, not auto-run");
   // it must NOT have executed yet — the task still exists
-  assert(KOS.store.state.todo.manual.some(t => t.id === task.id), "nothing runs before confirmation");
+  assert(KOS.reminders.get(task.id), "nothing runs before confirmation");
   ORCH.reject(ev.confirmation.confirmationId || ev.confirmation.id, () => {});
   await untilIdle();
-  assert(KOS.store.state.todo.manual.some(t => t.id === task.id), "a declined action never runs");
-  KOS.todo.deleteManual(task.id);   // cleanup
+  assert(KOS.reminders.get(task.id), "a declined action never runs");
+  KOS.reminders.remove(task.id);   // cleanup
 });
 
 /* ============ run ============ */

@@ -112,7 +112,7 @@ step("unknown tool + malformed argument shapes are rejected", async () => {
   const b = T.validate("study_get_topic", [1, 2]);
   assert(!b.ok, "array args must be rejected");
   const c = T.validate("study_get_topic", { subject: "compsci" });
-  assert(!c.ok && c.errors.some(e => /ref is required/.test(e)), "missing required must be named");
+  assert(!c.ok && c.errors.some(e => /refs is required/.test(e)), "missing required must be named");
 });
 
 step("schemas are real JSON Schemas with additionalProperties:false", async () => {
@@ -122,7 +122,8 @@ step("schemas are real JSON Schemas with additionalProperties:false", async () =
     assert(s.name && s.description && s.parameters.type === "object", "schema shell wrong");
     assert(s.parameters.additionalProperties === false, "additionalProperties must be false");
   });
-  const add = schemas[0].parameters;
+  /* one call may add many (171c): the fields sit inside items */
+  const add = schemas[0].parameters.properties.items.items;
   assert(add.required.includes("subject") && add.required.includes("q"), "required list wrong");
   assert(add.properties.subject.enum.includes("personal"), "subject enum lost");
 });
@@ -712,7 +713,7 @@ step("1.8 · pacing: read the week and braid, tick, move \u2192 here, add — ze
   const braid = await ex("pacing_get_braid", { subject: "compsci" });
   assert(!braid.err && Array.isArray(braid.result.links), "braid");
   const add = await ex("pacing_add_row", { source: "personal", subject: "compsci", wb: weeks[1].wb, title: "Tool row", refs: ["compsci:4.1.1"] });
-  assert(!add.err && add.result.refs.length > 1 && add.result.refs.every(r => /^4\.1\.1\./.test(r)), "a parent pick expands to its leaves: " + JSON.stringify(add.result));
+  assert(!add.err && add.result.refs.length > 1 && add.result.refs.every(r => /^compsci:4\.1\.1\./.test(r)), "a parent pick expands to its leaves: " + JSON.stringify(add.result));
   const tickR = await ex("pacing_tick_row", { id: add.result.id, done: true });
   assert(!tickR.err && KOS.pacing.entryById(add.result.id).done, "ticked");
   const mv = await ex("pacing_move_row", { id: add.result.id, wb: weeks[2].wb });

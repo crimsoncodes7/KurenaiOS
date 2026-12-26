@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var KOS = window.KOS, T = KOS.ai._kit;
-  var SUBJECTS = T.SUBJECTS, MODULES = T.MODULES, def = T.def, fail = T.fail, requireRef = T.requireRef, clampText = T.clampText, TIME_RE = T.TIME_RE;
+  var SUBJECTS = T.SUBJECTS, MODULES = T.MODULES, def = T.def, fail = T.fail, requireRef = T.requireRef, tidy = T.tidy, clampText = T.clampText, TIME_RE = T.TIME_RE;
 
   /* ======================================================================
      ARCHIVE
@@ -70,9 +70,14 @@
     }
   });
 
+  var MINE = /^profile:/;   // your profile picture and banner are not attachments
+  var metas = [];
+  function loadMetas(cb) {
+    KOS.attach.listMeta(function (err, rows) { metas = (rows || []).filter(function (r) { return !(typeof r.origin === "string" && MINE.test(r.origin)); }); cb(err || null); });
+  }
   def("attachments_set_note", {
-    desc: "Set the user note on an attachment.",
-    category: "archive", tier: "reversible", read: false,
+    desc: "Set the user note on attachments, one or many.",
+    category: "archive", tier: "reversible", read: false, each: true, ids: "id",
     params: {
       id: { type: "integer", required: true, min: 1 },
       note: { type: "string", required: true, maxLen: 2000 }
@@ -84,7 +89,7 @@
         var prevNote = prev.note || "";
         KOS.attach.setNote(args.id, args.note, function (err) {
           if (err) { cb(err); return; }
-          cb(null, { id: args.id, noteSet: true },
+          cb(null, { id: args.id, name: prev.name, note: args.note, noteSet: true },
             { label: "restore previous note", run: function (ucb) {
               KOS.attach.setNote(args.id, prevNote, function () { ucb(null); });
             } });
@@ -93,18 +98,150 @@
     }
   });
 
-  def("attachments_delete", {
-    desc: "Delete an attachment (also tombstones its cloud row and removes the remote binary). Permanent.",
-    category: "archive", tier: "consequential", read: false,
-    params: { id: { type: "integer", required: true, min: 1 } },
+  T.remover("attachments_delete", {
+    desc: "Delete attachments for good (also tombstones each cloud row and removes the remote binary): by ids, or every one on a topic, or with words in its name.",
+    category: "archive", noun: ["attachment", "attachments"], idType: { type: "integer", min: 1 },
+    filters: { subject: { type: "string", enum: SUBJECTS }, ref: { type: "string", maxLen: 40 }, search: { type: "string", maxLen: 80 } },
+    load: loadMetas,
+    match: function (args, cb) {
+      var q = (args.search || "").toLowerCase();
+      cb(null, metas.filter(function (r) { return (!args.subject || r.subject === args.subject) && (!args.ref || r.ref === args.ref) && (!q || String(r.name).toLowerCase().indexOf(q) >= 0); }));
+    },
+    get: function (id, cb) { cb(metas.filter(function (r) { return r.id === id; })[0] || null); },
+    name: function (r) { return r.name; },
+    remove: function (r, cb) { KOS.attach.remove(r.id, function (e) { cb(e || null); }); }
+  });
+
+  /* the Files page (invariants 150–153): a file's own details and its folders */
+  function fileOut(r) {
+    var fd = KOS.files.folder(KOS.files.folderOf(r));
+    return tidy({ fileId: r.fileId, name: r.name, kind: r.kind, subject: r.subject, note: r.note, folder: fd ? fd.name : null, folderId: fd ? fd.id : null, linked: r.links.map(KOS.files.linkLabel).slice(0, 6) });
+  }
+  function folderFor(name) {
+    var want = String(name).trim().toLowerCase();
+    return KOS.files.folders().filter(function (x) { return x.id === name || x.name.toLowerCase() === want; })[0] || null;
+  }
+  def("file_update", {
+    desc: "Change files on the Files page, one or many: name, kind, note, or the folder it is in (a folder's name, made if there is none; \"\" takes it out). fileIds come from files_list. The file itself is never changed.",
+    category: "study", tier: "reversible", read: false, each: true, ids: "fileId",
+    params: {
+      fileId: { type: "string", required: true, maxLen: 80 },
+      name: { type: "string", minLen: 1, maxLen: 160 },
+      kind: { type: "string", enum: ["paper", "scheme", "worksheet", "notes", "handout", "photo", "other"] },
+      note: { type: "string", maxLen: 2000 },
+      folder: { type: "string", maxLen: 60 }
+    },
     run: function (args, cb) {
-      KOS.attach.listMeta(function (e0, rows) {
-        var prev = (rows || []).find(function (r) { return r.id === args.id && !(typeof r.origin === "string" && /^profile:/.test(r.origin)); });
-        if (!prev) { cb(fail("No attachment with id " + args.id + ".")); return; }
-        KOS.attach.remove(args.id, function (err) {
+      KOS.files.ready(function () {
+        var r = KOS.files.get(args.fileId);
+        if (!r) { cb(fail("No file with id " + args.fileId + " — files_list has them.")); return; }
+        if (r.store !== "files") { cb(fail("“" + r.name + "” belongs to the Paper library: only your own files can be changed here.")); return; }
+        if (!["name", "kind", "note", "folder"].some(function (k) { return args[k] !== undefined; })) { cb(fail("Give a name, kind, note or folder.")); return; }
+        var was = { name: r.name, kind: r.kind, note: r.note, folder: KOS.files.folderOf(r) };
+        function put(v, done) {
+          KOS.attach.updateFile(args.fileId, function (rec) {
+            if (v.name !== undefined) rec.name = String(v.name).trim() || rec.name;
+            if (v.kind !== undefined) rec.kind = v.kind;
+            if (v.note !== undefined) rec.note = v.note;
+          }, function (err) {
+            if (err) { done(err); return; }
+            KOS.files.refresh(function () { if (v.folder === undefined) done(null); else KOS.files.moveToFolder(args.fileId, v.folder || null, done); });
+          });
+        }
+        var to = args.folder === undefined ? undefined : args.folder.trim() ? (folderFor(args.folder) || KOS.files.addFolder(args.folder)).id : null;
+        put({ name: args.name, kind: args.kind, note: args.note, folder: to }, function (err) {
           if (err) { cb(err); return; }
-          cb(null, { id: args.id, deleted: true, name: prev.name });
+          cb(null, fileOut(KOS.files.get(args.fileId) || r), { label: "restore the file's details", run: function (ucb) { put(was, function (e) { ucb(e || null); }); } });
         });
+      });
+    }
+  });
+  def("files_folders", {
+    desc: "The folders on the Files page and how many files each holds; add, rename or delete one with action. Deleting a folder keeps its files.",
+    category: "study", tier: "reversible", read: false,
+    params: { action: { type: "string", enum: ["list", "add", "rename", "delete"], required: true }, folder: { type: "string", maxLen: 60, desc: "its name or id" }, name: { type: "string", minLen: 1, maxLen: 60, desc: "the new name" } },
+    run: function (args, cb) {
+      KOS.files.ready(function () {
+        function inIt(id) { return KOS.files.all().filter(function (r) { return KOS.files.folderOf(r) === id; }); }
+        function out(more) { return Object.assign({ folders: KOS.files.folders().map(function (x) { return { id: x.id, name: x.name, files: inIt(x.id).length }; }) }, more || {}); }
+        if (args.action === "list") { cb(null, out()); return; }
+        if (args.action === "add") {
+          if (!args.name) { cb(fail("Give the new folder's name.")); return; }
+          if (folderFor(args.name)) { cb(fail("There is already a folder called “" + args.name + "”.")); return; }
+          var made = KOS.files.addFolder(args.name);
+          cb(null, out({ id: made.id, name: made.name }), { label: "remove the folder", run: function (ucb) { KOS.files.removeFolder(made.id, function () { ucb(null); }); } });
+          return;
+        }
+        var fd = args.folder ? folderFor(args.folder) : null;
+        if (!fd) { cb(fail("No folder called “" + (args.folder || "") + "”.")); return; }
+        if (args.action === "rename") {
+          if (!args.name) { cb(fail("Give its new name.")); return; }
+          KOS.files.renameFolder(fd.id, args.name);
+          cb(null, out({ id: fd.id, name: KOS.files.folder(fd.id).name, was: fd.name }), { label: "restore the old name", run: function (ucb) { KOS.files.renameFolder(fd.id, fd.name); ucb(null); } });
+          return;
+        }
+        var held = inIt(fd.id).map(function (r) { return r.fileId; });
+        KOS.files.removeFolder(fd.id, function () {
+          cb(null, out({ deleted: 1, name: fd.name, filesKept: held.length }), { label: "put the folder back", run: function (ucb) {
+            var again = KOS.files.addFolder(fd.name), left = held.slice();
+            (function next() { var id = left.shift(); if (id) KOS.files.moveToFolder(id, again.id, next); else ucb(null); })();
+          } });
+        });
+      });
+    }
+  });
+
+  /* ======================================================================
+     REPORTS and the BADGE WALL — saved facts, only ever read
+     ====================================================================== */
+  function plain(v, depth) {
+    if (typeof v === "string") return clampText(v, 200);
+    if (v === null || typeof v !== "object") return v;
+    if (Array.isArray(v)) return depth > 3 ? v.length + " items" : v.slice(0, 12).map(function (x) { return plain(x, depth + 1); });
+    var out = {};
+    Object.keys(v).forEach(function (k) { if (!/^(cover|stories|hourly|heat|spark)$/.test(k) && v[k] != null) out[k] = depth > 3 && typeof v[k] === "object" ? "…" : plain(v[k], depth + 1); });
+    return out;
+  }
+  def("reports_list", {
+    desc: "The saved reports (weeks, months, terms, years), newest first: id, dates and headline. report_get reads one.",
+    category: "app", tier: "read", read: true, params: { period: { type: "string", enum: ["week", "month", "term", "year"] } },
+    run: function (args, cb) {
+      KOS.reportStore.list(args.period || null, function (err, rows) {
+        if (err) { cb(err); return; }
+        cb(null, { total: rows.length, reports: rows.slice(0, 60).map(function (r) { return tidy({ id: r.id, period: r.period, start: r.start, end: r.end, headline: r.words && r.words.headline }); }) });
+      });
+    }
+  });
+  def("report_get", {
+    desc: "One saved report's facts: study hours, focus, plan, tasks, routines, Collection, spaces, exams, goals and what the Governor paid. Name the sections to read only those. The id comes from reports_list; without one, the newest of the period.",
+    category: "app", tier: "read", read: true,
+    params: { id: { type: "string", maxLen: 40 }, period: { type: "string", enum: ["week", "month", "term", "year"] }, sections: { type: "array", maxLen: 12, items: { type: "string", maxLen: 20 }, desc: "e.g. study, focus, plan, tasks, routines, collection, gov, exams, goals, money" } },
+    run: function (args, cb) {
+      function show(err, r) {
+        if (err) { cb(err); return; }
+        if (!r) { cb(fail(args.id ? "No saved report " + args.id + " — reports_list has them." : "No report has been saved yet.")); return; }
+        var facts = plain(r.facts || {}, 0), have = Object.keys(facts).filter(function (k) { return facts[k] && typeof facts[k] === "object"; });
+        if (args.sections && args.sections.length) have.forEach(function (k) { if (args.sections.indexOf(k) < 0) delete facts[k]; });
+        cb(null, { id: r.id, period: r.period, start: r.start, end: r.end, sections: have, facts: facts });
+      }
+      if (args.id) { KOS.reportStore.getReport(args.id, show); return; }
+      KOS.reportStore.list(args.period || "week", function (err, rows) { show(err, rows && rows[0]); });
+    }
+  });
+  def("achievements_list", {
+    desc: "The Badge Wall: what is earned, how many tiers, and progress to the next. Filter by state (nearly = 90% there) or words. Badges are only ever earned by doing, never set.",
+    category: "app", tier: "read", read: true,
+    params: { state: { type: "string", enum: ["earned", "nearly", "progress", "locked"], desc: "earned here means any tier" }, search: { type: "string", maxLen: 60 } },
+    run: function (args, cb) {
+      KOS.achievements.list(function (rows) {
+        var q = (args.search || "").toLowerCase();
+        /* a hidden badge stays hidden until it is earned */
+        rows = rows.filter(function (v) {
+          return !v.masked && (!args.state || (args.state === "earned" ? v.tier > 0 : v.state === args.state)) && (!q || ((v.def.name || "") + " " + (v.def.desc || "") + " " + v.set).toLowerCase().indexOf(q) >= 0);
+        });
+        cb(null, { counts: KOS.achievements.counts(), total: rows.length, badges: rows.slice(0, 60).map(function (v) {
+          return tidy({ id: v.id, name: v.def.name, set: v.set, state: v.state, tier: v.tier, tiers: v.tiers, value: typeof v.value === "number" ? Math.round(v.value * 10) / 10 : null, next: v.next, progress: Math.round(v.p * 100) + "%" });
+        }) });
       });
     }
   });
@@ -112,19 +249,28 @@
   /* ======================================================================
      SEARCH — cross-application
      ====================================================================== */
+  var SCOPES = ["spec", "media", "wishlist", "goals", "calendar", "tasks", "assignments", "plan", "exams", "errorlog", "routines", "cards", "files"];
   def("search_app", {
-    desc: "Search across the whole app: spec topics, the media vault, wishlist, goals, calendar and tasks. Hits carry the ids/refs needed for the detailed read tools.",
+    desc: "Search across the whole app at once: spec topics, the media vault, wishlist, goals, calendar, reminders, assignments, plan rows, exams, the error log, routines, your flashcards and files. Hits carry the ids/refs needed for the detailed read tools.",
     category: "search", tier: "read", read: true,
     params: {
       query: { type: "string", required: true, minLen: 2, maxLen: 120 },
-      scopes: { type: "array", maxLen: 6, items: { type: "string",
-        enum: ["spec", "media", "wishlist", "goals", "calendar", "tasks"] } }
+      scopes: { type: "array", maxLen: SCOPES.length, items: { type: "string", enum: SCOPES } }
     },
     run: function (args, cb) {
       var want = args.scopes && args.scopes.length ? args.scopes
-        : ["spec", "media", "wishlist", "goals", "calendar", "tasks"];
+        : SCOPES;
       var q = args.query.toLowerCase();
       var out = {};
+      function has() { return Array.prototype.join.call(arguments, " ").toLowerCase().indexOf(q) !== -1; }
+      function take(scope, rows, hit, show) { if (want.indexOf(scope) !== -1) { rows = (rows || []).filter(hit).slice(0, 10).map(function (r) { return tidy(show(r)); }); if (rows.length || args.scopes) out[scope] = rows; } }
+      take("assignments", KOS.assignments && KOS.assignments.query({}), function (a) { return has(a.title, a.description || "", a.notes || ""); }, function (a) { return { id: a.id, title: a.title, subject: a.subject, due: a.due, status: a.status }; });
+      take("plan", KOS.pacing && KOS.pacing.entries(), function (r) { return has(r.title || "", r.detail || "", r.note || "", (r.refs || []).join(" ")); }, function (r) { return { id: r.id, title: r.title, subject: r.subject, wb: r.wb, source: r.source, done: !!r.done }; });
+      take("exams", KOS.exams && KOS.exams.all(), function (a) { return has(a.title, a.type || ""); }, function (a) { return { id: a.id, title: a.title, subject: a.subject, date: a.date }; });
+      take("errorlog", KOS.store.state.errorLog && KOS.store.state.errorLog.items, function (e) { return has(e.title, e.wrongNote || "", e.ruleNote || "", e.context || ""); }, function (e) { return { id: e.id, title: e.title, subject: e.subject, status: e.status }; });
+      take("routines", KOS.routines && KOS.routines.enabled() && KOS.routines.all(), function (r) { return has(r.name, r.steps.map(function (s) { return s.text; }).join(" ")); }, function (r) { return { id: r.id, name: r.name }; });
+      take("cards", KOS.store.state.custom.cards, function (c) { return has(c.q, c.a); }, function (c) { return { id: c.id, subject: c.sid, ref: c.ref, q: clampText(c.q, 160) }; });
+      take("files", KOS.files && KOS.files.all(), function (r) { return has(r.name, r.note || ""); }, function (r) { return { fileId: r.fileId, name: r.name, kind: r.kind }; });
       if (want.indexOf("spec") !== -1) out.spec = KOS.hub.search(args.query).slice(0, 10);
       if (want.indexOf("wishlist") !== -1) {
         out.wishlist = KOS.wishlist.items().filter(function (it) {
@@ -326,7 +472,7 @@
   });
   def("schedule_add", {
     desc: "Schedule a message Kurenai sends for the user at a time (HH:MM, 24h) on chosen days (default every day) — e.g. 'Tell me the plan for today' at 07:00. It runs while the app is open, or on the first open later that day, read-only, and the reply arrives as a notification.",
-    category: "app", tier: "reversible", read: false,
+    category: "app", tier: "reversible", read: false, each: true,
     params: {
       prompt: { type: "string", required: true, minLen: 1, maxLen: 1000 },
       time: { type: "string", required: true, maxLen: 5 },
@@ -342,16 +488,37 @@
         { label: "remove the schedule", run: function (ucb) { KOS.ai.schedule.remove(r.schedule.id); ucb(null); } });
     }
   });
-  def("schedule_remove", {
-    desc: "Delete one of the user's scheduled messages by id (from schedule_list).",
-    category: "app", tier: "consequential", read: false,
-    params: { id: { type: "string", required: true, maxLen: 40 } },
+  def("schedule_update", {
+    desc: "Change scheduled messages, one or many: the prompt, time (HH:MM), days, name, or switch them on and off.",
+    category: "app", tier: "reversible", read: false, each: true, ids: "id",
+    params: {
+      id: { type: "string", required: true, maxLen: 40 },
+      prompt: { type: "string", minLen: 1, maxLen: 1000 },
+      time: { type: "string", maxLen: 5 },
+      days: { type: "array", minLen: 1, maxLen: 7, items: { type: "string", enum: DAY_NAMES } },
+      name: { type: "string", maxLen: 60 },
+      enabled: { type: "boolean" }
+    },
     run: function (args, cb) {
       var sc = KOS.ai.schedule.get(args.id);
       if (!sc) { cb(fail("No scheduled message with that id — call schedule_list.")); return; }
-      KOS.ai.schedule.remove(args.id);
-      cb(null, { deleted: true, id: args.id, name: sc.name || sc.prompt.slice(0, 60) });
+      if (args.time !== undefined && !TIME_RE.test(args.time)) { cb(fail("time must be HH:MM (24-hour).")); return; }
+      var was = { prompt: sc.prompt, time: sc.time, days: sc.days.slice(), name: sc.name || "", enabled: sc.enabled }, p = {};
+      ["prompt", "time", "name", "enabled"].forEach(function (k) { if (args[k] !== undefined) p[k] = args[k]; });
+      if (args.days) p.days = args.days.map(function (d) { return DAY_NAMES.indexOf(d); });
+      if (!Object.keys(p).length) { cb(fail("Nothing to change.")); return; }
+      var r = KOS.ai.schedule.update(args.id, p);
+      if (!r.ok) { cb(fail(r.error)); return; }
+      cb(null, schedView(r.schedule), { label: "restore the schedule", run: function (ucb) { KOS.ai.schedule.update(args.id, was); ucb(null); } });
     }
+  });
+  T.remover("schedule_remove", {
+    desc: "Delete scheduled messages: by ids (from schedule_list), or all: true for every one.",
+    category: "app", noun: ["scheduled message", "scheduled messages"], idType: { type: "string", maxLen: 40 }, filters: { all: { type: "boolean" } },
+    match: function (args, cb) { cb(null, KOS.ai.schedule.list().slice()); },
+    get: function (id, cb) { cb(KOS.ai.schedule.get(id)); },
+    name: function (sc) { return (sc.name || clampText(sc.prompt, 60)) + " at " + sc.time; },
+    remove: function (sc, cb) { KOS.ai.schedule.remove(sc.id); cb(null); }
   });
 
   /* ======================================================================
@@ -373,14 +540,16 @@
       });
     }
   });
+  var notes = [];
+  function loadNotes(cb) { KOS.ai.memory.list(function (err, rows) { notes = rows || []; cb(err || null); }); }
   def("memory_save", {
-    desc: "PROPOSE saving one short factual note to cross-session memory. The user sees and approves the exact text before anything is stored — never store secrets, keys or passwords, and never propose unless the user asked to be remembered or clearly wants it.",
-    category: "memory", tier: "consequential", read: false,
+    desc: "PROPOSE saving short factual notes to cross-session memory, one or many. The user sees and approves the exact text before anything is stored — never store secrets, keys or passwords, and never propose unless the user asked to be remembered or clearly wants it.",
+    category: "memory", tier: "consequential", read: false, each: true, noun: ["note to remember", "notes to remember"], target: function (args, cb) { cb([{ desc: "“" + args.content + "”", fp: args.content }]); },
     params: { content: { type: "string", required: true, minLen: 1, maxLen: 2000 } },
     run: function (args, cb) {
       KOS.ai.memory.add(args.content, "approved-proposal", function (err, row) {
         if (err) { cb(err); return; }
-        cb(null, { id: row.id, saved: true });
+        cb(null, { id: row.id, content: row.content, savedNote: true });
       });
     }
   });
@@ -394,20 +563,19 @@
     run: function (args, cb) {
       KOS.ai.memory.update(args.id, args.content, function (err) {
         if (err) { cb(err); return; }
-        cb(null, { id: args.id, updated: true });
+        cb(null, { id: args.id, content: args.content, updated: true });
       });
     }
   });
-  def("memory_delete", {
-    desc: "PROPOSE deleting one saved memory. Permanent after the user confirms.",
-    category: "memory", tier: "consequential", read: false,
-    params: { id: { type: "string", required: true, minLen: 8, maxLen: 40 } },
-    run: function (args, cb) {
-      KOS.ai.memory.remove(args.id, function (err) {
-        if (err) { cb(err); return; }
-        cb(null, { id: args.id, deleted: true });
-      });
-    }
+  T.remover("memory_delete", {
+    desc: "PROPOSE deleting saved memories for good: by ids (from memory_list), those with words in them, or all: true.",
+    category: "memory", noun: ["saved note", "saved notes"], idType: { type: "string", minLen: 8, maxLen: 40 },
+    filters: { search: { type: "string", maxLen: 80 }, all: { type: "boolean" } },
+    load: loadNotes,
+    match: function (args, cb) { var q = (args.search || "").toLowerCase(); cb(null, notes.filter(function (m) { return !q || m.content.toLowerCase().indexOf(q) >= 0; })); },
+    get: function (id, cb) { cb(notes.filter(function (m) { return m.id === id; })[0] || null); },
+    name: function (m) { return clampText(m.content, 120); },
+    remove: function (m, cb) { KOS.ai.memory.remove(m.id, function (e) { cb(e || null); }); }
   });
 
   def("app_get_context", {

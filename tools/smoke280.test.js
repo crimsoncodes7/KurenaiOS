@@ -114,7 +114,7 @@ step("E · the tool for the verb is always offered", async () => {
   const has = (t, n, o) => assert(pick(t, o).names.includes(n), t + " lacks " + n + ": " + pick(t, o).names.join(" "));
   has("remove Frieren from my anime list", "collection_delete_entry"); has("delete the lunch transaction", "money_delete_transaction"); has("delete the flashcard about stacks", "study_delete_flashcard");
   has("delete it", "collection_delete_entry", { used: ["collection_add_entry"] }); has("delete it", "study_delete_flashcard", { used: ["study_add_flashcard"] });
-  has("change my maths exam date", "calendar_update_event"); has("mark binary trees as done", "study_set_topic_status"); has("remove Frieren from my anime list", "collection_list_entries");
+  has("change my maths exam date", "exam_update"); has("delete absolutely everything in my plan in pacing", "pacing_delete_rows"); has("clear all my notifications", "notifications_clear"); has("rename my morning routine", "routine_update"); has("mark binary trees as done", "study_set_topic_status"); has("remove Frieren from my anime list", "collection_list_entries");
 });
 
 /* ---------------- F · the loop ---------------- */

@@ -72,17 +72,124 @@
       checkValue(args[k], props[k], prefix + k, errs);
     });
   }
+  /* a record id read back as the record holds it: "12" is the old number 12 */
+  function settle(v, d) {
+    if (v == null || !d) return v;
+    if (d.type === "recordId") return KOS.store.idOf(v);
+    if (d.type === "array" && d.items) v.forEach(function (x, i) { v[i] = settle(x, d.items); });
+    if (d.type === "object" && d.props) Object.keys(v).forEach(function (k) { v[k] = settle(v[k], d.props[k]); });
+    return v;
+  }
+
+  /* ================= one or many (171c) =================
+     A tool's run() is written for ONE record; two marks on its spec let one
+     call carry a list:
+       each: true — offered as {items: [{…its arguments…}]};
+       ids: "id" (or "entryId", "ref") — that argument is offered as a list,
+         "ids", for the same change to each; "whole" as well means run() takes
+         the list itself (remover() below).
+     The plain single form is always taken too. unfold() turns whatever came
+     into a list of single calls, checked whole before the first one runs. */
+  var EACH_MAX = 100, IDS_MAX = 500;
+  function pluralOf(t) { return t.ids + "s"; }
+  function idsParam(t) {
+    var d = t.params[t.ids];
+    return { type: "array", minLen: 1, maxLen: t.idsMax || IDS_MAX, required: d.required, items: { type: d.type, enum: d.enum, maxLen: d.maxLen, min: d.min },
+      desc: d.desc || (t.read ? "one or many" : "one or many: the same to each") };
+  }
+  function offered(t) {
+    var p = t.params;
+    if (t.ids) {
+      p = {};
+      Object.keys(t.params).forEach(function (k) { if (k === t.ids) p[pluralOf(t)] = idsParam(t); else p[k] = t.params[k]; });
+    }
+    return t.each ? { items: { type: "array", required: true, minLen: 1, maxLen: EACH_MAX, desc: "one or many, all in this call (up to " + EACH_MAX + ")", items: { type: "object", props: p } } } : p;
+  }
+  function unfold(t, args) {
+    var errs = [], list = [], many = !!(t.each && args.items !== undefined);
+    var rows = many ? args.items : [args], plural = t.ids && pluralOf(t);
+    if (many) {
+      Object.keys(args).forEach(function (k) { if (k !== "items") errs.push("unknown field: " + k + " (put it in each item)"); });
+      if (!Array.isArray(rows) || !rows.length) errs.push("items must be a list of at least one");
+      else if (rows.length > EACH_MAX) errs.push("items has too many (max " + EACH_MAX + "): send the rest in a second call");
+      if (errs.length) return { errors: errs };
+    }
+    rows.forEach(function (row, i) {
+      var at = many ? "items[" + i + "]." : "";
+      if (!row || typeof row !== "object" || Array.isArray(row)) { errs.push("items[" + i + "] must be an object"); return; }
+      if (!plural || row[plural] === undefined) {
+        if (t.whole && row[t.ids] !== undefined) { var one = Object.assign({}, row); one[plural] = [row[t.ids]]; delete one[t.ids]; row = one; }
+        else {
+          if (plural && t.params[t.ids].required && row[t.ids] === undefined) errs.push(at + plural + " is required");
+          else checkObject(row, t.params, at, errs);
+          list.push(row);
+          return;
+        }
+      }
+      if (row[t.ids] !== undefined) { errs.push(at + t.ids + " and " + plural + ": give one of them"); return; }
+      var d = idsParam(t); d.required = true;
+      var n = errs.length;
+      checkValue(row[plural], d, at + plural, errs);
+      if (errs.length > n) return;
+      if (t.whole) {
+        var rest = Object.assign({}, row); delete rest[plural];
+        checkObject(rest, t.params, at, errs);
+        list.push(row);
+        return;
+      }
+      row[plural].filter(function (id, j, a) { return a.indexOf(id) === j; }).forEach(function (id, j) {
+        var call = JSON.parse(JSON.stringify(row)); delete call[plural]; call[t.ids] = id;
+        if (!j) checkObject(call, t.params, at, errs);
+        list.push(call);
+      });
+    });
+    if (errs.length) return { errors: errs.length > 8 ? errs.slice(0, 8).concat("and " + (errs.length - 8) + " more") : errs };
+    list.forEach(function (call) {
+      settle(call, { type: "object", props: t.params });
+      if (t.whole && call[plural]) settle(call[plural], { type: "array", items: t.params[t.ids] });
+    });
+    return { list: list };
+  }
   function validate(name, args) {
     var t = TOOLS[name];
     if (!t) return { ok: false, errors: ["unknown tool: " + name] };
     if (args === null || args === undefined) args = {};
     if (typeof args !== "object" || Array.isArray(args)) return { ok: false, errors: ["arguments must be an object"] };
-    var errs = [];
-    checkObject(args, t.params, "", errs);
-    if (errs.length) return { ok: false, errors: errs };
-    /* a record id read back as the record holds it: "12" is the old number 12 */
-    Object.keys(t.params).forEach(function (k) { if (t.params[k].type === "recordId" && args[k] != null) args[k] = KOS.store.idOf(args[k]); });
-    return { ok: true, args: args };
+    var u = unfold(t, args);
+    return u.errors ? { ok: false, errors: u.errors } : { ok: true, args: args, list: u.list };
+  }
+  function errorOf(e) { return e instanceof Error ? e : fail((e && (e.message || e.error)) || String(e)); }
+  /* run every call of the list in order. One: its own result. Many: every
+     record as saved, what failed and why, and ONE undo for all of them. */
+  function runList(t, list, cb) {
+    var out = [], failed = [], undos = [], batch = list.length > 1 ? { media: [] } : null, i = 0;
+    function one(args, done) {
+      var said = false;
+      function answer(err, res, undo) { if (said) return; said = true; done(err ? errorOf(err) : null, res, undo || null); }
+      try { t.run(args, answer, batch); } catch (e) { answer(e); }
+    }
+    if (!batch) { one(list[0], cb); return; }
+    (function next() {
+      if (i < list.length) {
+        one(list[i++], function (err, res, undo) {
+          if (err) failed.push({ item: i, error: err.message }); else { out.push(res); if (undo) undos.push(undo); }
+          next();
+        });
+        return;
+      }
+      if (batch.media.length && KOS.media) KOS.media.logActivityBatch(batch.media);
+      if (!out.length) { cb(fail("Nothing was done. " + failed.slice(0, 5).map(function (f) { return f.item + ": " + f.error; }).join(" "))); return; }
+      var res = { count: out.length, items: out };
+      if (failed.length) res.failed = failed;
+      cb(null, res, undos.length === out.length ? { label: "undo all " + out.length, run: function (ucb) {
+        var left = undos.slice(), bad = null;
+        (function back() {
+          var u = left.pop();
+          if (!u) { ucb(bad); return; }
+          try { u.run(function (e) { bad = bad || e || null; back(); }); } catch (e) { bad = bad || e; back(); }
+        })();
+      } } : null);
+    })();
   }
 
   /* descriptor → real JSON Schema for the provider side */
@@ -92,17 +199,13 @@
     Object.keys(props).forEach(function (k) {
       var d = props[k], s = {};
       s.type = d.type === "integer" ? "integer" : d.type === "recordId" ? "string" : d.type;
-      if (d.type === "recordId" && !d.desc) s.description = "The record's id exactly as a list or read tool gave it (a number or text such as \"a-k3j9x2pq\")";
+      if (d.type === "recordId" && !d.desc && k !== "x") s.description = "The record's id exactly as a list or read tool gave it (a number or text such as \"a-k3j9x2pq\")";
       if (d.desc) s.description = d.desc;
       if (d.enum) s.enum = d.enum;
       if (d.min != null) s.minimum = d.min;
       if (d.max != null) s.maximum = d.max;
       if (d.maxLen != null && d.type === "string") s.maxLength = d.maxLen;
-      if (d.type === "array" && d.items) {
-        s.items = d.items.props
-          ? { type: "object", properties: toSchema(d.items.props).properties, additionalProperties: false }
-          : (function () { var inner = { type: d.items.type === "integer" ? "integer" : d.items.type }; if (d.items.enum) inner.enum = d.items.enum; return inner; })();
-      }
+      if (d.type === "array" && d.items) s.items = toSchema({ x: d.items }).properties.x;
       if (d.type === "object" && d.props) {
         var sub = toSchema(d.props);
         s.properties = sub.properties;
@@ -117,6 +220,91 @@
   }
 
   function def(name, spec) { TOOLS[name] = spec; }
+
+  /* A delete tool: by ids, or everything a filter matches, in one call and
+     behind one approval card that names what goes. o: desc, category, noun
+     ([one, many]), ids (what an id is called, "id" unless said), idType (a
+     descriptor), filters (params), load(cb): read what get() and match()
+     look in, once a call; match(args, cb): the records a filter picks;
+     get(id, cb): the record or null; name(rec);
+     idOf(rec) when that isn't rec.id; refuse(rec): why it can't go, or null;
+     remove(rec, cb); back(recs, cb): put them back (without it, or when
+     canBack(rec) says no, the delete is for good), given what snap(rec), or
+     the record itself, was. */
+  function remover(name, o) {
+    var key = o.ids || "id", keys = key + "s", params = Object.assign({}, o.filters || {});
+    params[key] = o.idType;
+    /* what the call really asks for: an empty word or all: false picks nothing */
+    function given(args) { return Object.keys(args).filter(function (k) { return args[k] !== undefined && args[k] !== "" && !(k === "all" && !args[k]); }); }
+    function idOf(r) { return o.idOf ? o.idOf(r) : r.id; }
+    function pick(args, cb) {
+      if (o.load) o.load(function (err) { if (err) cb(errorOf(err)); else choose(args, cb); }); else choose(args, cb);
+    }
+    function choose(args, cb) {
+      if (!args[keys]) {
+        if (!given(args).length) { cb(fail("Say which: " + keys + (o.filters ? ", or a filter (" + Object.keys(o.filters).join(", ") + ")" : "") + ".")); return; }
+        o.match(args, function (err, recs) { cb(err || null, recs || [], []); });
+        return;
+      }
+      if (given(args).length > 1) { cb(fail("Give " + keys + " or a filter, not both.")); return; }
+      var found = [], missing = [], ids = args[keys].filter(function (x, i, a) { return a.indexOf(x) === i; });
+      (function next(i) {
+        if (i >= ids.length) { cb(null, found, missing); return; }
+        o.get(ids[i], function (rec) { if (rec) found.push(rec); else missing.push(ids[i]); next(i + 1); });
+      })(0);
+    }
+    function none(args) {
+      return fail(args[keys] ? "No " + o.noun[0] + " with id " + args[keys].slice(0, 5).join(", ") + "." : "No " + o.noun[1] + " match that, so nothing was deleted.");
+    }
+    def(name, {
+      desc: o.desc, category: o.category, tier: "consequential", read: false, ids: key, whole: true, params: params, noun: o.noun,
+      target: function (args, cb) {
+        pick(args, function (err, recs) {
+          cb(err ? [] : recs.map(function (r) { return { desc: o.name(r), fp: idOf(r) + "|" + o.name(r) }; }), err || (recs.length ? null : none(args)));
+        });
+      },
+      run: function (args, cb) {
+        pick(args, function (err, recs, missing) {
+          if (err) { cb(err); return; }
+          var asked = args[keys], one = asked && asked.length === 1;
+          if (!recs.length) { cb(none(args)); return; }
+          var gone = [], rows = [], failed = missing.map(function (id) { return { id: id, error: "not found" }; });
+          (function next(i) {
+            if (i < recs.length) {
+              var r = recs[i], why = o.refuse ? o.refuse(r) : null, id = idOf(r), title = o.name(r), snap = JSON.parse(JSON.stringify(o.snap ? o.snap(r) : r));
+              if (why) { failed.push({ id: id, error: why }); next(i + 1); return; }
+              o.remove(r, function (e) {
+                if (e) failed.push({ id: id, error: e.message || String(e) }); else { gone.push(snap); rows.push({ id: id, title: title }); }
+                next(i + 1);
+              });
+              return;
+            }
+            if (!gone.length) { cb(fail(failed.slice(0, 5).map(function (f) { return f.error; }).join(" "))); return; }
+            var res = one ? { id: rows[0].id, deleted: true, title: rows[0].title } : { deleted: gone.length, items: rows.slice(0, 100) };
+            if (failed.length) res.failed = failed.slice(0, 50);
+            var undo = o.back && (!o.canBack || gone.every(o.canBack));
+            cb(null, res, undo ? { label: "put " + (gone.length === 1 ? "it" : "them") + " back", run: function (ucb) { o.back(gone, ucb); } } : null);
+          })(0);
+        });
+      }
+    });
+  }
+  /* deleted records of a list in the state, back under their own ids */
+  function putBack(list, recs) {
+    recs.forEach(function (r) { if (!list.some(function (x) { return x.id === r.id; })) list.push(r); });
+    KOS.store.save();
+  }
+  /* a record as a tool shows it: what is empty is left out, so what a
+     result names is set and what it doesn't name isn't */
+  function tidy(o) {
+    var out = {};
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) return;
+      out[k] = v;
+    });
+    return out;
+  }
 
   /* ================= shared helpers ================= */
   function fail(msg) { return new Error(msg); }
@@ -187,10 +375,11 @@
      put() (absorbs the reward watermark), the same activity logging the UI
      does, then a push scheduled only when the pushable snapshot changed.
      pushBefore = KOS.mediapush.snapshot(entry) captured BEFORE mutation. */
-  function putAndSync(entry, pushBefore, activityAction, cb) {
+  function putAndSync(entry, pushBefore, activityAction, cb, batch) {
     KOS.mediadb.put(entry, function (err, rec) {
       if (err) { cb(err); return; }
-      if (activityAction) KOS.media.logActivity(rec, activityAction);
+      /* many titles in one call are one act, one session (invariant 5) */
+      if (activityAction) { if (batch) batch.media.push([rec, activityAction]); else KOS.media.logActivity(rec, activityAction); }
       if (KOS.mediapush.snapshot(rec) !== pushBefore) KOS.mediapush.schedule(rec);
       cb(null, rec);
     });
@@ -247,6 +436,6 @@
   }
 
   KOS.ai = KOS.ai || {};
-  KOS.ai._kit = { TOOLS: TOOLS, SUBJECTS: SUBJECTS, MODULES: MODULES, TOPIC_STATUSES: TOPIC_STATUSES, validate: validate, toSchema: toSchema, def: def, fail: fail, refExists: refExists, requireRef: requireRef, clampText: clampText,
+  KOS.ai._kit = { TOOLS: TOOLS, SUBJECTS: SUBJECTS, MODULES: MODULES, TOPIC_STATUSES: TOPIC_STATUSES, validate: validate, toSchema: toSchema, offered: offered, runList: runList, remover: remover, putBack: putBack, tidy: tidy, def: def, fail: fail, refExists: refExists, requireRef: requireRef, clampText: clampText,
     sanEntry: sanEntry, putAndSync: putAndSync, TIME_RE: TIME_RE, validDate: validDate, blocksToText: blocksToText, checkRefs: checkRefs };
 })();

@@ -1025,31 +1025,32 @@
       pick: function (g, ctx, done) { days(g, function (r) { return runOf(r).days; }, done); } });
   }
 
-  /* ---------------- the Assistant's tools (plan §10.8; registered when on) ---------------- */
+  /* ---------------- the Assistant's tools (plan §10.8; registered when on; changing and
+     deleting a routine: aitools-plan.js, which loads with the Assistant) ---------------- */
+  function brief(r, day) {
+    var e = entry(r.id, day), v = verdict(r, e);
+    return { id: r.id, name: r.name, kind: r.kind, days: r.days, window: windowOn(r, day) || r.window, times: r.times, remind: r.remind, archived: r.archived || undefined,
+      state: stateOn(r, day), streak: r.days === null ? undefined : streak(r.id),
+      steps: stepsFor(r, e).map(function (st) { return { id: st.id, text: st.text, mins: st.mins || 0, optional: !!st.optional || undefined, at: st.at || undefined,
+        done: !!(e && e.steps && e.steps[st.id]) }; }), kept: v.done || v.min };
+  }
   function registerTools() {
     var T = KOS.ai && KOS.ai.tools;
     if (!T || !T.define) { if (KOS.ai && KOS.ai.whenTools) KOS.ai.whenTools(registerTools); return; }
     function fail(m) { return new Error(m); }
-    function brief(r, day) {
-      var e = entry(r.id, day), v = verdict(r, e);
-      return { id: r.id, name: r.name, kind: r.kind, days: r.days, window: windowOn(r, day) || r.window,
-        state: stateOn(r, day), streak: r.days === null ? undefined : streak(r.id),
-        steps: stepsFor(r, e).map(function (st) { return { id: st.id, text: st.text, mins: st.mins || 0, optional: !!st.optional || undefined, at: st.at || undefined,
-          done: !!(e && e.steps && e.steps[st.id]) }; }), kept: v.done || v.min };
-    }
     T.define("routines_list", {
       desc: "Routines and habits (a habit is a one-step routine; one done several times a day has a step per time, `at`): today's state, steps ticked, schedule and streak. Templates on request.",
       category: "planner", tier: "read", read: true,
-      params: { templates: { type: "boolean", desc: "also list the templates a routine can be made from" } },
+      params: { templates: { type: "boolean", desc: "also list the templates a routine can be made from" }, archived: { type: "boolean", desc: "put-away ones too" } },
       run: function (args, cb) {
         var day = routineDay();
-        var out = { day: day, routines: all().map(function (r) { return brief(r, day); }) };
+        var out = { day: day, routines: all({ archived: args.archived }).map(function (r) { return brief(r, day); }) };
         if (args.templates) out.templates = templates().map(function (t) { return { id: t.id, name: t.name, steps: t.steps.length }; });
         cb(null, out);
       } });
     T.define("routine_add", {
-      desc: "Make a routine from a template id or from steps. days: 0 = Sunday … 6; omitted = every day.",
-      category: "planner", tier: "reversible", read: false,
+      desc: "Make routines, one or many, each from a template id or from steps. days: 0 = Sunday … 6; omitted = every day.",
+      category: "planner", tier: "reversible", read: false, each: true,
       params: {
         template: { type: "string", maxLen: 30 },
         name: { type: "string", maxLen: 80 },
@@ -1071,12 +1072,13 @@
         cb(null, brief(r, routineDay()), { label: "undo: remove the routine", run: function (ucb) { remove(r.id); ucb(null); } });
       } });
     T.define("routine_tick_step", {
-      desc: "Tick (or untick) one step of a routine for today; a habit has one step. Last night's evening routine can be ticked until the morning review closes or noon (day: \"last-night\").",
-      category: "planner", tier: "reversible", read: false,
+      desc: "Tick (or untick) steps for today, one or many; a habit has one step; whole: true ticks every step that is needed. Last night's evening routine can be ticked until the morning review closes or noon (day: \"last-night\").",
+      category: "planner", tier: "reversible", read: false, each: true, ids: "id",
       params: {
         id: { type: "string", required: true, maxLen: 40 },
         step: { type: "string", maxLen: 40, desc: "the step id; omitted = the first step" },
         done: { type: "boolean", required: true },
+        whole: { type: "boolean" },
         day: { type: "string", enum: ["today", "last-night"] }
       },
       run: function (args, cb) {
@@ -1084,6 +1086,19 @@
         if (!r) { cb(fail("No routine “" + args.id + "”.")); return; }
         var stepId = args.step || (r.steps[0] && r.steps[0].id);
         var day = args.day === "last-night" ? addDays(routineDay(), -1) : routineDay();
+        if (args.whole) {
+          if (args.step || !args.done) { cb(fail("whole goes with done: true and no step.")); return; }
+          var undos = [], award, why = null;
+          r.steps.forEach(function (s) {
+            var e = entry(r.id, day);
+            if (s.optional || s.checkMorning || (e && e.steps && e.steps[s.id])) return;
+            var t = tick(r.id, s.id, true, { day: day });
+            if (t.ok) { undos.push(t.undo); award = t.award || award; } else why = why || t.why;
+          });
+          if (!undos.length) { cb(fail(why || "Every step is ticked already.")); return; }
+          cb(null, Object.assign(brief(r, day), { award: award }), { label: "undo the ticks", run: function (ucb) { undos.reverse().forEach(undoTick); ucb(null); } });
+          return;
+        }
         var res = tick(r.id, stepId, args.done, { day: day });
         if (!res.ok) { cb(fail(res.why)); return; }
         cb(null, Object.assign(brief(r, day), { award: res.award || undefined }),
@@ -1091,7 +1106,7 @@
       } });
     T.define("routine_rest_day", {
       desc: "Plan (or cancel) a rest day for a routine today: it neither breaks nor adds to the streak; one in any seven days.",
-      category: "planner", tier: "reversible", read: false,
+      category: "planner", tier: "reversible", read: false, ids: "id",
       params: { id: { type: "string", required: true, maxLen: 40 }, rest: { type: "boolean", required: true } },
       run: function (args, cb) {
         var r = resolve(args.id);
@@ -1136,6 +1151,6 @@
     tick: tick, tickAll: tickAll, answerNo: answerNo, setMins: setMins, setRest: setRest, restAllowed: restAllowed,
     streak: streak, runOf: runOf, best: best, history: history, summary: summary, today: today, lastNight: lastNight,
     notice: notice, forecast: forecast, checkAlerts: checkAlerts, compact: compact,
-    migrate: migrate, migrated: migrated, habitsView: habitsView, resolve: resolve, stepsFor: stepsFor
+    migrate: migrate, migrated: migrated, habitsView: habitsView, resolve: resolve, stepsFor: stepsFor, brief: brief
   };
 })();

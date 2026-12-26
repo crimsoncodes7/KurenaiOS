@@ -50,8 +50,8 @@
   });
 
   def("study_get_topic", {
-    desc: "One topic in detail: spec lines, progress, checklist, note, and what content exists (notes/flashcards/quiz/exam).",
-    category: "study", tier: "read", read: true,
+    desc: "Topics in detail, one or many: spec lines, progress, checklist, note, and what content exists (notes/flashcards/quiz/exam).",
+    category: "study", tier: "read", read: true, ids: "ref", idsMax: 20,
     params: {
       subject: { type: "string", enum: SUBJECTS, required: true },
       ref: { type: "string", required: true, maxLen: 40 }
@@ -110,9 +110,14 @@
     run: function (args, cb) { cb(null, { results: KOS.hub.search(args.query) }); }
   });
 
+  /* what a topic holds of the user's own, as saved */
+  function topicOut(sid, ref) {
+    var p = KOS.store.peekProgress(sid, ref) || {}, leaf = KOS.hub.BYREF[sid][ref];
+    return { subject: sid, ref: ref, title: leaf.title, status: p.status || "none", checklist: (p.check || [false, false, false, false]).slice(), note: p.note ? clampText(p.note, 600) : undefined };
+  }
   def("study_set_topic_status", {
-    desc: "Set a topic's completion status.",
-    category: "study", tier: "reversible", read: false,
+    desc: "Set the completion status of topics, one or many.",
+    category: "study", tier: "reversible", read: false, ids: "ref",
     params: {
       subject: { type: "string", enum: SUBJECTS, required: true },
       ref: { type: "string", required: true, maxLen: 40 },
@@ -123,14 +128,14 @@
       if (bad) { cb(bad); return; }
       var prev = (KOS.store.peekProgress(args.subject, args.ref) || {}).status || "none";
       KOS.store.setStatus(args.subject, args.ref, args.status);
-      cb(null, { ref: args.ref, status: args.status, was: prev },
+      cb(null, Object.assign(topicOut(args.subject, args.ref), { was: prev }),
         { label: "restore status " + prev, run: function (ucb) { KOS.store.setStatus(args.subject, args.ref, prev); ucb(null); } });
     }
   });
 
   def("study_set_topic_check", {
-    desc: "Tick/untick one of a topic's four checklist boxes (0 content read, 1 self-notes, 2 questions, 3 understood). All four ticked auto-marks done.",
-    category: "study", tier: "reversible", read: false,
+    desc: "Tick/untick checklist boxes of topics, one or many (0 content read, 1 self-notes, 2 questions, 3 understood). All four ticked auto-marks done.",
+    category: "study", tier: "reversible", read: false, each: true, ids: "ref",
     params: {
       subject: { type: "string", enum: SUBJECTS, required: true },
       ref: { type: "string", required: true, maxLen: 40 },
@@ -143,7 +148,7 @@
       var p = KOS.store.getProgress(args.subject, args.ref);
       var prev = p.check[args.index], prevStatus = p.status;
       KOS.store.setCheck(args.subject, args.ref, args.index, args.value);
-      cb(null, { ref: args.ref, checklist: p.check.slice(), status: p.status },
+      cb(null, topicOut(args.subject, args.ref),
         { label: "restore checkbox", run: function (ucb) {
           KOS.store.setCheck(args.subject, args.ref, args.index, prev);
           KOS.store.setStatus(args.subject, args.ref, prevStatus);
@@ -153,8 +158,8 @@
   });
 
   def("study_set_topic_note", {
-    desc: "Replace the user's personal note on a topic (overwrites — read study_get_topic first if appending).",
-    category: "study", tier: "reversible", read: false,
+    desc: "Replace the user's personal notes on topics, one or many (overwrites — read study_get_topic first if appending).",
+    category: "study", tier: "reversible", read: false, each: true,
     params: {
       subject: { type: "string", enum: SUBJECTS, required: true },
       ref: { type: "string", required: true, maxLen: 40 },
@@ -165,7 +170,7 @@
       if (bad) { cb(bad); return; }
       var prev = (KOS.store.peekProgress(args.subject, args.ref) || {}).note || "";
       KOS.store.setNote(args.subject, args.ref, args.note);
-      cb(null, { ref: args.ref, noteLength: args.note.length, previousLength: prev.length },
+      cb(null, Object.assign(topicOut(args.subject, args.ref), { noteLength: args.note.length, previousLength: prev.length }),
         { label: "restore previous note", run: function (ucb) { KOS.store.setNote(args.subject, args.ref, prev); ucb(null); } });
     }
   });
@@ -191,9 +196,11 @@
     }
   });
 
+  function cardOut(c) { return { id: c.id, key: "u" + c.id, subject: c.sid, ref: c.ref, q: clampText(c.q, 500), a: clampText(c.a, 500) }; }
+  function customCard(id) { return KOS.store.state.custom.cards.filter(function (c) { return c.id === id; })[0] || null; }
   def("study_add_flashcard", {
-    desc: "Add ONE custom flashcard to a topic (subject 'personal' + free-form ref for non-curriculum cards).",
-    category: "study", tier: "reversible", read: false,
+    desc: "Add custom flashcards, one or many, to topics (subject 'personal' + free-form ref for non-curriculum cards).",
+    category: "study", tier: "reversible", read: false, each: true,
     params: {
       subject: { type: "string", enum: SUBJECTS.concat(["personal"]), required: true },
       ref: { type: "string", required: true, minLen: 1, maxLen: 60 },
@@ -210,44 +217,47 @@
       });
       if (dup) { cb(fail("A card with that exact question already exists on this topic — nothing added.")); return; }
       var card = KOS.srs.addCustom(args.subject, args.ref, args.q, args.a);
-      cb(null, { id: card.id, key: "u" + card.id },
-        { label: "delete the card", run: function (ucb) { KOS.srs.deleteCustom(card.id); ucb(null); } });
+      cb(null, cardOut(card), { label: "delete the card", run: function (ucb) { KOS.srs.deleteCustom(card.id); ucb(null); } });
     }
   });
 
   def("study_update_flashcard", {
-    desc: "Edit a CUSTOM flashcard's question/answer (curriculum cards are fixed).",
-    category: "study", tier: "reversible", read: false,
+    desc: "Edit CUSTOM flashcards' questions/answers, one or many (curriculum cards are fixed).",
+    category: "study", tier: "reversible", read: false, each: true,
     params: {
       id: { type: "integer", required: true, min: 1 },
-      q: { type: "string", required: true, minLen: 1, maxLen: 2000 },
-      a: { type: "string", required: true, minLen: 1, maxLen: 2000 }
+      q: { type: "string", minLen: 1, maxLen: 2000 },
+      a: { type: "string", minLen: 1, maxLen: 2000 }
     },
     run: function (args, cb) {
-      var prev = KOS.store.state.custom.cards.find(function (c) { return c.id === args.id; });
+      var prev = customCard(args.id);
       if (!prev) { cb(fail("No custom card with id " + args.id + " — it may have been deleted.")); return; }
+      if (args.q === undefined && args.a === undefined) { cb(fail("Give q and/or a.")); return; }
       var pq = prev.q, pa = prev.a;
-      KOS.srs.updateCustom(args.id, args.q, args.a);
-      cb(null, { id: args.id, updated: true },
+      KOS.srs.updateCustom(args.id, args.q === undefined ? pq : args.q, args.a === undefined ? pa : args.a);
+      cb(null, Object.assign(cardOut(customCard(args.id)), { updated: true }),
         { label: "restore previous wording", run: function (ucb) { KOS.srs.updateCustom(args.id, pq, pa); ucb(null); } });
     }
   });
 
-  def("study_delete_flashcard", {
-    desc: "Delete a CUSTOM flashcard and its review schedule. Permanent.",
-    category: "study", tier: "consequential", read: false,
-    params: { id: { type: "integer", required: true, min: 1 } },
-    run: function (args, cb) {
-      var prev = KOS.store.state.custom.cards.find(function (c) { return c.id === args.id; });
-      if (!prev) { cb(fail("No custom card with id " + args.id + ".")); return; }
-      KOS.srs.deleteCustom(args.id);
-      cb(null, { id: args.id, deleted: true, q: clampText(prev.q, 200) });
-    }
+  T.remover("study_delete_flashcard", {
+    desc: "Delete CUSTOM flashcards and their review schedules for good: by ids, or every one of a subject or topic, or with words in it.",
+    category: "study", noun: ["flashcard", "flashcards"], idType: { type: "integer", min: 1 },
+    filters: { subject: { type: "string", enum: SUBJECTS.concat(["personal"]) }, ref: { type: "string", maxLen: 60 }, search: { type: "string", maxLen: 80 } },
+    match: function (args, cb) {
+      var q = (args.search || "").toLowerCase();
+      cb(null, KOS.store.state.custom.cards.filter(function (c) {
+        return (!args.subject || c.sid === args.subject) && (!args.ref || c.ref === args.ref) && (!q || (c.q + " " + c.a).toLowerCase().indexOf(q) >= 0);
+      }));
+    },
+    get: function (id, cb) { cb(customCard(id)); },
+    name: function (c) { return clampText(c.q, 120); },
+    remove: function (c, cb) { KOS.srs.deleteCustom(c.id); cb(null); }
   });
 
   def("study_rate_flashcard", {
-    desc: "Rate one flashcard (0 Again, 1 Hard, 2 Good, 3 Easy) — updates its FSRS schedule exactly like an in-app review.",
-    category: "study", tier: "reversible", read: false,
+    desc: "Rate flashcards, one or many (0 Again, 1 Hard, 2 Good, 3 Easy) — updates each FSRS schedule exactly like an in-app review.",
+    category: "study", tier: "reversible", read: false, each: true,
     params: {
       key: { type: "string", required: true, maxLen: 80 },
       rating: { type: "integer", min: 0, max: 3, required: true }
@@ -304,9 +314,20 @@
     }
   });
 
+  function resultOut(t) {
+    return T.tidy({ id: t.id, kind: t.kind, subject: t.subject, ref: t.ref, refs: KOS.tracker.refsOf(t), topic: t.topic, paper: t.paper, marks: t.marks, max: t.max,
+      pct: KOS.tracker.pct(t), grade: t.grade, date: t.date, reviewed: !!t.reviewed, assessmentId: t.assessmentId, role: t.role, timed: t.timed || null, mins: t.mins,
+      well: clampText(t.well, 300), badly: clampText(t.badly, 300), notes: clampText(t.notes, 300) });
+  }
+  function resultsBy(args) {
+    return KOS.store.state.tracker.entries.filter(function (t) {
+      return (!args.subject || t.subject === args.subject) && (!args.kind || t.kind === args.kind) && (!args.assessmentId || t.assessmentId === args.assessmentId);
+    });
+  }
+  var RESULT_FILTERS = { subject: { type: "string", enum: SUBJECTS }, kind: { type: "string", enum: ["exam", "paper"] }, assessmentId: { type: "string", maxLen: 24 } };
   def("study_log_exam_result", {
-    desc: "Log a completed exam-question set or past paper into the tracker (this pays the normal study reward once).",
-    category: "study", tier: "reversible", read: false,
+    desc: "Log completed exam-question sets or past papers into the tracker, one or many (each pays the normal study reward once). With assessmentId it counts for that exam; role result makes it that exam's result.",
+    category: "study", tier: "reversible", read: false, each: true,
     params: {
       kind: { type: "string", enum: ["exam", "paper"], required: true },
       subject: { type: "string", enum: SUBJECTS },
@@ -320,7 +341,11 @@
       date: { type: "string", maxLen: 10 },
       well: { type: "string", maxLen: 2000 },
       badly: { type: "string", maxLen: 2000 },
-      notes: { type: "string", maxLen: 2000 }
+      notes: { type: "string", maxLen: 2000 },
+      assessmentId: { type: "string", maxLen: 24, desc: "an id from exams_overview" },
+      role: { type: "string", enum: ["practice", "result"] },
+      timed: { type: "boolean" },
+      mins: { type: "integer", min: 0, max: 1000 }
     },
     run: function (args, cb) {
       if (args.subject && args.ref) {
@@ -333,34 +358,26 @@
       if (args.date && !validDate(args.date)) { cb(fail("date must be a real YYYY-MM-DD date.")); return; }
       var badRefs = checkRefs(args.refs);
       if (badRefs) { cb(badRefs); return; }
+      if (args.assessmentId && !(KOS.exams && KOS.exams.get(args.assessmentId))) { cb(fail("No assessment " + args.assessmentId + " — exams_overview lists them.")); return; }
+      if (args.role === "result" && !args.assessmentId) { cb(fail("A result needs its assessmentId.")); return; }
       var e = KOS.tracker.add(args);
-      cb(null, { id: e.id, kind: e.kind, pct: KOS.tracker.pct(e) },
+      cb(null, resultOut(e),
         { label: "remove the logged result", run: function (ucb) { KOS.tracker.remove(e.id); ucb(null); } });
     }
   });
 
   def("study_list_exam_results", {
-    desc: "List logged exam/paper results.",
-    category: "study", tier: "read", read: true,
-    params: {
-      subject: { type: "string", enum: SUBJECTS },
-      kind: { type: "string", enum: ["exam", "paper"] }
-    },
+    desc: "List logged exam/paper results in full, by subject, kind or the assessment they were for.",
+    category: "study", tier: "read", read: true, params: RESULT_FILTERS,
     run: function (args, cb) {
-      var rows = KOS.store.state.tracker.entries.filter(function (t) {
-        return (!args.subject || t.subject === args.subject) && (!args.kind || t.kind === args.kind);
-      });
-      cb(null, { total: rows.length, results: rows.slice(-60).map(function (t) {
-        return { id: t.id, kind: t.kind, subject: t.subject, ref: t.ref, refs: KOS.tracker.refsOf(t), topic: t.topic,
-          paper: t.paper, marks: t.marks, max: t.max, pct: KOS.tracker.pct(t),
-          grade: t.grade, date: t.date, reviewed: t.reviewed };
-      }) });
+      var rows = resultsBy(args);
+      cb(null, { total: rows.length, results: rows.slice(-100).map(resultOut) });
     }
   });
 
   def("study_update_exam_result", {
-    desc: "Correct fields on a logged exam/paper result.",
-    category: "study", tier: "reversible", read: false,
+    desc: "Correct logged exam/paper results: the same changes to every id, or an item for each.",
+    category: "study", tier: "reversible", read: false, each: true, ids: "id",
     params: {
       id: { type: "integer", required: true, min: 1 },
       changes: { type: "object", required: true, props: {
@@ -379,24 +396,21 @@
       var badRefs = checkRefs(args.changes.refs);
       if (badRefs) { cb(badRefs); return; }
       var snapshot = JSON.parse(JSON.stringify(prev));
-      KOS.tracker.update(args.id, args.changes);
-      cb(null, { id: args.id, updated: Object.keys(args.changes) },
+      cb(null, Object.assign(resultOut(KOS.tracker.update(args.id, args.changes) || prev), { updated: Object.keys(args.changes) }),
         { label: "restore previous values", run: function (ucb) {
           KOS.tracker.update(args.id, snapshot); ucb(null);
         } });
     }
   });
 
-  def("study_delete_exam_result", {
-    desc: "Delete a logged exam/paper result. Permanent.",
-    category: "study", tier: "consequential", read: false,
-    params: { id: { type: "integer", required: true, min: 1 } },
-    run: function (args, cb) {
-      var prev = KOS.store.state.tracker.entries.find(function (t) { return t.id === args.id; });
-      if (!prev) { cb(fail("No tracker entry with id " + args.id + ".")); return; }
-      KOS.tracker.remove(args.id);
-      cb(null, { id: args.id, deleted: true });
-    }
+  T.remover("study_delete_exam_result", {
+    desc: "Delete logged exam/paper results: by ids, or every one of a subject, kind or assessment.",
+    category: "study", noun: ["result", "results"], idType: { type: "integer", min: 1 }, filters: RESULT_FILTERS,
+    match: function (args, cb) { cb(null, resultsBy(args)); },
+    get: function (id, cb) { cb(KOS.tracker.get(id)); },
+    name: function (t) { var p = KOS.tracker.pct(t); return (t.paper || t.topic || t.kind) + " · " + t.date + (p != null ? " · " + p + "%" : ""); },
+    remove: function (t, cb) { KOS.tracker.remove(t.id); cb(null); },
+    back: function (recs, cb) { recs.forEach(function (t) { KOS.tracker.restore(t); }); cb(null); }
   });
 
   /* ---- generation (grounded, validated-before-save, atomic) ---- */

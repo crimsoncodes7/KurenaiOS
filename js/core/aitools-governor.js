@@ -170,8 +170,10 @@
         subject: args.subject || "", ref: args.ref || "",
         objective: args.objective || "",
         assignmentId: args.assignmentId != null ? args.assignmentId : null });
-      cb(null, { started: true, kind: args.kind || "study", mode: fmode, workMin: args.workMin, until: args.until,
-        objective: args.objective || null, assignmentId: args.assignmentId != null ? args.assignmentId : null });
+      var s = KOS.focus.session();
+      cb(null, T.tidy({ started: true, kind: args.kind || "study", mode: fmode, workMin: fmode === "pomodoro" ? (args.workMin || 25) : args.workMin,
+        breakMin: args.breakMin != null ? args.breakMin : (fmode === "pomodoro" ? 5 : 0), until: args.until, subject: s && s.subject, ref: s && s.ref, refs: s && s.refs,
+        objective: args.objective, assignmentId: args.assignmentId }));
     }
   });
 

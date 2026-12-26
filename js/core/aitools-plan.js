@@ -272,15 +272,39 @@
   function paceRow(e) {
     var lessons = KOS.pacing.lessonsOf(e);
     var cov = KOS.pacing.coverage(e);
-    return { id: e.id, source: e.source, subject: e.subject, wb: e.wb, wk: e.wk, kind: e.kind, title: e.title,
-      refs: e.refs.slice(), note: e.note || undefined,
+    return { id: e.id, source: e.source, subject: e.subject, wb: e.wb, wk: e.wk, day: e.day ? WEEKDAYS[e.day - 1] : undefined, kind: e.kind, title: e.title,
+      detail: e.detail || undefined, area: e.area || undefined, paper: e.paper || undefined, hidden: e.hidden || undefined,
+      refs: e.refs.map(function (r) { return r.indexOf(":") > 0 ? r : e.subject + ":" + r; }), note: e.note || undefined, fromExam: e.tag ? e.tag.slice(5) : undefined,
       done: e.source === "personal" ? !!e.done : undefined,
       lessons: e.source === "school" && lessons.length ? lessons.map(function (l) { return { text: l.text, sat: KOS.pacing.lessonSat(e, l.text) }; }) : undefined,
       coverage: cov.refs ? { refs: cov.refs, done: cov.done, started: cov.started } : undefined };
   }
+  var WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  /* the rows a filter means: what pacing_list_rows shows and pacing_delete_rows takes */
+  var ROW_FILTERS = {
+    wb: { type: "string", maxLen: 10, desc: "one week, by its Monday" },
+    from: { type: "string", maxLen: 10, desc: "weeks from this Monday" },
+    to: { type: "string", maxLen: 10, desc: "weeks up to this Monday" },
+    subject: { type: "string", enum: SUBJECTS },
+    source: { type: "string", enum: ["personal", "school"], desc: "personal = my plan, school = class; omit for both" },
+    done: { type: "boolean" },
+    search: { type: "string", maxLen: 80 }
+  };
+  function rowsBy(args) {
+    var q = (args.search || "").toLowerCase();
+    return KOS.pacing.entries().filter(function (e) {
+      return (!args.wb || e.wb === args.wb) && (!args.from || e.wb >= args.from) && (!args.to || e.wb <= args.to) &&
+        (!args.subject || e.subject === args.subject) && (!args.source || e.source === args.source) &&
+        (args.done === undefined || !!e.done === args.done) && (!q || (e.title + " " + e.detail).toLowerCase().indexOf(q) >= 0);
+    }).sort(function (a, b) { return a.wb < b.wb ? -1 : a.wb > b.wb ? 1 : 0; });
+  }
+  function noRow(id) { return fail("No plan row " + id + "."); }
   function weekOf(wb) {
     var w = wb ? KOS.pacing.weekAt(wb) : KOS.pacing.currentWeek();
     return w || null;
+  }
+  function weekOut(w) {
+    return T.tidy({ wb: w.wb, label: w.label, note: w.note, current: (KOS.pacing.currentWeek() || {}).wb === w.wb, rows: KOS.pacing.entriesFor(w.wb).length });
   }
 
   def("pacing_get_week", {
@@ -294,7 +318,7 @@
       var w = weekOf(args.wb);
       if (!w) { cb(fail(args.wb ? "No plan week begins " + args.wb + " — list weeks with pacing_list_weeks." : "There is no plan yet.")); return; }
       var subs = args.subject ? [args.subject] : SUBJECTS;
-      cb(null, { week: { wb: w.wb, label: w.label, current: (KOS.pacing.currentWeek() || {}).wb === w.wb },
+      cb(null, { week: weekOut(w),
         subjects: subs.map(function (sid) {
           var a = KOS.pacing.alignment(w.wb, sid);
           return {
@@ -310,13 +334,19 @@
     }
   });
 
-  def("pacing_list_weeks", {
-    desc: "Every week of the plan (Monday date and label), marking the current one.",
-    category: "planner", tier: "read", read: true, params: {},
+  def("pacing_list_rows", {
+    desc: "Plan rows across any weeks in one read, my plan and class: by week, a range of weeks, subject, whose, done, or words. 150 at a time.",
+    category: "planner", tier: "read", read: true, params: Object.assign({ offset: { type: "integer", min: 0 } }, ROW_FILTERS),
     run: function (args, cb) {
-      var cur = (KOS.pacing.currentWeek() || {}).wb;
-      cb(null, { weeks: KOS.pacing.weeks().map(function (w) { return { wb: w.wb, label: w.label, current: w.wb === cur }; }) });
+      var rows = rowsBy(args), at = args.offset || 0;
+      cb(null, { total: rows.length, offset: at, rows: rows.slice(at, at + 150).map(paceRow) });
     }
+  });
+
+  def("pacing_list_weeks", {
+    desc: "Every week of the plan (Monday date, label, note, how many rows), marking the current one.",
+    category: "planner", tier: "read", read: true, params: {},
+    run: function (args, cb) { cb(null, { weeks: KOS.pacing.weeks().map(weekOut) }); }
   });
 
   def("pacing_get_braid", {
@@ -337,122 +367,173 @@
   });
 
   def("pacing_tick_row", {
-    desc: "Tick (or untick) one of MY plan rows as done this week. Class rows are ticked lesson by lesson (pacing_tick_lesson). No reward — the plan is logistics.",
-    category: "planner", tier: "reversible", read: false,
+    desc: "Tick (or untick) MY plan rows as done, one or many. Class rows are ticked lesson by lesson (pacing_tick_lesson). No reward — the plan is logistics.",
+    category: "planner", tier: "reversible", read: false, ids: "id",
     params: { id: { type: "string", required: true, maxLen: 20 }, done: { type: "boolean", required: true } },
     run: function (args, cb) {
       var e = KOS.pacing.entryById(args.id);
-      if (!e) { cb(fail("No plan row " + args.id + ".")); return; }
-      if (e.source !== "personal") { cb(fail("That is a class row — tick its lessons with pacing_tick_lesson.")); return; }
+      if (!e) { cb(noRow(args.id)); return; }
+      if (e.source !== "personal") { cb(fail("“" + e.title + "” is a class row — tick its lessons with pacing_tick_lesson.")); return; }
       var was = !!e.done;
       KOS.pacing.setDone(args.id, args.done);
-      cb(null, { id: args.id, done: args.done, status: args.done ? "done" : "open" },
+      cb(null, Object.assign(paceRow(KOS.pacing.entryById(args.id)), { status: args.done ? "done" : "open" }),
         { label: "restore the tick", run: function (ucb) { KOS.pacing.setDone(args.id, was); ucb(null); } });
     }
   });
 
   def("pacing_tick_lesson", {
-    desc: "Mark one lesson of a class row as sat (or not). A class row is done once every lesson is sat.",
-    category: "planner", tier: "reversible", read: false,
+    desc: "Mark lessons of class rows as sat (or not), one or many; leave lesson out for every lesson of the row. A class row is done once every lesson is sat.",
+    category: "planner", tier: "reversible", read: false, each: true, ids: "id",
     params: {
       id: { type: "string", required: true, maxLen: 20 },
-      lesson: { type: "string", required: true, maxLen: 300, desc: "the lesson text exactly as pacing_get_week lists it" },
+      lesson: { type: "string", maxLen: 300, desc: "the lesson text exactly as pacing_get_week lists it" },
       sat: { type: "boolean", required: true }
     },
     run: function (args, cb) {
       var e = KOS.pacing.entryById(args.id);
-      if (!e) { cb(fail("No plan row " + args.id + ".")); return; }
-      if (!KOS.pacing.lessonsOf(e).some(function (l) { return l.text === args.lesson; })) {
-        cb(fail("That row has no lesson “" + args.lesson + "” — read the week first.")); return;
-      }
-      var was = KOS.pacing.lessonSat(e, args.lesson);
-      KOS.pacing.setLessonSat(args.id, args.lesson, args.sat);
+      if (!e) { cb(noRow(args.id)); return; }
+      var ls = KOS.pacing.lessonsOf(e).map(function (l) { return l.text; }).filter(function (t) { return args.lesson === undefined || t === args.lesson; });
+      if (e.source !== "school" || !ls.length) { cb(fail(args.lesson ? "That row has no lesson “" + args.lesson + "” — read the week first." : "That row has no lessons.")); return; }
+      var was = ls.map(function (t) { return KOS.pacing.lessonSat(e, t); });
+      ls.forEach(function (t) { KOS.pacing.setLessonSat(args.id, t, args.sat); });
       var after = KOS.pacing.entryById(args.id);
-      cb(null, { id: args.id, lesson: args.lesson, sat: args.sat, rowDone: !!after.done },
-        { label: "restore the lesson", run: function (ucb) { KOS.pacing.setLessonSat(args.id, args.lesson, was); ucb(null); } });
+      cb(null, Object.assign(paceRow(after), { lesson: args.lesson, sat: args.sat, rowDone: !!after.done }),
+        { label: "restore the lessons", run: function (ucb) { ls.forEach(function (t, i) { KOS.pacing.setLessonSat(args.id, t, was[i]); }); ucb(null); } });
     }
   });
 
   def("pacing_move_row", {
-    desc: "Move a plan row to another week — e.g. bring a row that carried over into this week (\"→ here\"). The week number follows the week.",
-    category: "planner", tier: "reversible", read: false,
+    desc: "Move plan rows to another week, one or many — e.g. bring what carried over into this week (\"→ here\"). The week number follows the week.",
+    category: "planner", tier: "reversible", read: false, each: true, ids: "id",
     params: {
       id: { type: "string", required: true, maxLen: 20 },
       wb: { type: "string", maxLen: 10, desc: "the target week's Monday; omit for this week" }
     },
     run: function (args, cb) {
       var e = KOS.pacing.entryById(args.id);
-      if (!e) { cb(fail("No plan row " + args.id + ".")); return; }
+      if (!e) { cb(noRow(args.id)); return; }
       var w = weekOf(args.wb);
       if (!w) { cb(fail("No plan week begins " + args.wb + ".")); return; }
       var from = e.wb;
-      if (from === w.wb) { cb(null, { id: args.id, wb: w.wb, unchanged: true }); return; }
+      if (from === w.wb) { cb(null, Object.assign(paceRow(e), { unchanged: true })); return; }
       KOS.pacing.updateEntry(args.id, { wb: w.wb });
-      cb(null, { id: args.id, fromWb: from, wb: w.wb, updated: ["week"] },
+      cb(null, Object.assign(paceRow(KOS.pacing.entryById(args.id)), { fromWb: from, updated: ["week"] }),
         { label: "move it back", run: function (ucb) { KOS.pacing.updateEntry(args.id, { wb: from }); ucb(null); } });
     }
   });
 
+  var ROW = {
+    title: { type: "string", minLen: 1, maxLen: 200 },
+    detail: { type: "string", maxLen: 1000 },
+    kind: { type: "string", maxLen: 40 },
+    area: { type: "string", maxLen: 80 },
+    paper: { type: "string", maxLen: 80 },
+    note: { type: "string", maxLen: 2000 },
+    day: { type: "string", enum: WEEKDAYS.concat(["none"]) },
+    refs: { type: "array", maxLen: 20, items: { type: "string", maxLen: 60, pattern: SPEC_KEY }, desc: "\"subject:ref\" keys; a unit or parent expands to its leaves" }
+  };
+  /* the plan stores leaves of the row's own subject (invariant 81) */
+  function rowPatch(args, subject) {
+    var p = {};
+    Object.keys(ROW).forEach(function (k) { if (args[k] !== undefined) p[k] = args[k]; });
+    if (p.day !== undefined) p.day = WEEKDAYS.indexOf(p.day) + 1 || null;
+    if (p.refs) p.refs = KOS.spec.normaliseRefs(p.refs, { subject: subject, oneSubject: true, leavesOnly: true }).map(function (k) { return k.slice(k.indexOf(":") + 1); });
+    return p;
+  }
   def("pacing_add_row", {
-    desc: "Add a row to the plan: MY plan or class, a subject, a week, a title and (optionally) the spec leaves it covers.",
-    category: "planner", tier: "reversible", read: false,
-    params: {
+    desc: "Add rows to the plan, one or many (whole terms in one call): MY plan or class, a subject, a week, a title and (optionally) the spec leaves each covers.",
+    category: "planner", tier: "reversible", read: false, each: true,
+    params: Object.assign({
       source: { type: "string", enum: ["personal", "school"], required: true },
       subject: { type: "string", enum: SUBJECTS, required: true },
-      wb: { type: "string", maxLen: 10, desc: "omit for this week" },
-      title: { type: "string", required: true, minLen: 1, maxLen: 200 },
-      detail: { type: "string", maxLen: 1000 },
-      kind: { type: "string", maxLen: 40 },
-      refs: { type: "array", maxLen: 20, items: { type: "string", maxLen: 60, pattern: SPEC_KEY }, desc: "\"subject:ref\" keys; a unit or parent expands to its leaves" }
-    },
+      wb: { type: "string", maxLen: 10, desc: "the week's Monday; omit for this week" }
+    }, ROW, { title: { type: "string", required: true, minLen: 1, maxLen: 200 } }),
     run: function (args, cb) {
       var w = weekOf(args.wb);
-      if (!w) { cb(fail("No plan week begins " + args.wb + ".")); return; }
+      if (!w) { cb(fail("No plan week begins " + args.wb + " — pacing_set_week adds one.")); return; }
       var badR = checkRefs(args.refs);
       if (badR) { cb(badR); return; }
-      /* the plan stores leaves of the row's own subject (invariant 81) */
-      var leaves = KOS.spec.normaliseRefs(args.refs || [], { subject: args.subject, oneSubject: true, leavesOnly: true })
-        .map(function (k) { return k.slice(k.indexOf(":") + 1); });
-      var e = KOS.pacing.addEntry({ source: args.source, subject: args.subject, wb: w.wb, title: args.title,
-        detail: args.detail || "", kind: args.kind || "Lessons", refs: leaves });
+      var e = KOS.pacing.addEntry(Object.assign({ detail: "", kind: "Lessons", refs: [] }, rowPatch(args, args.subject), { source: args.source, subject: args.subject, wb: w.wb }));
       if (!e) { cb(fail("The plan refused that row.")); return; }
-      cb(null, { id: e.id, wb: e.wb, wk: e.wk, title: e.title, refs: e.refs },
-        { label: "remove the row", run: function (ucb) { KOS.pacing.removeEntry(e.id); ucb(null); } });
+      cb(null, paceRow(e), { label: "remove the row", run: function (ucb) { KOS.pacing.removeEntry(e.id); ucb(null); } });
+    }
+  });
+  def("pacing_update_row", {
+    desc: "Change plan rows (title, detail, kind, area, paper, refs, note, weekday, week, subject, whose, hidden): the same changes to every id, or an item for each.",
+    category: "planner", tier: "reversible", read: false, each: true, ids: "id",
+    params: { id: { type: "string", required: true, maxLen: 20 }, changes: { type: "object", required: true, props: Object.assign({}, ROW, {
+      subject: { type: "string", enum: SUBJECTS }, source: { type: "string", enum: ["personal", "school"] }, wb: { type: "string", maxLen: 10 },
+      hidden: { type: "boolean", desc: "out of sight, not deleted" } }) } },
+    run: function (args, cb) {
+      var e = KOS.pacing.entryById(args.id), ch = args.changes, bad = checkRefs(ch.refs);
+      if (!e) bad = noRow(args.id);
+      else if (ch.wb && !weekOf(ch.wb)) bad = fail("No plan week begins " + ch.wb + ".");
+      if (bad) { cb(bad); return; }
+      var snap = JSON.parse(JSON.stringify(e)), p = rowPatch(ch, ch.subject || e.subject);
+      ["subject", "source", "wb", "hidden"].forEach(function (k) { if (ch[k] !== undefined) p[k] = ch[k]; });
+      if (!KOS.pacing.updateEntry(args.id, p)) { cb(fail("The plan refused that change.")); return; }
+      cb(null, Object.assign(paceRow(KOS.pacing.entryById(args.id)), { updated: Object.keys(ch) }),
+        { label: "restore the row", run: function (ucb) { KOS.pacing.updateEntry(args.id, snap); ucb(null); } });
+    }
+  });
+  T.remover("pacing_delete_rows", {
+    desc: "Delete plan rows for good, class rows too: by ids, or every one a filter matches (a week, a range of weeks, a subject, mine or class, done, words), or all: true for the whole plan. The weeks stay (pacing_delete_weeks takes those).",
+    category: "planner", noun: ["plan row", "plan rows"], idType: { type: "string", maxLen: 20 }, filters: Object.assign({ all: { type: "boolean", desc: "every row in every week" } }, ROW_FILTERS),
+    match: function (args, cb) { cb(null, rowsBy(args)); },
+    get: function (id, cb) { cb(KOS.pacing.entryById(id)); },
+    name: function (e) { return e.title + " (" + (e.source === "school" ? "class, " : "") + "week of " + e.wb + ")"; },
+    remove: function (e, cb) { KOS.pacing.removeEntry(e.id); cb(null); },
+    back: function (recs, cb) { T.putBack(KOS.pacing.entries(), recs); cb(null); }
+  });
+  def("pacing_set_week", {
+    desc: "Add weeks to the plan, or change ones that are there (label, note, or a new Monday in moveTo; its rows go with it), one or many.",
+    category: "planner", tier: "reversible", read: false, each: true,
+    params: { wb: { type: "string", required: true, maxLen: 10, desc: "the week's Monday" }, label: { type: "string", maxLen: 60 }, note: { type: "string", maxLen: 1000 }, moveTo: { type: "string", maxLen: 10 } },
+    run: function (args, cb) {
+      if (!validDate(args.wb) || (args.moveTo && !validDate(args.moveTo))) { cb(fail("A week is the YYYY-MM-DD of its Monday.")); return; }
+      var P = KOS.pacing, w = P.weekAt(args.wb), snap = w && JSON.parse(JSON.stringify(w)), p = T.tidy({ label: args.label, note: args.note });
+      if (args.note === "") p.note = "";
+      if (args.moveTo) p.wb = args.moveTo;
+      w = w ? P.updateWeek(args.wb, p) : P.addWeek(Object.assign(p, { wb: args.wb }));
+      if (!w) { cb(fail("The plan refused that week: another week already covers those days.")); return; }
+      var now = w.wb;
+      cb(null, Object.assign(weekOut(w), snap ? { updated: Object.keys(p) } : { added: 1 }),
+        { label: snap ? "restore the week" : "remove the week", run: function (ucb) { if (snap) P.updateWeek(now, snap); else P.removeWeek(now); ucb(null); } });
+    }
+  });
+  T.remover("pacing_delete_weeks", {
+    desc: "Delete weeks from the plan AND every row in them, class rows too: by ids (each week's Monday), a range of weeks, or all: true.",
+    category: "planner", noun: ["plan week", "plan weeks"], idType: { type: "string", maxLen: 10 },
+    filters: { from: ROW_FILTERS.from, to: ROW_FILTERS.to, all: { type: "boolean" } },
+    match: function (args, cb) { cb(null, KOS.pacing.weeks().filter(function (w) { return (!args.from || w.wb >= args.from) && (!args.to || w.wb <= args.to); })); },
+    get: function (id, cb) { cb(KOS.pacing.weekAt(id)); },
+    idOf: function (w) { return w.wb; },
+    name: function (w) { var n = KOS.pacing.entries().filter(function (e) { return e.wb === w.wb; }).length; return w.label + (n ? " with " + KOS.ui.plural(n, "row") : ""); },
+    snap: function (w) { return Object.assign({ rows: KOS.pacing.entries().filter(function (e) { return e.wb === w.wb; }) }, w); },
+    remove: function (w, cb) { KOS.pacing.removeWeek(w.wb, { cascade: true }); cb(null); },
+    back: function (recs, cb) {
+      recs.forEach(function (w) { var rows = w.rows; delete w.rows; delete w.title; if (KOS.pacing.addWeek(w)) T.putBack(KOS.pacing.entries(), rows); });
+      cb(null);
     }
   });
 
   /* ---------------- reminders (the filtered read) ----------------
-     Adding and completing are todo_add_task and todo_toggle_task. */
+     Adding, changing, completing and deleting are the todo_ tools. */
   def("reminders_list", {
-    desc: "Reminders by smart section (today, scheduled, upcoming, overdue, completed, all open), optionally by list or tag, with their subtasks.",
-    category: "planner", tier: "read", read: true,
-    params: {
-      section: { type: "string", enum: ["all", "today", "scheduled", "upcoming", "overdue", "completed"] },
-      list: { type: "string", maxLen: 40 },
-      tag: { type: "string", maxLen: 30 },
-      search: { type: "string", maxLen: 80 }
-    },
+    desc: "Reminders in full by smart section (today, scheduled, upcoming, overdue, completed, all open), optionally by list, tag or words, with their subtasks.",
+    category: "planner", tier: "read", read: true, params: T.REMINDER_FILTERS,
     run: function (args, cb) {
-      var listId;
-      if (args.list) {
-        var l = KOS.reminders.lists().filter(function (x) { return x.name.toLowerCase() === args.list.toLowerCase(); })[0];
-        if (!l) { cb(fail("No reminder list called “" + args.list + "”.")); return; }
-        listId = l.id;
-      }
-      var rows = KOS.reminders.query({ section: args.section || "all", listId: listId, tag: args.tag, search: args.search, sort: "due" });
-      cb(null, { total: rows.length, reminders: rows.slice(0, 100).map(function (m) {
-        return { id: m.id, title: m.title, done: !!m.done, due: m.due || null, dueTime: m.dueTime || null,
-          priority: m.priority, list: KOS.reminders.listName(m.listId), tags: m.tags || [],
-          overdue: KOS.reminders.isOverdue(m), recur: m.recur || undefined,
-          subs: (m.subs || []).map(function (s) { return { text: s.text, done: !!s.done }; }) };
-      }) });
+      var rows = T.remindersBy(args);
+      if (rows instanceof Error) { cb(rows); return; }
+      cb(null, { total: rows.length, reminders: rows.slice(0, 200).map(T.reminderOut) });
     }
   });
 
   /* ---------------- assignments ---------------- */
   function asgOut(a) {
     return { id: a.id, title: a.title, subject: a.subject, type: a.type, status: a.status, progress: a.progress,
-      priority: a.priority, due: a.due, dueTime: a.dueTime, overdue: KOS.assignments.isOverdue(a),
+      priority: a.priority, assigned: a.assigned || undefined, due: a.due, dueTime: a.dueTime, overdue: KOS.assignments.isOverdue(a),
+      description: T.clampText(a.description, 600) || undefined, notes: T.clampText(a.notes, 600) || undefined, alerts: a.alerts && a.alerts.length ? a.alerts : undefined,
       estimateMins: a.estimateMins || 0, actualMins: a.actualMins || 0,
       refs: KOS.assignments.refsOf(a), topics: refsLabel(KOS.assignments.refsOf(a)),
       subtasks: (a.subtasks || []).map(function (s) { return { id: s.id, text: s.text, done: !!s.done }; }),
@@ -464,12 +545,14 @@
     subject: { type: "string", enum: SUBJECTS },
     type: { type: "string", enum: ["homework", "essay", "coursework", "practical", "revision", "project", "other"] },
     description: { type: "string", maxLen: 4000 },
+    assigned: { type: "string", maxLen: 10, desc: "the day it was set" },
     due: { type: "string", maxLen: 10 },
     dueTime: { type: "string", maxLen: 5 },
     priority: { type: "integer", min: 0, max: 3 },
     progress: { type: "integer", min: 0, max: 100 },
     estimateMins: { type: "integer", min: 0, max: 100000 },
     notes: { type: "string", maxLen: 4000 },
+    alerts: { type: "array", maxLen: 4, items: { type: "integer", min: 0, max: 40320 }, desc: "minutes before it is due" },
     refs: { type: "array", maxLen: 20, items: { type: "string", maxLen: 60, pattern: SPEC_KEY }, desc: "related topics as \"subject:ref\" (unit, parent or leaf)" },
     /* where it shows is derived (roadmap 5.10): "pin" or "hide" override the
        countdown rule (coursework/project, High, 3 h+ or due within 3 days);
@@ -480,31 +563,32 @@
   function checkAsgPatch(p) {
     if (p.countdown === "rule") p.countdown = null;
     if (p.workOn && p.workOn.some(function (d) { return !validDate(d); })) return fail("workOn must be real YYYY-MM-DD dates.");
+    if (p.assigned && !validDate(p.assigned)) return fail("assigned must be a real YYYY-MM-DD date.");
     if (p.due && !validDate(p.due)) return fail("due must be a real YYYY-MM-DD date.");
     if (p.dueTime && !TIME_RE.test(p.dueTime)) return fail("dueTime must be HH:MM.");
     return checkRefs(p.refs);
   }
 
+  var ASG_FILTERS = {
+    subject: { type: "string", enum: SUBJECTS },
+    status: { type: "string", enum: ["notStarted", "inProgress", "blocked", "submitted", "complete"] },
+    openOnly: { type: "boolean" },
+    due: { type: "string", enum: ["overdue", "today", "week", "nodate"] },
+    search: { type: "string", maxLen: 80 }
+  };
+  function asgBy(args) { return KOS.assignments.query(Object.assign({ sort: "due" }, args)); }
   def("assignments_list", {
-    desc: "Assignments (the canonical records): filter by subject, status, open only, or deadline window.",
-    category: "planner", tier: "read", read: true,
-    params: {
-      subject: { type: "string", enum: SUBJECTS },
-      status: { type: "string", enum: ["notStarted", "inProgress", "blocked", "submitted", "complete"] },
-      openOnly: { type: "boolean" },
-      due: { type: "string", enum: ["overdue", "today", "week", "nodate"] },
-      search: { type: "string", maxLen: 80 }
-    },
+    desc: "Assignments (the canonical records) in full: filter by subject, status, open only, deadline window or words.",
+    category: "planner", tier: "read", read: true, params: ASG_FILTERS,
     run: function (args, cb) {
-      var rows = KOS.assignments.query({ subject: args.subject, status: args.status, openOnly: args.openOnly,
-        due: args.due, search: args.search, sort: "due" });
-      cb(null, { total: rows.length, assignments: rows.slice(0, 60).map(asgOut) });
+      var rows = asgBy(args);
+      cb(null, { total: rows.length, assignments: rows.slice(0, 100).map(asgOut) });
     }
   });
 
   def("assignments_add", {
-    desc: "Add an assignment (optionally with subtasks and related topics). Its deadline appears on the Calendar without becoming an event.",
-    category: "planner", tier: "reversible", read: false,
+    desc: "Add assignments, one or many (optionally with subtasks and related topics). A deadline appears on the Calendar without becoming an event.",
+    category: "planner", tier: "reversible", read: false, each: true,
     params: (function () {
       var p = { subtasks: { type: "array", maxLen: 30, items: { type: "string", minLen: 1, maxLen: 300 } } };
       Object.keys(ASG_FIELDS).forEach(function (k) { p[k] = ASG_FIELDS[k]; });
@@ -525,8 +609,8 @@
   });
 
   def("assignments_update", {
-    desc: "Change an assignment's fields or status. Completing pays the normal once-only reward through the session log; reopening never pays again.",
-    category: "planner", tier: "reversible", read: false,
+    desc: "Change assignments' fields or status: the same changes to every id, or an item for each. Completing pays the normal once-only reward through the session log; reopening never pays again.",
+    category: "planner", tier: "reversible", read: false, each: true, ids: "id",
     params: {
       id: { type: "recordId", required: true },
       changes: { type: "object", props: ASG_FIELDS },
@@ -557,8 +641,8 @@
   });
 
   def("assignments_subtask", {
-    desc: "Add, tick/untick or remove an assignment's subtask. Subtask ticks move the assignment's progress.",
-    category: "planner", tier: "reversible", read: false,
+    desc: "Add, tick/untick or remove assignments' subtasks, one or many (toggle with no subtaskId ticks every one). Subtask ticks move the assignment's progress.",
+    category: "planner", tier: "reversible", read: false, each: true,
     params: {
       id: { type: "recordId", required: true },
       action: { type: "string", enum: ["add", "toggle", "remove"], required: true },
@@ -573,6 +657,8 @@
       if (args.action === "add") {
         if (!args.text || !args.text.trim()) { cb(fail("A subtask needs text.")); return; }
         KOS.assignments.subAdd(args.id, args.text);
+      } else if (args.action === "toggle" && args.subtaskId === undefined) {
+        (a.subtasks || []).map(function (s) { return s.id; }).forEach(function (x) { KOS.assignments.subToggle(args.id, x, args.done !== false); });
       } else {
         var sub = (a.subtasks || []).filter(function (s) { return s.id === args.subtaskId; })[0];
         if (!sub) { cb(fail("No subtask " + args.subtaskId + " on that assignment.")); return; }
@@ -589,11 +675,71 @@
     }
   });
 
+  T.remover("assignments_delete", {
+    desc: "Delete assignments, with the files attached to them: by ids, or every one a filter matches (subject, status, deadline window, words). For good.",
+    category: "planner", noun: ["assignment", "assignments"], idType: { type: "recordId" }, filters: ASG_FILTERS,
+    match: function (args, cb) { cb(null, asgBy(args)); },
+    get: function (id, cb) { cb(KOS.assignments.get(id)); },
+    name: function (a) { return a.title; },
+    remove: function (a, cb) { KOS.assignments.remove(a.id, function (e) { cb(e || null); }); }
+  });
+
+  /* ---------------- routines (the rest of their tools: routines.js) ---------------- */
+  var CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+  def("routine_update", {
+    desc: "Change routines or habits, one or many: name, steps, days (0 = Sunday … 6; [] = every day), window, times, reminder, or put away (archived). steps replaces the list: keep a step's id to keep today's tick.",
+    category: "planner", tier: "reversible", read: false, each: true, ids: "id",
+    params: {
+      id: { type: "string", required: true, maxLen: 40 },
+      name: { type: "string", minLen: 1, maxLen: 80 },
+      steps: { type: "array", minLen: 1, maxLen: 40, items: { type: "object", props: { id: { type: "string", maxLen: 40 }, text: { type: "string", required: true, minLen: 1, maxLen: 160 }, mins: { type: "integer", min: 0, max: 240 }, optional: { type: "boolean" } } } },
+      days: { type: "array", maxLen: 7, items: { type: "integer", min: 0, max: 6 } },
+      from: { type: "string", pattern: CLOCK, desc: "window start HH:MM" },
+      to: { type: "string", pattern: CLOCK, desc: "window end HH:MM" },
+      times: { type: "array", maxLen: 6, items: { type: "string", pattern: CLOCK }, desc: "a habit's times in the day; [] for once a day" },
+      remind: { type: "boolean" },
+      archived: { type: "boolean" }
+    },
+    run: function (args, cb) {
+      var R = KOS.routines, r = R && R.resolve(args.id), p = {};
+      if (!r) { cb(fail("No routine “" + args.id + "” — routines_list has them.")); return; }
+      ["name", "days", "remind", "archived"].forEach(function (k) { if (args[k] !== undefined) p[k] = args[k]; });
+      if ((args.from === undefined) !== (args.to === undefined)) { cb(fail("Give from and to together.")); return; }
+      if (args.from !== undefined) p.window = { from: args.from, to: args.to };
+      if (args.times !== undefined) { if (r.kind !== "habit") { cb(fail("Only a habit has times.")); return; } p.times = args.times; }
+      if (args.steps) {
+        if (r.times && !(args.times && !args.times.length)) { cb(fail("This habit has a step for each of its times: change times instead.")); return; }
+        /* what the list doesn't say about a step it keeps, stays */
+        p.steps = args.steps.map(function (s) { return Object.assign({}, r.steps.filter(function (x) { return x.id === s.id; })[0] || {}, s); });
+        var bad = R.check(p.steps, r.id);
+        if (bad) { cb(fail(bad + ".")); return; }
+      }
+      /* a habit's one step reads as its name */
+      if (p.name && r.kind === "habit" && !p.steps && r.steps.length === 1 && r.steps[0].text === r.name) p.steps = [Object.assign({}, r.steps[0], { text: p.name })];
+      if (!Object.keys(p).length) { cb(fail("Nothing to change.")); return; }
+      var was = JSON.parse(JSON.stringify(r));
+      var next = R.update(r.id, p);
+      if (!next) { cb(fail("Those steps can't be saved.")); return; }
+      cb(null, R.brief(next, R.routineDay()), { label: "restore the routine", run: function (ucb) {
+        R.update(r.id, Object.assign({ window: null, times: null, auto: null, weekend: null, dayWindows: null, every: 0 }, was)); ucb(null);
+      } });
+    }
+  });
+  T.remover("routine_delete", {
+    desc: "Delete routines or habits: by ids, or all: true for every one. The days already kept stay in the history. To stop one for a while, archive it with routine_update.",
+    category: "planner", noun: ["routine", "routines"], idType: { type: "string", maxLen: 40 }, filters: { all: { type: "boolean" } },
+    match: function (args, cb) { cb(null, KOS.routines ? KOS.routines.all({ archived: true }) : []); },
+    get: function (id, cb) { cb(KOS.routines ? KOS.routines.resolve(id) : null); },
+    name: function (r) { return r.name; },
+    remove: function (r, cb) { KOS.routines.remove(r.id); cb(null); },
+    back: function (recs, cb) { T.putBack(KOS.store.state.routines.items, recs); cb(null); }
+  });
+
   /* ---------------- notifications ---------------- */
   def("notifications_list", {
     desc: "The notification feed (calendar alerts, reminders, assignments, airing episodes, Planner releases, the plan's carry-over, Focus idle warnings), newest first.",
     category: "planner", tier: "read", read: true,
-    params: { unreadOnly: { type: "boolean" }, limit: { type: "integer", min: 1, max: 50 } },
+    params: { unreadOnly: { type: "boolean" }, limit: { type: "integer", min: 1, max: 200 } },
     run: function (args, cb) {
       var rows = KOS.notify.all().filter(function (it) { return !args.unreadOnly || !KOS.notify.isRead(it); });
       cb(null, { unread: KOS.notify.unread(), items: rows.slice(0, args.limit || 20).map(function (it) {
@@ -603,17 +749,34 @@
   });
 
   def("notifications_mark_read", {
-    desc: "Mark notifications read — by id, or all of them.",
+    desc: "Mark notifications read (or unread) — by ids, or all of them.",
     category: "planner", tier: "reversible", read: false,
     params: {
       ids: { type: "array", maxLen: 200, items: { type: "string", maxLen: 200 } },
-      all: { type: "boolean" }
+      all: { type: "boolean" },
+      unread: { type: "boolean" }
     },
     run: function (args, cb) {
       if (!args.all && !(args.ids && args.ids.length)) { cb(fail("Give ids, or all:true.")); return; }
       var before = KOS.notify.unread();
+      if (args.unread) {
+        KOS.notify.markUnread(args.all ? KOS.notify.all().map(function (it) { return it.id; }) : args.ids);
+        cb(null, { marked: KOS.notify.unread() - before, unread: KOS.notify.unread(), status: "unread" });
+        return;
+      }
       if (args.all) KOS.notify.markAllRead(); else KOS.notify.markRead(args.ids);
       cb(null, { marked: before - KOS.notify.unread(), unread: KOS.notify.unread(), status: "read" });
+    }
+  });
+
+  def("notifications_clear", {
+    desc: "Clear the whole notification feed for good. What the notifications were about is not touched.",
+    category: "planner", tier: "consequential", read: false, params: {}, noun: ["notification", "notifications"],
+    target: function (args, cb) { cb(KOS.notify.all().map(function (it) { return { desc: it.title, fp: String(it.id) }; })); },
+    run: function (args, cb) {
+      var n = KOS.notify.all().length;
+      KOS.notify.clear();
+      cb(null, { deleted: n });
     }
   });
 
@@ -661,8 +824,8 @@
 
   /* ---------------- the Collection's newer fields ---------------- */
   def("collection_add_quote", {
-    desc: "Log a quote on ANY Collection entry (anime, books, VN or game) — the personal layer, never pushed to a provider.",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Log quotes on ANY Collection entry (anime, books, VN or game), one or many — the personal layer, never pushed to a provider.",
+    category: "collection", tier: "reversible", read: false, each: true,
     params: {
       entryId: { type: "integer", required: true, min: 1 },
       text: { type: "string", required: true, minLen: 1, maxLen: 2000 },
@@ -676,7 +839,7 @@
         entry.quotes.push({ text: args.text, context: args.context || "", loggedAt: stamp });
         KOS.mediadb.put(entry, function (err2, rec) {
           if (err2) { cb(err2); return; }
-          cb(null, { id: rec.id, title: rec.title, added: 1, quoteCount: rec.quotes.length },
+          cb(null, { id: rec.id, title: rec.title, added: 1, text: args.text, context: args.context, quoteCount: rec.quotes.length },
             { label: "remove the quote", run: function (ucb) {
               KOS.mediadb.get(args.entryId, function (e3, cur) {
                 if (!cur) { ucb(null); return; }
@@ -684,6 +847,47 @@
                 KOS.mediadb.put(cur, function () { ucb(null); });
               });
             } });
+        });
+      });
+    }
+  });
+
+  function quoteId(q, i) { return i + "." + (q.loggedAt || 0); }
+  def("collection_list_quotes", {
+    desc: "The quotes saved on Collection entries: one entry's, or every one with words in it. Each has the id collection_delete_quotes takes.",
+    category: "collection", tier: "read", read: true, params: { entryId: { type: "integer", min: 1 }, search: { type: "string", maxLen: 80 } },
+    run: function (args, cb) {
+      var q = (args.search || "").toLowerCase(), out = [];
+      function take(e) {
+        (e.quotes || []).forEach(function (x, i) {
+          if (!q || (x.text + " " + (x.context || "") + " " + e.title).toLowerCase().indexOf(q) >= 0) out.push(T.tidy({ entryId: e.id, title: e.title, quoteId: quoteId(x, i), text: x.text, context: x.context }));
+        });
+      }
+      function done() { cb(null, { total: out.length, quotes: out.slice(0, 100) }); }
+      if (args.entryId) { KOS.mediadb.get(args.entryId, function (err, e) { if (err || !e) { cb(fail("No collection entry with id " + args.entryId + ".")); return; } take(e); done(); }); return; }
+      KOS.mediadb.query({}, function (err, rows) { if (err) { cb(err); return; } (rows || []).forEach(take); done(); });
+    }
+  });
+  def("collection_delete_quotes", {
+    desc: "Delete quotes from one Collection entry, by the quote ids of collection_list_quotes.",
+    category: "collection", tier: "consequential", read: false, noun: ["quote", "quotes"],
+    params: { entryId: { type: "integer", required: true, min: 1 }, quoteIds: { type: "array", required: true, minLen: 1, maxLen: 200, items: { type: "string", maxLen: 40 } } },
+    target: function (args, cb) {
+      KOS.mediadb.get(args.entryId, function (err, e) {
+        cb(((e && e.quotes) || []).filter(function (q, i) { return args.quoteIds.indexOf(quoteId(q, i)) >= 0; }).map(function (q) { return { desc: "“" + T.clampText(q.text, 80) + "” on " + e.title, fp: q.text }; }));
+      });
+    },
+    run: function (args, cb) {
+      KOS.mediadb.get(args.entryId, function (err, e) {
+        if (err || !e) { cb(fail("No collection entry with id " + args.entryId + ".")); return; }
+        var was = e.quotes || [], left = was.filter(function (q, i) { return args.quoteIds.indexOf(quoteId(q, i)) < 0; });
+        if (left.length === was.length) { cb(fail("No such quote on “" + e.title + "” — collection_list_quotes lists them.")); return; }
+        e.quotes = left;
+        KOS.mediadb.put(e, function (e2, rec) {
+          if (e2) { cb(e2); return; }
+          cb(null, { entryId: rec.id, title: rec.title, deleted: was.length - left.length, quoteCount: left.length }, { label: "put the quotes back", run: function (ucb) {
+            KOS.mediadb.get(args.entryId, function (e3, cur) { if (!cur) { ucb(null); return; } cur.quotes = was; KOS.mediadb.put(cur, function () { ucb(null); }); });
+          } });
         });
       });
     }
@@ -738,8 +942,8 @@
   });
 
   def("books_update_volume", {
-    desc: "Update one owned physical volume's reading record: status, chapters and pages read, its own 0–10 score, start and finish dates.",
-    category: "collection", tier: "reversible", read: false,
+    desc: "Update owned physical volumes' reading records, one or many: status, chapters and pages read, its own 0–10 score, start and finish dates.",
+    category: "collection", tier: "reversible", read: false, each: true, ids: "number",
     params: {
       entryId: { type: "integer", required: true, min: 1 },
       number: { type: "number", required: true, min: 0, max: 9999 },
@@ -769,7 +973,7 @@
         if (!changed.length) { cb(fail("Nothing to change.")); return; }
         KOS.mediadb.put(entry, function (err2, rec) {
           if (err2) { cb(err2); return; }
-          cb(null, { id: rec.id, title: rec.title, volume: args.number, updated: changed },
+          cb(null, Object.assign(T.volumeOut(v), { id: rec.id, title: rec.title, volume: args.number, updated: changed }),
             { label: "restore the volume", run: function (ucb) {
               KOS.mediadb.get(args.entryId, function (e3, cur) {
                 var cv = cur && cur.physical && cur.physical.volumes.filter(function (x) { return x.number === args.number; })[0];
