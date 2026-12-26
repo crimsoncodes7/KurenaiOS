@@ -71,6 +71,7 @@ const chat = (req, provider, model) => new Promise((res) => { let d = false; con
   (async () => { for (let i = 0; i < 40 && !d; i++) await app.settle(); })(); });
 const ask = (x) => Object.assign({ messages: [{ role: "user", content: "hello" }] }, x);
 const kv = (k) => new Promise((r) => K.mediadb.getKV(k, (e, v) => r(v)));
+const kvSet = (k, v) => new Promise((r) => { K.mediadb.setKV(k, v, r); app.settle(); });
 const setKeys = async (a, g) => { for (const [k, v] of [["assistant.key.anthropic", a], ["assistant.key.gemini", g]]) await new Promise((r) => (v ? K.mediadb.setKV(k, v, r) : K.mediadb.delKV(k, r)));
   await new Promise((r) => K.ai.keys.saved(r)); };
 async function fresh(a = A_KEY, g = G_KEY) { calls = []; script = {}; K.ai._config({ fetch: fakeFetch, rested: null }); await setKeys(a, g); }
@@ -253,7 +254,51 @@ step("C · the closed-app runner is never given a model it can't call", async ()
   K.ai.setRouting("complex", "auto");
 });
 
+step("C · what is stored can be used by an older copy; what is meant is read from it", async () => {
+  await fresh(); const st = () => K.store.state.assistant.routing.tutor, old = (r) => ["gemini", "deepseek", "ollama"].includes(r.provider) && r.model;
+  K.ai.setRouting("tutor", "auto"); assert(old(st()) && K.ai.routing().tutor.provider === "auto", "auto: " + JSON.stringify(st()));
+  K.ai.setRouting("tutor", "anthropic", HAIKU); assert(old(st()) && K.ai.config().routing.tutor.model === HAIKU, "Anthropic");
+  K.ai.setFallback("tutor", { provider: "auto" }); assert(old(K.store.state.assistant.fallback.tutor) && K.ai.config().fallback.tutor.provider === "auto", "a fallback too");
+  K.store.state.assistant.routing.tutor = { provider: "gemini", model: "gemini-3.6-flash" }; const was = JSON.stringify(st());
+  K.ai.config(); K.ai.routing(); assert(JSON.stringify(st()) === was && K.ai.routing().tutor.provider === "auto", "an untouched default is not rewritten, only read as the chain");
+  st().provider = "ollama"; st().model = "x"; st().to = { provider: "anthropic", model: HAIKU }; assert(K.ai.routing().tutor.provider === "ollama", "an older copy's change wins over what was meant before it");
+  K.ai.setRouting("tutor", "auto"); K.ai.setFallback("tutor", null);
+});
+step("C · a level each Gemini model takes", async () => {
+  await fresh(); const level = async (m, effort) => { calls = []; script[m] = gsay("k"); await chat(ask({ effort }), "gemini", m); return calls[0].body.generationConfig.thinkingConfig; };
+  eq([await level("gemini-3.8-flash", "routine"), await level("gemini-3.6-flash", "routine"), await level("gemini-3-pro-preview", "study")].map((x) => x.thinkingLevel), ["LOW", "MINIMAL", "HIGH"], "levels");
+  script["gemini-2.5-flash"] = gsay("k"); calls = []; await chat(ask(), "gemini", "gemini-2.5-flash"); assert(!calls[0].body.generationConfig.thinkingConfig, "none for one that takes none");
+});
+step("C · a rest belongs to the key it was earned with", async () => {
+  await fresh(); let answer; script[HAIKU] = [new Promise((r) => { answer = r; }), say("new key")]; script[HELIUM] = [gsay("a"), gsay("b")];
+  const p = chat(ask()); for (let i = 0; i < 4; i++) await app.settle();
+  await setKey("anthropic", A_KEY.replace("Fake0", "Other")); answer(fail(401, { error: { type: "authentication_error", message: "x" } })); await p;
+  eq((await chat(ask())).res.model, HAIKU, "the new key is asked at once");
+  await fresh(); script[HAIKU] = [fail(402, { error: { type: "billing_error", message: "x" } }), say("paid")]; script[HELIUM] = gsay("a"); await chat(ask());
+  K.ai._config({ fetch: (u, o) => (o.method === "GET" ? Promise.resolve({ ok: true, status: 200 }) : fakeFetch(u, o)) });
+  await new Promise((r) => { K.ai.keys.check("anthropic", r); app.settle(); }); eq((await chat(ask())).res.model, HAIKU, "a check that works ends the rest");
+  await fresh(); script[HAIKU] = [fail(429, { error: { type: "rate_limit_error", message: "x" } }), say("other tab")]; script[HELIUM] = gsay("a"); await chat(ask());
+  await kvSet("assistant.key.anthropic", A_KEY + "zz"); eq((await chat(ask())).res.model, HAIKU, "a key changed in another tab counts");
+  await fresh(); script[HAIKU] = fail(400, { error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." } }); script[HELIUM] = gsay("a");
+  const r = await chat(ask()); assert(/needs credit/.test(r.res.failover[0].why), r.res.failover[0].why); calls = []; await chat(ask()); eq(calls.map((c) => c.model), [HELIUM], "and it rests");
+});
+step("C · a server without a model is not asked every time; Stop reaches a fallback you chose", async () => {
+  await fresh(null, null); const cloud = K.cloud, keep = [cloud.available, cloud.userId], sent = []; cloud.available = () => true; cloud.userId = () => "u1";
+  K.ai._config({ invoke: (b, cb) => { sent.push(b.model); b.model === LITE ? cb(null, { text: "lite" }, 200) : cb(new Error("not offered"), { kind: "config" }, 503); } });
+  try { await chat(ask()); await chat(ask()); eq(sent, [HELIUM, LITE, LITE], "once is enough"); } finally { [cloud.available, cloud.userId] = keep; K.ai._config({ invoke: null }); }
+  await fresh(); K.ai.setRouting("tutor", "anthropic", HAIKU); K.ai.setFallback("tutor", { provider: "gemini", model: HELIUM });
+  let sig, out = []; script[HAIKU] = fail(500, { error: { type: "api_error", message: "x" } }); script[HELIUM] = (o) => { sig = o.signal; return stream(bytes(sse(gem([{ text: "on" }], " "))), { hang: true, signal: o.signal }); };
+  const id = K.ai.chat("tutor", ask({ noRetry: true }), (e) => out.push(e && e.kind)); for (let i = 0; i < 8; i++) await app.settle();
+  assert(sig && !sig.aborted && K.ai.cancel(id), "the fallback is running"); await app.settle(); eq([sig.aborted, out], [true, ["cancelled"]], "and stops, once");
+  K.ai.setRouting("tutor", "auto"); K.ai.setFallback("tutor", null);
+});
+
 /* ---------------- D · the keys ---------------- */
+step("D · a restore keeps this device's keys and never takes one from a file", async () => {
+  await fresh(); await kvSet("other.thing", 1);
+  await new Promise((r, j) => { K.mediadb.importAll({ entries: [], kv: [{ key: "back", value: 2 }, { key: "assistant.key.gemini", value: "from-a-file" }] }, (e) => (e ? j(e) : r())); app.settle(); });
+  eq([await kv("assistant.key.anthropic"), await kv("assistant.key.gemini"), await kv("back"), await kv("other.thing")], [A_KEY, G_KEY, 2, null], "keys stay, the rest is the file's");
+});
 const setKey = (p, k) => new Promise((r) => { K.ai.keys.set(p, k, r); app.settle(); });
 step("D · a key is trimmed, kept, and refused when it is plainly something else", async () => {
   await fresh(null, null);

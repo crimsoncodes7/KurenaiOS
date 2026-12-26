@@ -132,7 +132,8 @@
 
   /* ---------------- permissions ---------------- */
   function permStore() {
-    var a = KOS.ai.config();
+    KOS.ai.config();   // makes state.assistant if this is its first use
+    var a = KOS.store.state.assistant;
     if (!a.permissions) a.permissions = { perTool: {} };
     return a.permissions;
   }
@@ -716,7 +717,7 @@
     var is = {}; allowed.forEach(function (n) { is[n] = 1; });
     req.allowed = { has: function (n) { return is[n] === 1; } };
     var past = req.messages.filter(function (m) { return m._historySeeded; }).slice(-6), used = [];
-    past.forEach(function (m) { (m.content.match(/\[used tool ([a-z_]+)\]/g) || []).forEach(function (x) { used.push(x.slice(11, -1)); }); });
+    past.forEach(function (m) { (m.content.match(/\[used tool [a-z_]+/g) || []).forEach(function (x) { used.push(x.slice(11)); }); });
     var r = KOS.ai.tools.route({ text: req.userGoal, used: used, category: req.category, view: (KOS.store.state.ui || {}).view, allowed: req.allowed,
       recent: past.filter(function (m) { return m.role === "user"; }).slice(-2).map(function (m) { return m.content; }).join("\n"), keep: req.isolated ? null : lastOffer });
     if (!req.isolated) lastOffer = r.names;
@@ -1064,10 +1065,11 @@
           nextCall();
           return;
         }
-        handleCall(req, call, function (resultMessage) {
-          req.messages.push(resultMessage);
-          nextCall();
-        });
+        /* a fault while a call is judged is that call's error, not the end
+           of the conversation */
+        var answered = false;
+        function answer(msg) { if (answered) return; answered = true; req.messages.push(msg); nextCall(); }
+        try { handleCall(req, call, answer); } catch (e) { if (answered) throw e; answer(toolMsg(call, { error: "This tool call couldn't be read. Nothing ran." })); }
       })();
     });
   }
@@ -1101,6 +1103,9 @@
   }
 
   function cancel(requestId) {
+    /* before the card is answered: its answer resumes the loop, and what
+       came after it in the same turn must not run */
+    if (activeRequest && activeRequest.id === requestId) activeRequest.cancelled = true;
     if (pending && pending.requestId === requestId) invalidatePending("cancelled");
     if (activeRequest && activeRequest.id === requestId && !activeRequest.done) {
       var req = activeRequest;

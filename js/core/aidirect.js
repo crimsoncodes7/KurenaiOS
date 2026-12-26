@@ -161,7 +161,7 @@
         ? fail(o, "config", "This Anthropic account does not allow requests from a browser.", { busy: true, restMs: 60 * MINUTE })
         : fail(o, "auth", "Anthropic didn't accept the key. Check it in the Assistant's settings.", { busy: true, restMs: 10 * MINUTE });
     }
-    if (status === 402 || type === "billing_error") return fail(o, "config", "The Anthropic account needs credit.", { busy: true, restMs: 10 * MINUTE });
+    if (status === 402 || type === "billing_error" || /credit balance/i.test(message || "")) return fail(o, "config", "The Anthropic account needs credit.", { busy: true, restMs: 10 * MINUTE });
     if (status === 403 || type === "permission_error") return fail(o, "auth", "The Anthropic key isn't allowed to use this model.", { busy: true, restMs: 10 * MINUTE });
     if (status === 404 || type === "not_found_error") return fail(o, "config", "Anthropic doesn't offer this model to the key.", { busy: true, restMs: 60 * MINUTE });
     if (status === 429 || type === "rate_limit_error") {
@@ -388,7 +388,10 @@
 
   KOS.aiDirect = {
     send: function (provider, o, cb) {
-      var over = false, once = function (e, r) { if (!over) { over = true; cb(e, r); } };
+      /* handed on outside the request's own promise, so a fault in whoever
+         takes it is theirs and seen, not taken for a dropped connection */
+      var over = false, later = typeof queueMicrotask === "function" ? function (f) { queueMicrotask(f); } : function (f) { setTimeout(f, 0); };
+      var once = function (e, r) { if (!over) { over = true; later(function () { cb(e, r); }); } };
       try { (provider === "anthropic" ? sendAnthropic : sendGemini)(o, once); } catch (e) { once(fail(o, "provider", "The request couldn't be built.", { busy: true })); }
     },
     check: check, shape: shape,

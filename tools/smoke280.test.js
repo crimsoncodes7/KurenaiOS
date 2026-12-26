@@ -110,7 +110,28 @@ step("E · every tool can be reached, and only what is allowed is offered or fou
   assert(JSON.stringify(pick("what's due?").names) === JSON.stringify(pick("what's due?").names), "the same every time");
 });
 
+step("E · the tool for the verb is always offered", async () => {
+  const has = (t, n, o) => assert(pick(t, o).names.includes(n), t + " lacks " + n + ": " + pick(t, o).names.join(" "));
+  has("remove Frieren from my anime list", "collection_delete_entry"); has("delete the lunch transaction", "money_delete_transaction"); has("delete the flashcard about stacks", "study_delete_flashcard");
+  has("delete it", "collection_delete_entry", { used: ["collection_add_entry"] }); has("delete it", "study_delete_flashcard", { used: ["study_add_flashcard"] });
+  has("change my maths exam date", "calendar_update_event"); has("mark binary trees as done", "study_set_topic_status"); has("remove Frieren from my anime list", "collection_list_entries");
+});
+
 /* ---------------- F · the loop ---------------- */
+step("F · Stop on an approval card stops what came after it too", async () => {
+  await fresh(); K.show("home"); const made = K.reminders.add({ title: "Keep me" }), text = () => JSON.stringify([K.store.state.todo, K.store.state.reminders]);
+  queue = [(p) => { p.push(START); [["todo_delete_task", { id: String(made.id) }], ["todo_add_task", { text: "after the stop" }]].forEach(([name, input], i) => p.push({ type: "content_block_start", index: i, content_block: { type: "tool_use", id: "t" + i, name, input: {} } },
+    { type: "content_block_delta", index: i, delta: { type: "input_json_delta", partial_json: JSON.stringify(input) } }, { type: "content_block_stop", index: i })); p.push({ type: "message_delta", delta: { stop_reason: "tool_use" }, usage: {} }, { type: "message_stop" }); p.end(); }];
+  let id; const ev = await new Promise((res) => { const e = {}; id = O.send({ userText: "delete a reminder", category: "complex", conversationKey: "f6" }, { onConfirmationNeeded: () => res(e), onDone: (p) => { e.done = p; res(e); } }); });
+  assert(!ev.done, "the card is up"); O.cancel(id); await tick(80);
+  assert(ev.done && ev.done.status === "cancelled" && !/after the stop/.test(text()) && /Keep me/.test(text()) && !O.isBusy(), "nothing more ran");
+});
+step("F · a tool name nobody has is an error, not a hang; an earlier tool is known in a reopened chat", async () => {
+  await fresh(); queue = [use("constructor", {}), say("Sorry.")];
+  const ev = await send({ userText: "hello", category: "complex", conversationKey: "f7" });
+  assert(ev.done && ev.done.status === "complete" && calls[1].body.messages[2].content[0].is_error, "answered");
+  assert(/\[used tool \[a-z_\]\+\//.test(fs.readFileSync(path.join(ROOT, "js/core/aiorchestrator.js"), "utf8")), "“[used tool x — ok]” is read as well as “[used tool x]”");
+});
 step("F · a tool left out is found and run, through its own gates", async () => {
   await fresh(); K.show("home");
   queue = [use("app_find_tools", { query: "add a task reminder" }), use("app_run_tool", { tool: "todo_add_task", input: JSON.stringify({ text: "Buy ink" }) }), say("Added.")];
@@ -203,6 +224,13 @@ step("G · Stop keeps what came, says so, and frees the box", async () => {
   assert(p.aborted(), "the connection is closed, so nothing more is billed");
   assert(rows().length === 1 && /It begins/.test(rows()[0].textContent) && /Stopped before the end/.test(q("asst.by", rows()[0]).textContent) && !q("asst.stream-caret"), "kept and marked");
   queue = [say("Fine.")]; K.assistant.submit("next"); await until(() => !O.isBusy() && rows().length === 2, "the next reply");
+});
+step("G · another conversation during a reply: the old one stops and none of it lands", async () => {
+  await fresh(); K.show("assistant", { tab: "chat" }); await tick(40); queue = [hold]; last = null; K.assistant.submit("a long one");
+  await until(() => last, "the request"); last.push(START, text0, td("Old words")); await until(() => /Old words/.test(doc.body.textContent), "words");
+  const p = last; K.assistant.newConversation(); p.push(td(" and more"), ...fin()); p.end(); await tick(150);
+  assert(p.aborted() && !O.isBusy() && !/Old words|and more/.test(doc.body.textContent) && rows().length === 0, "gone");
+  queue = [say("Fresh.")]; assert(K.assistant.submit("hello") !== false, "the box is free"); await until(() => !O.isBusy() && rows().length === 1, "the new reply"); assert(/Fresh/.test(rows()[0].textContent), "its own");
 });
 step("G · no model at all: the card says so and opens settings", async () => {
   await fresh(null, null); K.show("assistant", { tab: "chat" }); await tick(40);

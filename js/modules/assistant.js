@@ -689,8 +689,11 @@
   function canPersist() {
     return !!(KOS.ai.convo && KOS.ai.convo.available().persist);
   }
+  /* a reply under way belongs to the conversation it was asked in: leaving
+     that one stops it (nothing more is sent, billed or written) */
+  function leaveConversation() { if (S.busy || S.requestId) cancelActive(); else finishAssistantStream(true); }
   function newConversation() {
-    finishAssistantStream(true);
+    leaveConversation();
     S.conversationId = null;
     S.localId = "c" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
     S.conversationTitle = null;
@@ -701,9 +704,9 @@
     notify();
   }
   function openConversation(id, cb) {
-    finishAssistantStream(true);
     KOS.ai.convo.get(id, function (err, data) {
       if (err) { KOS.ui.toast(err.message, true); cb && cb(err); return; }
+      leaveConversation();
       S.conversationId = id;
       S.localId = "c-open-" + id;   // stable key for this conversation
       S.conversationTitle = data.conversation.title;
@@ -716,6 +719,8 @@
     });
   }
 
+  var turn = 0;   // moves on with each request and each Stop
+
   /* ---- THE one submission path (drawer, page, contextual actions) ---- */
   function submit(text, opts) {
     opts = opts || {};
@@ -724,10 +729,16 @@
     if (S.busy || S.streaming) { KOS.ui.toast("Kurenai is already working — cancel first or wait.", true); return false; }
     S.lastError = null;
     S.draft = "";
+    /* taken from the first moment: starting a conversation or loading the
+       tools takes a while, and Stop or another conversation in that time
+       means this is not sent */
+    var mine = ++turn, where = S.localId;
+    function now() { return mine === turn; }
+    S.busy = true;
 
     function actuallySend() {
+      if (!now()) { if (!S.draft && S.localId === where && !S.busy) { S.draft = text; notify(); } return; }
       pushRow({ kind: "user", text: text });
-      S.busy = true;
       var characterOwner = claimLifecycle("request", "thinking");
       S.requestId = KOS.ai.orchestrator.send({
         userText: text,
@@ -761,6 +772,7 @@
           pushRow({ kind: "receipt", tool: p.tool, target: p.target, summary: p.summary, receipt: p });
         },
         onConfirmationNeeded: function (card) {
+          if (!now()) return;
           S.pending = card;
           S.pendingState = null;
           S.busy = true;   // the request is paused, not gone
@@ -768,10 +780,11 @@
           announce("Your approval is required for " + toolDisplayName(card.tool));
           notify();
         },
-        onDelta: function (p) { streamDelta(p.text); },
-        onStreamReset: streamReset,
-        onText: function (p) { pushAssistantStream(p.text, { model: p.model, effort: p.effort, failover: p.failover, usage: p.usage }); },
+        onDelta: function (p) { if (now()) streamDelta(p.text); },
+        onStreamReset: function () { if (now()) streamReset(); },
+        onText: function (p) { if (now()) pushAssistantStream(p.text, { model: p.model, effort: p.effort, failover: p.failover, usage: p.usage }); },
         onError: function (p) {
+          if (!now()) return;
           S.lastError = p.message;
           pushRow({ kind: "error", text: p.message });
           setVisual("error", "Couldn't finish", { requestId: characterOwner, releaseConfirmation: true });
@@ -794,25 +807,29 @@
       notify();
     }
 
+    function notSent() { if (now()) { S.busy = false; S.draft = text; notify(); } }
+
     /* first message of a fresh signed-in session mints the conversation so
        history works from turn one; signed out it stays in-memory (loudly). */
     if (!S.conversationId && canPersist()) {
       KOS.ai.convo.create(clampText(text, 60), function (err, convo) {
+        if (!now()) { actuallySend(); return; }
         if (!err && convo) {
           var localKey = S.localId;
           S.conversationId = convo.id; S.conversationTitle = convo.title;
           migrateWorkspaceKey(localKey, convo.id);
         }
         else if (err) pushRow({ kind: "warning", text: "History couldn't be started (" + err.message + ") — this conversation is unsaved." });
-        withAI(actuallySend);
+        withAI(actuallySend, notSent);
       });
     } else {
-      withAI(actuallySend);
+      withAI(actuallySend, notSent);
     }
     return true;
   }
 
   function cancelActive() {
+    turn++;
     if (S.requestId) KOS.ai.orchestrator.cancel(S.requestId);
     if (S.pending) { S.pending = null; S.pendingState = null; }
     finishAssistantStream(true);
@@ -826,9 +843,9 @@
      "Generate flashcards") — runs the EXACT tool through the orchestrator's
      Phase C gating/audit/receipts, no model interpretation ---- */
   /* the orchestrator and the tools load on first use (1F) */
-  function withAI(fn) {
+  function withAI(fn, failed) {
     if (KOS.ai.orchestrator && KOS.ai.tools) { fn(); return; }
-    KOS.ai.ready().then(fn, function () { KOS.ui.toast("Kurenai couldn't load — check the connection and try again.", true); });
+    KOS.ai.ready().then(fn, function () { if (failed) failed(); KOS.ui.toast("Kurenai couldn't load — check the connection and try again.", true); });
   }
   function runToolUi(name, args, onComplete) {
     if (!(KOS.ai.orchestrator && KOS.ai.tools)) { withAI(function () { runToolUi(name, args, onComplete); }); return; }

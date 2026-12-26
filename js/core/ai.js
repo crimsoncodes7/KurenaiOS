@@ -52,22 +52,28 @@
   var SERVER_MODEL = "gemini-3.6-flash", DEEPSEEK_MODEL = "deepseek-v4-flash";
   var AUTO = { provider: "auto", model: "" };
   var DEFAULT_ROUTING = { tutor: AUTO, crud: AUTO, generation: AUTO, complex: AUTO };
-  /* A route still holding an OLD default (one nobody customised) follows
-     the chain; a retired model id moves to its successor wherever it is
-     stored. A route the user picks from now on is marked `set`, so
+  /* The state is shared with devices that may still run an older copy, which
+     knows neither the chain nor Anthropic. So a stored route always reads as
+     one it can use, the old default, and `to` says what is really meant.
+     Nothing is rewritten on read: an old default nobody chose follows the
+     chain as it stands; a route picked from now on is marked `set`, so
      choosing an old default on purpose keeps it. */
   var RETIRED_MODELS = { "gemini-3.5-flash": SERVER_MODEL };
   var OLD_MODELS = { "gemini-3.5-flash": 1, "gemini-3.6-flash": 1, "gemini-3.8-flash": 1 };
-  function migrateRoute(category, r) {
-    if (!r) return r;
-    if (!r.set && ((r.provider === "gemini" && OLD_MODELS[r.model]) ||
-      (category === "generation" && r.provider === "deepseek" && r.model === DEEPSEEK_MODEL))) return { provider: "auto", model: "" };
-    if (RETIRED_MODELS[r.model]) return { provider: r.provider, model: RETIRED_MODELS[r.model], set: 1 };
-    return r;
+  function stored(provider, model) {
+    return provider === "auto" || provider === "anthropic"
+      ? { provider: "gemini", model: SERVER_MODEL, to: { provider: provider, model: provider === "auto" ? "" : String(model || "") } }
+      : { provider: provider, model: String(model || ""), set: 1 };
   }
-  function migrateRouting(routing) {
-    CATEGORIES.forEach(function (c) { if (routing[c]) routing[c] = migrateRoute(c, routing[c]); });
-    return routing;
+  function meant(r) {
+    if (!r) return null;
+    if (r.to && r.provider === "gemini" && r.model === SERVER_MODEL && CAPABILITIES[r.to.provider]) return { provider: r.to.provider, model: r.to.model || "" };
+    return { provider: r.provider, model: RETIRED_MODELS[r.model] || r.model || "" };
+  }
+  function meantRoute(category, r) {
+    if (!r || (!r.set && !r.to && ((r.provider === "gemini" && OLD_MODELS[r.model]) ||
+      (category === "generation" && r.provider === "deepseek" && r.model === DEEPSEEK_MODEL)))) return { provider: "auto", model: "" };
+    return meant(r);
   }
   var DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
   var REQUEST_TIMEOUT = 120000;
@@ -89,10 +95,8 @@
     var s = store.state;
     if (!s.assistant) s.assistant = {};
     var a = s.assistant;
-    if (!a.routing) a.routing = JSON.parse(JSON.stringify(DEFAULT_ROUTING));
-    else migrateRouting(a.routing);
+    if (!a.routing) { a.routing = {}; CATEGORIES.forEach(function (c) { a.routing[c] = stored("auto"); }); }
     if (!a.fallback) a.fallback = { tutor: null, crud: null, generation: null, complex: null };
-    CATEGORIES.forEach(function (c) { var f = a.fallback[c]; if (f && RETIRED_MODELS[f.model]) a.fallback[c] = { provider: f.provider, model: RETIRED_MODELS[f.model] }; });
     if (!a.ollama) a.ollama = { url: DEFAULT_OLLAMA_URL };
     if (!a.ollamaUsage) a.ollamaUsage = { day: null, count: 0 };
     return a;
@@ -100,20 +104,28 @@
   /* the routing as configured, read WITHOUT creating state.assistant (a
      page that only displays it must not write — smoke56) */
   function routingView() {
-    var a = store.state.assistant;
-    return migrateRouting(JSON.parse(JSON.stringify((a && a.routing) || DEFAULT_ROUTING)));
+    var r = (store.state.assistant || {}).routing || {}, out = {};
+    CATEGORIES.forEach(function (c) { out[c] = meantRoute(c, r[c]); });
+    return out;
+  }
+  /* everything Settings shows, routes as they are meant. A copy: to change
+     one, setRouting and setFallback */
+  function configView() {
+    var a = cfg(), f = {};
+    CATEGORIES.forEach(function (c) { f[c] = meant(a.fallback[c]); });
+    return Object.assign({}, a, { routing: routingView(), fallback: f });
   }
   function setRouting(category, provider, model) {
     if (CATEGORIES.indexOf(category) === -1) return false;
     if (!CAPABILITIES[provider]) return false;
-    cfg().routing[category] = provider === "auto" ? { provider: "auto", model: "" } : { provider: provider, model: String(model || ""), set: 1 };
+    cfg().routing[category] = stored(provider, model);
     store.save();
     return true;
   }
   function setFallback(category, spec) {
     if (CATEGORIES.indexOf(category) === -1) return false;
     if (spec && !CAPABILITIES[spec.provider]) return false;
-    cfg().fallback[category] = spec ? { provider: spec.provider, model: String(spec.model || "") } : null;
+    cfg().fallback[category] = spec ? stored(spec.provider, spec.model) : null;
     store.save();
     return true;
   }
@@ -154,11 +166,21 @@
   /* ---------------- the user's own keys (this device only) ---------------- */
   var KEY_KV = { anthropic: "assistant.key.anthropic", gemini: "assistant.key.gemini" };
   var have = { anthropic: false, gemini: false };   // whether one is saved; never the key
+  /* A model rests because of the key it was asked with. `keyMark` tells one
+     key from the next (a short sum, never the key), also when another tab
+     changed it: a new one starts with nothing held against it. */
+  var keyMark = { anthropic: 0, gemini: 0 };
+  function markOf(k) { var h = 0; for (var i = 0; i < (k || "").length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return k ? h || 1 : 0; }
+  function wake(provider) { CHAIN.forEach(function (c) { if (c.provider === provider) delete rested[c.model]; }); }
+  function noteKey(provider, k) {
+    have[provider] = !!k;
+    if (markOf(k) !== keyMark[provider]) { keyMark[provider] = markOf(k); wake(provider); }
+  }
   function readKeys(cb) {
     if (!KOS.mediadb || !KOS.mediadb.getKV) { cb({}); return; }
     KOS.mediadb.getKV(KEY_KV.anthropic, function (e1, a) {
       KOS.mediadb.getKV(KEY_KV.gemini, function (e2, g) {
-        have.anthropic = !!a; have.gemini = !!g;
+        noteKey("anthropic", a); noteKey("gemini", g);
         cb({ anthropic: a || null, gemini: g || null });
       });
     });
@@ -176,7 +198,7 @@
       if (bad) { cb(bad); return; }
       KOS.mediadb.setKV(KEY_KV[provider], key, function (err) {
         if (err) { cb("The key couldn't be saved on this device."); return; }
-        have[provider] = true; rested = {};
+        noteKey(provider, key); wake(provider);
         cb(null);
       });
     }, function () { cb("This part of the app couldn't load. Check your connection."); });
@@ -185,7 +207,7 @@
     if (!KEY_KV[provider]) { cb("Unknown provider."); return; }
     KOS.mediadb.delKV(KEY_KV[provider], function (err) {
       if (err) { cb("The key couldn't be removed."); return; }
-      have[provider] = false; rested = {};
+      noteKey(provider, null);
       cb(null);
     });
   }
@@ -193,7 +215,7 @@
   function checkKey(provider, cb) {
     readKeys(function (k) {
       if (!k[provider]) { cb({ ok: false, why: "No key is saved on this device." }); return; }
-      direct().then(function () { KOS.aiDirect.check(provider, k[provider], doFetch, cb); },
+      direct().then(function () { KOS.aiDirect.check(provider, k[provider], doFetch, function (r) { if (r.ok) wake(provider); cb(r); }); },
         function () { cb({ ok: false, why: "This part of the app couldn't load. Check your connection." }); });
     });
   }
@@ -296,11 +318,13 @@
   /* how hard to think: "routine" for an app command, "study" for anything
      worth working out. Helium thinks at "high" unless told, so a Gemini
      model that takes a level always gets one. */
+  var MINIMAL = { "gemini-helium": 1, "gemini-3.5-flash-lite": 1, "gemini-3.6-flash": 1 };
   function levelFor(provider, model, request) {
     var routine = (request.effort || (request.category === "crud" ? "routine" : "study")) === "routine";
     if (provider === "anthropic") return routine ? "low" : "medium";
-    if (provider === "gemini" && /^gemini-(helium|3)/.test(model)) return routine ? "minimal" : "medium";
-    return undefined;
+    if (provider !== "gemini" || !/^gemini-(helium|3)/.test(model)) return undefined;
+    /* "low" and, on 3 Pro, "high" are what every one of them takes */
+    return routine ? (MINIMAL[model] ? "minimal" : "low") : /^gemini-3-pro/.test(model) ? "high" : "medium";
   }
   /* a service that says nothing for this long is not going to: the next
      model takes over long before the whole-call ceiling */
@@ -610,6 +634,8 @@
   var rested = {};   // model -> { until, why }
   function restFor(err) {
     if (err.restMs != null) return err.restMs;
+    /* the server's own set-up (a model it doesn't offer) won't mend in a minute */
+    if (err.kind === "config" || err.kind === "auth") return err.kind === "config" ? 3600000 : 300000;
     return err.kind === "rate" ? 300000 : err.kind === "timeout" || (err.kind === "provider" && BUSY_RX.test(err.message || "")) ? 60000 : 0;
   }
   function runChain(keys, request, id, cb) {
@@ -620,7 +646,7 @@
     }
     /* within one request, whoever answered last carries on */
     if (request.prefer) links.sort(function (a, b) { return (b.model === request.prefer ? 1 : 0) - (a.model === request.prefer ? 1 : 0); });
-    var passed = [], now = Date.now();
+    var passed = [], now = Date.now(), asked = { anthropic: keyMark.anthropic, gemini: keyMark.gemini };
     var ready = links.filter(function (l) {
       var r = rested[l.model];
       if (!r || r.until <= now) return true;
@@ -641,7 +667,8 @@
         }
         if (err.kind === "cancelled" || err.kind === "refused") { cb(err); return; }
         var ms = restFor(err);
-        if (ms) rested[l.model] = { until: Date.now() + ms, why: err.message };
+        /* an answer to a key since replaced says nothing about the new one */
+        if (ms && asked[l.provider] === keyMark[l.provider]) rested[l.model] = { until: Date.now() + ms, why: err.message };
         passed.push({ model: l.model, why: err.message });
         if (!last) { next(i + 1); return; }
         if (passed.length > 1) {
@@ -663,19 +690,25 @@
      what was streamed came to nothing, prefer? (a model id)}. Returns the
      correlation id, which cancel() takes. */
   function chatWith(provider, model, request, cb) {
+    var t = begin(cb);
+    ask(provider, model, request || {}, t.id, t.done);
+    return t.id;
+  }
+  /* one request, however many models it goes through: one id, one answer */
+  function begin(cb) {
     var id = newCorrelationId();
-    request = request || {};
     live[id] = 1;
-    function done(err, res) {
+    return { id: id, done: function (err, res) {
       if (!live[id]) return;
       if (stopped[id] && !(err && err.kind === "cancelled")) { err = stoppedError(id); res = undefined; }
       delete live[id]; delete stopped[id]; delete inflight[id];
       cb(err, res);
-    }
-    if (provider === "auto") readKeys(function (k) { runChain(k, request, id, done); });
-    else if (provider === "anthropic" || provider === "gemini") readKeys(function (k) { withRetries(provider, model, k, request, id, done); });
+    } };
+  }
+  function ask(provider, model, request, id, done) {
+    if (provider === "auto") readKeys(function (k) { if (stopped[id]) done(stoppedError(id)); else runChain(k, request, id, done); });
+    else if (provider === "anthropic" || provider === "gemini") readKeys(function (k) { if (stopped[id]) done(stoppedError(id)); else withRetries(provider, model, k, request, id, done); });
     else withRetries(provider, model, {}, request, id, done);
-    return id;
   }
 
   /* chat: route by task category. A route set to one provider falls back
@@ -685,27 +718,22 @@
       cb(mkErr("config", "Unknown task category: " + category, false, null));
       return null;
     }
-    var a = cfg();
-    var route = a.routing[category] || DEFAULT_ROUTING[category];
+    var route = routingView()[category], fb = meant(cfg().fallback[category]), t = begin(cb);
     request = request || {};
     request.category = category;
-    return chatWith(route.provider, route.model, request, function (err, res) {
-      if (!err) { cb(null, res); return; }
-      var fb = a.fallback[category];
-      var fallbackable = err.kind === "network" || err.kind === "config" ||
-                         err.kind === "timeout" || err.kind === "provider";
-      if (fb && route.provider !== "auto" && fallbackable && !request.noFallback) {
-        chatWith(fb.provider, fb.model, request, function (err2, res2) {
-          if (err2) { err2.fellBackFrom = route.provider; cb(err2); return; }
-          res2.usedFallback = true;
-          res2.fellBackFrom = route.provider;
-          res2.failover = [{ model: route.model, why: err.message }].concat(res2.failover || []);
-          cb(null, res2);
-        });
-        return;
-      }
-      cb(err);
+    ask(route.provider, route.model, request, t.id, function (err, res) {
+      var fallbackable = err && (err.kind === "network" || err.kind === "config" ||
+                         err.kind === "timeout" || err.kind === "provider");
+      if (!fb || route.provider === "auto" || !fallbackable || request.noFallback || stopped[t.id]) { t.done(err, res); return; }
+      ask(fb.provider, fb.model, request, t.id, function (err2, res2) {
+        if (err2) { err2.fellBackFrom = route.provider; t.done(err2); return; }
+        res2.usedFallback = true;
+        res2.fellBackFrom = route.provider;
+        res2.failover = [{ model: route.model, why: err.message }].concat(res2.failover || []);
+        t.done(null, res2);
+      });
     });
+    return t.id;
   }
 
   /* ---------------- usage visibility ---------------- */
@@ -758,7 +786,7 @@
       return l ? l.model : null;
     },
     capabilities: function (provider) { return CAPABILITIES[provider] || null; },
-    config: cfg,
+    config: configView,
     routing: routingView,
     setRouting: setRouting,
     setFallback: setFallback,

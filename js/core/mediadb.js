@@ -1510,9 +1510,15 @@
       var es = t.objectStore(ENTRIES);
       var ks = t.objectStore(KV);
       es.clear();
-      ks.clear();
       (data.entries || []).forEach(function (e) { es.put(e); });
-      (data.kv || []).forEach(function (item) { ks.put(item); });
+      /* the Assistant's model keys are this device's, not the file's: no
+         backup holds one, so a restore leaves them where they are (171) */
+      var own = /^assistant\.key\./, cur = ks.openKeyCursor();
+      cur.onsuccess = function () {
+        var c = cur.result;
+        if (c) { if (!own.test(String(c.key))) ks.delete(c.key); c.continue(); return; }
+        (data.kv || []).forEach(function (item) { if (item && !own.test(String(item.key))) ks.put(item); });
+      };
     });
   }
 

@@ -391,8 +391,11 @@ Read this file before editing or testing anything in its domain.
     one is busy, over its limit, unreachable, refused its key or has none. A
     model that says no (`refused`) has answered: nobody else is asked. One that
     failed rests (in memory, for as long as the service said) and is not asked
-    again until then; a request keeps the model that is answering it. A route the user FIXED to one model never
-    moves unless they chose a fallback.
+    again until then; a request keeps the model that is answering it. A rest belongs to the key it was
+    earned with: a new key, or a check that works, ends it. A route the user
+    FIXED to one model never moves unless they chose a fallback. The state is
+    shared with devices on an older copy, so a route is STORED as one that copy
+    can use, with `to` saying what is meant; nothing is rewritten on read.
     WHAT EACH SERVICE TAKES. Claude: no sampling fields, `effort` low or
     medium, the unchanging instructions marked for its cache, thinking handed
     back untouched. Gemini: a thinking level on EVERY request (Helium's own
@@ -403,17 +406,21 @@ Read this file before editing or testing anything in its domain.
     day and the screen come after it. The tools are at most `ROUTE_MAX`,
     chosen from the words, the last turns and the screen
     (`KOS.ai.tools.route`), and two that lead to the others: `app_find_tools`
-    and `app_run_tool`. Every tool is in a group. App commands ask for quick
+    and `app_run_tool`. Every tool is in a group; the one for the verb asked
+    (delete, change, tick, add) goes first. App commands ask for quick
     thinking, study questions for more (`effortOf`).
     STREAMING. Words are drawn as they arrive, in place. Words before a tool
     call, and half an answer from a model that dropped out, are taken back.
-    Stop closes the connection and keeps what came, marked. A screen reader
+    Stop closes the connection and keeps what came, marked; nothing after it
+    runs, an approval card's later calls included. Leaving a conversation stops
+    its reply, and none of it lands in the next. A screen reader
     hears the finished reply, not each word. Under a reply: the model, and
     after a switch who was passed over and why.
     THE KEYS (`assistant.key.anthropic`, `assistant.key.gemini`) are kept in
     this device's kv store and are credentials like any other (7, 35): never
     in the state, a backup, a checkpoint, sync, a log, an address, an error or
-    the page. They go only to their own service, in a header. No reader on
+    the page. A restore leaves this device's keys alone and takes none from the
+    file. They go only to their own service, in a header. No reader on
     `KOS.ai` returns one; Settings can save, check and remove. Without a Gemini
     key a signed-in device uses `ai-chat` and its daily cap. The closed-app
     runner is only ever given a model the server can call (`serverRoute`).

@@ -11,7 +11,7 @@
   "use strict";
   window.KOS = window.KOS || {};
 
-  var TOOLS = {};
+  var TOOLS = Object.create(null);   // a name like "constructor" is no tool
   var SUBJECTS = ["compsci", "maths", "it"];
   var MODULES = ["anime", "books", "vn", "game"];
   var TOPIC_STATUSES = ["none", "started", "paused", "done"];

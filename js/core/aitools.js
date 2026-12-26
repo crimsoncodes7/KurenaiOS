@@ -122,7 +122,7 @@
     material: [/\b(edit|rewrite|reword|spec tab|quick note|jot|append|(add|put|write)\b.{0,60}\bnotes?|reset (the|my) (topic|notes))\b/i,
       ["study_edit_append", "study_quick_note", "study_edit_row", "study_set_topic_note", "study_edit_move", "study_edit_reset", "study_set_spec_break"]],
     exams: [/\b(exams?|mocks?|papers?|readiness|grades?|marks|percent|tests?|assessments?)\b|\b\d+ ?(\/|out of) ?\d+\b/i,
-      ["exams_overview", "exam_detail", "exam_attempts", "study_log_exam_result", "study_list_exam_results", "study_update_exam_result", "study_delete_exam_result"]],
+      ["exams_overview", "exam_detail", "exam_attempts", "study_log_exam_result", "study_list_exam_results", "study_update_exam_result", "study_delete_exam_result", "calendar_list_events", "calendar_update_event"]],
     it: [/\b(it units?|f20\d|ums|nea|unit (marks?|grades?|results?)|distinction|merit)\b/i, ["it_units_get", "it_units_set", "it_units_set_target"]],
     mistakes: [/\b(error log|mistakes?|got (it |that )?wrong)\b/i, ["errorlog_add", "errorlog_list", "errorlog_resolve"]],
     reminders: [/\b(remind(ers?)?|to-?dos?|tasks?)\b/i, ["todo_add_task", "reminders_list", "todo_toggle_task", "todo_list", "todo_delete_task"]],
@@ -168,6 +168,21 @@
     [/^assignments$/, ["assignments"]], [/^pacing$/, ["pacing"]], [/^notifications$/, ["notifications"]], [/^focus$/, ["focus"]], [/^governor$/, ["governor"]],
     [/^code/, ["code"]], [/^mind/, ["mind"]], [/^(ja|japanese)/, ["ja"]], [/^creatives?/, ["creatives"]], [/^files?$/, ["files"]], [/^data$/, ["backup", "sync"]], [/^mediasync$/, ["sync"]]
   ];
+  /* what is being asked FOR: within a group the tools of that verb go first,
+     so a cap never leaves out the one tool the request is about */
+  var VERBS = [
+    [/\b(delete|remove|undo|get rid of|clear|drop|cancel)\b/i, /_(delete|remove|reset|skip)/],
+    [/\b(change|update|edit|move|reschedule|rename|correct|fix|set)\b/i, /_(update|move|edit|set|switch)/],
+    [/\b(mark|done|complete[d]?|finish(ed)?|tick|confirm)\b/i, /_(set_topic_status|tick|toggle|update|log|confirm|mark|resolve|subtask|end)/],
+    [/\b(add|new|create|make|log|record|save|put)\b/i, /_(add|log|propose|save)/]
+  ];
+  function byVerb(group, text) {
+    var v = VERBS.filter(function (x) { return x[0].test(text || ""); })[0], tools = GROUPS[group][1];
+    if (!v) return tools;
+    /* the first of the group stays in front: it finds what the verb acts on */
+    var hit = tools.filter(function (n) { return v[1].test(n); });
+    return hit.slice(0, 1).concat(tools.slice(0, 1), hit.slice(1), tools).filter(function (n, i, a) { return a.indexOf(n) === i; });
+  }
   function groupsIn(text) { return Object.keys(GROUPS).filter(function (g) { return GROUPS[g][0].test(text || ""); }); }
   function groupsOf(tools) {
     var out = [];
@@ -182,9 +197,10 @@
     function add(n) { if (order.length < max && !seen[n] && TOOLS[n] && (!opts.allowed || opts.allowed.has(n))) { seen[n] = 1; order.push(n); } }
     /* a turn from each in rotation, so no group crowds the others out */
     function deal(groups, upTo) {
+      var lists = groups.map(function (g) { return byVerb(g, opts.text); });
       for (var i = 0, any = true; any && order.length < upTo; i++) {
         any = false;
-        groups.forEach(function (g) { if (GROUPS[g][1][i]) { any = true; if (order.length < upTo) add(GROUPS[g][1][i]); } });
+        lists.forEach(function (l) { if (l[i]) { any = true; if (order.length < upTo) add(l[i]); } });
       }
     }
     var named = groupsIn(opts.text);
