@@ -219,7 +219,8 @@ non-navigation redraw path.
   content (`hash`), its links and aliases (invariant 150); metadata synced,
   binaries to the private bucket. Your own profile picture and banner are
   records here too (`origin` `profile:avatar` / `profile:banner`,
-  `KOS.profilePics`): the state holds only `governor.avatar.file` and
+  `KOS.profilePics`), and so are your picture picks (`profile:visual:<key>`,
+  `KOS.visualPicks`, invariant 30a): the state holds only `governor.avatar.file` and
   `governor.bannerFile`.
 - `kurenai-os-filetext` IndexedDB: the text read from each PDF, for
   search (derived; kept when a binary is freed).
@@ -320,7 +321,7 @@ domain file AND its line here, in the same commit.
 *Cloud sync*
 - **31** Cloud sync is replication outside the Governor and media push; local save succeeds independently and offline use stays complete.
 - **32** `syncId` and `fileId` are the cross-device identities; every local deletion records a tombstone and a remote deletion is never requeued; goal and Wishlist title links are `linkedSyncId`.
-- **33** Sync is push-then-pull with server timestamps and no client clock comparison; the state document is reconciled by a three-way merge.
+- **33** Sync is push-then-pull with server timestamps and no client clock comparison; the state document is reconciled by a three-way merge (a picture pick whole, the later one).
 - **33a** Assignments, reminders and events take random string ids (old numbers kept, read back by `KOS.store.idOf`); other colliding per-device ids are re-keyed locally and every known reference rewritten; any new record array or cross-reference must be registered there.
 - **33b** `focus.active` is per device and owned by one tab through the `kos-focus` lock; it must never land on another device.
 - **33c** Many tabs share one state document: saves run under `kos-state-write` with a three-way merge; shared changes use `KOS.store.transact`.
@@ -378,7 +379,8 @@ domain file AND its line here, in the same commit.
 - **27** Navigate only via `KOS.show()`; assignments, reminders and events each have one canonical store that other surfaces derive from.
 - **28** Vault editors register in `KOS.mediaEditors` and hooks in `KOS.mediaEditorHooks`; the dispatcher is never wrapped.
 - **29** The VN CG gallery is a counter only, and content warnings are set manually.
-- **30** Vault hero choice lives in `hero.<module>` kv, not on the entry; a new upload needs the unlock and VN/Games add no network fallback.
+- **30** Vault hero choice lives in `hero.<module>` kv, not on the entry; a new upload needs the unlock (a picture already set or synced is shown) and VN/Games add no network fallback.
+- **30a** Picture picks (vault heroes, seasons, art slots) sync only through `KOS.visualPicks`' key whitelist: small records in `state.visuals`, pictures as file records, never a data URL; the later choice wins whole and a replaced picture is kept on its device.
 *PWA, responsive foundations and shared primitives*
 - **37** The service worker never caches APIs or non-GET requests, a navigation serves the `index.html` cached with its own version, and an install keeps only files whose fingerprint is its own release's; an install downloads only the files whose fingerprints no cache here already matches.
 - **38** `skipWaiting()` runs only after the user confirms; bump `sw.js` `VERSION` on every asset deployment.
@@ -524,7 +526,7 @@ domain file AND its line here, in the same commit.
 - **135** Handwriting is read by Kurenai only when asked and switched on; each request shows What is sent first, and replies only suggest and write nothing.
 - **136** Ink lives in `kurenai-os-ink`, never in the state document; it rides the full backup and syncs per stroke to `kos_ink`, never discarding a clash; a sync settles and never starts itself again.
 *Files*
-- **150** `KOS.files` indexes the file stores: one file per hash with many links, deleted only when nothing else links it.
+- **150** `KOS.files` indexes the file stores: one file per hash with many links, deleted only when nothing else links it; profile pictures and picture picks (`profile:…`) are in no list.
 - **151** The original file is never changed; writing on it is an ink layer, one per attempt on a past paper; every Download or Share of a written-on file gives a new PDF with the writing unless switched off.
 - **152** Every surface opens a file through `KOS.files.open` and the one viewer; no surface builds its own, and PDF text is indexed on-device with no OCR.
 - **153** Every way of getting files in reports each file's outcome and reason; nothing is skipped silently.

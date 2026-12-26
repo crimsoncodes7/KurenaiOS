@@ -166,7 +166,11 @@ Read this file before editing or testing anything in its domain.
     state references it (at once by the device that replaced it; after a
     week otherwise, `KOS.profilePics.sweep`) — unless something links to
     it, when it stays as an ordinary file. Its id is the hash of the
-    picture's bytes. Freeing space (`KOS.attach.evict`, only for a file safe in the
+    picture's bytes. YOUR PICTURE PICKS are records of the same class (`origin`
+    `profile:visual:<key>`, invariant 30a), so every rule here holds for them:
+    `KOS.profilePics` owns the machinery and `hold(fn)` names the ids another
+    state references; a file this device's pick still names and another device
+    released is put back from the kv copy. Freeing space (`KOS.attach.evict`, only for a file safe in the
     cloud) removes the binary only — never the record, its text index or
     its ink; opening it offers the download.
 151. THE ORIGINAL IS NEVER CHANGED. Writing on a file is an ink layer:

@@ -116,11 +116,43 @@ Read this file before editing or testing anything in its domain.
     vaults' bundle (`page-vaults`, 1F): the dispatcher loads it first when
     no editor is in, and returns no overlay then.
 29. VN CG gallery is a counter only; content warnings are manual.
-30. Vault hero selection/banner/crop lives in `hero.<module>` kv, not on the entry.
+30. Vault hero selection/banner/crop lives in `hero.<module>` kv, not on the entry
+    (a season's scenery in `hero.season.<SEASON>`, your own art-slot pictures in
+    `art.own.<slot>`), and is written only by `KOS.visualPicks.set` (30a).
     VN and Games heroes are upload-only; no new network fallback. A NEW
     upload needs the "Vault heroes and Seasonal" unlock (`KOS.art.canUpload`,
     roadmap 5.14); with none the painted Spotlight (`app.spotlight.<vault>`)
     stands where the blurred cover stood, and a title's own banner still wins.
+    The unlock gates the upload, never the drawing: a picture already set, or
+    one that arrived by sync, is shown as it is.
+30a. YOUR PICTURE PICKS FOLLOW YOU (`js/core/visualpicks.js`,
+    `KOS.visualPicks`, smoke273). The kv those pictures live in also holds the
+    provider sign-ins, so it is never synced: ONLY the keys in
+    `visualPicks.keys()` pass, up or down (`hero.<four modules>`,
+    `hero.season.<four seasons>`, `art.own.<KOS.art.SLOTS>`), and a record
+    from another device is read as data (a file must be that key's own, an
+    address http or https). The state holds one small record a key,
+    `state.visuals[key]` {updatedAt, off, title, crop, file | url}: a removal
+    is a record (`off`), a hero names its title by `syncId` (32), a picture is
+    a file record (150), NEVER a data URL. The kv stays what the pages draw
+    from, with `rec`, the record it was made from: equal to the state's, the
+    two are in step and nothing is written. `KOS.visualPicks` alone writes
+    those keys, over exactly the value it read (`mediadb.updateKV`), and an
+    applied pick is never sent back.
+    WHAT IS NOT HERE YET WAITS: a file or a title that has not arrived leaves
+    what is drawn (the shipped default, or this device's own) and the reference
+    as they are, and is tried at the next good cycle or arrival. A file store
+    that refuses leaves the pick on this device until it does not.
+    A PICK FROM BEFORE 30a is recorded only after a good cloud cycle
+    (`visualPicks.run`, called by cloudsync), only for a key the account has no
+    record of, and stamped 1, so a choice made on purpose on any device is
+    later. Signed out, it is left as it was. NO PICTURE IS LOST: when an
+    account's or another device's record replaces a picture chosen on this
+    device, that picture is kept whole on it (`kept.<key>`, in the backup) and
+    "Use this device's earlier picture" in the same menu swaps the two; the
+    offer shows only where one is kept.
+    A pass runs one at a time across tabs (Web Lock `kos-visuals`) and tells
+    the page `art` (164) only when that page draws the picture.
 
 ### PWA, responsive foundations and shared primitives (37–50)
 

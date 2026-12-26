@@ -24,7 +24,9 @@ Read this file before editing or testing anything in its domain.
     by id (additions from both sides survive, a deletion on either side wins,
     a record edited on both keeps the later `updatedAt` field by field), gold,
     XP and HP are additive against the base, owned cosmetics union, keyed maps
-    merge per key (Mind's writing and its answers whole, invariant 137).
+    merge per key (Mind's writing and its answers whole, invariant 137; a
+    picture pick, `visuals`, whole by its later `updatedAt`, a tie the same on
+    every device, invariant 30a).
     Same-leaf edit wars go to the local side. The push is a
     compare-and-set on `__seq`; a lost race fetches the cloud copy, merges and
     retries. The engine never asks the user which copy to keep.

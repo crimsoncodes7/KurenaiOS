@@ -34,8 +34,8 @@ Read this file before editing or testing anything in its domain.
    first line, so the backup file's LAST line names them when they could not
    all be read; that backup, and one cut short, adds the files it holds and
    removes none (it used to remove them all; smoke150 D3). Pictures and personal media never ride the state
-   document: the profile picture and banner are file records
-   (`KOS.profilePics`) and mined lines are in `kurenai-os-ja-mined`.
+   document: the profile picture and banner, and your picture picks
+   (invariant 30a), are file records (`KOS.profilePics`) and mined lines are in `kurenai-os-ja-mined`.
 8. Vaults and search never render/read an unbounded collection: use indexes,
    cursor caps and 60-entry lazy batches. `mediadb.query({limit})` stops the
    cursor once that many rows matched (a picker that draws eight).
