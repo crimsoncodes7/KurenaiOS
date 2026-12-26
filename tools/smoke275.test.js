@@ -91,6 +91,15 @@ step("C · unsure is null", () => {
   });
   console.log("      photos with no page: " + wrong + " of " + n + " taken for one");
   eq(wrong, 0, "no page is found where there is none");
+  /* sheets, books and shadows together that make four edges of a sort: too doubtful to be offered */
+  const rgb = [[30, 30, 34], [170, 40, 40], [240, 240, 235], [190, 150, 60]], heap = [7050, 7072, 7073, 7075].filter((seed) => {
+    const i = seed - 7000, r = rng(seed), things = [0, 1, 2, 3].map((k) => ({ x: r() * 300 - 150, y: r() * 220 - 110, w: 60 + r() * 160, h: 60 + r() * 200, turn: r() * 1.6, rgb: rgb[(i + k) % 4] }));
+    return detect(photo({ ...S, seed, desk: DESKS.concat("white")[i % 5], page: null, things, planks: i % 2 === 0, shadow: i % 3 ? 0.45 : 0 }));
+  });
+  eq(heap, [], "a heap of things is not a page");
+  /* a page whose edges can hardly be had gives nothing, never the table printed on it */
+  const p = photo({ ...S, seed: 8024, desk: "dark", page: "table", turn: -12, tilt: 24, size: 0.95, blur: 0, noise: 2 }), t = detect(p);
+  assert(!t || error(p, t.corners).worst < 3, "the table was taken for the page");
   eq(detect(photo({ ...S, seed: 350, size: 0.4 })), null, "a page under a fifth of the photo");
   eq(detect(photo({ ...S, seed: 351, size: 2.6, page: "text" })), null, "a close-up with no edge in it");
   eq(detect(photo({ ...S, seed: 352, size: 2.6, page: "table" })), null, "a close-up of a table");
