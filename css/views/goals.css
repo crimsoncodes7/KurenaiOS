@@ -194,8 +194,13 @@
 .k-gl-link[data-state="dead"] .k-gl-linktitle { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
 
 /* ---------- what counted: the records behind the figure ---------- */
-.k-gl-records { margin: 0; padding: 0; list-style: none; }
-.k-gl-records .k-gl-titlelink { display: block; max-inline-size: 100%; overflow-wrap: anywhere; }
+/* the two columns end on one line (invariant 50d) */
+.k-gl-detail > .k-mn-cols { align-items: stretch; }
+.k-gl-detail > .k-mn-cols > * > :last-child { flex: 1 0 auto; }
+.k-gl-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-40); margin: 0; padding: 0; list-style: none; }
+.k-gl-records > li:nth-child(2) { border-block-start: 0; }
+.k-gl-records > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.k-gl-records .k-gl-titlelink { display: block; max-inline-size: 100%; margin-block: calc(-1 * var(--sp-7)); padding-block: var(--sp-7); overflow-wrap: anywhere; }
 .k-gl-recval { flex: 0 0 auto; margin-inline-start: auto; font-variant-numeric: tabular-nums; text-align: end; }
 .k-gl-recfoot { display: flex; padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-gl-recfoot + p, .k-gl-records + p { margin: var(--sp-10) 0 0; }
@@ -236,6 +241,8 @@
 .k-gl-runcard { grid-column: 1 / -1; }
 .k-gl-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-gl-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-gl-records { grid-template-columns: minmax(0, 1fr); }
+.k-gl-records > li:nth-child(2) { border-block-start: var(--hairline) solid var(--line); }
 }
 
 @media (max-width: 700px) {

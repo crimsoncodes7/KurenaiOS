@@ -700,9 +700,13 @@
       var chartHost = el("div", { class: "k-gl-chart", "data-ui": "goal.pace-chart" });
       mainCol.appendChild(card([figs, chartHost], "", "goal.pace-card"));
       G.series(G.get(id), function (s) { paceChart(chartHost, g, s); });
-      var records = countedCard(g);
-      if (g.repeat) mainCol.appendChild(historyCard(g, records.show));
-      mainCol.appendChild(records.node);
+      /* the periods and their records take the full width under both columns;
+         a count kept by hand has no records to show */
+      if (G.typeDef(g.type).auto) {
+        var records = countedCard(g);
+        if (g.repeat) page.appendChild(historyCard(g, records.show));
+        page.appendChild(records.node);
+      }
       /* milestones, links, how it is counted */
       if (g.milestones && g.milestones.length) side.appendChild(card([head("Milestones")].concat(g.milestones.map(function (m) {
         var hit = (cur || 0) >= m;
@@ -769,7 +773,7 @@
         list.slice(rows.children.length, pick.shown).forEach(function (r) { rows.appendChild(recordRow(g, r)); });
         foot.textContent = "";
         var left = list.length - rows.children.length;
-        if (left > 0) foot.appendChild(btn(rows.children.length + left > FIRST_ROWS + MORE_ROWS || rows.children.length > FIRST_ROWS ? "Show " + Math.min(left, MORE_ROWS) + " more of " + U.num(list.length) : "Show all " + list.length, "k-btn--quiet k-btn--sm", function () {
+        if (left > 0) foot.appendChild(btn(rows.children.length + left > FIRST_ROWS + MORE_ROWS || rows.children.length > FIRST_ROWS ? "Show " + Math.min(left, MORE_ROWS) + " more of " + U.num(list.length) : "Show all " + list.length, "k-btn--sm", function () {
           var at = rows.children.length;
           pick.shown = at + MORE_ROWS;
           fill(at);
@@ -962,6 +966,7 @@
   }
   function countedText(g) {
     var d = domainOf(g);
+    if (!G.typeDef(g.type).auto) return "You keep this count yourself. Meeting it records one activity-only receipt and pays nothing.";
     if (g._displayOnly) return "Read from the Governor and shown only. Reaching it records nothing and pays nothing.";
     if (isExam(g)) return ({
       exam_grade: "Read from the exam's own attempts: the result once logged (or the best timed paper), against the boundaries for a grade.",
