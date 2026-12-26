@@ -15,7 +15,7 @@
     var overlay = el("div", { class: "k-dialog-overlay k-art-drawer-overlay" });
     var box = el("div", { class: "k-dialog k-art-drawer", "data-ui": "ui.dialog art.drawer" });
     overlay.appendChild(box);
-    function close() { overlay.close ? overlay.close() : overlay.remove(); if (done) done(); }
+    function close() { overlay.close(); if (done) done(); }
     function seg(items, cur, onPick, label) {
       var g = el("div", { class: "k-seg k-seg--quiet", role: "group", "aria-label": label });
       items.forEach(function (x) {
@@ -30,6 +30,9 @@
       return el(onClick ? "button" : "div", { type: onClick ? "button" : null, class: "k-art-thumb", "data-slot": slot, "aria-pressed": onClick ? String(!!on) : null, "aria-current": !onClick && on ? "true" : null, role: onClick ? null : "listitem", onclick: onClick }, [
         el("img", { src: A.src(p.id), alt: "", loading: "lazy" }), el("span", { text: p.name })]);
     }
+    function btn(text, more, ui, onclick) { return el("button", { type: "button", class: "k-btn k-btn--sm" + more, "data-ui": ui, text: text, onclick: onclick }); }
+    function small(text) { return el("p", { class: "k-muted k-art-small", text: text }); }
+    function redraw() { paint(); KOS.rerender(); }
     var peekOwn = !!(opts && opts.mode === "own");
     function paint() {
       var c = A.cfg(slot) || { mode: slot === "home" ? "rotate" : "one", by: "time", period: slot === "focus" ? "tod" : "season" };
@@ -68,7 +71,7 @@
             sel.addEventListener("change", function () { var cs = Object.assign({}, c.conds || {}); cs[k[0]] = sel.value || null; save({ conds: cs }); });
             return el("div", { class: "k-art-cond" }, [el("div", {}, [el("b", { text: k[1] }), el("small", { class: "k-muted", text: k[2] })]), sel]);
           })));
-          body.appendChild(el("p", { class: "k-muted k-art-small", text: "A condition that holds beats the time rule; the higher row wins. Otherwise the season decides." }));
+          body.appendChild(small("A condition that holds beats the time rule; the higher row wins. Otherwise the season decides."));
         } else {
           body.appendChild(el("div", { class: "k-art-thumbs", role: "list" }, list.map(function (p) { return thumb(p, A.pick(slot) === p.id, null); })));
         }
@@ -80,7 +83,7 @@
             el("span", { class: "k-art-lock-k", lang: "ja", "aria-hidden": "true", text: "錠" }),
             el("div", {}, [el("b", { text: "Your own picture" }), el("small", { class: "k-muted", text: "Upload a picture for this slot. A picture you set before stays." })]),
             el("div", { class: "k-art-lock-p" }, [el("b", { class: "k-mono", text: KOS.ui.gold(it ? it.price : 3000) }), el("small", { class: "k-muted", text: "or every area " + KOS.ui.gold((KOS.governor.item("upload-all") || {}).price || 0) })]),
-            el("button", { type: "button", class: "k-btn k-btn--sm", text: "Open in the shop", onclick: function () { close(); if (KOS.openShop) KOS.openShop({ group: "unlocks" }); else KOS.show("governor", "shop"); } })
+            btn("Open in the shop", "", null, function () { close(); KOS.openShop({ group: "unlocks" }); })
           ]));
         } else {
           body.appendChild(el("div", { class: "k-cluster" }, [
@@ -88,14 +91,12 @@
               KOS.imageCrop.open({ title: "Your own picture · " + S.name, description: "Drag the focal point; the slot keeps it at every width.",
                 source: mine ? mine.src : "", crop: mine ? mine.crop : null, aspect: S.aspect, allowUpload: true,
                 fileOptions: { maxWidth: 1920, maxHeight: 1200, maxBytes: 620 * 1024, quality: 0.82 },
-                onSave: function (r) { A.setOwn(slot, { src: r.source, crop: r.crop }, function () { if (peekOwn) { peekOwn = false; A.setCfg(slot, Object.assign({}, stored, { mode: "own" })); } paint(); KOS.rerender && KOS.rerender(); }); } });
+                onSave: function (r) { A.setOwn(slot, { src: r.source, crop: r.crop }, function () { if (peekOwn) save({ mode: "own" }); redraw(); }); } });
             } }),
-            mine ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Remove", onclick: function () { A.setOwn(slot, null, function () { paint(); KOS.rerender && KOS.rerender(); }); } }) : null,
-            A.keptOwn(slot) ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "art.kept", text: "Use this device's earlier picture", title: "A choice on another device replaced it", onclick: function () {
-              KOS.visualPicks.useKept("art.own." + slot, function () { A.loadOwn(function () { paint(); KOS.rerender && KOS.rerender(); }); });
-            } }) : null
+            mine ? btn("Remove", " k-btn--quiet", null, function () { A.setOwn(slot, null, redraw); }) : null,
+            A.keptOwn(slot) ? btn("Use this device's earlier picture", " k-btn--quiet", "art.kept", function () { A.useKept(slot, redraw); }) : null
           ].filter(Boolean)));
-          body.appendChild(el("p", { class: "k-muted k-art-small", text: "Signed in, it shows on your other devices too." }));
+          body.appendChild(small("Signed in, it shows on your other devices too."));
         }
       }
       body.appendChild(el("p", { class: "k-art-now", "data-ui": "art.now" }, [el("span", { "aria-hidden": "true", text: "◐ " }), A.explain(slot)]));

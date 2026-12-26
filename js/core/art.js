@@ -103,6 +103,7 @@
   function ownOf(slot) { return own[slot] && own[slot].src ? own[slot] : null; }
   /* another device's choice replaced a picture set here; it can come back */
   function keptOwn(slot) { return !!(own[slot] && own[slot].kept); }
+  function useKept(slot, cb) { KOS.visualPicks.useKept("art.own." + slot, function () { loadOwn(cb); }); }
   function setOwn(slot, v, cb) {
     KOS.visualPicks.set("art.own." + slot, v || null, function () {
       KOS.mediadb.getKV("art.own." + slot, function (err, now) {
@@ -259,5 +260,5 @@
 
   KOS.art = { on: on, apply: apply, set: set, prefs: ui, season: season, pick: pick, src: src, layer: layer, spot: spot, saveData: saveData,
     SLOTS: SLOTS, pool: pool, cfg: cfg, setCfg: setCfg, rotated: rotated, explain: explain, conditions: conditions,
-    loadOwn: loadOwn, ownOf: ownOf, keptOwn: keptOwn, setOwn: setOwn, canUpload: canUpload };
+    loadOwn: loadOwn, ownOf: ownOf, keptOwn: keptOwn, useKept: useKept, setOwn: setOwn, canUpload: canUpload };
 })();
