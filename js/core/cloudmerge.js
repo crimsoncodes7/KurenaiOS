@@ -36,7 +36,8 @@
     { path: "custom.cards", id: "id", counter: "custom.nextId",
       refs: [{ kind: "mapKey", path: "srs", fmt: function (id) { return "u" + id; } },
              /* the Error Log entry a mistake was turned into a card from (U7) */
-             { kind: "field", path: "errorLog.items", field: "cardId" }] },
+             { kind: "field", path: "errorLog.items", field: "cardId" },
+             { kind: "deep", path: "outside.runs", map: true, list: "made", field: "cardId" }] },   /* what an outside answer made (170) */
     { path: "custom.quizzes", id: "id", counter: "custom.nextId" },
     /* DI-07: EVERY place an id is stored is listed here. A re-keyed record
        whose references were not rewritten left its goal, its exam link, its
@@ -53,6 +54,7 @@
         { kind: "deep", path: "focus.active", one: true, field: "eventId" },
         { kind: "deep", path: "focus.handoff", one: true, field: "snap.eventId" },
         { kind: "deep", path: "exams.assessments", map: true, field: "links.calendarId" },
+        { kind: "deep", path: "outside.runs", map: true, list: "made", field: "eventId" },
         { kind: "review", path: "dayReview.days", name: "event" }] },
     { path: "assignments.items", id: "id", counter: "assignments.nextId",
       refs: [{ kind: "field", path: "calendar.events", field: "assignmentId" },
@@ -64,9 +66,12 @@
         { kind: "deep", path: "focus.active", one: true, list: "segs", field: "assignmentId" },
         { kind: "deep", path: "focus.handoff", one: true, field: "snap.assignmentId" },
         { kind: "deep", path: "focus.handoff", one: true, list: "snap.segs", field: "assignmentId" },
+        { kind: "deep", path: "outside.runs", map: true, field: "assignmentId" },
+        { kind: "deep", path: "outside.runs", map: true, list: "made", field: "assignmentId" },
         { kind: "review", path: "dayReview.days", name: "assignment" }] },
     { path: "reminders.items", id: "id", counter: "reminders.nextId",
-      refs: [{ kind: "review", path: "dayReview.days", name: "reminder" }] },
+      refs: [{ kind: "review", path: "dayReview.days", name: "reminder" },
+        { kind: "deep", path: "outside.runs", map: true, list: "made", field: "reminderId" }] },
     { path: "reminders.lists", id: "id", counter: "reminders.nextId",
       refs: [{ kind: "field", path: "reminders.items", field: "listId" }] },
     { path: "tracker.entries", id: "id", counter: "tracker.nextId" },
@@ -74,10 +79,13 @@
     { path: "wishlist.items", id: "id", counter: "wishlist.nextId" },
     { path: "wishlist.budget.history", id: "month" },
     { path: "goals.items", id: "id", counter: "goals.nextId",
-      refs: [{ kind: "mapKey", path: "goals.completionLedger", fmt: function (id) { return String(id); } }] },
+      refs: [{ kind: "mapKey", path: "goals.completionLedger", fmt: function (id) { return String(id); } },
+        { kind: "deep", path: "outside.runs", map: true, field: "goalId" },
+        { kind: "deep", path: "outside.runs", map: true, list: "made", field: "goalId" }] },
     { path: "pacing.weeks", id: "wb" },
     { path: "pacing.entries", id: "id", counter: "pacing.nextId", prefix: "p",
-      refs: [{ kind: "review", path: "dayReview.days", name: "plan" }] },
+      refs: [{ kind: "review", path: "dayReview.days", name: "plan" },
+        { kind: "deep", path: "outside.runs", map: true, list: "made", field: "planId" }] },
     { path: "notify.items", id: "id", sortBy: "ts", cap: 200 },   // natural string ids (kind:record:occurrence)
     { path: "assistant.schedules", id: "id" },                    // random string ids (core/aischedule.js)
     /* Money (roadmap 5.4): random or fixed string ids, never a counter, so

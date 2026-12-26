@@ -1,0 +1,54 @@
+/* KurenaiOS — css/views/outside.css · @layer views
+   Ask Claude or Gemini (invariant 170): the dialog that copies a pack out
+   and brings the answer back as ticked changes. One column of steps; the
+   parts and the changes fill its width in as many columns as fit. */
+@layer views {
+
+.k-out { inline-size: min(var(--dialog-w-lg), 100%); }
+.k-out-titles { display: flex; flex-direction: column; min-inline-size: 0; }
+.k-out-titles .k-out-muted { overflow-wrap: anywhere; }
+.k-out-body { display: flex; flex-direction: column; gap: var(--sp-12); }
+.k-out-muted { color: var(--muted); font-size: var(--fs-12-5); }
+.k-out-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-12); padding: var(--sp-16); border-radius: var(--r-16); background: var(--s1); }
+.k-out-n { display: inline-grid; place-items: center; inline-size: var(--sp-26); block-size: var(--sp-26); border-radius: 50%; background: var(--text); color: var(--bg); font-size: var(--fs-13); font-weight: var(--weight-bold); }
+.k-out-stepbody { display: flex; flex-direction: column; gap: var(--sp-10); min-inline-size: 0; }
+.k-out-h { margin: 0; color: var(--text); font-size: var(--fs-15); font-weight: var(--weight-semibold); }
+.k-out-p { margin: 0; font-size: var(--fs-13); }
+.k-out-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); min-inline-size: 0; }
+.k-out-grow { flex: 1 1 0; }
+.k-out-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--dialog-w-lg) / 3)), 1fr)); gap: var(--sp-4) var(--sp-16); }
+.k-out-part { display: flex; align-items: flex-start; gap: var(--sp-10); padding-block: var(--sp-6); cursor: pointer; }
+.k-out-parttxt, .k-out-changetxt { display: flex; flex-direction: column; min-inline-size: 0; overflow-wrap: anywhere; }
+.k-out-parttxt b, .k-out-changetxt b { color: var(--text); font-weight: var(--weight-medium); }
+.k-out-pre { margin: 0; padding: var(--sp-12) var(--sp-14); max-block-size: 40dvh; overflow: auto; border-radius: var(--r-12); background: var(--bg); font-family: var(--font-mono); font-size: var(--fs-11-5); white-space: pre-wrap; overflow-wrap: anywhere; }
+.k-out-note { margin: 0; color: var(--muted); font-size: var(--fs-12-5); }
+.k-out-paste { font-family: var(--font-mono); font-size: var(--fs-12); }
+.k-out-found { display: flex; flex-direction: column; gap: var(--sp-12); }
+.k-out-found:empty { display: none; }
+.k-out-bad { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: color-mix(in oklch, var(--amber) 14%, var(--s2)); }
+.k-out-bad ul { margin: 0; padding-inline-start: var(--sp-18); }
+.k-out-summary { margin: 0; color: var(--text); font-size: var(--fs-14); }
+.k-out-advice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--dialog-w-lg) / 3)), 1fr)); gap: var(--sp-8); margin: 0; padding: 0; list-style: none; }
+.k-out-advice li { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s1); }
+.k-out-advice b { color: var(--text); font-weight: var(--weight-medium); }
+.k-out-changes, .k-out-rest { display: flex; flex-direction: column; }
+.k-out-change { display: grid; grid-template-columns: var(--box) minmax(0, 1fr) auto; align-items: start; gap: var(--sp-12); padding-block: var(--sp-10); border-block-end: var(--hairline) solid var(--line); }
+label.k-out-change { cursor: pointer; }
+.k-out-change:last-child { border-block-end: 0; }
+.k-out-x { color: var(--muted); text-align: center; }
+.k-out-flag { color: var(--text); font-size: var(--fs-12-5); }
+.k-out-why { font-size: var(--fs-12-5); }
+.k-out-rest summary { cursor: pointer; color: var(--muted); font-size: var(--fs-13); min-block-size: var(--hit); align-content: center; }
+.k-out-made { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.k-out-made li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2) var(--sp-12); padding-block: var(--sp-8); border-block-end: var(--hairline) solid var(--line); }
+.k-out-made li:last-child { border-block-end: 0; }
+.k-out-run { display: flex; flex-direction: column; gap: var(--sp-10); padding: var(--sp-16); border-radius: var(--r-16); background: var(--s1); }
+.k-out-ghost { position: fixed; opacity: 0; pointer-events: none; }
+
+@media (max-width: 700px) {
+.k-out-step { grid-template-columns: minmax(0, 1fr); }
+.k-out-n { display: none; }
+.k-out-change { grid-template-columns: var(--box) minmax(0, 1fr); }
+.k-out-change .k-chip { grid-column: 2; justify-self: start; }
+}
+}
