@@ -102,8 +102,8 @@ Read this file before editing or testing anything in its domain.
     Kurenai" (30g), "Check my working" (30k) and "Compare with Kurenai"
     (30m) each show "What is sent" first — the picture of the page and
     the exact words, what is NOT sent, Cancel first and focused — and
-    send ONE metered request to Gemini (`ai-chat` takes up to two images
-    on a user message since version 6; DeepSeek refuses them). The reply
+    send ONE request to a model that reads pictures (`KOS.ai.pictureRoute`, 171;
+    `ai-chat` takes up to two images; DeepSeek refuses them). The reply
     only SUGGESTS: dashed teal until confirmed, an A never suggested
     without its M (re-checked on the device), and it writes nothing,
     rates nothing and logs nothing. An A mark cannot be ticked by hand

@@ -54,6 +54,7 @@
         "“Permissions” sets what Kurenai may do in each area. “Activity” lists what was done.",
         "“Memory” holds what you asked Kurenai to remember. You can edit or delete any of it.",
         "“Scheduled” sends a message for you at a set time each day. A scheduled message can only read.",
+        "Add your own Claude or Gemini key under “Your model keys” in its settings. It stays on that device, and each reply names the model that wrote it.",
         "Your keys and passwords are never part of what is sent."
       ],
       open: ["Open Kurenai", "assistant"],

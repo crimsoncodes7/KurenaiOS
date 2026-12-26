@@ -451,8 +451,8 @@ Read this file before editing or testing anything in its domain.
     its "What is sent" dialog shows (`KOS.creatives.critiqueRequest`,
     pure: the picture, or the text's first 600 words — never its title —
     the brief, the unit and its ONE skill, "Good for this unit" and the
-    instruction), once per press, Cancel first; Gemini for a picture,
-    the tutor route for text. The reply is two parts, what worked and ONE
+    instruction), once per press, Cancel first; a model that reads
+    pictures (`KOS.ai.pictureRoute`) for a picture, the tutor route for text. The reply is two parts, what worked and ONE
     thing to try; one that names a later skill of the lesson's "ignore"
     list or compares with professionals is refused (`stray`). "Keep with
     this rep" keeps it on the work (`critique`); "Try it on the next rep"

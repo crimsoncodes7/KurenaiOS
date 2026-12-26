@@ -1103,9 +1103,11 @@
   function cancel(requestId) {
     if (pending && pending.requestId === requestId) invalidatePending("cancelled");
     if (activeRequest && activeRequest.id === requestId && !activeRequest.done) {
-      activeRequest.cancelled = true;
-      if (activeRequest.callId) KOS.ai.cancel(activeRequest.callId);
-      finish(activeRequest, "cancelled");
+      var req = activeRequest;
+      req.cancelled = true;
+      /* the cancelled call answers at once and may finish the request itself */
+      if (req.callId) KOS.ai.cancel(req.callId);
+      finish(req, "cancelled");
       return true;
     }
     return false;

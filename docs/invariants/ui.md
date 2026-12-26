@@ -378,12 +378,46 @@ Read this file before editing or testing anything in its domain.
     question that asked for no change ends where the answer ends: a closing
     "I have not made any modifications…" line is stripped
     (`stripNoChangeTail`); when a change WAS asked for, that truth stays.
-    One online request carries at most `LIMITS.cloudTools` tools, which IS
-    `ai-chat`'s `MAX_TOOLS` (smoke27); past it the tools are ranked by
-    category and view and cut, never sent whole. A retired model id
+    A request is offered a routed handful of tools (171), never all of them,
+    and always the way to the rest; a tool reached that way passes every gate
+    here as if it had been called itself. A retired model id
     (`RETIRED_MODELS` in `ai.js`) moves to its successor on read. A
-    provider that answers "overloaded" (HTTP 503) ran nothing and is retried
-    once, never after a tool ran.
+    provider that answers "overloaded" ran nothing and is retried or passed
+    over; a request that already ran a tool is never sent again by itself.
+171. ONE CHAIN OF MODELS, YOUR OWN KEYS, AND EVERY REPLY SAYS WHO WROTE IT
+    (`js/core/ai.js`, `js/core/aidirect.js` lazy, smoke279, smoke280).
+    THE CHAIN (`CHAIN`, route `auto`, the default): Claude Haiku 5.5, then
+    `gemini-helium`, then `gemini-3.5-flash-lite`. The next is asked only when
+    one is busy, over its limit, unreachable, refused its key or has none. A
+    model that says no (`refused`) has answered: nobody else is asked. One that
+    failed rests (in memory, for as long as the service said) and is not asked
+    again until then; a request keeps the model that is answering it. A route the user FIXED to one model never
+    moves unless they chose a fallback.
+    WHAT EACH SERVICE TAKES. Claude: no sampling fields, `effort` low or
+    medium, the unchanging instructions marked for its cache, thinking handed
+    back untouched. Gemini: a thinking level on EVERY request (Helium's own
+    default is high), never an explicit cache. Work one model did with tools
+    goes to another as plain words, never as a call it did not make.
+    WHAT GOES IN A REQUEST is fixed once (`setUp`) and is the same bytes at
+    every step, so a cache is hit: `FIXED` holds nothing that changes, the
+    day and the screen come after it. The tools are at most `ROUTE_MAX`,
+    chosen from the words, the last turns and the screen
+    (`KOS.ai.tools.route`), and two that lead to the others: `app_find_tools`
+    and `app_run_tool`. Every tool is in a group. App commands ask for quick
+    thinking, study questions for more (`effortOf`).
+    STREAMING. Words are drawn as they arrive, in place. Words before a tool
+    call, and half an answer from a model that dropped out, are taken back.
+    Stop closes the connection and keeps what came, marked. A screen reader
+    hears the finished reply, not each word. Under a reply: the model, and
+    after a switch who was passed over and why.
+    THE KEYS (`assistant.key.anthropic`, `assistant.key.gemini`) are kept in
+    this device's kv store and are credentials like any other (7, 35): never
+    in the state, a backup, a checkpoint, sync, a log, an address, an error or
+    the page. They go only to their own service, in a header. No reader on
+    `KOS.ai` returns one; Settings can save, check and remove. Without a Gemini
+    key a signed-in device uses `ai-chat` and its daily cap. The closed-app
+    runner is only ever given a model the server can call (`serverRoute`).
+    No test speaks to a real service.
 71b. A scheduled message (`state.assistant.schedules`, synced; cloudmerge
     keys it on its random string `id`) is sent at its time while the app is
     open, or on the first open later THAT day — a day never opened is

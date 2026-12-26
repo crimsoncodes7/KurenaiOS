@@ -202,7 +202,8 @@ Read this file before editing or testing anything in its domain.
     pull changed (`sync.result.<source>.<module>` in the media kv) and says
     it later.
 35. The publishable key is public; RLS is the boundary. Never commit/log a token or
-    service-role key. Cloud sessions and sync metadata stay out of backups.
+    service-role key. Cloud sessions, sync metadata and the Assistant's own model keys (171) stay
+    out of backups, and the keys never sync.
 36. Attachment metadata syncs automatically, and so do binaries now (files
     plan §7, decision D): after a good cycle a few files under 25 MB go to
     the private bucket (`autoUpload`, per device `state.ui.filesAutoUpload`,

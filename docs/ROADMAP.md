@@ -59,7 +59,16 @@ record of what was asked for and decided. **What is left:**
    look* in Connections, and the Portfolio at full size. In the same release:
    **Ask Claude or Gemini** (invariant 170), the hand-off on goals, exams, the
    week, assignments, topics, reports and a Creatives critique.
-3. **The backlog:** 5.19's remainder, 5.20 and 5.23.
+   **The Assistant's overhaul** (26 December 2026, `feat/assistant-overhaul`,
+   invariant 171): built, waiting for the user's word to merge. Claude Haiku 5.5
+   with two Gemini models behind it on the user's own keys, a routed handful of
+   tools, caching, streaming, and the model named under each reply. `ai-chat`
+   takes a thinking level from the same branch: until it is deployed, Helium
+   through the cloud account thinks at its own default, high.
+3. **The backlog:** 5.19's remainder, 5.20 and 5.23. And one old sync bug: when
+   two devices earn exactly the same XP or gold between syncs, one of the two
+   amounts can be lost in the merge. The obvious fix could take a day's HP loss
+   twice, so it needs its own branch and tests.
 4. **Next piece of infrastructure: the state document from `localStorage` to
    IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until
    Phase 6 (`kos-qol-22`) is merged, then it is done in this Christmas holiday.

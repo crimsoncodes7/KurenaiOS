@@ -160,7 +160,8 @@ fonts.
 
 ### Assistant, cloud and PWA
 
-- Kurenai Assistant supports Gemini, Ollama and compatible provider seams,
+- Kurenai Assistant uses Claude Haiku 5.5 with Gemini as its backup, on your own
+  keys kept on the device, or a local Ollama model; it has
   conversation/project organisation, streaming, explicit-consent memory and a
   constrained tool layer covering every domain, and scheduled messages.
 - Supabase adds optional sign-in, multi-device state/media/attachment replication

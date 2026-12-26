@@ -5,12 +5,16 @@ Moved out of `CLAUDE.md` on 17 November 2026 (W8, AP-20). The gate is
 holds in full. Add a new suite to this list and to the count and loop in
 `CLAUDE.md`.
 
-Gate: 258 / 258 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–278; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
+Gate: 260 / 260 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–280; 237 covers Waves 7 and 9 with 239 absorbed; 241 covers Wave 11 with Wave 13 helper adoption absorbed and 243 retired; 242 covers Wave 12 shared CSS).
 
 What the suites hold, newest first, as recorded at each release:
 
 
 266 is Japanese on first use (invariant 168, `content-ja`): one account with work in both stages booted eager and lazy agrees on the spine, evidence, locks, stats, due queue, plan, timeline, badges and goals before the bundle is in, with nothing read early; the real units take their stand-ins' places; every page opened cold shows the eager words; the Assistant's `ja_lesson` waits for the bundle.
+280 is the Assistant from the box to the reply (invariant 171): what each request is offered and how hard the model thinks, the found tool through every gate, the same bytes at every step, words on screen as they arrive, Stop, the model line, and the keys in Settings.
+
+279 is the model chain and the user's own keys (invariant 171), all services played by fakes: each request's address, headers and body, streams cut into single bytes, every way a model can fail and who answers next, Stop, one model's work handed to another, and the keys in no state, backup, checkpoint, error or page.
+
 278 is Ask Claude or Gemini (invariant 170, 26 December 2026): every kind of pack gathers and writes nothing, what is private is in none, a reply is read whole or refused with a reason, every verb writes through its owner and is taken back, Undo keeps what was done since, a merge moves a run's references, and the dialog from the copy to the undo; a Creatives critique by the same dialog.
 277 is Creatives' Portfolio at full size and sharing one piece by a press (invariant 156).
 276 is Connections' "Needs a look" (invariants 157–160): refused changes with Try again, and duplicates left unjoined with Join duplicates.
