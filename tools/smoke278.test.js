@@ -203,7 +203,7 @@ step("F · a re-keyed record keeps its run", async () => {
   O.undo(run.id); O.removeRun(run.id);
 });
 
-const openPack = async (kind, arg, o) => { K.outUI.ask(kind, arg, o); await wait(10); return q("out.dialog"); };
+const openPack = async (kind, arg, o) => { K.outUI.ask(kind, arg, o); for (let i = 0; i < 60 && !q("out.dialog"); i++) await app.settle(); await wait(3); return q("out.dialog"); };
 step("G · the dialog, from the copy to the undo", async () => {
   let copied = null;
   S.ui.outCopies = {};
@@ -248,7 +248,7 @@ step("H · the buttons are where the work is, and one opens its pack", async () 
   const has = async (view, arg, kind) => { K.show(view, arg); await wait(10); assert(qa("out.ask", D.querySelector("#main")).some((b) => b.getAttribute("data-kind") === kind), view + " offers " + kind); };
   await has("goals", "all", "goals"); await has("goals", { id: ids.goal }, "goal"); await has("pacing", undefined, "week");
   await has("exams", { id: ids.exam, tab: "plan" }, "exam"); await has("ref", { subject: "maths", ref: "1.1" }, "topic");
-  K.show("goals", { id: ids.goal }); await wait(10); qa("out.ask")[0].click(); await wait(12);
+  K.show("goals", { id: ids.goal }); await wait(10); qa("out.ask")[0].click(); for (let i = 0; i < 60 && !q("out.dialog"); i++) await app.settle();
   assert(/How do I reach this goal/.test(q("out.dialog").textContent), "opens"); q("ui.dialog-close", q("out.dialog")).click(); await wait();
   K.show("ref", { subject: "code", ref: K.spec.leaves ? "PY1.1" : "" }); await wait(10);
   assert(!qa("out.ask").length, "not on a study space's lesson");

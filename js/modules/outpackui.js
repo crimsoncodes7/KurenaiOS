@@ -231,7 +231,7 @@
             } };
         },
         onDone: function () { if (opts.onDone) opts.onDone(changed); else if (changed && KOS.rerender) KOS.rerender(); } });
-    }, function (e) { if (window.console) console.warn("[outpack]", e); KOS.ui.toast("The copy could not be made here.", true); return null; });
+    }).catch(function (e) { if (window.console) console.error("[outpack]", e); KOS.ui.toast("The copy could not be made here.", true); return null; });
   }
   KOS.outUI = { ask: ask, hand: hand };
 })();
