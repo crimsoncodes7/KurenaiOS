@@ -37,7 +37,7 @@
   var PARTS = KOS.stores.parts("write").reduce(function (a, r) { return a.concat(r.backup, r.also || []); }, ["state"]);
   /* the kv keys a backup must never carry (mediadb's TOKEN_KV_KEYS, and the
      cloud's own watermarks); checked on every checkpoint as a guard */
-  var SECRET_KV = /^(anilist\.(clientId|token|viewer)|vndb\.(token|user)|github\.token|code\.github\.(outbox|status)|cloudsync\.)/;
+  var SECRET_KV = /^(anilist\.(clientId|token|viewer)|vndb\.(token|user)|github\.token|code\.github\.(outbox|status)|assistant\.key\.|cloudsync\.)/;
 
   var seam = { afterRead: null };   /* tests only: tamper with the text read back */
 

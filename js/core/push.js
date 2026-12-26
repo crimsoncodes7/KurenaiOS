@@ -184,16 +184,9 @@
   }
 
   /* ---------------- the outlook ---------------- */
-  function route() {
-    var a = KOS.ai && KOS.ai.config ? KOS.ai.config() : null;
-    var r = a && a.routing && a.routing.complex ? a.routing.complex : (KOS.ai && KOS.ai.DEFAULT_ROUTING ? KOS.ai.DEFAULT_ROUTING.complex : null);
-    return r ? { provider: r.provider, model: r.model || "" } : null;
-  }
-  function genRoute() {
-    var a = KOS.ai && KOS.ai.config ? KOS.ai.config() : null;
-    var r = a && a.routing && a.routing.generation ? a.routing.generation : (KOS.ai && KOS.ai.DEFAULT_ROUTING ? KOS.ai.DEFAULT_ROUTING.generation : null);
-    return r ? { provider: r.provider, model: r.model || "" } : null;
-  }
+  /* the server holds its own model key, never this device's (invariant 171) */
+  function route() { return KOS.ai && KOS.ai.serverRoute ? KOS.ai.serverRoute("complex") : null; }
+  function genRoute() { return KOS.ai && KOS.ai.serverRoute ? KOS.ai.serverRoute("generation") : null; }
   function schedules() {
     return (KOS.ai && KOS.ai.schedule ? KOS.ai.schedule.list() : []).map(function (s) {
       return { id: s.id, name: s.name || "", prompt: s.prompt, time: s.time, days: s.days, enabled: !!s.enabled };

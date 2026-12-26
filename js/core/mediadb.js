@@ -1466,7 +1466,9 @@
     "anilist.clientId": 1, "anilist.token": 1, "anilist.viewer": 1,
     "vndb.token": 1, "vndb.user": 1,
     /* Code's GitHub link: the token, and this device's queue and status */
-    "github.token": 1, "code.github.outbox": 1, "code.github.status": 1
+    "github.token": 1, "code.github.outbox": 1, "code.github.status": 1,
+    /* the Assistant's own model keys (invariant 171) */
+    "assistant.key.anthropic": 1, "assistant.key.gemini": 1
   };
 
   function exportAll(cb) {
