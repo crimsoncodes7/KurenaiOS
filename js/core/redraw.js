@@ -53,7 +53,7 @@
     code: ["code", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "goals", "errorLog"],
     japanese: ["japanese", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "errorLog"],
     mind: ["mind", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "db:mind", "exams"],
-    creatives: ["creatives", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "exams", "artSlots", "art"],
+    creatives: ["creatives", "progress", "srs", "srsCfg", "sessions", "governor", "edits", "exams", "db:ink", "artSlots", "art"],
     focus: ["focus", "sessions", "assignments", "calendar", "governor", "progress", "exams", "routines", "todo",
       "media", "db:media", "artSlots", "art"],
     calendar: ["calendar", "assignments", "reminders", "exams", "pacing", "money", "goals", "routines", "dayReview", "ext",

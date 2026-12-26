@@ -457,11 +457,12 @@
     out.total = cardMin + (out.study ? out.study.min : out.project ? 20 : 0);
     return out;
   }
+  /* time with no lesson belongs to no space, so each shows it (as `inSpace` does a piece) */
   function weekMinutes(tid) {
     var t = today(), from = KOS.srs.addDays(t, -6), m = 0;
     store.state.sessions.forEach(function (e) {
       if (e.date < from || e.date > t || e.type !== "focus") return;
-      (KOS.sessions.parts ? KOS.sessions.parts(e) : [e]).forEach(function (p) { if (p.subject === SID && (!tid || trackOf(p.ref) === tid)) m += (p.secs || 0) / 60; });
+      (KOS.sessions.parts ? KOS.sessions.parts(e) : [e]).forEach(function (p) { var of = trackOf(p.ref); if (p.subject === SID && (!tid || !of || of === tid)) m += (p.secs || 0) / 60; });
     });
     return Math.round(m);
   }
@@ -481,7 +482,7 @@
       lessons: ls.length, done: ls.filter(function (l) { return done(l.id); }).length,
       checks: all.filter(function (w) { return w.check && w.check.pass; }).length,
       projects: units.length, projectsDone: units.filter(function (u) { var s = projectState(u); return s && s.done; }).length,
-      due: cardsDue(tid), studies: all.length, drawings: all.filter(function (w) { return w.kind === "image"; }).length, drillDays: drillDays(7), portfolio: all.filter(function (w) { return w.portfolio; }).length,
+      due: cardsDue(tid), studies: all.filter(function (w) { return w.lesson && w.study; }).length, drawings: all.filter(function (w) { return w.kind === "image"; }).length, drillDays: drillDays(7), portfolio: all.filter(function (w) { return w.portfolio; }).length,
       words: all.reduce(function (a, w) { return a + (w.words || 0); }, 0), week: weekMinutes(tid), redo: redoDue,
       paid: Object.keys(c.paid).length
     };

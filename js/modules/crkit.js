@@ -15,15 +15,15 @@
   var RATIOS = [[1.125, "Major second"], [1.2, "Minor third"], [1.25, "Major third"], [1.333, "Perfect fourth"], [1.5, "Perfect fifth"], [1.618, "Golden ratio"]];
   var STEPS = [[5, "Display"], [4, "Title"], [3, "Heading"], [2, "Subheading"], [1, "Lead"], [0, "Body"], [-1, "Caption"]];
   var NAMES = [["bg", "Background"], ["fg", "Text"], ["ac", "Accent"]];
-  function num(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+  function within(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
   /* the record as it may be used: every value inside its control's range */
   function kit() {
     var k = (KOS.store.state.ui.creatives || {}).kit || {}, p = k.pal || {}, out = { pal: {} };
-    NAMES.forEach(function (n) { var c = p[n[0]] || {}, d = DEF.pal[n[0]]; out.pal[n[0]] = { l: num(c.l, 0, 1, d.l), c: num(c.c, 0, 0.3, d.c), h: num(c.h, 0, 359, d.h) }; });
-    out.base = num(k.base, 10, 24, DEF.base);
+    NAMES.forEach(function (n) { var c = p[n[0]] || {}, d = DEF.pal[n[0]]; out.pal[n[0]] = { l: within(c.l, 0, 1, d.l), c: within(c.c, 0, 0.3, d.c), h: within(c.h, 0, 359, d.h) }; });
+    out.base = within(k.base, 10, 24, DEF.base);
     out.ratio = RATIOS.some(function (r) { return r[0] === k.ratio; }) ? k.ratio : DEF.ratio;
-    out.width = num(k.width, 320, 3840, DEF.width); out.cols = Math.round(num(k.cols, 1, 16, DEF.cols));
-    out.gutter = num(k.gutter, 0, 80, DEF.gutter); out.margin = num(k.margin, 0, 200, DEF.margin);
+    out.width = within(k.width, 320, 3840, DEF.width); out.cols = Math.round(within(k.cols, 1, 16, DEF.cols));
+    out.gutter = within(k.gutter, 0, 80, DEF.gutter); out.margin = within(k.margin, 0, 200, DEF.margin);
     return out;
   }
   function hex(c) { return "#" + KOS.crDrills.oklchToRgb(c.l, c.c, c.h).map(function (v) { return ("0" + Math.round(v * 255).toString(16)).slice(-2); }).join("").toUpperCase(); }
@@ -72,9 +72,7 @@
         var c = k.pal[n[0]], tr = tracks[n[0]];
         hexes[n[0]].textContent = hex(c);
         if (!tr) return;
-        tr.l.style.setProperty("--track-bg", "linear-gradient(to right, oklch(0.1 " + c.c + " " + c.h + "), oklch(0.55 " + c.c + " " + c.h + "), oklch(0.98 " + c.c + " " + c.h + "))");
-        tr.c.style.setProperty("--track-bg", "linear-gradient(to right, oklch(" + c.l + " 0 " + c.h + "), oklch(" + c.l + " 0.3 " + c.h + "))");
-        tr.h.style.setProperty("--track-bg", "linear-gradient(to right, " + [0, 60, 120, 180, 240, 300, 360].map(function (d) { return "oklch(" + c.l + " " + Math.max(c.c, 0.08) + " " + d + ")"; }).join(", ") + ")");
+        ["l", "c", "h"].forEach(function (ch) { tr[ch].style.setProperty("--track-bg", KOS.crDrills.ramp(ch, c)); });
       });
       var C = KOS.crDrills.contrast, rows = [["Text", C(k.pal.fg, k.pal.bg), 4.5], ["Accent", C(k.pal.ac, k.pal.bg), 3], ["Button label", C(k.pal.bg, k.pal.ac), 4.5]];
       live.innerHTML = "";
@@ -94,20 +92,23 @@
     pal.appendChild(el("div", { class: "k-crd-two" }, [ctrls, el("div", { class: "k-crd-col k-cr-kitprev" }, [card, live])]));
 
     /* ---- type ---- */
-    var list = el("ol", { class: "k-cr-scale", "data-ui": "cr.kit-scale" });
+    var list = el("ol", { class: "k-cr-scale", "data-ui": "cr.kit-scale" }), shown = el("span", { class: "k-muted k-cr-scale-fit", "data-ui": "cr.kit-fit" });
     function size(st) { return k.base * Math.pow(k.ratio, st); }
     function paintType() {
       list.innerHTML = "";
+      /* one factor for them all, so a big scale is drawn smaller and still in its own ratio */
+      var most = Math.max.apply(null, STEPS.map(function (s) { return size(s[0]); })), fit = Math.min(1, 64 / most);
+      shown.textContent = fit < 1 ? "Drawn at " + Math.round(fit * 100) + "%" : "";
       STEPS.forEach(function (s) {
         var v = size(s[0]);
-        list.appendChild(el("li", {}, [el("span", { class: "k-cr-scale-t", style: "--fs: " + px(v) + "px", text: s[1] }), el("span", { class: "k-mono k-muted", text: px(v) + " px" })]));
+        list.appendChild(el("li", {}, [el("span", { class: "k-cr-scale-t", style: "--fs: " + px(v * fit) + "px", text: s[1] }), el("span", { class: "k-mono k-muted", text: px(v) + " px" })]));
       });
     }
     var ratio = el("select", { class: "k-pill-select", "data-ui": "cr.kit-ratio", "aria-label": "Ratio" }, RATIOS.map(function (r) { return el("option", { value: String(r[0]), text: r[1] + " · " + r[0] }); }));
     ratio.value = String(k.ratio);
     ratio.onchange = function () { k.ratio = +ratio.value; paintType(); keep(); };
     var type = el("section", { class: "k-card k-cr-kitcard", "data-ui": "cr.kit-type-card", "aria-label": "Type scale" }, [
-      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Type scale" }),
+      el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Type scale" }), shown,
         copyBtn("Copy sizes", function () { return STEPS.map(function (s) { return s[1] + " " + px(size(s[0])) + " px"; }).join("\n"); })]),
       el("div", { class: "k-cr-kitctl" }, [range("Body size", { min: 10, max: 24, step: 1, fmt: function (v) { return v + " px"; }, get: function () { return k.base; }, set: function (v) { k.base = v; paintType(); keep(); } }).node, ratio]), list]);
 
@@ -123,7 +124,7 @@
     }
     function field(label, prop, min, max, step) {
       var inp = el("input", { type: "number", class: "k-input k-mono", min: String(min), max: String(max), step: String(step), "aria-label": label, value: String(k[prop]) });
-      inp.onchange = function () { k[prop] = num(inp.value === "" ? NaN : inp.value, min, max, k[prop]); if (prop === "cols") k.cols = Math.round(k.cols); inp.value = String(k[prop]); paintGrid(); keep(); };
+      inp.onchange = function () { k[prop] = within(inp.value === "" ? NaN : inp.value, min, max, k[prop]); if (prop === "cols") k.cols = Math.round(k.cols); inp.value = String(k[prop]); paintGrid(); keep(); };
       return el("label", { class: "k-cr-field" }, [el("span", { text: label }), inp]);
     }
     var grid = el("section", { class: "k-card k-cr-kitcard", "data-ui": "cr.kit-grid-card", "aria-label": "Column grid" }, [

@@ -228,7 +228,7 @@
 .k-cr-unitlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .k-cr-unitrow { display: grid; grid-template-columns: var(--sp-64) minmax(0, 1fr) auto; align-items: center; gap: var(--sp-10); inline-size: 100%; min-block-size: var(--hit-coarse); padding: var(--sp-4) 0; border: 0; border-block-end: var(--hairline) solid var(--line); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .k-cr-unitrow:disabled { cursor: default; color: var(--text-2); }
-.k-cr-unitrow-t { min-inline-size: 0; font-size: var(--fs-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-cr-unitrow-t { min-inline-size: 0; font-size: var(--fs-14); line-height: var(--lh-snug); text-wrap: pretty; }
 .k-cr-settings { display: flex; flex-direction: column; gap: var(--sp-16); }
 .k-cr-setbtn[aria-current="page"], .k-cr-setbtn[aria-current="page"]:hover { background: var(--text); color: var(--bg); }
 .k-cr-setrow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-20); flex-wrap: wrap; padding-block-end: var(--sp-14); border-block-end: var(--hairline) solid var(--line); }
@@ -389,7 +389,7 @@
 .k-cr-kitctl > .k-crd-slider { flex: 1 1 var(--cr-num-w); }
 .k-cr-scale { flex: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-8); }
 .k-cr-scale > li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-14); }
-.k-cr-scale-t { min-inline-size: 0; font-family: var(--font-read); font-size: min(var(--fs), var(--fs-64)); line-height: var(--lh-tight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-cr-scale-t { min-inline-size: 0; font-family: var(--font-read); font-size: var(--fs); line-height: var(--lh-tight); padding-block-end: 0.15em; margin-block-end: -0.15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-cr-kitfields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-12); }
 .k-cr-kitfields .k-input { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; }
 .k-cr-kitgrid { flex: 1; min-block-size: var(--cr-thumb-h); display: flex; gap: var(--g); padding-inline: var(--m); border-radius: var(--r-12); background: var(--s2); overflow: hidden; }
@@ -463,11 +463,30 @@
 .k-crs-step { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-8); }
 
 /* ================= narrower ================= */
+@media (max-width: 1240px) {
+/* the hero stacks here (study.css), so its words cross the whole picture */
+.k-cr-hero > .k-art { --art-scrim: var(--art-scrim-desk-stack); }
+}
 @media (max-width: 1080px) {
 .k-cr-write-grid { grid-template-columns: minmax(0, 1fr); }
 .k-cr-addgrid { grid-template-columns: minmax(0, 1fr); }
 .k-crs { grid-template-columns: minmax(0, 1fr); }
 .k-crs-side { position: static; order: -1; }
+/* a free page: its title, clock and Save on one line and the reference in a strip, so what you
+   copy and the paper are on screen together */
+.k-crs--free, .k-crs--free > .k-crs-side { gap: var(--sp-12); }
+.k-crs--free .k-crs-brief { flex-direction: row; flex-wrap: wrap; align-items: end; gap: var(--sp-10) var(--sp-14); padding-block: var(--sp-14); }
+.k-crs--free .k-crs-brief > .k-cr-field { flex: 1 1 var(--cr-thumb-h); }
+.k-crs--free .k-crs-refcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-8) var(--sp-20); padding-block: var(--sp-14); }
+.k-crs--free .k-crs-refcard > .k-kicker { align-self: end; }
+.k-crs--free .k-crs-refcard > .k-seg { align-self: start; }
+.k-crs--free .k-crs-refcard > .k-crs-fold-body { grid-area: 1 / 2 / span 2; margin: 0; }
+.k-crs--free .k-crs-refcard:not(:has(.k-crs-ref)) { grid-template-columns: auto minmax(0, 1fr); }
+.k-crs--free .k-crs-refcard:not(:has(.k-crs-ref)) > :is(.k-kicker, .k-seg) { align-self: center; }
+.k-crs--free .k-crs-refcard:not(:has(.k-crs-ref)) > .k-seg { display: flex; flex-wrap: wrap; }
+.k-crs--free .k-crs-refcard:not(:has(.k-crs-ref)) > .k-seg > .k-seg-item { flex: 1 1 auto; }
+.k-crs--free .k-crs-refcard > .k-crs-fold-body:empty { display: none; }
+.k-crs--free .k-crs-ref svg { inline-size: auto; block-size: var(--cr-thumb-h); }
 .k-crs-bar { flex-direction: row; flex-wrap: wrap; align-items: center; }
 }
 @media (max-width: 860px) {
@@ -493,6 +512,11 @@
 .k-cr-hstage-h { padding-inline-start: 0; }
 .k-cr-hnode::after { content: none; }
 .k-cr-write-main { padding: var(--sp-14); }
+.k-crs--free .k-crs-refcard, .k-crs--free .k-crs-refcard:not(:has(.k-crs-ref)) { grid-template-columns: minmax(0, 1fr); }
+.k-crs--free .k-crs-refcard > .k-crs-fold-body { grid-area: auto; }
+.k-crs--free .k-crs-ref svg { inline-size: 100%; }
+.k-cr-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); inline-size: 100%; }
+.k-cr-days > .k-cr-day { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
 .k-cr-study-dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .k-cr-checkcol:last-child { order: -1; }
 }
@@ -520,7 +544,8 @@
   .k-cr-choice, .k-cr-drillrow { min-block-size: var(--hit-coarse); }
   .k-crd-opt { min-block-size: var(--hit-coarse); }
   .k-crd-ctrl .k-iconbtn--sm { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
-  .k-crd-range[data-track] { min-block-size: var(--hit-coarse); padding-block: var(--sp-18); box-sizing: border-box; background-clip: content-box; }
+  .k-crd-range { min-block-size: var(--hit-coarse); }
+  .k-crd-range[data-track] { padding-block: var(--sp-18); box-sizing: border-box; background-clip: content-box; }
   .k-cr-refs .k-lab-zoom-b { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
   .k-cr-logtools .k-pill-select { min-block-size: var(--hit-coarse); }
   .k-cr-project .k-link { min-block-size: var(--hit-coarse); }

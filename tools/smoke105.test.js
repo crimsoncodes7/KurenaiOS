@@ -138,6 +138,19 @@ step("B · ink sync replicates", async () => {
   await cb((d) => I.deletePage(DOC, second, d));
   await cb((d) => S.syncCloud(d));
   eq(rows[second] && rows[second].deleted, true, "a deletion travels as a tombstone");
+  /* a sketch says it was saved in `meta`, the part of a doc another device gets; one saved before
+     `meta` held it says so from its own fields */
+  const SK = "sketch:u7:A1.1.a", OLD = "sketch:u8:free";
+  await cb((d) => I.addPage(SK, { paper: "blank", items: [st("k1", 10, 10)] }, d));
+  await cb((d) => I.addPage(OLD, { paper: "blank", items: [st("k2", 10, 10)] }, d));
+  await cb((d) => I.setDocMeta(OLD, { item: "sketch:free", logged: 5, work: "w5" }, d));
+  await cb((d) => S.syncCloud(d));
+  eq([rows["doc:" + SK].data_json.meta, rows["doc:" + OLD].data_json.meta], [null, { logged: 5, work: "w5" }], "what a sketch's row says");
+  rows["doc:" + SK] = Object.assign({}, rows["doc:" + SK], { data_json: Object.assign({}, rows["doc:" + SK].data_json, { meta: { logged: 9, work: "w9" } }), updated_at: T(++seq) });
+  await cb((d) => S.syncCloud(d));
+  eq(I.doc(SK).meta, { logged: 9, work: "w9" }, "saved on the other device, it is saved here");
+  out = await cb((d) => S.syncCloud(d));
+  eq(out.pushed, 0, "and nothing is sent round again");
   S._setCloudApi(null);
   K.cloud.signedIn = was.s; K.cloud.userId = was.u;
   eq(app.errors, [], "no errors");

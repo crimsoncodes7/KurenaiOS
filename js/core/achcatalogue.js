@@ -56,7 +56,7 @@
     { id: "u-cr-write", name: "Creatives: Writing", area: "study", hue: "--cr-write", glyph: "文", kicker: "Each unit, the track", units: true }
   ];
   /* a set's panorama and a badge's picture are named by id (batches 26–27,
-     tools/gen_ach_manifest.py); the page draws them only once imported */
+     tools/gen_ach_manifest.py); drawn only once imported */
   SETS.forEach(function (s, i) { s.order = i; s.pano = "app.ach.pano." + s.id; A.defineSet(s); });
 
   function reg(set, id, name, what, owners, tiers, measure, extra) {

@@ -470,7 +470,7 @@
         onclick: function () { setTreeClosed(false); } }),
       el("span", { class: "k-spine-strip-l", "aria-hidden": "true", text: spName })
     ]));
-    var subjSwitch = el("div", { class: "k-seg k-seg--fill k-spine-subjects", "data-ui": "study.spine-subjects", role: "group", "aria-label": crSp ? "Space" : "Subject" }, crSp ? crC.spaces().map(function (s) {
+    var subjSwitch = el("div", { class: "k-seg k-seg--fill k-spine-subjects" + (crSp ? " k-spine-spaces" : ""), "data-ui": "study.spine-subjects", role: "group", "aria-label": crSp ? "Space" : "Subject" }, crSp ? crC.spaces().map(function (s) {
       return el("button", { type: "button", class: "k-seg-item", "data-ui": "study.spine-subject-pick", "aria-pressed": String(s === crSp), "aria-label": s.name, text: s.short || s.name,
         onclick: function () {
           var pl = crC.trackPlace(s.id), to = pl && !pl.finished ? pl.lesson : crC.lessons(s.id)[0].id;

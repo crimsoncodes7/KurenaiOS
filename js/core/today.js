@@ -416,12 +416,11 @@
       /* three spaces, one row a day (invariant 156a): the space you are in, or the next one begun
          when it has nothing for today; its name, mark and hue are the space's */
       var CR = KOS.creatives, planOf = function (tid) { return safe(function () { return CR.planDay(day, { space: tid }); }, null); };
-      var cur = safe(function () { return CR.currentTrack(); }, null), cp = planOf(cur);
-      if (!cp || cp.state !== "today") {
-        var alt = safe(function () { return CR.spaces(); }, []).filter(function (x) { return x.id !== cur && CR.started(x.id); })
-          .map(function (x) { return planOf(x.id); }).filter(function (x) { return x && x.state === "today"; })[0];
-        if (alt) cp = alt;
-      }
+      var cur = safe(function () { return CR.currentTrack(); }, null);
+      var begun = safe(function () { return CR.spaces().map(function (x) { return x.id; }).filter(CR.started); }, []);
+      /* a desk only glanced at never takes the day from one you work in */
+      var plans = (begun.indexOf(cur) >= 0 ? [cur].concat(begun.filter(function (x) { return x !== cur; })) : begun.length ? begun : [cur]).map(planOf).filter(Boolean);
+      var cp = plans.filter(function (x) { return x.state === "today"; })[0] || plans[0] || null;
       var csp = safe(function () { return CR.space(cp ? cp.space : cur); }, null), cn = safe(function () { return CR.cardsDue(); }, 0);
       if (csp) { base.mark = csp.mark; base.hue = csp.hue; base.name = csp.name; }
       base.review = cn ? { n: cn, label: "Creatives", sub: "theory cards", go: function () { KOS.show("review", { tab: "due", run: "creatives:*" }); } } : null;

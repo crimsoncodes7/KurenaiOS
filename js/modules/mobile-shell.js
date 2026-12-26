@@ -448,7 +448,7 @@
     function row(src) { return function (b) {
       var count = b.querySelector(".k-seg-count");
       var label = b.getAttribute("aria-label") || (b.querySelector("[data-ui~='part.text']") || b).textContent.trim();
-      return { button: b, label: label, src: src, count: count && !count.hidden ? count.textContent.trim() : "",
+      return { button: b, label: label, src: src, within: KOS.ui.hasState(b, "within"), count: count && !count.hidden ? count.textContent.trim() : "",
         current: src === "subnav" ? b.getAttribute("aria-current") === "page" : b.getAttribute("aria-selected") === "true" };
     }; }
     return sl.call(subnav.querySelectorAll("[data-ui~='shell.subnav-item']")).map(row("subnav"))
@@ -479,11 +479,11 @@
     var rows = el("div", { class: "k-msheet-list k-msheet-list--plain" }, list.map(function (d, i) {
       var row = el("button", { type: "button", class: "k-msheet-row", "data-ui": "shell.section-destination",
         "data-src": d.src,
-        "aria-current": d.current ? (d.src === "tabs" ? "true" : "page") : null,
+        "aria-current": d.current ? (d.src === "tabs" ? "true" : "page") : d.within ? "true" : null,
         onclick: function () { activeSectionOverlay.close(); d.button.click(); } }, [
         el("span", { class: "k-msheet-row-l", text: d.label }),
         d.count ? el("span", { class: "k-msheet-count", text: d.count }) : null,
-        d.current ? el("span", { class: "k-msheet-check", "aria-hidden": "true", text: "✓" }) : null
+        d.current || d.within ? el("span", { class: "k-msheet-check", "aria-hidden": "true", text: "✓" }) : null
       ].filter(Boolean));
       if (!first || (d.current && d.src === "subnav")) first = row;
       if (both && d.src === "tabs" && list[i - 1].src === "subnav") {
@@ -554,8 +554,10 @@
          is named by its own heading, not the space's pill */
       var sub = SUBPAGE[nav.viewId] && nav.arg && typeof nav.arg === "object" && nav.arg.page && h1;
       var title = ((main.querySelector("[data-phone-title-text]") || {}).textContent || "").trim() || (sub ? h1.textContent.trim() : cur ? cur.label : (h1 ? h1.textContent.trim() : ""));
+      /* a page inside a space is headed by the space it belongs to (156a) */
+      var inside = list.filter(function (d) { return d.within; })[0], kicker = inside ? inside.label : nav.viewId === "creatives" && sub && cur && cur.label !== title ? cur.label : sectionLabel();
       if (tab && cur !== tab) title += " · " + tab.label;
-      var key = [nav.viewId, sectionLabel(), title, list.length].join("|");
+      var key = [nav.viewId, kicker, title, list.length].join("|");
       var stray = [].some.call(main.querySelectorAll("[data-phone-action]"), function (n) { return !titleBar || !titleBar.contains(n); });
       if (titleBar && titleBar.parentNode === main && main.firstChild === titleBar && titleBar.dataset.key === key && !stray) return;
       restoreMoved();
@@ -572,7 +574,7 @@
         onclick: function () { openTools(sl.call(main.querySelectorAll("[data-phone-more]")), title); } }));
       titleBar = el("div", { class: "k-ptitle", "data-ui": "shell.phone-title", "data-key": key }, [
         el("div", { class: "k-ptitle-txt" }, [
-          el("span", { class: "k-kicker", text: sectionLabel() }),
+          el("span", { class: "k-kicker", text: kicker }),
           el("div", { class: "k-ptitle-row" }, [
             title ? el("h1", { class: "k-ptitle-h", text: title }) : null,
             list.length > 1 ? el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-ptitle-switch", "data-ui": "shell.section-switch",

@@ -39,16 +39,14 @@ record of what was asked for and decided. **What is left:**
    infrastructure) was released as `kos-qol-21` on 22 December 2026.
 2. **Study space content for the Christmas holiday** (decided by the user on
    24 December 2026), and nothing else for the spaces:
-   - **Japanese:** the rest of Stage 1, F3 to F6 (5.5): written and checked on
-     `feat/ja-f3-f6` (24 December 2026); all sixteen pictures are in (25 December, on `feat/art-a4-a5`). Every voice line is recorded
-     (25 December 2026), and the narrator re-recorded where it was wrong, live
-     units included: see docs/japanese-plan.md §4.4.
-   - **Creatives:** Art A4 Value and A5 Colour basics, which complete the
-     Construction stage (5.7): written and checked on `feat/art-a4-a5`
-     (25 December 2026); all thirty pictures are in. The space itself is now
-     three, Art, Graphic design and Writing, each with its own desk, colour and
-     pages (invariant 156a): on `feat/creative-spaces`; its three desk pictures
-     are asked for.
+   - **Japanese:** done. The rest of Stage 1, F3 to F6 (5.5), with its pictures
+     and voices, was released as `kos-spaces-1` on 26 December 2026 (the
+     narrator re-recorded where it was wrong: docs/japanese-plan.md §4.4).
+   - **Creatives:** done, in the same release: Art A4 Value and A5 Colour
+     basics complete the Construction stage (5.7), and Creatives is three
+     spaces, Art, Graphic design and Writing, each with its own desk, colour
+     and pages (invariant 156a). Still wanted: a picture for each of the three
+     desks (`app.hero.desk.art`, `.design`, `.write`).
    - **Code:** done. The core bank ([code-plan.md](code-plan.md) §6) reached its
      targets on 24 December 2026: 100 katas, 30 weekend projects, 158
      error-decoder entries.

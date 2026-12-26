@@ -503,7 +503,16 @@
     });
   }
 
+  /* a reply's JSON: bare, in a ``` fence, or with a line of words around it (the outermost {…}) */
+  function readJson(text) {
+    var t = String(text || "").replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "").trim();
+    try { return JSON.parse(t); } catch (e) { /* look inside */ }
+    var i = t.indexOf("{"), j = t.lastIndexOf("}");
+    if (i < 0 || j <= i) return null;
+    try { return JSON.parse(t.slice(i, j + 1)); } catch (e) { return null; }
+  }
   KOS.ai = {
+    readJson: readJson,
     CATEGORIES: CATEGORIES,
     DEFAULT_ROUTING: DEFAULT_ROUTING,
     DEFAULT_MODEL: { gemini: GEMINI_MODEL, deepseek: DEEPSEEK_MODEL },

@@ -266,15 +266,6 @@
   }
   function typeset(node) { if (KOS.content && KOS.content.typeset) KOS.content.typeset(node); }
 
-  /* the reply's JSON: bare, in a ``` fence, or with a line of words
-     around it (the outermost {…}) */
-  function readJson(text) {
-    var t = String(text || "").replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "").trim();
-    try { return JSON.parse(t); } catch (e) { /* look inside */ }
-    var i = t.indexOf("{"), j = t.lastIndexOf("}");
-    if (i < 0 || j <= i) return null;
-    try { return JSON.parse(t.slice(i, j + 1)); } catch (e) { return null; }
-  }
   /* one request: "What is sent" first, then the reply (parsed JSON).
      o: {title, kicker, imageUrl, image (base64), sections: [{h, lines|text}],
          instruction, notSent, schema, system, onReply(json)} */
@@ -315,7 +306,7 @@
               : "Kurenai couldn't read it — " + (err.message || "try again") + ". Tick the marks yourself.";
             return;
           }
-          var json = readJson(res.text);
+          var json = KOS.ai.readJson(res.text);
           if (!json) {
             send.disabled = false;
             status.textContent = /max|length/i.test(res.finishReason || "") ? "Kurenai's reply was cut short. Send again, or tick the marks yourself." : "Kurenai's reply couldn't be read. Send again, or tick the marks yourself.";
@@ -430,6 +421,6 @@
   }
 
   KOS.inkPad = { mount: mount, answer: answer, earlier: earlier, unmarked: unmarked, earlierLink: earlierLink, viewDoc: viewDoc, STRIP_H: STRIP_H };
-  KOS.inkAI = { readJson: readJson, mathText: mathText, typeset: typeset, reads: reads, ready: ready, online: online, ask: ask, markWithKurenai: markWithKurenai, checkWorking: checkWorking,
+  KOS.inkAI = { readJson: function (t) { return KOS.ai.readJson(t); }, mathText: mathText, typeset: typeset, reads: reads, ready: ready, online: online, ask: ask, markWithKurenai: markWithKurenai, checkWorking: checkWorking,
     compareBlurt: compareBlurt, suggestionChip: suggestionChip, plain: plain };
 })();

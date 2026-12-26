@@ -10,6 +10,12 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-spaces-1"], d: "2026-12-26", t: "Three creative spaces, and Japanese's first stage complete", p: [
+    "Creatives is now three spaces: Art, Graphic design and Writing. Each has its own desk, colour, days, Practice Log and Portfolio, and you switch between them at the top of the page.",
+    "Art has a Sketchbook. Draw anything, with or without a reference or a timer, and save it to your Practice Log when you like it.",
+    "Graphic design has a Toolkit: a palette with its contrast checked, a type scale and a column grid. Writing has prompts, a new one each day.",
+    "Art's first stage is complete with two new units, Value and Colour basics.",
+    "Japanese has four new units, so its first stage is complete: things and places, daily life, how things were, and asking for things. Every line is spoken and every scene has its picture."], open: ["Open Art", "creatives", { space: "art" }] },
   { v: ["kos-bank-1"], d: "2026-12-24", t: "Code's practice bank is full", p: [
     "Twenty-one new katas for units 7, 8, 9, 11 and 12, from a village auction to a dentist's diary. The bank now holds a hundred.",
     "Nine new weekend projects for the same units, such as snakes and ladders with house rules, a backup that remembers what changed, and the last safe time to walk back before the tide.",

@@ -87,7 +87,6 @@
     var ls = [].concat.apply([], uids.map(function (u) { return CR().unit(u).lessons; }));
     return ls.length ? Math.round(ls.reduce(function (a, id) { return a + lessonPct(id); }, 0) / ls.length) : null;
   }
-  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function cardsRun() { KOS.show("review", { tab: "due", run: "creatives:@" + here().id }); }
   function kindMark(w) { var t = CR().track(w.track); return t ? t.k : "創"; }
 
@@ -209,7 +208,7 @@
     var figs = el("div"), live = KOS.view ? KOS.view.token() : function () { return true; };
     KOS.ink.ready(function () {
       if (!live()) return;
-      var list = KOS.crSketch.sketches(), open = list.filter(function (d) { return !d.logged; }).length;
+      var list = KOS.crSketch.sketches(), open = KOS.crSketch.unsaved().length;
       figs.appendChild(list.length ? figures([[list.length, list.length === 1 ? "sketch" : "sketches"], [open, "not saved yet"], [dateShort(list[0].at), "last drawn"]])
         : KOS.ui.emptyState({ compact: true, body: "No sketches yet." }));
     });
@@ -447,7 +446,7 @@
     if (page === "portfolio") { spaceHead(main, "portfolio", { title: "Portfolio", sub: null }); return portfolioPage(main, sp.id); }
     if (page === "project") { spaceHead(main, "project", { title: "Project", sub: null }); main.appendChild(projectView(arg.id, { back: true })); return; }
     if (page === "add") { spaceHead(main, "add", { title: "Add your work", sub: null }); return KOS.crAdd(main, arg.id); }
-    if (page === "settings") { spaceHead(main, "settings", { title: sp.name + " settings" }); return settingsPage(main, sp); }
+    if (page === "settings") { spaceHead(main, "settings", { title: "Settings" }); return settingsPage(main, sp); }
     spaceHead(main, "path", { title: "Path", sub: null });
     pathPage(main, sp.id);
   };
@@ -461,12 +460,12 @@
       if (!out.length) return;
       var pct = unitsPct(out), hid = "k-cr-stage-" + sg[1];
       main.appendChild(el("section", { class: "k-cr-stagesec", "data-ui": "cr.stage", "aria-labelledby": hid }, [
-        el("div", { class: "k-sectionhead" }, [el("h2", { id: hid, text: sg[0] }), el("span", { class: "k-sectionhead-sub", text: plural(out.length, "unit") + " · " + pct + "% of checks" })]),
+        el("div", { class: "k-sectionhead" }, [el("h2", { id: hid, text: sg[0] }), el("span", { class: "k-sectionhead-sub", text: KOS.ui.plural(out.length, "unit") + " · " + pct + "% of checks" })]),
         el("div", { class: "k-cr-pathgrid" }, out.map(function (uid) { return pathCard(uid, T, place); }))
       ]));
     });
     if (later.length) main.appendChild(el("section", { class: "k-cr-stagesec", "data-ui": "cr.later", "aria-labelledby": "k-cr-later" }, [
-      el("div", { class: "k-sectionhead" }, [el("h2", { id: "k-cr-later", text: "Coming later" }), el("span", { class: "k-sectionhead-sub", text: plural(later.length, "unit") })]),
+      el("div", { class: "k-sectionhead" }, [el("h2", { id: "k-cr-later", text: "Coming later" }), el("span", { class: "k-sectionhead-sub", text: KOS.ui.plural(later.length, "unit") })]),
       el("ol", { class: "k-card k-cr-laterlist" }, later.map(function (uid) { return el("li", {}, [el("span", { class: "k-mono", text: uid }), CR().unit(uid).name]); }))
     ]));
   }
@@ -651,7 +650,7 @@
         if (closed || !req) return;
         req = null;
         if (err || !res || !res.text) { send.disabled = false; status.textContent = "Kurenai couldn't answer" + (err && err.message ? " — " + err.message : "") + ". Nothing was saved."; return; }
-        var json = KOS.inkAI && KOS.inkAI.readJson ? KOS.inkAI.readJson(res.text) : null;
+        var json = KOS.ai.readJson(res.text);
         if (!json || !json.worked) { send.disabled = false; status.textContent = "Kurenai's reply couldn't be read. Send again?"; return; }
         reply({ worked: String(json.worked).trim(), next: String(json.next || "").trim() });
       };

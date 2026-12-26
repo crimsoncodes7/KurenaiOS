@@ -105,6 +105,8 @@ const FILL = `(async () => {
   for (const t of [["in", 24000, "job", "Saturday job", "05"], ["out", 640, "food", "Lunch", "01"], ["out", 1250, "transport", "Bus pass", "02"], ["out", 420, "food", "Bakery", "03"], ["out", 899, "food", "Cinema snacks", "06"],
     ["out", 1500, "social", "Cinema", "07"], ["out", 550, "food", "Lunch", "09"], ["out", 1100, "transport", "Train", "11"], ["out", 725, "food", "Lunch", "12"]]) await pay(...t);
   KOS.pacing.entries().filter((e) => !e.done && e.wb < "2026-12-07").forEach((e) => KOS.pacing.setDone(e.id, true));
+  /* the Sample account gives Creatives ticks with no work behind them: its picture is a first visit */
+  Object.keys(KOS.store.state.progress).filter((k) => /^creatives:/.test(k)).forEach((k) => delete KOS.store.state.progress[k]);
   await new Promise((ok) => KOS.reportStore.ensureSnapshot(() => KOS.reportStore.ensureReports(ok)));
   if (KOS.achievements && KOS.achievements.sweep) KOS.achievements.sweep();
   return 1;

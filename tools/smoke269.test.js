@@ -68,6 +68,16 @@ step("B · Creatives opens whole the first time", async () => {
   assert(d.KOS.crOpenWork !== before, "the real one took the forwarder's place");
   assert(d.document.querySelector("[role='dialog']") || /Two mugs/.test(d.document.body.textContent), "the piece opened");
   eq(d.errors.concat(d.consoleErrors), [], "no errors"); d.window.close();
+  /* a critique's reply is read whatever bundles are in: the request is metered, so it is sent once */
+  const e = await lazy(), C = e.KOS.creatives, sent = [];
+  const wid = C.addWork({ lesson: "W1.1", study: "a", title: "One", kind: "text", track: "write" }, { text: "The kettle hisses." });
+  await opens(e, "creatives", { page: "check", id: wid }, "creatives check");
+  assert(!e.KOS.lazy.ready("ink-ui"), "the pen is not in");
+  e.KOS.ai.chat = (cat, req, cb) => { sent.push(req); setTimeout(() => cb(null, { text: '```json\n{"worked": "Each sentence does one thing.", "next": "Swap one weak verb."}\n```' }), 0); return 1; };
+  q(e, "cr.critique-open").click(); for (let i = 0; i < 20 && !q(e, "cr.critique-send"); i++) await e.settle();
+  q(e, "cr.critique-send").click(); for (let i = 0; i < 20 && !q(e, "cr.critique-keep"); i++) await e.settle();
+  assert(sent.length === 1 && q(e, "cr.critique-keep"), "one request, and its reply shows");
+  e.window.close();
 });
 
 const DAY = "2026-10-06";

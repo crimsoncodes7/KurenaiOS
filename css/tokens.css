@@ -1483,6 +1483,8 @@ color-scheme: dark;
 --art-scrim-stage: radial-gradient(60% 70% at 50% 50%, oklch(from var(--bg) l c h / 0.55), oklch(from var(--bg) l c h / 0.25) 70%, oklch(from var(--bg) l c h / 0.6));
 /* a desk carries words on both sides, so its scrim holds the right too */
 --art-scrim-desk: linear-gradient(90deg, oklch(from var(--s1) l c h / 0.92) 0%, oklch(from var(--s1) l c h / 0.7) 34%, oklch(from var(--s1) l c h / 0.38) 55%, oklch(from var(--s1) l c h / 0.74) 78%, oklch(from var(--s1) l c h / 0.8) 100%);
+/* a desk whose words lie over the whole picture (a stacked hero) */
+--art-scrim-desk-stack: linear-gradient(90deg, oklch(from var(--s1) l c h / 0.92) 0%, oklch(from var(--s1) l c h / 0.86) 55%, oklch(from var(--s1) l c h / 0.88) 100%);
 --art-scrim-ph: linear-gradient(0deg, oklch(from var(--bg) l c h / 0.96) 0%, oklch(from var(--bg) l c h / 0.72) 45%, oklch(from var(--bg) l c h / 0.2) 100%);
 --art-glass: var(--gv-glass);
 --art-glass-edge: color-mix(in oklch, var(--gold) 22%, transparent);

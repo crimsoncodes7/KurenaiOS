@@ -15,7 +15,19 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-bank-1` (24 December 2026, main 5677909a; immutable
+- Latest release: sw `kos-spaces-1` (26 December 2026, main TBD; immutable
+  TBD). Branches `feat/ja-f3-f6`, `feat/art-a4-a5` and `feat/creative-spaces`, each on
+  the last; smoke270 and smoke271 are new, gate 251:
+  **Creatives as three spaces** (invariant 156a): Art, Graphic design and Writing behind one
+  switch, each with its own desk, colour, days, Path, Practice Log and Portfolio, and the
+  new Sketchbook, Toolkit and Prompts; every old address still lands, and Editing has no
+  page until it has lessons. **Japanese Stage 1 complete**: F3–F6, 24 lessons (388 words,
+  128 kanji, 115 grammar points in the stage), voiced and illustrated. **Art's
+  Construction stage complete**: units 4 (Value) and 5 (Colour basics) with their 30
+  pictures. Three reviewers read the spaces before release; what they found is fixed and
+  tested. KNOWN LIMITS: the three desks share one picture until their own are made; nobody
+  has listened to every new voice line; not tried on a real iPad.
+- Previous release: sw `kos-bank-1` (24 December 2026, main 5677909a; immutable
   https://046f5b14.kurenai-os.pages.dev). Branch `feat/code-bank-and-ja-f3`; no new suite, gate 249:
   **Code's core bank at its targets** (code-plan §6): 21 katas and nine weekend
   projects for units 7–9, 11 and 12 (100 and 30 in all) and 20 error-decoder

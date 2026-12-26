@@ -283,12 +283,6 @@
       KOS.jaDesk(main);
       return;
     }
-    /* …and Creatives' (frame 31a) */
-    if (sid === "creatives" && KOS.crDesk) {
-      main.style.setProperty("--subj-c", SUBJ_HUE[sid]);
-      KOS.crDesk(main);
-      return;
-    }
     var d = KOS_DATA[sid], s = subjectStats(sid);
     main.style.setProperty("--subj-c", SUBJ_HUE[sid]);
     var today = KOS.srs.todayISO();

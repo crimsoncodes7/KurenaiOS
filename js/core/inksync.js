@@ -148,7 +148,9 @@
     state.status = st; state.page = page || null;
     try { window.dispatchEvent(new CustomEvent("kos-ink-sync-status", { detail: { status: st, page: page || null } })); } catch (e) { /* no events */ }
   }
-  function docRow(d) { return { key: d.key, pages: d.pages, paper: d.paper, title: d.title || null, at: d.at || 0, meta: d.meta || null }; }
+  /* a sketch saved to the Practice Log before that was kept in `meta` says so from here */
+  function docMeta(d) { return d.meta || (d.logged && d.work && /^sketch:/.test(d.key) ? { logged: d.logged, work: d.work } : null); }
+  function docRow(d) { return { key: d.key, pages: d.pages, paper: d.paper, title: d.title || null, at: d.at || 0, meta: docMeta(d) }; }
 
   function syncCloud(cb) {
     cb = cb || function () {};

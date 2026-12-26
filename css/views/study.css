@@ -39,7 +39,7 @@ overflow: hidden;
 .k-subj-ring-in b { font-size: var(--fs-32); font-weight: var(--weight-semibold); }
 .k-subj-ring-in small { font-size: var(--fs-11); color: var(--muted); }
 .k-subj-id { min-inline-size: 0; }
-.k-subj-name { font-size: clamp(var(--fs-26), 4.4cqi, var(--fs-38)); letter-spacing: var(--track-name); line-height: 1.05; margin-block: var(--sp-6) var(--sp-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-subj-name { font-size: clamp(var(--fs-26), 4.4cqi, var(--fs-38)); letter-spacing: var(--track-name); line-height: 1.05; padding-block-end: 0.2em; margin-block: var(--sp-6) calc(var(--sp-2) - 0.2em); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-subj-board { display: flex; align-items: center; gap: var(--sp-10); margin-block-start: var(--sp-6); font: var(--fs-15) var(--font-mono); color: var(--text-2); }
 .k-subj-board .k-chip { font-family: var(--font-ui); font-size: var(--fs-13); }
 .k-subj-papers { display: flex; flex-direction: column; gap: var(--sp-12); min-inline-size: 0; }
@@ -136,6 +136,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-spine-top > .k-scroller { flex: 1 1 0; min-inline-size: 0; }
 .k-spine-subjects { flex: 1 1 0; gap: var(--sp-2); padding: var(--sp-2); font-size: var(--fs-12); min-inline-size: 0; }
 .k-spine-subjects .k-seg-item { padding: var(--sp-4) var(--sp-4); min-inline-size: 0; }
+/* Creatives' three spaces share the width: nothing to scroll to */
+.k-scroller--track .k-spine-spaces > .k-seg-item { flex: 1 1 0; }
 .k-spine-filter-wrap { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-8) var(--sp-12); margin-block-end: var(--sp-14); border-radius: var(--r-pill); background: var(--s1); color: var(--muted); font-size: var(--fs-13); }
 .k-spine-filter { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; padding: 0; border: 0; background: none; color: var(--text); font-size: var(--fs-13); outline: none; }
 .k-spine-filter-wrap > .k-icon { flex: 0 0 auto; inline-size: var(--icon-glyph-sm); block-size: var(--icon-glyph-sm); color: var(--muted); }

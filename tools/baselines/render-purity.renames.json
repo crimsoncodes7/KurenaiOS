@@ -1,6 +1,7 @@
 {
   "about": "Deliberate accessible-name changes and retirements of rebuilt controls (tools/smoke56.test.js). A rename rewrites a baseline control's name before it is looked up and its recorded effects must still match exactly; a retirement excuses only the control's absence, and a reachable one must still be matched by some control on the same surface.",
   "rules": [
+  {"navTo": "^#/(subject/|creatives)", "dropEffects": {"ui": "^subjectOf(\\.|$)"}, "why": "Creatives' three spaces (156a, 25 December 2026): a subject's page also remembers it as the last of its group (ui.subjectOf, per device), so A-levels and Study spaces each lead back to the one you were in."},
   {"surface": "reminders", "hooks": "rem.side-item", "from": "^今Today1$", "to": "今Today5", "why": "Quality audit W7 PR-11 (19 November 2026): Today holds overdue reminders too, as Apple Reminders does, so the seeded Today count (1) takes in the four overdue reminders (5)."},
   {"surface": "reminders", "hooks": "rem.section", "from": "^Today1$", "to": "Today5", "why": "Quality audit W7 PR-11 (19 November 2026): the same count on the phone's section switch."},
   {"surface": "tracker", "hooks": "ui.tab", "from": "^Library$", "to": "Paper files", "why": "The Exams & Papers audit (18 November 2026, A3): the practice page's own tab row said Library beside the hub's Library tab; the hub tab is now Practice and this tab Paper files, still #/exams/practice/library."},

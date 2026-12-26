@@ -20,6 +20,9 @@
      I · THE SKETCHBOOK. An empty page writes nothing; a drawn one is listed, resumes from its
          address and saves once to the Practice Log as Art's, with no lesson.
      J · THE DESK'S LOCKS, THE DAY AND SEARCH name the space.
+     K · A SKETCH FROM ANOTHER DEVICE, known by its key, title and meta, is listed and carries on.
+     L · THE FIGURES AND THE DAY: a free drawing is no study, time with no lesson shows in every
+         space, and a desk only glanced at never takes the day.
 
    Run: node tools/smoke271.test.js   (needs jsdom, fake-indexeddb) */
 "use strict";
@@ -112,7 +115,7 @@ step("E · a desk is its own space's alone", async () => {
     await show("creatives", { space: slug });
     eq(words(D.querySelector("#main h1")), name, "its name");
     Object.keys(cards).forEach((k) => cards[k].forEach((h) => eq(!!q(h), k === id, slug + " and " + h)));
-    eq(CR.stats(id).studies, 2, name + " counts its piece and the one with no space");
+    eq([CR.stats(id).portfolio, CR.stats(id).studies], [2, 0], name + " counts its piece and the one with no space, and neither is a lesson's study");
     eq(CR.stats(id).lessons, CR.lessons(id).length, name + "'s lessons");
     const side = q("cr.portfolio-side").textContent;
     Object.keys(mine).forEach((k) => eq(side.includes(mine[k]), k === id, slug + "'s Portfolio and " + mine[k]));
@@ -125,7 +128,7 @@ step("E · a desk is its own space's alone", async () => {
     const units = qa("cr.path-card").map((c) => c.textContent);
     eq(units.length, CR.track(id).units.filter((u) => CR.unit(u).lessons.length).length, slug + "'s Path has its written units");
   }
-  eq(CR.stats().studies, 4, "the subject's own figures still count everything");
+  eq(CR.stats().portfolio, 4, "the subject's own figures still count everything");
   ["art", "design", "write"].forEach((id) => assert(CR.planDay(null, { space: id, force: true }).study.lesson[0] === CR.track(id).letter, id + "'s Daily Creative is its own"));
 });
 
@@ -141,7 +144,7 @@ step("F · days and minutes are each space's own", async () => {
   eq(["art", "design", "write"].map((id) => CR.prefs(id).examPause), [false, false, false], "the Exam Season pause is shared");
   CR.setPrefs({ examPause: true }); st.settings = { days: all, minutes: 20 };
   await show("creatives", { space: "art", page: "settings" });
-  eq(words(D.querySelector("#main h1")), "Art settings", "the page says whose they are");
+  eq([words(D.querySelector("#main h1")), words(D.querySelector("#main .k-pagehead .k-kicker"))], ["Settings", "Art"], "the page says whose they are");
 });
 
 step("G · the Toolkit: exact figures, kept on this device, paying nothing", async () => {
@@ -196,6 +199,55 @@ step("I · the Sketchbook: nothing until there is ink, then one piece", async ()
   eq(decodeURIComponent(W.location.hash), "#/creatives/art/sketchbook/" + key, "it has an address");
   eq([q("cr.sketch-title").value, q("cr.sketch-save").disabled], ["Hands", false], "and resumes there");
   eq(CR.works().length, n, "drawing puts nothing in the Practice Log by itself");
+  assert(K.crSketch.unsaved().length === 1, "and it counts as not saved");
+  /* saved once: the page then leads to its piece, and never makes a second */
+  const w = CR.addWork({ kind: "image", track: "art", title: "Hands" }, null), saves = CR.works().length;
+  await new Promise((r) => I.setDocMeta(key, { meta: { logged: 1, work: w } }, r));
+  await show("creatives", { space: "art", page: "sketchbook" });
+  eq([K.crSketch.unsaved().length, q("cr.sketch-tile").getAttribute("data-state")], [0, null], "a saved one says so");
+  await show("creatives", { space: "art", page: "sketchbook", id: key });
+  for (let i = 0; i < 40 && !q("cr.sketch-save"); i++) { await app.settle(); await wait(5); }
+  eq(q("cr.sketch-save").textContent, "Open the saved piece", "Back to a saved page offers the piece");
+  q("cr.sketch-save").click(); await app.settle();
+  eq(CR.works().length, saves, "and saves no copy");
+  CR.removeWork(w);
+  eq(K.crSketch.unsaved().length, 1, "a piece deleted from the Practice Log is no longer saved");
+});
+
+step("K · a sketch on another device: its key, title and meta are all that arrive", async () => {
+  const I = K.ink, key = "sketch:s271far:A1.1.a", pg = I.blankPage(key, "blank", I.H);
+  pg.items.push({ id: "s2", kind: "stroke", tool: "pen", color: "ink", width: 2, pts: [[10, 10, 0.5], [40, 40, 0.5]] });
+  await new Promise((r) => I.savePage(pg, r));
+  const d = I.doc(key);
+  eq([d.item, d.logged], [undefined, undefined], "as a pull leaves it");
+  assert(K.crSketch.sketches().some((x) => x.key === key), "it is still a sketch");
+  await show("creatives", { space: "art", page: "sketchbook" });
+  const tile = qa("cr.sketch-tile").find((t) => /A1\.1·a/.test(t.textContent));
+  assert(tile, "listed under its study"); tile.click();
+  for (let i = 0; i < 60 && !(q("cr.sketch-save") && !q("cr.sketch-save").disabled); i++) { await app.settle(); await wait(5); }
+  assert(q("cr.sketch-brief") && !q("cr.sketch-title"), "opens as the study it is, with its brief, never as a free page");
+  assert(!q("cr.sketch-save").disabled, "carrying its ink on");
+  for (const k of ["db:ink", "creatives"]) assert(K.changes._views.creatives.includes(k), "the view redraws for " + k);
+});
+
+step("L · figures and the day: a free drawing is no study, loose time is in every space, a glance takes nothing", async () => {
+  const CR = K.creatives, S = K.store.state, a = CR.stats("art");
+  const id = CR.addWork({ kind: "image", track: "art", title: "Loose" }, null), b = CR.stats("art");
+  eq([b.studies - a.studies, b.drawings - a.drawings], [0, 1], "a drawing, not a study");
+  CR.removeWork(id);
+  const before = ["art", "design", "write"].map((t) => CR.stats(t).week), keep = S.sessions.slice();
+  S.sessions.push({ id: "s271w", type: "focus", date: K.srs.todayISO(), subject: "creatives", dur: 1500, metrics: {} });
+  eq(["art", "design", "write"].map((t, i) => CR.stats(t).week - before[i]), [25, 25, 25], "time with no lesson shows on each desk");
+  S.sessions = keep;
+  const was = JSON.stringify(S.creatives), wasP = JSON.stringify(S.progress);
+  CR.spaces().forEach((s) => CR.works((w) => w.track === s.id).forEach((w) => CR.removeWork(w.id)));
+  Object.keys(S.progress).filter((k) => /^creatives:/.test(k)).forEach((k) => delete S.progress[k]);
+  S.creatives.lessons = {}; S.creatives.projects = {};
+  CR.addWork({ lesson: "W1.1", study: "a", kind: "text", track: "write", title: "x" }, null);
+  await show("creatives", { space: "design" });
+  const row = K.today.build().spaces.find((s) => s.sid === "creatives");
+  assert(/^Writing · /.test(row.title), "the space begun keeps the day: " + row.title);
+  S.creatives = JSON.parse(was); S.progress = JSON.parse(wasP);
 });
 
 step("J · the lock, the day, search and the Assistant name the space", async () => {
