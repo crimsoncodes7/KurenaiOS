@@ -20,11 +20,11 @@ chronological diary here.
   the December audit is on `origin/audit/2026-12`; the Exams & Papers rework
   is `docs/exams-rework-plan.md`.
 - Production: https://kurenai-os.pages.dev
-- Latest release: sw `kos-ask-1` (26 December 2026). Every release
+- Latest release: sw `kos-assistant-1` (26 December 2026). Every release
   before it, with what it shipped, its immutable URL and its branch, is in
   [`docs/RELEASES.md`](docs/RELEASES.md), newest first; a new release adds
   its entry there and changes only this line and the next here.
-- Service-worker version: `kos-ask-1`
+- Service-worker version: `kos-assistant-1`
 - Budgets the gate holds: boot JS 5,333,961 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
@@ -32,7 +32,8 @@ chronological diary here.
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
-  EF-01 to EF-08 with `kos-qol-1`; dashboard numbering): `ai-chat` v13,
+  EF-01 to EF-08 with `kos-qol-1`; dashboard numbering): `ai-chat` v14
+  (a thinking level for Gemini, 26 December 2026, with `kos-assistant-1`),
   `runner` v11 (the `kos-runner` pg_cron job every five minutes, its SQL in
   the gitignored `supabase/runner-cron.sql.local`), `github-token` v7 (the
   GitHub App itself and its `GITHUB_*` secrets are NOT created yet),

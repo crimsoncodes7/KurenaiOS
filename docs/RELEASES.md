@@ -15,7 +15,19 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-ask-1` (26 December 2026, main 1a940883; immutable
+- Latest release: sw `kos-assistant-1` (26 December 2026, main e98fc0d3; immutable
+  https://51f00517.kurenai-os.pages.dev). Branch `feat/assistant-overhaul`; smoke279 and smoke280 are new, gate 260:
+  **The Assistant's overhaul** (invariant 171). One chain of models: Claude Haiku 5.5, then
+  `gemini-helium`, then `gemini-3.5-flash-lite`, the next asked only when one is busy, over
+  its limit or has no key; the model is named under each reply. The user's own Anthropic
+  and Gemini keys, kept on the device and out of every backup, sync and log. A routed 11 to
+  14 tools a request in place of 128, with a way to the rest; the unchanging part cached.
+  Replies stream. Quick thinking for app commands, more for study questions. `ai-chat`
+  takes a thinking level (deployed first, v14). One reviewer read the branch: no way for a
+  key to leak, and twelve other findings, all fixed and tested. Boot JS 5,296,822 B.
+  KNOWN LIMITS: tested on fakes only, never yet with a real key; the token and cost figures
+  are estimates; Gemini's daily limit may be taken to end an hour out on a day the clocks change.
+- Previous release: sw `kos-ask-1` (26 December 2026, main 1a940883; immutable
   https://7c484c94.kurenai-os.pages.dev). Branch `feat/small-improvements`; smoke272 to smoke278 are new, gate 258:
   **Ask Claude or Gemini** (invariant 170): goals, exams, the week, assignments, topics and
   reports each make one copy for a model the user chooses; its JSON reply comes back as
