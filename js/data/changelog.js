@@ -10,6 +10,13 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-assistant-2"], d: "2026-12-26", t: "The Assistant can do every area, many things at once", p: [
+    "XP and gold are right on every device. Two devices that each earned the same amount used to keep only one of them; now both count, and a missed day still costs its HP once.",
+    "The Assistant can read, add, change and delete in every area. It can do many in one go, such as clearing your whole plan or adding ten reminders.",
+    "Before a delete, one card names everything that will go. If any of it changes while you decide, the delete is cancelled.",
+    "Undo puts things back where they were, and never takes away what you have done since.",
+    "When it saves something it reads back what was saved, time and tags included, so it no longer doubts itself.",
+    "Three Computer Science quiz questions now make sense on their own."], open: ["Open the Assistant", "assistant"] },
   { v: ["kos-assistant-1"], d: "2026-12-26", t: "A quicker Assistant, on your own keys", p: [
     "The Assistant can use Claude Haiku 5.5. If Claude is busy or has no key, it moves to Gemini by itself, and a line under each reply says which model answered and why.",
     "Replies appear word by word as they are written. Stop ends one at once and keeps what has come so far.",
