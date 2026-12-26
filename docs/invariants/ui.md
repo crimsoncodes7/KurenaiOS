@@ -604,7 +604,7 @@ Read this file before editing or testing anything in its domain.
     its auto-open and `placeControl` stay at boot (`reviewchip.js`), and an
     auto-open asks every question again after the load (smoke269). 1F (20 Nov 2026) moved
     more page code to first use, each with a BOOT PART that stays: the labs
-    (`labs`), the examiner's notes (`intel`), the Assistant's tools (`ai`,
+    (`labs`), the examiner's notes (`intel`), the Assistant's direct calls to a model (`ai-direct`) and its tools (`ai`,
     behind `KOS.ai.ready()`; a domain's tool registrations wait in
     `KOS.ai.whenTools`), the topic page (`page-topic`), the exams pages
     (`exams-pages`), the vaults and the Wishlist planner (`page-vaults`;

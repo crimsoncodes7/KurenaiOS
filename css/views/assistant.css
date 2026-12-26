@@ -267,6 +267,7 @@ transition: opacity .16s ease, scale .35s cubic-bezier(.3,.9,.3,1);
 .k-asst-table [data-align="center"] { text-align: center; }
 .k-asst-table [data-align="right"] { text-align: end; }
 .k-asst-codeblock { margin: 0; border-radius: var(--r-14); background: var(--code-bg); overflow: hidden; }
+.k-asst-msg-body > * + .k-asst-codeblock, .k-asst-rich > * + .k-asst-codeblock { margin-block-start: var(--sp-10); }
 .k-asst-codeblock figcaption { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-6) var(--sp-8) var(--sp-6) var(--sp-14); border-block-end: var(--hairline) solid var(--line); font: var(--weight-semibold) var(--fs-11) var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--muted); }
 .k-asst-codeblock pre { margin: 0; padding: var(--sp-12) var(--sp-14); overflow-x: auto; font: var(--fs-13) / 1.55 var(--font-mono); color: var(--text); }
 .k-asst-tok[data-kind="keyword"], .k-asst-tok[data-kind="tag"] { color: var(--syn-kw); }
