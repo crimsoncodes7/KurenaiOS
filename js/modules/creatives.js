@@ -367,7 +367,7 @@
     var list = CR().portfolio(tid).slice(0, 3);
     return closeCard("cr.portfolio-side", "Portfolio", "portfolio", [
       list.length ? el("div", { class: "k-cr-portlist" }, list.map(function (w) {
-        return el("button", { type: "button", class: "k-day-row k-cr-portrow", onclick: function () { openWork(w.id); } }, [
+        return el("button", { type: "button", class: "k-day-row k-cr-portrow", onclick: function () { KOS.crView.open(w.id, tid); } }, [
           el("span", { class: "k-cr-kind", lang: "ja", "aria-hidden": "true", text: kindMark(w) }),
           el("span", { class: "k-day-txt" }, [el("span", { class: "k-day-title", text: w.title }), el("span", { class: "k-day-sub", text: dateShort(w.portfolio) })])
         ]);
@@ -860,9 +860,10 @@
         if (!f || !live()) return;
         thumb.innerHTML = "";
         if (f.dataUrl) thumb.appendChild(el("img", { src: f.dataUrl, alt: "", decoding: "async", loading: "lazy" }));
+        else if (f.blob) { var u = URL.createObjectURL(f.blob); thumb.appendChild(el("img", { src: u, alt: "", decoding: "async" })); if (KOS.view.onDispose) KOS.view.onDispose(function () { URL.revokeObjectURL(u); }); }
         else if (f.text) thumb.appendChild(el("p", { class: "k-cr-thumb-text", text: f.text.slice(0, 220) }));
       });
-      return el("button", { type: "button", class: "k-card k-cr-piece", "data-ui": "cr.piece", onclick: function () { openWork(w.id); } }, [thumb,
+      return el("button", { type: "button", class: "k-card k-cr-piece", "data-ui": "cr.piece", onclick: function () { KOS.crView.open(w.id, tid); } }, [thumb,
         el("b", { text: w.title }), el("small", { class: "k-muted", text: [w.track === tid ? null : (CR().track(w.track) || {}).name, w.madeFrom ? "from " + w.madeFrom : null, dateShort(w.portfolio)].filter(Boolean).join(" · ") })]);
     })));
   }

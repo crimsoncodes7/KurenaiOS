@@ -440,6 +440,7 @@ color-scheme: dark;
 --cr-unit-w: 196px;
 --cr-paper-h: 420px;
 --cr-paper-measure: 720px;
+--cv-w: 1440px;              /* a Portfolio piece at full size (crview.js) */
 --cr-side-w: 300px;
 --cr-thumb-h: 160px;
 --cr-day: 40px;
