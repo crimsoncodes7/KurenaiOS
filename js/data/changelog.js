@@ -10,6 +10,12 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-assistant-1"], d: "2026-12-26", t: "A quicker Assistant, on your own keys", p: [
+    "The Assistant can use Claude Haiku 5.5. If Claude is busy or has no key, it moves to Gemini by itself, and a line under each reply says which model answered and why.",
+    "Replies appear word by word as they are written. Stop ends one at once and keeps what has come so far.",
+    "The Assistant's settings take your own Anthropic and Gemini keys, with a button to check each. A key stays on the device you type it on and is never in a backup or your cloud, so add it again on each device.",
+    "Each request now carries only the tools it needs, so it is smaller and costs less.",
+    "Starting a new chat while a reply is still coming no longer mixes the two."], open: ["Open the Assistant's settings", "assistant", { tab: "settings" }] },
   { v: ["kos-ask-1"], d: "2026-12-26", t: "Ask Claude or Gemini for a plan, and six smaller things", p: [
     "Your goals, exams, week, assignments, topics and reports have an Ask Claude or Gemini button. It copies what matters, such as your hours, plan and marks, for you to paste into a model you choose.",
     "Paste its reply back and it becomes a list of changes. Tick the ones you want; you can undo them for a week.",
