@@ -15,8 +15,8 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-spaces-1` (26 December 2026, main TBD; immutable
-  TBD). Branches `feat/ja-f3-f6`, `feat/art-a4-a5` and `feat/creative-spaces`, each on
+- Latest release: sw `kos-spaces-1` (26 December 2026, main 2be20471; immutable
+  https://2688489a.kurenai-os.pages.dev). Branches `feat/ja-f3-f6`, `feat/art-a4-a5` and `feat/creative-spaces`, each on
   the last; smoke270 and smoke271 are new, gate 251:
   **Creatives as three spaces** (invariant 156a): Art, Graphic design and Writing behind one
   switch, each with its own desk, colour, days, Path, Practice Log and Portfolio, and the
