@@ -180,7 +180,7 @@
     if (!h) return;
     var s = h.snap, on = busy === h.id;
     var what = s.objective || (s.subject ? KOS.subjects.short(s.subject) + (s.ref ? " " + s.ref : "") : "");
-    var more = KOS.ui.menu({ label: "More", items: [{ label: "End and log it", hint: "Paid for the time it holds", onSelect: function () { log(h); } }] });
+    var more = KOS.ui.menu({ label: "More", align: host.id === "main" ? "end" : "start", items: [{ label: "End and log it", hint: "Paid for the time it holds", onSelect: function () { log(h); } }] });
     more.disabled = on;
     host.appendChild(el("section", { class: "k-fx-wait" + (host.id === "main" ? " k-card" : ""), "data-ui": "focus.waiting", "aria-label": "Focus session waiting" }, [
       el("div", { class: "k-fx-wait-t" }, [

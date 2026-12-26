@@ -55,7 +55,9 @@ Read this file before editing or testing anything in its domain.
     is one leaf — because an element-wise merge of an ordering can double
     one item and drop another.
 33b. `focus.active` is per-device like `state.ui`: a running timer is a live
-    process, not data, and must never land on another device. Between the
+    process, not data, and must never land on another device by itself: no
+    push carries it, and a document that lands puts it back INTO the object
+    the Focus module holds, so what it banks next is saved. Between the
     TABS of one device it is shared (one localStorage) and OWNED BY ONE
     TAB: the tab that holds the session holds the Web Lock `kos-focus`
     (a heartbeat where there are no Web Locks) and stamps the session with
@@ -63,6 +65,35 @@ Read this file before editing or testing anything in its domain.
     session is running in another tab or window"), and picks it up only
     when its owner is gone. `finish()` logs once per session
     (`metrics.fid` = id@startedAt): a second finish pays nothing.
+    MOVED BY HAND (UR-6, 26 December 2026; `js/modules/focushand.js`,
+    `KOS.focusHand`, smoke274). "Move to another device" (the stage, the
+    Focus page's live card; signed in only, never a reading session, whose
+    snapshot names its book by this device's own row id) stops the clock and
+    puts the session down in ONE store transaction: out of `focus.active`,
+    into the synced `focus.handoff` {id, fid, snap, from, at}, then a sync at
+    once. It is no entry, pay, pause or distraction. Every device then shows
+    one row on the Focus page and in Home's Up next card, however long it
+    waits: "Continue here", and in its menu "End and log it", which pays what
+    ending it on that device would, dated then (an unbanked Pomodoro asks
+    first, as End early does). Continuing removes the handoff and sets
+    `focus.active` with the tab's stamp and lock in one transaction and comes
+    back PAUSED, the fid unchanged: the gap is never work, a pause or a
+    distraction and is never offered to be counted.
+    TAKEN ONCE. Picking it up (or logging it) runs a whole sync cycle first,
+    so one already taken is not started again. Without the cloud it is
+    REFUSED in a sentence, on the device that put it down too once the cloud
+    may hold it; that device takes it back offline only when the last agreed
+    document never held it (or it has since signed out). Two devices in the
+    same second: each writes `focus.taken` {id, by}, the merge keeps the
+    cloud's, and the other gives the untouched session up. Should two still
+    end the same session, THE MERGE PAYS IT ONCE (`foldSameSession`): of two
+    entries with one fid, neither in the base, the longer stays, and the
+    other goes with its `award` from its own side's gold, XP and HP before
+    they are summed. A second hand-over while one waits, and picking one up
+    while a session runs on the device, are refused in a sentence.
+    THE HANDOFF MERGES AS ONE VALUE: taken on either side beats unchanged, a
+    new one beats a taken one, and two put down apart are both kept, the
+    older first with the newer behind it (`next`).
 33c. ONE STATE DOCUMENT, MANY TABS (`js/core/store.js`, RC5; smoke133).
     Each tab keeps a BASE, the last document it read from or wrote to
     localStorage. A save runs under the Web Lock `kos-state-write`: read

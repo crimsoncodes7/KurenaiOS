@@ -126,6 +126,9 @@ Read this file before editing or testing anything in its domain.
    (coarse pointer, no hover — a phone or an iPad) hiding the page is not a
    distraction: a screen lock and an app switch look the same to a browser,
    and a screen lock is not one. Desktop tab switches count as before.
+   A session moved to another device by hand (invariant 33b) is banked the
+   same way: no entry, pay, pause or distraction, and it comes back paused
+   with nothing offered for the time between.
 4d. The idle watch: any interaction with the app restarts a 30-minute clock.
    A RUNNING study session untouched for 30 minutes is warned (toast, live
    region, a `focus` notification); 5 minutes later, still untouched, it
@@ -157,7 +160,8 @@ Read this file before editing or testing anything in its domain.
    Writing Desk's sprint, Mind's Daily 15 and a book's reading session.
    UNDER A RUNNING SESSION (design turn 40f) the page is the LIVE card in
    the set-up's place — the clock, the objective, quick notes, Pause or
-   Resume, Switch…, End early, Return to the stage — beside the record
+   Resume, Switch…, Move to another device (invariant 33b), End early,
+   Return to the stage — beside the record
    (Focused today counting the session, live) and the session's deal (what
    it has earned so far, live); while it is on screen the mini-player
    hides (`data-fx-page` on the root) and it returns on leaving.
