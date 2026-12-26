@@ -297,6 +297,21 @@ Read this file before editing or testing anything in its domain.
     answers in it books nothing, and nothing in the push can throw; a
     whole read that did hold finished sub-tasks gives the same result as
     one that does not.
+    "NEEDS A LOOK" (26 December 2026, smoke276): a connected provider's card
+    lists, only while there is something to list, each refused change
+    (`KOS.ext.look`: the reminder's, event's or deleted task's title, the
+    service's reason, a way to the record) and the reminders still on one
+    task twice because no backup could be verified; five of each, then
+    "Show all". It is a READ of what stands now: drawing it writes and
+    sends nothing, and a title is shown there and kept or logged nowhere.
+    Google is asked again every cycle, so its refusals of ONE change (a 4xx
+    that is not a limit, a timeout, a sign-in, "not found" or "changed
+    there") are the last cycle's, named by id only in this device's status
+    (`counts.refusedItems`, `KOS.ext.refuse`). "Try again" clears the mark
+    inside `KOS.ext.inbound` (`KOS.extTasks.retry`), so it starts no cycle
+    of its own, and asks for one cycle of that provider. "Join duplicates"
+    asks first and runs the SAME checkpointed `foldTwins`: the rules of the
+    automatic join do not change, and with no verified backup nothing does.
 
 ### What reaches a closed app (131)
 

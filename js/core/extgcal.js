@@ -295,6 +295,7 @@
       return chain.then(function () {
         return req(tok, "DELETE", "/calendars/primary/events/" + encodeURIComponent(q[k].id)).then(function (r) {
           if (r.ok || r.status === 404 || r.status === 410) { delete q[k]; counts.deleted++; }
+          else X().refuse(counts, r, "deletion", k);
         });
       });
     }, Promise.resolve()).then(function () { if (keys.length) KOS.store.save(); });
@@ -433,6 +434,7 @@
             else if (r.status === 410) { X().inbound(function () { KOS.calendar.deleteEvent(ev.id); }); }
             else if (r.status === 404) { unlink(ev); counts.unlinked = (counts.unlinked || 0) + 1; }
             /* 412: changed there since the pull; the next pull merges it */
+            else X().refuse(counts, r, "event", ev.id);
           });
         }
         if (isOld(ev)) return null;
@@ -440,7 +442,7 @@
         var body = Object.assign(noNulls(toBody(L, FIELDS)), { id: id, extendedProperties: { private: { kosUid: ev.uid, kosType: ev.type || "personal" } } });
         return req(tok, "POST", "/calendars/primary/events", body).then(function (r) {
           if (r.ok) { setLink(ev, { id: r.json.id, etag: r.json.etag, base: L, link: r.json.htmlLink || null }); counts.created++; return null; }
-          if (r.status !== 409) return null;
+          if (r.status !== 409) { X().refuse(counts, r, "event", ev.id); return null; }
           /* already there: another device made it, or an earlier try */
           return req(tok, "GET", "/calendars/primary/events/" + id).then(function (g) {
             if (!g.ok) return;
@@ -537,11 +539,23 @@
     return two.then(function () { return g.export.on ? exportCycle(tok, counts) : null; }).then(function () { return counts; });
   }
 
+  /* what Google said no to in the last cycle, as it stands now: read by
+     Connections' "Needs a look"; writes nothing */
+  function look(counts) {
+    var q = X().S().deletes, out = [];
+    ((counts && counts.refusedItems) || []).forEach(function (r) {
+      var ev = r.kind === "event" ? own().filter(function (e) { return e.id === r.id; })[0] : null;
+      if (ev) out.push({ key: "event:" + ev.id, kind: "event", id: ev.id, title: ev.title || "", why: r.why });
+      else if (r.kind === "deletion" && q[r.id]) out.push({ key: r.id, kind: "deletion", id: r.id, title: "", what: "event", why: r.why });
+    });
+    return { refused: out, twins: [] };
+  }
+
   KOS.extGcal = {
     fromLocal: fromLocal, fromRemote: fromRemote, parseRule: parseRule, toBody: toBody, toPatch: toPatch, ruleLine: ruleLine,
     roOn: roOn, hasRo: hasRo, loadRo: loadRo, exportItems: exportItems, cycle: cycle, FIELDS: FIELDS,
     _ro: function () { return ro; }
   };
   if (KOS.ext) KOS.ext.register({ name: "calendar", provider: "google",
-    on: function () { var g = KOS.ext.S().google; return g.on && (g.cal || g.export.on); }, cycle: cycle, forget: forget });
+    on: function () { var g = KOS.ext.S().google; return g.on && (g.cal || g.export.on); }, cycle: cycle, look: look, forget: forget });
 })();

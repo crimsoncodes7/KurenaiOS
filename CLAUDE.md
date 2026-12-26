@@ -552,7 +552,7 @@ domain file AND its line here, in the same commit.
 - **157** Google and Todoist connect through `ext-token`; refresh tokens stay server-side, access tokens in memory only, one device and tab syncs at a time.
 - **158** Synced events and reminders carry `uid` and `ext` with a three-way merge; pulled writes run inside `KOS.ext.inbound` so they are never echoed back.
 - **159** Calendar events sync two-way with the primary Google calendar, what cannot fit is read-only, and derived items go one way to a KurenaiOS calendar.
-- **160** A Reminders list links to one Todoist project or Google Tasks list, and a tick pulled from the provider pays nothing and counts as activity only.
+- **160** A Reminders list links to one Todoist project or Google Tasks list, and a tick pulled from the provider pays nothing and counts as activity only. Connections lists what a service refused and duplicates left unjoined, read-only until a button is pressed.
 *What reaches a closed app*
 - **131** The device computes the outlook and the server only delivers it; the `runner` reads only its own tables and never state, media or credentials.
 *Reports*

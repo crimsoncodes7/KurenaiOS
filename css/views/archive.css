@@ -389,6 +389,18 @@ button.k-files-way:hover { background: var(--s2); }
 .k-cx-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .k-cx-link { display: flex; align-items: center; gap: var(--sp-10); justify-content: space-between; padding-block: var(--sp-8); border-block-start: var(--hairline) solid var(--line); }
 .k-cx-link-t { flex: 1 1 auto; min-inline-size: 0; font-size: var(--fs-13-5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-cx-look { display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-12); border-radius: var(--r-10); background: var(--s2); }
+.k-cx-look[hidden] { display: none; }
+.k-cx-look > h3 { margin: 0; }
+.k-cx-look .k-cx-link { flex-wrap: wrap; }
+.k-cx-look-t { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1 1 var(--cx-kind-min); min-inline-size: 0; }
+.k-cx-look-name { padding: 0; background: none; box-shadow: none; text-align: start; color: var(--text); font-size: var(--fs-13-5); overflow-wrap: anywhere; }
+button.k-cx-look-name { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: var(--sp-4); }
+button.k-cx-look-name:hover { text-decoration-color: currentColor; }
+.k-cx-look-t .k-st-note { overflow-wrap: anywhere; }
+.k-cx-all { align-self: flex-start; }
+.k-cx-look-foot { display: flex; }
+@media (pointer: coarse) { button.k-cx-look-name { min-block-size: var(--hit-coarse); } }
 
 /* ---------- the camera scan (files plan §6, kept light) ---------- */
 .k-scan-add { gap: var(--sp-8); margin-block-end: var(--sp-12); }

@@ -492,6 +492,74 @@
      against it and not sent again until the reminder changes (DI-12) */
   function sigOf(L, lk, cn) { return X().hashHex(JSON.stringify(L) + "|" + (lk ? lk.id : "") + "|" + (cn || 0)); }
   var DAY = 24 * 3600 * 1000;
+  /* what a linked reminder still has to send: the fields that differ from
+     the base, a move to another project, the closes not sent yet. Pure. */
+  function toSend(it, L, lk) {
+    var B = it.ext.base || {}, diff = FIELDS.todoist.filter(function (k) { return !X().same(L[k], B[k]); });
+    var moved = !!(lk && lk.p === "todoist" && it.ext.list && lk.id !== it.ext.list), closes = Math.max(0, +it.ext.close || 0);
+    /* DI-06: A REPEAT TODOIST OWNS IS CLOSED THERE, NOT RE-DATED. Ticking
+       one here counts a close (`ext.close`); the date this app rolled it
+       to is not sent while it is still the rolled one (`closeDue`), and
+       Todoist's own next date is read back after the push. Sending the
+       rolled date as a new due string recorded no completion there and
+       let Todoist re-anchor the rule to today. */
+    if (closes && (it.ext.closeDue || null) === (it.due || null)) diff = diff.filter(function (k) { return k !== "when"; });
+    return { diff: diff, moved: moved, closes: closes, any: !!(diff.length || moved || closes) };
+  }
+
+  /* ---------------- "Needs a look" on Connections ----------------
+     look(service, counts) → {refused: [{key, kind, id, title, why}], twins:
+     [{title, n}]}: the changes the service said no to and the reminders
+     that are on one task twice, as they stand NOW. A read: it writes
+     nothing. Todoist's refusals are remembered on the reminder or the
+     queued deletion (DI-12); Google Tasks' are the last cycle's, by id
+     (`counts.refusedItems`), since Google is asked again every cycle.
+     retry(service, item): the refused mark goes, so the next sync sends it
+     again. Written inside `inbound`: it is no change of the user's own, so
+     it starts no cycle; the page asks for the one it needs. */
+  function look(p, counts) {
+    var out = { refused: [], twins: twinGroups(p).map(function (g) { return { title: g[0].title, n: g.length }; }) };
+    var q = X().S().deletes, gone = [];
+    if (p === "todoist") {
+      items().forEach(function (it) {
+        var e = it.ext;
+        if (!e || e.p !== p || !e.refused) return;
+        var lk = linkOfList(it.listId), L = fromLocal(p, it);
+        if (e.refused !== sigOf(L, lk, e.cn)) return;                      // changed since: it goes with the next sync
+        if (e.id ? !toSend(it, L, lk).any : it.done || !lk || lk.p !== p) return;
+        out.refused.push({ key: "task:" + it.id, kind: "reminder", id: it.id, title: it.title, why: e.why });
+      });
+      gone = Object.keys(q).filter(function (k) { return q[k].p === p && q[k].refusedAt; }).map(function (k) { return { k: k, why: q[k].refused }; });
+    } else ((counts && counts.refusedItems) || []).forEach(function (r) {
+      var it = r.kind === "reminder" ? KOS.reminders.get(r.id) : null;
+      if (it) out.refused.push({ key: "task:" + it.id, kind: r.kind, id: it.id, title: it.title, why: r.why });
+      else if (r.kind === "deletion" && q[r.id]) gone.push({ k: r.id, why: r.why });
+    });
+    if (!gone.length) return Promise.resolve(out);
+    /* a deleted reminder has no title here any more; this device's copy of
+       the service may still have it */
+    return X().kv(X().key(p === "todoist" ? "todoist.mirror" : "google.tasks")).then(function (m) {
+      gone.forEach(function (g) {
+        var d = q[g.k], t = p === "todoist" ? ((m && m.items) || {})[d.id] : ((((m && m.lists) || {})[d.list] || {}).tasks || {})[d.id];
+        out.refused.push({ key: g.k, kind: "deletion", id: g.k, title: (t && (t.content || t.title)) || "", why: g.why });
+      });
+      return out;
+    });
+  }
+  function retry(p, item) {
+    if (item.kind === "deletion") {
+      var d = X().S().deletes[item.id];
+      if (d) { delete d.refused; delete d.refusedAt; }
+    } else {
+      var it = KOS.reminders.get(item.id);
+      if (it && it.ext && it.ext.refused) {
+        var ext = Object.assign({}, it.ext);
+        delete ext.refused; delete ext.why;
+        X().inbound(function () { KOS.reminders.update(it.id, { ext: ext }); });
+      }
+    }
+    KOS.store.save();
+  }
 
   /* DI-05, on a device that never read them: a whole read holds only what
      is open, so a sub-task this reminder has as DONE, with a task there
@@ -612,7 +680,6 @@
         else { Q[k].refused = tdWhy(errs[0].e); Q[k].refusedAt = Date.now(); refuse(Q[k].refused); }
       } });
     });
-    var fields = FIELDS.todoist;
     items().forEach(function (it) {
       var lk = linkOfList(it.listId);
       var L = fromLocal("todoist", it);
@@ -663,17 +730,8 @@
         } });
         return;
       }
-      var B = it.ext.base || {}, diff = fields.filter(function (k) { return !X().same(L[k], B[k]); });
-      var moved = lk && lk.p === "todoist" && it.ext.list && lk.id !== it.ext.list;
-      /* DI-06: A REPEAT TODOIST OWNS IS CLOSED THERE, NOT RE-DATED. Ticking
-         one here counts a close (`ext.close`); the date this app rolled it
-         to is not sent while it is still the rolled one (`closeDue`), and
-         Todoist's own next date is read back after the push. Sending the
-         rolled date as a new due string recorded no completion there and
-         let Todoist re-anchor the rule to today. */
-      var closes = Math.max(0, +it.ext.close || 0);
-      if (closes && (it.ext.closeDue || null) === (it.due || null)) diff = diff.filter(function (k) { return k !== "when"; });
-      if (!diff.length && !moved && !closes) return;
+      var due1 = toSend(it, L, lk), diff = due1.diff, moved = due1.moved, closes = due1.closes;
+      if (!due1.any) return;
       if (it.ext.refused === sig) { refuse(it.ext.why); return; }
       var id = it.ext.id, up = { id: id }, any = false, cs = [];
       for (var n = 0; n < closes; n++) cs.push(cmd("item_close", { id: id }, X().uuidOf("close|" + it.uid + "|" + ((+it.ext.cn || closes) - closes + n + 1))));
@@ -850,6 +908,7 @@
       return chain.then(function () {
         return gt(tok, "DELETE", "/lists/" + encodeURIComponent(q[k].list || "@default") + "/tasks/" + encodeURIComponent(q[k].id)).then(function (r) {
           if (r.ok || r.status === 404 || r.status === 410) { delete q[k]; counts.deleted++; }
+          else X().refuse(counts, r, "deletion", k);
         });
       });
     }, Promise.resolve()).then(function () {
@@ -894,7 +953,7 @@
                unlinked, and a pull that names it deleted is the only thing
                that deletes it here */
             if (r.status === 404) { clearExt(it); counts.unlinked = (counts.unlinked || 0) + 1; return null; }
-            if (!r.ok) return null;
+            if (!r.ok) { X().refuse(counts, r, "reminder", it.id); return null; }
             if (diff.indexOf("subs") === -1) { setExt(it, { base: L }); counts.pushed++; return null; }
             return gtSubs(tok, list, it, (mir[list] && mir[list].tasks) || {}).then(function (subs) {
               X().inbound(function () { KOS.reminders.update(it.id, { subs: subs, ext: Object.assign({}, it.ext, { base: L }) }); });
@@ -911,7 +970,7 @@
     if (!b.due) delete b.due;
     delete b.completed;
     return gt(tok, "POST", path, b).then(function (r) {
-      if (!r.ok) return null;
+      if (!r.ok) { X().refuse(counts, r, "reminder", it.id); return null; }
       var withId = Object.assign({}, it, { ext: { p: "gtasks", id: r.json.id, list: lk.id } });
       return gtSubs(tok, lk.id, withId, {}).then(function (subs) {
         X().inbound(function () { KOS.reminders.update(it.id, { subs: subs, ext: linkOf(it, "gtasks", r.json.id, Object.assign({ list: lk.id }, L)) }); });
@@ -965,11 +1024,12 @@
   KOS.extTasks = {
     FIELDS: FIELDS, LABEL: LABEL, link: link, linkOfList: linkOfList, inScope: inScope, remoteLists: remoteLists,
     onMove: onMove, unlinkList: unlinkList, unlinked: unlinked, forget: forget, foldTwins: foldTwins,
+    look: look, retry: retry,
     fromLocal: fromLocal, fromTodoist: fromTodoist, fromGtask: fromGtask, tdWhen: tdWhen, tdDue: tdDue, toPatch: toPatch,
     todoistCycle: todoistCycle, gtasksCycle: gtasksCycle
   };
   if (KOS.ext) {
-    KOS.ext.register({ name: "todoist", provider: "todoist", on: function () { return KOS.ext.S().todoist.on; }, cycle: todoistCycle, forget: function () { forget("todoist"); } });
-    KOS.ext.register({ name: "tasks", provider: "google", on: function () { var g = KOS.ext.S().google; return g.on && g.tasks; }, cycle: gtasksCycle, forget: function () { forget("gtasks"); } });
+    KOS.ext.register({ name: "todoist", provider: "todoist", on: function () { return KOS.ext.S().todoist.on; }, cycle: todoistCycle, look: function (c) { return look("todoist", c); }, forget: function () { forget("todoist"); } });
+    KOS.ext.register({ name: "tasks", provider: "google", on: function () { var g = KOS.ext.S().google; return g.on && g.tasks; }, cycle: gtasksCycle, look: function (c) { return look("gtasks", c); }, forget: function () { forget("gtasks"); } });
   }
 })();
