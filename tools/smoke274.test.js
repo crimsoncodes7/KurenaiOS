@@ -328,6 +328,9 @@ step("K · refused, in words", async () => {
   b.K.focus.start({ kind: "reading", workMin: 30 }); await settleAll(2);
   eq([b.H.offered(), b.H.button()], [false, null], "a reading session is not offered");
   b.K.focus.endEarly({ confirmed: true });
+  /* signed out here, and not this device's own: it may be running elsewhere */
+  b.K.cloudsync._config({ session: null });
+  eq([await b.take(), b.K.focus.state(), !!b.H.waiting()], [false, "idle", true], "another device's is refused signed out");
   const solo = await device(null); await run(solo, 5);
   eq([solo.H.offered(), solo.q("focus.move").length], [false, 0], "signed out it is not offered");
 });
