@@ -54,8 +54,9 @@
         period: "day" | "week" | "season" | "tod", conds: {exam, weekend, streak: id}}.
      The picture of the moment is a PURE READ of the date and the state
      (Shuffle picks once per app open), so two devices agree. "own" is an
-     uploaded picture, kept per device in the media kv (`art.own.<slot>`)
-     and allowed only by its unlock (`upload-<area>` or `upload-all`). */
+     uploaded picture, drawn from the media kv (`art.own.<slot>`) and synced
+     by KOS.visualPicks (invariant 30a); a new upload needs its unlock
+     (`upload-<area>` or `upload-all`), a picture already set is shown. */
   var SLOTS = {
     home:   { name: "Home's hero",  area: "upload-home",   aspect: 21 / 9 },
     focus:  { name: "Focus scene",  area: "upload-focus",  aspect: 16 / 9 },
@@ -82,20 +83,33 @@
   function cfg(slot) { return cfgAll()[slot] || null; }
   function setCfg(slot, c) { cfgAll()[slot] = c; KOS.store.save(); }
   var own = {}, shuffleSeed = Math.floor(Math.random() * 1e6);
+  /* cb(true when a picture is not the one held before) */
   function loadOwn(cb) {
     /* only slots set to "own" read the store, so a boot with none opens nothing */
     var all = cfgAll();
-    var keys = Object.keys(SLOTS).filter(function (k) { return all[k] && all[k].mode === "own"; }), left = keys.length;
-    if (!left) { cb && cb(); return; }
-    if (!KOS.mediadb || !KOS.mediadb.getKV) { cb && cb(); return; }
+    var keys = Object.keys(SLOTS).filter(function (k) { return all[k] && all[k].mode === "own"; }), left = keys.length, moved = false;
+    if (!left || !KOS.mediadb || !KOS.mediadb.getKV) { cb && cb(false); return; }
     keys.forEach(function (k) {
-      KOS.mediadb.getKV("art.own." + k, function (err, v) { if (!err && v && v.src) own[k] = v; if (!--left && cb) cb(); });
+      KOS.mediadb.getKV("art.own." + k, function (err, v) {
+        if (!err) {
+          var was = own[k];
+          if (v && (v.src || v.kept)) own[k] = v; else delete own[k];
+          if (JSON.stringify([was && was.src, was && was.crop]) !== JSON.stringify([v && v.src, v && v.crop])) moved = true;
+        }
+        if (!--left && cb) cb(moved);
+      });
     });
   }
-  function ownOf(slot) { return own[slot] || null; }
+  function ownOf(slot) { return own[slot] && own[slot].src ? own[slot] : null; }
+  /* another device's choice replaced a picture set here; it can come back */
+  function keptOwn(slot) { return !!(own[slot] && own[slot].kept); }
   function setOwn(slot, v, cb) {
-    if (v) own[slot] = v; else delete own[slot];
-    KOS.mediadb.setKV("art.own." + slot, v || null, function () { cb && cb(); });
+    KOS.visualPicks.set("art.own." + slot, v || null, function () {
+      KOS.mediadb.getKV("art.own." + slot, function (err, now) {
+        if (err ? v : now) own[slot] = now || v; else delete own[slot];
+        cb && cb();
+      });
+    });
   }
   function canUpload(slot) {
     var G = KOS.governor, area = SLOTS[slot] ? SLOTS[slot].area : "upload-" + slot;
@@ -138,7 +152,7 @@
   function rotated(slot, now) {
     var c = cfg(slot);
     if (!c) return undefined;
-    if (c.mode === "own") return ownOf(slot) && canUpload(slot) ? { own: ownOf(slot) } : undefined;
+    if (c.mode === "own") return ownOf(slot) ? { own: ownOf(slot) } : undefined;
     var list = pool(slot);
     if (!list.length) return undefined;
     var ids = list.map(function (x) { return x.id; });
@@ -167,7 +181,7 @@
     now = now || new Date();
     var c = cfg(slot) || {}, r = rotated(slot, now), list = pool(slot);
     var name = r && r.own ? "your own picture" : ((list.filter(function (x) { return x.id === (r || pick(slot, now)); })[0] || {}).name || "the default");
-    if (c.mode === "own") return r ? "Now: your own picture." : "Now: the default; your own picture needs its unlock.";
+    if (c.mode === "own") return r ? "Now: your own picture." : canUpload(slot) ? "Now: the default, until you add a picture." : "Now: the default; your own picture needs its unlock.";
     if (c.mode === "one") return "Now: " + name + ", always.";
     if (c.mode === "shuffle") return "Now: " + name + ", picked when the app opened.";
     if (c.by === "condition") {
@@ -245,5 +259,5 @@
 
   KOS.art = { on: on, apply: apply, set: set, prefs: ui, season: season, pick: pick, src: src, layer: layer, spot: spot, saveData: saveData,
     SLOTS: SLOTS, pool: pool, cfg: cfg, setCfg: setCfg, rotated: rotated, explain: explain, conditions: conditions,
-    loadOwn: loadOwn, ownOf: ownOf, setOwn: setOwn, canUpload: canUpload };
+    loadOwn: loadOwn, ownOf: ownOf, keptOwn: keptOwn, setOwn: setOwn, canUpload: canUpload };
 })();

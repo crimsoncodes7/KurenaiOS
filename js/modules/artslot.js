@@ -90,9 +90,12 @@
                 fileOptions: { maxWidth: 1920, maxHeight: 1200, maxBytes: 620 * 1024, quality: 0.82 },
                 onSave: function (r) { A.setOwn(slot, { src: r.source, crop: r.crop }, function () { if (peekOwn) { peekOwn = false; A.setCfg(slot, Object.assign({}, stored, { mode: "own" })); } paint(); KOS.rerender && KOS.rerender(); }); } });
             } }),
-            mine ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Remove", onclick: function () { A.setOwn(slot, null, function () { paint(); KOS.rerender && KOS.rerender(); }); } }) : null
+            mine ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Remove", onclick: function () { A.setOwn(slot, null, function () { paint(); KOS.rerender && KOS.rerender(); }); } }) : null,
+            A.keptOwn(slot) ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "art.kept", text: "Use this device's earlier picture", title: "A choice on another device replaced it", onclick: function () {
+              KOS.visualPicks.useKept("art.own." + slot, function () { A.loadOwn(function () { paint(); KOS.rerender && KOS.rerender(); }); });
+            } }) : null
           ].filter(Boolean)));
-          body.appendChild(el("p", { class: "k-muted k-art-small", text: "Kept on this device, like every hero picture." }));
+          body.appendChild(el("p", { class: "k-muted k-art-small", text: "Signed in, it shows on your other devices too." }));
         }
       }
       body.appendChild(el("p", { class: "k-art-now", "data-ui": "art.now" }, [el("span", { "aria-hidden": "true", text: "◐ " }), A.explain(slot)]));

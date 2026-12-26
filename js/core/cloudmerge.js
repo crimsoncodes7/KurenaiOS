@@ -157,6 +157,15 @@
     win = clone(win); win.heldAt = Math.min(l.heldAt || Infinity, r.heldAt || Infinity);
     return win;
   }
+  /* a picture you chose (state.visuals["hero.anime"], KOS.visualPicks, invariant 30a): the file, the
+     crop and the title belong together, so the later choice wins whole; a tie falls the same way on
+     every device. A removal is a record too (`off`), so it is never undone by an older pick. */
+  var VISUAL_PATH = /^visuals\..+$/;
+  function visualMerge(l, r) {
+    function text(v) { return JSON.stringify(Object.keys(v).sort().map(function (k) { return [k, v[k]]; })); }
+    var d = stamp(r) - stamp(l);
+    return d > 0 || (!d && text(r) > text(l)) ? r : l;
+  }
   /* an earned badge (state.achievements.earned[id], roadmap 5.16) and a month
      of the ledger's rollup (state.achievements.months[m]) only ever go UP
      (invariant 162): merged field by field, numbers by the larger — times
@@ -576,6 +585,7 @@
       ctx.stats.conflicts++;
       return String(r.last || "") > String(l.last || "") ? r : l;
     }
+    if (typeof path === "string" && VISUAL_PATH.test(path) && isPlain(l) && isPlain(r)) { ctx.stats.conflicts++; return visualMerge(l, r); }
     if (typeof path === "string" && isPlain(l) && isPlain(r) && MIND_SYNTH.test(path)) return synthMerge(l, r);
     if (typeof path === "string" && isPlain(l) && isPlain(r) && (MIND_WORDS.test(path) || MIND_ANSWER.test(path))) {
       ctx.stats.conflicts++;

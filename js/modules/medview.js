@@ -1460,7 +1460,8 @@
      One user-selectable spotlight PER MODULE, carried by a genuine banner
      image — AniList's bannerImage where synced, a user-uploaded wide image
      otherwise. Selection + upload live in the media kv store
-     ("hero.<module>"), NOT on the entry (invariant 30).
+     ("hero.<module>"), NOT on the entry (invariant 30), and follow you to
+     your other devices (KOS.visualPicks, invariant 30a).
      Network discipline: the ONLY fetch is the read-only AniList banner
      lookup, and only for syncSource:"anilist" entries missing one. Games
      and VN entries never trigger network from here (invariants #12/#20). */
@@ -1589,7 +1590,7 @@
 
         function pickSpotlight() {
           heroPicker(modId, mod.kanji, function (picked) {
-            KOS.mediadb.setKV(heroKey(modId), { entryId: picked.id, banner: null, crop: null }, function () {
+            KOS.visualPicks.set(heroKey(modId), { entryId: picked.id, banner: null, crop: null }, function () {
               /* synced AniList entries that predate the banner field:
                  one read-only lookup, saved into extra so it sticks */
               if (picked.syncSource === "anilist" && picked.externalIds && picked.externalIds.anilistId
@@ -1617,14 +1618,14 @@
             fileOptions: { maxWidth: 1800, maxHeight: 1200, maxBytes: 520 * 1024, quality: 0.82 },
             removeLabel: remoteBanner ? "Use automatic banner" : "Use the cover art",
             onRemove: function () {
-              KOS.mediadb.setKV(heroKey(modId), { entryId: e.id, banner: null, crop: null }, function () {
+              KOS.visualPicks.set(heroKey(modId), { entryId: e.id, banner: null, crop: null }, function () {
                 KOS.ui.toast(remoteBanner ? "Using the title banner." : "Using the cover art.");
                 rerender && rerender();
               });
             },
             onSave: function (result) {
               var custom = remoteBanner && result.source === remoteBanner ? null : result.source;
-              KOS.mediadb.setKV(heroKey(modId), { entryId: e.id, banner: custom, crop: result.crop }, function () {
+              KOS.visualPicks.set(heroKey(modId), { entryId: e.id, banner: custom, crop: result.crop }, function () {
                 KOS.ui.toast("Banner position saved.");
                 rerender && rerender();
               });
@@ -1652,7 +1653,8 @@
             { label: "Choose a different title…", glyph: "☆", onSelect: function () { if (menu && document.body.contains(menu)) menu.focus({ preventScroll: true }); pickSpotlight(); } },
             { label: banner ? "Reposition the banner…" : "Add a banner image…", glyph: "✎",
               hint: banner ? null : "Without one, the cover art is used", onSelect: function () { if (menu && document.body.contains(menu)) menu.focus({ preventScroll: true }); editBanner(); } }
-          ] }), "vault.hero-menu");
+          ].concat(pref.kept ? [{ label: "Use this device's earlier picture", glyph: "↺", hint: "A choice on another device replaced it",
+            onSelect: function () { KOS.visualPicks.useKept(heroKey(modId), function () { rerender && rerender(); }); } }] : []) }), "vault.hero-menu");
         menu.setAttribute("aria-label", "Spotlight");
         var body = el("div", { class: "k-vhero-body" }, [
           el("p", { class: "k-kicker k-vhero-kicker" }, [

@@ -129,6 +129,8 @@
       });
     });
     local[entry.syncId] = entry.id;
+    /* a vault hero names its title the same way (invariant 30a) */
+    if (KOS.visualPicks) KOS.visualPicks.repoint(from.syncId, entry.syncId);
     if (n) KOS.store.save();
     return n;
   }

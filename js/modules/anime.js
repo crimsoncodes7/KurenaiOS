@@ -461,7 +461,8 @@
      palette follows the SELECTED season via the s-* CSS classes, and the
      hero carries that season's scenery: the shipped art
      (SEASON_META.art) or a picture of your own, kept in the media kv
-     store as "hero.season.<SEASON>" (invariant 30's home for hero art). */
+     store as "hero.season.<SEASON>" and on your other devices
+     (KOS.visualPicks, invariant 30a). */
   var SEASON_ORDER = ["WINTER", "SPRING", "SUMMER", "FALL"];
   /* Graphite (frame 11j): the seasonal hero lives here only — the season
      title on its scenery, stepped with ‹ ›; the season's titles below as
@@ -525,12 +526,13 @@
     var heroNode = el("section", { class: "k-season-hero", "data-ui": "anime.season-hero", "aria-label": "Season" });
     /* the art menu: your own picture (upload or URL, positioned with the
        shared cropper — invariant 26c) or back to the shipped scenery */
-    var artMenu = null;
-    artMenu = KOS.ui.menu({ label: "Art", className: "k-btn--sm k-season-btn", hint: "Change this season's picture",
+    var artMenu = null, artOpts;
+    artMenu = KOS.ui.menu(artOpts = { label: "Art", className: "k-btn--sm k-season-btn", hint: "Change this season's picture",
       items: [
         { label: "Choose a picture…", glyph: "✎", hint: "Upload or paste a URL, then position it", onSelect: function () { if (artMenu && document.body.contains(artMenu)) artMenu.focus({ preventScroll: true }); editArt(); } },
         { label: "Use the shipped scenery", glyph: "↺", onSelect: function () { setCustomArt(null); } }
       ] });
+    var artItems = artOpts.items;
     var todayBtn = el("button", { type: "button", class: "k-btn k-btn--sm k-season-btn", text: "◎ Today", title: "Back to the current season", onclick: function () {
       sel = { season: currentSeason().season, year: currentSeason().year };
       applySelection();
@@ -550,11 +552,12 @@
     heroNode.appendChild(el("div", { class: "k-season-tools" }, [heroCredit, artMenu]));
     wrap.appendChild(heroNode);
 
-    var customArt = {};   // SEASON → { source, crop } | null, read from kv on first use
+    var customArt = {}, keptArt = {};   // SEASON → { source, crop } | null, read from kv on first use
     function artKey(season) { return "hero.season." + season; }
     function loadCustomArt(season, cb) {
       if (customArt[season] !== undefined) { cb(customArt[season]); return; }
       KOS.mediadb.getKV(artKey(season), function (err, v) {
+        keptArt[season] = !!(!err && v && v.kept);
         customArt[season] = (!err && v && v.source) ? { source: v.source, crop: KOS.imageCrop.normalise(v.crop) } : null;
         cb(customArt[season]);
       });
@@ -562,8 +565,11 @@
     function setCustomArt(v) {
       customArt[sel.season] = v;
       var done = function () { heroArt.removeAttribute("data-season"); paintArt(); };
-      if (v) KOS.mediadb.setKV(artKey(sel.season), v, done);
-      else KOS.mediadb.delKV(artKey(sel.season), done);
+      KOS.visualPicks.set(artKey(sel.season), v, done);
+    }
+    function useKeptArt() {
+      var season = sel.season;
+      KOS.visualPicks.useKept(artKey(season), function () { delete customArt[season]; heroArt.removeAttribute("data-season"); paintArt(); });
     }
     function editArt() {
       var meta = SEASON_META[sel.season];
@@ -587,6 +593,8 @@
       if (heroArt.getAttribute("data-season") === sel.season) return;
       heroArt.setAttribute("data-season", sel.season);
       loadCustomArt(sel.season, function (custom) {
+        artOpts.items = keptArt[sel.season] ? artItems.concat([{ label: "Use this device's earlier picture", glyph: "↺",
+          hint: "A choice on another device replaced it", onSelect: useKeptArt }]) : artItems;
         if (custom) {
           heroArt.removeAttribute("srcset");
           heroArt.style.removeProperty("--art-pos");

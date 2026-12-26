@@ -307,7 +307,7 @@
     "mind.cards", "mind.lessons", "mind.explains", "mind.positions", "mind.parked", "mind.checkpoints",
     "mind.tensions", "mind.bq", "mind.paths", "mind.climb",
     "achievements.earned", "media.shrine.order", "media.shrine.notes",
-    "exams.prefs", "artSlots", "todo.autoChecked", "oop.links", "folders"
+    "exams.prefs", "artSlots", "visuals", "todo.autoChecked", "oop.links", "folders"
   ];
   /* SETTINGS a fresh device already holds at their shipped value: one
      counts as the user's once it differs (the IT Year 1 grade, the card
@@ -1645,6 +1645,9 @@
         setStatus("synced");
         var movedKeys = Object.keys(storesMoved);
         storesMoved = {};
+        /* your picture picks (invariant 30a): after the first good cycle, and
+           whenever a document, a title or a file arrived */
+        if (KOS.visualPicks && (firstGood || appliedThisCycle || movedKeys.length)) setTimeout(function () { KOS.visualPicks.run(); }, 0);
         if (movedKeys.length && KOS.changes) { try { KOS.changes.note(movedKeys, { source: "device" }); } catch (eN) { /* a redraw is not data */ } }
         if (summary && (summary.applied || summary.deleted)) {
           toast("Cloud sync: " + (summary.applied ? summary.applied + " item" + (summary.applied === 1 ? "" : "s") + " updated from your other device" : "") +
@@ -1927,8 +1930,8 @@
   function autoUpload() {
     if (autoBusy || running || !uid() || !online() || !KOS.attach || !KOS.attach.available()) return;
     var ui = KOS.store.state.ui || {};
-    /* off on this device: only your profile picture and banner still go up
-       (KOS.profilePics) — the state carried them to every device before
+    /* off on this device: only your profile picture, banner and picture
+       picks still go up (KOS.profilePics, KOS.visualPicks) — the state carried them to every device before
        they moved into the file store, so turning automatic upload off must
        not keep them from your other devices */
     var profileOnly = ui.filesAutoUpload === false;

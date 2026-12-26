@@ -39,6 +39,14 @@
    of two uploads made at once on two devices); the sync engine runs it
    after a good cycle.
 
+   THE SAME MACHINERY KEEPS YOUR OTHER PICTURES (KOS.visualPicks: the vault
+   heroes, the season scenery, the art slots). Their records are the same
+   class, `origin` "profile:visual:<key>", so every list that leaves a
+   profile record out leaves them out too, on an older version as well.
+   writeVerified, contentId, read, bytes and release take any such name, and
+   hold(fn) adds the file ids another owner's state references: release and
+   sweep never remove one of them.
+
    THE MOVE of pictures already in state is the repair
    "profile-pictures-to-files" (automatic, KOS.repairs, invariant 1a): a
    dry run from the data, a verified checkpoint, the file written and read
@@ -67,6 +75,13 @@
 
   function G() { return (KOS.store && KOS.store.state && KOS.store.state.governor) || {}; }
   function isData(v) { return typeof v === "string" && /^data:/.test(v); }
+  /* which: "avatar", "banner", or "visual:<key>" */
+  function originOf(which) { return ORIGIN[which] || "profile:" + which; }
+  function prefix(which) { return "profile-" + which.replace(/[^\w-]+/g, "-") + "-"; }
+  /* every file id a state references: the two here and what hold() adds */
+  var holders = [function () { return [ref("avatar"), ref("banner")]; }];
+  function hold(fn) { holders.push(fn); }
+  function held(fid) { return holders.some(function (fn) { return fn().indexOf(fid) !== -1; }); }
   function isProfile(origin) { return typeof origin === "string" && /^profile:/.test(origin); }
   function inline(which, g) {
     g = g || G();
@@ -192,7 +207,7 @@
   function contentId(which, dataUrl) {
     var d = decode(dataUrl), subtle = window.crypto && window.crypto.subtle;
     if (!d || !d.bytes.length) return Promise.reject(new Error("The " + which + " picture could not be decoded."));
-    function named(hex) { return "profile-" + which + "-" + String(hex).slice(0, 32); }
+    function named(hex) { return prefix(which) + String(hex).slice(0, 32); }
     if (subtle) return Promise.resolve(subtle.digest("SHA-256", d.bytes)).then(function (buf) {
       var b = new Uint8Array(buf), hex = "";
       for (var i = 0; i < b.length; i++) hex += (b[i] < 16 ? "0" : "") + b[i].toString(16);
@@ -243,8 +258,8 @@
             if (e2 || !rec) { rej(e2 || new Error("The new record could not be read.")); return; }
             res({ fileId: rec.fileId, created: true, id: rec.id });
           });
-        }, { origin: ORIGIN[which], kind: "photo", fresh: true, fileId: fid || undefined,
-             name: NAME[which] + "." + ext(d.mime) });
+        }, { origin: originOf(which), kind: "photo", fresh: true, fileId: fid || undefined,
+             name: (NAME[which] || "Your picture") + "." + ext(d.mime) });
       }).then(function (made) {
         return getRec(made.fileId).then(function (back) {
           return sameBytes(back && back.blob, d.bytes).then(function (same) {
@@ -256,7 +271,8 @@
         });
       });
     }).then(function (out) {
-      /* this device shows it at once */
+      /* this device shows it at once (a visual pick is shown from its own cache) */
+      if (!ORIGIN[which]) return out;
       return getRec(out.fileId).then(function (rec) {
         var url = rec && rec.blob ? objectUrl(rec.blob) : null;
         if (url) cache[out.fileId] = { url: url };
@@ -272,7 +288,7 @@
   }
   /* a record nothing references any more (a replaced or removed picture) */
   function release(fid) {
-    if (!fid || ref("avatar") === fid || ref("banner") === fid) return Promise.resolve(false);
+    if (!fid || held(fid)) return Promise.resolve(false);
     var c = cache[fid];
     if (c && c.url) { try { window.URL.revokeObjectURL(c.url); } catch (e) { /* fine */ } }
     delete cache[fid];
@@ -299,7 +315,7 @@
     }).then(function (items) {
       var now = Date.now();
       return items.filter(function (m) {
-        return isProfile(m.origin) && m.fileId && m.fileId !== ref("avatar") && m.fileId !== ref("banner") &&
+        return isProfile(m.origin) && m.fileId && !held(m.fileId) &&
           m.added && now - m.added > GRACE;
       }).reduce(function (p, m) {
         return p.then(function (n) { return release(m.fileId).then(function (r) { return n + (r ? 1 : 0); }, function () { return n; }); });
@@ -400,6 +416,7 @@
     src: src, has: has, load: load, ref: ref, inline: inline,
     write: write, release: release, sweep: sweep, available: available, isProfile: isProfile,
     REPAIR: REPAIR, plan: plan,
+    hold: hold, prefix: prefix, contentId: contentId, writeVerified: writeVerified, record: getRec, read: readBlob,
     _decode: decode, _cache: cache, _contentId: contentId
   };
 })();

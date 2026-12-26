@@ -1531,6 +1531,22 @@
       rq.onerror = function () { cb && cb(rq.error); };
     });
   }
+  /* read and write in ONE transaction: fn(value | null) returns the new
+     value, or undefined to leave it. cb(err, value now, written) */
+  function updateKV(key, fn, cb) {
+    tx(KV, "readwrite", function (err, os) {
+      if (err) { cb && cb(err); return; }
+      var rq = os.get(key);
+      rq.onerror = function () { cb && cb(rq.error); };
+      rq.onsuccess = function () {
+        var old = rq.result ? rq.result.value : null, next = fn(old);
+        if (next === undefined) { cb && cb(null, old, false); return; }
+        var w = os.put({ key: key, value: next });
+        w.onsuccess = function () { cb && cb(null, next, true); };
+        w.onerror = function () { cb && cb(w.error); };
+      };
+    });
+  }
   function delKV(key, cb) {
     tx(KV, "readwrite", function (err, os) {
       if (err) { cb && cb(err); return; }
@@ -1598,6 +1614,7 @@
     tokenKeys: TOKEN_KV_KEYS,
     getKV: getKV,
     setKV: setKV,
+    updateKV: updateKV,
     delKV: delKV
   };
 })();
