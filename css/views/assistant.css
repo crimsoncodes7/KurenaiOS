@@ -116,7 +116,6 @@ transition: opacity .16s ease, scale .35s cubic-bezier(.3,.9,.3,1);
 .k-asst-ring { display: none; }
 .k-asst-mascot[data-live-renderer] .k-asst-live2d-host { display: none; }
 .k-asst-mascot[data-live-renderer] .k-asst-mascot-img { opacity: 1; }
-.k-asst-thread { scroll-behavior: auto; }
 }
 
 /* ---------- shared vocabulary ---------- */
@@ -211,9 +210,9 @@ transition: opacity .16s ease, scale .35s cubic-bezier(.3,.9,.3,1);
 .k-asst-toolbar-end { margin-inline-start: auto; display: flex; align-items: center; gap: var(--sp-6); }
 .k-asst-chat { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column; }
 .k-asst-compose { position: relative; }
-.k-asst-newpill { position: absolute; inset-inline-start: 50%; inset-block-end: calc(100% + var(--sp-8)); transform: translateX(-50%); z-index: 2; box-shadow: var(--elev-2); }
+.k-asst-newpill { background: var(--s2); position: absolute; inset-inline-start: 50%; inset-block-end: calc(100% + var(--sp-8)); transform: translateX(-50%); z-index: 2; box-shadow: var(--elev-2); }
 .k-asst-newpill[hidden] { display: none; }
-.k-asst-thread { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--sp-18); padding: var(--sp-22) var(--sp-28); overflow-y: auto; scroll-behavior: smooth; }
+.k-asst-thread { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--sp-18); padding: var(--sp-22) var(--sp-28); overflow-y: auto; }
 .k-asst-compose { padding: var(--sp-14) var(--sp-26) var(--sp-20); }
 .k-asst-composer { display: flex; align-items: flex-end; gap: var(--sp-10); padding: var(--sp-12) var(--sp-14) var(--sp-12) var(--sp-18); border-radius: var(--r-24); background: var(--s1); }
 .k-asst-composer:focus-within { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
@@ -573,6 +572,8 @@ animation: asstDrawerIn var(--dur-drawer) var(--ease);
 .k-asst-tab:not([aria-selected="true"]) .k-asst-tab-tile { display: none; }
 .k-asst-routes-head { display: none; }
 .k-asst-route { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+/* Automatic leaves nothing to choose: its two empty fields go */
+.k-asst-route .k-input:disabled { display: none; }
 .k-asst-audit { grid-template-columns: var(--asst-audit-when) minmax(0, 1fr) var(--asst-audit-out); }
 .k-asst-audit-phase { display: none; }
 }

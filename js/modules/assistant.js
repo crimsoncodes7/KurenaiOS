@@ -666,7 +666,12 @@
   }
   function replyBody(r) {
     var rich = assistantRichText(r.visibleText == null ? r.text : r.visibleText);
-    if (r.streaming) rich.appendChild(el("span", { class: "k-asst-caret", "data-ui": "asst.stream-caret", "aria-hidden": "true" }));
+    if (r.streaming) {
+      /* at the end of the words, not on a line of its own */
+      var end = rich.lastElementChild;
+      if (end && /^[UO]L$/.test(end.tagName)) end = end.lastElementChild || end;
+      (end && /^(P|LI|H[1-6]|BLOCKQUOTE)$/.test(end.tagName) ? end : rich).appendChild(el("span", { class: "k-asst-caret", "data-ui": "asst.stream-caret", "aria-hidden": "true" }));
+    }
     rich.classList.add("k-asst-msg-body");
     var by = r.streaming || !KOS.assistant._k.byLine ? null : KOS.assistant._k.byLine(r.by);
     if (by) rich.appendChild(by);
@@ -1632,6 +1637,8 @@
       var force = first || users > seen.users || (pend && pend !== seen.pending);
       var grew = S.thread.length > seen.n || (pend && pend !== seen.pending);
       seen = { n: S.thread.length, users: users, pending: pend };
+      /* Stop beside the box can make it taller, so it settles first */
+      composer._refresh();
       if (force || wasAtEnd) {
         toEnd();
         /* once it is on screen and laid out */
@@ -1641,7 +1648,6 @@
         if (grew) newPill.hidden = false;
       }
       KOS.ui.state(wrap, "is-empty", !S.thread.length && !S.pending);
-      composer._refresh();
     }
     var wrap = el("div", { class: "k-asst-chat", "data-ui": "asst.thread-wrap" }, [scroller, el("div", { class: "k-asst-compose" }, [newPill, composer])]);
     subscribe(wrap, render);
