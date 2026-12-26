@@ -1374,7 +1374,7 @@
       /* the offset rule lives in Help & Guide, not in a paragraph the page
          has to carry every time it is opened */
       sub: "School, my own curriculum and IT F201 on one timeline.",
-      actions: [subjSeg, tab === "braid" ? null : KOS.askOutBtn("week", null), viewTabs].filter(Boolean)
+      actions: [subjSeg, viewTabs].filter(Boolean)
     }));
 
     if (!weeks.length) {
@@ -1792,6 +1792,8 @@
       });
       /* the week's actions sit on the right under the ticks and the
          behind chip (review B, second pass), not beside the title */
+      var askWeek = KOS.askOutBtn("week", null, "k-btn--sm");
+      askWeek.setAttribute("data-phone-more", "");
       var weekActs = el("div", { class: "k-pace-hero-acts", "data-ui": "pace.week-actions" }, [
           el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "pace.add", "data-phone-more": "", "aria-label": "Add a row to " + selected.label, text: "+ Add row",
             onclick: function () { entryDialog(null, { wb: selected.wb, subject: "compsci", source: "personal" }, redraw); } }),
@@ -1807,6 +1809,7 @@
             onclick: function () { timetableDialog(redraw); } }),
           el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "pace.shift", "data-phone-more": "", text: "Shift plan…",
             onclick: function () { shiftDialog(selected, redraw); } }),
+          askWeek,
           hiddenN ? el("button", { type: "button", class: "k-btn k-btn--sm" + (showHidden ? " k-btn--primary" : " k-btn--quiet"),
             "data-ui": "pace.show-hidden", "aria-pressed": String(showHidden),
             text: showHidden ? "Hide hidden (" + hiddenN + ")" : "Hidden (" + hiddenN + ")",

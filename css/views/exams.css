@@ -1334,6 +1334,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-paper > :last-child { grid-column: 2 / -1; }
 }
 @media (max-width: 860px) {
+/* the plan's line drops under its title, so its actions stay in one row */
+.k-xs-shead:has(.k-xs-hours) > .k-ex-muted { order: 1; flex-basis: 100%; }
 .k-xs-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-12) var(--sp-16); }
 .k-xs-headr { display: contents; }
 .k-xs-headr > .k-xs-days { grid-column: 2; grid-row: 1; align-self: end; }

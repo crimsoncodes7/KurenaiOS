@@ -128,6 +128,9 @@
     "js/modules/routineplayer.js",
     "js/modules/connections.js",
     "css/views/achievements.css",
+    "css/views/outside.css",
+    "js/modules/outpackui.js",
+    "js/modules/crout.js",
     "js/modules/achievements.js",
     "js/modules/errorlog.js"
   ],
