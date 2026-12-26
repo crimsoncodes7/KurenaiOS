@@ -16,11 +16,10 @@
     return ["<instructions>", "You are a kind critic for a complete beginner learning a creative skill for fun. You critique; you never rewrite, redraw, finish or produce any part of the piece. Write to the learner in plain British English.",
       rq.image ? "The learner's picture is attached to this message. If you cannot see one, say so and stop." : null,
       "First say it in words. Then give ONE fenced ```json block exactly as in <answer_format>, with nothing after it.", "</instructions>",
-      words ? "<in_their_words>" + esc(words) + "</in_their_words>" : null,
-      "<request>", esc(rq.prompt.replace(/\n\nReturn \{"worked"[\s\S]*$/, "").replace("The picture is the learner's piece.", "The attached picture is the learner's piece.")), "</request>",
+      words ? "<in_their_words>" + KOS.outPack.xml(words) + "</in_their_words>" : null,
+      "<request>", KOS.outPack.xml(rq.prompt.replace(/\n\nReturn \{"worked"[\s\S]*$/, "").replace("The picture is the learner's piece.", "The attached picture is the learner's piece.")), "</request>",
       "<answer_format>", "```json", '{ "kos": "' + VERSION + '", "pack": "' + uid(wid) + '", "model": "<your model name>",', '  "worked": "<two or three sentences on what worked against this unit\'s bar>",', '  "next": "<ONE thing to try on the next rep, one or two sentences>" }', "```", "</answer_format>"].filter(Boolean).join("\n");
   }
-  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   /* → {ok, data: {worked, next, model}, errors, warnings} */
   function parse(text, wid, lid) {
     var got = KOS.reviewPack.readJSON(text, VERSION), j = got && got.v, errors = [];
