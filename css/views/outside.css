@@ -48,6 +48,7 @@ label.k-out-change { cursor: pointer; }
 @media (max-width: 700px) {
 .k-out-step { grid-template-columns: minmax(0, 1fr); }
 .k-out-n { display: none; }
+.k-out-step, .k-out-advice li, .k-out-run { background: var(--s2); }
 .k-out-change { grid-template-columns: var(--box) minmax(0, 1fr); }
 .k-out-change .k-chip { grid-column: 2; justify-self: start; }
 }

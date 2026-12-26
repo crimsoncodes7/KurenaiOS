@@ -236,6 +236,16 @@ step("G · the dialog, from the copy to the undo", async () => {
   eq(qa("out.run", d).length, 1, "it is under Earlier"); q("out.run-forget", d).click(); eq(O.runs().length, 0, "and can be forgotten");
   q("ui.dialog-close", d).click(); await wait();
 });
+step("G · a clash starts unticked, and Undo leaves no second Undo", async () => {
+  S.ui.outCopies = {};
+  let d = await openPack("goal", ids.goal, { start: "copy" }); q("out.preview-toggle", d).click();
+  const uid = q("out.preview", d).textContent.match(/"pack": "(\w+)"/)[1]; q("out.next", d).click();
+  type(q("out.paste", d), say({ uid }, [{ do: "event.add", title: "Over dinner", date: plus(2), time: "16:30", minutes: 30 }, { do: "reminder.add", title: "Clear one" }]));
+  eq(qa("out.pick", d).map((x) => x.checked), [false, true], "only the clear one is ticked");
+  q("out.apply", d).click(); await wait(); q("out.undo", d).click();
+  assert(!q("out.undo", d) && !q("out.result", d) && /1 change taken back/.test(q("out.undone", d).textContent), "says only that");
+  q("out.done", d).click(); await wait(); O.runs().forEach((r) => O.removeRun(r.id));
+});
 step("G · a refused clipboard shows the text", async () => {
   Object.defineProperty(W.navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("no")) } });
   D.execCommand = () => false;

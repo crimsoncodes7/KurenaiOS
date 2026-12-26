@@ -143,7 +143,7 @@
       reply = ""; body.textContent = ""; tabsHost.textContent = "";
       res.nodes.forEach(function (n) { body.appendChild(n); });
       var done = btn("Done", "k-btn--primary", function () { overlay.close(); }, "out.done");
-      setFoot([res.undo ? btn("Undo all", "", function (ev) { var line = res.undo(); ev.currentTarget.disabled = true; body.insertBefore(el("p", { class: "k-out-note", role: "status", "data-ui": "out.undone", text: line }), body.firstChild); }, "out.undo") : null, done]);
+      setFoot([res.undo ? btn("Undo all", "", function () { var u = res.undo(); body.textContent = ""; body.appendChild(el("h3", { class: "k-out-h", role: "status", "data-ui": "out.undone", text: u.line })); u.nodes.forEach(function (n) { body.appendChild(n); }); setFoot([done]); done.focus(); }, "out.undo") : null, done]);
       done.focus();
       KOS.a11y.announce(res.say || "Done.");
     }
@@ -176,6 +176,8 @@
         c.note ? el("span", { class: "k-out-flag", text: (ok ? "▲ " : "") + c.note }) : null, ok && c.why ? el("span", { class: "k-out-why", text: c.why }) : null].filter(Boolean)),
       el("span", { class: "k-chip", "data-tone": "muted", text: c.label })]);
   }
+  /* each change and what became of it */
+  function madeList(made) { return el("ul", { class: "k-out-made" }, made.map(function (m) { return el("li", {}, [el("span", { text: m.line }), muted(O.outcome(m))]); })); }
   function runNode(r) {
     var card = el("section", { class: "k-out-run", "data-ui": "out.run" });
     function paint() {
@@ -184,7 +186,7 @@
         O.canUndo(r.id) ? btn("Undo what's left", "k-btn--sm", function () { KOS.ui.toast(undoLine(O.undo(r.id))); paint(); }, "out.run-undo") : null,
         btn("Forget", "k-btn--sm", function () { O.removeRun(r.id); card.remove(); KOS.a11y.announce("Forgotten. What it added stays."); }, "out.run-forget")].filter(Boolean)));
       adviceNodes({ summary: r.summary, advice: r.advice || [] }).forEach(function (n) { card.appendChild(n); });
-      if (r.made.length) card.appendChild(el("ul", { class: "k-out-made" }, r.made.map(function (m) { return el("li", {}, [el("span", { text: m.line }), muted(O.outcome(m))]); })));
+      if (r.made.length) card.appendChild(madeList(r.made));
     }
     paint();
     return card;
@@ -207,7 +209,8 @@
           var r = O.parse(text, pack);
           if (!r.ok) return r;
           var d = r.data, picked = {}, nodes = adviceNodes(d), good = d.changes.filter(function (c) { return c.state === "ok"; }), rest = d.changes.filter(function (c) { return c.state !== "ok"; });
-          good.forEach(function (c) { picked[c.i] = true; });
+          /* one that lands on something else waits for you to tick it */
+          good.forEach(function (c) { picked[c.i] = !c.note; });
           var total = function () { return good.filter(function (c) { return picked[c.i]; }).length; };
           if (good.length) {
             var rows = el("div", { class: "k-out-changes" }, good.map(function (c) { return changeRow(c, picked, count); }));
@@ -217,7 +220,7 @@
                 rows.querySelectorAll("input").forEach(function (i) { i.checked = want; }); ev.currentTarget.textContent = want ? "Untick all" : "Tick all"; count();
               }, "out.pick-all") : null].filter(Boolean)), rows);
           } else if (!rest.length) nodes.push(el("p", { class: "k-out-p", text: "It suggests no changes." }));
-          if (rest.length) nodes.push(el("details", { class: "k-out-rest", open: good.length ? null : "" }, [el("summary", { text: rest.length + " it can't make" })].concat(rest.map(function (c) { return changeRow(c, picked, count); }))));
+          if (rest.length) nodes.push(el("details", { class: "k-out-rest", open: good.length ? null : "" }, [el("summary", { text: rest.length + " left out" })].concat(rest.map(function (c) { return changeRow(c, picked, count); }))));
           return { ok: true, warnings: r.warnings, nodes: nodes, count: total,
             label: function (n) { return n ? "Make " + KOS.ui.plural(n, "change") : "Keep the advice"; },
             commit: function (finish) {
@@ -227,7 +230,7 @@
               if (run.made.length) out.push(el("ul", { class: "k-out-made" }, run.made.map(function (m) { return el("li", {}, [el("span", { text: m.line }), muted(O.VERBS[m.do].label + (m.sub ? " · " + m.sub : ""))]); })));
               if (res.left.length) out.push(el("div", { class: "k-out-bad" }, [el("b", { text: "Not made" }), el("ul", {}, res.left.map(function (l) { return el("li", { text: l.line + ": " + l.note }); }))]));
               out.push(el("p", { class: "k-out-note", text: "It is kept under Earlier. Next time you ask about this, the copy says how these went." }));
-              finish({ nodes: out, say: run.made.length ? KOS.ui.plural(run.made.length, "change") + " made." : "Advice kept.", undo: run.made.length ? function () { return undoLine(O.undo(run.id)); } : null });
+              finish({ nodes: out, say: run.made.length ? KOS.ui.plural(run.made.length, "change") + " made." : "Advice kept.", undo: run.made.length ? function () { var u = O.undo(run.id); return { line: undoLine(u), nodes: [madeList(run.made)] }; } : null });
             } };
         },
         onDone: function () { if (opts.onDone) opts.onDone(changed); else if (changed && KOS.rerender) KOS.rerender(); } });
