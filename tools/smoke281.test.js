@@ -114,6 +114,49 @@ step("F · one deed is paid once", () => {
   [u, v].forEach((d, i) => { d.sessions.push({ id: 7, ts: T0 + i, date: DAY, type: "quiz", metrics: { undone: true }, award: pay }, { id: 8, ts: T0 + 50 + i, date: DAY, type: "correction", metrics: { reverses: 7 }, award: { xp: -5, gold: -2, hp: -1 } }); });
   both(e, u, v, [100, 1000, 80], "two Undos of two entries");
 });
+step("F2 · one deed answers for one other, and nothing else goes with it", () => {
+  const pull = { type: "media", metrics: { action: "sync-reward", module: "anime", entries: 1, units: 1, advances: 0, titles: ["X"] } }, p = { xp: 5, gold: 1 };
+  const b = doc(), [l, r] = sides(b); earn(l, p, clone(pull)); earn(l, p, clone(pull)); earn(r, { xp: 50, gold: 9 }); earn(r, p, clone(pull)); const focus = earn(r, { xp: 40, gold: 7 }, { type: "focus" });
+  both(b, l, r, [118, 1100, 80], "two pulls here, one there: two");
+  [M(b, l, r).doc, M(b, r, l).doc].forEach((d) => { eq(d.sessions.length, 4, "a quiz, a focus and two pulls"); assert(d.sessions.some((e) => e.id === focus), "the session beside them stays"); });
+});
+step("F3 · a routine's day is paid once, however each device got there", () => {
+  const day = (m) => ({ type: "todo", metrics: Object.assign({ routine: "h-1", rday: DAY }, m) }), least = { xp: 5, gold: 1, hp: 2 }, full = { xp: 14, gold: 1, hp: 3 }, top = { xp: 9, gold: 0, hp: 1 };
+  const b = doc(); let [l, r] = sides(b); earn(l, least, day({ min: true })); earn(r, full, day({ min: false })); both(b, l, r, [101, 1014, 83], "its minimum on one, in full on the other");
+  earn(l, top, day({ topUp: true })); both(b, l, r, [101, 1014, 83], "topped up on one, in full on the other");
+  const c = doc(); earn(c, least, day({ min: true })); [l, r] = sides(c); earn(l, top, day({ topUp: true })); earn(r, top, day({ topUp: true })); both(c, l, r, [101, 1014, 83], "topped up on both");
+});
+step("F4 · a streak's milestone is paid once", () => {
+  const b = doc(); let [l, r] = sides(b); const m = { xp: 10, gold: 17, ms: 7 };
+  const first = earn(l, clone(m)); earn(r, clone(m)); both(b, l, r, [127, 1020, 80], "10 and 10, and 7 once");
+  const out = M(b, l, r).doc; eq(out.sessions.map((e) => [e.id === first, e.award.gold, e.award.ms]), [[true, 17, 7], [false, 10, undefined]], "on the earlier entry");
+  both(b, r, out, [127, 1020, 80], "a push whose answer was lost"); eq([g3(M(b, l, out).doc), g3(M(r, r, out).doc)], [[127, 1020, 80], [127, 1020, 80]], "and the other device, before and after it hears");
+  [l, r] = sides(b); earn(l, clone(m)); earn(r, { xp: 10, gold: 13, ms: 3 }); both(b, l, r, [130, 1020, 80], "two milestones are two");
+  const c = doc(); earn(c, clone(m)); [l, r] = sides(c); earn(r, { xp: 10, gold: 10 }); both(c, l, r, [127, 1020, 80], "one already agreed is left alone");
+});
+step("F4b · the bonus survives every order of three devices, lost answers included", () => {
+  let s = 7; const rnd = (k) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % k; };
+  for (let t = 0; t < 4000; t++) {
+    const start = doc(); let cloud = clone(start), ver = 1; const dev = [0, 1, 2].map(() => ({ doc: clone(start), base: clone(start), ver: 1, paid: false })); let quizzes = 0, any = false;
+    const sync = (d, lost) => { if (d.ver !== ver) { d.doc = M(d.base, d.doc, cloud).doc; d.base = clone(cloud); d.ver = ver; } if (JSON.stringify(d.doc) !== JSON.stringify(cloud)) { cloud = clone(d.doc); ver++; if (!lost) { d.base = clone(d.doc); d.ver = ver; } } };
+    for (let i = 0; i < 9; i++) { const d = dev[rnd(3)], k = rnd(4); if (k < 2) { const ms = !d.doc.sessions.some((e) => e.award.ms) && !d.doc.governor.reached; quizzes++; any = true; earn(d.doc, ms ? { xp: 10, gold: 17, ms: 7 } : { xp: 10, gold: 10 }); d.doc.governor.reached = true; } else sync(d, k === 3); }
+    for (let i = 0; i < 9; i++) sync(dev[i % 3]);
+    dev.forEach((d) => eq([g3(d.doc), d.doc.sessions.filter((e) => e.award.ms).length], [[100 + 10 * quizzes + (any ? 7 : 0), 1000 + 10 * quizzes, 80], any ? 1 : 0], "history " + t));
+  }
+});
+step("F5 · a day already ticked is never ticked again", () => {
+  const b = doc(), [l, r] = sides(b); lose(l, "2026-09-22:day", 15); l.governor.lastTick = "2026-09-23"; lose(r, "2026-09-22:day", 15); lose(r, "2026-09-23:day", 15); r.governor.lastTick = "2026-09-24";
+  l.governor.lastBacklogDrain = "2026-09-22"; r.governor.lastBacklogDrain = "2026-09-24";
+  both(b, l, r, [100, 1000, 50], "30 HP"); [M(b, l, r).doc, M(b, r, l).doc].forEach((d) => eq([d.governor.lastTick, d.governor.lastBacklogDrain], ["2026-09-24", "2026-09-24"], "the later marker, either way"));
+});
+step("F6 · a number a fold gave back is a new entry's; an entry paid on both says what counted", () => {
+  const b = doc(); b.sessions.push({ id: 9, ts: T0 + 1, date: DAY, type: "quiz", metrics: {}, award: { xp: 1, gold: 0 } });
+  const l = clone(b), r = clone(b); l.sessions = []; r.sessions = [{ id: 9, ts: T0 + 900, date: DAY, type: "quiz", metrics: {}, award: { xp: 100, gold: 0 } }]; r.governor.xp += 100;
+  both(b, l, r, [100, 1100, 80], "its pay"); eq([M(b, l, r).doc.sessions.length, M(b, r, l).doc.sessions.length], [1, 1], "and the entry");
+  const c = doc(); earn(c, { xp: 40, gold: 1 }); const [p, q] = sides(c); p.sessions[0].award.xp = 60; p.governor.xp += 20; q.sessions[0].award.xp = 50; q.governor.xp += 10;
+  both(c, p, q, [101, 1060, 80], "the larger"); eq([M(c, p, q).doc.sessions[0].award.xp, M(c, q, p).doc.sessions[0].award.xp], [60, 60], "on the entry too");
+  eq(M(c, p, M(c, q, p).doc).doc.governor.xp, 1060, "and no more at the next sync");
+});
 step("G · random histories against a plain list", () => {
   let s = 20261226; const rnd = (k) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % k; };
   for (let t = 0; t < 3000; t++) {
@@ -173,6 +216,19 @@ step("H · whole devices: equal pay, a missed day, three of them", async () => {
   for (const d of [a, b, c, a, b]) await d.sync();
   eq([a.now()[2], b.now()[2], c.now()[2]], [1, 1, 1].map(() => before[2] - 30 + paid), "30 HP between them, and b's pay kept");
   const p = sv.pushes, same = a.now(); for (const d of [a, b, c]) await d.sync(); eq([sv.pushes, a.now()], [p, same], "a sync with no news moves and sends nothing");
+});
+step("H2 · a device left open overnight does not take a day twice; the 7-day bonus is one", async () => {
+  const from = apps.length, sv = { clock: Date.parse("2026-09-24T09:00:00Z"), state: null, pushes: 0 }, a = await device(sv), b = await device(sv), on = (d, day) => { d.K.srs.todayISO = () => day; };
+  a.K.reminders.add({ title: "Real data" }); a.g().hp = 90; a.g().lastTick = "2026-09-22"; a.K.store.save(); await settleAll(2);
+  for (const d of [a, b, a]) await d.sync();
+  for (const d of [a, b]) { d.g().hp = 90; d.g().lastTick = "2026-09-22"; d.g().hpLost = {}; d.K.store.save(); } await settleAll(2); for (const d of [a, b, a]) await d.sync();
+  const hp = a.g().hp; on(a, "2026-09-23"); a.K.governor.tick(); await settleAll(3); eq([a.g().hp, a.g().lastTick], [hp - 15, "2026-09-23"], "a ticks the 23rd offline");
+  b.K.governor.tick(); await settleAll(3); await b.sync(); eq(b.g().hp, hp - 30, "b ticks the 24th and syncs");
+  on(a, "2026-09-24"); await a.sync(); a.K.governor.tick(); await settleAll(3); await a.sync(); await b.sync(); eq([a.g().hp, b.g().hp], [hp - 30, hp - 30], "two missed days, 30 HP");
+  for (const d of [a, b]) { d.K.store.transact(() => { for (let i = 1; i <= 6; i++) d.K.store.state.sessions.push({ id: 1000 + i, ts: Date.parse("2026-09-24T09:00:00Z") - i * 864e5, date: d.K.srs.addDays("2026-09-24", -i), type: "quiz", subject: "compsci", metrics: {}, award: { xp: 1, gold: 1 } }); }); } await settleAll(3);
+  for (const d of [a, b, a]) await d.sync();
+  const gold = a.g().gold, quiz = (d) => { d.K.sessions.log({ type: "quiz", subject: "compsci", metrics: { score: 5, total: 5, kind: "standard" } }); return d.g().gold - gold; }, alone = quiz(a); eq(quiz(b), alone, "each was paid the bonus");
+  for (const d of [a, b, a]) await d.sync(); eq([a.g().gold - gold, b.g().gold - gold], [2 * alone - 7, 2 * alone - 7], "one bonus between them"); apps.splice(from);
 });
 step("I · the record of what was lost", async () => {
   const g = one.g(), K = one.K; g.hp = 20; g.hpLost = { "2026-01-01:day": 15, "2026-09-01:day": 15 }; g.lastTick = "2026-09-22"; K.governor.tick(); await settleAll(3);

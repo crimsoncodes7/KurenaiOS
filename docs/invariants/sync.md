@@ -166,7 +166,14 @@ Read this file before editing or testing anything in its domain.
     before either heard of it (a Focus session, an Undo, a repair; on the same
     day an assignment, a reminder, a routine's day, a Code task, a first
     lesson or checkpoint, one provider pull) keeps one entry, and the other
-    goes with its pay. A new thing that pays once is named in `deed`.
+    goes with its pay. Each entry answers for one other, so two pulls here and
+    one there are two. A routine's day is one deed however it was paid (at its
+    minimum, topped up, in full): the fuller side stays, whole. A streak
+    milestone's bonus (`award.ms`) stays on one entry of its day
+    (`oneMilestone`). A new thing that pays once is named in `deed`.
+    A DAY TICKED STAYS TICKED: `lastTick` and `lastBacklogDrain` take the later
+    marker, or a device left open overnight would take a day's HP again. An
+    entry is known by its number AND its `ts`: a fold frees a number.
     Without a base the larger total stands.
 34. Empty remote state cannot overwrite meaningful local state. First link is
     automatic in every case (adopt an empty device, upload to an empty account,
