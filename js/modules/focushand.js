@@ -31,9 +31,10 @@
   function account() { return !!(KOS.cloudsync && KOS.cloudsync.account && KOS.cloudsync.account()); }
   function chain(h) { var out = []; for (; h && h.id && h.snap; h = h.next) out.push(h); return out; }
   function logged(fid) { return KOS.sessions.all().some(function (e) { return e && e.metrics && e.metrics.fid === fid; }); }
-  /* the session waiting to be continued, or null (one the ledger already
-     holds, from an old backup, is not waiting) */
-  function waiting() { return chain(F().handoff).filter(function (h) { return !logged(h.fid); })[0] || null; }
+  /* the session waiting to be continued, or null. A backup restored later can
+     bring one back: one already logged, or picked up last, is not waiting */
+  function gone(h) { return logged(h.fid) || (F().taken || {}).id === h.id; }
+  function waiting() { return chain(F().handoff).filter(function (h) { return !gone(h); })[0] || null; }
   function mine(h) { return (store.state.ui || {}).focusHanded === h.id; }
   /* the focus seconds a put-down session holds */
   function secs(s) {
@@ -120,7 +121,7 @@
         store.transact(function () {
           if (KOS.focus.session() || F().active) return "running";
           var list = chain(F().handoff), at = list.map(function (x) { return x.id; }).indexOf(h.id);
-          if (at === -1 || logged(h.fid)) return "gone";
+          if (at === -1 || gone(h)) return "gone";
           var got = list.splice(at, 1)[0];
           F().handoff = list.reduceRight(function (rest, x) { if (rest) x.next = rest; else delete x.next; return x; }, null);
           F().taken = { id: got.id, by: by };

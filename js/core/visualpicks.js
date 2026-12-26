@@ -35,7 +35,7 @@
   var KOS = window.KOS = window.KOS || {};
   var MODULES = ["anime", "books", "vn", "game"], SEASONS = ["WINTER", "SPRING", "SUMMER", "FALL"];
   var FIRST = 1, READ_MAX = 45000, KEPT = "kept.";
-  var pulled = false, seen = {}, chain = Promise.resolve();
+  var pulled = false, seen = {}, late = {}, chain = Promise.resolve();
 
   function keys() {
     return MODULES.map(function (m) { return "hero." + m; })
@@ -112,6 +112,7 @@
 
   /* ---------------- one key, into step ---------------- */
   function step(key, ctx) {
+    delete late[key];
     return kv("getKV", key).then(function (v) {
       var s = record(key);
       if (v && v.pend) return s && s.updatedAt > v.pend ? down(key, v, s, ctx) : up(key, v, v.pend, ctx);
@@ -148,7 +149,7 @@
   function down(key, v, s, ctx) {
     var next = s.off ? { off: true } : { crop: s.crop || null };
     return Promise.resolve(s.file ? readFile(s.file) : s.url || null).then(function (p) {
-      if (s.file && !p) return false;                                 /* not here yet: the reference is left alone */
+      if (s.file && !p) { late[key] = true; return false; }  /* not here yet: the reference is left alone */
       if (!s.off) next[field(key)] = p;
       if (!isHero(key) || s.off) return true;
       next.entryId = null;
@@ -214,7 +215,7 @@
     var ctx = Object.assign({ moved: [], source: "device" }, opts);
     return queued(function () {
       return list.reduce(function (p, key) {
-        return p.then(function () { return step(key, ctx); }).then(null, function () { /* tried again at the next pass */ });
+        return p.then(function () { return step(key, ctx); }).then(null, function () { late[key] = true; });
       }, Promise.resolve()).then(function () {
         return new Promise(function (res) { if (KOS.art && KOS.art.loadOwn) KOS.art.loadOwn(res); else res(false); });
       }).then(function (own) {
@@ -278,7 +279,11 @@
     pass(keys(), { source: d.kind === "tab" ? "tab" : "device" });
   });
 
-  KOS.visualPicks = { keys: keys, allowed: allowed, set: set, useKept: useKept, repoint: repoint, run: run,
+  /* a picture that could not be read or written yet: cloudsync asks again at
+     its next cycle, whether or not that one brings anything */
+  function due() { return Object.keys(late).length > 0; }
+
+  KOS.visualPicks = { keys: keys, allowed: allowed, set: set, useKept: useKept, repoint: repoint, run: run, due: due,
     /* tests: every pass asked for so far is done */
     idle: function () { return chain; } };
 })();

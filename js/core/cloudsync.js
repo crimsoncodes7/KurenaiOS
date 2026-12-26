@@ -1653,8 +1653,8 @@
         var movedKeys = Object.keys(storesMoved);
         storesMoved = {};
         /* your picture picks (invariant 30a): after the first good cycle, and
-           whenever a document, a title or a file arrived */
-        if (KOS.visualPicks && (firstGood || appliedThisCycle || movedKeys.length)) setTimeout(function () { KOS.visualPicks.run(); }, 0);
+           whenever a document, a title or a file arrived or one is still due */
+        if (KOS.visualPicks && (firstGood || appliedThisCycle || movedKeys.length || KOS.visualPicks.due())) setTimeout(function () { KOS.visualPicks.run(); }, 0);
         if (movedKeys.length && KOS.changes) { try { KOS.changes.note(movedKeys, { source: "device" }); } catch (eN) { /* a redraw is not data */ } }
         if (summary && (summary.applied || summary.deleted)) {
           toast("Cloud sync: " + (summary.applied ? summary.applied + " item" + (summary.applied === 1 ? "" : "s") + " updated from your other device" : "") +

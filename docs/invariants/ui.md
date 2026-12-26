@@ -141,7 +141,8 @@ Read this file before editing or testing anything in its domain.
     applied pick is never sent back.
     WHAT IS NOT HERE YET WAITS: a file or a title that has not arrived leaves
     what is drawn (the shipped default, or this device's own) and the reference
-    as they are, and is tried at the next good cycle or arrival. A file store
+    as they are, and is tried at the next arrival, and a picture that would not
+    download at every good cycle too (`visualPicks.due`). A file store
     that refuses leaves the pick on this device until it does not.
     A PICK FROM BEFORE 30a is recorded only after a good cloud cycle
     (`visualPicks.run`, called by cloudsync), only for a key the account has no

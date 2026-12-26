@@ -26,6 +26,8 @@
          reading session, signed out.
      L · THE PAGES: the control on the stage and the live card, the row on Focus and
          Home; drawing them writes nothing.
+     M · A BACKUP made while it waited, restored while it runs elsewhere: the merge
+         brings the record back, and neither device offers the session again.
 
    Run: node tools/smoke274.test.js   (needs jsdom, fake-indexeddb) */
 "use strict";
@@ -353,6 +355,20 @@ step("L · the pages, and a render that writes nothing", async () => {
   eq([b.K.focus.state(), b.doc.documentElement.getAttribute("data-focus"), b.K.focus.workSeconds()], ["paused", "stage", 32 * MIN], "Continue here opens the stage, paused");
   await b.show("home"); eq(b.q("focus.waiting").length, 0, "and the row is gone");
   for (const x of apps) eq(x.errors, [], "no page errors");
+});
+
+step("M · a restored backup does not bring back a session already picked up", async () => {
+  const { sv, a, b } = await pair();
+  await run(a, 20); await a.move(); await b.sync();
+  const text = JSON.stringify(await wait(new Promise((res, rej) => a.K.store.snapshotFull((e, v) => (e ? rej(e) : res(v))))));
+  await b.take(); b.K.focus.resume(); await a.sync();
+  await wait(new Promise((res, rej) => a.K.store.importFull(new a.app.window.Blob([text], { type: "application/json" }), (e) => (e ? rej(e) : res()))));
+  await a.sync(); await a.sync(); await b.sync();
+  assert(sv.state.state_json.focus.handoff, "the merge without an ancestor kept the record");
+  eq([a.H.waiting(), b.H.waiting(), b.K.focus.state()], [null, null, "running"], "but it waits nowhere: it runs on the other device");
+  eq([await a.take(a.focus().handoff), a.K.focus.state()], [false, "idle"], "nor can it be picked up");
+  await run(a, 11); eq(await a.move(), true, "and a new one can be put down"); await b.sync();
+  eq(b.H.seconds(b.H.waiting().snap), 11 * MIN, "which waits");
 });
 
 (async () => {

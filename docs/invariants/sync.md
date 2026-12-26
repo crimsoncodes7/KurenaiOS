@@ -79,6 +79,9 @@ Read this file before editing or testing anything in its domain.
     `focus.active` with the tab's stamp and lock in one transaction and comes
     back PAUSED, the fid unchanged: the gap is never work, a pause or a
     distraction and is never offered to be counted.
+    A record the ledger already holds (`fid`) or that was the last one picked
+    up (`focus.taken`) is not waiting, so a backup restored later never offers
+    the session again.
     TAKEN ONCE. Picking it up (or logging it) runs a whole sync cycle first,
     so one already taken is not started again. Without the cloud it is
     REFUSED in a sentence, on the device that put it down too once the cloud

@@ -33,6 +33,8 @@
          vault page holds it behind its chip.
      N · A FULL BACKUP takes all of it there and back.
      O · THE MENUS offer the earlier picture only where one is kept.
+     P · A DOWNLOAD THAT FAILED once is tried at the next cycle, though that one
+         brings nothing new; once in step a quiet cycle reads nothing.
 
    Run: node tools/smoke273.test.js   (needs jsdom, fake-indexeddb) */
 "use strict";
@@ -85,7 +87,7 @@ function api(sv) {
     listFileIds: (o, c) => c(null, [...sv.files.values()].filter((r) => !r.deleted).map((r) => ({ file_id: r.file_id }))),
     markUploaded: (id, c) => { const r = sv.files.get(id); r.binary_uploaded = true; r.updated_at = sv.stamp(); c(null, [{ updated_at: r.updated_at }]); },
     uploadBinary: (p, blob, mime, c) => { if (sv.bucketDown) { c(new Error("no")); return; } sv.storage.set(p, blob); c(null, {}); },
-    downloadBinary: (p, c) => (sv.storage.has(p) ? c(null, sv.storage.get(p)) : c(new Error("object not found"))),
+    downloadBinary: (p, c) => (!sv.linkDown && sv.storage.has(p) ? c(null, sv.storage.get(p)) : c(new Error("object not found"))),
     removeBinary: (paths, c) => { paths.forEach((p) => sv.storage.delete(p)); c(null); }
   };
 }
@@ -422,6 +424,19 @@ step("O · the menus offer the earlier picture only where one is kept", async ()
   m.items.find((i) => words.test(i.textContent)).click(); for (let i = 0; i < 6; i++) await b.app.settle(); await wait(b.V.idle());
   eq((await b.get("hero.season.SUMMER")).source, img(11), "and it comes back");
   for (const x of apps) eq(x.errors, [], "no page errors");
+});
+
+step("P · a download that failed is tried again at a cycle that brings nothing", async () => {
+  const sv = server(), a = await device(sv), b = await device(sv, 1);
+  a.K.reminders.add({ title: "x" }); await a.full(); await b.full();
+  await a.choose("hero.season.SPRING", { source: img(70), crop: null }); await a.full();
+  sv.linkDown = true; await b.sync();
+  eq([await b.get("hero.season.SPRING"), b.V.due()], [null, true], "the record is here, the picture is not");
+  sv.linkDown = false; await b.sync();
+  eq([((await b.get("hero.season.SPRING")) || {}).source, b.V.due()], [img(70), false], "and it is there at the next cycle");
+  const run = b.V.run; let ran = 0; b.V.run = () => { ran++; return run(); };
+  await b.sync(); await b.sync(); b.V.run = run;
+  eq(ran, 0, "in step, a cycle that brings nothing asks for nothing");
 });
 
 (async () => {
