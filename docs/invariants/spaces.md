@@ -464,6 +464,15 @@ Read this file before editing or testing anything in its domain.
     (its card, the Sketchbook's and the Writing Desk's hold counts and dates,
     never a title, a text or a picture), Home, Reports, a share or Kurenai's context. Only a
     deliberate "Promote" puts work in the Portfolio, and it pays nothing.
+    A PORTFOLIO PIECE MAY BE SHARED, ONE AT A TIME, BY A DELIBERATE PRESS
+    (26 December 2026, smoke277): a piece opens at full size (`KOS.crView`,
+    from the Portfolio page and the desk's side card), "Share or save" says in
+    one line what goes, and only the press after it hands THAT piece to the
+    device's share sheet or saves it: a picture's own bytes or a text (.txt,
+    .md) under its title, or a link's address. `KOS.crView.share` gives nothing
+    for a work that is not in the Portfolio, and it is asked again at the press,
+    so a Practice Log piece can never be shared; no other piece's title goes,
+    nothing is uploaded by the app, and nothing is stored, logged or paid.
     A work's text or picture and every Writing Desk draft (`doc:<id>`,
     with its versions) live in their own IndexedDB, `kurenai-os-creatives`
     (`KOS.creatives.files`), never in the state document; they ride the

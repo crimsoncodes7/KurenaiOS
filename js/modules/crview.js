@@ -137,7 +137,7 @@
     var pct = el("span", { class: "k-mono k-cv-pct", "data-ui": "cv.zoom" });
     var toggle = btn("100%", "cv.zoom-toggle", function () { if (!pic) return; if (pic.zoomed()) pic.fit(); else pic.full(); }, "k-btn k-btn--sm");
     var zoom = el("div", { class: "k-cv-zoom", role: "group", "aria-label": "Zoom" }, [out, pct, into, toggle]);
-    var details = btn("Details", "cv.details", function () { var id = w.id; close(); if (KOS.crOpenWork) KOS.crOpenWork(id); });
+    var details = btn("Details", "cv.details", function () { var id = w.id; close(); if (KOS.crOpenWork) KOS.crOpenWork(id); }, "k-btn k-cv-details");
     var shareBtn = btn("Share or save", "cv.share", function () { panel(sheet.hasAttribute("hidden")); }, "k-btn k-btn--primary");
     shareBtn.setAttribute("data-intent", "primary"); shareBtn.setAttribute("aria-expanded", "false");
     var sheet = el("div", { class: "k-cv-share", "data-ui": "cv.share-panel", role: "group", "aria-label": "Share or save", hidden: "" });

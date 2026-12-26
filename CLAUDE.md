@@ -488,7 +488,7 @@ domain file AND its line here, in the same commit.
 *Creatives*
 - **154** Creative checks are derived from evidence in `state.creatives`; pay once through `KOS.creatives.award`, and volume or re-saving pays nothing.
 - **155** Kurenai critiques Creatives work but never creates it; a critique sends only what What is sent shows and pays, rates and ticks nothing.
-- **156** The Practice Log is private and drawn only when opened; only a deliberate Promote enters the Portfolio, and works live in their own IndexedDB.
+- **156** The Practice Log is private and drawn only when opened; only a deliberate Promote enters the Portfolio, whose pieces may be shared one at a time by a deliberate press; works live in their own IndexedDB.
 - **156a** Creatives is one subject shown as three spaces (Art, Graphic design, Writing), each with its own desk, colour, pages and days; Editing has no surface until it has content, and `KOS.creatives.place` is the one address reader.
 *Mind*
 - **137** A Mind concept is the unit of retention: its ladder is derived from evidence, never stored, every concept of a released unit can reach all four rungs, and writing, Journal and Kurenai pay nothing.

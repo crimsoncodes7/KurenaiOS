@@ -132,7 +132,7 @@
     function rows(p, list, hook, make) {
       var k = p + "." + hook, open = all[k] || list.length <= SHOW;
       return [el("ul", { class: "k-cx-links", "data-ui": "cx." + hook }, (open ? list : list.slice(0, SHOW)).map(make)),
-        open ? null : el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet k-cx-all", "data-ui": "cx." + hook + "-all", text: "Show all " + list.length, onclick: function () { all[k] = true; memo.back = p; repaint(); } })];
+        open ? null : el("button", { type: "button", class: "k-btn k-btn--sm k-cx-all", "data-ui": "cx." + hook + "-all", text: "Show all " + list.length, onclick: function () { all[k] = true; memo.back = p; repaint(); } })];
     }
     function needsLook(p, o, host) {
       host.innerHTML = "";
@@ -151,7 +151,7 @@
       }));
       if (o.twins.length) {
         var n = o.twins.reduce(function (a, t) { return a + t.n - 1; }, 0);
-        kids.push(el("p", { class: "k-st-note", text: (o.twins.length === 1 ? "This reminder is here more than once for one task" : "These reminders are here more than once for one task each") + ". They aren't joined yet: that needs a verified backup first." }));
+        kids.push(el("p", { class: "k-st-note", text: "Here more than once for the same task. Joining them needs a verified backup first." }));
         kids = kids.concat(rows(p, o.twins, "twins", function (t) {
           return el("li", { class: "k-cx-link" }, [el("span", { class: "k-cx-link-t", text: t.title || "Untitled" }), el("span", { class: "k-st-note", text: t.n + " copies" })]);
         }));

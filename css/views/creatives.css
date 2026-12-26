@@ -218,9 +218,10 @@
 .k-cv-bar > .k-iconbtn { background: var(--s3); }
 .k-cv-zoom { display: flex; align-items: center; gap: var(--sp-6); margin-inline-start: var(--sp-12); }
 .k-cv-zoom > .k-iconbtn { background: var(--s3); }
+.k-cv-bar > .k-btn--primary[aria-expanded="true"] { background: var(--s3); color: var(--text); }
 .k-cv-zoom[hidden], .k-cv-share[hidden] { display: none; }
 .k-cv-pct { min-inline-size: 5ch; text-align: center; font-size: var(--fs-12-5); color: var(--text-2); }
-.k-cv-bar > [data-ui~="cv.details"] { margin-inline-start: auto; }
+.k-cv-bar > .k-cv-details { margin-inline-start: auto; }
 .k-cv-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-10); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-14); background: var(--s3); }
 .k-cv-share p { margin: 0; flex: 1 1 var(--cr-unit-w); font-size: var(--fs-13-5); overflow-wrap: anywhere; }
 .k-cv-share-go { display: flex; gap: var(--sp-8); }
@@ -526,9 +527,10 @@
 .k-cr-focus-ic { display: inline; }
 .k-dialog.k-cv { inline-size: 100%; block-size: calc(100dvh - var(--sp-24)); padding: var(--sp-10) var(--sp-16) calc(var(--sp-14) + env(safe-area-inset-bottom)); }
 .k-cv-text { padding: var(--sp-18) var(--sp-16); }
+.k-cv-head > * { white-space: normal; }
 .k-cv-bar { flex-wrap: wrap; }
 .k-cv-zoom { margin-inline-start: auto; }
-.k-cv-bar > [data-ui~="cv.details"] { margin-inline-start: 0; }
+.k-cv-bar > .k-cv-details { margin-inline-start: 0; }
 .k-cv-bar > .k-btn { flex: 1 1 40%; justify-content: center; }
 /* the phone desk (31s): review and read here; the lessons are the Path page, the Practice Log the iPad's */
 .k-cr-hero-path, .k-cr-path, .k-cr-log-card, .k-cr-hero + .k-subj-side > .k-subj-next { display: none; }
