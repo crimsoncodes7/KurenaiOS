@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-17T21:04:49.853Z
 ---
 
-**26 Dec 2026 (newest): kos-spaces-1 RELEASED** (main 2be20471 + docs, tag kos-spaces-1, immutable https://2688489a.kurenai-os.pages.dev, gate 251). Creatives as three spaces (156a), Japanese Stage 1 complete (F3–F6), Art Construction complete (A4–A5). Branches feat/ja-f3-f6, feat/art-a4-a5 and feat/creative-spaces are all in main; kept until the user says to delete them. Waiting on the user: three desk pictures (`app.hero.desk.art|design|write`), a listen to the new voices. feat/phase-6 still waits for the W10 checklist.
+**26 Dec 2026 (newest): kos-spaces-1 RELEASED** (main 2be20471 + docs, tag kos-spaces-1, immutable https://2688489a.kurenai-os.pages.dev, gate 251). Creatives as three spaces (156a), Japanese Stage 1 complete (F3–F6), Art Construction complete (A4–A5). Its three branches (feat/ja-f3-f6, feat/art-a4-a5, feat/creative-spaces) are deleted, here and on GitHub. Waiting on the user: three desk pictures (`app.hero.desk.art|design|write`), a listen to the new voices. feat/phase-6 still waits for the W10 checklist.
 
 **24 Dec 2026: kos-bank-1 RELEASED** (main 5677909a + docs, tag kos-bank-1, immutable https://046f5b14.kurenai-os.pages.dev, gate 249, boot JS 5,133,497 B). Code's core bank at its targets: 100 katas, 30 weekend projects, 158 decoder entries. Next in hand: Japanese F3-F6 on feat/ja-f3-f6, written, NOT merged: the user wants a summary first, then to sort out its 16 pictures and the voices with them. Under load (the user at the Mac) the gate takes ~30 min and about ten browser suites fail, then pass alone.
 
