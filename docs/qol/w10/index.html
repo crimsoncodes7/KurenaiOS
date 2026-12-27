@@ -60,12 +60,20 @@ details>summary{padding:12px 16px;min-height:44px;cursor:pointer;font-size:15px;
 .f{list-style:none;margin:0;padding:0 16px 14px;display:grid;gap:8px;font-size:14.5px}
 .f li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:2px 12px}.f b{font-weight:600;overflow-wrap:anywhere}.f small{display:block;font-size:13.5px;color:var(--ink2)}
 @media(max-width:480px){.tools .in{gap:4px 8px}#jump{flex:1;width:80px;padding:0 8px}#save{flex-basis:100%;font-size:13.5px}.f li{grid-template-columns:1fr}.st{flex:1}.seg button{padding:0 10px}}
+.pics{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pics .b{min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;padding:0 14px;font-size:15px}.pics .b:disabled{opacity:.55;cursor:default}
+.pic{padding:0;width:92px;height:72px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}.pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.pics p{margin:0;flex-basis:100%;font-size:14px;color:var(--ink2)}.pics p.bad{color:var(--bad);font-weight:600}
+.over{outline:3px dashed var(--red);outline-offset:-5px}
+.note{display:grid;gap:8px}
+dialog{border:0;border-radius:16px;padding:12px;background:var(--card);color:var(--ink);max-width:min(96vw,1200px)}dialog::backdrop{background:rgb(0 0 0/.72)}
+dialog img{display:block;max-width:100%;max-height:calc(92dvh - 90px);margin:auto;border-radius:8px}dialog div{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
 .none{padding:22px 16px;color:var(--ink2);margin:0}
 [hidden]{display:none!important}
 </style></head><body>
 <header><div class="in">
 <h1>KurenaiOS final check</h1>
-<p>Go through the app by hand before kos-qol-22. Do what each line says. If it happens as written, press Works. If not, press Problem and add a few words. Your ticks save here and show on all your devices.</p>
+<p>Go through the app by hand before kos-qol-22. Do what each line says. If it happens as written, press Works. If not, press Problem, then add a few words or a screenshot. Your ticks save here and show on all your devices.</p>
 <div class="meters" id="meters"></div>
 <div class="pick"><div class="seg" id="showseg" role="group" aria-label="Checks to show"></div><button class="plain" id="copy" type="button">Copy results</button></div>
 </div></header>
@@ -75,6 +83,7 @@ details>summary{padding:12px 16px;min-height:44px;cursor:pointer;font-size:15px;
 <span id="save" role="status">Loading your ticks…</span>
 </div></div>
 <div class="in cols"><nav id="nav" aria-label="Pages"></nav><main><div id="list"></div></main></div>
+<dialog id="big" aria-label="Picture"><img id="bigimg" alt="The picture you added"><div><button class="plain" id="bigdel" type="button">Remove picture</button><button class="plain" id="bigx" type="button">Close</button></div></dialog>
 <script>
 {
 const $ = (i) => document.getElementById(i), DEVS = [["mac", "Mac"], ["ipad", "iPad"], ["iphone", "iPhone"]], NAME = Object.fromEntries(DEVS);
@@ -113,8 +122,65 @@ function noteBox(path, id, label, open) {
   const box = el("div", { hidden: !open }, [el("label", { class: "l", for: "n-" + id, text: label }), t]);
   const add = el("button", { type: "button", class: "addn", text: "Add a note", hidden: open, onclick: () => { box.hidden = false; add.hidden = true; t.focus(); } });
   notes[path] = { t, box, add, sync() { if (document.activeElement === t || t.value !== last) return; last = t.value = val(path, "note"); if (last) { box.hidden = false; add.hidden = true; } } };
-  return el("div", { class: "note" }, [add, box]);
+  return el("div", { class: "note" }, [add, box, picBox(path)]);
 }
+/* pictures: the file goes to the artifact's assets, and one row in `shots`
+   says which note it belongs to. A paste goes to the note you last touched. */
+const shots = {}, pics = {}; let assets = null, target = "", shown = null, line = Promise.resolve();
+function picBox(path) {
+  const inp = el("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: () => { addPics(path, [...inp.files]); inp.value = ""; } });
+  const add = el("button", { type: "button", class: "b", text: "Add pictures", onclick: () => inp.click() });
+  const paste = el("button", { type: "button", class: "b", text: "Paste picture", onclick: () => pasteInto(path) });
+  const say = el("p", { role: "status", hidden: true }), box = el("div", { class: "pics" }, [add, paste, inp, say]);
+  pics[path] = { box, add, paste, say, seen: "" }; return box;
+}
+function tell(path, text, bad) { const s = pics[path].say; s.textContent = text; s.hidden = !text; s.className = bad ? "bad" : ""; }
+async function pasteInto(path) {
+  target = path; let got = [];
+  try { for (const it of await navigator.clipboard.read()) { const ty = it.types.find((x) => x.startsWith("image/")); if (ty) got.push(await it.getType(ty)); } }
+  catch (e) { tell(path, "The browser won’t let this button read the clipboard. Press ⌘V here instead, or use Add pictures.", true); return; }
+  if (got.length) addPics(path, got); else tell(path, "There is no picture on the clipboard. Copy the screenshot first.", true);
+}
+/* a full screenshot is several MB as PNG: send a JPEG of the same size in pixels when that is smaller */
+async function shrink(f) {
+  try { const b = await createImageBitmap(f), c = el("canvas", { width: b.width, height: b.height }), g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, b.width, b.height); g.drawImage(b, 0, 0);
+    const j = await new Promise((r) => c.toBlob(r, "image/jpeg", .88)); return j && j.size < f.size ? j : f; } catch (e) { return f; }
+}
+function addPics(path, files) {
+  files = files.filter((f) => f && f.type.startsWith("image/")); if (!files.length) return;
+  if (!assets || !db || !canSave) { tell(path, "Pictures can’t be saved here. Reload the page and try again.", true); return; }
+  line = line.then(async () => {
+    let bad = 0, why = "";
+    for (let i = 0; i < files.length; i++) {
+      tell(path, "Saving picture " + (i + 1) + " of " + files.length + "…");
+      try { const a = await assets.upload(await shrink(files[i])); await db.doc("shots/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).set({ asset: a.id, on: path, dev: dev === "all" ? guess : dev, at: Date.now() }); }
+      catch (e) { bad++; why = (e && e.message) || ""; }
+    }
+    tell(path, bad ? (bad === 1 ? "One picture" : bad + " pictures") + " didn’t save. Try again." + (why ? " (" + why + ")" : "") : "", !!bad);
+  });
+}
+function paintPics() {
+  for (const path in pics) {
+    const p = pics[path], mine = Object.entries(shots).filter(([, s]) => s.on === path).sort((a, b) => a[1].at - b[1].at), sig = mine.map((m) => m[0]).join();
+    p.add.disabled = p.paste.disabled = !canSave || !assets;
+    if (sig === p.seen) continue; p.seen = sig;
+    p.box.querySelectorAll(".pic").forEach((n) => n.remove());
+    p.box.prepend(...mine.map(([id, s], i) => el("button", { type: "button", class: "pic", "aria-label": "Picture " + (i + 1) + ", from " + (NAME[s.dev] || "a device"), onclick: () => { shown = id; $("bigimg").src = "/_blob/" + encodeURIComponent(s.asset); $("big").showModal(); } }, [el("img", { src: "/_blob/" + encodeURIComponent(s.asset), alt: "", loading: "lazy" })])));
+  }
+}
+$("bigx").addEventListener("click", () => $("big").close());
+$("big").addEventListener("click", (e) => { if (e.target === $("big")) $("big").close(); });
+$("bigdel").addEventListener("click", async () => {
+  const id = shown, s = shots[id]; if (!s) return; $("big").close();
+  try { await db.doc("shots/" + id).delete(); } catch (e) { tell(s.on, "The picture wasn’t removed. Try again.", true); return; }
+  try { await assets.delete(s.asset); } catch (e) {}
+});
+const pathAt = (n) => { const r = n && n.closest && n.closest("[data-path]"); return r ? r.dataset.path : ""; };
+addEventListener("pointerdown", (e) => { target = pathAt(e.target) || target; }, true); addEventListener("focusin", (e) => { target = pathAt(e.target) || target; });
+addEventListener("paste", (e) => { const f = [...((e.clipboardData || {}).files || [])].filter((x) => x.type.startsWith("image/")); if (!f.length) return; e.preventDefault(); if (target) addPics(target, f); else status("Press the check the picture belongs to, then paste.", true); });
+addEventListener("dragover", (e) => { if (![...e.dataTransfer.types].includes("Files")) return; e.preventDefault(); const r = e.target.closest && e.target.closest("[data-path]"); document.querySelectorAll(".over").forEach((n) => n !== r && n.classList.remove("over")); if (r) r.classList.add("over"); });
+addEventListener("drop", (e) => { if (![...e.dataTransfer.types].includes("Files")) return; e.preventDefault(); document.querySelectorAll(".over").forEach((n) => n.classList.remove("over")); const p = pathAt(e.target); if (p) addPics(p, [...e.dataTransfer.files]); });
+
 const cite = (c) => [c.ids.join(", "), c.suites.length ? "tested by smoke" + c.suites.join(", ") : ""].filter(Boolean).join(" · ");
 function draw() {
   const list = $("list"), nav = $("nav"), jump = $("jump"); let g = "", og = null;
@@ -128,7 +194,7 @@ function draw() {
     for (const c of p.checks) {
       const path = "checks/" + c.id, devs = {};
       const box = el("div", { class: "devs" }, DEVS.filter((d) => c.dev.includes(d[0])).map(([k, name]) => devs[k] = el("div", { class: "dev", role: "group", "aria-label": name }, [el("em", { text: name }), choice("ok", "Works", path, k, "ok", "Works on " + name), choice("pb", "Problem", path, k, "problem", "Problem on " + name)])));
-      const row = el("div", { class: "ck" }, [el("div", {}, [el("p", { class: "do", text: c.do }), el("p", { class: "see", text: c.see }), cite(c) ? el("p", { class: "cite", text: cite(c) }) : null]), box, noteBox(path, c.id, "Your note")]);
+      const row = el("div", { class: "ck", "data-path": path }, [el("div", {}, [el("p", { class: "do", text: c.do }), el("p", { class: "see", text: c.see }), cite(c) ? el("p", { class: "cite", text: cite(c) }) : null]), box, noteBox(path, c.id, "Your note")]);
       rows[c.id] = { row, devs, c }; card.append(row);
     }
     const none = el("p", { class: "none", text: "Nothing to show here." }); card.append(none);
@@ -150,7 +216,7 @@ function signoff() {
   return el("section", { id: "signoff", "aria-label": "Your sign-off" }, [el("div", { class: "h" }, [el("h2", { text: "Your sign-off" })]), el("div", { class: "card" }, [
     q("Fix the sideways iPhone zoom in kos-qol-22?", "It is one line of CSS, tried and not yet added. It takes 158 small fields to 0.", [choice("ok", "Fix it", p, "zoom", "fix"), choice("ok", "Leave it", p, "zoom", "leave")]),
     q("Is the app ready for kos-qol-22?", "Nothing goes live until you say so in the chat as well.", [choice("ok", "Ready", p, "ready", "yes"), choice("pb", "Not yet", p, "ready", "no")]),
-    el("div", { class: "ck" }, [noteBox(p, "signoff", "Anything else", true)])])]);
+    el("div", { class: "ck", "data-path": p }, [noteBox(p, "signoff", "Anything else", true)])])]);
 }
 /* paint the ticks. Which checks are shown only changes when a filter does, so
    a line never vanishes under your finger; only the counts move. */
@@ -158,6 +224,7 @@ function paint(refilter) {
   if (!D) return;
   for (const b of document.querySelectorAll("[data-p]")) { b.setAttribute("aria-pressed", String(val(b.dataset.p, b.dataset.k) === b.dataset.v)); b.disabled = !canSave; }
   for (const k in notes) { notes[k].t.disabled = !canSave; notes[k].add.disabled = !canSave; notes[k].sync(); }
+  paintPics();
   for (const [k] of DEVS) { const c = count(checks(), k), m = document.querySelector(`[data-m=${k}]`); m.querySelector("i").style.width = (100 * c.done / c.n) + "%"; m.querySelector("span").textContent = c.done + " of " + c.n + (c.bad ? " · " + c.bad + (c.bad === 1 ? " problem" : " problems") : ""); }
   for (const b of document.querySelectorAll("[data-dev]")) b.setAttribute("aria-pressed", String(b.dataset.dev === dev));
   for (const b of document.querySelectorAll("[data-show]")) b.setAttribute("aria-pressed", String(b.dataset.show === show));
@@ -181,7 +248,7 @@ function results() {
   const out = ["KurenaiOS final check"], s = state["signoff/w10"] || {};
   for (const [k, t] of DEVS) { const c = count(checks(), k); out.push(t + ": " + c.done + " of " + c.n + " done, " + c.bad + (c.bad === 1 ? " problem" : " problems")); }
   out.push("Sideways iPhone zoom: " + ({ fix: "fix it", leave: "leave it" }[s.zoom] || "not decided"), "Ready for kos-qol-22: " + ({ yes: "yes", no: "not yet" }[s.ready] || "not decided")); if (s.note) out.push("Note: " + s.note);
-  for (const p of D.pages) for (const c of p.checks) { const v = state["checks/" + c.id] || {}, bad = c.dev.filter((d) => v[d] === "problem"); if (bad.length || v.note) out.push("", p.name + " · " + c.id + (bad.length ? " · problem on " + bad.map((d) => NAME[d]).join(", ") : ""), c.do, ...(v.note ? ["Note: " + v.note] : [])); }
+  for (const p of D.pages) for (const c of p.checks) { const v = state["checks/" + c.id] || {}, bad = c.dev.filter((d) => v[d] === "problem"); const np = Object.values(shots).filter((x) => x.on === "checks/" + c.id).length; if (bad.length || v.note || np) out.push("", p.name + " · " + c.id + (bad.length ? " · problem on " + bad.map((d) => NAME[d]).join(", ") : ""), c.do, ...(v.note ? ["Note: " + v.note] : []), ...(np ? [np + (np === 1 ? " picture" : " pictures")] : [])); }
   return out.join("\n");
 }
 $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(results()); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Couldn’t copy"; } setTimeout(() => { $("copy").textContent = "Copy results"; }, 1800); });
@@ -193,6 +260,8 @@ addEventListener("claude:export", (e) => { if (D) e.detail.setRows("#list", D.pa
   if (location.hash.length > 1 && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
   db = window.claude && claude.use ? await claude.use("db") : null;
   if (!db) { status("Ticks can’t be saved here. Open this page signed in to Claude.", true); return; }
+  claude.use("assets").then((a) => { assets = a; paintPics(); });
+  db.collection("shots").onSnapshot((snap) => { for (const k in shots) delete shots[k]; for (const d of snap.docs) shots[d.id] = { ...d.data() }; paintPics(); }, () => {});
   const late = setTimeout(() => status("Your ticks are slow to load…", true), 10000), fresh = new Set(), want = ["checks", "pages", "signoff"];
   for (const col of want) db.collection(col).onSnapshot((snap) => {
     for (const d of snap.docs) if (!active[col + "/" + d.id]) state[col + "/" + d.id] = { ...d.data() };
