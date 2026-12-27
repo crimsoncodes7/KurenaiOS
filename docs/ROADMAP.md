@@ -1805,9 +1805,10 @@ The weekend project's completion page shipped in `kos-qol-17`
 
 ### 5.24 Goals 2.0: Roadmaps and Capabilities (asked for 27 December 2026) — PLANNED, PARKED
 
-The plan is [goals-roadmaps-plan.md](goals-roadmaps-plan.md) (revision 2, for the
-user's review; its open questions are §19). **Nothing is built, and nothing starts until
-Phase 6 (`kos-qol-22`) and the state document's move to IndexedDB are both live.**
+The plan is [goals-roadmaps-plan.md](goals-roadmaps-plan.md) (revision 3; the
+user's decisions of 27 December 2026 are §19). **Nothing is built, and nothing starts until
+Phase 6 (`kos-qol-22`) and the state document's move to IndexedDB are both live.** The user
+may yet choose to run Slice 0 before them; until they say, it waits too.
 
 - **What:** simple goals stay as they are. A goal can also be, or become, a
   **Roadmap** that runs for years, with phases, steps, dates set by others, and a

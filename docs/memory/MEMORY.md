@@ -43,4 +43,4 @@
 - [Study space scope, holiday 2026](study-space-scope-holiday-2026.md) — only Japanese F3–F6, Art A4–A5 and the rest of Code's bank; NEVER list the further backlog unless the user brings it up; feedback on 31 Jan 2027
 - [Storage maintenance](storage-maintenance.md) — standing rule: `npm run tidy -- --clear` and clear own scratch after each release; ask before NuGet, venvs, worktrees; never the artwork
 - [Test browsers block outside hosts](test-browsers-block-outside-hosts.md) — js/env.local.js holds the real settings: a faked sign-in reaches the real Supabase, Google and Todoist unless hosts are blocked first
-- [Goals 2.0 plan](goals-roadmaps-plan.md) — roadmap 5.24, plan only on branch docs/goals-roadmaps-plan; parked until Phase 6 and the IndexedDB move; §19 questions await the user
+- [Goals 2.0 plan](goals-roadmaps-plan.md) — roadmap 5.24, spec settled 27 Dec, on main; parked until Phase 6 and the IndexedDB move; Slice 0 on hold until the user says

@@ -1,4 +1,4 @@
-# Goals 2.0: Roadmaps and Capabilities (plan, revision 2)
+# Goals 2.0: Roadmaps and Capabilities (plan, revision 3)
 
 Asked for on 27 December 2026. Roadmap 5.24. **A planning document only: no
 code, no tests, no migration.** It grows Productivity → **Goals** so that a
@@ -10,15 +10,19 @@ goal can also be a plan that runs for years.
 2. the state document's move from `localStorage` to IndexedDB
    (`bk:data-integrity#1`).
 
+The one exception you may still make is **Slice 0**: whether it runs before or
+after those two is not decided (§19). Until you say, it waits as well.
+
 The references to code below are to `main` at `9ac8008b`; read them again before
 building.
 
-Revision 2 follows a check of the first draft against the code, with the merge
-rules run for real, before and after the changes. It corrected how things are marked done, how pivots and
-pauses are kept, purging, long totals and Maintain Mode.
+Revision 2 followed a check of the first draft against the code, with the merge
+rules run for real, before and after the changes. It corrected how things are
+marked done, how pivots and pauses are kept, purging, long totals and Maintain
+Mode. Revision 3 records your decisions (§19).
 
 **How to read it.** §0 is the whole plan on a page. §2 is where the plan
-pushes back on the brief. §19 is what needs your answer. Everything marked
+pushes back on the brief. §19 is what you decided. Everything marked
 **(new)** was not in the brief.
 
 ---
@@ -44,7 +48,7 @@ pushes back on the brief. §19 is what needs your answer. Everything marked
 16. [Edge cases and failures](#16-edge-cases-and-failures)
 17. [Slices, exit checks and tests](#17-slices-exit-checks-and-tests)
 18. [Invariants this would add, and risks](#18-invariants-this-would-add-and-risks)
-19. [Open questions](#19-open-questions)
+19. [Decisions](#19-decisions)
 
 ---
 
@@ -162,8 +166,8 @@ that list should be read when the move is designed.
 ## 2. Pushback
 
 The locked decisions stand. These are the places where building them literally
-would cost more than it gives. Each has a recommendation, and §19 asks about
-every one that changes something you decided.
+would cost more than it gives. Each has a recommendation; every one that changes
+something in the brief was put to you and agreed (§19).
 
 | # | In the brief | The problem | Recommended |
 |---|---|---|---|
@@ -177,7 +181,7 @@ every one that changes something you decided.
 | P8 | Four views | The tree is the most work and the least often opened | Kept, in Slice 2. If the outline from Slice 1 already answers the question on the Mac, the tree stays small |
 | P9 | Plan B and C branches | A fully planned Plan B is planning you will probably throw away | A dormant branch is a **sketch**: a trigger, and at most 8 steps with lengths but no dates. It gets dates when it goes live |
 | P10 | "One-click pivot" | One click is right for the act and wrong for the decision | One button, then one preview of exactly what changes, then Pivot. It can be undone, and turned back at any time later |
-| P11 | Now is the default view, *and* Career leads with the Timeline | Both cannot open first | **Now always opens first**, and the template decides what sits beside it: Career gets a strip of the next hard dates. The app remembers the view you used last |
+| P11 | Now is the default view, *and* Career leads with the Timeline | Both cannot open first | **Now always opens first**, and the template decides what sits beside it: Career gets a strip of the next hard dates. After that the app remembers the view you used last |
 
 **What must not creep in:** levels inside a Capability (make two Capabilities
 instead), links that need "either of these", roadmaps that contain roadmaps,
@@ -660,7 +664,7 @@ cannot use a March total at all.
 This helps an ordinary goal of "300 hours by the summer" as well, and it is
 **independent of everything else in this plan**. It does change what the archive
 promises today (its own header, and the persistence notes in `CLAUDE.md`, call it
-local and history only), so it is a question for you (§19).
+local and history only); you agreed to that on 27 December 2026 (§19).
 
 ### 6.5 When it is worked out
 
@@ -885,8 +889,8 @@ at the start. That one question is the reason to have the check-in at all.
 
 It is **drawn live from the roadmap** and is not part of the saved Report. A
 month with nothing in it saves no Report, and that is when a check-in is needed
-most, so the same card also waits at the top of the Roadmaps page. Missed ones
-do not pile up: the next covers the time since the last. No streak, no notice
+most, so when there is no Report the same card waits at the top of the Roadmaps
+page. Missed ones do not pile up: the next covers the time since the last. No streak, no notice
 after the first.
 
 ### 9.4 The retrospective
@@ -1289,8 +1293,8 @@ free one (283 today). The suites named here are plans, not files.
 5. **The gates an older copy would strip** (§5.7): notice kinds, Pacing's tag,
    the file link kind, and the new goal types.
 
-*Items 1 and 2 touch nothing that Phase 6 touches and could be done now, by
-themselves, if you want them.*
+*On hold.* Items 1 and 2 touch nothing that Phase 6 touches, so they could run
+before it or after. You will decide which (§19); nothing starts until then.
 
 *Done when:* a goal of 300 hours that began mid-month reads the same after 2,000
 more sessions, on two devices that each trimmed half; an entry deleted on one
@@ -1380,24 +1384,21 @@ tag) and 170 (the `roadmap/1` reply).
 
 ---
 
-## 19. Open questions
+## 19. Decisions
 
-The recommended answer is first.
+Settled by the user on 27 December 2026.
 
-1. **Is the hand-off draft in Slice 1?** *Yes* (P1), or keep all of the
-   Architect in Slice 3 as you wrote it.
-2. **Is a simple Maintain Mode in Slice 1?** *Yes* (P2), or Slice 2.
-3. **Are these three changes to your spec all right?** *Yes to all*: scrolling
-   and three zoom levels instead of a free canvas (P7), status words that fit
-   the template (P3), and a sleeping Plan B kept to a sketch (P9).
-4. **Now always opens first, Career included?** *Yes* (P11), or should Career
-   open on its Timeline?
-5. **When recall fades on a Capability you reached:** *it stays reached and
-   offers a refresh*, or it goes back to Building and its steps wait again.
-6. **Is "your word" enough to reach a Capability?** *Yes, and it says so*, or
-   does it have to be measured or proven?
-7. **May the old-session archive sync to your account,** so long totals are
-   right on every device? *Yes, and as a small job of its own before the rest*,
-   or keep it on each device and accept that long totals fall.
-8. **The check-in:** *a card beside the month's Report* (P5), or a page of its
-   own?
+| # | Question | Decided |
+|---|---|---|
+| 1 | Drafting with Claude or Gemini | **Slice 1**, by copy and paste (`roadmap/1`). The Assistant's own tools come in Slice 3 (P1, §13) |
+| 2 | Maintain Mode | A **simple one in Slice 1** (P2, §9.1) |
+| 3 | Three changes to the brief | **All agreed**: scrolling with three zoom levels (P7), status words that fit the template (P3), and Plan B a short sketch until it goes live (P9) |
+| 4 | What opens first | **Now, always**, Career included, with its strip of hard dates. After that the last view used is remembered (P11, §11) |
+| 5 | Recall fades on a reached Capability | It **stays reached** and offers a refresh (§3.4) |
+| 6 | Is "your word" enough? | **Yes**, and it is always labelled *Measured*, *Proven* or *Your word* (§3.5) |
+| 7 | The old-session archive | It **syncs to your account**, so long totals are right on every device (§6.4) |
+| 8 | The check-in | A **card beside the month's Report**, and at the top of Roadmaps when there is no Report (§9.3) |
+
+**Still to decide:** whether Slice 0 runs before or after Phase 6 and the
+IndexedDB move. It is not to be built until you say. Everything else waits for
+both.
