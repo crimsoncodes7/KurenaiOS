@@ -341,6 +341,13 @@ step("F · results, IT units and the feed: an Undo puts back what went with them
   eq([K.store.state.tracker.entries.map((x) => x.id), K.store.state.srs["x:" + t.uid + ":3"].reps], [was, 4], "in its place, with its schedule");
   const exams = K.exams.all().length, it = await ok("it_units_set", { unit: "F201", status: "sitting", series: "January 2027", date: "2027-01-12" }); eq([it.res.series, it.res.date], ["January 2027", "2027-01-12"], "said back"); await undo(it); eq(K.exams.all().length, exams, "no exam left behind");
 });
+step("F · a list with nothing in it is an empty list, never a missing one", async () => {
+  const none = "zzqqx", bad = [];
+  for (const [t, a, k] of [["money_transactions", { search: none }, "transactions"], ["reminders_list", { search: none }, "reminders"], ["calendar_list_events", { search: none }, "events"], ["assignments_list", { search: none }, "assignments"], ["pacing_list_rows", { search: none }, "rows"], ["wishlist_list", { search: none }, "items"], ["goals_list", { search: none }, "goals"], ["collection_list_quotes", { search: none }, "quotes"], ["study_list_exam_results", { assessmentId: none }, "results"], ["errorlog_list", { subject: "it", offset: 9999 }, "items"], ["attachments_list", { ref: none }, "attachments"], ["exams_overview", { tier: "retrieval_test", past: true }, "past"]]) {
+    const x = await ex(t, a); if (x.err || !Array.isArray(x.res[k]) || x.res[k].length) bad.push(t + ": " + (x.err ? x.err.message : JSON.stringify(x.res).slice(0, 120)));
+  }
+  assert(!bad.length, bad.join("\n         "));
+});
 step("F · part of a list was so already: the Undo is for the rest", async () => {
   const w = (await ok("wishlist_add_item", { items: [{ module: "books", title: "W1" }, { module: "books", title: "W2" }] })).res.items.map((i) => i.id); await ok("wishlist_set_status", { id: w[0], status: "waitingForRelease" });
   const x = await ok("wishlist_set_status", { ids: w, status: "waitingForRelease" }); assert(x.undo, "there is one"); await undo(x); eq(w.map((i) => K.wishlist.get(i).status), ["waitingForRelease", "wantToBuy"], "only what it changed");

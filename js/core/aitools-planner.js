@@ -898,7 +898,7 @@
       if (!needMoney(cb)) return;
       var at = args.before && args.before.split("|");
       txBy(Object.assign({}, args, { before: at ? { date: at[0], syncId: at[1] || "" } : null }), args.limit || 60, function (err, rows, more) {
-        if (err) cb(err); else cb(null, tidy({ transactions: rows.map(txOut), nextBefore: more ? more.date + "|" + more.syncId : null }));
+        if (err) cb(err); else cb(null, Object.assign({ transactions: rows.map(txOut) }, more ? { nextBefore: more.date + "|" + more.syncId } : {}));
       });
     }
   });

@@ -125,7 +125,7 @@ step("D · no card's schedule moves", () => {
 });
 step("E · HP", () => {
   const g = () => st().governor, tick = (day) => { at(day); g().lastTick = day; const hp = g().hp; K.governor.tick(); return g().hp - hp; };
-  const fresh = () => { at(DAY); queue(K, 120); g().hp = 80; g().lastBacklogDrain = null; }, one = () => K.srs.rate(C.status().cards[0].key, 2);
+  const fresh = () => { at(DAY); queue(K, 120); g().hp = 80; g().lastBacklogDrain = null; g().hpLost = {}; }, one = () => K.srs.rate(C.status().cards[0].key, 2);
   fresh(); const xp = g().xp, gold = g().gold, sess = st().sessions.length;
   C.start(5); one();
   eq(tick(DAY), 0, "day 1 waits"); eq(tick("2026-12-24"), 0, "one day off is allowed"); eq(tick("2026-12-25"), 0, "the second");
