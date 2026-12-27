@@ -15,7 +15,20 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-assistant-1` (26 December 2026, main e98fc0d3; immutable
+- Latest release: sw `kos-assistant-2` (27 December 2026, main 321b1a16; immutable
+  https://17b139ee.kurenai-os.pages.dev). Branch `feat/sync-and-tools`; smoke281 and smoke282 are new, gate 262:
+  **Equal pay on two devices** (invariant 33e): gold, XP and HP merge piece by piece, each
+  ledger entry's pay and each named HP loss once, so the same amount earned on two devices
+  is two amounts, a missed day costs its HP once and one deed done on both is paid once.
+  **The Assistant in every area** (171a): read, add, change and delete, up to 100 records in
+  a call with one Undo; the whole plan goes in one call behind one card naming it; a write
+  returns every field it saved; an Undo is exact and never takes newer work. Three CS quiz
+  questions reworded to stand alone. Two review rounds before release, every finding fixed
+  and tested; the merge also ran against random histories of two and three devices. No
+  server function or migration changed. Boot JS 5,308,449 B.
+  KNOWN LIMITS: within a point or two of 0 or 100 HP, after a lost answer, a merge can end
+  that far off; a device that has not heard you studied elsewhere still takes that day's HP.
+- Previous release: sw `kos-assistant-1` (26 December 2026, main e98fc0d3; immutable
   https://51f00517.kurenai-os.pages.dev). Branch `feat/assistant-overhaul`; smoke279 and smoke280 are new, gate 260:
   **The Assistant's overhaul** (invariant 171). One chain of models: Claude Haiku 5.5, then
   `gemini-helium`, then `gemini-3.5-flash-lite`, the next asked only when one is busy, over

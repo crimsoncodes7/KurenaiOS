@@ -63,11 +63,11 @@ record of what was asked for and decided. **What is left:**
    invariant 171): done. Claude Haiku 5.5
    with two Gemini models behind it on the user's own keys, a routed handful of
    tools, caching, streaming, and the model named under each reply. Tried by the
-   user with real keys the same day. After it, on `feat/sync-and-tools`: every
-   area can be read, added to, changed and deleted from, one or many in a call
-   (invariant 171a).
+   user with real keys the same day. After it, in `kos-assistant-2` (27 December
+   2026): every area can be read, added to, changed and deleted from, one or many
+   in a call (invariant 171a).
 3. **The backlog:** 5.19's remainder, 5.20 and 5.23. (The old sync bug that lost one
-   of two equal amounts of XP or gold is fixed on `feat/sync-and-tools`,
+   of two equal amounts of XP or gold is fixed in `kos-assistant-2`,
    invariant 33e.)
 4. **Next piece of infrastructure: the state document from `localStorage` to
    IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until
