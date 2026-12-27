@@ -66,12 +66,16 @@ record of what was asked for and decided. **What is left:**
    user with real keys the same day. After it, in `kos-assistant-2` (27 December
    2026): every area can be read, added to, changed and deleted from, one or many
    in a call (invariant 171a).
-3. **The backlog:** 5.19's remainder, 5.20 and 5.23. (The old sync bug that lost one
+3. **The backlog:** 5.19's remainder, 5.20, 5.23 and 5.24 (Goals 2.0, planned and
+   parked until item 4 is live). (The old sync bug that lost one
    of two equal amounts of XP or gold is fixed in `kos-assistant-2`,
    invariant 33e.)
 4. **Next piece of infrastructure: the state document from `localStorage` to
    IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until
    Phase 6 (`kos-qol-22`) is merged, then it is done in this Christmas holiday.
+   What Goals 2.0 needs from it is listed in
+   [goals-roadmaps-plan.md](goals-roadmaps-plan.md) §4.4: read it when the move is
+   designed.
 5. **Parked:** the table near the end.
 
 ---
@@ -1798,6 +1802,26 @@ The weekend project's completion page shipped in `kos-qol-17`
   improve and the copy-and-paste feedback for Code's capstones and Rider
   projects, and the checkpoints of Japanese, Mind and Creatives, reusing
   `KOS.codeDone`'s pieces (and `KOS.reviewPack.readJSON`).
+
+### 5.24 Goals 2.0: Roadmaps and Capabilities (asked for 27 December 2026) — PLANNED, PARKED
+
+The plan is [goals-roadmaps-plan.md](goals-roadmaps-plan.md) (revision 2, for the
+user's review; its open questions are §19). **Nothing is built, and nothing starts until
+Phase 6 (`kos-qol-22`) and the state document's move to IndexedDB are both live.**
+
+- **What:** simple goals stay as they are. A goal can also be, or become, a
+  **Roadmap** that runs for years, with phases, steps, dates set by others, and a
+  Plan B asleep until you switch. **Capabilities** (a skill, a habit you hold) are
+  kept once and used by every roadmap that needs them, and move by themselves from
+  the study spaces, routines, Focus and proof.
+- **Slices:** 0, the ground (one shared side-store replicator, which also fixes
+  Mind's Journal sending a deleted-then-edited entry back and forth; long totals
+  that outlive the 2,000-entry ledger; random goal ids); 1, the records, three
+  templates, Now, Timeline and a draft from Claude or Gemini; 2, the tree, Plan B
+  and the pivot; 3, status, check-ins, load and Kurenai's own tools.
+- **Loaded on first use**, with at most 8 KB at boot. Pays nothing and locks nothing.
+
+---
 
 ## Phase 6 — The iPad and the Pencil (asked for 22 October 2026)
 
