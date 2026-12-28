@@ -190,7 +190,14 @@ step("G · a re-ask finished right pays the lesson; the session is ONE entry and
   eq(sessions() - s0, 1, "ONE session entry");
   eq(lessonEntries().length, L0 + 1, "one lesson entry");
   const pay = q('[data-ui~="ja.pay"]');
-  assert(pay && (!paid || pay.textContent.indexOf("+" + paid + " XP") >= 0) && /\+15 XP/.test(pay.textContent), "the end screen shows the pay: " + (pay && pay.textContent));
+  assert(pay && pay.textContent.indexOf("+" + (paid + 15) + " XP") >= 0 && /\+2 gold/.test(pay.textContent), "the end screen shows one combined XP total: " + (pay && pay.textContent));
+  assert(/H4 passed/.test(done.textContent), "the end screen leads with H4 passed: " + done.textContent);
+  assert(q('[data-ui~="ja.misses"]', done), "the end screen lists the kana missed along the way");
+  const nextBtn = q('[data-ui~="ja.next-lesson"]', done);
+  const expNext = K.ja.nextLesson();
+  assert(nextBtn && expNext && nextBtn.textContent.indexOf("Next: " + expNext.id) >= 0, "the end screen offers the next lesson: " + (nextBtn && nextBtn.textContent));
+  const backBtn = q('[data-ui~="ja.back-desk"]', done);
+  assert(backBtn && /Back to Japanese/.test(backBtn.textContent), "and a quiet Back to Japanese button");
   eq(app.errors, [], "no page errors");
 });
 
