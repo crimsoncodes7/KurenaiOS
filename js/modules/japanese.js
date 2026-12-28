@@ -121,7 +121,7 @@
     main.appendChild(el("div", { class: "k-subj-row", "data-ui": "study.desk-top" }, [hero, side]));
 
     var fl = J().fluency(), wi = weekInput();
-    var analytics = el("section", { class: "k-card k-sa", "data-ui": "study.analytics ja.analytics", "aria-label": "Subject analytics" }, [
+    var analytics = el("section", { class: "k-card k-sa k-ja-analytics", "data-ui": "study.analytics ja.analytics", "aria-label": "Subject analytics" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Subject analytics" }),
         el("span", { class: "k-card-meta", text: "this subject only" }),
@@ -144,7 +144,7 @@
         statTile({ k: "Input this week", v: hmText(wi.total), empty: !wi.total, pct: Math.min(100, Math.round(100 * wi.total / 300)), c: "var(--green)" })
       ])
     ]);
-    main.appendChild(el("div", { class: "k-subj-row" }, [analytics, reworkCard()]));
+    main.appendChild(el("div", { class: "k-subj-row k-subj-row--even" }, [analytics, reworkCard()]));
 
     var units = el("div", { class: "k-units k-ja-units", "data-ui": "study.units ja.units" });
     (window.KOS_JA.STAGES || []).forEach(function (stg) {
@@ -252,7 +252,6 @@
       .filter(function (r) { return r.item; })
       .sort(function (a, b) { return b.lapses - a.lapses; });
   }
-  var showAllRework = false;
   function leechRows(list, limit, compact) {
     return list.slice(0, limit || list.length).map(function (r) {
       return el("div", { class: "k-day-row k-ja-leech-row", "data-ui": "ja.leech-row" }, [
@@ -305,26 +304,24 @@
     var setAside = leeches(), asideKeys = {};
     setAside.forEach(function (r) { asideKeys[r.key] = true; });
     var slip = J().rework().filter(function (r) { return !asideKeys[r.key]; });
+    var total = setAside.length + slip.length;
     var meta = [setAside.length ? setAside.length + " aside" : null, slip.length ? slip.length + " slipping" : null].filter(Boolean).join(" · ");
+    var goSkills = function () { KOS.show("japanese", { page: "skills" }); };
     var box = el("section", { class: "k-card k-ja-rework k-ja-rework--desk", "data-ui": "ja.rework", "aria-label": "Rework" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Rework" }),
         meta ? el("span", { class: "k-card-meta", "data-tone": "ja", title: meta, text: meta }) : null,
-        el("button", { type: "button", class: "k-link", text: "Skill map →", onclick: function () { KOS.show("japanese", { page: "skills" }); } })
+        total > 2
+          ? el("button", { type: "button", class: "k-link", "data-ui": "ja.rework-toggle", text: "Show all " + total + " →", onclick: goSkills })
+          : el("button", { type: "button", class: "k-link", text: "Skill map →", onclick: goSkills })
       ].filter(Boolean))
     ]);
-    if (!setAside.length && !slip.length) { box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." })); return box; }
-    var total = setAside.length + slip.length;
-    var cap = showAllRework ? total : 2;
+    if (!total) { box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." })); return box; }
+    var cap = 2;
     var shownAside = Math.min(setAside.length, cap);
     leechRows(setAside, shownAside, true).forEach(function (r) { box.appendChild(r); });
     var left = Math.max(0, cap - shownAside);
     if (left) reworkRows(slip, left).forEach(function (r) { box.appendChild(r); });
-    if (total > 2) {
-      box.appendChild(el("button", { type: "button", class: "k-link k-ja-rework-more", "data-ui": "ja.rework-toggle", "aria-expanded": String(showAllRework),
-        text: showAllRework ? "Show fewer" : "Show all " + total + " →",
-        onclick: function () { showAllRework = !showAllRework; KOS.rerender(); } }));
-    }
     return box;
   }
   function nextStoneCard() {

@@ -134,6 +134,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-run-t { font-weight: var(--weight-semibold); flex: 1; min-inline-size: 0; }
 .k-ja-run-n { color: var(--muted); font-size: var(--fs-12-5); }
 .k-ja-run-stage { display: flex; flex-direction: column; gap: var(--sp-14); min-block-size: calc(var(--ja-genko) + var(--sp-64)); }
+.k-ja-run[data-done="1"] .k-ja-run-stage { min-block-size: 0; }
 .k-ja-run-skill { display: flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-12-5); }
 .k-ja-run-host { display: flex; flex-direction: column; gap: var(--sp-14); }
 .k-ja-run-foot { display: flex; justify-content: flex-end; gap: var(--sp-8); }
@@ -214,14 +215,15 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-rework .k-ja-leech-main { flex: 1 1 10rem; min-inline-size: 0; gap: var(--sp-8); }
 .k-ja-rework .k-ja-leech-acts { gap: var(--sp-6); margin-inline-start: auto; }
 .k-ja-rework--desk { gap: var(--sp-6); }
+.k-ja-rework--desk > .k-empty { margin-block: auto; }
 .k-ja-rework--desk .k-card-head { flex-wrap: nowrap; gap: var(--sp-8); }
 .k-ja-rework--desk .k-card-head .k-card-meta { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-ja-rework--desk .k-card-head .k-link { flex: none; white-space: nowrap; margin-inline-start: auto; }
 .k-ja-rework--desk .k-day-row { padding-block: var(--sp-6); gap: var(--sp-4) var(--sp-8); }
 .k-ja-rework--desk .k-day-txt { display: inline-flex; flex-direction: row; align-items: baseline; gap: var(--sp-6); flex-wrap: wrap; }
-.k-ja-rework--desk .k-ja-leech-acts { gap: var(--sp-4); margin-inline-start: 0; }
-.k-ja-rework--desk .k-ja-leech-acts .k-btn { padding-inline: var(--sp-6); font-size: var(--fs-12-5); }
-.k-ja-rework--desk .k-ja-leech-acts .k-btn--quiet { padding-inline: var(--sp-4); }
+.k-ja-rework--desk .k-ja-leech-acts { gap: var(--sp-6); margin-inline-start: 0; inline-size: 100%; }
+.k-ja-rework--desk .k-ja-leech-acts .k-btn { padding-inline: var(--sp-8); font-size: var(--fs-12-5); }
+.k-ja-rework--desk .k-ja-leech-acts .k-btn--quiet { padding-inline: var(--sp-6); }
 .k-ja-rework-more { align-self: flex-start; font-size: var(--fs-12-5); }
 .k-ja-lapses { margin-inline-start: auto; font: var(--fs-11-5) var(--font-mono); color: var(--amber); }
 
@@ -464,6 +466,8 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 
 /* ================= narrower ================= */
 @media (max-width: 1240px) {
+.k-ja-analytics .k-sa-grid { gap: var(--sp-14) var(--sp-12); }
+.k-ja-analytics .k-sa-v { font-size: var(--fs-18); }
 .k-ja-cplist:has(> :nth-child(8):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-ja-chartrow { grid-template-columns: minmax(0, 1fr); }
 }
@@ -533,6 +537,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-settings .k-switch::before { content: ""; position: absolute; inset-block: calc((var(--fx-switch-h) - var(--hit-coarse)) / 2); inset-inline: calc((var(--fx-switch-w) - var(--hit-coarse)) / 2); }
 .k-ja-stonecard .k-card-head .k-link, .k-ja-rework .k-card-head .k-link, .k-ja-input-card .k-card-head .k-link, .k-ja-core .k-sectionhead-actions .k-link, .k-ja-licences-card .k-link, .k-ja-settings .k-link, .k-ja-side .k-link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-ja-vn-tools .k-btn, .k-ja-vn-next { min-block-size: var(--hit-coarse); }
+.k-ja-misses .k-el-inline-btn, .k-ja-misses .k-el-inline-undo { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); }
 .k-ja-rework .k-ja-leech-acts .k-btn, .k-ja-rework-more { min-block-size: var(--hit-coarse); }
 }
 }
