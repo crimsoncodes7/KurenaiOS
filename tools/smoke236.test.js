@@ -294,34 +294,38 @@ step("B · JM-03 / JM-14 / JM-15 / JM-23 / JM-35 / JM-39: Rework, Settings/Licen
   })()`);
   assert(rw.deskLeechChip && rw.deskSlipBtn && rw.skSlipBtn, `JM-14 rework rows: ${JSON.stringify(rw)}`);
 
-  /* 2. JM-15 & JM-03: Settings disabled Speech switch, What-is-sent Escape/✕ focus restore, coarse slider, honest Licences */
+  /* 2. JM-15 & JM-03 & 576: Settings hides dead Speech toggle, drops second title, marks gear active, slider gap & coarse hit, speechOptIn Escape focus restore, honest Licences */
   await setVP(chSample, 402, 874, true);
   await show(chSample, "japanese", { page: "settings" }, "[data-ui~='ja.settings']");
   const setRes = await chSample.evaluate(`(async () => {
     ${HIT4_HELPER}
     const main = document.getElementById("main");
     const sw = document.querySelector("[data-ui~='ja.speech-switch']");
+    const cardTitle = document.querySelector("[data-ui~='ja.settings'] .k-card-title");
+    const gear = document.querySelector("[data-ui~='ja.settings-open']");
     const range = document.querySelector("[data-ui~='ja.daily-min']");
-    const whatBtn = [...document.querySelectorAll("[data-ui~='ja.settings'] .k-link")].find((b) => /What is sent/.test(b.textContent));
-    whatBtn.focus();
-    whatBtn.click();
+    const sliderOut = range && range.nextElementSibling;
+    const sliderGap = range && sliderOut ? Math.round(sliderOut.getBoundingClientRect().left - range.getBoundingClientRect().right) : -1;
+    range.focus();
+    KOS.jaPages.speechOptIn(null, true);
     await new Promise((r) => setTimeout(r, 60));
     const hasOptin = !!document.querySelector("[data-ui~='ja.speech-optin']");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await new Promise((r) => setTimeout(r, 60));
-    const restoredEsc = document.activeElement === whatBtn;
+    const restoredEsc = document.activeElement === range;
     return {
       overflow: main.scrollWidth > main.clientWidth,
-      swDisabled: !!(sw && sw.disabled && sw.getAttribute("aria-checked") === "false"),
-      settingsText: document.querySelector("[data-ui~='ja.settings']").textContent,
+      swHidden: !sw,
+      noDupTitle: !cardTitle,
+      gearCurrent: gear ? gear.getAttribute("aria-current") : null,
+      sliderGap,
       hasOptin, restoredEsc,
-      rangeHit: await hit4([range]),
-      whatHit: await hit4([whatBtn])
+      rangeHit: await hit4([range])
     };
   })()`);
-  assert(!setRes.overflow && setRes.swDisabled && /Arrives with the Speech release/.test(setRes.settingsText), `JM-15 settings: ${JSON.stringify(setRes)}`);
-  assert(setRes.hasOptin && setRes.restoredEsc, `JM-15 What is sent Escape focus restore: ${JSON.stringify(setRes)}`);
-  assert(setRes.rangeHit.fails.length === 0 && setRes.whatHit.fails.length === 0, `JM-03 settings touch hit4: ${JSON.stringify(setRes)}`);
+  assert(!setRes.overflow && setRes.swHidden && setRes.noDupTitle && setRes.gearCurrent === "page" && setRes.sliderGap >= 8, `JM-15/576 settings: ${JSON.stringify(setRes)}`);
+  assert(setRes.hasOptin && setRes.restoredEsc, `JM-15 speechOptIn Escape focus restore: ${JSON.stringify(setRes)}`);
+  assert(setRes.rangeHit.fails.length === 0, `JM-03 settings touch hit4: ${JSON.stringify(setRes)}`);
 
   await show(chSample, "japanese", { page: "licences" }, "[data-ui~='ja.licences']");
   const licText = await chSample.evaluate("document.querySelector('[data-ui~=\"ja.licences\"]').textContent");
@@ -393,6 +397,28 @@ step("B · JM-03 / JM-14 / JM-15 / JM-23 / JM-35 / JM-39: Rework, Settings/Licen
   })()`);
   assert(!sk.hasReader && sk.twocolAlign === "start", `JM-39 skills: ${JSON.stringify(sk)}`);
   if (sk.noteFont) assert(!/mono/i.test(sk.noteFont), `JM-39 placeholder still monospace: ${sk.noteFont}`);
+
+  /* 6. 538: Skill map on phone stacks unit name above 2x2 labelled bars with zero overlap */
+  await setVP(chSample, 402, 874, true);
+  await show(chSample, "japanese", { page: "skills" }, "[data-ui~='ja.skill-units']");
+  const skPhone = await chSample.evaluate(`(() => {
+    const main = document.getElementById("main");
+    const hdr = document.querySelector(".k-ja-skilltab-h");
+    const rows = [...document.querySelectorAll(".k-ja-skilltab-r:not(.k-ja-skilltab-h)")];
+    let overlaps = 0;
+    for (const r of rows) {
+      const cells = [...r.children].map((c) => c.getBoundingClientRect());
+      for (let i = 0; i < cells.length; i++) {
+        for (let j = i + 1; j < cells.length; j++) {
+          const ox = Math.min(cells[i].right, cells[j].right) - Math.max(cells[i].left, cells[j].left);
+          const oy = Math.min(cells[i].bottom, cells[j].bottom) - Math.max(cells[i].top, cells[j].top);
+          if (ox > 1 && oy > 1) overlaps++;
+        }
+      }
+    }
+    return { overflow: main.scrollWidth > main.clientWidth, hdrHidden: hdr && getComputedStyle(hdr).display === "none", overlaps };
+  })()`);
+  assert(!skPhone.overflow && skPhone.hdrHidden && skPhone.overlaps === 0, `538 phone skill map: ${JSON.stringify(skPhone)}`);
 });
 
 step("C · JM-05 / JM-18 / JM-28 / JM-29 / JM-31 / JM-33 / JM-34 / JM-37: Japanese lesson inspector, Practice, Reference mode, VN scene & runner", async () => {

@@ -121,11 +121,38 @@ step("D · JM-16: a met kana is written from its reading; the model is a hint", 
   await app.settle();
   const model = host.querySelector(".k-ja-model");
   assert(model && model.hidden, "the model is hidden");
-  assert(/Write: a/.test(host.textContent), "the prompt is the reading");
+  assert(/Write a in hiragana/.test(host.textContent), "the prompt names the reading and script: " + host.textContent);
   const peek = host.querySelector("[data-ui~='ja.show-model']");
   assert(peek, "Show the model is offered");
   peek.click();
   assert(!model.hidden && peek.disabled, "it shows the model once");
+  /* 544: Check starts disabled until a stroke is drawn */
+  const chk = host.querySelector("[data-ui~='ja.check']");
+  assert(chk && chk.disabled, "Check is disabled on an empty writing pad");
+  /* 536: katakana prompt names katakana; ji/zu twins disambiguate and accept twin with explanation */
+  K.store.state.japanese.facets["k:ア|W"] = { due: "2026-11-16", reps: 2, s: 4, d: 5, last: "2026-11-12" };
+  K.jaRun.mount(host, K.jaRun.exercise("k:ア|W"), () => {});
+  await app.settle();
+  assert(/Write a in katakana/.test(host.textContent), "katakana prompt names katakana: " + host.textContent);
+  K.store.state.japanese.facets["k:ぢ|W"] = { due: "2026-11-16", reps: 2, s: 4, d: 5, last: "2026-11-12" };
+  let twinRes = null;
+  const origPad = K.jaUI.pad;
+  const jiStrokes = (K.jaStrokes["じ"] || []).map((d) => K.jaStroke.parse(d));
+  K.jaUI.pad = (opts) => {
+    const p = origPad(opts);
+    p.strokes = () => jiStrokes;
+    return p;
+  };
+  try {
+    K.jaRun.mount(host, K.jaRun.exercise("k:ぢ|W"), (r) => { twinRes = r; });
+    await app.settle();
+    assert(/Write ji in hiragana \(the chi one\)/.test(host.textContent), "ji twin disambiguates row: " + host.textContent);
+    const twinChk = host.querySelector("[data-ui~='ja.check']");
+    twinChk.disabled = false;
+    twinChk.click();
+    await app.settle();
+  } finally { K.jaUI.pad = origPad; }
+  assert(twinRes && twinRes.verdict === "accepted" && /じ/.test(twinRes.note) && /ぢ/.test(twinRes.note), "twin accepted with explanation: " + JSON.stringify(twinRes));
   host.remove(); void res;
 });
 step("D · JM-20: a checkpoint asks six different pairs and writes from memory", async () => {
@@ -257,6 +284,80 @@ step("G · Seasonal: episodes out and not watched", () => {
   eq(B({ status: "completed", progress: { current: 12, total: 12 } }, { episode: 13 }), 0, "completed says nothing");
   eq(B({ status: "dropped", progress: { current: 2, total: 12 } }, { episode: 9 }), 0, "dropped says nothing");
   eq(app.errors, [], "no page errors");
+});
+
+/* ---------------- J · Japanese batch 1 regression checks (540, 542, 547, 549, 573, 575, 576) ---------------- */
+step("J · Japanese batch 1: kana end-set & H1 wait, 92 basic kana count, checkpoint labels, skills note & link, reviews & settings", async () => {
+  const savedJa = JSON.parse(JSON.stringify(K.store.state.japanese || {}));
+  try {
+    /* 547: kanaRead counts only the 92 basic kana even when voiced/combined kana are stable */
+    const today = K.srs.todayISO();
+    const fs = {};
+    Object.keys(app.window.KOS_JA.ITEMS).filter((k) => /^k:/.test(k)).forEach((k) => {
+      fs[k + "|R"] = { reps: 5, s: 30, d: 4, ivl: 30, due: K.jaSrs.addDays(today, 10), last: today, firstAt: K.jaSrs.addDays(today, -30) };
+    });
+    K.store.state.japanese = K.ja.normalise({ facets: fs });
+    eq(K.ja.stats().kanaRead, 92, "547: kanaRead caps at the 92 basic kana");
+
+    /* 549: locked checkpoints use clean lesson ranges with no broken 's grammar */
+    K.store.state.japanese = K.ja.normalise({});
+    Object.keys(app.window.KOS_JA.CHECKPOINTS).forEach((id) => {
+      const lk = K.ja.lock(id);
+      assert(lk && !/'s lessons/.test(lk.after) && / to /.test(lk.after), "549: clean checkpoint lock range for " + id + ": " + JSON.stringify(lk && lk.after));
+    });
+
+    /* 542 + 540: after passing H1, Kana says Writing opens tomorrow and End set shows summary card */
+    K.ja.startLesson("H1");
+    K.ja.lesson("H1").items.forEach((k) => K.ja.record(k + "|R", { verdict: "correct", ms: 2000 }));
+    K.ja.finishLesson("H1", K.ja.lesson("H1").items.map((k) => ({ key: k + "|R", verdict: "correct" })));
+    delete (K.store.state.ui.runs || {})["ja:kana"];
+    K.store.save();
+    K.show("japanese", { page: "kana" }); await app.settle();
+    const wait = $("[data-ui~='ja.kana-write-wait']");
+    assert(wait && /Writing for these ten opens tomorrow/.test(wait.textContent), "542: explains writing opens tomorrow: " + (wait && wait.textContent));
+    assert(!$("[data-ui~='ja.kana-write']"), "542: reading card fills row while writing waits");
+    const rHost = $("[data-ui~='ja.kana-read']");
+    const inp = rHost.querySelector("[data-ui~='ja.answer']");
+    inp.value = "zzz";
+    rHost.querySelector("[data-ui~='ja.check']").click(); await app.settle();
+    assert($("[data-ui~='ja.last-six']", rHost), "541: Last six rendered");
+    $("[data-ui~='ja.kana-end']").click(); await app.settle();
+    const sum = $("[data-ui~='ja.kana-summary']");
+    assert(sum && /1 answered/.test(sum.textContent) && /0 right · 1 wrong/.test(sum.textContent), "540: End set shows result summary: " + (sum && sum.textContent));
+    assert($("[data-ui~='ja.kana-misses']", sum) && $("[data-ui~='ja.kana-done']", sum), "540: offers Again with the misses and Done");
+
+    /* 575: Reviews empty state offers the next lesson; due state uses plain English */
+    K.show("japanese", { page: "reviews" }); await app.settle();
+    assert(!/Facets interleaved/i.test(doc.getElementById("main").textContent), "575: no 'Facets interleaved' jargon");
+    const nextRev = $("[data-ui~='ja.reviews-next']");
+    assert(nextRev && /H2/.test(nextRev.textContent), "575: empty Reviews offers next lesson H2: " + (nextRev && nextRev.textContent));
+    K.store.state.japanese.facets["k:あ|R"].due = today;
+    K.store.state.japanese.facets["k:あ|R"].last = K.jaSrs.addDays(today, -2);
+    K.store.save();
+    K.show("japanese", { page: "reviews" }); await app.settle();
+    const revText = doc.getElementById("main").textContent;
+    assert(/\d+ due, about \d+ minute/.test(revText), "575: plain English due heading: " + revText.slice(0, 200));
+    assert(/How answers are graded/.test(revText) && !/How grades are derived/.test(revText), "575: plain English grading heading");
+
+    /* 573: Skills note matches table and Fluency drill line is a button to Kana */
+    K.show("japanese", { page: "skills" }); await app.settle();
+    assert(/Hiragana Listening tracks sound contrasts/.test(doc.getElementById("main").textContent), "573: Skills note matches table");
+    const drillBtn = $("[data-ui~='ja.fluency-kana']");
+    assert(drillBtn && drillBtn.tagName === "BUTTON", "573: Drill kana to time it is a button");
+    drillBtn.click(); await app.settle();
+    assert($("[data-ui~='ja.kana-set']"), "573: clicking it opens Kana");
+
+    /* 576: Settings drops second title, hides dead Speech row, marks gear active */
+    K.show("japanese", { page: "settings" }); await app.settle();
+    assert(!$("[data-ui~='ja.speech-switch']"), "576: dead Speech toggle hidden until it exists");
+    assert(!$("[data-ui~='ja.settings'] .k-card-title"), "576: duplicate Japanese settings card title removed");
+    const gear = $("[data-ui~='ja.settings-open']");
+    assert(gear && gear.getAttribute("aria-current") === "page", "576: gear marked aria-current=page");
+    eq(app.errors, [], "no page errors");
+  } finally {
+    K.store.state.japanese = savedJa;
+    K.store.save();
+  }
 });
 
 (async () => {
