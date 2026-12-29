@@ -36,6 +36,7 @@
   function fileKind(format) { return el("span", { class: "k-mn-fkind", "aria-hidden": "true", text: KIND_OF[format] || "CSV" }); }
   function signedOf(t) { return t.kind === "out" || (t.kind === "transfer" && t.dir === "in") ? -t.minor : t.minor; }
   function narrow() { return !!(window.matchMedia && window.matchMedia("(max-width: 860px)").matches); }
+  function isTouch() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(hover: hover)").matches); }
   var plural = KOS.ui.plural;
   function catSource(t) {
     var rule = t.payee ? M.payeeRule(t.payee) : null;
@@ -87,7 +88,7 @@
         var fileIn = el("input", { type: "file", accept: ".csv,.txt,.qif,.ofx,.qfx,text/csv,text/plain", class: "k-mn-file", "aria-label": "Choose a statement file" });
         var drop = el("div", { class: "k-mn-drop", "data-ui": "money.drop" }, [
           el("span", { class: "k-mn-drop-mark", lang: "ja", "aria-hidden": "true", text: "入" }),
-          el("p", { text: "Drop a statement here, or" }),
+          el("p", { text: isTouch() ? "Choose a statement file" : "Drop a statement here, or" }),
           p.btn("Choose a file", "k-btn--primary", function () { fileIn.click(); }, "money.choose-file"), fileIn]);
         fileIn.addEventListener("change", function () { if (fileIn.files[0]) read(fileIn.files[0]); });
         drop.addEventListener("dragover", function (e) { e.preventDefault(); U.state(drop, "over", true); });
@@ -543,8 +544,10 @@
     if (host.parentNode) U.state(host.parentNode, "empty", true);
     var fileIn = el("input", { type: "file", accept: ".csv,.txt,.qif,.ofx,.qfx,text/csv,text/plain", class: "k-mn-file", "aria-label": "Choose a statement file" });
     fileIn.addEventListener("change", function () { if (fileIn.files[0]) importDialog({ file: fileIn.files[0] }); });
-    var drop = el("div", { class: "k-mn-drop k-mn-drop--page", "data-ui": "money.empty-drop" }, [el("b", { text: "Drop a statement here" }), el("span", { class: "k-muted", text: "or" }),
-      p.btn("Choose a file", "k-btn--primary", function () { fileIn.click(); }, "money.empty-choose"), fileIn]);
+    var drop = el("div", { class: "k-mn-drop k-mn-drop--page", "data-ui": "money.empty-drop" }, (isTouch()
+      ? [el("b", { text: "Choose a statement file" })]
+      : [el("b", { text: "Drop a statement here" }), el("span", { class: "k-muted", text: "or" })]).concat([
+      p.btn("Choose a file", "k-btn--primary", function () { fileIn.click(); }, "money.empty-choose"), fileIn]));
     drop.addEventListener("dragover", function (e) { e.preventDefault(); U.state(drop, "over", true); });
     drop.addEventListener("dragleave", function () { U.state(drop, "over", false); });
     drop.addEventListener("drop", function (e) { e.preventDefault(); U.state(drop, "over", false); if (e.dataTransfer.files[0]) importDialog({ file: e.dataTransfer.files[0] }); });
