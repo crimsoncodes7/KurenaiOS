@@ -230,9 +230,9 @@
   }
 
   /* the vault search box */
-  function searchInput(ariaLabel) {
+  function searchInput(ariaLabel, placeholder) {
     return el("input", { type: "search", class: "k-msearch", "data-ui": "ui.quick-add vault.search",
-      placeholder: "⌕ " + (ariaLabel || "Search titles…"), "aria-label": ariaLabel });
+      placeholder: "⌕ " + (placeholder || ariaLabel || "Search titles…"), "aria-label": ariaLabel });
   }
 
   /* the vault sort select — labels for score/progress vary per module
@@ -258,7 +258,8 @@
     var ids = ["grid", "list"].concat((extras || []).map(function (x) { return x.id; }));
     function current() { return ids.indexOf(p.layout) !== -1 ? p.layout : "grid"; }
     function btn(id, glyph, label) {
-      return el("button", { type: "button", class: "k-seg-item", "data-layout": id, "aria-label": label, title: label,
+      var isWord = String(glyph || "").length > 2;
+      return el("button", { type: "button", class: "k-seg-item" + (isWord ? " k-mlayout-word" : ""), "data-layout": id, "aria-label": label, title: label,
         "aria-pressed": String(current() === id), text: glyph,
         onclick: function () {
           if (current() === id) return;
@@ -673,7 +674,16 @@
      calendar/tracker form flavour of the same thing */
   /* a third argument (any truthy value — callers still name it) spans the
      field across both columns of the section grid */
+  function formatDate(iso) {
+    if (!iso || typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return iso;
+    var d = new Date(iso.trim() + "T00:00:00");
+    return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
   function field(label, input, wide) {
+    if (input && input.getAttribute && /(?:^|\s)vault\.ro(?:\s|$)/.test(input.getAttribute("data-ui") || "")) {
+      var raw = input.textContent && input.textContent.trim();
+      if (raw && /^\d{4}-\d{2}-\d{2}$/.test(raw)) input.textContent = formatDate(raw);
+    }
     return el("label", { class: "k-field" + (wide ? " k-medit-wide" : ""), "data-ui": "ui.field" + (wide ? " vault.span-2" : "") },
       [el("span", { class: "k-field-label", "data-ui": "ui.field-label part.label", text: label }), input]);
   }
@@ -2170,6 +2180,7 @@
     emptyState: emptyState,
     resultsArea: resultsArea,
     bumpUnit: bumpUnit,
+    formatDate: formatDate,
     field: field,
     editorSection: editorSection,
     quoteLog: quoteLog,
