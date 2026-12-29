@@ -135,11 +135,10 @@
     var i = key.indexOf(":");
     if (i > 0) KOS.show("ref", { subject: key.slice(0, i), ref: key.slice(i + 1) });
   }
-  /* a rebuilt report says so wherever its words do */
+  /* a rebuilt report carries one quiet note explaining why some figures may be absent */
   function rebuiltChip(rep) {
-    return rep.rebuilt ? el("span", { class: "k-chip k-rp-rebuilt", "data-ui": "reports.rebuilt",
-      title: "Built after the " + rep.period + " from the session history: status moves, title progress and some earnings were not recorded then.",
-      text: "Rebuilt from history" }) : null;
+    return rep.rebuilt ? el("p", { class: "k-rp-note k-rp-rebuilt", "data-ui": "reports.rebuilt",
+      text: "Made later from your history, so some figures may be missing." }) : null;
   }
 
   /* ---------------- layout helpers ---------------- */
@@ -551,10 +550,10 @@
         var meta = el("div", { class: "k-rp-hero-meta" }, [el("span", { text: saved(rep) })]);
         if (w.byKurenai && !gen) meta.appendChild(byLine(w));
         meta.appendChild(sentLink());
-        var chip = rebuiltChip(rep);
-        if (chip) meta.appendChild(chip);
         box.appendChild(el("div", { class: "k-rp-hero-row" }, [opts.lead || null, sw(kurenai)].filter(Boolean)));
         box.appendChild(meta);
+        var note = rebuiltChip(rep);
+        if (note) box.appendChild(note);
         return;
       }
       /* 24a: the words in full, with their controls in a column beside */
@@ -563,7 +562,8 @@
         ui.status === "failed" ? failNote() : null,
         gen ? skeleton(true) : el("h2", { class: "k-rp-headline", "data-ui": "reports.headline", text: w.headline }),
         gen ? writingLine() : (w.narrative ? el("p", { class: "k-rp-narrative", "data-ui": "reports.narrative", text: w.narrative }) : null),
-        gen ? null : el("div", { class: "k-rp-meta" }, [byLine(w), sentLink(), rebuiltChip(rep)].filter(Boolean))
+        gen ? null : el("div", { class: "k-rp-meta" }, [byLine(w), sentLink()].filter(Boolean)),
+        gen ? null : rebuiltChip(rep)
       ].filter(Boolean));
       var side = el("div", { class: "k-rp-words-side" }, [
         el("div", { class: "k-rp-words-bar" }, [el("span", { class: "k-rp-words-l", "aria-hidden": "true", text: "Words" }), sw(kurenai)]),
@@ -646,11 +646,59 @@
       return { label: x[1], active: current === x[0], onSelect: function () { if (current !== x[0]) { view.selected = null; KOS.show("reports", { period: x[0] }); } } };
     }), { variant: "workspace", label: "Period", className: "k-rp-periods" });
   }
+  /* pure read of this week's sessions so far, for the empty Reports page (invariant 102a) */
+  function thisWeekSoFar() {
+    var today = KOS.srs && KOS.srs.todayISO ? KOS.srs.todayISO() : dateIso(new Date());
+    var cur = KOS.report && KOS.report.week ? KOS.report.week(today) : null;
+    if (!cur) return null;
+    var nextMon = parse(KOS.report.addDays(cur.end, 1));
+    var list = (KOS.store && KOS.store.state && KOS.store.state.sessions) || [];
+    var mins = 0, sessions = 0, reviews = 0, daySet = {};
+    list.forEach(function (e) {
+      if (!e || !e.date || e.date < cur.start || e.date > cur.end) return;
+      if (e.type === "focus" && (e.dur || 0) > 0) {
+        mins += e.dur / 60; sessions++;
+        if (!e.metrics || e.metrics.complete !== false) daySet[e.date] = 1;
+      } else if (e.type === "flashcards" || e.type === "due-review") {
+        reviews += (e.metrics && e.metrics.cards) || 0;
+        daySet[e.date] = 1;
+      } else if (e.type !== "media" && e.type !== "todo" && e.type !== "correction") {
+        daySet[e.date] = 1;
+      }
+    });
+    return { cur: cur, nextMon: nextMon, mins: Math.round(mins), sessions: sessions, reviews: reviews, days: Object.keys(daySet).length };
+  }
+  function emptyCopy(period, wk) {
+    if (period === "week" && wk) {
+      return ["Your first weekly report arrives on Monday " + wk.nextMon.getDate() + " " + MONTH_LONG[wk.nextMon.getMonth()], EMPTY.week[1]];
+    }
+    if (period === "month") {
+      var now = new Date();
+      var nextM = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      return ["Your first monthly report arrives on the 1st of " + MONTH_LONG[nextM.getMonth()], EMPTY.month[1]];
+    }
+    return EMPTY[period];
+  }
   function indexPage(holder, reps, period) {
     period = period || "week";
     holder.appendChild(KOS.ui.pageHeader({ kicker: "録 · Your reports", title: "Reports", actions: [periodSwitch(period)] }));
     if (!reps.length) {
-      holder.appendChild(KOS.ui.emptyState({ mark: "録", title: EMPTY[period][0], body: EMPTY[period][1] }));
+      var wk = period === "week" ? thisWeekSoFar() : null;
+      var copy = emptyCopy(period, wk);
+      holder.appendChild(KOS.ui.emptyState({ mark: "録", title: copy[0], body: copy[1] }));
+      if (wk) {
+        holder.appendChild(el("section", { class: "k-rp-sum", "data-ui": "reports.week-so-far", "aria-label": "This week so far" }, [
+          el("div", { class: "k-rp-card-head" }, [
+            el("h2", { class: "k-rp-card-title", text: "This week so far" }),
+            el("span", { class: "k-rp-card-meta", text: longRange(wk.cur.start, wk.cur.end) })
+          ]),
+          el("div", { class: "k-rp-tiles k-rp-tiles--three", "data-ui": "reports.tiles" }, [
+            tile("Studied", W.hm(wk.mins), wk.sessions ? W.plural(wk.sessions, "Focus session") : "No Focus sessions yet"),
+            tile("Study days", wk.days, wk.days ? "active so far" : "None yet", null, "/ 7"),
+            tile("Flashcards", W.num(wk.reviews), wk.reviews ? (wk.reviews === 1 ? "review" : "reviews") : "None yet")
+          ])
+        ]));
+      }
       return;
     }
     var chosen = reps.filter(function (r) { return r.id === view.selected; })[0] || reps[0];
@@ -673,8 +721,7 @@
           el("span", { class: "k-rp-row-top" }, [
             mono(r.period === "week" ? range(r.start, r.end) : weekOf(r), "k-rp-row-range"),
             w.byKurenai ? el("span", { class: "k-rp-mark", title: "Written by Kurenai", text: "✦" }) : null,
-            i === 0 ? el("span", { class: "k-rp-latest", text: "Latest" }) : null,
-            r.rebuilt ? el("span", { class: "k-rp-row-note", text: "rebuilt" }) : null
+            i === 0 ? el("span", { class: "k-rp-latest", text: "Latest" }) : null
           ].filter(Boolean)),
           el("span", { class: "k-rp-row-h", text: w.headline })
         ]),
@@ -723,16 +770,16 @@
     }
     paintActivity();
     var facts = [tile("Studied", W.hm(s.mins), s.sessions ? W.plural(s.sessions, "session") : null)];
-    if (s.reviews) facts.push(tile("Flashcards", W.num(s.reviews), s.recall != null ? s.recall + "% recall" : "reviews"));
-    else if (f.focus.blocks) facts.push(tile("Focus", f.focus.blocks, "longest " + f.focus.longest + "m", null, "blocks"));
-    if (g.streak) facts.push(tile("Study streak", g.streak, g.rest ? "rest streak " + g.rest : null, null, "days"));
-    else if (f.collection) facts.push(tile("Collection", f.collection.count, "titles"));
+    if (s.reviews) facts.push(tile("Flashcards", W.num(s.reviews), s.recall != null ? s.recall + "% recall" : (s.reviews === 1 ? "review" : "reviews")));
+    else if (f.focus.blocks) facts.push(tile("Focus", f.focus.blocks, "longest " + f.focus.longest + "m", null, f.focus.blocks === 1 ? "block" : "blocks"));
+    if (g.streak) facts.push(tile("Study streak", g.streak, g.rest ? "rest streak " + g.rest : null, null, g.streak === 1 ? "day" : "days"));
+    else if (f.collection) facts.push(tile("Collection", f.collection.count, f.collection.count === 1 ? "title" : "titles"));
     return el("section", { class: "k-rp-sum", "data-ui": "reports.summary", "aria-label": "Report for " + weekOf(rep) }, [
       wordsBlock(rep, { onChange: onWords, kicker: PERIOD_KICKER[rep.period] + " · " + spanOf(rep), actions: shareActions(rep) }),
       el("div", { class: "k-rp-tiles k-rp-tiles--three", "data-ui": "reports.tiles" }, facts.filter(Boolean)),
       activity,
       el("p", { class: "k-rp-continue" }, [
-        el("span", { text: (rep.period === "week" ? "Study, Focus, the plan, Collection and Governor" : "Every section of the " + rep.period) + " continue in the full report · " }),
+        el("span", { text: (rep.period === "week" ? "Study, Focus, the plan, Collection and Governor continue" : "Every section of the " + rep.period + " continues") + " in the full report · " }),
         el("button", { type: "button", class: "k-rp-more", "data-ui": "reports.open", text: "Open the full report ›", onclick: function () { open(rep); } })
       ])
     ]);
@@ -791,10 +838,10 @@
       s.touched ? tile("Topics", s.touched, topicsSub(s)) : null,
       fo.blocks ? tile("Focus", fo.blocks, "longest " + fo.longest + "m") : null,
       f.plan ? tile("Plan", f.plan.ticked + "/" + f.plan.planned, f.plan.carried ? f.plan.carried + " carried" : "all ticked") : null,
-      f.code && (f.code.tasks || f.code.skills) ? tile("Code", W.num(f.code.tasks || 0), "tasks" + (f.code.skills ? " · " + W.plural(f.code.skills, "skill") : "")) : null,
-      c ? tile("Collection", c.count, "titles" + (c.estMins ? " · ≈ " + W.hm(c.estMins) : "")) : null,
+      f.code && (f.code.tasks || f.code.skills) ? tile("Code", W.num(f.code.tasks || 0), (f.code.tasks === 1 ? "task" : "tasks") + (f.code.skills ? " · " + W.plural(f.code.skills, "skill") : "")) : null,
+      c ? tile("Collection", c.count, (c.count === 1 ? "title" : "titles") + (c.estMins ? " · ≈ " + W.hm(c.estMins) : "")) : null,
       g.xp ? tile("Earned", "+" + W.num(g.xp), "XP" + (g.gold ? " · +" + W.num(g.gold) + " ◆" : "")) : null,
-      g.streak ? tile("Streak", g.streak, "days" + (g.rest ? " · rest " + g.rest : "")) : null
+      g.streak ? tile("Streak", g.streak, (g.streak === 1 ? "day" : "days") + (g.rest ? " · rest " + g.rest : "")) : null
     ]);
   }
   function statusText(t) {
@@ -804,15 +851,19 @@
     return null;
   }
   function topicRows(top) {
-    return el("ol", { class: "k-rp-topics" }, top.map(function (t, i) {
+    var hasTime = top.some(function (t) { return !!t.mins; });
+    var hasRev = top.some(function (t) { return !!t.reviews; });
+    var hasSt = top.some(function (t) { return !!statusText(t); });
+    var cls = "k-rp-topics" + (!hasTime ? " k-rp-topics--notime" : "") + (!hasRev ? " k-rp-topics--norev" : "") + (!hasSt ? " k-rp-topics--nostat" : "");
+    return el("ol", { class: cls }, top.map(function (t, i) {
       var st = statusText(t);
       return el("li", {}, [el("button", { type: "button", class: "k-rp-topic", "data-ui": "reports.topic", title: t.ref + " " + t.title, onclick: function () { openTopic(t.key); } }, [
         mono(String(i + 1), "k-rp-rank"),
         el("span", { class: "k-rp-topic-name" }, [dot(SUBJ_HUE[t.sid]), mono(t.ref, "k-rp-ref"), el("span", { class: "k-rp-topic-t", text: t.title })]),
-        mono(t.mins ? W.hm(t.mins) : "", "k-rp-topic-m"),
-        mono(t.reviews ? t.reviews + "×" : "", "k-rp-topic-r"),
-        el("span", { class: "k-rp-topic-s", "data-tone": st && st.tone, text: st ? st.text : "" })
-      ])]);
+        hasTime ? (t.mins ? mono(W.hm(t.mins), "k-rp-topic-m") : el("span", { class: "k-mono k-rp-topic-m k-rp-muted", "aria-hidden": "true", text: "—" })) : null,
+        hasRev ? (t.reviews ? mono(t.reviews + "×", "k-rp-topic-r") : el("span", { class: "k-mono k-rp-topic-r k-rp-muted", "aria-hidden": "true", text: "—" })) : null,
+        hasSt ? el("span", { class: "k-rp-topic-s", "data-tone": st && st.tone, text: st ? st.text : "" }) : null
+      ].filter(Boolean))]);
     }));
   }
   function studyCard(rep) {
@@ -900,7 +951,7 @@
   }
   function unitText(c, m) {
     var u = c.units || {}, n = c.byModule[m];
-    if (m === "anime" && u.ep) return n + " · " + W.num(u.ep) + " eps";
+    if (m === "anime" && u.ep) return n + " · " + W.plural(u.ep, "ep");
     if (m === "books" && u.ch) return n + " · " + W.num(u.ch) + " ch";
     if (m === "vn" && u.route) return n + " · " + W.plural(u.route, "route");
     if (m === "game" && u.hours) return n + " · " + W.hm(u.hours * 60);
@@ -928,8 +979,9 @@
   var GENRE_HUE = ["var(--vn)", "var(--books)", "var(--anime)", "var(--red)", "var(--games)"];
   function genreBars(c) {
     return el("ol", { class: "k-rp-genres" }, c.genres.map(function (g, i) {
+      var w = Math.max(0, Math.min(100, g.pct));
       return el("li", {}, [el("span", { class: "k-rp-genre-l", text: g.name }),
-        el("span", { class: "k-rp-bar", "aria-hidden": "true", style: "--w: " + Math.min(100, g.pct * 3) + "%; --c: " + GENRE_HUE[i] }),
+        el("span", { class: "k-rp-bar", "aria-hidden": "true", style: "--w: " + w + "%; --c: " + GENRE_HUE[i] }),
         mono(g.pct + "%", "k-rp-genre-p")]);
     }));
   }
@@ -982,12 +1034,12 @@
     return card("Code", { className: "k-rp-card--code" }, [
       rows.length ? kvRows(rows) : null,
       (c.lessons || []).length ? el("h3", { class: "k-rp-subhead", text: "Lessons worked on" }) : null,
-      (c.lessons || []).length ? el("ol", { class: "k-rp-topics" }, c.lessons.map(function (l, i) {
+      (c.lessons || []).length ? el("ol", { class: "k-rp-topics k-rp-topics--notime k-rp-topics--nostat" }, c.lessons.map(function (l, i) {
         return el("li", {}, [el("button", { type: "button", class: "k-rp-topic", "data-ui": "reports.code-lesson", title: l.ref + " " + l.title,
           onclick: function () { KOS.show("ref", { subject: "code", ref: l.ref }); } }, [
           mono(String(i + 1), "k-rp-rank"),
           el("span", { class: "k-rp-topic-name" }, [dot("var(--code)"), mono(l.ref, "k-rp-ref"), el("span", { class: "k-rp-topic-t", text: l.title })]),
-          mono("", "k-rp-topic-m"), mono(l.n + "×", "k-rp-topic-r"), el("span", { class: "k-rp-topic-s" })
+          mono(l.n + "×", "k-rp-topic-r")
         ])]);
       })) : null
     ].filter(Boolean));
@@ -1067,7 +1119,7 @@
       el("div", { class: "k-rp-goals" }, (g.rows || []).slice(0, 6).map(function (r) {
         return el("button", { type: "button", class: "k-rp-goal", "data-ui": "reports.goal-row", onclick: function () { KOS.show("goals", { id: r.id }); } }, [
           el("span", { class: "k-rp-goal-t" }, [el("b", { text: r.title }),
-            el("span", { class: "k-muted", text: r.repeat ? r.met + " of " + r.of + (r.repeat === "week" ? " weeks met" : " months met") : r.state === "met" ? "reached" : "missed by its deadline" })]),
+            el("span", { class: "k-muted", text: r.repeat ? r.met + " of " + W.plural(r.of, r.repeat === "week" ? "week" : "month") + " met" : r.state === "met" ? "reached" : "missed by its deadline" })]),
           KOS.ui.paceChip(r.state)]);
       }))
     ]);
@@ -1146,9 +1198,8 @@
       s.quizzes ? tile("Quizzes", s.quizzes, s.quizPct != null ? "average " + s.quizPct + "%" : null) : null,
       s.exams ? tile("Exam questions", s.exams, s.max ? s.marks + " / " + s.max + " marks" : null) : null
     ]));
-    var main = el("div", { class: "k-rp-main" }), side = el("div", { class: "k-rp-side" });
     if (s.topics.length) {
-      main.appendChild(card("All " + W.plural(s.topics.length, "topic"), { className: "k-rp-card--table" }, [
+      holder.appendChild(card("All " + W.plural(s.topics.length, "topic"), { className: "k-rp-card--table" }, [
         tableScroll(el("div", { class: "k-rp-tablewrap" }, [el("table", { class: "k-rp-table", "data-ui": "reports.topics-table" }, [
           el("thead", {}, [el("tr", {}, ["#", "Topic", "Time", "Reviews", "Recall", "Status"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
           el("tbody", {}, s.topics.map(function (t, i) {
@@ -1166,8 +1217,10 @@
         ])]))
       ]));
     }
+    var cards = [];
+    cards.push(card(rep.period === "week" || rep.period === "month" ? "Time by day" : rep.period === "year" ? "Time by month" : "Time by week", {}, [periodChart(rep, { height: 180 })]));
     if (s.decks) {
-      main.appendChild(card("Flashcards by deck", {}, [
+      cards.push(card("Flashcards by deck", {}, [
         el("ol", { class: "k-rp-decks" }, s.decks.map(function (d) {
           var max = Math.max.apply(null, s.decks.map(function (x) { return x.reviews; }).concat([1]));
           return el("li", {}, [el("span", { class: "k-rp-deck-l" }, [dot(SUBJ_HUE[d.sid]), el("span", { text: W.SUBJECT_SHORT[d.sid] + " · " + d.title })]),
@@ -1177,12 +1230,11 @@
         el("p", { class: "k-rp-note", text: W.plural(s.reviews, "review") + (s.recall != null ? " · " + s.recall + "% recall" : "") })
       ]));
     }
-    side.appendChild(card(rep.period === "week" || rep.period === "month" ? "Time by day" : rep.period === "year" ? "Time by month" : "Time by week", {}, [periodChart(rep, { height: 180 })]));
     var hl = [];
-    if (s.bestRecall) hl.push(highRow("Best recall", s.bestRecall.ref ? s.bestRecall.ref + " " + s.bestRecall.title : s.bestRecall.title, s.bestRecall.recall + "% over " + s.bestRecall.reviews + " reviews", "green", s.bestRecall.key));
-    if (s.lowRecall) hl.push(highRow("Lowest recall", s.lowRecall.ref ? s.lowRecall.ref + " " + s.lowRecall.title : s.lowRecall.title, s.lowRecall.recall + "% over " + s.lowRecall.reviews + " reviews", "alarm", s.lowRecall.key));
+    if (s.bestRecall) hl.push(highRow("Best recall", s.bestRecall.ref ? s.bestRecall.ref + " " + s.bestRecall.title : s.bestRecall.title, s.bestRecall.recall + "% over " + W.plural(s.bestRecall.reviews, "review"), "green", s.bestRecall.key));
+    if (s.lowRecall) hl.push(highRow("Lowest recall", s.lowRecall.ref ? s.lowRecall.ref + " " + s.lowRecall.title : s.lowRecall.title, s.lowRecall.recall + "% over " + W.plural(s.lowRecall.reviews, "review"), "alarm", s.lowRecall.key));
     if (s.bestQuiz) hl.push(highRow("Best quiz", s.bestQuiz.title || "Quiz", s.bestQuiz.correct + " / " + s.bestQuiz.total + " · " + DOW[(parse(s.bestQuiz.date).getDay() + 6) % 7], "teal", s.bestQuiz.key));
-    if (hl.length) side.appendChild(card("Highs and lows", {}, [el("ul", { class: "k-rp-highs" }, hl)]));
+    if (hl.length) cards.push(card("Highs and lows", {}, [el("ul", { class: "k-rp-highs" }, hl)]));
     var fl = [];
     if (s.firsts) {
       fl.push({ k: "First session", v: dayName(s.firsts.first.ts) + " " + clock(s.firsts.first.ts) + (s.firsts.first.label ? " · " + s.firsts.first.label : "") });
@@ -1190,14 +1242,15 @@
       fl.push({ k: "Longest session", v: dayName(s.firsts.longest.ts) + " " + clock(s.firsts.longest.ts) + " · " + W.hm(s.firsts.longest.mins) + (s.firsts.longest.sid ? " · " + W.SUBJECT_SHORT[s.firsts.longest.sid] : "") });
     }
     if (fl.length || s.flow) {
-      side.appendChild(card("Firsts, lasts and flow", {}, [
+      cards.push(card("Firsts, lasts and flow", {}, [
         fl.length ? kvRows(fl) : null,
         s.flow ? el("h3", { class: "k-rp-subhead", text: "What you studied next" }) : null,
         s.flow ? flowList(s.flow.map(function (x) { return { from: FLOW_LABEL[x.from] || W.SUBJECT_SHORT[x.from] || x.from, fromHue: SUBJ_HUE[x.from] || "var(--teal)", to: FLOW_LABEL[x.to] || W.SUBJECT_SHORT[x.to] || x.to, toHue: SUBJ_HUE[x.to] || "var(--teal)", n: x.n + "×" }; })) : null
       ].filter(Boolean)));
     }
-    if (s.next) side.appendChild(nextUp(s.next));
-    holder.appendChild(two(main, side));
+    if (s.next) cards.push(nextUp(s.next));
+    var grid = masonry(cards, 2);
+    if (grid) holder.appendChild(grid);
   }
   /* a wide table scrolls sideways only through the shared scroller, a
      tab stop only while it overflows (invariant 50) */
@@ -1239,26 +1292,20 @@
   function focusOverview(holder, rep) {
     var f = rep.facts, fo = f.focus, pl = f.plan, tk = f.tasks;
     overviewHead(holder, rep, "focus");
-    var main = el("div", { class: "k-rp-main" }), side = el("div", { class: "k-rp-side" });
-    if (fo.blocks && fo.list) {
+    var hasTimeline = !!(fo.blocks && fo.list);
+    if (hasTimeline) {
       var modes = Object.keys(fo.modes || {}).sort(function (a, b) { return fo.modes[b] - fo.modes[a]; })
         .map(function (m) { return m.charAt(0).toUpperCase() + m.slice(1) + " " + fo.modes[m]; });
       var sids = SUBJECTS.filter(function (k) { return fo.list.some(function (b) { return b.sid === k; }); });
-      main.appendChild(card("Every Focus block", { className: "k-rp-card--timeline" }, [
+      holder.appendChild(card("Every Focus block", { className: "k-rp-card--timeline" }, [
         timeline(rep, fo.list),
         el("div", { class: "k-rp-tl-foot" }, [subjLegend(sids), el("span", { class: "k-rp-note", text: [W.plural(fo.blocks, "block"), W.hm(fo.mins)].concat(modes).join(" · ") })])
       ]));
     }
-    var pair = [];
-    if (pl) pair.push(card("The plan · " + pl.ticked + " of " + W.plural(pl.planned, "row"), {}, [el("ul", { class: "k-rp-plan" }, pl.rows.map(planRow))]));
-    if (tk && tk.done) {
-      pair.push(card("Reminders · " + tk.reminders + " done", {}, [el("ul", { class: "k-rp-done" + (tk.done.length > 8 ? " k-rp-done--two" : "") }, tk.done.map(function (r) {
-        return el("li", {}, [el("span", { class: "k-rp-done-mark", "aria-hidden": "true", text: "✓" }), el("span", { class: "k-rp-plan-t", title: r.title, text: r.title }), mono(dayName(r.at), "k-rp-plan-w")]);
-      }))]));
-    }
-    if (pair.length) main.appendChild(masonry(pair, 2));
-    if (fo.persona) side.appendChild(personaCard("Your Focus style this " + rep.period, fo.persona, "var(--amber)"));
-    if (fo.lengths && fo.lengths.length >= 3) side.appendChild(card("How long", {}, [lengths(fo.lengths)]));
+    var cards = [];
+    if (fo.persona) cards.push(personaCard("Your Focus style this " + rep.period, fo.persona, "var(--amber)"));
+    if (pl) cards.push(card("The plan · " + pl.ticked + " of " + W.plural(pl.planned, "row"), {}, [el("ul", { class: "k-rp-plan" }, pl.rows.map(planRow))]));
+    if (fo.lengths && fo.lengths.length >= 3) cards.push(card("How long", {}, [lengths(fo.lengths)]));
     /* roadmap 5.10 (frame 33v): the Routines card, in place of the habit
        table for any report saved with routines; older reports keep theirs */
     var rtf = rep.facts.routines;
@@ -1277,9 +1324,9 @@
       if (rtf.mood != null || rtf.energy != null) foot.push(el("div", {}, [el("span", { class: "k-muted k-rt-small", text: "Mood · energy, average" }),
         el("div", { text: (rtf.mood != null ? rtf.mood : "—") + " · " + (rtf.energy != null ? rtf.energy : "—") }), el("span", { class: "k-muted k-rt-small", text: "private · never in Kurenai's words" })]));
       if (foot.length) rtKids.push(el("div", { class: "k-rp-rt-foot" }, foot));
-      side.appendChild(card("Routines" + (rtf.kept ? " · " + rtf.kept + " kept" : ""), { more: "History", go: function () { KOS.show("routines", "history"); } }, rtKids));
+      cards.push(card("Routines" + (rtf.kept ? " · " + rtf.kept + " kept" : ""), { more: "History", go: function () { KOS.show("routines", "history"); } }, rtKids));
     } else if (tk && tk.habits) {
-      side.appendChild(card("Habits · " + tk.habits.length + " kept", {}, [el("table", { class: "k-rp-habits" }, [
+      cards.push(card("Habits · " + tk.habits.length + " kept", {}, [el("table", { class: "k-rp-habits" }, [
         el("thead", {}, [el("tr", {}, [el("th", { scope: "col", class: "sr-only", text: "Habit" })].concat(DOW.map(function (d) { return el("th", { scope: "col", "aria-label": d, text: d.charAt(0) }); })))]),
         el("tbody", {}, tk.habits.map(function (h) {
           return el("tr", {}, [el("th", { scope: "row", text: h.text })].concat((h.days || []).map(function (on, i) {
@@ -1288,13 +1335,17 @@
         }))
       ])]));
     }
-    if (!main.children.length && !side.children.length) {
+    if (tk && tk.done) {
+      cards.push(card("Reminders · " + tk.reminders + " done", {}, [el("ul", { class: "k-rp-done" + (tk.done.length > 8 ? " k-rp-done--two" : "") }, tk.done.map(function (r) {
+        return el("li", {}, [el("span", { class: "k-rp-done-mark", "aria-hidden": "true", text: "✓" }), el("span", { class: "k-rp-plan-t", title: r.title, text: r.title }), mono(dayName(r.at), "k-rp-plan-w")]);
+      }))]));
+    }
+    if (!hasTimeline && !cards.length) {
       holder.appendChild(KOS.ui.emptyState({ mark: "集", title: "No Focus blocks or plan rows this " + rep.period, compact: true }));
       return;
     }
-    if (!side.children.length) { holder.appendChild(main); return; }
-    if (!main.children.length) { holder.appendChild(side); return; }
-    holder.appendChild(two(main, side));
+    var grid = masonry(cards, 2);
+    if (grid) holder.appendChild(grid);
   }
   function personaCard(kicker, p, hue) {
     return el("section", { class: "k-rp-card k-rp-persona", "data-ui": "reports.persona", "aria-label": kicker, style: "--c: " + hue }, [
@@ -1378,8 +1429,6 @@
       c.scores ? tile("Scored", c.scores.n, "average " + c.scores.avg) : null,
       c.busiest && rep.period === "week" ? tile("Busiest day", DOW[(parse(c.busiest.date).getDay() + 6) % 7], W.plural(c.busiest.titles, "title") + (c.busiest.mins ? " · ≈ " + W.hm(c.busiest.mins) : "")) : null
     ]));
-    var main = el("div", { class: "k-rp-main" }), side = el("div", { class: "k-rp-side" });
-    if (rep.facts.mediaPersona) side.appendChild(personaCard("Your Collection style", rep.facts.mediaPersona, MOD_HUE[rep.facts.mediaPersona.hue] || "var(--anime)"));
     if (c.monthTitles && Object.keys(c.monthTitles).length) {
       var mkeys = MODULES.filter(function (m) { return c.byModule[m]; });
       var months = [], d0 = parse(rep.start);
@@ -1389,28 +1438,43 @@
         var key = dm0.getFullYear() + "-" + (dm0.getMonth() < 9 ? "0" : "") + (dm0.getMonth() + 1);
         months.push({ label: MONTHS[dm0.getMonth()], parts: c.monthTitles[key] || {} });
       }
-      main.appendChild(card("Titles by month", { right: legend(mkeys.map(function (m) { return { hue: MOD_HUE[m], label: MOD_SHORT[m] + " " + c.byModule[m] }; })) }, [fluid(function (w) {
+      holder.appendChild(card("Titles by month", { right: legend(mkeys.map(function (m) { return { hue: MOD_HUE[m], label: MOD_SHORT[m] + " " + c.byModule[m] }; })) }, [fluid(function (w) {
         var mc = stacked(months, mkeys, MOD_HUE, { height: 200, width: w });
         mc.setAttribute("role", "img");
         mc.setAttribute("aria-label", "Titles touched per month");
         return mc;
       })]));
     }
-    main.appendChild(everyTitle(c));
+    holder.appendChild(everyTitle(c));
     if (c.topRated && c.topRated.length >= 3 && rep.period !== "week") {
-      main.appendChild(card("Top rated · " + W.plural(c.topRated.length, "title"), {}, [el("ol", { class: "k-rp-shelf" }, c.topRated.map(function (t) {
+      holder.appendChild(card("Top rated · " + W.plural(c.topRated.length, "title"), {}, [el("ol", { class: "k-rp-shelf" }, c.topRated.map(function (t) {
         return el("li", {}, [el("span", { class: "k-rp-cell-art" }, [cover(coverOf(c, t)), el("span", { class: "k-rp-badge", "data-tone": t.score >= 8 ? "green" : null, text: String(t.score) })]),
           el("span", { class: "k-rp-cell-t", text: t.title })]);
       }))]));
     }
-    var pair = [];
-    if (c.scores) pair.push(card("Scores", {}, [hiLo(c, { covers: true }), scoreHist(c.scores)].filter(Boolean)));
+    var rest = [];
+    if (rep.facts.mediaPersona) rest.push(personaCard("Your Collection style", rep.facts.mediaPersona, MOD_HUE[rep.facts.mediaPersona.hue] || "var(--anime)"));
+    if (c.genres.length) {
+      rest.push(card("Genre DNA", {}, [el("ol", { class: "k-rp-dna" }, c.genres.map(function (g, i) {
+        var covers = c.titles.filter(function (t) { return (t.genres || []).indexOf(g.name) !== -1; }).slice(0, 3);
+        var w = Math.max(0, Math.min(100, g.pct));
+        return el("li", { class: "k-rp-dna-row", style: "--c: " + GENRE_HUE[i] }, [
+          el("span", { class: "k-rp-dna-h" }, [mono("#" + (i + 1), "k-rp-dna-r"), el("b", { text: g.name }),
+            el("span", { class: "k-rp-note", text: W.plural(g.n, "title") }), mono(g.pct + "%", "k-rp-dna-p")]),
+          el("span", { class: "k-rp-dna-b" }, [
+            el("span", { class: "k-rp-bar", "aria-hidden": "true", style: "--w: " + w + "%; --c: " + GENRE_HUE[i] }),
+            el("span", { class: "k-rp-dna-covers", "aria-hidden": "true" }, covers.map(function (t) { return cover(t, "k-rp-cover--tiny"); }))
+          ])
+        ]);
+      }))]));
+    }
+    if (c.scores) rest.push(card("Scores", {}, [hiLo(c, { covers: true }), scoreHist(c.scores)].filter(Boolean)));
     if (c.dayTitles) {
       var keys = MODULES.filter(function (m) { return c.byModule[m]; });
       var totals = c.dayTitles.map(function (d) { return Object.keys(d).reduce(function (a, k) { return a + d[k]; }, 0); });
       var all = totals.reduce(function (a, b) { return a + b; }, 0);
       var wkShare = all ? Math.round(100 * (totals[5] + totals[6]) / all) : 0;
-      pair.push(card("Day by day", {}, [fluid(function (w) {
+      rest.push(card("Day by day", {}, [fluid(function (w) {
         var ch = stacked(DOW.map(function (d, i) { return { label: d, parts: c.dayTitles[i] }; }), keys, MOD_HUE, { height: 170, width: w, maxBar: 34 });
         ch.setAttribute("role", "img");
         ch.setAttribute("aria-label", "Titles touched per day: " + DOW.map(function (d, i) { return d + " " + totals[i]; }).join(", "));
@@ -1420,37 +1484,20 @@
     var statusRows = [["finished", "Finished", "var(--green)"], ["started", "Started", "var(--teal)"], ["continued", "Continued", "var(--text-2)"],
       ["paused", "Paused", "var(--amber)"], ["dropped", "Dropped", "var(--alarm)"]].filter(function (r) { return st[r[0]]; });
     if (statusRows.length) {
-      pair.push(card("Status this " + rep.period, {}, [
+      rest.push(card("Status this " + rep.period, {}, [
         splitBar(statusRows.map(function (r) { return { label: r[1], value: st[r[0]], text: String(st[r[0]]), hue: r[2] }; })),
         kvRows(statusRows.map(function (r) { return { k: r[1], v: String(st[r[0]]), hue: r[2] }; }))
       ]));
     }
     if (c.countries.length || c.formats.length) {
-      pair.push(card("Where it came from", {}, [
+      rest.push(card("Where it came from", {}, [
         c.countries.length ? bars(c.countries.map(function (x) { return { label: countryName(x.name), value: x.n, text: String(x.n), hue: "var(--crimson)" }; })) : null,
         c.formats.length ? el("h3", { class: "k-rp-subhead", text: "Formats" }) : null,
         c.formats.length ? bars(c.formats.map(function (x) { return { label: formatName(x.name), value: x.n, text: String(x.n), hue: formatHue(x.name) }; })) : null
       ].filter(Boolean)));
     }
-    if (pair.length) main.appendChild(masonry(pair, 2));
-    if (c.flow) main.appendChild(card("Genre flow", { meta: "what you started next, after finishing an episode or chapter" }, [flowList(c.flow.map(function (x, i) {
-      return { rank: true, from: x.from, fromHue: GENRE_HUE[i % 5], to: x.to, toHue: GENRE_HUE[(i + 1) % 5], n: W.plural(x.n, "switch", "switches") };
-    }))]));
-    if (c.genres.length) {
-      side.appendChild(card("Genre DNA", {}, [el("ol", { class: "k-rp-dna" }, c.genres.map(function (g, i) {
-        var covers = c.titles.filter(function (t) { return (t.genres || []).indexOf(g.name) !== -1; }).slice(0, 3);
-        return el("li", { class: "k-rp-dna-row", style: "--c: " + GENRE_HUE[i] }, [
-          el("span", { class: "k-rp-dna-h" }, [mono("#" + (i + 1), "k-rp-dna-r"), el("b", { text: g.name }),
-            el("span", { class: "k-rp-note", text: W.plural(g.n, "title") }), mono(g.pct + "%", "k-rp-dna-p")]),
-          el("span", { class: "k-rp-dna-b" }, [
-            el("span", { class: "k-rp-bar", "aria-hidden": "true", style: "--w: " + Math.min(100, g.pct * 1.6) + "%; --c: " + GENRE_HUE[i] }),
-            el("span", { class: "k-rp-dna-covers", "aria-hidden": "true" }, covers.map(function (t) { return cover(t, "k-rp-cover--tiny"); }))
-          ])
-        ]);
-      }))]));
-    }
     if (c.tags.length) {
-      side.appendChild(card("Tags and themes", {}, [el("ul", { class: "k-rp-tags" }, c.tags.map(function (t, i) {
+      rest.push(card("Tags and themes", {}, [el("ul", { class: "k-rp-tags" }, c.tags.map(function (t, i) {
         return el("li", { class: "k-rp-tag", "data-tone": i < 3 ? "lead" : null }, [el("span", { text: t.name }), mono(String(t.n))]);
       })), el("p", { class: "k-rp-note", text: W.plural(c.tags.length, "tag") + " this " + rep.period })]));
     }
@@ -1458,11 +1505,15 @@
     function firstCover(names) { var t = c.titles.filter(function (x) { return names.indexOf(x.title) !== -1; })[0]; return t || null; }
     if (c.studio) cr.push(["Top studio", c.studio.name, W.plural(c.studio.n, "anime", "anime") + " · " + c.studio.titles.join(", "), firstCover(c.studio.titles), "var(--anime)"]);
     if (c.author) cr.push(["Top author", c.author.name, W.plural(c.author.n, "title") + " · " + c.author.titles.join(", "), firstCover(c.author.titles), "var(--books)"]);
-    if (cr.length) side.appendChild(card("Creators", {}, [el("ul", { class: "k-rp-creators" }, cr.map(function (r) {
+    if (cr.length) rest.push(card("Creators", {}, [el("ul", { class: "k-rp-creators" }, cr.map(function (r) {
       return el("li", { style: "--c: " + r[4] }, [r[3] ? cover(r[3], "k-rp-cover--creator") : el("span", {}),
         el("span", { class: "k-rp-creator-t" }, [el("span", { class: "k-rp-creator-k", text: r[0] }), el("b", { text: r[1] }), el("span", { class: "k-rp-note", text: r[2] })])]);
     }))]));
-    holder.appendChild(side.children.length ? two(main, side) : main);
+    if (c.flow) rest.push(card("Genre flow", { meta: "what you started next, after finishing an episode or chapter" }, [flowList(c.flow.map(function (x, i) {
+      return { rank: true, from: x.from, fromHue: GENRE_HUE[i % 5], to: x.to, toHue: GENRE_HUE[(i + 1) % 5], n: W.plural(x.n, "switch", "switches") };
+    }))]));
+    var grid = masonry(rest, 3);
+    if (grid) holder.appendChild(grid);
   }
   var COUNTRY = { JP: "Japan", KR: "South Korea", CN: "China", TW: "Taiwan", US: "United States", GB: "United Kingdom", FR: "France" };
   function countryName(c) { return COUNTRY[c] || c; }

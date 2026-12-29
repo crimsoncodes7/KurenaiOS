@@ -155,7 +155,7 @@
         var mods = ["anime", "books", "vn", "game"].filter(function (m) { return c.byModule[m]; });
         var per = Math.max(1, Math.ceil(c.count / 60)), tiles = [];
         mods.forEach(function (m) { for (var i = 0; i < Math.ceil(c.byModule[m] / per); i++) tiles.push(MOD_HUE[m]); });
-        var u = c.units || {}, unit = { anime: u.ep ? W.num(u.ep) + " eps" : null, books: u.ch ? W.num(u.ch) + " ch" : (u.vol ? W.plural(u.vol, "vol") : null),
+        var u = c.units || {}, unit = { anime: u.ep ? W.plural(u.ep, "ep") : null, books: u.ch ? W.num(u.ch) + " ch" : (u.vol ? W.plural(u.vol, "vol") : null),
           vn: u.route ? W.plural(u.route, "route") : null, game: u.hours ? W.hm(u.hours * 60) : null };
         var st = c.status || {}, bits = [];
         if (st.finished) bits.push(st.finished + " finished");
@@ -274,7 +274,7 @@
         if (r.day) segs.push({ label: "Most in a day · " + W.hm(r.day.mins), value: r.day.mins, text: "", hue: "var(--maths)" });
         var d = function (iso) { var x = parse(iso); return x.getDate() + " " + MON3[x.getMonth()]; };
         return { t: "big", hue: "var(--teal)", hue2: "var(--gold)", ch: "Records", eyebrow: "Records", title: "Your longest study streak",
-          value: r.streak.days, fmt: "int", unit: "days in a row, " + d(r.streak.start) + " – " + d(r.streak.end), segs: segs, foot: null };
+          value: r.streak.days, fmt: "int", unit: (r.streak.days === 1 ? "day" : "days") + " in a row, " + d(r.streak.start) + " – " + d(r.streak.end), segs: segs, foot: null };
       },
       creators: function () {
         var cards = [];
@@ -313,8 +313,8 @@
         var rows = [[W.hm(s.mins), "studied"]];
         if (s.recall != null) rows.push([s.recall + "%", "recall"]);
         if (c && c.count) rows.push([W.num(c.count), c.count === 1 ? "title" : "titles"]);
-        if (fo.blocks) rows.push([String(fo.blocks), "Focus blocks"]);
-        if (f.plan) rows.push([f.plan.ticked + "/" + f.plan.planned, "plan rows"]);
+        if (fo.blocks) rows.push([String(fo.blocks), fo.blocks === 1 ? "Focus block" : "Focus blocks"]);
+        if (f.plan) rows.push([f.plan.ticked + "/" + f.plan.planned, f.plan.planned === 1 ? "plan row" : "plan rows"]);
         if (f.period === "year" && f.records && f.records.streak) rows.push([String(f.records.streak.days), "day streak"]);
         else if (g.streak) rows.push([String(g.streak), "day streak"]);
         if (s.toGreen && rows.length < 6) rows.push([String(s.toGreen), "to Green"]);
@@ -594,9 +594,10 @@
       show(idx + d);
     }
     function setPaused(p) { paused = p; paintChrome(); }
-    /* the clock: segments, count-ups, and the advance */
+    /* the clock: segments, count-ups, and the advance (stopped on the last slide) */
     function tick(force) {
-      var p = Math.min(1, elapsed / DUR);
+      var lastSlide = idx === list.length - 1;
+      var p = lastSlide ? 1 : Math.min(1, elapsed / DUR);
       [].forEach.call(segs.children, function (s, i) { s.firstChild.style.setProperty("--p", (i < idx ? 1 : i > idx ? 0 : p).toFixed(3)); });
       var q = still ? 1 : 1 - Math.pow(1 - Math.min(1, elapsed / 1400), 3);
       [].forEach.call(holder.querySelectorAll("[data-count]"), function (n) {
@@ -610,9 +611,13 @@
       var dt = Math.max(0, Math.min(100, t - last));
       last = t;
       if (!paused) {
-        elapsed += dt * speedNow();
-        if (elapsed >= DUR && !waiting() && idx < list.length - 1) { show(idx + 1); }
-        else tick();
+        if (idx === list.length - 1) {
+          if (elapsed < 1400) { elapsed += dt * speedNow(); tick(); }
+        } else {
+          elapsed += dt * speedNow();
+          if (elapsed >= DUR && !waiting()) { show(idx + 1); }
+          else tick();
+        }
       }
       raf = window.requestAnimationFrame(frameLoop);
     }
