@@ -81,6 +81,82 @@ step("D · drawing the desk and the reading pages writes nothing", async (app) =
     assert(JSON.stringify(K.store.state.mind || null) === before, v + " " + JSON.stringify(a) + " changed the Mind record");
   }
 });
+step("E · Mind batch 6 regressions (#539 #551 #552 #553 #554 #555 #557 #559)", async (app) => {
+  const K = app.KOS, doc = app.document;
+  const css = fs.readFileSync(path.join(ROOT, "css/views/mind.css"), "utf8");
+
+  /* #557: empty Positions sends a beginner to F1.1, naming F1.7 as where positions begin */
+  K.show("mind", { page: "positions" }); await app.settle();
+  const posMain = doc.getElementById("main");
+  assert(/Your first position comes in F1\.7\.\s*Start with F1\.1/.test(posMain.textContent), "557 body: " + posMain.textContent);
+  const posBtn = posMain.querySelector("button.k-btn--primary");
+  assert(posBtn && /F1\.1/.test(posBtn.textContent), "557 button: " + (posBtn && posBtn.textContent));
+  posBtn.click(); await app.settle();
+  assert(K.currentNav().viewId === "ref" && K.currentNav().arg.ref === "F1.1", "557 button opens F1.1");
+
+  /* #559: Path headings have bottom gap, locked crossing is plain text, last card stays 1 column */
+  K.show("mind", { page: "path" }); await app.settle();
+  const xLock = doc.querySelector('[data-ui~="mind.start-crossing"][data-state="locked"]');
+  assert(xLock && xLock.classList.contains("k-mind-xlock") && !xLock.classList.contains("k-btn"), "559 locked crossing is plain text button");
+  assert(xLock.querySelector('[data-ui~="study.lock-foot"]'), "559 locked crossing keeps studyLock foot");
+  xLock.click(); await app.settle();
+  assert(doc.querySelector('[data-ui~="study.lock-dialog"]'), "559 locked crossing still opens lock dialog");
+  K.ui.closeDialogs(); await app.settle();
+  assert(/\.k-mind-hsec\s*\{[^}]*gap:\s*var\(--sp-12\)/.test(css), "559 heading gap below");
+  assert(!/\.k-mind-pgrid\s*>\s*:last-child:nth-child/.test(css) && /\.k-mind-pcard\[data-layout="wide"\]\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/.test(css), "559 single cards do not stretch");
+
+  /* #551, #552, #553, #555: Daily 15 width, phone header/stacking, honest parts/total, no empty span */
+  assert(/\.k-mind-run\s*\{[^}]*inline-size:\s*100%/.test(css), "551 .k-mind-run has inline-size: 100%");
+  assert(/\.k-mind-run-b\s*\{[^}]*flex-direction:\s*column/.test(css) && /\.k-mind-run-b\s*>\s*\.k-mind-thumb\s*\{[^}]*margin-block-start:\s*auto/.test(css), "552 phone stack + pinned button");
+  assert(!/align-content:\s*space-between/.test(css), "552 no space-between gaps");
+  K.show("mind", { page: "daily" }); await app.settle();
+  const run = doc.querySelector('[data-ui~="mind.daily-run"]');
+  assert(run && run.hasAttribute("data-phone-notitle"), "552 Daily 15 suppresses duplicate phone title");
+  const h1 = run.querySelector("h1");
+  const parts = [...run.querySelectorAll(".k-mind-parts li")];
+  assert(h1 && /About 11 minutes, two parts/.test(h1.textContent), "553 title totals non-empty parts: " + (h1 && h1.textContent));
+  assert(parts.length === 2 && !parts.some((li) => /No cards due/.test(li.textContent)), "553 empty Reviews omitted");
+  run.querySelector('[data-ui~="mind.daily-go"]').click(); await app.settle();
+  const sitNext = doc.querySelector('[data-ui~="mind.sit-next"]');
+  assert(sitNext && sitNext.parentElement.children.length === 1 && !sitNext.parentElement.classList.contains("k-mind-sitnav"), "555 sitting page 1 omits spacer span");
+  sitNext.click(); await app.settle();
+  const sitNext2 = doc.querySelector('[data-ui~="mind.sit-next"]');
+  assert(sitNext2 && sitNext2.parentElement.children.length === 2 && sitNext2.parentElement.classList.contains("k-mind-sitnav"), "555 sitting page 2 shows back + next");
+  if (K.focus && K.focus.endEarly) K.focus.endEarly({ confirmed: true, review: false });
+  /* With a due card, Daily 15 returns to all three parts and fifteen minutes */
+  const firstC = K.mind.lesson("F1.1").concepts[0];
+  K.mind.introduce(firstC, "2020-01-01");
+  delete K.store.state.ui.mind.daily;
+  K.show("mind", { page: "daily" }); await app.settle();
+  assert(/Fifteen minutes, in three parts/.test(doc.querySelector('[data-ui~="mind.daily-run"] h1').textContent) &&
+    doc.querySelectorAll(".k-mind-parts li").length === 3, "553 all three parts show when cards are due");
+
+  /* #539, #554, #555: Journal Big Question button, single-print 121-char Reflection, word-boundary ellipsis, capture footer */
+  await new Promise((r) => K.mindJournal.ready(r));
+  const longRefl = "This is a one hundred and twenty one character reflection written to test the title slicing behaviour and see how it wraps!";
+  const longQ = "A Question about why a claim needs a reason, long enough to test card edges";
+  const refl = await new Promise((r) => K.mindJournal.add({ kind: "reflection", text: longRefl }, (_, e) => r(e)));
+  const qEnt = await new Promise((r) => K.mindJournal.add({ kind: "question", text: longQ }, (_, e) => r(e)));
+  const expl = await new Promise((r) => K.mindJournal.add({ kind: "insight", title: "Explicit title", text: "Separate body text." }, (_, e) => r(e)));
+  /* Storage untouched (invariant: issue 554 changes display only) */
+  assert(refl.title === longRefl.slice(0, 120) && refl.text === longRefl, "554 stored record untouched");
+  K.show("mind", { page: "journal" }); await app.settle();
+  const reflCard = doc.querySelector('[data-id="' + refl.id + '"]');
+  assert(reflCard && !reflCard.querySelector(".k-mind-entry-t") && reflCard.querySelector(".k-mind-entry-x").textContent === longRefl, "554 121-char Reflection prints text once without cut bold title");
+  const explCard = doc.querySelector('[data-id="' + expl.id + '"]');
+  assert(explCard && explCard.querySelector(".k-mind-entry-t").textContent === "Explicit title" && explCard.querySelector(".k-mind-entry-x").textContent === "Separate body text.", "554 explicit title still prints title + text");
+  const clipped = K.mindPages.entryTitle(refl, 120);
+  assert(/…$/.test(clipped) && !/wra/.test(clipped), "554 elsewhere title clips at word boundary with ellipsis: " + clipped);
+  const bq = doc.querySelector('[data-ui~="mind.big-question"]');
+  const bqBtn = bq && bq.querySelector("button");
+  assert(bq && bq.querySelector(".k-mind-bq-pick").textContent === longQ && bqBtn && bqBtn.textContent === "Use this one", "539 Big Question wraps text and uses short button");
+  bqBtn.click(); await app.settle();
+  assert(K.mind.bq() && K.mind.bq().q === longQ, "539 Use this one sets Big Question");
+  K.mindRun.capture(); await app.settle();
+  const capFoot = doc.querySelector('[data-ui~="mind.sheet"][data-ui~="mind.capture"] .k-dialog-foot');
+  assert(capFoot && capFoot.children.length === 1 && capFoot.firstElementChild.tagName === "BUTTON", "555 Quick capture footer omits spacer span");
+  K.ui.closeDialogs(); await app.settle();
+});
 
 (async () => {
   let failed = 0;
