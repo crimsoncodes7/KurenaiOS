@@ -204,15 +204,21 @@
     M.summary(key, function (err, s) {
       if (err || !s) { failed(page); return; }
       var ins = M.insights(s, now);
-      if (s.count || M.rules().length || M.pots().length) { draw(null); return; }
-      /* MG-91: first run is an account with no entry at all, not a month without one */
-      M.list({ limit: 1 }, function (e2, rows) {
-        if (!e2 && rows && rows.length) draw(rows[0]); else page.appendChild(firstVisit());
+      /* MG-91 + #509: check recent entries across the whole account (capped at LOW_DATA_DAYS)
+         so first run is an account with no entry at all, and Next steps stays quiet on an
+         established manual account at the start of a new month */
+      M.list({ limit: M.LOW_DATA_DAYS }, function (e2, recent) {
+        recent = !e2 && recent ? recent : [];
+        if (!s.count && !M.rules().length && !M.pots().length) {
+          if (recent.length) draw(recent[0], recent.length); else page.appendChild(firstVisit());
+          return;
+        }
+        draw(null, recent.length);
       });
-      function draw(last) {
+      function draw(last, recentCount) {
         page.appendChild(hero(s, ins, now, last));
         if (ins.late.length) page.appendChild(lateCard(ins.late[0]));
-        var start = startCard(s, ins);
+        var start = startCard(s, ins, recentCount);
         var nudge = !start && s.count ? budgetNudge() : null;
         if (nudge) page.appendChild(nudge);
         var grid = el("div", { class: "k-mn-cols", "data-ui": "money.overview" });
@@ -283,9 +289,14 @@
     ], "k-mn-preview", "money.first-preview");
     return el("div", { class: "k-mn-firstrun" }, [start, preview]);
   }
-  /* short start list when the Overview has little data yet (issue 509) */
-  function startCard(s, ins) {
+  /* short start list when the Overview has little data yet (issue 509):
+     only for genuinely new/low-data accounts, never resurfacing at the start
+     of a new month on an established manual-entry account */
+  function startCard(s, ins, recentCount) {
+    var hasOwnBudget = M.categories({ kind: "out" }).some(function (c) { return c.budgetFrom !== "wishlist" && M.budgetOf(c) != null; });
     if (ins.enough && ins.left != null) return null;
+    if (ins.left != null && hasOwnBudget) return null;
+    if ((recentCount || 0) >= M.LOW_DATA_DAYS) return null;
     var items = [];
     if (ins.left == null) {
       items.push(el("div", { class: "k-card-row k-mn-startrow" }, [
@@ -293,7 +304,6 @@
           el("div", { class: "k-muted k-mn-small", text: "Unlocks Left to spend and Safe to spend today." })]),
         btn("Add income", "k-btn--sm", function () { entryEditor(null, { kind: "in" }); }, "money.start-income")]));
     }
-    var hasOwnBudget = M.categories({ kind: "out" }).some(function (c) { return c.budgetFrom !== "wishlist" && M.budgetOf(c) != null; });
     if (!hasOwnBudget) {
       items.push(el("div", { class: "k-card-row k-mn-startrow" }, [
         el("div", { class: "k-mn-grow" }, [el("div", { class: "k-mn-strong", text: "Set budgets" }),

@@ -516,6 +516,17 @@ step("P2 · 506/507/509/783: Overview axis collision, trial chip, low-data start
   assert(next && /Crunchyroll/.test(next.textContent), "507: Next 14 days shows Crunchyroll trial");
   const trialRow = q(".k-mn-next--trial", next);
   assert(trialRow && q(".k-mn-grow .k-mn-next-chip", trialRow) && !q(".k-mn-strong.k-ellipsis", trialRow), "507: Trial chip sits below whole name");
+  /* 509 polish: established manual account (income + budget, or >= 7 historical entries, 0 CSV imports) does NOT resurface Next steps at start of a new month */
+  await mwipe();
+  M.setBudget("food", 120);
+  M.addRule({ name: "Allowance", kind: "in", cat: "allowance", amount: 200, start: "2026-10-01", every: { n: 1, unit: "month" } });
+  for (let d = 1; d <= 8; d++) {
+    await mcb((c) => M.addTx({ date: "2026-11-" + String(d).padStart(2, "0"), minor: 400, kind: "out", cat: "food", payee: "Greggs" }, c));
+  }
+  await mcb((c) => M.addTx({ date: "2026-12-02", minor: 550, kind: "out", cat: "food", payee: "Tesco" }, c));
+  K.store.save();
+  K.show("money", "overview"); await settleN(15);
+  assert(!q("[data-ui~='money.start-list']"), "509: Established manual account with 0 CSV imports does not resurface Next steps on a new month");
   eq(app.errors, [], "errors");
 });
 
@@ -595,10 +606,13 @@ step("P3 · 505/511/512/514/515/516/518/520/710: Confirm all checklist, Pots, Bu
     closeDialogs();
   } finally { W.matchMedia = mm; }
 
-  /* 512 / 514 / 515 / 516 / 520 CSS contracts */
+  /* 507 / 512 / 514 / 515 / 516 / 520 CSS contracts */
   const css = fs.readFileSync(path.join(ROOT, "css/views/money.css"), "utf8");
+  assert(/\.k-mn-side\s+\.k-card-head\s+\.k-card-meta\s*\{\s*flex:\s*1\s+1\s+auto/.test(css), "507: Side card meta flex-basis auto keeps header link on one row");
+  assert(/\.k-mn-move\s+\.k-seg--fill\s+\.k-seg-item\s*\{[^}]*font-size:\s*var\(--fs-13\)/.test(css), "512: Move money switch keeps >= 12.5px body text floor (--fs-13)");
+  assert(/@media\s*\(max-width:\s*1240px\)\s*\{[\s\S]*?\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(odd\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Odd last pot tile spans row from 1240px down");
+  assert(/\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(3n\s*\+\s*1\):nth-child\(n\s*\+\s*4\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Desktop 3-col incomplete final row spans cleanly");
   assert(/\.k-dialog\.k-mn-dialog\s*\{[^}]*overflow:\s*hidden/.test(css) && /\.k-mn-dialog-body\s*\{[^}]*overflow-y:\s*auto/.test(css), "515: Dialog body scrolls with sticky foot");
-  assert(/\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(odd\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Odd last pot tile spans row");
   assert(/\.k-mn:has\(>\s*\.k-mn-fab\)\s*\{\s*padding-block-end:/.test(css), "516: Space reserved for phone FAB");
   assert(/\.k-mn-drop\s*\{[^}]*padding:/.test(css), "520: Import drop zone has padding");
   eq(app.errors, [], "errors");
