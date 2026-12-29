@@ -69,30 +69,45 @@
      against the one before, the term's results and the class plan, the
      year's records (24c–24e) */
   function longTemplate(f) {
-    var s = f.study, g = f.gov || {}, pl = prevLabel(f), bits = [], out = [];
+    var s = f.study, pl = prevLabel(f), out = [], headline;
     var prev = f.prev;
     if (f.period === "month") {
-      bits.push(s.mins ? hm(s.mins) + " studied" : "A quiet month for study");
-      if (prev && prev.mins > 0 && s.mins >= 2 * prev.mins) bits.push("more than double " + pl);
-      else if (prev && prev.mins > 0 && s.mins > prev.mins) bits.push(hm(s.mins - prev.mins) + " more than " + pl);
-      if (prev && prev.recall != null && s.recall != null && s.recall > prev.recall) bits.push("with recall up " + (s.recall - prev.recall) + " points");
-      else if (s.toGreen) bits.push(plural(s.toGreen, "topic") + " to Green");
+      var extra = prev && prev.recall != null && s.recall != null && s.recall > prev.recall
+        ? "recall rose " + plural(s.recall - prev.recall, "point")
+        : s.toGreen ? plural(s.toGreen, "topic") + " moved to Green" : "";
+      if (s.mins) {
+        var cmp = prev && prev.mins > 0 && s.mins >= 2 * prev.mins ? ", more than double " + pl
+          : prev && prev.mins > 0 && s.mins > prev.mins ? ", " + hm(s.mins - prev.mins) + " more than " + pl : "";
+        headline = "You studied for " + hm(s.mins) + cmp + (extra ? (cmp ? ", and " : " and ") + extra : "") + ".";
+      } else {
+        headline = "A quiet month for study" + (extra ? "; " + extra : "") + ".";
+      }
     } else if (f.period === "term") {
-      var r = f.results && f.results.best;
-      if (r && r.grade) bits.push((/^[AEIOU]/.test(r.grade) ? "an " : "a ") + r.grade + " in " + r.title);
+      var bits = [], r = f.results && f.results.best;
+      if (r && r.grade) bits.push("you earned " + (/^[AEIOU]/.test(r.grade) ? "an " : "a ") + r.grade + " in " + r.title);
       (f.vsClass ? f.vsClass.rows : []).forEach(function (row) {
         var name = SUBJECT_SHORT[row.sid];
-        bits.push(row.end.pos === "ahead" ? name + " ahead of class" : row.end.pos === "behind" ? name + " " + plural(row.end.n, "topic") + " behind" : name + " aligned with class");
+        bits.push(name + (row.end.pos === "ahead" ? " finished ahead of class" : row.end.pos === "behind" ? " finished " + plural(row.end.n, "topic") + " behind class" : " finished aligned with class"));
       });
-      if (!bits.length) bits.push(s.mins ? hm(s.mins) + " studied this term" : "A quiet term for study");
+      if (bits.length) headline = cap(list(bits.slice(0, 3))) + ".";
+      else headline = s.mins ? "You studied for " + hm(s.mins) + " this term." : "A quiet term for study.";
     } else {
-      bits.push(s.mins ? hm(s.mins) + " of study" : "A quiet year for study");
-      if (f.results && f.results.best && f.results.best.grade) bits.push("a best result of " + f.results.best.grade + " in " + f.results.best.title);
-      if (f.records && f.records.streak && f.records.streak.days >= 7) bits.push((f.records.streak.days) + "-day streak");
+      var yrBits = [];
+      if (f.results && f.results.best && f.results.best.grade) yrBits.push("a best result of " + f.results.best.grade + " in " + f.results.best.title);
+      var st = f.records && f.records.streak && f.records.streak.days >= 7 ? f.records.streak.days + "-day streak" : "";
+      if (st) st = (/^(8|11(?!\d)|18(?!\d))/.test(st) ? "an " : "a ") + st;
+      if (s.mins) {
+        if (yrBits.length) {
+          if (st) yrBits.push(st);
+          headline = "You studied for " + hm(s.mins) + ", with " + list(yrBits) + ".";
+        } else {
+          headline = "You studied for " + hm(s.mins) + (st ? " and kept " + st : "") + ".";
+        }
+      } else {
+        if (st) yrBits.push(st);
+        headline = "A quiet year for study" + (yrBits.length ? ", with " + list(yrBits) : "") + ".";
+      }
     }
-    if (bits.length > 3) bits = bits.slice(0, 3);
-    if (f.period === "year" && bits.length > 1 && /streak$/.test(bits[bits.length - 1])) bits[bits.length - 1] = (/^(8|11(?!\d)|18(?!\d))/.test(bits[bits.length - 1]) ? "an " : "a ") + bits[bits.length - 1];
-    var headline = cap(list(bits)) + ".";
     /* the narrative */
     var keys = Object.keys(s.bySubject || {}).filter(function (k) { return s.bySubject[k] > 0; }).sort(function (a, b) { return s.bySubject[b] - s.bySubject[a]; });
     if (s.mins) {
@@ -132,14 +147,20 @@
   function template(f) {
     if (f.period !== "week") return longTemplate(f);
     var noun = PERIOD_NOUN[f.period] || "period", s = f.study, fo = f.focus || {}, g = f.gov || {};
-    /* the headline: what was studied, what moved, the streak */
-    var bits = [];
-    bits.push(s.mins ? hm(s.mins) + " studied" : "A quiet " + noun + " for study");
-    if (s.toGreen) bits.push(plural(s.toGreen, "topic") + " to Green");
-    else if (f.collection && f.collection.count && !s.mins) bits.push(plural(f.collection.count, "title") + " in the Collection");
-    if (g.streak >= 2) bits.push("the streak at " + g.streak + " days");
-    var headline = list(bits) + ".";
-    headline = headline.charAt(0).toUpperCase() + headline.slice(1);
+    /* the headline: whole sentences for what was studied, what moved, the streak */
+    var headline;
+    if (s.mins) {
+      var acts = ["You studied for " + hm(s.mins)];
+      if (s.toGreen) acts.push("moved " + plural(s.toGreen, "topic") + " to Green");
+      if (g.streak >= 2) acts.push("kept " + (/^(8|11(?!\d)|18(?!\d))/.test(String(g.streak)) ? "an " : "a ") + g.streak + "-day streak");
+      headline = list(acts) + ".";
+    } else {
+      var quiet = [];
+      if (s.toGreen) quiet.push(plural(s.toGreen, "topic") + " moved to Green");
+      else if (f.collection && f.collection.count) quiet.push("you logged " + plural(f.collection.count, "title") + " in the Collection");
+      if (g.streak >= 2) quiet.push("your streak reached " + plural(g.streak, "day"));
+      headline = "A quiet " + noun + " for study" + (quiet.length ? "; " + list(quiet) : "") + ".";
+    }
 
     var out = [];
     var top = largestShare(s);
@@ -167,7 +188,7 @@
     }
     if (fo.blocks && fo.peakHour != null) {
       var hi = fo.peakHour - (fo.heatFrom != null ? fo.heatFrom : 7), pd = (fo.heat || []).filter(function (r) { return r[hi] > 0; }).length;
-      out.push((fo.peakShare >= 50 || pd >= 2 ? "Most Focus came around " : "Your busiest Focus hour was ") + (fo.peakHour < 10 ? "0" : "") + fo.peakHour + ":00, with the longest block at " + fo.longest + " minutes.");
+      out.push((fo.peakShare >= 50 || pd >= 2 ? "Most Focus came around " : "Your busiest Focus hour was ") + (fo.peakHour < 10 ? "0" : "") + fo.peakHour + ":00, with the longest block at " + plural(fo.longest, "minute") + ".");
     }
     if (f.plan) {
       out.push(f.plan.carried
@@ -204,8 +225,8 @@
       /* HR-13: the persona's own classifier */
       var tc = KOS.report && KOS.report.timeClass ? KOS.report.timeClass(fo.hours, fo.typical) : { id: null };
       var when = tc.id === "nightOwl" ? ", many of them late at night" : tc.id === "evening" ? ", most of them after 18:00"
-        : tc.id === "early" ? ", most of them before noon" : ", the longest " + fo.longest + " minutes";
-      return { headline: plural(fo.blocks, "Focus block") + when + ".", sentence: hm(fo.mins) + " in all, in blocks of about " + fo.typical + " minutes." };
+        : tc.id === "early" ? ", most of them before noon" : ", the longest " + plural(fo.longest, "minute");
+      return { headline: plural(fo.blocks, "Focus block") + when + ".", sentence: hm(fo.mins) + " in all, in blocks of about " + plural(fo.typical, "minute") + "." };
     }
     if (which === "collection") {
       if (!c) return { headline: "Nothing moved in the Collection this " + noun + ".", sentence: "" };
