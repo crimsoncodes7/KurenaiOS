@@ -680,8 +680,18 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab-bit, .k-lab-bw { inline-size: var(--lab-bit-sm); }
 .k-lab-bit { block-size: var(--lab-bit-sm); font-size: var(--fs-15); }
 .k-lab-readout, .k-lab[data-state~="embedded"] .k-lab-readout { grid-template-columns: minmax(0, 1fr); }
-/* Trace Lab on phone: compact stage above code, with Step fixed at the bottom */
-.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 2.8; }
+/* Trace Lab on phone: compact header/controls, horizontal matched-aspect stage
+   above active pseudocode, with Step fixed cleanly at the bottom */
+.k-lab[data-lab-kind="trace"] { gap: var(--sp-8); }
+.k-lab[data-lab-kind="trace"] > .k-lab-head { padding-block-end: var(--sp-6); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) > .k-lab-head .k-kicker { display: none; }
+.k-lab[data-lab-kind="trace"] .k-lab-bar { gap: var(--sp-6); padding-block-end: var(--sp-8); }
+.k-lab[data-lab-kind="trace"] .k-lab-pill { padding-inline: var(--sp-10); }
+.k-lab[data-lab-kind="trace"] .k-lab-speed > input { --w: var(--sp-64); }
+.k-lab-body[data-kind="trace"] { gap: var(--sp-8); }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: var(--lab-ar, 7 / 3); }
+.k-lab-body[data-kind="trace"] .k-lab-code-h { padding: var(--sp-8) var(--sp-12) var(--sp-4); }
+.k-lab-body[data-kind="trace"] .k-lab-code-l { padding-block-end: var(--sp-8); line-height: 1.55; }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--hit-coarse) + var(--sp-24)); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: calc(var(--tabbar-h) + var(--sp-8)); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
 /* a phone's stage is too small to share with chrome: the zoom control
@@ -735,6 +745,9 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-file[aria-current="true"] { flex-wrap: wrap; }
 .k-ide-file[aria-current="true"] > .k-ide-file-name { flex: 1 1 var(--lab-range-w); }
 .k-ide-file-acts { margin-inline-start: auto; }
+/* align gutter line numbers with 44px coarse inputs/buttons on single-line rows
+   while staying anchored to the first row if a line wraps */
+.k-ide-head::before, .k-ide-member::before, .k-ide-line:has(> .k-ide-add)::before { inset-block-start: calc((var(--hit-coarse) - 1.5em) / 2); }
 }
 
 /* ---------- the NEA tools (labs/nea-tools.js): sections, audits, verdicts ---------- */

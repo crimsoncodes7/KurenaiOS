@@ -55,7 +55,23 @@
           rec("peek", 5, ["peek()", 5, m.a[m.top], m.top, m.a[m.top]], "RETURN stack[" + m.top + "] = " + m.a[m.top] + ", without removing it.", { hot: m.top, out: String(m.a[m.top]) });
         } }
       ],
-      draw: function (d, m, f) {
+      draw: function (d, m, f, phone) {
+        if (phone) {
+          var CW = 68, CH = 54, G = 10, X0 = (420 - (STACK_MAX * CW + (STACK_MAX - 1) * G)) / 2, Y = 66;
+          for (var pi = 0; pi < STACK_MAX; pi++) {
+            var px = X0 + pi * (CW + G), pv = m.a[pi], pt = f.wrote === pi ? "new" : f.gone === pi ? "hot-ring" : f.hot === pi ? "front" : pi <= m.top ? null : "well";
+            d.rect(px, Y, CW, CH, { rx: 10, tone: pt });
+            d.text(px + CW / 2, Y + 34, pv == null || pi > m.top && f.gone !== pi ? "" : String(pv), { size: 18, weight: "bold", tone: f.gone === pi ? "mute" : null });
+            d.text(px + CW / 2, Y + 74, String(pi), { size: 14, tone: "mute" });
+          }
+          if (m.top >= 0) {
+            var tx = X0 + m.top * (CW + G) + CW / 2;
+            d.line(tx, 34, tx, Y - 4, { tone: "ink", arrow: true });
+            d.text(tx, 24, "top = " + m.top, { size: 15, weight: "bold", tone: "ink", anchor: m.top === 0 ? "start" : m.top === STACK_MAX - 1 ? "end" : "middle" });
+          } else d.text(210, 42, "top = −1 (empty)", { size: 15, tone: "mute" });
+          d.text(210, 166, "stack · max = " + STACK_MAX, { size: 14, tone: "mute" });
+          return { w: 480, h: 600, pvb: [420, 180] };
+        }
         var CW = 200, CH = 64, X = 96, B = 500;
         for (var i = 0; i < STACK_MAX; i++) {
           var y = B - (i + 1) * (CH + 6), v = m.a[i], tone = f.wrote === i ? "new" : f.gone === i ? "hot-ring" : f.hot === i ? "front" : i <= m.top ? null : "well";
@@ -107,23 +123,36 @@
           rec(p, 8, ["dequeue()", 8, item, m.front, m.rear, m.size, work], "RETURN " + item + ".", { out: String(item) });
         } }
       ],
-      draw: function (d, m, f) {
-        var CW = 74, G = 12, n = QUEUE_MAX, X0 = (480 - (n * CW + (n - 1) * G)) / 2, Y = 250;
+      draw: function (d, m, f, phone) {
+        var CW = phone ? 68 : 74, G = phone ? 10 : 12, n = QUEUE_MAX, W = phone ? 420 : 480;
+        var X0 = (W - (n * CW + (n - 1) * G)) / 2, Y = phone ? 62 : 250, CH = phone ? 50 : 62;
         for (var i = 0; i < n; i++) {
           var x = X0 + i * (CW + G), live = m.size && (m.circular ? ((i - m.front + n) % n) < m.size : i >= m.front && i <= m.rear);
           var tone = f.wrote === i ? "new" : f.gone === i ? "hot-ring" : f.hot === i ? "front" : live ? null : "well";
-          d.rect(x, Y, CW, 62, { rx: 10, tone: tone });
-          if (live || f.gone === i) d.text(x + CW / 2, Y + 39, m.a[i] == null ? "" : String(m.a[i]), { size: 18, weight: "bold" });
-          d.text(x + CW / 2, Y + 90, String(i), { size: 14, tone: "mute" });
+          d.rect(x, Y, CW, CH, { rx: 10, tone: tone });
+          if (live || f.gone === i) d.text(x + CW / 2, Y + (phone ? 32 : 39), m.a[i] == null ? "" : String(m.a[i]), { size: 18, weight: "bold" });
+          d.text(x + CW / 2, Y + (phone ? 68 : 90), String(i), { size: 14, tone: "mute" });
         }
         function ptr(i, name, up, tone) {
-          var x = X0 + i * (CW + G) + CW / 2;
-          if (up) { d.line(x, Y - 44, x, Y - 4, { tone: tone, arrow: true }); d.text(x, Y - 52, name, { size: 15, weight: "bold", tone: tone }); }
-          else { d.line(x, Y + 146, x, Y + 104, { tone: tone, arrow: true }); d.text(x, Y + 166, name, { size: 15, weight: "bold", tone: tone }); }
+          var x = X0 + i * (CW + G) + CW / 2, anc = phone ? (i === 0 ? "start" : i === n - 1 ? "end" : "middle") : "middle";
+          if (up) {
+            d.line(x, Y - (phone ? 28 : 44), x, Y - 4, { tone: tone, arrow: true });
+            d.text(x, Y - (phone ? 34 : 52), name, { size: 15, weight: "bold", tone: tone, anchor: anc });
+          } else {
+            d.line(x, Y + (phone ? 100 : 146), x, Y + (phone ? 74 : 104), { tone: tone, arrow: true });
+            d.text(x, Y + (phone ? 114 : 166), name, { size: 15, weight: "bold", tone: tone, anchor: anc });
+          }
         }
         ptr(m.front, "front = " + m.front, true, "ink");
         if (m.rear >= 0 && m.rear < n) ptr(m.rear, "rear = " + m.rear, false, "front");
-        if (m.circular) d.path("M" + (X0 + (n - 1) * (CW + G) + CW / 2) + " " + (Y - 4) + " C" + (X0 + (n - 1) * (CW + G) + CW / 2) + " " + (Y - 110) + " " + (X0 + CW / 2) + " " + (Y - 110) + " " + (X0 + CW / 2) + " " + (Y - 60), { tone: "line", dash: true });
+        if (m.circular) {
+          var topArc = phone ? Y - 54 : Y - 110;
+          d.path("M" + (X0 + (n - 1) * (CW + G) + CW / 2) + " " + (Y - 4) + " C" + (X0 + (n - 1) * (CW + G) + CW / 2) + " " + topArc + " " + (X0 + CW / 2) + " " + topArc + " " + (X0 + CW / 2) + " " + (Y - (phone ? 40 : 60)), { tone: "line", dash: true });
+        }
+        if (phone) {
+          if (m.rear < 0 || m.rear >= n) d.text(210, 166, (m.circular ? "circular" : "linear") + " queue · max = " + n + " · size = " + m.size, { size: 14, tone: "mute" });
+          return { w: 480, h: 600, pvb: [420, 180] };
+        }
         d.text(240, 520, (m.circular ? "circular" : "linear") + " queue · max = " + n, { size: 14, tone: "mute" });
         d.text(240, 544, "size = " + m.size, { size: 14, tone: "mute" });
         return { w: 480, h: 600 };
@@ -176,11 +205,14 @@
           else rec("remove", 13, [call, 13, v, "·", listStr(m)], "prev.next ← cur.next: " + m.nodes[i - 1] + " now skips the removed node.", { prev: i - 1 });
         } }
       ],
-      draw: function (d, m, f) {
+      draw: function (d, m, f, phone) {
         /* four nodes to a row; the pointer from a row's end drops to the next */
-        var NW = 70, NH = 44, STEP = 104, PER = 4, X0 = 34, Y0 = 130, ROW = 150;
+        var NW = 70, NH = 44, STEP = phone ? 96 : 104, PER = 4, X0 = phone ? 20 : 34, Y0 = phone ? 62 : 130, ROW = phone ? 104 : 150;
         function pos(i) { return { x: X0 + (i % PER) * STEP, y: Y0 + Math.floor(i / PER) * ROW }; }
-        if (!m.nodes.length && f.fresh == null) { d.text(240, 300, "head = null · the list is empty", { tone: "mute" }); return { w: 480, h: 600 }; }
+        if (!m.nodes.length && f.fresh == null) {
+          d.text(phone ? 210 : 240, phone ? 96 : 300, "head = null · the list is empty", { tone: "mute" });
+          return phone ? { w: 480, h: 600, pvb: [420, 180] } : { w: 480, h: 600 };
+        }
         m.nodes.forEach(function (v, i) {
           var p = pos(i), tone = f.wrote === i ? "new" : f.gone === i ? "hot-ring" : f.cur === i ? "front" : null;
           d.rect(p.x, p.y, NW, NH, { rx: 10, tone: tone });
@@ -190,21 +222,22 @@
             var q = pos(i + 1);
             d.dot(p.x + 57, p.y + 22, 3.5, "ink");
             if (q.y === p.y) d.line(p.x + 57, p.y + 22, q.x - 1, q.y + 22, { arrow: true });
-            else d.path("M" + (p.x + 57) + " " + (p.y + 22) + " H" + (p.x + NW + 14) + " V" + (p.y + NH + 50) + " H" + (X0 - 14) + " V" + (q.y + 22) + " H" + (q.x - 1), { arrow: true });
+            else d.path("M" + (p.x + 57) + " " + (p.y + 22) + " H" + (p.x + NW + 14) + " V" + (p.y + NH + 28) + " H" + (X0 - 10) + " V" + (q.y + 22) + " H" + (q.x - 1), { arrow: true });
           } else d.text(p.x + 57, p.y + 27, "∅", { size: 14, tone: "mute" });
-          if (f.cur === i) { d.line(p.x + 22, p.y + NH + 32, p.x + 22, p.y + NH + 4, { tone: "front", arrow: true }); d.text(p.x + 22, p.y + NH + 48, "cur", { size: 14, weight: "bold", tone: "front" }); }
-          if (f.prev === i) d.text(p.x + 22, p.y + NH + 48, "prev", { size: 14, weight: "bold", tone: "sub" });
+          if (f.cur === i) { d.line(p.x + 22, p.y + NH + 26, p.x + 22, p.y + NH + 4, { tone: "front", arrow: true }); d.text(p.x + 22, p.y + NH + 42, "cur", { size: 14, weight: "bold", tone: "front" }); }
+          if (f.prev === i) d.text(p.x + 22, p.y + NH + 42, "prev", { size: 14, weight: "bold", tone: "sub" });
         });
-        if (m.nodes.length) { var h = pos(0); d.text(h.x + 22, h.y - 44, "head", { size: 14, weight: "bold", tone: "done" }); d.line(h.x + 22, h.y - 36, h.x + 22, h.y - 3, { tone: "done", arrow: true }); }
+        if (m.nodes.length) { var h = pos(0); d.text(h.x + 22, h.y - 36, "head", { size: 14, weight: "bold", tone: "done" }); d.line(h.x + 22, h.y - 28, h.x + 22, h.y - 3, { tone: "done", arrow: true }); }
         if (f.fresh != null) {
-          var fp = f.freshHead ? { x: pos(0).x + 120, y: pos(0).y - 104 } : pos(m.nodes.length);
-          if (f.freshHead && m.nodes.length) d.path("M" + (fp.x + 57) + " " + (fp.y + 22) + " C" + (fp.x + 90) + " " + (fp.y + 80) + " " + (pos(0).x + 60) + " " + (pos(0).y - 60) + " " + (pos(0).x + 46) + " " + (pos(0).y - 3), { tone: "done", arrow: true, dash: true });
+          var fp = f.freshHead ? { x: pos(0).x + 120, y: Math.max(24, pos(0).y - (phone ? 40 : 104)) } : pos(m.nodes.length);
+          if (f.freshHead && m.nodes.length) d.path("M" + (fp.x + 57) + " " + (fp.y + 22) + " C" + (fp.x + 90) + " " + (fp.y + 60) + " " + (pos(0).x + 60) + " " + (pos(0).y - 40) + " " + (pos(0).x + 46) + " " + (pos(0).y - 3), { tone: "done", arrow: true, dash: true });
           d.text(fp.x + NW / 2, fp.y - 12, "new", { size: 14, weight: "bold", tone: "done" });
           d.rect(fp.x, fp.y, NW, NH, { rx: 10, tone: "new" });
           d.line(fp.x + 44, fp.y, fp.x + 44, fp.y + NH, { tone: "line" });
           d.text(fp.x + 22, fp.y + 28, String(f.fresh), { size: 16, weight: "bold" });
         }
         var rows = Math.ceil((m.nodes.length + (f.fresh != null ? 1 : 0)) / PER);
+        if (phone) return { w: 480, h: 600, pvb: [420, Math.max(180, Y0 + rows * ROW + 12)], count: m.nodes.length, noun: "node" };
         return { w: 480, h: Math.max(600, Y0 + rows * ROW), count: m.nodes.length, noun: "node" };
       }
     },
@@ -242,18 +275,22 @@
         { label: "In-order", run: function (m, v, rec) { return trav(m, "in", rec); } },
         { label: "Post-order", run: function (m, v, rec) { return trav(m, "post", rec); } }
       ],
-      draw: function (d, m, f) {
-        if (!m.root) { d.text(240, 300, "root = null · the tree is empty", { tone: "mute" }); return { w: 480, h: 600 }; }
-        var n = count(m.root), dx = 30, idx = 0, at = {}, deep = 0, R = 17;
-        (function lay(x, dpt) { if (!x) return; lay(x.l, dpt + 1); at[x.v] = { x: 24 + idx * dx, y: 44 + dpt * 84 }; idx++; deep = Math.max(deep, dpt); lay(x.r, dpt + 1); })(m.root, 0);
-        var W = Math.max(48 + (n - 1) * dx, 480);
-        if (W === 480) Object.keys(at).forEach(function (k) { at[k].x += (480 - (48 + (n - 1) * dx)) / 2; });
+      draw: function (d, m, f, phone) {
+        if (!m.root) {
+          d.text(phone ? 210 : 240, phone ? 96 : 300, "root = null · the tree is empty", { tone: "mute" });
+          return phone ? { w: 480, h: 600, pvb: [420, 180] } : { w: 480, h: 600 };
+        }
+        var n = count(m.root), dx = phone ? 34 : 30, dy = phone ? 54 : 84, idx = 0, at = {}, deep = 0, R = phone ? 18 : 17, baseW = phone ? 420 : 480;
+        (function lay(x, dpt) { if (!x) return; lay(x.l, dpt + 1); at[x.v] = { x: 24 + idx * dx, y: (phone ? 32 : 44) + dpt * dy }; idx++; deep = Math.max(deep, dpt); lay(x.r, dpt + 1); })(m.root, 0);
+        var W = Math.max(48 + (n - 1) * dx, baseW);
+        if (W === baseW) Object.keys(at).forEach(function (k) { at[k].x += (baseW - (48 + (n - 1) * dx)) / 2; });
         (function edge(x) { if (!x) return; [x.l, x.r].forEach(function (c) { if (!c) return; var a = at[x.v], b = at[c.v], len = Math.hypot(b.x - a.x, b.y - a.y); d.line(a.x + (b.x - a.x) / len * R, a.y + (b.y - a.y) / len * R, b.x - (b.x - a.x) / len * R, b.y - (b.y - a.y) / len * R, { tone: "mute" }); }); edge(x.l); edge(x.r); })(m.root);
         Object.keys(at).forEach(function (k) {
           var v = +k, p = at[k], done = (f.visited || []).indexOf(v) >= 0, tone = f.wrote === v ? "new" : f.cur === v ? "hot" : done ? "done" : "ink";
           d.circle(p.x, p.y, R, { tone: tone });
           d.text(p.x, p.y + 5, k, { size: 15, weight: "bold", tone: tone === "hot" || tone === "done" ? "on" : null });
         });
+        if (phone) return { w: 480, h: 600, pvb: [W, Math.max(180, 32 + deep * dy + 36)], count: n, noun: "node" };
         return { w: W, h: 44 + deep * 84 + 50, count: n, noun: "node" };
       }
     }
@@ -293,6 +330,40 @@
     controls.push(L.sep(), L.toggle("Break at each line", brk, function (on) { brk = on; }));
     var lab = L.create(panel, { controls: controls, transport: true, speed: true, tick: 650, before: [pane], kind: "trace", vb: [480, 600], label: K.label + " diagram",
       readout: ["now", "trace", "out"], onReset: function () { model = K.init(); if (kind === "queue") model.circular = true; history = []; outputs = []; show(); } });
+    var svgEl = lab.stage && lab.stage.querySelector("[data-ui~='lab.svg']");
+    var lastFrame = null, lastPhone = false, lastPvb = null;
+    function isPhone() {
+      return !!(window.matchMedia && window.matchMedia("(max-width: 560px)").matches);
+    }
+    function applyPhoneBox(pvb) {
+      if (!svgEl) return;
+      if (pvb) {
+        svgEl.setAttribute("viewBox", "0 0 " + pvb[0] + " " + pvb[1]);
+        lab.stage.style.setProperty("--lab-ar", pvb[0] + " / " + pvb[1]);
+      } else {
+        lab.stage.style.removeProperty("--lab-ar");
+      }
+    }
+    if (typeof window.ResizeObserver === "function" && lab.stage) {
+      try {
+        new window.ResizeObserver(function () {
+          var ph = isPhone();
+          if (ph !== lastPhone && lastFrame) { drawStage(lastFrame); }
+          else if (ph && lastPvb) applyPhoneBox(lastPvb);
+        }).observe(lab.stage);
+      } catch (e) { /* jsdom */ }
+    }
+    function drawStage(f) {
+      lastFrame = f;
+      lastPhone = isPhone();
+      lastPvb = null;
+      lab.draw(function (d) {
+        var r = K.draw(d, f.model, f, lastPhone);
+        if (r && r.pvb) lastPvb = r.pvb;
+        return r;
+      });
+      applyPhoneBox(lastPvb);
+    }
 
     function value(op) {
       if (!op.value) return null;
@@ -348,7 +419,7 @@
           el("span", { class: "k-lab-cl-n", "aria-hidden": "true", text: on ? "▶" : String(k + 1) }), el("code", { text: t })]));
       });
       if (!lines.length) list.appendChild(el("li", { class: "k-lab-cl k-lab-cl-empty", text: "No procedure running." }));
-      lab.draw(function (d) { return K.draw(d, f.model, f); });
+      drawStage(f);
       lab.now(f.say, f.proc ? "line " + f.line : null);
       /* the trace table: one row per line run so far; the next row dashed */
       var upto = f.row ? i : -1;
