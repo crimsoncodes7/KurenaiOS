@@ -438,8 +438,8 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab[data-state~="embedded"] .k-lab-body[data-kind="trace"] > .k-lab-readout { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
 
 /* ---------- the Trace Lab (20f): code · structure · trace ---------- */
-.k-lab-body[data-kind="trace"] { grid-template-columns: minmax(0, var(--lab-code-w)) minmax(0, 1fr) var(--lab-read-w); }
-.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 5; }
+.k-lab-body[data-kind="trace"] { grid-template-columns: minmax(0, var(--lab-code-w)) minmax(0, 1fr) var(--lab-read-w); align-items: stretch; }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 5; align-self: start; }
 /* text labs (lab.js `work`): the editor and its output in the stage's
    column, as panes on the code ground — the readout beside is the same */
 .k-lab-workpane { display: flex; flex-direction: column; gap: var(--sp-12); min-inline-size: 0; }
