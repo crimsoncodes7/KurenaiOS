@@ -502,15 +502,17 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-tree-h > .k-iconbtn { margin-inline-start: auto; }
 .k-ide-tree-n { font-size: var(--fs-11); color: var(--muted); }
 .k-ide-files { flex: 1 1 auto; min-block-size: 0; margin: 0; padding: 0 var(--sp-8); overflow-y: auto; list-style: none; }
-.k-ide-file { display: flex; align-items: center; gap: var(--sp-4); padding-inline-start: calc(var(--depth, 0) * var(--sp-18)); border-radius: var(--r-10); font-size: var(--fs-13); }
+.k-ide-file { display: flex; align-items: center; gap: var(--sp-2); padding-inline-start: calc(var(--depth, 0) * var(--sp-10)); border-radius: var(--r-10); font-size: var(--fs-13); }
 .k-ide-file[aria-current="true"] { background: var(--s2); }
 .k-ide-file[data-state~="drop"] { box-shadow: inset 0 0 0 var(--hairline) var(--teal); }
-.k-ide-file-name { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--sp-8); min-block-size: var(--hit); padding: var(--sp-4) var(--sp-8); border-radius: var(--r-10); text-align: start; color: var(--text); }
+.k-ide-file-name { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--sp-6); min-block-size: var(--hit); padding: var(--sp-4) var(--sp-8); border-radius: var(--r-10); text-align: start; color: var(--text); }
+.k-ide-file-acts { display: inline-flex; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
 .k-ide-badge { flex: 0 0 auto; padding: 0 var(--sp-4); border-radius: var(--r-6); background: color-mix(in oklch, var(--syn-fn) 18%, transparent); font-size: var(--fs-11); font-weight: var(--weight-bold); color: var(--syn-fn); }
 .k-ide-file[data-state~="error"] .k-ide-badge { background: color-mix(in oklch, var(--red) 20%, transparent); color: var(--red); }
 .k-ide-cls { min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-ide-abs { font-style: italic; }
 .k-ide-ext { color: var(--muted); }
+.k-ide-file-name .k-ide-ext { display: none; }
 .k-ide-tag { font-size: var(--fs-11); color: var(--muted); }
 .k-ide-dot { inline-size: var(--sp-6); block-size: var(--sp-6); flex: 0 0 auto; margin-inline: var(--sp-4); border-radius: 50%; background: var(--red); }
 .k-ide-rename-wrap { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-4) 0; }
@@ -529,7 +531,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-tab-x:hover { background: var(--s2); color: var(--text); }
 .k-ide-doc { flex: 1 1 auto; min-block-size: 0; margin: 0; padding: var(--sp-14) var(--sp-8) var(--sp-24) 0; overflow: auto; list-style: none; counter-reset: ide-ln; font-size: var(--fs-13); line-height: 1.5; }
 .k-ide-line { counter-increment: ide-ln; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); min-block-size: var(--hit); padding-inline-start: var(--ide-ln-w); position: relative; }
-.k-ide-line::before { content: counter(ide-ln); position: absolute; inset-inline-start: 0; inline-size: calc(var(--ide-ln-w) - var(--sp-12)); text-align: end; font-size: var(--fs-11-5); color: var(--syn-com); }
+.k-ide-line::before { content: counter(ide-ln); position: absolute; inset-block-start: var(--sp-6); inset-inline-start: 0; inline-size: calc(var(--ide-ln-w) - var(--sp-12)); text-align: end; font-size: var(--fs-11-5); color: var(--syn-com); }
 .k-ide-line.k-ide-in1 { padding-inline-start: calc(var(--ide-ln-w) + var(--sp-24)); }
 .k-ide-member:hover, .k-ide-member:focus-within { background: color-mix(in oklch, var(--text) 4%, transparent); }
 .k-ide-errline { counter-increment: none; padding-block: var(--sp-6); }
@@ -585,11 +587,11 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-card-h { display: flex; flex-direction: column; align-items: center; padding: var(--sp-8) var(--sp-10); border-radius: var(--r-14) var(--r-14) 0 0; background: var(--s2); color: var(--syn-fn); }
 .k-ide-stereo { font-size: var(--fs-11); color: var(--muted); }
 .k-ide-card-l { margin: 0; padding: var(--sp-8) var(--sp-12); list-style: none; border-block-start: var(--hairline) solid var(--line); line-height: 1.6; color: var(--text-2); }
-.k-ide-hint, .k-ide-key { position: absolute; inset-block-start: var(--sp-12); z-index: 1; padding: var(--sp-4) var(--sp-12); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); font-size: var(--fs-12); color: var(--muted); pointer-events: none; }
-.k-ide-hint { inset-inline-start: var(--sp-12); }
-.k-ide-key { inset-inline-end: var(--sp-12); }
+.k-ide-notes { position: absolute; inset-block-start: var(--sp-12); inset-inline: var(--sp-12); z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-6); pointer-events: none; }
+.k-ide-hint, .k-ide-key { padding: var(--sp-4) var(--sp-12); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); font-size: var(--fs-12); color: var(--muted); pointer-events: none; max-inline-size: 100%; }
 .k-ide-key > b { color: var(--syn-kw); font-weight: var(--weight-bold); }
-.k-ide-mini { position: absolute; inset-block-start: calc(var(--sp-12) + var(--sp-40)); inset-inline-end: var(--sp-12); z-index: 1; inline-size: var(--ide-mini-w); block-size: var(--ide-mini-h); padding: var(--sp-4); border-radius: var(--r-12); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); cursor: pointer; }
+.k-ide-mini { position: absolute; inset-block-start: calc(var(--sp-12) + var(--sp-48)); inset-inline-end: var(--sp-12); z-index: 1; inline-size: var(--ide-mini-w); block-size: var(--ide-mini-h); padding: var(--sp-4); border-radius: var(--r-12); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); cursor: pointer; }
+.k-ide-mini:not([data-state~="on"]) { display: none; }
 .k-ide-mini > svg { display: block; inline-size: 100%; block-size: 100%; }
 .k-ide-mini-c { fill: var(--s3); }
 .k-ide-mini-on { fill: color-mix(in oklch, var(--crimson) 45%, var(--s3)); }
@@ -652,7 +654,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-code { max-block-size: var(--ide-h); }
 .k-ide-canvas { block-size: min(var(--ide-h), 60dvh); }
 .k-ide-mini, .k-ide-hint { display: none; }
-.k-ide-key { inset-inline-start: var(--sp-12); font-size: var(--fs-11); }
+.k-ide-key { font-size: var(--fs-11); }
 /* the toolbar is two even rows: the view switch and Add class, then the
    C# commands, every button its full width (it wrapped raggedly in three) */
 .k-ide-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -670,6 +672,8 @@ h2.k-lab-title { font-size: var(--fs-17); }
 @media (max-width: 560px) {
 .k-lab-search { inline-size: 100%; margin-inline-start: 0; }
 .k-lab-toolbar { inline-size: 100%; }
+.k-lab-cats { flex-wrap: nowrap; inline-size: 100%; }
+.k-lab-cats > .k-seg-item { flex: 1 1 auto; justify-content: center; padding-inline: var(--sp-8); font-size: var(--fs-12-5); white-space: nowrap; }
 .k-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-10); }
 .k-lab-card-title { font-size: var(--fs-13-5); }
 .k-lab-lockstage { min-block-size: 0; padding: var(--sp-16); }
@@ -677,7 +681,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab-bit { block-size: var(--lab-bit-sm); font-size: var(--fs-15); }
 .k-lab-readout, .k-lab[data-state~="embedded"] .k-lab-readout { grid-template-columns: minmax(0, 1fr); }
 /* Trace Lab on phone: compact stage above code, with Step fixed at the bottom */
-.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 3.4; }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 2.8; }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--hit-coarse) + var(--sp-24)); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: calc(var(--tabbar-h) + var(--sp-8)); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
 /* a phone's stage is too small to share with chrome: the zoom control
@@ -686,9 +690,23 @@ h2.k-lab-title { font-size: var(--fs-17); }
 /* the hint keeps its place only where the crop left it headroom */
 .k-lab-stage:not([data-state~="cropped"]) > .k-lab-stage-hint { display: none; }
 .k-lab-bar-gap { display: none; }
-/* the IDE: a narrower line gutter, and "Clear" keeps its full name for
-   assistive tech only */
+/* the IDE on phone: a simple form per class, with generated C# shown below */
 .k-ide { --ide-ln-w: var(--sp-32); }
+.k-ide-body[data-side] > .k-ide-cs { display: flex; border-inline-start: 0; border-block-start: var(--hairline) solid var(--line); }
+.k-ide-doc { display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-12); }
+.k-ide-line, .k-ide-line.k-ide-in1 { padding-inline-start: 0; min-block-size: 0; }
+.k-ide-line::before { content: none; }
+.k-ide-punct, .k-ide-blank, .k-ide-line.k-ide-head > .k-cs-kw { display: none; }
+.k-ide-line.k-ide-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-8); }
+.k-ide-line.k-ide-head > .k-ide-name { grid-column: 1; grid-row: 1; inline-size: 100%; }
+.k-ide-line.k-ide-head > .k-ide-chip { grid-column: 2; grid-row: 1; }
+.k-ide-line.k-ide-head > .k-ide-base { grid-column: 1 / -1; inline-size: 100%; }
+.k-ide-member { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--sp-8); padding: var(--sp-10); border-radius: var(--r-12); background: var(--s1); }
+.k-ide-member > .k-ide-in, .k-ide-member > .k-ide-pick { inline-size: 100%; min-inline-size: 0; }
+.k-ide-field > .k-ide-mname { grid-column: 1 / -1; }
+.k-ide-method > .k-ide-type { grid-column: 1; }
+.k-ide-method > .k-ide-mname { grid-column: 2 / -1; }
+.k-ide-member > .k-ide-rm { grid-column: 3; grid-row: 1; margin-inline-start: 0; }
 /* the NEA verdicts: a row is a small card — number, objective, verdict,
    then the reason under them — rather than four columns of prose */
 .k-lab-verdicts, .k-lab-verdicts tbody { display: block; }
@@ -714,6 +732,9 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-in, .k-ide-pick { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); }
 .k-lab-zoom-b { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-ide-tab-x { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }
+.k-ide-file[aria-current="true"] { flex-wrap: wrap; }
+.k-ide-file[aria-current="true"] > .k-ide-file-name { flex: 1 1 var(--lab-range-w); }
+.k-ide-file-acts { margin-inline-start: auto; }
 }
 
 /* ---------- the NEA tools (labs/nea-tools.js): sections, audits, verdicts ---------- */
