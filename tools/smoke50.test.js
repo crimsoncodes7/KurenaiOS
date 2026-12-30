@@ -283,6 +283,78 @@ step("lab canvases take their ink from the theme, not a fixed dark palette", () 
   assert(!/rgba\(69,214,168/.test(sims + trace), "a hard-coded jade wash remains in the labs");
 });
 
+step("batch 8 regressions: maths accuracy, notation, grouped worked, sims cards and trace lab (#650 #651 #652 #671 #673 #677 #678 #680 #681 #684 #685)", () => {
+  /* #680: definite integrals — limit labels offset off dashed lines, no "differ by" row */
+  const intHost = document.createElement("div"); document.body.appendChild(intHost);
+  KOS.sims.get("integration-area").mount(intHost);
+  const intLabels = [...intHost.querySelectorAll("svg text")].filter(t => /^[ab]\s*=/.test(t.textContent));
+  assert(intLabels.length === 2 && intLabels.every(t => t.getAttribute("text-anchor") === "end" || t.getAttribute("text-anchor") === "start"), "integral limit labels sit on their dashed lines");
+  const intDts = [...intHost.querySelectorAll(".k-lab-kv dt")].map(n => n.textContent);
+  assert(intDts.includes("signed area") && intDts.includes("total area") && !intDts.some(s => /differ/i.test(s)), "unexpected integral values rows: " + intDts.join(", "));
+  intHost.remove();
+
+  /* #677 & #678: binomial hypothesis test — critical bar stays red with observed outline; one-tailed says level, two-tailed says each tail */
+  const binHost = document.createElement("div"); document.body.appendChild(binHost);
+  KOS.sims.get("binomial-test-viz").mount(binHost);
+  const bars = [...binHost.querySelectorAll("svg rect.k-sv-node")].filter(r => !r.classList.contains("k-sv-obs"));
+  assert(bars[9] && bars[9].getAttribute("data-tone") === "hot", "observed critical bar 9 lost its red critical fill");
+  assert(binHost.querySelector("svg rect.k-sv-obs"), "observed bar outline missing");
+  const oneTailDts = [...binHost.querySelectorAll(".k-lab-kv dt")].map(n => n.textContent);
+  assert(oneTailDts.includes("level") && !oneTailDts.includes("each tail"), "one-tailed test still says each tail: " + oneTailDts.join(", "));
+  const twoTailBtn = [...binHost.querySelectorAll("[data-ui~='lab.choice']")].find(b => b.getAttribute("data-v") === "two");
+  click(twoTailBtn);
+  const twoTailDts = [...binHost.querySelectorAll(".k-lab-kv dt")].map(n => n.textContent);
+  assert(twoTailDts.includes("each tail"), "two-tailed test did not say each tail: " + twoTailDts.join(", "));
+  binHost.remove();
+
+  /* #650 & #651: quadratic worked example — no double minus, one minus sign, roots and vertex in answer */
+  const quad = KOS.worked.byIds(["quad"])[0].solve({ a: 2, b: -4, c: -6 });
+  assert(!/[\u2212-]\s*-/.test(quad.steps[0].m) && /16 − \(−48\) = 16 \+ 48 = 64/.test(quad.steps[0].m), "bad discriminant sign formatting: " + quad.steps[0].m);
+  assert(!/-/.test(quad.answer) && !quad.steps.some(s => /-\d|\s-\s/.test(s.m)), "mixed ASCII hyphen minus in quadratic working/answer");
+  assert(/x = 3/.test(quad.answer) && /x = −1/.test(quad.answer) && /\(1, −8\)/.test(quad.answer), "quadratic answer missing roots or vertex: " + quad.answer);
+
+  /* #681: moments real subscripts & vectors exam form */
+  const momHost = document.createElement("div"); document.body.appendChild(momHost);
+  KOS.sims.get("moments-beam").mount(momHost);
+  const momAns = momHost.querySelector("[data-ui~='lab.answer']");
+  assert(!/R_[CD]/.test(momHost.textContent) && momAns.querySelectorAll("sub").length === 2, "moments still uses underscore notation instead of real subscripts");
+  momHost.remove();
+
+  const vecHost = document.createElement("div"); document.body.appendChild(vecHost);
+  KOS.sims.get("vector-playground").mount(vecHost);
+  const vecDds = [...vecHost.querySelectorAll(".k-lab-kv dd")].map(n => n.textContent);
+  assert(vecDds.includes("−i + 3j") && vecDds.includes("5i − j") && !vecDds.some(v => /(?:^|\s)[−-]?1[ij]\b/.test(v)), "vectors still print 1i/1j: " + vecDds.join(" | "));
+  vecHost.remove();
+
+  /* #652: worked examples grouped by topic code with a grouped picker */
+  KOS.store.state.worked.last = "quad";
+  KOS.show("worked");
+  assert($$(".k-wk-group-h").length >= 5, "worked Pure Maths generators are not grouped by topic code");
+  const picker = $("[data-ui~='lab.picker']");
+  assert(picker && picker.querySelectorAll("optgroup").length >= 5, "worked picker missing grouped options");
+  picker.value = "diff"; picker.dispatchEvent(new window.Event("change", { bubbles: true }));
+  assert(KOS.store.state.worked.last === "diff", "worked picker did not switch generator");
+
+  /* #671 & #673: sims joins small areas in All areas and shows card descriptions */
+  KOS.store.state.ui.simSubj = "all"; KOS.store.state.ui.simArea = "all";
+  KOS.show("sims");
+  const secCounts = $$(".k-lab-sec").map(s => s.querySelectorAll("[data-ui~='lab.sim-card']").length);
+  assert(secCounts.every(n => n >= 4), "a near-empty section remains in All areas: " + secCounts.join(", "));
+  const cards = $$("[data-ui~='lab.sim-card']");
+  assert(cards.length >= 30 && cards.every(c => c.querySelector(".k-lab-card-desc") && c.querySelector(".k-lab-card-desc").textContent.trim().length > 10), "simulation cards missing visible descriptions");
+
+  /* #684 & #685: Trace Lab opens with a ready example at step 1, and stack top label clears cell */
+  const trHost = document.createElement("div"); document.body.appendChild(trHost);
+  KOS.traceLabs.mount("stack", trHost);
+  assert(!/No procedure running/.test(trHost.querySelector("[data-ui~='lab.code']").textContent), "Trace Lab opened empty");
+  assert(trHost.querySelector("[data-ui~='lab.code'] [data-state~='run']") && !trHost.querySelector("[data-ui~='lab.step']").disabled, "Trace Lab did not open at active step 1");
+  const pushBtn = [...trHost.querySelectorAll("button[data-intent~='primary']")].find(b => b.textContent === "Push");
+  click(pushBtn); click(pushBtn);
+  const topLbl = [...trHost.querySelectorAll("[data-ui~='lab.svg'] text")].find(t => /top = 1/.test(t.textContent));
+  assert(topLbl && topLbl.getAttribute("text-anchor") === "start" && Number(topLbl.getAttribute("x")) >= 340, "stack top label still overlaps cell: " + (topLbl ? topLbl.outerHTML : "missing"));
+  trHost.remove();
+});
+
 /* ==================== D · the study nav ==================== */
 console.log("== D · the study nav ==");
 

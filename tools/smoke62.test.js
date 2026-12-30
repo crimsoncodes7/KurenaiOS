@@ -146,6 +146,46 @@ step("E · rendering the sandbox writes nothing; its code is KOS.oop.transpile",
   assert(!/class Animal/.test(one) && /public class Dog : Animal/.test(one), "one class's file");
 });
 
+/* ============ F · batch 8 diagram & IDE regressions ============ */
+step("F · new/re-based class lands below base, orthogonal links, hidden minimap when fitting, stacked notes (#688 #689 #690 #691 #692 #695)", async () => {
+  KOS.store.state.oop = { classes: [], links: [], nextId: 1 };
+  O().setView({ x: 0, y: 0, zoom: 1, mode: "code", cs: "side", side: true, framed: false });
+  KOS.show("oop");
+  await app.settle();
+  const doc = app.document;
+  /* #695: presentation classes for phone form exist on member rows */
+  assert(doc.querySelector(".k-ide-field") && doc.querySelector(".k-ide-method"), "missing field/method classes for phone form");
+  /* add Class3 and set its base to GameEntity */
+  doc.querySelector("[data-ui~='oop.add']").click();
+  await app.settle();
+  const baseSel = doc.querySelector("[data-ui~='oop.base']");
+  const ge = KOS.store.state.oop.classes.find(c => c.name === "GameEntity");
+  const c3 = KOS.store.state.oop.classes.find(c => c.name === "Class3");
+  baseSel.value = String(ge.id);
+  baseSel.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  await app.settle();
+  /* #688: Class3 moved into clear space below GameEntity */
+  assert(c3.y >= ge.y + O().CARD.h, "Class3 was not placed below its base: " + c3.y + " vs " + ge.y);
+  /* switch to Diagram */
+  const diagBtn = [...doc.querySelectorAll("[data-ui~='oop.mode']")].find(b => b.getAttribute("data-mode") === "diagram");
+  diagBtn.click();
+  await app.settle();
+  /* #690: notes live inside the flex wrapper so they stack instead of overlapping */
+  assert(doc.querySelector(".k-ide-notes .k-ide-hint") && doc.querySelector(".k-ide-notes .k-ide-key"), "diagram notes missing flex wrapper");
+  /* #689: every inheritance arrow uses orthogonal right angles (never diagonal L) */
+  const links = [...doc.querySelectorAll("path.k-ide-link")];
+  assert(links.length === 2 && links.every(p => !/\bL/.test(p.getAttribute("d") || "")), "diagonal inheritance path found: " + links.map(p => p.getAttribute("d")).join(" | "));
+  /* even if a child is dragged beside its base, its arrow stays orthogonal */
+  c3.x = ge.x + 320; c3.y = ge.y;
+  KOS.show("oop");
+  await app.settle();
+  const links2 = [...doc.querySelectorAll("path.k-ide-link")];
+  assert(links2.length === 2 && links2.every(p => !/\bL/.test(p.getAttribute("d") || "")), "child beside base fell back to diagonal: " + links2.map(p => p.getAttribute("d")).join(" | "));
+  /* #688: minimap stays off when every card fits */
+  const mini = doc.querySelector("[data-ui~='oop.minimap']");
+  assert(mini && !String(mini.getAttribute("data-state") || "").includes("on"), "minimap shown when everything fits");
+});
+
 (async () => {
   app = await boot();
   KOS = app.KOS;
