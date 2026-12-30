@@ -326,9 +326,9 @@
 .k-mn-plan > p { margin: var(--sp-10) 0 0; line-height: var(--lh-snug); }
 .k-mn-potgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-20); }
 .k-mn-potgrid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.k-mn-potgrid > .k-mn-newpot:only-child { grid-column: 1 / -1; min-block-size: auto; }
-.k-mn-potgrid > .k-mn-newpot:last-child:nth-child(3n + 1):nth-child(n + 4) { grid-column: 1 / -1; min-block-size: auto; }
-.k-mn-potgrid > .k-mn-newpot:last-child:nth-child(3n + 2):nth-child(n + 4) { grid-column: span 2; }
+.k-mn-potgrid > .k-mn-newpot:where(:only-child) { grid-column: 1 / -1; min-block-size: auto; }
+.k-mn-potgrid > .k-mn-newpot:where(:last-child:nth-child(3n + 1):nth-child(n + 4)) { grid-column: 1 / -1; min-block-size: auto; }
+.k-mn-potgrid > .k-mn-newpot:where(:last-child:nth-child(3n + 2):nth-child(n + 4)) { grid-column: span 2; }
 .k-mn-potcard { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-24); background: var(--s1); min-inline-size: 0; }
 .k-mn-potband { position: relative; block-size: var(--mn-pot-band); flex: 0 0 auto; }
 .k-mn-potband-pic, .k-mn-potband-pic > .k-pic { position: absolute; inset: 0; }
@@ -393,7 +393,7 @@ button.k-mn-cmp:hover { background: var(--s2); }
 @media (max-width: 1240px) {
 .k-mn-potgrid, .k-mn-potgrid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-mn-potgrid > .k-mn-newpot:last-child:nth-child(odd) { grid-column: 1 / -1; min-block-size: auto; }
-.k-mn-potgrid > .k-mn-newpot:last-child:nth-child(even) { grid-column: auto; }
+.k-mn-potgrid > .k-mn-newpot:last-child:nth-child(even) { grid-column: auto; min-block-size: var(--mn-pot-tile-min); }
 }
 
 @media (max-width: 1080px) {
@@ -445,7 +445,7 @@ button.k-mn-cmp:hover { background: var(--s2); }
 .k-mn-two, .k-mn-two--amt, .k-mn-fromto { grid-template-columns: minmax(0, 1fr); }
 .k-mn-fromto > .k-muted { display: none; }
 .k-mn-potgrid, .k-mn-potgrid:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); }
-.k-mn-potgrid > .k-mn-newpot:last-child { grid-column: auto; min-block-size: auto; }
+.k-mn-potgrid > .k-mn-newpot:last-child:nth-child(n) { grid-column: auto; min-block-size: auto; }
 .k-mn-pothero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-14); border-radius: var(--r-22); }
 .k-mn-pothero-pic, .k-mn-pothero-pic > .k-pic { min-block-size: var(--mn-drop-h); }
 .k-mn-cmp { grid-template-columns: minmax(0, 1fr) auto; }

@@ -611,7 +611,8 @@ step("P3 · 505/511/512/514/515/516/518/520/710: Confirm all checklist, Pots, Bu
   assert(/\.k-mn-side\s+\.k-card-head\s+\.k-card-meta\s*\{\s*flex:\s*1\s+1\s+auto/.test(css), "507: Side card meta flex-basis auto keeps header link on one row");
   assert(/\.k-mn-move\s+\.k-seg--fill\s+\.k-seg-item\s*\{[^}]*font-size:\s*var\(--fs-13\)/.test(css), "512: Move money switch keeps >= 12.5px body text floor (--fs-13)");
   assert(/@media\s*\(max-width:\s*1240px\)\s*\{[\s\S]*?\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(odd\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Odd last pot tile spans row from 1240px down");
-  assert(/\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(3n\s*\+\s*1\):nth-child\(n\s*\+\s*4\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Desktop 3-col incomplete final row spans cleanly");
+  assert(/@media\s*\(max-width:\s*1240px\)\s*\{[\s\S]*?\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(even\)\s*\{\s*grid-column:\s*auto;\s*min-block-size:\s*var\(--mn-pot-tile-min\)/.test(css), "512: Even last pot tile resets to single column from 1240px down");
+  assert(/\.k-mn-potgrid\s*>\s*\.k-mn-newpot:where\(:last-child:nth-child\(3n\s*\+\s*1\):nth-child\(n\s*\+\s*4\)\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Desktop 3-col incomplete final row uses :where() so <=1240px overrides it");
   assert(/\.k-dialog\.k-mn-dialog\s*\{[^}]*overflow:\s*hidden/.test(css) && /\.k-mn-dialog-body\s*\{[^}]*overflow-y:\s*auto/.test(css), "515: Dialog body scrolls with sticky foot");
   assert(/\.k-mn:has\(>\s*\.k-mn-fab\)\s*\{\s*padding-block-end:/.test(css), "516: Space reserved for phone FAB");
   assert(/\.k-mn-drop\s*\{[^}]*padding:/.test(css), "520: Import drop zone has padding");
