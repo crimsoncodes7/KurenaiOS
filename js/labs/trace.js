@@ -56,7 +56,7 @@
         } }
       ],
       draw: function (d, m, f) {
-        var CW = 200, CH = 64, X = 120, B = 500;
+        var CW = 200, CH = 64, X = 96, B = 500;
         for (var i = 0; i < STACK_MAX; i++) {
           var y = B - (i + 1) * (CH + 6), v = m.a[i], tone = f.wrote === i ? "new" : f.gone === i ? "hot-ring" : f.hot === i ? "front" : i <= m.top ? null : "well";
           d.rect(X, y, CW, CH, { rx: 10, tone: tone });
@@ -65,8 +65,8 @@
         }
         if (m.top >= 0) {
           var ty = B - (m.top + 1) * (CH + 6) + CH / 2;
-          d.line(X + CW + 56, ty, X + CW + 10, ty, { tone: "ink", arrow: true });
-          d.text(X + CW + 30, ty - 14, "top = " + m.top, { size: 15, weight: "bold", tone: "ink" });
+          d.line(X + CW + 46, ty, X + CW + 10, ty, { tone: "ink", arrow: true });
+          d.text(X + CW + 54, ty + 5, "top = " + m.top, { size: 15, weight: "bold", tone: "ink", anchor: "start" });
         } else d.text(X + CW / 2, B - 2 * (CH + 6) - 30, "top = −1 (empty)", { size: 15, tone: "mute" });
         d.text(X + CW / 2, B + 34, "stack · max = " + STACK_MAX, { size: 14, tone: "mute" });
         return { w: 480, h: 600 };
@@ -279,8 +279,11 @@
   }
 
   /* ====================== one Trace Lab ====================== */
+  var READY_VAL = { stack: 42, queue: 12, list: 42, tree: 50 };
   function traceLab(panel, kind) {
+    panel.setAttribute("data-lab-kind", "trace");
     var K = KINDS[kind], model = K.init(), history = [], outputs = [], brk = false;
+    var demoPending = false, demoEndModel = null, demoEndOutputs = [];
     var valIn = el("input", { type: K.ops.some(function (o) { return o.numeric; }) ? "number" : "text", placeholder: "value", maxlength: 4, style: "--w: 76px" });
     var head = el("div", { class: "k-lab-code-h" }, [el("span", { class: "k-kicker", text: "Pseudocode" }), el("span", { class: "k-lab-code-tag", text: "AQA style" })]);
     var list = el("ol", { class: "k-lab-code-l", "aria-label": "The procedure being traced" });
@@ -302,6 +305,7 @@
     function run(op) {
       var v = value(op);
       if (v === undefined) return;
+      if (demoPending) { history = []; outputs = []; demoPending = false; demoEndModel = null; demoEndOutputs = []; }
       var made = [];
       function rec(proc, line, row, say, extra) {
         made.push(Object.assign({ proc: proc, line: line, row: row.map(String), say: say, model: copy(model) }, extra || {}));
@@ -315,9 +319,26 @@
     }
     function show() {
       if (history.length) { lab.steps(history, render, { at: history.length - 1 }); return; }
-      lab.steps([{ proc: null, line: 0, row: null, model: copy(model), say: "Pick an operation. Each line it runs adds one row to the trace table.", outN: 0 }], render);
+      /* open with a ready example at step 1 so code, structure and trace are
+         all active immediately; stepping commits it, while running another
+         operation first starts cleanly from the empty structure */
+      var dm = copy(model), made = [], douts = [];
+      K.ops[0].run(dm, READY_VAL[kind] != null ? READY_VAL[kind] : 42, function (proc, line, row, say, extra) {
+        made.push(Object.assign({ proc: proc, line: line, row: row.map(String), say: say, model: copy(dm) }, extra || {}));
+      });
+      made.forEach(function (f) { if (f.out != null) douts.push(f.out); f.outN = douts.length; });
+      history = made;
+      demoPending = true;
+      demoEndModel = dm;
+      demoEndOutputs = douts;
+      lab.steps(history, render, { at: 0 });
     }
     function render(f, i, n) {
+      if (demoPending && i > 0) {
+        demoPending = false;
+        model = copy(demoEndModel);
+        outputs = demoEndOutputs.slice();
+      }
       /* the code pane: the procedure being run, its line lit */
       var lines = f.proc ? K.code[f.proc] : [];
       list.innerHTML = "";

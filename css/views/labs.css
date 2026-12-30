@@ -640,9 +640,9 @@ h2.k-lab-title { font-size: var(--fs-17); }
 }
 
 @media (max-width: 700px) {
-/* the Trace Lab stacks too: code, the structure, then the trace (its
-   two-column tier above left the structure a zero-width column) */
+/* the Trace Lab stacks too: structure above code so both are seen together */
 .k-lab-body[data-kind="trace"], .k-lab[data-state~="embedded"] .k-lab-body[data-kind="trace"] { grid-template-columns: minmax(0, 1fr); }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { order: -1; }
 /* the IDE stacks: the file list above the editor, both at their own height */
 .k-ide-body, .k-ide-body[data-side] { grid-template-columns: minmax(0, 1fr); block-size: auto; }
 .k-ide-tree { border-inline-end: 0; border-block-end: var(--hairline) solid var(--line); }
@@ -676,6 +676,10 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab-bit, .k-lab-bw { inline-size: var(--lab-bit-sm); }
 .k-lab-bit { block-size: var(--lab-bit-sm); font-size: var(--fs-15); }
 .k-lab-readout, .k-lab[data-state~="embedded"] .k-lab-readout { grid-template-columns: minmax(0, 1fr); }
+/* Trace Lab on phone: compact stage above code, with Step fixed at the bottom */
+.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 3.4; }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--hit-coarse) + var(--sp-24)); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: calc(var(--tabbar-h) + var(--sp-8)); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
 /* a phone's stage is too small to share with chrome: the zoom control
    shows only while the drawing pans, and the fit note steps aside */
 .k-lab-stage:not([data-state~="pannable"]) > .k-lab-zoom, .k-lab-stage .k-lab-stage-note, .k-lab-bar-sep { display: none; }
