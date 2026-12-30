@@ -284,6 +284,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-sv-node[data-tone~="new"] { fill: color-mix(in oklch, var(--teal) 14%, var(--s1)); stroke: var(--teal); stroke-width: 1.6; }
 .k-sv-node[data-tone~="front"] { stroke: var(--amber); stroke-width: 2; }
 .k-sv-node[data-tone~="front-wash"] { fill: color-mix(in oklch, var(--amber) 16%, var(--s1)); stroke: var(--amber); stroke-width: 1.6; }
+.k-sv-obs { fill: none; stroke: var(--amber); stroke-width: 2.4; }
 .k-sv-node[data-tone~="hot"] { fill: var(--crimson); stroke: var(--crimson); }
 .k-sv-node[data-tone~="hot-ring"] { fill: color-mix(in oklch, var(--crimson) 14%, var(--s1)); stroke: var(--crimson); stroke-width: 2; }
 .k-sv-node[data-tone~="done"] { fill: var(--teal); stroke: var(--teal); }

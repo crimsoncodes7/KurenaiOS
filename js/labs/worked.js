@@ -166,10 +166,14 @@
     validate: function (v) { if (v.a === 0) return "a must be non-zero (otherwise it isn't a quadratic)."; },
     solve: function (v) {
       var a = v.a, b = v.b, c = v.c;
-      var D = b * b - 4 * a * c;
+      var D = b * b - 4 * a * c, ac4 = 4 * a * c;
+      function mn(s) { return String(s).replace(/-/g, "−"); }
       var steps = [];
+      var discLine = ac4 < 0
+        ? "D = " + fmt(b * b) + " − (" + mn(fmt(ac4)) + ") = " + fmt(b * b) + " + " + fmt(-ac4) + " = " + mn(fmt(D))
+        : "D = " + fmt(b * b) + " − " + fmt(ac4) + " = " + mn(fmt(D));
       steps.push({ h: "State the discriminant", 
-        m: "D = b² − 4ac\nD = (" + fmt(b) + ")² − 4(" + fmt(a) + ")(" + fmt(c) + ")\nD = " + fmt(b*b) + " − " + fmt(4*a*c) + " = " + fmt(D),
+        m: "D = b² − 4ac\nD = (" + mn(fmt(b)) + ")² − 4(" + mn(fmt(a)) + ")(" + mn(fmt(c)) + ")\n" + discLine,
         n: "Quote the formula before substituting — the structure line is a method mark." });
       var nature = D > 0 ? "D > 0 → two distinct real roots" : D === 0 ? "D = 0 → one repeated real root" : "D < 0 → no real roots";
       steps.push({ h: "Interpret the discriminant", m: nature });
@@ -179,29 +183,31 @@
         else if (sd[0] === 1) root = "√" + sd[1];
         else root = sd[0] + "√" + sd[1];
         steps.push({ h: "Apply the quadratic formula",
-          m: "x = (−b ± √D) / 2a\nx = (" + fmt(-b) + " ± √" + fmt(D) + ") / " + fmt(2*a) +
+          m: "x = (−b ± √D) / 2a\nx = (" + mn(fmt(-b)) + " ± √" + fmt(D) + ") / " + mn(fmt(2 * a)) +
              (sd[1] !== D ? "\n√" + fmt(D) + " simplifies to " + root : ""),
           n: "Simplify the surd before dividing — un-simplified surds lose accuracy marks." });
-        var x1 = (-b + Math.sqrt(D)) / (2*a), x2 = (-b - Math.sqrt(D)) / (2*a);
+        var x1 = (-b + Math.sqrt(D)) / (2 * a), x2 = (-b - Math.sqrt(D)) / (2 * a);
         steps.push({ h: "Evaluate the roots",
-          m: D === 0 ? "x = " + fmt(x1, 3)
-            : "x₁ = (" + fmt(-b) + " + " + root + ") / " + fmt(2*a) + " = " + fmt(x1, 3) +
-              "\nx₂ = (" + fmt(-b) + " − " + root + ") / " + fmt(2*a) + " = " + fmt(x2, 3) });
+          m: D === 0 ? "x = " + mn(fmt(x1, 3))
+            : "x₁ = (" + mn(fmt(-b)) + " + " + root + ") / " + mn(fmt(2 * a)) + " = " + mn(fmt(x1, 3)) +
+              "\nx₂ = (" + mn(fmt(-b)) + " − " + root + ") / " + mn(fmt(2 * a)) + " = " + mn(fmt(x2, 3)) });
       }
       // completing the square: a(x + b/2a)^2 + c - b^2/4a
-      var p = frac(b, 2*a), q = frac(4*a*c - b*b, 4*a);
+      var q = frac(4 * a * c - b * b, 4 * a), vx = mn(frac(-b, 2 * a)), vy = mn(q);
+      var aLead = a === 1 ? "" : a === -1 ? "−" : mn(fmt(a));
       steps.push({ h: "Complete the square",
-        m: fmt(a) + "x² " + (b ? sgn(b).trim() + "x " : "") + (c ? sgn(c).trim() : "") +
-           "\n= " + (a !== 1 ? fmt(a) : "") + "(x " + (b/(2*a) >= 0 ? "+ " : "− ") + frac(Math.abs(b), 2*a) + ")² " +
-           ((4*a*c - b*b) / (4*a) >= 0 ? "+ " : "− ") + frac(Math.abs(4*a*c - b*b), Math.abs(4*a)),
+        m: aLead + "x² " + (b ? sgn(b).trim() + "x " : "") + (c ? sgn(c).trim() : "") +
+           "\n= " + aLead + "(x " + (b / (2 * a) >= 0 ? "+ " : "− ") + frac(Math.abs(b), Math.abs(2 * a)) + ")² " +
+           ((4 * a * c - b * b) / (4 * a) >= 0 ? "+ " : "− ") + frac(Math.abs(4 * a * c - b * b), Math.abs(4 * a)),
         n: a !== 1 ? "Factor a out of the x-terms first when a ≠ 1." : undefined });
       steps.push({ h: "Read off the vertex",
-        m: "Vertex at ( " + frac(-b, 2*a) + " , " + q + " )  →  " +
+        m: "Vertex at (" + vx + ", " + vy + ")  →  " +
            (a > 0 ? "minimum point (a > 0, ∪-shaped)" : "maximum point (a < 0, ∩-shaped)"),
         n: "Watch the sign: (x + p)² has its vertex at x = −p." });
+      var vert = "vertex at (" + vx + ", " + vy + ")";
       return { steps: steps, answer: D >= 0
-        ? "Roots: x = " + fmt((-b + Math.sqrt(D))/(2*a), 3) + (D > 0 ? "  and  x = " + fmt((-b - Math.sqrt(D))/(2*a), 3) : " (repeated)")
-        : "No real roots (D = " + fmt(D) + " < 0); vertex at (" + frac(-b,2*a) + ", " + q + ")" };
+        ? "Roots: x = " + mn(fmt((-b + Math.sqrt(D)) / (2 * a), 3)) + (D > 0 ? " and x = " + mn(fmt((-b - Math.sqrt(D)) / (2 * a), 3)) : " (repeated)") + "; " + vert
+        : "No real roots (D = " + mn(fmt(D)) + " < 0); " + vert };
     }
   },
   {

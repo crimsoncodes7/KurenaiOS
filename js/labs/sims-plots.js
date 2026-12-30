@@ -128,11 +128,22 @@
           P.area(function (x) { return abs ? Math.abs(f(x)) : Math.max(0, f(x)); }, lo, hi);
           if (!abs) P.area(function (x) { return Math.min(0, f(x)); }, lo, hi, { tone: "hot" });
           P.curve(f);
-          [["a", A], ["b", B]].forEach(function (q) { P.line(q[1], P.y0, q[1], P.y1, { tone: "front", dash: true }); P.label(q[1], P.y1, q[0] + " = " + q[1], { tone: "front", dy: 18, weight: "bold" }); });
+          var lims = A <= B ? [["a", A, -1], ["b", B, 1]] : [["b", B, -1], ["a", A, 1]];
+          var placed = [];
+          lims.forEach(function (q) {
+            P.line(q[1], P.y0, q[1], P.y1, { tone: "front", dash: true });
+            var dir = q[2];
+            if (dir < 0 && q[1] < -4.2) dir = 1;
+            else if (dir > 0 && q[1] > 4.2) dir = -1;
+            var dy = 18;
+            if (placed.some(function (p) { return Math.abs(p.x - q[1]) < 1.6 && p.dir === dir; })) dy = 38;
+            placed.push({ x: q[1], dir: dir });
+            P.label(q[1], P.y1, q[0] + " = " + String(q[1]).replace(/-/g, "−"), { tone: "front", dx: dir * 8, dy: dy, anchor: dir < 0 ? "end" : "start", weight: "bold" });
+          });
         });
-        lab.answer(abs ? "Total area" : "Integral", n2(abs ? total : signed, 3), abs ? "Split at each root and add the sizes: " + (roots.length ? "f crosses the axis at x ≈ " + roots.map(function (r) { return n2(r, 2); }).join(", ") : "no root between the limits") + "."
-          : "∫ from " + lo + " to " + hi + " of f(x) dx = F(" + hi + ") − F(" + lo + ")");
-        lab.values([["signed", n2(signed, 3)], ["total area", n2(total, 3), "ink"], ["they differ by", n2(total - Math.abs(signed), 3), Math.abs(total - Math.abs(signed)) > 1e-6 ? "hot" : null]]);
+        lab.answer(abs ? "Total area" : "Integral", n2(abs ? total : signed, 3).replace(/-/g, "−"), abs ? "Split at each root and add the sizes: " + (roots.length ? "f crosses the axis at x ≈ " + roots.map(function (r) { return n2(r, 2).replace(/-/g, "−"); }).join(", ") : "no root between the limits") + "."
+          : "∫ from " + String(A).replace(/-/g, "−") + " to " + String(B).replace(/-/g, "−") + " of f(x) dx = F(" + String(B).replace(/-/g, "−") + ") − F(" + String(A).replace(/-/g, "−") + ")");
+        lab.values([["signed area", n2(signed, 3).replace(/-/g, "−")], ["total area", n2(total, 3), "ink"]]);
       }
       lab.drag(function () { return lastP; }, function (x) {
         var da = Math.abs(x - A), db = Math.abs(x - B);
