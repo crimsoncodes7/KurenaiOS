@@ -16,12 +16,20 @@
 /* ---------- the lab pages: toolbar, category pills, generator tabs ---------- */
 .k-lab-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10); }
 .k-lab-cats, .k-lab-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
-/* 20g: the generators are one strip of text tabs, the open one underlined */
-.k-wk-tabs-scroll { border-block-end: var(--hairline) solid var(--line); }
-.k-wk-tabs { display: flex; flex-wrap: nowrap; gap: var(--sp-18); }
-.k-wk-tab { flex: 0 0 auto; padding: var(--sp-8) 0 var(--sp-10); border-radius: 0; background: none; box-shadow: none; white-space: nowrap; font-size: var(--fs-13-5); color: var(--text-2); }
-.k-wk-tab:hover { color: var(--text); }
-.k-wk-tab[aria-pressed="true"] { color: var(--text); font-weight: var(--weight-semibold); box-shadow: inset 0 calc(-1 * var(--bar-3)) 0 var(--crimson); }
+/* 20g: grouped side list on wide screens, native grouped picker on narrow */
+.k-wk-layout { display: grid; grid-template-columns: var(--lab-read-w) minmax(0, 1fr); gap: var(--sp-22); align-items: start; }
+.k-wk-tabs-scroll { display: contents; border-block-end: 0; }
+.k-wk-tabs-scroll > .k-scroller-arrow { display: none; }
+.k-wk-tabs { position: sticky; inset-block-start: var(--sp-12); max-block-size: calc(100dvh - var(--sp-48)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-2); padding-inline-end: var(--sp-4); }
+.k-wk-group-h { padding: var(--sp-12) var(--sp-10) var(--sp-4); font-size: var(--fs-11); font-weight: var(--weight-semibold); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--muted); }
+.k-wk-group-h:first-child { padding-block-start: var(--sp-2); }
+.k-wk-tab { flex: 0 0 auto; display: flex; align-items: baseline; gap: var(--sp-8); padding: var(--sp-7) var(--sp-10); border-radius: var(--r-12); background: none; box-shadow: none; text-align: start; font-size: var(--fs-13); line-height: var(--lh-snug); color: var(--text-2); }
+.k-wk-tab:hover { background: var(--s1); color: var(--text); }
+.k-wk-tab[aria-pressed="true"] { background: var(--s2); color: var(--text); font-weight: var(--weight-semibold); box-shadow: inset var(--bar-3) 0 0 var(--crimson); }
+.k-wk-tab-ref { flex: 0 0 auto; min-inline-size: 3.2ch; font-size: var(--fs-11); color: var(--muted); }
+.k-wk-tab-t { flex: 1 1 auto; min-inline-size: 0; }
+.k-wk-picker-wrap { display: none; flex-direction: column; gap: var(--sp-4); }
+.k-wk-picker { inline-size: 100%; min-block-size: var(--hit-coarse); font-size: var(--fs-13-5); }
 .k-lab-search { inline-size: var(--lab-search-w); margin-inline-start: auto; }
 .k-lab-cat, .k-lab-tab { border-radius: var(--r-pill); background: var(--s1); box-shadow: none; color: var(--text-2); font-weight: var(--weight-medium); }
 .k-lab-cat { padding: var(--sp-7) var(--sp-16); font-size: var(--fs-13); }
@@ -46,13 +54,14 @@
 .k-lab-sec-h > h2 { margin: 0; font-size: var(--fs-17); font-weight: var(--weight-semibold); }
 .k-lab-sec-n { font-size: var(--fs-12); color: var(--muted); }
 .k-lab-sec-all { margin-inline-start: auto; font-size: var(--fs-12-5); }
-.k-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--lab-card-min), 1fr)); gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
+.k-lab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
 .k-lab-grid > li { display: flex; }
 .k-lab-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-8) var(--sp-8) var(--sp-12); border-radius: var(--r-20); background: var(--s1); box-shadow: none; text-align: start; }
 .k-lab-card:hover { background: var(--s2); }
-.k-lab-card > .k-lab-card-title, .k-lab-card > .k-lab-card-ref { padding-inline: var(--sp-6); }
+.k-lab-card > .k-lab-card-title, .k-lab-card > .k-lab-card-desc, .k-lab-card > .k-lab-card-ref { padding-inline: var(--sp-6); }
 .k-lab-card-title { margin-block-start: var(--sp-6); font-size: var(--fs-14-5); font-weight: var(--weight-semibold); line-height: var(--lh-snug); }
-.k-lab-card-ref { font-size: var(--fs-11-5); color: var(--muted); }
+.k-lab-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-12-5); line-height: var(--lh-snug); color: var(--text-2); }
+.k-lab-card-ref { margin-block-start: auto; padding-block-start: var(--sp-4); font-size: var(--fs-11-5); color: var(--muted); }
 /* the archetype drawing, in the subject's hue */
 .k-lab-thumb { --sim-hue: var(--cs); position: relative; display: block; aspect-ratio: var(--lab-thumb-ratio); border-radius: var(--r-14); background: var(--bg); }
 [data-subject="maths"] > .k-lab-thumb, .k-lab-thumb[data-subject="maths"] { --sim-hue: var(--maths); }
@@ -609,6 +618,12 @@ h2.k-lab-title { font-size: var(--fs-17); }
 }
 
 @media (max-width: 860px) {
+/* Worked examples: swap the side list for the native grouped picker */
+.k-wk-layout { grid-template-columns: minmax(0, 1fr); }
+.k-wk-tabs-scroll { display: none; }
+.k-wk-picker-wrap:not([hidden]) { display: flex; }
+/* Simulations grid: two even columns so four-card sections form two full rows */
+.k-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* the areas become one declared chip scroller over the groups */
 .k-lab-index { grid-template-columns: minmax(0, 1fr); gap: var(--sp-14); }
 .k-lab-areas-scroll { display: flex; }
