@@ -691,8 +691,9 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab-body[data-kind="trace"] { gap: var(--sp-8); }
 .k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: var(--lab-ar, 7 / 3); }
 .k-lab-body[data-kind="trace"] .k-lab-code-h { padding: var(--sp-8) var(--sp-12) var(--sp-4); }
-.k-lab-body[data-kind="trace"] .k-lab-code-l { padding-block-end: var(--sp-8); line-height: 1.55; }
-.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--hit-coarse) + var(--sp-24)); }
+.k-lab-body[data-kind="trace"] .k-lab-code-l { padding-block-end: var(--sp-16); line-height: 1.55; }
+.k-lab-body[data-kind="trace"] .k-lab-cl { scroll-margin-block-end: calc(var(--tabbar-h) + var(--hit-coarse) + var(--sp-32)); scroll-margin-block-start: var(--sp-16); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--tabbar-h) + var(--hit-coarse) + var(--sp-32)); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: calc(var(--tabbar-h) + var(--sp-8)); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
 /* a phone's stage is too small to share with chrome: the zoom control
    shows only while the drawing pans, and the fit note steps aside */

@@ -331,7 +331,7 @@
     var lab = L.create(panel, { controls: controls, transport: true, speed: true, tick: 650, before: [pane], kind: "trace", vb: [480, 600], label: K.label + " diagram",
       readout: ["now", "trace", "out"], onReset: function () { model = K.init(); if (kind === "queue") model.circular = true; history = []; outputs = []; show(); } });
     var svgEl = lab.stage && lab.stage.querySelector("[data-ui~='lab.svg']");
-    var lastFrame = null, lastPhone = false, lastPvb = null;
+    var lastFrame = null, lastPhone = false, lastPvb = null, lastStepKey = null;
     function isPhone() {
       return !!(window.matchMedia && window.matchMedia("(max-width: 560px)").matches);
     }
@@ -413,13 +413,23 @@
       /* the code pane: the procedure being run, its line lit */
       var lines = f.proc ? K.code[f.proc] : [];
       list.innerHTML = "";
+      var activeLi = null;
       lines.forEach(function (t, k) {
         var on = k + 1 === f.line;
-        list.appendChild(el("li", { class: "k-lab-cl", "data-state": on ? "run" : null, "aria-current": on ? "step" : null }, [
-          el("span", { class: "k-lab-cl-n", "aria-hidden": "true", text: on ? "▶" : String(k + 1) }), el("code", { text: t })]));
+        var li = el("li", { class: "k-lab-cl", "data-state": on ? "run" : null, "aria-current": on ? "step" : null }, [
+          el("span", { class: "k-lab-cl-n", "aria-hidden": "true", text: on ? "▶" : String(k + 1) }), el("code", { text: t })]);
+        if (on) activeLi = li;
+        list.appendChild(li);
       });
       if (!lines.length) list.appendChild(el("li", { class: "k-lab-cl k-lab-cl-empty", text: "No procedure running." }));
       drawStage(f);
+      var stepKey = (f.proc || "") + ":" + f.line + ":" + i;
+      if (lastStepKey !== null && lastStepKey !== stepKey && activeLi && isPhone() && activeLi.scrollIntoView) {
+        var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        try { activeLi.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }); }
+        catch (e) { activeLi.scrollIntoView(false); }
+      }
+      lastStepKey = stepKey;
       lab.now(f.say, f.proc ? "line " + f.line : null);
       /* the trace table: one row per line run so far; the next row dashed */
       var upto = f.row ? i : -1;
