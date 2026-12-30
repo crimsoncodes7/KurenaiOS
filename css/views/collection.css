@@ -61,6 +61,7 @@
 .k-mrail-empty { margin: 0; padding: var(--sp-4) var(--sp-12); font-size: var(--fs-12); color: var(--muted); }
 
 .k-mmain { display: flex; flex-direction: column; gap: var(--sp-14); min-inline-size: 0; }
+.k-mmain > .k-mgrid { min-inline-size: 0; }
 .k-mcontrols { display: flex; align-items: center; gap: var(--sp-8); }
 .k-mcount { margin: 0; font-size: var(--fs-12-5); color: var(--muted); white-space: nowrap; }
 .k-mtoolbar { flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-8); min-inline-size: 0; }
@@ -74,6 +75,7 @@
 .k-mtool[data-state~="has-filters"] { color: var(--text); box-shadow: inset 0 0 0 var(--hairline) var(--crimson); }
 .k-mlayout { font-size: var(--fs-12); }
 .k-mlayout .k-seg-item { padding: var(--sp-4) var(--sp-10); }
+.k-mlayout .k-mlayout-word { font-size: var(--fs-12-5); }
 .k-mfilters { display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-8); }
 .k-mfilters-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-10); }
 .k-mfilters-foot { display: flex; justify-content: flex-end; }
@@ -564,8 +566,8 @@
 .k-bk-grip { cursor: grab; color: var(--muted); }
 
 /* the virtual bookshelf */
-.k-mgrid[data-layout="shelf"] { display: flex; flex-direction: column; gap: var(--sp-18); }
-.k-bk-series { display: flex; flex-direction: column; gap: var(--sp-8); }
+.k-mgrid[data-layout="shelf"] { display: flex; flex-direction: column; gap: var(--sp-18); min-inline-size: 0; }
+.k-bk-series { display: flex; flex-direction: column; gap: var(--sp-8); min-inline-size: 0; }
 .k-bk-series-h { display: flex; align-items: baseline; gap: var(--sp-10); font-size: var(--fs-13-5); }
 .k-bk-series-h .k-muted { font-size: var(--fs-12); }
 .k-bk-shelf-scroll { min-inline-size: 0; max-inline-size: 100%; }
@@ -573,6 +575,7 @@
 .k-bk-spine { position: relative; inline-size: var(--bk-spine-w); block-size: var(--bk-spine-h); flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding-block: var(--sp-8); border-radius: var(--r-2) var(--r-2) 0 0; background: linear-gradient(90deg, color-mix(in oklch, var(--spine, var(--s2)) 80%, var(--bg)), var(--spine, var(--s2)) 30%, color-mix(in oklch, var(--spine, var(--s2)) 85%, var(--bg))); color: var(--text); cursor: pointer; overflow: hidden; }
 .k-bk-spine--gap { background: color-mix(in oklch, var(--s2) 45%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--line); border: var(--hairline) dashed var(--muted); border-block-end: 0; color: var(--muted); opacity: 0.72; }
 .k-bk-spine--gap:hover { opacity: 1; color: var(--text-2); }
+.k-bk-spine--gap .k-bk-spine-n, .k-bk-spine--gap .k-bk-spine-t { font-size: var(--fs-12-5); }
 .k-bk-spine[data-state~="img"] { inline-size: calc(var(--bk-spine-h) * 2 / 3); padding: 0; }
 .k-bk-spine > img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .k-bk-spine-n { font-size: var(--fs-12); font-weight: var(--weight-semibold); }
@@ -1170,7 +1173,7 @@
 .k-mlayout-grid:not([data-state~="empty"]) > .k-mmain .k-mtoolbar > .k-mlayout { order: 6; }
 .k-mlayout-grid:not([data-state~="empty"]) > .k-mmain .k-mtoolbar > .k-btn--primary { order: 7; margin-inline-start: auto; }
 .k-mlayout-grid:not([data-state~="empty"]) > .k-mmain > .k-mgrid,
-.k-mlayout-grid:not([data-state~="empty"]) > .k-mmain > .k-msentinel { order: 10; flex: 1 0 100%; }
+.k-mlayout-grid:not([data-state~="empty"]) > .k-mmain > .k-msentinel { order: 10; flex: 1 0 100%; min-inline-size: 0; max-inline-size: 100%; }
 .k-msearch { max-inline-size: none; }
 }
 
@@ -1317,6 +1320,7 @@
 .k-mfav, .k-mscore, .k-mlayout .k-seg-item { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-mlayout .k-seg-item { padding-inline: 0; justify-content: center; }
 .k-mlayout .k-mlayout-word { padding-inline: var(--sp-10); }
+.k-bk-spine--gap { inline-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); }
 /* 622: show one-tap +1 on touch pointers at every width (iPad has no hover) */
 .k-mcard:has(.k-mplus) .k-mquickrow { display: flex; }
 .k-mcard .k-mquickrow > select { display: none; }

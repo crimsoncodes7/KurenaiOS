@@ -877,25 +877,58 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
   assert(ipadVault.plusCount >= 1 && ipadVault.plusH >= 44, "622 iPad card +1 missing/small: " + JSON.stringify(ipadVault));
   assert(ipadVault.firstCardTop < 650, "623 iPad portrait covers still pushed down: " + JSON.stringify(ipadVault));
 
-  /* 624: Books physical shelf uses shared scroller & shows missing volume gaps 21-24 */
-  await showView(ch, "books", { tab: "physical" });
-  const shelf = await ch.evaluate(`(() => {
-    const scrollers = document.querySelectorAll(".k-bk-series [data-ui~='ui.scroller']");
-    const gaps = [...document.querySelectorAll("[data-ui~='books.spine-gap']")].map(g => g.querySelector(".k-bk-spine-n")?.textContent.trim());
-    return { scrollerCount: scrollers.length, gaps };
-  })()`);
-  assert(shelf.scrollerCount >= 1 && ["21", "22", "23", "24"].every(n => shelf.gaps.includes(n)), "624 Books shelf scroller/gaps failed: " + JSON.stringify(shelf));
+  /* 623 & 624: Books physical shelf bounded at 820x1180 & 402x874, scroller active, gaps >= 44px coarse & >= 12.5px text */
+  for (const [bw, bh] of [[820, 1180], [402, 874]]) {
+    await setVP(ch, bw, bh, true);
+    await showView(ch, "books", { tab: "physical" });
+    await assertNoOverflow(ch, `books-physical@${bw}`, bw);
+    const shelf = await ch.evaluate(`(() => {
+      const main = document.getElementById("main");
+      const grid = document.querySelector(".k-mgrid");
+      const series = [...document.querySelectorAll(".k-bk-series")];
+      const spice = series.find(s => /Spice and Wolf/.test(s.textContent));
+      const scroller = spice && spice.querySelector("[data-ui~='ui.scroller']");
+      const shelfEl = spice && spice.querySelector("[data-ui~='books.shelf']");
+      const nextBtn = scroller && scroller.querySelector("[data-ui~='ui.scroller-arrow']:last-of-type");
+      const gaps = [...document.querySelectorAll("[data-ui~='books.spine-gap']")];
+      const g0 = gaps[0];
+      const g0Lbl = g0 && g0.querySelector(".k-bk-spine-t");
+      return {
+        mainOverflow: main ? main.scrollWidth > main.clientWidth + 1 : true,
+        gridOverflow: grid ? grid.scrollWidth > grid.clientWidth + 1 : true,
+        scrollerCount: document.querySelectorAll(".k-bk-series [data-ui~='ui.scroller']").length,
+        spiceScrollable: !!(shelfEl && shelfEl.scrollWidth > shelfEl.clientWidth + 1),
+        spiceState: scroller ? (scroller.getAttribute("data-state") || "") : "missing",
+        nextArrowVis: !!(nextBtn && nextBtn.checkVisibility && nextBtn.checkVisibility()),
+        gaps: gaps.map(g => g.querySelector(".k-bk-spine-n")?.textContent.trim()),
+        gapW: g0 ? Math.round(g0.getBoundingClientRect().width) : 0,
+        gapTextPx: g0Lbl ? parseFloat(getComputedStyle(g0Lbl).fontSize) : 0
+      };
+    })()`);
+    assert(!shelf.mainOverflow && !shelf.gridOverflow, `623/624 Books physical@${bw} overflowed: ` + JSON.stringify(shelf));
+    assert(shelf.scrollerCount >= 1 && shelf.spiceScrollable && !/\bno-scroll\b/.test(shelf.spiceState) && shelf.nextArrowVis,
+      `624 Books physical@${bw} scroller inactive: ` + JSON.stringify(shelf));
+    assert(["21", "22", "23", "24"].every(n => shelf.gaps.includes(n)) && shelf.gapW >= 44 && shelf.gapTextPx >= 12.5,
+      `624 Books physical@${bw} gap target/text failed: ` + JSON.stringify(shelf));
+  }
 
-  /* 625: VN short search placeholder & worded Routes/Chapters buttons */
+  /* 625: VN short search placeholder & worded Routes/Chapters buttons (>= 12.5px text) */
   await setVP(ch, 402, 874, true);
   await showView(ch, "vn");
   const vnUi = await ch.evaluate(`(() => {
     const s = document.querySelector("[data-ui~='vault.search']");
     const r = document.querySelector("[data-layout='routes']");
     const c = document.querySelector("[data-layout='chapters']");
-    return { ph: s ? s.placeholder : "", rText: r ? r.textContent : "", cText: c ? c.textContent : "" };
+    return {
+      ph: s ? s.placeholder : "",
+      rText: r ? r.textContent : "",
+      cText: c ? c.textContent : "",
+      rPx: r ? parseFloat(getComputedStyle(r).fontSize) : 0,
+      cPx: c ? parseFloat(getComputedStyle(c).fontSize) : 0
+    };
   })()`);
-  assert(/Search$/.test(vnUi.ph) && vnUi.ph.length <= 10 && vnUi.rText === "Routes" && vnUi.cText === "Chapters", "625 VN search/layout labels failed: " + JSON.stringify(vnUi));
+  assert(/Search$/.test(vnUi.ph) && vnUi.ph.length <= 10 && vnUi.rText === "Routes" && vnUi.cText === "Chapters" && vnUi.rPx >= 12.5 && vnUi.cPx >= 12.5,
+    "625 VN search/layout labels failed: " + JSON.stringify(vnUi));
 
   /* 627: Sync page plain copy, no three red buttons, no Games portrait orphan gap */
   await setVP(ch, 820, 1180, true);
