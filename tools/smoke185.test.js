@@ -285,6 +285,20 @@ step("P1 · #73, #75: the reader shows a part's table; a mark that agrees is not
   delete K.store.state.exams.feedback.tbl;
 });
 
+step("P1 · #71: beside an earlier attempt, full marks say so and a part-marked one is not compared", async () => {
+  const p2 = K.examPaper.build(F, 2), t = {};
+  p2.questions.forEach((x) => { t[x.n] = {}; x.parts.forEach((y, j) => { t[x.n][j] = {}; y.chips.forEach((c) => { t[x.n][j][c.id] = true; }); }); });
+  const f = K.examPaper.toAttempt(p2, t, { timed: true }); f.marks = 60; f.questions.forEach((x) => { x.got = x.max; });
+  const e = K.tracker.add(f);
+  K.show("exams", { id: F.id, tab: "review", sub: "a:" + e.uid }); await app.settle();
+  assert(/\+18 on Practice paper 1/.test(text("[data-ui~='exams.review-score']")), "against the one before: " + text("[data-ui~='exams.review-score']"));
+  eq((text("[data-ui~='exams.review-lost']").match(/No marks lost/g) || []).length, 3, "nothing lost, said in each column");
+  K.tracker.update(e.id, { marks: f.questions[0].max, questions: f.questions.map((x, i) => Object.assign({}, x, { got: i ? null : x.max })) });
+  K.show("exams", { id: F.id, tab: "review", sub: "a:" + e.uid }); await app.settle();
+  assert(!/ on Practice paper 1/.test(text("[data-ui~='exams.review-score']")) && q("[data-ui~='exams.review-partial']"), "part-marked: no comparison");
+  K.tracker.remove(e.id);
+});
+
 step("P1 · #78, #98, #100: one sum for the marks lost, each row with its action", async () => {
   K.show("exams", { id: F.id, tab: "revise", sub: "lose" }); await app.settle(); await wait(300);
   const lost = K.examReview.lostTotal(F), rows = qa("[data-ui~='exams.lose-row']");

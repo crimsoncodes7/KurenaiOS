@@ -118,7 +118,7 @@
   }
   function attemptView(content, a, e, att, tabs) {
     var L = losses(a, e), i = att.indexOf(e);
-    var prev = att.slice(0, i).reverse().filter(function (x) { return x.marks != null && !score(a, x).partial; })[0];
+    var prev = att.slice(0, i).reverse().filter(function (x) { return x.marks != null && !scoreOf(a, x).partial; })[0];
     var gotN = L.got, max = L.max;
     var recBox = { rec: null, fig: null };
     var getB = btn("Get feedback on this attempt", "primary sm", function () { getFeedback(a, e, recBox); }, { "data-ui": "exams.get-feedback" });
@@ -217,7 +217,7 @@
     return tops.filter(function (x) { return (refs || []).some(function (r) { return x.leaves.indexOf(r) !== -1 || x.leaves.indexOf(sid + ":" + r) !== -1; }); })[0] || null;
   }
   /* the sum alone: cheap, so a page may ask it of every attempt it draws */
-  function score(a, e) {
+  function scoreOf(a, e) {
     var rows = (e.questions || []).filter(function (q) { return q.max != null; }), done = rows.filter(function (q) { return q.got != null; });
     function sum(l, k) { return l.reduce(function (t, q) { return t + (q[k] || 0); }, 0); }
     var gs = sum(done, "got"), ms = sum(done, "max");
@@ -227,7 +227,7 @@
     return { got: got, max: max, lost: lost, rest: Math.max(0, lost - rowsLost), rowsLost: rowsLost, partial: partial, marked: done.length, of: rows.length, done: done };
   }
   function losses(a, e, noPaper) {
-    var L = score(a, e), done = L.done, sid = e.subject || a.subject, board = a.board || "";
+    var L = scoreOf(a, e), done = L.done, sid = e.subject || a.subject, board = a.board || "";
     var tops = S().topics(a), paper = done.length && !noPaper ? paperFor(a, e) : null, byPart = {}, EP = KOS.examPaper;
     if (paper) paper.questions.forEach(function (q) {
       q.parts.forEach(function (p) { byPart[EP.partNameWas(q, p)] = byPart[EP.partName(q, p)] = p; });
@@ -247,7 +247,7 @@
   /* every marked paper's marks lost, as Where you lose marks adds them */
   function lostTotal(a) {
     return E().attemptsFor(a).reduce(function (t, e) {
-      return e.marks != null || (e.questions || []).some(function (q) { return q.got != null; }) ? t + score(a, e).lost : t;
+      return e.marks != null || (e.questions || []).some(function (q) { return q.got != null; }) ? t + scoreOf(a, e).lost : t;
     }, 0);
   }
   /* whole marks that still add up (a row with two tags is split between them) */
@@ -786,5 +786,5 @@
   }
 
   KOS.examReview = { page: page, paperFor: paperFor, grade: grade, getFeedback: getFeedback, addFeedback: addFeedback,
-    losses: losses, score: score, lostTotal: lostTotal, lossCols: lossCols, whole: whole, findTopic: findTopic, openSits: openSits };
+    losses: losses, score: scoreOf, lostTotal: lostTotal, lossCols: lossCols, whole: whole, findTopic: findTopic, openSits: openSits };
 })();
