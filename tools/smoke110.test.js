@@ -143,6 +143,12 @@ step("E · Mind batch 6 regressions (#539 #551 #552 #553 #554 #555 #557 #559)", 
   K.show("mind", { page: "journal" }); await app.settle();
   const reflCard = doc.querySelector('[data-id="' + refl.id + '"]');
   assert(reflCard && !reflCard.querySelector(".k-mind-entry-t") && reflCard.querySelector(".k-mind-entry-x").textContent === longRefl, "554 121-char Reflection prints text once without cut bold title");
+  /* after a reload the store has trimmed a title cut at a space: still printed once */
+  const spaced = "Because " + "reason ".repeat(16) + "and more to say after the cut, well past it.";
+  const kept = K.mindJournal.normalise(JSON.parse(JSON.stringify(K.mindJournal.normalise({ kind: "reflection", text: spaced }))));
+  assert(spaced[119] === " " && kept.title.length < 120, "the title really lost its last space: " + kept.title.length);
+  assert(/…$/.test(K.mindPages.entryTitle(kept, 120)), "554 a trimmed title still counts as cut from the text: " + K.mindPages.entryTitle(kept, 120));
+  assert(K.mindPages.entryTitle(expl, 120) === "Explicit title", "554 a title of its own is not");
   const explCard = doc.querySelector('[data-id="' + expl.id + '"]');
   assert(explCard && explCard.querySelector(".k-mind-entry-t").textContent === "Explicit title" && explCard.querySelector(".k-mind-entry-x").textContent === "Separate body text.", "554 explicit title still prints title + text");
   const clipped = K.mindPages.entryTitle(refl, 120);
@@ -152,6 +158,13 @@ step("E · Mind batch 6 regressions (#539 #551 #552 #553 #554 #555 #557 #559)", 
   assert(bq && bq.querySelector(".k-mind-bq-pick").textContent === longQ && bqBtn && bqBtn.textContent === "Use this one", "539 Big Question wraps text and uses short button");
   bqBtn.click(); await app.settle();
   assert(K.mind.bq() && K.mind.bq().q === longQ, "539 Use this one sets Big Question");
+  /* a Question with notes under it: the button stores the line the card shows, as Capture does */
+  const multi = await new Promise((r) => K.mindJournal.add({ kind: "question", text: "Why keep promises?\nNotes: Kant says one thing, Mill another." }, (_, e) => r(e)));
+  K.mind.setBq("", null); K.show("mind", { page: "journal" }); await app.settle();
+  const bq2 = doc.querySelector('[data-ui~="mind.big-question"]');
+  const shown = bq2.querySelector(".k-mind-bq-pick").textContent;
+  bq2.querySelector("button").click(); await app.settle();
+  assert(multi && shown === "Why keep promises?" && K.mind.bq().q === shown, "539 stores the first line it shows: " + shown + " / " + K.mind.bq().q);
   K.mindRun.capture(); await app.settle();
   const capFoot = doc.querySelector('[data-ui~="mind.sheet"][data-ui~="mind.capture"] .k-dialog-foot');
   assert(capFoot && capFoot.children.length === 1 && capFoot.firstElementChild.tagName === "BUTTON", "555 Quick capture footer omits spacer span");

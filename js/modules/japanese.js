@@ -529,21 +529,28 @@
       var mHost = el("div", { class: "k-ja-drill-host" });
       var mCard = el("section", { class: "k-card k-ja-drill", "data-ui": "ja.kana-misses-run", "aria-label": "Again with the misses" }, [
         el("div", { class: "k-card-head" }, [
-          el("span", { class: "k-card-title", text: "Again with the misses" }),
+          el("span", { class: "k-card-title", tabindex: "-1", text: "Again with the misses" }),
           el("span", { class: "k-card-meta", text: "practice only" })
         ]),
         mHost
       ]);
       grid.appendChild(mCard);
+      /* the button just pressed is gone: focus goes to the exercise, else to the card's title */
+      function keepFocus() {
+        if (mCard.contains(document.activeElement)) return;
+        var t = mHost.querySelector("[data-ui~='ja.kana-done']") || mCard.querySelector(".k-card-title");
+        if (t) t.focus({ preventScroll: true });
+      }
       function stepMiss() {
         mHost.innerHTML = "";
         if (mi >= missKeys.length) {
           mHost.appendChild(KOS.ui.emptyState({
             compact: true,
             title: "Misses practised",
-            body: "All " + missKeys.length + " reviewed again.",
+            body: plural(missKeys.length, "kana", "kana") + " practised again.",
             action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.kana-done", text: "Done", onclick: function () { KOS.rerender(); } })
           }));
+          keepFocus();
           return;
         }
         var ex = KOS.jaRun.exercise(missKeys[mi]);
@@ -553,6 +560,7 @@
             el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: mi + 1 < missKeys.length ? "Next ›" : "Finish", onclick: function () { mi++; stepMiss(); } })
           ]));
         });
+        keepFocus();
       }
       stepMiss();
     }
@@ -563,19 +571,21 @@
       results = [];
       endBtn.disabled = true;
       prog.textContent = "Set finished";
-      var right = 0, wrong = 0, missKeys = [], slowest = null;
+      var right = 0, wrong = 0, typed = 0, missKeys = [], slowest = null;
       snap.forEach(function (r) {
+        /* "Type instead" is self-marked practice (JM-30): neither right nor wrong */
+        if (!r.verdict && r.grade == null) { typed++; return; }
         var ok = r.verdict ? (r.verdict === "correct" || r.verdict === "accepted") : r.grade >= 3;
         if (ok) right++;
         else { wrong++; if (missKeys.indexOf(r.key) < 0) missKeys.push(r.key); }
         if (r.ms > 0 && (!slowest || r.ms > slowest.ms)) slowest = r;
       });
       var slowItem = slowest ? J().item(KOS.jaSrs.split(slowest.key).item) : null;
-      announce("Set done. " + right + " right" + (wrong ? ", " + wrong + " wrong" : "") + (fin.paid ? ". +" + fin.paid + " XP." : "."));
+      announce("Set done. " + right + " right" + (wrong ? ", " + wrong + " wrong" : "") + (typed ? ", " + typed + " typed, practice only" : "") + (fin.paid ? ". +" + fin.paid + " XP." : "."));
       grid.innerHTML = "";
       grid.appendChild(el("section", { class: "k-card k-ja-kana-summary", "data-ui": "ja.kana-summary", "aria-label": "Set result" }, [
-        el("h2", { text: snap.length + " answered" }),
-        el("p", { text: right + " right" + (wrong ? " · " + wrong + " wrong" : "") }),
+        el("h2", { tabindex: "-1", text: snap.length + " answered" }),
+        el("p", { text: [right || wrong || !typed ? right + " right" : null, wrong ? wrong + " wrong" : null, typed ? typed + " typed, practice only" : null].filter(Boolean).join(" · ") }),
         slowItem ? el("p", { class: "k-muted", text: "Slowest: " + slowItem.w + " (" + slowItem.r + ") · " + (slowest.ms / 1000).toFixed(1) + " s" }) : null,
         fin.paid
           ? el("p", { class: "k-ja-pay", "data-ui": "ja.pay", text: "◆ +" + fin.paid + " XP" })
@@ -585,6 +595,7 @@
           el("button", { type: "button", class: missKeys.length ? "k-btn" : "k-btn k-btn--primary", "data-intent": missKeys.length ? null : "primary", "data-ui": "ja.kana-done", text: "Done", onclick: function () { KOS.rerender(); } })
         ].filter(Boolean))
       ].filter(Boolean)));
+      grid.querySelector("h2").focus({ preventScroll: true });
     }
     var grid = el("div", { class: "k-ja-drills" });
     var wHost = el("div", { class: "k-ja-drill-host" }), rHost = el("div", { class: "k-ja-drill-host" });

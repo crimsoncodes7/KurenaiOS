@@ -137,7 +137,7 @@ step("D · JM-16: a met kana is written from its reading; the model is a hint", 
   K.store.state.japanese.facets["k:ぢ|W"] = { due: "2026-11-16", reps: 2, s: 4, d: 5, last: "2026-11-12" };
   let twinRes = null;
   const origPad = K.jaUI.pad;
-  const jiStrokes = (K.jaStrokes["じ"] || []).map((d) => K.jaStroke.parse(d));
+  let jiStrokes = (K.jaStrokes["じ"] || []).map((d) => K.jaStroke.parse(d));
   K.jaUI.pad = (opts) => {
     const p = origPad(opts);
     p.strokes = () => jiStrokes;
@@ -151,6 +151,18 @@ step("D · JM-16: a met kana is written from its reading; the model is a hint", 
     twinChk.disabled = false;
     twinChk.click();
     await app.settle();
+    assert(twinRes && twinRes.verdict === "accepted" && /じ/.test(twinRes.note), "ぢ accepts じ: " + JSON.stringify(twinRes));
+    /* オ drawn for ヲ checks as "near", not "wrong": the twin is still accepted, with its note */
+    const jiRes = twinRes;
+    K.store.state.japanese.facets["k:ヲ|W"] = { due: "2026-11-16", reps: 2, s: 4, d: 5, last: "2026-11-12" };
+    jiStrokes = K.jaStrokes["オ"].map((d) => K.jaStroke.parse(d));
+    twinRes = null;
+    K.jaRun.mount(host, K.jaRun.exercise("k:ヲ|W"), (r) => { twinRes = r; });
+    await app.settle();
+    const woChk = host.querySelector("[data-ui~='ja.check']");
+    woChk.disabled = false; woChk.click(); await app.settle();
+    assert(twinRes && twinRes.verdict === "accepted" && /オ/.test(twinRes.note) && /ヲ/.test(twinRes.note), "ヲ accepts オ with its note: " + JSON.stringify(twinRes));
+    twinRes = jiRes;
   } finally { K.jaUI.pad = origPad; }
   assert(twinRes && twinRes.verdict === "accepted" && /じ/.test(twinRes.note) && /ぢ/.test(twinRes.note), "twin accepted with explanation: " + JSON.stringify(twinRes));
   host.remove(); void res;
@@ -325,6 +337,36 @@ step("J · Japanese batch 1: kana end-set & H1 wait, 92 basic kana count, checkp
     const sum = $("[data-ui~='ja.kana-summary']");
     assert(sum && /1 answered/.test(sum.textContent) && /0 right · 1 wrong/.test(sum.textContent), "540: End set shows result summary: " + (sum && sum.textContent));
     assert($("[data-ui~='ja.kana-misses']", sum) && $("[data-ui~='ja.kana-done']", sum), "540: offers Again with the misses and Done");
+    assert(doc.activeElement && sum.contains(doc.activeElement), "540: focus moves to the result, not left on the disabled End set");
+    $("[data-ui~='ja.kana-misses']", sum).click(); await app.settle();
+    const mRun = $("[data-ui~='ja.kana-misses-run']");
+    assert(mRun && mRun.contains(doc.activeElement), "540: focus follows into the misses");
+    mRun.querySelector("[data-ui~='ja.answer']").value = "zzz";
+    mRun.querySelector("[data-ui~='ja.check']").click(); await app.settle();
+    [...mRun.querySelectorAll("button")].find((b) => b.textContent === "Finish").click(); await app.settle();
+    assert(/1 kana practised again\./.test(mRun.textContent), "540: one miss reads as one: " + mRun.textContent);
+    assert(mRun.contains(doc.activeElement), "540: focus stays with the closing card");
+
+    /* a kana typed instead of written is self-marked: neither right nor wrong, and no miss */
+    delete (K.store.state.ui.runs || {})["ja:kana"];
+    K.store.state.japanese = K.ja.normalise({ facets: { "k:あ|W": { due: today, reps: 2, s: 4, d: 5, last: K.jaSrs.addDays(today, -4), firstAt: K.jaSrs.addDays(today, -9) } } });
+    K.store.state.ui.japanese.kanaMode = "write";
+    K.store.save();
+    K.show("japanese", { page: "kana" }); await app.settle();
+    const wCard = $("[data-ui~='ja.kana-write']");
+    wCard.querySelector("[data-ui~='ja.type-instead']").click(); await app.settle();
+    wCard.querySelector("[data-ui~='ja.answer']").value = "a";
+    wCard.querySelector("[data-ui~='ja.check']").click(); await app.settle();
+    $("[data-ui~='ja.kana-end']").click(); await app.settle();
+    const tSum = $("[data-ui~='ja.kana-summary']");
+    assert(/1 answered/.test(tSum.textContent) && /1 typed, practice only/.test(tSum.textContent) && !/wrong/.test(tSum.textContent), "540: a typed kana is not counted wrong: " + tSum.textContent);
+    assert(!$("[data-ui~='ja.kana-misses']", tSum), "540: and is no miss to repeat");
+    K.store.state.ui.japanese.kanaMode = "mixed";
+    K.store.state.japanese = K.ja.normalise({});
+    K.ja.startLesson("H1");
+    K.ja.lesson("H1").items.forEach((k) => K.ja.record(k + "|R", { verdict: "correct", ms: 2000 }));
+    K.ja.finishLesson("H1", K.ja.lesson("H1").items.map((k) => ({ key: k + "|R", verdict: "correct" })));
+    K.store.save();
 
     /* 575: Reviews empty state offers the next lesson; due state uses plain English */
     K.show("japanese", { page: "reviews" }); await app.settle();
