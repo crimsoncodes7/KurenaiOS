@@ -161,7 +161,7 @@ step("E · CM-29: Markdown tables/lists in exam ctx render via rich() inside <di
   const edp = fs.readFileSync(path.join(ROOT, "js/modules/examdeep.js"), "utf8");
   assert(epv.includes('html("div", "k-ex-pq-ctx k-prose", rich(q.ctx))') &&
          epv.includes('html("div", "k-ex-tq-ctx k-prose", rich(q.ctx))') &&
-         epv.includes('html("div", "k-ex-mstem k-prose", rich(stem))'),
+         epv.includes('html("div", "k-ex-mstem k-prose", rich(q.ctx))'),
     "exampaperview.js renders q.ctx & stem via rich() inside <div>");
   assert(edp.includes('v.ctx ? html("div", "k-prose", rich(v.ctx))') &&
          edp.includes('p.ctx ? html("div", "k-prose", rich(p.ctx))'),

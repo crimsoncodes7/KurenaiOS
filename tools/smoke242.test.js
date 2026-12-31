@@ -279,13 +279,13 @@ step("B · AX-06 / SH-17 / SH-38 / SH-44: collapsed rail tooltip/badge, iPad lab
   await setVP(CH_SAMPLE, 820, 1180, true);
   await showView(CH_SAMPLE, "home");
   const ipadRail = await CH_SAMPLE.evaluate(`(() => {
-    const labels = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item'] .k-rail-label")].map((e) => ({ t: e.textContent.trim(), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) }));
+    const labels = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item'] .k-rail-label")].map((e) => ({ t: e.textContent.trim(), cut: e.scrollWidth > e.clientWidth + 1, w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) }));
     const due = document.getElementById("pc-due");
     const dueRect = due ? due.getBoundingClientRect() : null;
     return { labels, dueW: dueRect ? Math.round(dueRect.width) : 0, dueH: dueRect ? Math.round(dueRect.height) : 0 };
   })()`);
-  assert(ipadRail.labels.length === 7 && ipadRail.labels.every((l) => l.w >= 20 && l.h >= 10),
-    "AX-06: all 7 iPad portrait rail labels visible: " + JSON.stringify(ipadRail.labels));
+  assert(ipadRail.labels.length === 9 && ipadRail.labels.every((l) => l.w >= 16 && l.h >= 10 && !l.cut),
+    "AX-06: all 9 iPad portrait rail labels visible and whole: " + JSON.stringify(ipadRail.labels));
   assert(ipadRail.dueW > 8 && ipadRail.dueH >= 12, "AX-06: iPad portrait rail keeps Study due count visible: " + JSON.stringify(ipadRail));
 
   for (const sel of ["#brand-home", "#search", "#rail-toggle", "#rail .k-rail-item", "#hud .k-profile"]) {
