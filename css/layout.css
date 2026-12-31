@@ -431,7 +431,7 @@ overflow-y: auto;
 #cols:not([data-rail="full"]) .k-rail-item::before { inset-inline-start: calc(var(--sp-4) * -1); }
 #cols:not([data-rail="full"]) .k-rail-tile { inline-size: var(--sp-32); block-size: var(--sp-32); border-radius: var(--r-10); font-size: var(--fs-16); }
 #cols:not([data-rail="full"]) .k-rail-label,
-#cols:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label { position: static; transform: none; inline-size: auto; max-inline-size: 100%; block-size: auto; clip: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font-size: var(--fs-11); line-height: 1.15; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cols:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label { position: static; transform: none; inline-size: auto; max-inline-size: calc(100% + var(--sp-8)); margin-inline: calc(-1 * var(--sp-4)); block-size: auto; clip: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font-size: var(--fs-11); line-height: 1.15; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cols:not([data-rail="full"]) .k-rail-count { position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-2); margin: 0; padding: 0 var(--sp-4); border-radius: var(--r-pill); background: var(--crimson); color: var(--crimson-ink); font-size: var(--fs-11); line-height: 1.25; pointer-events: none; }
 /* the profile chip compacts with the rail: its ring alone, as in the compact rail */
 #cols:not([data-rail="full"]) .k-profile { inline-size: auto; padding: 0; background: none; }

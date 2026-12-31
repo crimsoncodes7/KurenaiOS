@@ -156,7 +156,7 @@
       cfg.earlier().forEach(function (n) { body.appendChild(n); });
       setFoot([btn("Close", "", function () { overlay.close(); })]);
     }
-    KOS.ui.openDialog(overlay, { labelledBy: title });
+    KOS.ui.openDialog(overlay, { labelledBy: title, unsaved: false /* a pasted reply waits here for the next open */ });
     draw(tab === "back");
     return overlay;
   }

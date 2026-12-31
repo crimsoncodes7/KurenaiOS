@@ -692,7 +692,7 @@
         /* the Maths spec is typeset LaTeX (tools/maths_spec.py, CM-01) */
         if (specFork || TYPESET_SPEC[sid]) { KOS.content.typeset(specL); KOS.content.typeset(split); }
         if (o.reveal) revealBlock(o.reveal);
-        var ta = el("textarea", { class: "k-input k-topic-note", "data-ui": "ui.note-area",
+        var ta = el("textarea", { class: "k-input k-topic-note", "data-ui": "ui.note-area", "data-autosave": "",
           "aria-label": "Your notes on " + leaf.ref,
           placeholder: "Anything you want future-you to remember about " + leaf.ref + "…",
           oninput: debounce(function () { store.setNote(sid, ref, ta.value); }, 350) });

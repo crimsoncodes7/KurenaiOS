@@ -344,7 +344,7 @@
     var done = false;
     function close() { if (done) return; done = true; overlay.remove(); if (o.onClose) o.onClose(); }
     overlay.close = close;
-    KOS.ui.openDialog(overlay, { labelledBy: title, initialFocus: o.initialFocus || null });
+    KOS.ui.openDialog(overlay, { labelledBy: title, initialFocus: o.initialFocus || null, unsaved: o.unsaved });
     function reqClose() { overlay.close(); }
     closeBtn.onclick = reqClose;
     return { overlay: overlay, box: box, close: reqClose };

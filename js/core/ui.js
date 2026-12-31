@@ -217,7 +217,8 @@
   }
 
   /* what a person typed, against what each field held when they reached it.
-     A search box and a field that saves itself ([data-autosave]) never count */
+     A search box, and a field that saves itself or keeps nothing
+     ([data-autosave]), never count */
   var TYPED = "textarea, [contenteditable='true'], input:not([type='search']):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button'])";
   function valueOf(n) { return n.isContentEditable || n.value === undefined ? n.textContent : n.value; }
   function watchTyping(box, unsaved) {
@@ -241,7 +242,8 @@
     var h = rec.box.getAttribute("aria-labelledby"), hn = h && document.getElementById(h);
     var name = (hn ? hn.textContent : rec.box.getAttribute("aria-label") || "").trim();
     confirmModal({ title: "Discard what you typed?", body: (name ? "“" + name + "” has not been saved." : "It has not been saved."),
-      confirm: "Discard", cancel: "Keep editing", danger: true, mark: "留" }, then);
+      confirm: "Discard", cancel: "Keep editing", danger: true, mark: "留" },
+      function () { rec.overlay.discarded = true; then(); });
   }
 
   function openDialog(overlay, opts) {

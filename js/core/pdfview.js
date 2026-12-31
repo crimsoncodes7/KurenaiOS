@@ -357,7 +357,7 @@
     }
     /* "Which page is Q3 on?": asked, never guessed from the page in view */
     function askQuestionPage(q) {
-      var n = el("input", { type: "number", class: "k-input", min: "1", max: String(sizes.length), value: String(cur + 1), "aria-label": "Page number", "data-ui": "pdf.qpage-input" });
+      var n = el("input", { type: "number", class: "k-input", min: "1", max: String(sizes.length), value: String(cur + 1), "aria-label": "Page number", "data-ui": "pdf.qpage-input", "data-autosave": "" });
       var ov = KOS.inkUI && KOS.inkUI.dialog ? KOS.inkUI.dialog({ title: "Which page is " + q.label + " on?", hook: "pdf.qpage", render: function (body, close, foot) {
         body.appendChild(el("p", { class: "k-muted", text: "It was not found in the paper's text. Type its page (1–" + sizes.length + "); the page in view is filled in. It is remembered for this paper." }));
         body.appendChild(n);

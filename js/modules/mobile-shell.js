@@ -137,7 +137,7 @@
     { section: "governor", label: "Governor", glyph: "守", hint: "Status, Gold Shop, Avatar, Session Log" },
     { section: "assistant", label: "Assistant", glyph: "助", hint: "Chat, History, Settings, Memory" },
     { section: "system", label: "Archive", glyph: "蔵", hint: "Files, Backup & Restore, Storage" },
-    { section: "settings", label: "Settings", glyph: "設", hint: "Connections, Notifications, Pen and ink, Help & Guide",
+    { section: "settings", label: "Settings", glyph: "設", hint: "Connections, Notifications, Pen, Help",
       badge: function () { return KOS.notify && KOS.notify.unread ? KOS.notify.unread() : 0; } }
   ].map(function (item) {
     item.button = rail.querySelector('[data-section="' + item.section + '"]');

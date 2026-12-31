@@ -544,14 +544,15 @@
     drawConcepts();
     var sh = UI().sheet({ kicker: "Mind · Journal", title: editing ? "Edit entry" : "Quick capture", hook: "mind.capture", body: [kinds, area, bqRow, srcRow, conceptWrap,
       el("small", { class: "k-muted", text: "Private: only you read it." })].filter(Boolean), foot: [done], initialFocus: area, scrimCloses: false,
-      onClose: null });
+      onClose: null, unsaved: function () { return isDirty() && !saved; } });
     var origClose = sh.overlay.close;
     function isDirty() {
       if (editing) return text !== initText || kindOf !== initKind || (kindOf === "quote" ? src.value : "") !== (initKind === "quote" ? initSrc : "") || selectedConcepts.join(",") !== initConcepts.join(",");
       return !!text.trim();
     }
     sh.overlay.close = function () {
-      if (isDirty() && !saved) { KOS.ui.confirm({ title: "Discard this?", body: editing ? "Your changes haven't been saved." : "It hasn't been saved.", confirm: "Discard", danger: true }, function () { saved = true; origClose(); }); return; }
+      /* ✕ asks here too; `discarded` = the dialog already asked (49a) */
+      if (isDirty() && !saved && !sh.overlay.discarded) { KOS.ui.confirm({ title: "Discard this?", body: editing ? "Your changes haven't been saved." : "It hasn't been saved.", confirm: "Discard", danger: true }, function () { saved = true; origClose(); }); return; }
       origClose();
     };
     var saved = false;

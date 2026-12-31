@@ -1097,16 +1097,10 @@
 .k-mcontrols { flex-wrap: wrap; }
 .k-mtoolbar { flex-basis: 100%; justify-content: flex-start; flex-wrap: wrap; }
 .k-mtoolbar > .k-msearch { flex: 1 1 12rem; }
-}
-
-@media (max-width: 1080px) {
-.k-mrow { --mrow-cols: var(--mrow-cover-w) minmax(0, 2fr) var(--mrow-status-w) minmax(0, 1.2fr) minmax(0, 0.7fr) var(--mrow-score-w) var(--mrow-act-w); }
-.k-mrow-c3 { display: none; }
-.k-sy-row, .k-sy-enrich { grid-template-columns: minmax(0, 1fr); }
-.k-pl-top { grid-template-columns: minmax(0, 1fr); }
 /* two lines a row: the name first, then its priority and release under it */
 :where(.k-pl-list:not([data-tab="purchased"])) .k-pl-row { grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: var(--sp-6) var(--sp-12); }
 :where(.k-pl-list:not([data-tab="purchased"])) .k-pl-row--head { display: none; }
+:where(.k-pl-list:not([data-tab="purchased"])) .k-pl-row--head + .k-pl-row { border-block-start: 0; }
 :where(.k-pl-list:not([data-tab="purchased"])) .k-pl-lead { grid-area: 1 / 1 / span 2; }
 :where(.k-pl-list:not([data-tab="purchased"])) .k-pl-item { grid-area: 1 / 2 / auto / span 2; }
 :where(.k-pl-list:not([data-tab="purchased"])) .k-pl-price { grid-area: 1 / 4; }
@@ -1119,6 +1113,13 @@
 .k-pl-list[data-tab="purchased"] .k-pl-row--head > .k-pl-h:nth-child(4) { display: block; }
 .k-pl-list[data-tab="purchased"] .k-pl-row--head > .k-pl-h:nth-child(2),
 .k-pl-list[data-tab="purchased"] .k-pl-row--head > .k-pl-h:nth-child(5) { display: none; }
+}
+
+@media (max-width: 1080px) {
+.k-mrow { --mrow-cols: var(--mrow-cover-w) minmax(0, 2fr) var(--mrow-status-w) minmax(0, 1.2fr) minmax(0, 0.7fr) var(--mrow-score-w) var(--mrow-act-w); }
+.k-mrow-c3 { display: none; }
+.k-sy-row, .k-sy-enrich { grid-template-columns: minmax(0, 1fr); }
+.k-pl-top { grid-template-columns: minmax(0, 1fr); }
 .k-shr-hero { min-block-size: 0; }
 .k-shr-hero-grid { min-block-size: 0; grid-template-columns: minmax(0, 1fr) var(--shr-poster-col); }
 .k-shr-hero-facts { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-24); text-align: start; }
