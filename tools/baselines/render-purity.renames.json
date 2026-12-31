@@ -599,7 +599,7 @@
     },
     {
       "surface": "mediasync",
-      "from": "^⇪ Import an XML export…$",
+      "from": "^⇪ (?:Import an XML export…|XML import)$",
       "to": "⇪ Import a file",
       "why": "Graphite step 5f (Sync & Import, frame 11i): the fallback card's XML action reads \"XML import\", as in the frame. The December 2026 audit (627) made it \"Import a file\"."
     },

@@ -687,6 +687,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab[data-lab-kind="trace"] > .k-lab-head { padding-block-end: var(--sp-6); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) > .k-lab-head .k-kicker { display: none; }
 .k-lab[data-lab-kind="trace"] .k-lab-bar { gap: var(--sp-6); padding-block-end: var(--sp-8); }
+.k-lab[data-lab-kind="trace"] .k-lab-bar button { min-inline-size: var(--hit-coarse); }
 .k-lab[data-lab-kind="trace"] .k-lab-pill { padding-inline: var(--sp-10); }
 .k-lab[data-lab-kind="trace"] .k-lab-speed > input { --w: var(--sp-64); }
 .k-lab-body[data-kind="trace"] { gap: var(--sp-8); }
