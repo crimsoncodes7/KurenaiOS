@@ -240,8 +240,13 @@ step("P1 · #75, #76, #101: the feedback is a page to read, with Accept and Make
   const plain = (t) => { const n = D.createElement("div"); n.innerHTML = K.content.inline(t); return n.textContent.replace(/\s+/g, ""); };
   assert(box.textContent.replace(/\s+/g, "").includes(plain(paper1.questions[last - 1].parts[0].q.split(/\n\n/)[0]).slice(0, 60)), "the question itself is shown");
   assert(/Your answer/.test(box.textContent) && /Named but not explained/.test(box.textContent) && /it is big/.test(box.textContent), "your answer, the finding and its evidence");
+  /* the last question's parts as they were sat, with their own tables */
+  const want = paper1.questions[last - 1].parts.filter((p) => p.table || p.fill).length;
+  assert(box.querySelectorAll("table").length >= want, "with each part's table");
   const n0 = K.examSession.targets(F.id).length;
-  await tap("exams.reader-target");
+  await tap("exams.reader-target"); await wait(200);
+  const at = D.activeElement;
+  assert(at && at !== D.body && at.closest("[data-ui~='exams.reader-finding']"), "the keyboard stays on what it acted on: " + (at && at.outerHTML.slice(0, 80)));
   eq(K.examSession.targets(F.id).length, n0 + 1, "Make a target from the finding");
   /* a mark is taken only when you accept it */
   eq(K.exams.attemptsFor(F).slice(-1)[0].marks, 41, "nothing changes on its own");
@@ -264,6 +269,20 @@ step("P1 · #75, #76, #101: the feedback is a page to read, with Accept and Make
   assert(go && /^Practise \d questions? on 2\.2$/.test(go.textContent), "Practise n questions on 2.2: " + (go && go.textContent));
   go.click(); await app.settle();
   assert(q("[data-ui~='exams.q-card']"), "it opens those questions");
+});
+
+step("P1 · #73, #75: the reader shows a part's table; a mark that agrees is not a questioned one", async () => {
+  const e1 = K.exams.attemptsFor(F).slice(-1)[0], paper1 = K.examPaper.build(F, 1);
+  const pq = paper1.questions.filter((x) => x.parts.some((p) => p.table))[0], part = pq.parts.filter((p) => p.table)[0], name = pq.n + part.label;
+  const got = e1.questions.filter((x) => x.q === name)[0].got;
+  K.store.state.exams.feedback = K.store.state.exams.feedback || {};
+  K.store.state.exams.feedback.tbl = { id: "tbl", aid: F.id, attempt: e1.uid, at: Date.now() + 1, date: day(0), model: "Gemini", summary: "One part.", findings: [], actions: [], remark: [{ part: name, was: got, should: got, why: "Right" }] };
+  K.show("exams", { id: F.id, tab: "review", sub: "f:tbl" }); await app.settle(); await wait(200);
+  const box = q("[data-ui~='exams.reader-question']");
+  eq(box.querySelectorAll("table").length, 1, "the table the part speaks of");
+  eq(box.querySelector("thead").textContent, part.table.head.join(""), "its own");
+  assert(/no marks questioned/.test(text("[data-ui~='exams.reader-verdict']")) && /Agrees with you/.test(box.textContent) && !/Accepted/.test(box.textContent), "it says it agrees");
+  delete K.store.state.exams.feedback.tbl;
 });
 
 step("P1 · #78, #98, #100: one sum for the marks lost, each row with its action", async () => {

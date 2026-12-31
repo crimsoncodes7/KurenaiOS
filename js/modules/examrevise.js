@@ -475,7 +475,7 @@
     var by = {}, lost = 0, papers = [];
     function row(k, o) { return by[k] = by[k] || Object.assign({ parts: {}, cost: 0 }, o); }
     atts.forEach(function (e) {
-      var L = R.losses(a, e);
+      var L = R.losses(a, e, true);
       lost += L.lost;
       papers.push({ e: e, L: L });
       function put(rw, q, n) { rw.cost += n; if (q) { var l = rw.parts[e.uid] = rw.parts[e.uid] || []; if (l.indexOf(q) === -1) l.push(q); } }
@@ -518,10 +518,13 @@
       });
       return tbl;
     }
-    function draw(fb) {
+    /* what feedback found comes a moment later, in its own place: the page
+       above it, and the keyboard in it, stay as they are */
+    var found = el("div", { class: "k-xr-losefound", "data-ui": "exams.lose-found", hidden: "" });
+    function draw() {
       host.textContent = "";
       var targets = S().targets(a.id);
-      if (!atts.length && !fb.length) {
+      if (!atts.length) {
         host.appendChild(el("div", { class: "k-xr-empty", "data-ui": "exams.lose-empty" }, [
           el("p", { text: "This fills from your marked papers and from feedback you bring back from Claude or Gemini." }),
           el("div", { class: "k-ex-inline" }, [btn("Sit a paper", "primary sm", function () { KOS.show("exams", { id: a.id, tab: "papers" }); }), btn("Log a result", "sm", function () { KOS.trackerLog({ assessmentId: a.id }, function () { KOS.rerender(); }); })])]));
@@ -538,13 +541,10 @@
       })));
       if (rows.length) host.appendChild(lossTable(rows, "What", targets));
       else if (atts.length) host.appendChild(el("p", { class: "k-ex-muted", text: "No marks lost." }));
-      if (fb.length) {
-        host.appendChild(el("h4", { class: "k-xr-h4", text: "What feedback found" }));
-        host.appendChild(lossTable(fb, "Finding", targets));
-      }
+      host.appendChild(found);
       host.appendChild(el("div", { class: "k-xs-note k-card" }, [el("span", { "aria-hidden": "true", text: "▤" }), el("span", { text: "Each paper adds its evidence. A timing target closes after two papers meet it; close any other by hand." })]));
     }
-    draw([]);
+    draw();
     /* imported feedback findings (asynchronous: the attempts store) */
     var fb = [];
     function add(f) {
@@ -554,7 +554,13 @@
     }
     var kept = KOS.store.state.exams.feedback || {};
     Object.keys(kept).forEach(function (k) { if (kept[k].aid === a.id) add(kept[k]); });
-    function show() { if (fb.length && host.isConnected) draw(fb.sort(function (x, y) { return y.cost - x.cost; }).slice(0, 10)); }
+    function show() {
+      if (!fb.length || !host.isConnected) return;
+      if (!atts.length) { host.textContent = ""; host.appendChild(found); }
+      found.hidden = false;
+      found.appendChild(el("h4", { class: "k-xr-h4", text: "What feedback found" }));
+      found.appendChild(lossTable(fb.sort(function (x, y) { return y.cost - x.cost; }).slice(0, 10), "Finding", S().targets(a.id)));
+    }
     if (!KOS.attempts) { setTimeout(show, 0); return; }
     KOS.attempts.list({ aid: a.id }, function (err, recs) {
       (err ? [] : recs || []).forEach(function (rc) { Object.keys(rc.feedback || {}).forEach(function (k) { add(rc.feedback[k]); }); });

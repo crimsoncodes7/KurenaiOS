@@ -177,6 +177,77 @@ step("P1 · #69: a second paper never destroys the one being sat", async () => {
   K.exams.remove(a.id);
 });
 
+step("P1 · #69: Discard takes the answers, the recording and the pages of that paper only, then starts the new one", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Discard", date: day(30) }, { quiet: true });
+  const open = async (n) => { K.show("exams", { id: a.id, tab: "paper", sub: String(n) }); await app.settle(); };
+  await open(1); await tap("exams.timed-start"); await type(0, "Gone"); await tap("exams.tend"); await tap("ui.confirm-yes");
+  await open(2); await tap("exams.timed-start"); await type(0, "Also gone");
+  const s2 = K.store.state.ui.examSits[a.id + "|2"], rec = s2.rec, went = [], del = K.ink.deleteDoc, all = K.ink.allDocs;
+  K.ink.allDocs = () => [{ key: "pad:x", item: "attempt:" + rec + ":1|(a)" }, { key: "pad:y", item: "attempt:0000:1|(a)" }];
+  K.ink.deleteDoc = (k) => went.push(k);
+  try {
+    await open(3); await tap("exams.timed-start"); await tap("exams.open-discard");
+    assert(K.examPaperView.sitting(a.id, 2), "still there until it is confirmed");
+    await tap("ui.confirm-yes");
+  } finally { K.ink.deleteDoc = del; K.ink.allDocs = all; }
+  eq(K.examPaperView.sittings(a.id).map((x) => x.seed + x.state).sort(), ["1marking", "3running"], "only that sitting goes, and the new one starts");
+  eq(went, ["pad:x"], "with its own handwriting");
+  await new Promise((r) => setTimeout(r, 700));
+  assert(!K.store.state.ui.examSits[a.id + "|2"], "a late save of what was typed does not bring it back");
+  await new Promise((r) => K.attempts.get(rec, (e, r2) => { assert(!r2, "and its recording is gone"); r(); }));
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
+step("P1 · #80: the next question and the next part start at their top", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Top", date: day(30) }, { quiet: true });
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle(); await tap("exams.timed-start");
+  const down = (sel) => { const n = app.document.querySelector(sel); n.scrollTop = 300; return n.scrollTop; };
+  eq(down(".k-ex-sitbody"), 300, "scrolled"); await tap("exams.tflag");
+  eq(app.document.querySelector(".k-ex-sitbody").scrollTop, 300, "a flag leaves the page where it is");
+  await tap("exams.tnext");
+  eq(app.document.querySelector(".k-ex-sitbody").scrollTop, 0, "the next question starts at its top");
+  await tap("exams.tend"); await tap("ui.confirm-yes");
+  down(".k-ex-marking"); down(".k-ex-mans"); await tap("exams.mark-next");
+  eq([app.document.querySelector(".k-ex-marking").scrollTop, app.document.querySelector(".k-ex-mans").scrollTop], [0, 0], "and so does the next part");
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
+step("P1 · #74: an AQA part keeps its own number, and one logged as 101.1 is still found", async () => {
+  const a = K.exams.add({ preset: "aqa-7517-ppe", tier: "mock", title: "AQA names", date: day(30) }, { quiet: true });
+  const p = K.examPaper.build(a, 1), full = {};
+  p.questions.forEach((x) => { full[x.n] = {}; x.parts.forEach((y, j) => { full[x.n][j] = { _zero: true }; }); });
+  const f = K.examPaper.toAttempt(p, full, { timed: true });
+  eq(f.questions.slice(0, 2).map((x) => x.q), ["01.1", "01.2"], "the paper's own numbers");
+  const old = JSON.parse(JSON.stringify(f)); let k = 0;
+  p.questions.forEach((x) => x.parts.forEach((y) => { old.questions[k++].q = x.n + y.label; }));
+  eq(old.questions[0].q, "101.1", "as they were logged before");
+  for (const one of [f, old]) {
+    const e = K.tracker.add(one), L = K.examReview.losses(a, e);
+    eq(L.items.slice(0, 2).map((x) => x.q), ["01.1", "01.2"], "read the same");
+    assert(L.items.every((x) => x.command), "each finds its question");
+    eq(K.examReview.paperFor(a, e).questions.length, p.questions.length, "and the whole paper");
+    K.tracker.remove(e.id);
+  }
+  K.exams.remove(a.id);
+});
+
+step("P1 · #664: a paper sat before its total was exact keeps its questions and their types", async () => {
+  const a = K.exams.add({ preset: "edexcel-9ma0-2", tier: "mock", title: "Old draw", date: day(30) }, { quiet: true });
+  let n = 0, was = null;
+  for (let i = 1; i < 40 && !n; i++) { was = K.examPaper.build(a, i, { was: true }); if (was.marks !== 100) n = i; }
+  assert(n, "an older draw that missed its total");
+  const ticks = {}; was.questions.forEach((x) => { ticks[x.n] = {}; x.parts.forEach((y, j) => { ticks[x.n][j] = { _zero: true }; }); });
+  const f = K.examPaper.toAttempt(was, ticks, { timed: true });
+  const shapes = f.questions.map((x) => x.shape || null);
+  f.questions.forEach((x) => { delete x.shape; delete x.item; });
+  const e = K.tracker.add(f);
+  eq(K.examReview.paperFor(a, e).questions.map((x) => x.id), was.questions.map((x) => x.id), "Review opens the paper that was sat");
+  eq(e.questions.map((x) => K.examTypes.place(e, x)), shapes, "and question-type mastery still places every row");
+  K.tracker.remove(e.id); K.exams.remove(a.id);
+});
+
 step("P1 · #69: a session saved in the old single slot still opens", async () => {
   const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Old slot", date: day(30) }, { quiet: true });
   const q1 = K.examPaper.build(a, 1).questions[0], now = app.window.Date.now();
@@ -216,7 +287,7 @@ step("P1 · #79, #80, #81: the navigator, Finish and the tables", async () => {
   hook("exams.tend-jump").click(); await app.settle();
   eq(app.document.querySelector(".k-ex-tnav-b[aria-current]").textContent, "2", "a number opens its question");
   const css = require("fs").readFileSync(require("path").join(__dirname, "../css/views/exams.css"), "utf8");
-  assert(/\.k-ex-sit \.k-ex-ms-table th \{ background: var\(--s2\); color: var\(--text\)/.test(css) && /\.k-ex-sit \.k-ex-ms-table \{[^}]*--fs-14/.test(css), "the stage's tables use the theme, at 14 px");
+  assert(/:is\(\.k-ex-sit, \.k-xv-read\) \.k-ex-ms-table th \{ background: var\(--s2\); color: var\(--text\)/.test(css) && /:is\(\.k-ex-sit, \.k-xv-read\) \.k-ex-ms-table \{[^}]*--fs-14/.test(css), "the stage's tables use the theme, at 14 px");
   delete K.store.state.ui.examSits;
   K.exams.remove(a.id);
 });

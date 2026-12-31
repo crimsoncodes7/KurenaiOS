@@ -377,6 +377,11 @@
       return s + c.value;
     }, 0);
   }
+  /* a part's name: AQA's labels already carry the question (01.1); any other
+     is the question's number and a letter. Attempts logged before 31 December
+     2026 kept "101.1" for AQA's: partNameWas finds those rows. */
+  function partName(q, p) { var l = String(p.label || ""); return /^\d/.test(l) ? l : q.n + l; }
+  function partNameWas(q, p) { return q.n + (p.label || ""); }
   function partMarked(t) { return !!(t && Object.keys(t).some(function (k) { return t[k]; })); }
   /* ticks[n][partIndex][chipId] → one attempt */
   function toAttempt(paper, ticks, meta) {
@@ -386,7 +391,7 @@
       q.parts.forEach(function (p, j) {
         var t = (ticks && ticks[q.n] && ticks[q.n][j]) || {}, marked = partMarked(t);
         var got = marked ? partScore(p, t) : null;
-        var row = { q: q.n + (p.label ? p.label : ""), max: p.marks, got: got, refs: [p.ref ? paper.subject + ":" + p.ref : q.key] };
+        var row = { q: partName(q, p), max: p.marks, got: got, refs: [p.ref ? paper.subject + ":" + p.ref : q.key] };
         if (p.shape || q.shape) row.shape = p.shape || q.shape;   /* its question type (invariant 130c) */
         if (q.id && KOS.examTypes) row.item = KOS.examTypes.mark(q);
         questions.push(row);
@@ -405,5 +410,5 @@
     };
   }
 
-  KOS.examPaper = { blueprint: blueprint, build: build, authored: authored, authoredList: authoredList, chips: chips, partScore: partScore, partMarked: partMarked, toAttempt: toAttempt };
+  KOS.examPaper = { blueprint: blueprint, build: build, authored: authored, authoredList: authoredList, chips: chips, partScore: partScore, partMarked: partMarked, partName: partName, partNameWas: partNameWas, toAttempt: toAttempt };
 })();
