@@ -144,7 +144,8 @@ Read this file before editing or testing anything in its domain.
 149. TODAY IS A READ. `KOS.today.build` is pure: it calls the owners'
     reads, writes nothing, and is the one source for the reviews, Home's
     three and the Assistant's day; its `next` is Home's Focus ladder
-    (invariant 53a), never re-derived. `KOS.today.spaces(day)` (design
+    (invariant 53a), never re-derived. The day's exam sessions are rows of
+    kind `session` read from the plan (82b, issue 754). `KOS.today.spaces(day)` (design
     turn 40) is the study spaces' dailies read from each space's own
     `planDay`/`due` — started spaces only, each with its mark (碼 語 心 創),
     whether today's is done, what opens it and its review queue — and a
@@ -517,11 +518,23 @@ Read this file before editing or testing anything in its domain.
     changes weeks — carry-over is a read, like recurrence (invariant 43).
     The week we are in carries nothing forward yet; a future week never
     carries anything.
+    A STUDIED ROW IS NOT BEHIND (issue 328): a row every one of whose
+    leaves is complete in `state.progress` (`KOS.pacing.studied`, exam rows
+    apart) neither carries nor counts as behind, still unticked in its own
+    week. The Pacing page says how many there are (`studiedOpen`) and ticks
+    them in one press with Undo; nothing ticks a row by itself. NOR IS A
+    ROW FROM BEFORE YOU BEGAN (issue 741): a shipped seed row whose week
+    ended before this record's first day (the earlier of `state.created`
+    and the first session) is never carried or behind. A row you wrote
+    yourself still is, and the stored plan is untouched (80).
 82b. The plan lends itself to the rest of the app by READS only: class
     milestones (Mock, Assessment, NEA Milestone) stand in
     `KOS.calendar.countdowns()` as kind `pacing`, dated by their week, never
     written as events (invariant 44); Home carries the week's tickable card
-    (`KOS.pacingHomeCard`, capped at the fold) and "Behind on the plan" in
+    (`KOS.pacingHomeCard`, five rows: this week's first with today's exam
+    session at their head, then earlier rows inside the nearest exam's
+    scope, the rest behind one Catch up link with NO COUNT of what is owed,
+    issue 471; a tick is a toast with Undo, 472) and "Behind on the plan" in
     the next-action ladder after dated countdowns; the week page lists
     assignments due inside the week; "Remind me" creates one real reminder
     (due the week's Sunday, tagged `pacing`) — a link by text, not a copy;
@@ -535,7 +548,13 @@ Read this file before editing or testing anything in its domain.
     i-th class day, extras on the last, a single lesson on every class day;
     a lesson moved by hand is `lessonDays[text]` (back on its timetabled day
     stores nothing). Home's Today card lists the day's lessons
-    (`lessonsOn`); a milestone counts down to its milestone lesson's FIRST
+    (`lessonsOn`). AN EXAM PLAN'S SESSION IS READ, NEVER COPIED (issue 754):
+    `KOS.pacing.sessionsOn(day)` gives the personal rows tagged
+    `exam:<id>` for that day (the row's `day`, else the date its detail
+    opens with, else any day of its week), and Today, Home and the reviews
+    show them from there; a tick is `setDone`.
+    While the first steps stand (`KOS.welcome.firstSteps`) Home shows none
+    of the shipped plan (741). A milestone counts down to its milestone lesson's FIRST
     day and leaves the countdowns once that day has passed.
 83. Ahead/aligned/behind/unplanned is set arithmetic over linked refs, measured
     from FIRST contact in the personal plan, and a week whose class rows carry

@@ -381,20 +381,23 @@ async function main() {
       const hr11 = await ch.evaluate(`(async () => {
         const prevUp = KOS.store.state.ui.homeUpcoming;
         KOS.store.state.ui.homeUpcoming = "upcoming";
-        const origUrg = KOS.assignments.urgent;
+        const origQ = KOS.assignments.query, origOpen = KOS.assignments.isOpen;
         const origOver = KOS.assignments.isOverdue;
         const origLeft = KOS.assignments.daysLeft;
         const origCD = KOS.calendar.countdowns;
-        KOS.assignments.urgent = () => [
-          { id: 1, title: "Overdue A", subject: "compsci" },
-          { id: 2, title: "Overdue B", subject: "maths" }
+        KOS.assignments.query = () => [
+          { id: 1, title: "Overdue A", subject: "compsci", due: "2026-12-11" },
+          { id: 2, title: "Overdue B", subject: "maths", due: "2026-12-11" }
         ];
         KOS.assignments.isOverdue = () => true;
+        KOS.assignments.isOpen = () => true;
         KOS.assignments.daysLeft = () => -3;
         KOS.calendar.countdowns = () => [
           { kind: "assignment", title: "Regular Asg", days: 2, meta: "Assignment" },
-          { kind: "exam", title: "AQA Paper 2 Mock", days: 4, meta: "Mock", ev: { type: "exam" } },
-          { kind: "assignment", title: "Later Asg", days: 6, meta: "Assignment" }
+          { kind: "assignment", title: "Asg three", days: 3, meta: "Assignment" },
+          { kind: "assignment", title: "Later Asg", days: 6, meta: "Assignment" },
+          { kind: "assignment", title: "Last Asg", days: 7, meta: "Assignment" },
+          { kind: "exam", title: "AQA Paper 2 Mock", days: 9, meta: "Mock", ev: { type: "exam" } }
         ];
         KOS.show("home");
         await new Promise((r) => setTimeout(r, 120));
@@ -403,18 +406,22 @@ async function main() {
         const dots = [...card.querySelectorAll(".k-days-dot")].map((x) => x.textContent);
         const more = card.querySelector("[data-ui~='home.upcoming-more']")?.textContent || "";
         const link = card.querySelector(".k-home-goals-all, .k-card-head .k-link")?.textContent || "";
-        KOS.assignments.urgent = origUrg; KOS.assignments.isOverdue = origOver; KOS.assignments.daysLeft = origLeft;
+        KOS.assignments.query = origQ; KOS.assignments.isOpen = origOpen; KOS.assignments.isOverdue = origOver; KOS.assignments.daysLeft = origLeft;
         KOS.calendar.countdowns = origCD; KOS.store.state.ui.homeUpcoming = prevUp;
         KOS.show("home");
         return { titles, dots, more, link };
       })()`);
-      assert(hr11.titles.includes("AQA Paper 2 Mock") && hr11.more === "+2 more" && hr11.link === "Exams & deadlines →" && hr11.dots.every((d) => /^\d+d$/.test(d)),
+      assert(hr11.titles.length === 5 && hr11.titles.includes("Overdue A") && hr11.titles.includes("Overdue B") && hr11.titles.includes("AQA Paper 2 Mock") && hr11.more === "+2 more" && hr11.link === "Exams & deadlines →" && hr11.dots.every((d) => /^\d+d$/.test(d)),
         "HR-11: Upcoming hid mock exam or lacked +N more / honest link / d unit: " + JSON.stringify(hr11));
     });
 
     /* ---------------- D · HR-15 & HR-20 (Home) ---------------- */
     step("D · HR-15 / HR-20 (Home): Plan header keeps 'Pacing →' on row 1, wraps titles & all Home touch targets pass 4-edge hit", async () => {
       await setVP(ch, 1440, 900, false);
+      /* the card leads with this week's own rows (issue 471): give it two */
+      await ch.evaluate(`(() => { const wb = KOS.pacing.currentWeek().wb;
+        ["A row of this week with a title long enough to run on to a second line on a phone", "Another row of this week"].forEach((title) =>
+          KOS.pacing.addEntry({ source: "personal", subject: "it", wb, title, refs: [] })); return true; })()`);
       await show(ch, "home", undefined, "[data-ui~='pace.home']");
       const hr15 = await ch.evaluate(`(() => {
         const head = document.querySelector(".k-plan-head");
@@ -455,6 +462,7 @@ async function main() {
           }
           return { checks, tickOverlap };
         })()`);
+        assert(hits.checks["pace.tick"], `${dev} HR-20: the plan card has no row to press`);
         assert(!hits.tickOverlap, `${dev} HR-20: adjacent pace.tick targets overlap`);
         for (const [k, v] of Object.entries(hits.checks)) {
           assert(v.w >= 44 && v.h >= 44 && v.allHits && v.inView,

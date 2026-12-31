@@ -79,7 +79,9 @@ Read this file before editing or testing anything in its domain.
    of the session ledger. An incomplete Focus entry does not count for a streak but
    still counts as activity for the day-drain check; so does a `todo` tick (a
    habit, reminder, task or assignment completion) — activity, never study
-   (`studyEntry` in `sessions.js`).
+   (`studyEntry` in `sessions.js`). An assignment pays that tick once, at its
+   first finish: Hand in, or Got it back if it was never handed in (issue
+   333). Undo of a hand-in reverses exactly that entry.
 4a. `KOS.governor.focusAward({complete, mins, secs, pauses, rule|mode})` is the
    one pure definition used by previews and payment; the completion screen
    reports `lastAward()`. The mode picks the rule (`focusRule`):

@@ -279,6 +279,63 @@ step("urgent assignments surface on Home, overdue first", async () => {
   if (!/Was due/.test(card.textContent)) throw new Error("Home card does not show the overdue item");
 });
 
+step("736, 737 · every piece of homework overdue or due within 48 hours is on Home and leads the Daily goal", async () => {
+  reset();
+  const names = ["One", "Two", "Three", "Four"].map((n, i) => A().add({ title: "HW " + n, subject: "maths", due: KOS.srs.addDays(T(), i - 1), dueTime: "23:59" }).title);
+  A().add({ title: "HW far", subject: "maths", due: KOS.srs.addDays(T(), 9) });
+  const auto = KOS.todo.autoItems();
+  if (auto.slice(0, 4).map(x => x.kind).join() !== "asg,asg,asg,asg") throw new Error("homework does not lead: " + auto.map(x => x.key));
+  if (auto.some(x => /HW far/.test(x.label))) throw new Error("homework nine days off is in today's goal");
+  KOS.show("home", undefined, { _nav: true });
+  await tick(90);
+  const main = $("#main");
+  const goal = $("[data-ui~='habit.panel']") || main;
+  const cards = [...main.querySelectorAll("[data-ui~='asg.urgent']")].map(n => n.textContent);
+  names.forEach(n => {
+    if (cards.filter(t => t.includes(n)).length !== 1) throw new Error(n + " is on Home's cards " + cards.filter(t => t.includes(n)).length + " times");
+    if (goal.textContent.indexOf(n) === -1) throw new Error(n + " is not in the Daily goal");
+  });
+  /* handed in: sealed, and gone from the cards */
+  A().finish(A().all().find(a => a.title === "HW One").id);
+  const it = KOS.todo.autoItems().find(x => /HW One/.test(x.label));
+  if (!it || !it.done) throw new Error("handing in did not seal the row");
+});
+
+step("735 · time given to one assignment seals no other's row", () => {
+  reset();
+  const a = A().add({ title: "Mine", subject: "maths", due: T(), dueTime: "23:59" }), b = A().add({ title: "Other", subject: "maths", due: T(), dueTime: "23:59" });
+  const keep = KOS.store.state.sessions;
+  KOS.store.state.sessions = [{ id: 1, ts: Date.now(), date: T(), type: "focus", subject: "maths", dur: 1800, metrics: { assignmentId: a.id } }];
+  const items = KOS.todo.autoItems(), by = id => items.find(x => x.key === "as" + id);
+  const ok = [by(a.id).done, by(b.id).done, KOS.todo.minsFor("maths")];
+  KOS.store.state.sessions = keep;
+  if (!ok[0] || ok[1]) throw new Error("sealed the wrong row: " + JSON.stringify(ok));
+});
+
+step("332, 336 · a finished row wears no pin, and a hand-in offers the next deadline", async () => {
+  reset();
+  const a = A().add({ title: "First", subject: "maths", due: T(), dueTime: "23:59", showInCountdown: true });
+  A().add({ title: "Next one", subject: "maths", due: KOS.srs.addDays(T(), 3) });
+  KOS.show("assignments", { id: a.id }, { _nav: true });
+  await tick(90);
+  KOS.assignmentHandIn(a.id);
+  KOS.show("assignments", undefined, { _nav: true });
+  await tick(60);
+  KOS.assignmentDetail(a.id);
+  await tick(60);
+  const d = [...document.querySelectorAll("[data-ui~='asg.detail']")].pop();
+  if (!d.querySelector("[data-ui~='asg.next']") || !/Next one/.test(d.textContent)) throw new Error("no next deadline offered");
+  if (/counts down/.test(d.textContent)) throw new Error("a finished assignment still counts down");
+  KOS.ui.closeDialogs();
+});
+
+step("326, 327 · the stat row keeps its height, and touch can see its ✕", () => {
+  const css = fs.readFileSync(ROOT + "/css/views/study.css", "utf8");
+  if (!/\.k-asg-panel > \*, \.k-asg-dialog > \* \{ flex: 0 0 auto; \}/.test(css)) throw new Error("the panel's parts can be squashed");
+  const x = css.lastIndexOf("\n.k-asg-x {"), h = css.indexOf("@media (hover: none)", x);
+  if (x === -1 || h === -1 || !/k-asg-x[^}]*opacity: 1/.test(css.slice(h, h + 400))) throw new Error("the touch rule is overridden");
+});
+
 step("Home stays quiet when nothing is urgent", async () => {
   reset();
   A().add({ title: "Far away", subject: "maths", due: KOS.srs.addDays(T(), 30) });

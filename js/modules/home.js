@@ -65,7 +65,8 @@
     /* 3 — anything dated and close. countdowns() is the merged read over the
        calendar and the assignment tracker, so this cannot disagree with the
        Countdowns panel further down the page. */
-    var soon = (KOS.calendar.countdowns ? KOS.calendar.countdowns(null, 1) : [])[0];
+    var newHere = !!(KOS.welcome && KOS.welcome.firstSteps());   /* the shipped plan is not theirs yet (#741) */
+    var soon = (KOS.calendar.countdowns ? KOS.calendar.countdowns() : []).filter(function (c) { return !(newHere && c.kind === "pacing"); })[0];
     if (soon && soon.days <= 7) {
       return { kicker: soon.days === 0 ? "Today" : soon.days === 1 ? "Tomorrow" : "In " + soon.days + " days",
         label: soon.title, why: soon.meta,
@@ -622,7 +623,7 @@
           if (KOS.calendar && KOS.calendar.refsOf) { var rs = KOS.calendar.refsOf(ev); if (rs.length) ctx.refs = rs; }
           if (ev.type === "exam" && ev.id != null) ctx.eventId = ev.id;
           if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus", ctx);
-        } }, [el("span", { class: "k-ellipsis", text: firstAuto ? "▶ Start: " + firstAuto.label : "Start focus →" })]));
+        } }, [el("span", { class: "k-ellipsis", text: firstAuto ? "▶ Start: " + (firstAuto.asg ? firstAuto.asg.title : firstAuto.label) : "Start focus →" })]));
     }
     band.appendChild(el("div", { class: "k-home-hero-body" }, [ring, heroTxt, goal]));
     main.appendChild(band);
@@ -816,7 +817,7 @@
     var mustUp = must.filter(function (a) { return mustToday.indexOf(a) === -1; });
     function dueRow(a) {
       return { title: a.title, sub: KOS.relDue(a.due, { time: a.dueTime, late: AS.isOverdue(a) }) + (a.subject ? " · " + (SUBJ_SHORT[a.subject] || a.subject) : ""),
-        hue: SUBJ_HUE[a.subject] || "var(--muted)", when: AS.isOverdue(a) ? "Overdue" : a.due === today ? a.dueTime || "Today" : a.dueTime || "Soon", now: true,
+        hue: SUBJ_HUE[a.subject] || "var(--muted)", when: AS.isOverdue(a) ? "Overdue" : a.due === today ? a.dueTime || "Today" : AS.daysLeft(a) === 1 ? "Tomorrow" : shortDay(a.due), now: true,
         ui: "asg.urgent", go: function () { openAssignment(a.id); } };
     }
     /* #754: the exam plan's session for today leads the card */

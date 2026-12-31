@@ -37,7 +37,7 @@
          earlier rows inside the nearest exam's topics; the rest waits
          behind one Catch up link, with no count of what is owed */
       var CAP = 5, today = KOS.srs.todayISO(), soon = {};
-      KOS.pacing.sessionsOn(today).forEach(function (x) { soon[x.entry.id] = true; });
+      KOS.pacing.sessionsOn(today).forEach(function (x) { soon[x.entry.id] = x.date ? "Today" : "This week"; });
       var exam = nearestExam(today);
       var mine = d.rows.filter(function (e) { return soon[e.id]; }).concat(d.rows.filter(function (e) { return !soon[e.id]; }));
       var forExam = !exam ? [] : d.carried.filter(function (c) {
@@ -79,9 +79,9 @@
               var first = e.refs && e.refs[0];
               if (first) KOS.show("ref", { subject: e.subject, ref: first });
               else KOS.show("pacing", { wb: e.wb });
-            } }, [e.title]),
+            } }, [el("span", { class: "k-plan-title-t", text: e.title })]),
           el("span", { class: "k-plan-subj", text: subj(e.subject) }),
-          forExam ? el("span", { class: "k-chip", text: "Exam topic" }) : soon[e.id] ? el("span", { class: "k-chip", text: "Today" }) : null
+          forExam ? el("span", { class: "k-chip", text: "Exam topic" }) : soon[e.id] ? el("span", { class: "k-chip", text: soon[e.id] }) : null
         ].filter(Boolean));
         if (forExam) KOS.ui.state(r, "is-exam", true);
         if (e.done) KOS.ui.state(r, "is-done", true);

@@ -150,7 +150,7 @@
     homework().forEach(function (a) {
       hw[a.id] = true;
       out.push({ key: "as" + a.id, kind: "asg", asg: a, title: a.title,
-        label: a.title + " — " + (KOS.assignments.isOpen(a) ? KOS.relDue ? KOS.relDue(a.due, { time: a.dueTime, late: KOS.assignments.isOverdue(a) }).replace(/^Overdue/, "overdue") : "due " + a.due : "handed in"),
+        label: a.title + " — " + (KOS.assignments.isOpen(a) ? KOS.relDue ? KOS.relDue(a.due, { time: a.dueTime, late: KOS.assignments.isOverdue(a) }).replace(/^Overdue/, "overdue").split(" · ")[0] : "due " + a.due : "handed in"),
         go: function () { openAsg(a.id); } });
     });
 
