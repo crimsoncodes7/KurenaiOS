@@ -289,9 +289,9 @@ step("J · the Companion, trend, the paper and its dialogs draw without writing"
   eq(snap(), before, "no page or dialog wrote the state");
   /* timed mode: a per-device session, from Start only */
   K.show("exams", { id: real.id, tab: "paper", sub: "1" }); await app.settle();
-  assert(!K.store.state.ui.examPaperSess, "no session from a render");
+  assert(!K.store.state.ui.examPaperSess && !K.store.state.ui.examSits, "no session from a render");
   app.document.querySelector("[data-ui~='exams.timed-start']").click(); await app.settle();
-  assert(K.store.state.ui.examPaperSess && app.document.querySelector("[data-ui~='exams.timed']"), "timed");
+  assert(Object.keys(K.store.state.ui.examSits).length === 1 && app.document.querySelector("[data-ui~='exams.timed']"), "timed");
   app.document.querySelector("[data-ui~='exams.tend']").click(); await app.settle();
   app.document.querySelector("[data-ui~='ui.confirm-yes']").click(); await app.settle();
   assert(app.document.querySelector("[data-ui~='exams.tally']"), "the scheme beside the answer (47d)");

@@ -131,7 +131,7 @@ step("C · the paper page, the scheme and timed mode", async () => {
   assert(levels.length === 3, "the 9-marker is marked by level (three levels, and 0): " + levels.length);
   levels[0].click(); await app.settle();
   assert(app.document.querySelectorAll("[data-ui~='exams.mchip']").length === 3, "then a mark inside the level (7, 8 or 9)");
-  delete K.store.state.ui.examPaperSess;
+  delete K.store.state.ui.examSits;
   K.exams.remove(a.id);
 });
 

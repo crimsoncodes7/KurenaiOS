@@ -305,7 +305,7 @@ step("I · what the independent review found", () => {
     const path2 = [cur()]; for (let i = 0; i < 9; i++) { const nx = root.querySelector('[data-ui~="exams.tnext"]'); if (!nx) break; nx.click(); path2.push(cur()); }
     eq(path2, want, "Next walks the set with question " + (miss + 1) + " gone");
     want.forEach((n) => { [...root.querySelectorAll(".k-ex-tnav-b")].filter((x) => x.textContent === n)[0].click(); eq(cur(), n, "the navigator opens " + n); });
-    delete K.store.state.ui.examPaperSess;
+    delete K.store.state.ui.examSits;
   }
   eq(app.errors.slice(before), [], "no errors");
   /* a filter's list is typeset, not raw LaTeX */

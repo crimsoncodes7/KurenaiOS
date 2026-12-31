@@ -163,7 +163,7 @@ step("D · the timed paper records, and the tally puts marks on it", async () =>
   const a = K.exams.add({ preset: "aqa-7517-2", tier: "mock", title: "Recorded mock", date: "2026-12-15", time: "09:00" }, { quiet: true });
   K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
   app.document.querySelector("[data-ui~='exams.timed-start']").click(); await app.settle();
-  const s = K.store.state.ui.examPaperSess;
+  const s = K.store.state.ui.examSits[a.id + "|1"];
   assert(s && /^[0-9a-f]{16}$/.test(s.rec), "the session names its recording");
   app.document.querySelector("[data-ui~='exams.tnext']").click(); await app.settle();
   app.document.querySelector("[data-ui~='exams.tflag']").click(); await app.settle();

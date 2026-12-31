@@ -21,6 +21,8 @@
      H · §9.2: a mock with no board paper of its own (the CS pre-public
          exam) takes its guide from the paper with a full Companion it
          overlaps most; its predicted papers never borrow one.
+     P1 · the audit of December 2026, papers: one sitting a paper (#69),
+         the marking page (#71–#73, #656), the sitting room (#79–#81).
      J · Exam essentials, the guide's first section for each mock.
      I · no errors, no request.
 
@@ -127,13 +129,129 @@ step("G · EX-42: a reload says the clock kept running, once", async () => {
   const a = K.exams.add({ preset: "aqa-7517-2", tier: "mock", title: "Reload", date: day(30) }, { quiet: true });
   K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
   app.document.querySelector("[data-ui~='exams.timed-start']").click(); await app.settle();
-  assert(K.store.state.ui.examPaperSess.loadedAt, "the first draw notes its load");
   const toasts = []; const t0 = K.ui.toast; K.ui.toast = (m) => toasts.push(m);
   try {
     K.rerender(); await app.settle();
     eq(toasts.length, 0, "a redraw in the same load says nothing");
+    /* a sitting this page load has not seen is one that was reloaded */
+    const s = K.store.state.ui.examSits[a.id + "|1"];
+    s.started -= 60000;
+    const before = JSON.stringify(K.store.state.ui);
+    K.rerender(); await app.settle();
+    eq(toasts.filter((m) => /clock kept running/.test(m)).length, 1, "a reload says it");
+    K.rerender(); await app.settle();
+    eq(toasts.length, 1, "once");
+    eq(JSON.stringify(K.store.state.ui), before, "and the draw writes nothing");
   } finally { K.ui.toast = t0; }
-  delete K.store.state.ui.examPaperSess;
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
+/* ---------- the audit of December 2026: papers ---------- */
+const hook = (x) => app.document.querySelector("[data-ui~='" + x + "']");
+const tap = async (x) => { const n = hook(x); assert(n, "there is a " + x); n.click(); await app.settle(); };
+const type = async (i, words) => { const t = app.document.querySelectorAll(".k-ex-tq-ta")[i]; t.value = words; t.dispatchEvent(new app.window.Event("input", { bubbles: true })); await app.settle(); };
+
+step("P1 · #69: a second paper never destroys the one being sat", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Two papers", date: day(30) }, { quiet: true });
+  const open = async (n) => { K.show("exams", { id: a.id, tab: "paper", sub: String(n) }); await app.settle(); };
+  await open(1); await tap("exams.timed-start"); await type(0, "My answer to one");
+  await open(2); await tap("exams.timed-start");
+  const dlg = hook("exams.open-dialog");
+  assert(dlg && /Another paper is open/.test(dlg.textContent) && /In progress, 1 h 30 left/.test(dlg.textContent), "it asks first: " + (dlg && dlg.textContent));
+  eq(K.examPaperView.sittings(a.id).length, 1, "nothing started or lost yet");
+  /* continue */
+  await tap("exams.open-continue");
+  eq(app.document.querySelectorAll(".k-ex-tq-ta")[0].value, "My answer to one", "Continue opens it with its answer");
+  /* discard asks again, and No keeps it */
+  await open(2); await tap("exams.timed-start"); await tap("exams.open-discard"); await tap("ui.confirm-no");
+  eq(K.examPaperView.sitting(a.id, 1).state, "running", "No keeps it");
+  hook("exams.open-dialog") && (await tap("ui.dialog-close"));
+  /* finish and mark: it waits, and the second one starts beside it */
+  await tap("exams.timed-start"); await tap("exams.open-finish");
+  assert(hook("exams.marking") && /My answer to one/.test(hook("exams.mark-answer").textContent), "Finish and mark opens its marking");
+  await open(2); await tap("exams.timed-start");
+  eq(K.examPaperView.sittings(a.id).map((x) => x.seed + x.state).sort(), ["1marking", "2running"], "one stored sitting a paper");
+  assert(/Waiting to be marked, 0 of \d+ parts/.test(K.examPaperView.sitting(a.id, 1).text), "each says its state");
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
+step("P1 · #69: a session saved in the old single slot still opens", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Old slot", date: day(30) }, { quiet: true });
+  const q1 = K.examPaper.build(a, 1).questions[0], now = app.window.Date.now();
+  K.store.state.ui.examPaperSess = { aid: a.id, seed: 1, started: now - 600000, paused: null, pausedMs: 0, breaks: 0, cur: 1, flags: {}, spent: {}, enteredAt: now - 600000, rec: null, loadedAt: now, typed: { [q1.n + "|" + q1.parts[0].label]: "Kept words" } };
+  eq(K.examPaperView.sitting(a.id, 1).text, "In progress, 1 h 20 left", "read from the old slot");
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
+  eq(app.document.querySelectorAll(".k-ex-tq-ta")[0].value, "Kept words", "with its answers");
+  assert(K.store.state.ui.examPaperSess, "a draw writes nothing");
+  await tap("exams.tflag");
+  assert(!K.store.state.ui.examPaperSess && K.store.state.ui.examSits[a.id + "|1"].flags[q1.n], "the next write moves it to its paper's place");
+  /* time that ran out while the app was closed ends when it ran out */
+  const s = K.store.state.ui.examSits[a.id + "|1"];
+  s.started = now - 10 * 3600000; s.enteredAt = now - 9.5 * 3600000; s.spent = {};
+  eq(K.examPaperView.sitting(a.id, 1).state, "marking", "it is waiting to be marked");
+  K.rerender(); await app.settle(); await new Promise((r) => setTimeout(r, 50)); await app.settle();
+  assert(hook("exams.marking"), "it opens its marking");
+  eq([s.marking.mins, Math.round(s.spent[q1.n] / 60000)], [90, 60], "and counts the paper's own time, not the hours away");
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
+step("P1 · #79, #80, #81: the navigator, Finish and the tables", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Navigator", date: day(30) }, { quiet: true });
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
+  await tap("exams.timed-start");
+  const st = () => [...app.document.querySelectorAll(".k-ex-tnav-b")].map((b) => (b.getAttribute("data-state") || "-") + (b.hasAttribute("data-flag") ? "!" : ""));
+  eq(st().slice(0, 3), ["blank", "-", "-"], "opened, nothing written");
+  await type(0, "words");
+  eq(st()[0], "done", "an answer shows at once");
+  await tap("exams.tflag"); await tap("exams.tnext"); await tap("exams.tnext");
+  eq(st().slice(0, 4), ["done!", "blank", "blank", "-"], "visited is not answered, a flag shows on any");
+  eq([...hook("exams.tkey").children].map((n) => n.textContent), ["Answered", "Opened, blank", "Flagged"], "the key");
+  await tap("exams.tend");
+  const t = hook("exams.tend-dialog").textContent;
+  assert(/Not answered2345678/.test(t) && /Parts left blank1\(b\)/.test(t) && /Flagged1/.test(t), "Finish lists what is left: " + t);
+  eq(app.document.activeElement, hook("exams.tend-no"), "Keep going is the safe choice");
+  hook("exams.tend-jump").click(); await app.settle();
+  eq(app.document.querySelector(".k-ex-tnav-b[aria-current]").textContent, "2", "a number opens its question");
+  const css = require("fs").readFileSync(require("path").join(__dirname, "../css/views/exams.css"), "utf8");
+  assert(/\.k-ex-sit \.k-ex-ms-table th \{ background: var\(--s2\); color: var\(--text\)/.test(css) && /\.k-ex-sit \.k-ex-ms-table \{[^}]*--fs-14/.test(css), "the stage's tables use the theme, at 14 px");
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
+step("P1 · #71, #72, #73, #656, #665: marking shows the whole question; part-marked is saved", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Marking", date: day(30) }, { quiet: true });
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
+  let went = null; const siv = app.window.Element.prototype.scrollIntoView;
+  app.window.Element.prototype.scrollIntoView = function () { went = this; };
+  await tap("exams.ms-toggle");
+  assert(went && went.classList.contains("k-ex-ms-page"), "Mark scheme goes to the scheme");
+  app.window.Element.prototype.scrollIntoView = siv;
+  await tap("exams.timed-start"); await tap("exams.tend"); await tap("ui.confirm-yes");
+  const paper = K.examPaper.build(a, 1), flat = paper.questions.flatMap((q) => q.parts.map((p) => [q, p]));
+  const plain = (t) => { const n = app.document.createElement("div"); n.innerHTML = K.content.inline(t); return n.textContent.replace(/\s+/g, ""); };
+  for (let i = 0; i < flat.length; i++) {
+    const box = hook("exams.mark-question"), txt = box.textContent.replace(/\s+/g, "");
+    String(flat[i][1].q).split(/\n\n+/).forEach((para) => assert(txt.includes(plain(para)), "part " + (i + 1) + " shows its whole question: " + para.slice(-60)));
+    if (flat[i][1].table || flat[i][1].fill) assert(box.querySelector("table"), "with its table");
+    if (i < flat.length - 1) await tap("exams.mark-next");
+  }
+  assert(hook("exams.mark-gap"), "the last part leads to one not marked yet, not to logging");
+  await tap("exams.mark-gap");
+  await tap("exams.mzero");
+  const main = hook("exams.mark-later");
+  assert(/Save and mark the rest later/.test(main.textContent) && main.classList.contains("k-btn--primary") && !hook("exams.tally-log").classList.contains("k-btn--primary"), "the main button keeps the marks");
+  const n = K.tracker.all().length;
+  await tap("exams.mark-later");
+  eq([K.tracker.all().length, K.examPaperView.sitting(a.id, 1).marked], [n, 1], "nothing logged, the mark kept");
+  /* every part marked: Finish and log leads */
+  const s = K.store.state.ui.examSits[a.id + "|1"];
+  flat.forEach(([q, p]) => { (s.marking.ticks[q.n] = s.marking.ticks[q.n] || {})[q.parts.indexOf(p)] = { _zero: true }; });
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
+  assert(/Finish and log/.test(hook("exams.tally-log").textContent) && hook("exams.tally-log").classList.contains("k-btn--primary"), "all marked: Finish and log");
+  delete K.store.state.ui.examSits;
   K.exams.remove(a.id);
 });
 

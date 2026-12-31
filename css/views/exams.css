@@ -813,9 +813,20 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-tbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-16); padding: var(--sp-14) var(--sp-20); border-radius: var(--r-22); background: var(--s1); }
 .k-ex-tnav { display: flex; gap: var(--sp-6); }
 .k-ex-tnav-b { display: grid; place-items: center; inline-size: var(--ex-tnav-b); block-size: var(--ex-tnav-b); padding: 0; border: 0; border-radius: var(--r-9); background: none; box-shadow: inset 0 0 0 var(--hairline) var(--line); color: var(--muted); font: var(--weight-semibold) var(--fs-12) var(--font-mono); cursor: pointer; }
-.k-ex-tnav-b[data-state="done"] { background: var(--s3); color: var(--text); box-shadow: none; }
-.k-ex-tnav-b[data-state="flag"] { box-shadow: inset 0 0 0 var(--hairline) var(--amber); color: var(--amber); }
-.k-ex-tnav-b[data-state="cur"] { background: var(--text); color: var(--bg); box-shadow: none; }
+/* answered is filled, opened but blank is dashed, flagged carries ⚑ whichever
+   it is; where you are is a ring round it. The key draws the same three. */
+.k-ex-tnav-b, .k-ex-tkey i { position: relative; }
+:is(.k-ex-tnav-b, .k-ex-tkey i)[data-state="done"] { background: color-mix(in oklch, var(--green) 34%, var(--s2)); color: var(--text); box-shadow: none; }
+:is(.k-ex-tnav-b, .k-ex-tkey i)[data-state="blank"] { box-shadow: none; border: var(--ring-1-5) dashed var(--muted); color: var(--text-2); }
+.k-ex-tnav-b[data-flag]::after, .k-ex-tkey i[data-flag]::after { content: "⚑" / ""; position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-3); color: var(--amber); font: var(--fs-11) / 1 var(--font-ui); }
+.k-ex-tnav-b[aria-current="true"] { outline: var(--focus-width) solid var(--text); outline-offset: calc(-1 * var(--focus-width)); color: var(--text); }
+.k-ex-tnav-b:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
+.k-ex-tkey { display: flex; flex-wrap: wrap; gap: var(--sp-6) var(--sp-14); color: var(--muted); font-size: var(--fs-12-5); }
+.k-ex-tkey span { display: inline-flex; align-items: center; gap: var(--sp-6); white-space: nowrap; }
+.k-ex-tkey i { display: inline-block; box-sizing: border-box; inline-size: var(--sp-18); block-size: var(--sp-18); border-radius: var(--r-6); box-shadow: inset 0 0 0 var(--hairline) var(--line); }
+.k-ex-tkey i[data-flag] { box-shadow: none; }
+.k-ex-tcount { white-space: nowrap; }
+.k-ex-endrow { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--sp-10); align-items: center; }
 .k-ex-tclockbox { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
 .k-ex-tclock { font-size: var(--fs-26); font-weight: var(--weight-semibold); }
 .k-ex-tfig { font-size: var(--fs-22); font-weight: var(--weight-semibold); }
@@ -1643,6 +1654,15 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-ex-sit .k-ex-tclock { font-size: var(--fs-24); font-weight: var(--weight-semibold); }
 .k-ex-sitbody { overflow-y: auto; padding: var(--sp-20) var(--sp-24) var(--sp-32); }
 .k-ex-sitcol { display: flex; flex-direction: column; gap: var(--sp-14); max-inline-size: var(--ex-dialog-w); margin-inline: auto; }
+/* a paper's tables on the stage: the theme's colours, ruled rows, a size to
+   read (the sheet's own table is the board's print, black on white) */
+.k-ex-sit .k-scroll-x { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; background: linear-gradient(to right, var(--bg) 40%, transparent) 0 0 / var(--sp-40) 100% no-repeat local, linear-gradient(to left, var(--bg) 40%, transparent) 100% 0 / var(--sp-40) 100% no-repeat local, linear-gradient(to right, color-mix(in oklch, var(--text) 34%, transparent), transparent) 0 0 / var(--sp-16) 100% no-repeat scroll, linear-gradient(to left, color-mix(in oklch, var(--text) 34%, transparent), transparent) 100% 0 / var(--sp-16) 100% no-repeat scroll; }
+.k-ex-sit .k-scroll-x:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
+.k-ex-sit .k-ex-ms-table { inline-size: 100%; font: var(--fs-14) / 1.5 var(--font-ui); }
+.k-ex-sit .k-ex-ms-table :is(th, td) { padding: var(--sp-8) var(--sp-12); border: 0; border-block-end: var(--hairline) solid var(--line); font-family: inherit; font-size: var(--fs-14); }
+.k-ex-sit .k-ex-ptable :is(th, td) { min-inline-size: 5.5rem; }
+.k-ex-sit .k-ex-ms-table th { background: var(--s2); color: var(--text); font-weight: var(--weight-semibold); border-block-end-color: var(--muted); }
+.k-ex-sit .k-ex-ptable td + td { border-inline-start: var(--hairline) solid var(--line); }
 .k-ex-sitq { gap: var(--sp-10); }
 .k-ex-sitpaused { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-12); min-block-size: 100%; text-align: center; }
 .k-ex-sitpaused .k-kanji { font-size: var(--fs-56); color: var(--muted); }
@@ -1652,8 +1672,13 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-ex-marking .k-ex-tclock { font-size: var(--fs-22); }
 .k-ex-msplit { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-block-size: 0; }
 .k-ex-mans { display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-20) var(--sp-24); overflow-y: auto; border-inline-end: var(--hairline) solid var(--line); }
+.k-ex-mq { display: flex; flex-direction: column; gap: var(--sp-10); padding-block-end: var(--sp-14); border-block-end: var(--hairline) solid var(--line); }
+.k-ex-mpart { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-10); align-items: baseline; font-size: var(--fs-15); line-height: 1.55; }
+.k-ex-tq-case > .k-ex-mpart { margin-block-start: var(--sp-10); }
+.k-ex-mbtns { display: flex; align-items: center; gap: var(--sp-8); }
 .k-ex-mstem { margin: 0; color: var(--text-2); font-size: var(--fs-13-5); line-height: var(--lh-body); }
 .k-ex-msheet { display: flex; flex-direction: column; gap: var(--sp-10); padding: var(--sp-14); border-radius: var(--r-16); background: var(--s1); min-block-size: var(--ex-load-h); }
+.k-ex-msheet[data-empty] { min-block-size: 0; }
 .k-ex-mtyped { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: var(--fs-15); line-height: var(--lh-body); }
 .k-ex-mink { inline-size: 100%; block-size: auto; border-radius: var(--r-8); background: var(--ex-paper); }
 .k-ex-mright { display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-20) var(--sp-24); overflow-y: auto; }
@@ -1681,6 +1706,21 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-ex-mans, .k-ex-mright { overflow: visible; border-inline-end: 0; }
 .k-ex-sitbar { flex-wrap: wrap; padding-inline: var(--sp-16); }
 .k-ex-sitbody { padding-inline: var(--sp-16); }
+.k-ex-mbtns { margin-inline-start: auto; }
+/* the count and Come back on one line, the numbers on the next, the key last */
+.k-ex-sit:not(.k-ex-marking) > .k-ex-sitfoot { flex-wrap: wrap; gap: var(--sp-8); padding-inline: var(--sp-16); }
+.k-ex-sitfoot > .k-ex-tcount { order: 1; }
+.k-ex-sitfoot > .k-ex-grow { order: 2; }
+.k-ex-sitfoot > .k-btn { order: 3; }
+.k-ex-sitfoot > :has(> .k-ex-tnav), .k-ex-sitfoot > .k-ex-tnav { order: 4; flex: 1 0 100%; }
+.k-ex-sitfoot > .k-ex-tkey { order: 5; }
+}
+@media (max-width: 700px) {
+.k-ex-mbtns { flex: 1 0 100%; justify-content: flex-end; }
+.k-ex-endrow { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+/* three choices: one under the other, the safe one first */
+.k-dialog[data-ui~="exams.open-dialog"] .k-dialog-foot { flex-direction: column-reverse; align-items: stretch; }
+.k-dialog[data-ui~="exams.open-dialog"] .k-dialog-foot > .k-btn { flex: 0 0 auto; margin-inline: 0; }
 }
 
 }

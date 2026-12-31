@@ -110,8 +110,15 @@ Read this file before editing or testing anything in its domain.
     and `set-<ref>` are a leaf's subtopic pack and practice set. A paper is the board paper's
     marks exactly where its items allow (topped up with the largest item that fits the gap) and
     then takes the board paper's own time (EX-25). The tally prints each scheme line beside
-    its chips, so marking needs no trip to the scheme (EX-33). A timed session is per device
-    (`state.ui.examPaperSess`) and starts only on Start; extra time is
+    its chips, so marking needs no trip to the scheme (EX-33). A sitting is per device and
+    there is ONE A PAPER (`state.ui.examSits`, keyed `<exam>|<seed>`; the single
+    slot `examPaperSess` it replaced is still read, and moved by the next write).
+    It starts only on Start; starting a paper while another is being sat asks
+    first (continue it, finish and mark it, or discard it), so a sitting is
+    never overwritten. One waiting to be marked stays until it is logged. Time
+    that runs out while the app is closed ends at the paper's own time.
+    `KOS.examPaperView.sittings(aid)` is the read other pages use. A draw writes
+    nothing (smoke183). Extra time is
     the assessment's own, else `prefs.extraTime`. The Companion is
     ASSEMBLED on read (`KOS.examCompanion`) from the scope's notes, their
     callouts (formula, memorise, mnemonic, miscon, warn), items, cards,
@@ -268,7 +275,10 @@ Read this file before editing or testing anything in its domain.
     is sat FULL SCREEN (a fixed stage, as the Exam Room is) and marked
     beside the answer, one part at a time; a levels-of-response part is
     marked by level, then a mark inside it; Finish logs ONE attempt
-    (invariant 124). Zero Governor traffic (invariant 129).
+    (invariant 124). Marking shows the question whole (context, table, figure,
+    code) above the answer. While parts are unmarked the main button keeps the
+    marks for later; logging it part-marked asks first. The navigator says
+    answered, opened but blank, and flagged, and Finish lists what is left. Zero Governor traffic (invariant 129).
 
 130c. QUESTION-TYPE MASTERY IS READ FROM LOGGED MARKS, NEVER STORED
     (`KOS.examTypes`, `js/core/examtypes.js`; the page `#/exams/<id>/types`,
