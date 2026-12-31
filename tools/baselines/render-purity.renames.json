@@ -208,6 +208,7 @@
       "retire": true,
       "why": "Graphite step 3 (Study desk, frame 8a): the dates card links to Assignments as drawn; Calendar stays one press away under Productivity."
     },
+    {"surface": "subject:.*", "hooks": "study.compare", "from": "^Compare topics$", "retire": true, "why": "Phase 1, U1: Compare left the subject desks; it opens from every topic page with that topic as A (study.compare topic.compare). It stands before the desk's reachable rule, which would claim it."},
     {
       "surface": "subject:.*",
       "retire": true,
@@ -1123,6 +1124,6 @@
   {"surface": "help", "hooks": "help.toc", "from": "^(Overview|Subjects \\(rail\\)|Search \\(topbar\\)|Back / Forward)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): Getting around is rewritten: Home, The rail and the header, Search, Kurenai, Reports, Notifications. Every old address opens the entry that took it over."},
   {"surface": "help", "from": "^Next →Subjects \\(rail\\)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): the pager's next entry follows the rewritten section."},
   {"surface": "wishlist", "whenDialog": "^Add to the planner$", "rewriteEffects": {"dialog": ["^Add to the planner$", "Add to your wishlist"]}, "why": "December 2026 audit, 613: the page is the Wishlist, so its add form says so."},
-  {"hooks": "study.compare", "from": "^Compare topics$", "retire": true, "why": "Phase 1, U1: Compare left the subject desks; it opens from every topic page with that topic as A (study.compare topic.compare)."}
+  {"surface": "due", "from": "^↺ Restart$", "retire": true, "why": "Phase 1, 213: a restart in Review asked rated cards again and moved their dates a second time; the end of a run offers Practise missed cards, unrated."}
   ]
 }

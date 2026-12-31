@@ -302,7 +302,7 @@
       out.rated++;
       var w = weightOf(c);
       sum += mem.now * w; wsum += w;
-      if (!out.weakest || mem.now < out.weakest.r) out.weakest = { key: c.key, r: mem.now };
+      if (!out.weakest || mem.now < out.weakest.now) out.weakest = { key: c.key, r: mem.r, now: mem.now };
     });
     if (wsum) out.recall = sum / wsum;
     return out;
