@@ -391,10 +391,15 @@ step("H · offline: the page says so, and opens once the connection is back", as
   assert(box && /could not be loaded/.test(box.textContent) && !box.hasAttribute("aria-busy"), "the page says it could not load: " + (box && box.textContent));
   assert(!K.lazy.ready("content-it"), "nothing was marked loaded");
   eq(app.errors, [], "a failed fetch is not a page error");
+  /* issue 742: a way on, and no dead end */
+  const again = box.querySelector("[data-ui~='lazy.again']");
+  assert(again && /safe on this device/.test(box.textContent), "it offers Try again and says saved work is safe");
+  again.click(); await app.settle();
+  assert(waiting(app) && /could not be loaded/.test(waiting(app).textContent), "Try again while still offline says so again");
   app.lazy.offline = false;
-  K.show("subject", "it");
+  app.window.dispatchEvent(new app.window.Event("online"));
   await app.settle(); await app.settle();
-  assert(!waiting(app) && mainText(app).length > 500, "it opens with the connection back");
+  assert(!waiting(app) && mainText(app).length > 500, "it opens by itself with the connection back");
   assert(K.lazy.ready("content-it"), "IT is in");
 });
 

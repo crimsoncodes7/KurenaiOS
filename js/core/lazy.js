@@ -555,7 +555,22 @@
       wait = null; afterDraw = [];
       if (!mine.live()) return;
       box.removeAttribute("aria-busy");
-      box.textContent = "This page could not be loaded. Check the connection and open it again.";
+      box.className = "k-lazy-fail";
+      box.textContent = "";
+      /* never a dead end: try again by hand, or by itself once online */
+      var again = function () {
+        window.removeEventListener("online", again);
+        if (mine.live()) KOS.rerender();
+      };
+      window.addEventListener("online", again);
+      if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { window.removeEventListener("online", again); });
+      var el = KOS.ui.el;
+      box.appendChild(KOS.ui.emptyState({ mark: "断", title: "This page could not be loaded",
+        body: "Everything you saved is safe on this device. Check the connection and try again; the page also opens by itself when you are back online.",
+        action: el("div", { class: "k-lazy-fail-acts" }, [
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "lazy.again", text: "Try again", onclick: again }),
+          el("button", { type: "button", class: "k-btn", text: "Back to Home", onclick: function () { KOS.show("home"); } })
+        ]) }));
       console.error("Kurenai OS: " + e.message);
     });
   }

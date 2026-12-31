@@ -150,7 +150,12 @@
       if (!same) {
         if (render) {
           navigating = true;
-          try { if (KOS.ui.closeDialogs) KOS.ui.closeDialogs(); } finally { navigating = false; }
+          try {
+            if (KOS.ui.closeDialogs) KOS.ui.closeDialogs();
+            /* the Kurenai panel covers the page as a dialog does: Back must
+               not leave it over the next one. What was typed there is kept */
+            if (KOS.assistant && KOS.assistant.close) KOS.assistant.close();
+          } finally { navigating = false; }
         }
         visitKey = k; visitMemo = {};
         clearFloor();
