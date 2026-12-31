@@ -425,8 +425,7 @@
       drawStage(f);
       var stepKey = (f.proc || "") + ":" + f.line + ":" + i;
       if (lastStepKey !== null && lastStepKey !== stepKey && activeLi && isPhone() && activeLi.scrollIntoView) {
-        var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        try { activeLi.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }); }
+        try { activeLi.scrollIntoView({ block: "nearest", behavior: KOS.ui.scrollBehavior() }); }
         catch (e) { activeLi.scrollIntoView(false); }
       }
       lastStepKey = stepKey;
