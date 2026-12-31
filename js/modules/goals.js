@@ -30,7 +30,7 @@
   var MODULE_TONE = { anime: "anime", books: "books", vn: "vn", game: "games" };
   var MODULE_K = { anime: "映", books: "本", vn: "選", game: "遊" };
   /* per visit (never stored) */
-  var visit = { domain: "", counted: null };
+  var visit = { domain: "", counted: null, justMet: null };
 
   /* ---------------- small helpers ---------------- */
   var MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -225,15 +225,78 @@
       }, "goal.link-save") : null].filter(Boolean), "goal.link-dialog", "k-gl-dialog--form");
   }
   /* the words Home and the exams pages share are js/modules/goalwords.js, at boot (1F) */
-  var isMoney = KOS.goalsUI.isMoney, hm = KOS.goalsUI.hm, word = KOS.goalsUI.word, paceKind = KOS.goalsUI.paceKind;
+  var isMoney = KOS.goalsUI.isMoney, hm = KOS.goalsUI.hm, word = KOS.goalsUI.word, paceKind = KOS.goalsUI.paceKind, unitOf = KOS.goalsUI.unitOf, unitForms = KOS.goalsUI.unitForms;
   /* a figure in its own unit: hours as "7 h 40 m", money as an amount */
   function figure(g, v, opts) {
     opts = opts || {};
+    var u = unitOf(g);
     if (v == null) return el("span", { class: "k-gl-big", text: "–" });
     if (isMoney(g)) return U.amount(Math.round(v * 100), { size: opts.size || "30" });
-    if (g._unit === "hours") return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: hm(v) });
-    if (g._unit === "gold") return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: U.num(Math.round(v)) });
+    if (u === "hours") return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: hm(v) });
+    if (u === "gold") return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: U.num(Math.round(v)) });
     return el("span", { class: "k-gl-big", "data-size": opts.size || null, text: String(Math.round(v * 10) / 10) });
+  }
+  function elapsedText(startDate, endDate) {
+    if (!startDate || !endDate) return "";
+    var days = between(startDate, endDate);
+    if (days <= 0) return "finished the same day";
+    if (days < 14) return "took " + U.plural(days, "day");
+    if (days < 60) return "took " + U.plural(Math.round(days / 7), "week");
+    return "took " + U.plural(Math.round(days / 30), "month");
+  }
+  function nudgeManual(g, delta) {
+    var lid = liveId(g);
+    if (lid == null) return;
+    var prevCur = g.current || 0;
+    var next = G.nudge(lid, delta);
+    if (!next) return;
+    var sample = Object.assign({}, g, next, { _unit: g._unit || "steps" });
+    var reached = delta > 0 && !next.repeat && prevCur < next.target && next.current >= next.target;
+    if (reached) {
+      visit.justMet = { id: next.id, prevCurrent: prevCur, title: next.title, startDate: next.startDate, metDate: today(), target: next.target, unit: unitOf(sample) };
+      U.toast("Goal met · " + next.title, false, { label: "Undo", run: function () {
+        if (visit.justMet && visit.justMet.id === lid) visit.justMet = null;
+        G.update(lid, { current: prevCur });
+        redraw();
+      } });
+    } else {
+      if (visit.justMet && visit.justMet.id === lid) visit.justMet = null;
+      U.toast(next.title + " · " + word(sample, next.current) + " of " + word(sample, next.target), false, { label: "Undo", run: function () {
+        G.update(lid, { current: prevCur });
+        redraw();
+      } });
+    }
+    redraw();
+  }
+  function finishedBanner(info, g) {
+    var metIso = info.metDate || (g && g.completedAt ? iso(new Date(g.completedAt)) : today());
+    var elapsed = elapsedText(info.startDate || (g && g.startDate), metIso);
+    var sub = "Met " + dayLabel(metIso) + (elapsed ? " · " + elapsed : "") + ". Calmly noted; nothing is paid for a goal.";
+    var acts = [];
+    if (g && g.kind === "manual") {
+      acts.push(btn("Undo", "k-btn--quiet", function () {
+        var lid = liveId(g);
+        if (lid == null) return;
+        var prev = info.prevCurrent != null ? info.prevCurrent : Math.max(0, (g.target || 1) - 1);
+        if (visit.justMet && visit.justMet.id === lid) visit.justMet = null;
+        G.update(lid, { current: prev });
+        U.toast("Reopened · " + g.title);
+        redraw();
+      }, "goal.undo"));
+    } else if (info.onUndo) {
+      acts.push(btn("Undo", "k-btn--quiet", info.onUndo, "goal.undo"));
+    }
+    if (info.onOpen) acts.push(btn("Open goal", "", info.onOpen, "goal.finished-open"));
+    acts.push(btn("Set the next one", "k-btn--primary", function () { newGoal(); }, "goal.next-one"));
+    if (info.onDismiss) acts.push(btn("Dismiss", "k-btn--quiet", info.onDismiss, "goal.finished-dismiss"));
+    return el("section", { class: "k-gl-finished", "data-ui": "goal.finished", "aria-label": "Goal met" }, [
+      el("div", { class: "k-gl-finished-txt" }, [
+        el("div", { class: "k-gl-inline" }, [U.paceChip("met"), kicker(info.kicker || "Finished")]),
+        info.title ? el("h2", { class: "k-gl-finished-title", text: info.title }) : null,
+        el("p", { class: "k-soft k-gl-small k-gl-finished-sub", text: sub })
+      ].filter(Boolean)),
+      el("div", { class: "k-gl-actions" }, acts)
+    ]);
   }
   function domainOf(g) { return g._domain || g.domain || "collection"; }
   function tone(g) {
@@ -315,7 +378,7 @@
     if (t === "todos-done" || t === "habit-streak") return ["Habits", function () { KOS.show("tasks"); }];
     if (t === "no-overdue") return ["Assignments", function () { KOS.show("assignments"); }];
     if (t === "study-paper-score") return ["Exams & Papers", function () { KOS.show("tracker"); }];
-    if (t === "custom-manual" && g._status === "active") return ["Log +1", function () { G.nudge(liveId(g), 1); announce(g.title + ", " + ((g.current || 0) + 1) + " of " + g.target); redraw(); }];
+    if (t === "custom-manual" && g._status === "active") return ["Log +1", function () { nudgeManual(g, 1); }];
     if (t === "gov-gold") return g.params && g.params.item && KOS.governor && KOS.governor.owns && KOS.governor.owns(g.params.item) ? null : ["Open Shop", function () { KOS.show("governor", "shop"); }];
     if (domainOf(g) === "collection") return ["Collection", function () { KOS.show(g.module ? (g.module === "game" ? "game" : g.module) : "matrix"); }];
     return null;
@@ -375,7 +438,7 @@
     KOS.shell.tree("none");
     /* the period and rows opened under "What counted" last for the visit: a
        redraw of the page keeps them, arriving at it starts afresh */
-    if (!U.redrawing) visit.counted = null;
+    if (!U.redrawing) { visit.counted = null; visit.justMet = null; }
     if (arg && arg.id != null) { detail(main, Number(arg.id)); return; }
     var tab = TABS.some(function (t) { return t[0] === arg; }) ? arg : "all";
     if (arg && tab !== arg) {
@@ -412,36 +475,61 @@
       if (!rows.length) { page.appendChild(firstGoal()); return; }
       if (tab === "done") { done(page, rows); return; }
       var open = rows.filter(function (g) { return !g.archived && g._status !== "completed" && g._status !== "failed"; });
-      var weekEnd = addDays(G.periodOf({ repeat: "week" }, today()).from, 6);
-      var monthEnd = G.monthEndISO();
+      var weekPer = G.periodOf({ repeat: "week" }, today()), weekFrom = weekPer.from, weekEnd = weekPer.to;
+      var monthFrom = today().slice(0, 7) + "-01", monthEnd = G.monthEndISO();
       var inTab = open.filter(function (g) {
         if (tab === "all") return true;
         var end = g._period ? g._period.to : g.deadline;
         return end && end <= (tab === "week" ? weekEnd : monthEnd);
       });
       var shown = inTab.filter(function (g) { return !visit.domain || domainOf(g) === visit.domain; });
+      var metInTab = rows.filter(function (g) {
+        if (g.archived || g._displayOnly) return false;
+        if (visit.domain && domainOf(g) !== visit.domain) return false;
+        if (g._status === "met") {
+          if (tab === "all") return true;
+          var end = g._period ? g._period.to : g.deadline;
+          return !!(end && end <= (tab === "week" ? weekEnd : monthEnd));
+        }
+        if (g._status === "completed") {
+          if (tab === "all") return true;
+          var metDay = g.completedAt ? iso(new Date(g.completedAt)) : null;
+          if (!metDay) return false;
+          return tab === "week" ? (metDay >= weekFrom && metDay <= weekEnd) : (metDay >= monthFrom && metDay <= monthEnd);
+        }
+        return false;
+      }).length;
+      if (visit.justMet) {
+        var jm = rows.filter(function (x) { return x.id === visit.justMet.id && x._status === "completed"; })[0];
+        if (jm) {
+          page.appendChild(finishedBanner({
+            title: jm.title, kicker: "Goal met", metDate: visit.justMet.metDate, startDate: jm.startDate, prevCurrent: visit.justMet.prevCurrent,
+            onOpen: function () { KOS.show("goals", { id: jm.id }); },
+            onDismiss: function () { visit.justMet = null; redraw(); }
+          }, jm));
+        } else visit.justMet = null;
+      }
       var lead = pickHero(shown);
       /* GO-19: the hero's counts are the goals on this tab and filter */
-      if (lead) page.appendChild(hero(lead, shown, tab));
+      if (lead) page.appendChild(hero(lead, shown, tab, metInTab));
       var counts = {};
       inTab.forEach(function (g) { var d = domainOf(g); counts[d] = (counts[d] || 0) + 1; });
       var domBar = domainFilter(counts, inTab.length);
       if (domBar) page.appendChild(el("div", { class: "k-gl-filterrow" }, [domBar,
         el("span", { class: "k-muted k-gl-small", text: "Sorted by what needs you first" })]));
       var rest = shown.filter(function (g) { return g !== lead; }).sort(order);
-      var grid = el("div", { class: "k-gl-grid", "data-ui": "goal.grid" });
       if (!rest.length && !lead) {
-        var emp = U.emptyState({ compact: true, art: "goals", title: "No " + (visit.domain ? DOMAIN[visit.domain].label + " " : "") + "goals " + (tab === "week" ? "this week" : tab === "month" ? "this month" : "yet") });
-        emp.classList.add("k-gl-empty");
-        grid.appendChild(emp);
+        page.appendChild(emptyTabCard(tab));
+      } else {
+        var grid = el("div", { class: "k-gl-grid", "data-ui": "goal.grid" });
+        rest.forEach(function (g) { grid.appendChild(goalCard(g)); });
+        /* where the tile lands in three columns and in two: it fills the
+           rest of that row (the stylesheet reads data-at3 / data-at2) */
+        var tileN = rest.length, tile = newGoalTile();
+        tile.setAttribute("data-at3", String(tileN % 3)); tile.setAttribute("data-at2", String(tileN % 2));
+        grid.appendChild(tile);
+        page.appendChild(grid);
       }
-      rest.forEach(function (g) { grid.appendChild(goalCard(g)); });
-      /* where the tile lands in three columns and in two: it fills the
-         rest of that row (the stylesheet reads data-at3 / data-at2) */
-      var tileN = rest.length + (!rest.length && !lead ? 1 : 0), tile = newGoalTile();
-      tile.setAttribute("data-at3", String(tileN % 3)); tile.setAttribute("data-at2", String(tileN % 2));
-      grid.appendChild(tile);
-      page.appendChild(grid);
       var repeating = rows.filter(function (g) { return g.repeat && !g.archived && Object.keys(g.outcomes || {}).length; });
       var missed = rows.filter(function (g) { return g._status === "failed" && !g.archived; });
       if (repeating.length || missed.length) {
@@ -476,13 +564,13 @@
     return U.scroller ? U.scroller(list, { label: "Filter by domain" }) : list;
   }
   /* the hero: one goal, with a ring, a sentence, the action and the run */
-  function hero(g, open, tab) {
+  function hero(g, open, tab, metCount) {
     var tgt = g._target || g.target, cur = g._current || 0;
     var expected = g._expected;
     var ring = U.ring({ p: tgt ? cur / tgt : 0, tick: expected != null && tgt ? Math.min(1, expected / tgt) : null, size: 164, met: g._status === "met",
       label: word(g, cur) + " of " + word(g, tgt) + (expected != null ? "; the line is at " + word(g, expected) : "") }, [
-      el("span", { class: "k-gl-ring-fig", text: isMoney(g) ? word(g, cur) : g._unit === "hours" ? hm(cur) : String(Math.round(cur * 10) / 10) }),
-      el("span", { class: "k-muted k-gl-small", text: "of " + (isMoney(g) ? word(g, tgt) : g._unit === "hours" ? hm(tgt) : tgt + (g._unit ? " " + g._unit : "")) })]);
+      el("span", { class: "k-gl-ring-fig", text: isMoney(g) ? word(g, cur) : unitOf(g) === "hours" ? hm(cur) : String(Math.round(cur * 10) / 10) }),
+      el("span", { class: "k-muted k-gl-small", text: "of " + word(g, tgt) })]);
     var dl = daysLeft(g);
     var when = g._period ? "This " + (g.repeat === "week" ? "week" : "month") + (dl === 0 ? " · ends tonight" : dl === 1 ? " · ends tomorrow night" : dl != null ? " · " + dl + " days left" : "")
       : dl != null ? (dl === 0 ? "Due tonight" : dl === 1 ? "Due tomorrow" : dl + " days left") : "No deadline";
@@ -496,17 +584,19 @@
       expected != null ? el("p", { class: "k-gl-tickline" }, [el("span", { class: "k-gl-tickmark", "aria-hidden": "true" }),
         "The tick is where the straight line says you would be " + (g._period ? "tonight" : "today") + ": " + word(g, expected) + "."]) : null
     ].filter(Boolean));
-    var thisWeek = { behind: 0, on: 0, met: 0 };
+    var thisWeek = { behind: 0, on: 0, met: metCount != null ? metCount : 0 };
     open.forEach(function (x) {
       if (x._displayOnly) return;
-      if (x._pace === "behind" || x._pace === "over") thisWeek.behind++; else if (x._status === "met") thisWeek.met++; else if (x._pace === "on-track" || x._pace === "ahead" || x._pace === "under") thisWeek.on++;
+      if (x._pace === "behind" || x._pace === "over") thisWeek.behind++;
+      else if (x._status === "met") { if (metCount == null) thisWeek.met++; }
+      else if (x._pace === "on-track" || x._pace === "ahead" || x._pace === "under") thisWeek.on++;
     });
     var countsWhen = tab === "week" ? " this week" : tab === "month" ? " this month" : " now";
     var keys = Object.keys(g.outcomes || {}).sort(), last = keys.length ? g.outcomes[keys[keys.length - 1]] : null, met = keys.slice(-12).filter(function (k) { return g.outcomes[k].met; }).length;
     var run = el("div", { class: "k-gl-run", "data-ui": "goal.run" }, [
       el("div", { class: "k-gl-inline" }, [el("b", { class: "k-gl-runtitle", text: "Your run" }), el("span", { class: "k-muted k-gl-small", text: g.repeat ? (g.repeat === "week" ? "weeks" : "months") + ", oldest first" : "all your goals" })]),
       g.repeat ? strip(g, "lg") : null,
-      g.repeat && keys.length ? el("p", { class: "k-soft k-gl-small" }, [met + " of the last " + Math.min(12, keys.length) + " " + (g.repeat === "week" ? "weeks" : "months") + " met." + (last ? " Last " + (g.repeat === "week" ? "week" : "month") + ": " : ""),
+      g.repeat && keys.length ? el("p", { class: "k-soft k-gl-small" }, [met + " of the last " + U.plural(Math.min(12, keys.length), g.repeat === "week" ? "week" : "month") + " met." + (last ? " Last " + (g.repeat === "week" ? "week" : "month") + ": " : ""),
         last ? el("b", { text: word(g, last.value) }) : null, last ? "." : null].filter(Boolean))
         : g.repeat ? el("p", { class: "k-soft k-gl-small", text: "The first " + (g.repeat === "week" ? "week" : "month") + " ends " + dayLabel(g._period.to) + "." }) : null,
       el("div", { class: "k-gl-runcounts" }, [["behind", thisWeek.behind, "behind"], ["on", thisWeek.on, "on track"], ["met", thisWeek.met, "met"]]
@@ -518,19 +608,19 @@
       el("span", { class: "k-gl-hero-mark", lang: "ja", "aria-hidden": "true", text: "標" }), ring, mid, run]);
   }
   function goalCard(g) {
-    var act = actionFor(g), cur = g._current, tgt = g._target || g.target;
+    var act = actionFor(g), cur = g._current, tgt = g._target || g.target, pace = U.paceChip(paceKind(g));
     var big = isMoney(g) ? (g._direction === "under" ? U.amount(Math.round(Math.max(0, tgt - (cur || 0)) * 100), { size: "30" }) : U.amount(Math.round((cur || 0) * 100), { size: "30" }))
       : g.type === "code-capstone" && !cur ? el("span", { class: "k-gl-big", text: "Later" })
       : figure(g, cur);
     var unit = isMoney(g) ? (g._direction === "under" ? "left before the limit" : el("span", {}, ["of ", U.amount(Math.round(tgt * 100), { size: "13", w: "500" })]))
       : g.type === "code-capstone" && !cur ? "recommended after unit 9"
-      : g._unit === "hours" ? "of " + hm(tgt) : "of " + tgt + (g._unit === "%" ? "%" : g._unit ? " " + g._unit : "");
+      : "of " + word(g, tgt);
     var node = el("article", { class: "k-gl-card", "data-ui": "goal.card", "data-status": g._status }, [
-      el("div", { class: "k-gl-cardband" }, [band(g),
-        el("div", { class: "k-gl-bandtop" }, [isExam(g) && examChip(g) ? examChip(g) : el("span", { class: "k-gl-pill" }, [pillMark(g), pillText(g)]),
-          el("span", { class: "k-mn-spacer" }), (function () { var c = U.paceChip(paceKind(g)); return c ? el("span", { class: "k-gl-chipwrap" }, [c]) : null; })()].filter(Boolean))]),
+      el("div", { class: "k-gl-cardband" }, [band(g)]),
+      el("div", { class: "k-gl-bandtop" }, [isExam(g) && examChip(g) ? examChip(g) : el("span", { class: "k-gl-pill" }, [pillMark(g), pillText(g)]),
+        el("span", { class: "k-mn-spacer" }), pace ? el("span", { class: "k-gl-chipwrap" }, [pace]) : null].filter(Boolean)),
+      el("h3", { class: "k-gl-cardtitle" }, [el("button", { type: "button", class: "k-gl-titlelink", "data-ui": "goal.open", onclick: function () { KOS.show("goals", { id: g.id }); }, text: g.title })]),
       el("div", { class: "k-gl-cardbody" }, [
-        el("h3", { class: "k-gl-cardtitle" }, [el("button", { type: "button", class: "k-gl-titlelink", "data-ui": "goal.open", onclick: function () { KOS.show("goals", { id: g.id }); }, text: g.title })]),
         el("div", { class: "k-gl-figrow" }, [big, typeof unit === "string" ? el("span", { class: "k-muted", text: unit }) : unit]),
         visual(g),
         g._unlinked ? el("span", { class: "k-chip", "data-tone": "muted", "data-ui": "goal.unlinked", text: "▣ Archives at its next judgement" })
@@ -548,6 +638,46 @@
     ["映", "Finish the series I'm on", "Collection · from what's in progress", { type: "finish-series", title: "Finish the series I'm on" }],
     ["貯", "Save for something", "Money · reads a pot", { type: "money-save", title: "Save for something" }]
   ];
+  var WEEK_TEMPL = [
+    ["学", "10 hours of study a week", "Study · repeats weekly", { type: "study-hours", target: 10, repeat: "week", title: "10 hours of study a week" }],
+    ["札", "100 flashcards a week", "Study · repeats weekly", { type: "cards-reviewed", target: 100, repeat: "week", title: "100 flashcards a week" }],
+    ["計", "Tick 10 plan rows a week", "Productivity · repeats weekly", { type: "plan-ticked", target: 10, repeat: "week", title: "Tick 10 plan rows a week" }]
+  ];
+  var MONTH_TEMPL = [
+    ["学", "40 hours of study a month", "Study · repeats monthly", { type: "study-hours", target: 40, repeat: "month", title: "40 hours of study a month" }],
+    ["札", "400 flashcards a month", "Study · repeats monthly", { type: "cards-reviewed", target: 400, repeat: "month", title: "400 flashcards a month" }],
+    ["計", "Tick 40 plan rows a month", "Productivity · repeats monthly", { type: "plan-ticked", target: 40, repeat: "month", title: "Tick 40 plan rows a month" }]
+  ];
+  function quickAdd(preset) {
+    var added = G.add(preset);
+    U.toast("Goal added · " + added.title, false, { label: "Undo", run: function () { G.remove(added.id); redraw(); } });
+    redraw();
+  }
+  function emptyTabCard(tab) {
+    var periodName = tab === "week" ? "this week" : tab === "month" ? "this month" : "yet";
+    var title = "No " + (visit.domain ? DOMAIN[visit.domain].label + " " : "") + "goals " + periodName;
+    var body = visit.domain ? "Switch back to all domains or add a new goal."
+      : tab === "week" ? "Add a weekly idea in one press, or set your own."
+      : tab === "month" ? "Add a monthly idea in one press, or set your own."
+      : "Pick a starting point or set a new goal.";
+    var action = visit.domain
+      ? btn("Show all domains", "k-btn--primary", function () { visit.domain = ""; redraw(); }, "goal.clear-domain")
+      : btn("＋ New goal", "k-btn--primary", function () { newGoal(); }, "goal.new-2");
+    var emp = U.emptyState({ art: "goals", title: title, body: body, action: action });
+    var kids = [emp];
+    if (!visit.domain) {
+      var list = tab === "week" ? WEEK_TEMPL : tab === "month" ? MONTH_TEMPL : TEMPL.slice(0, 3);
+      var onePress = tab === "week" || tab === "month";
+      kids.push(el("div", { class: "k-gl-tpls", role: "list", "aria-label": tab === "week" ? "Weekly ideas" : tab === "month" ? "Monthly ideas" : "Goal ideas" }, list.map(function (t) {
+        return el("button", { type: "button", class: "k-gl-tpl", role: "listitem", "data-ui": onePress ? "goal.quick-add" : "goal.template",
+          onclick: function () { if (onePress) quickAdd(t[3]); else newGoal(t[3]); } }, [
+          el("span", { class: "k-tile", "aria-hidden": "true", text: t[0] }),
+          el("b", { text: t[1] }),
+          el("span", { class: "k-muted k-gl-small", text: onePress ? t[2] + " · Add in one press" : t[2] })]);
+      })));
+    }
+    return card(kids, "k-gl-emptycard", "goal.empty");
+  }
   function newGoalTile() {
     return el("div", { class: "k-gl-newtile", "data-ui": "goal.new-tile" }, [
       el("span", { class: "k-tile", "aria-hidden": "true", text: "標" }),
@@ -637,7 +767,7 @@
     var g0 = G.get(id);
     if (!g0) {
       main.appendChild(U.pageHeader({ kicker: "標 · Goals", title: "That goal is not here", sub: "It may have been deleted on another device." }));
-      main.appendChild(U.emptyState({ mark: "標", title: "Nothing to show", action: btn("All goals", "k-btn--primary", function () { KOS.show("goals"); }) }));
+      main.appendChild(U.emptyState({ mark: "標", title: "That goal is not here", body: "It may have been deleted on another device.", action: btn("All goals", "k-btn--primary", function () { KOS.show("goals"); }) }));
       return;
     }
     var page = el("div", { class: "k-gl k-gl-detail", "data-ui": "goal.loading", "aria-busy": "true" }, [
@@ -683,6 +813,15 @@
           }, "goal.pin")].concat(headActions(g), [
           g.archived || finishedRow(g) || g._unlinked || g._domain === "money" || g._domain === "governor" || g.domain === "money" || g.domain === "governor" ? null : KOS.askOutBtn("goal", function () { return liveId(g); }),
           btn("Edit", "", function () { var lid = liveId(g); if (lid != null) goalDialog(G.get(lid)); }, "goal.edit"), more]).filter(Boolean) }));
+      if (g._status === "completed" && !g._period && !g.archived) {
+        page.appendChild(finishedBanner({
+          title: "Goal met",
+          kicker: "Finished",
+          metDate: g.completedAt ? iso(new Date(g.completedAt)) : today(),
+          startDate: g.startDate,
+          prevCurrent: visit.justMet && visit.justMet.id === g.id ? visit.justMet.prevCurrent : null
+        }, g));
+      }
       var mainCol = el("div", { class: "k-mn-stack" }), side = el("div", { class: "k-mn-side" });
       page.appendChild(el("div", { class: "k-mn-cols k-mn-cols--sm" }, [mainCol, side]));
       /* the three figures and the pace chart */
@@ -690,8 +829,9 @@
       /* MG-37: a money figure is the masked amount (Hide amounts keeps its
          width), never an empty word between "–" and "of" */
       var periodGone = g._period ? " · " + (between(g._period.from, today()) + 1) + " of " + (between(g._period.from, g._period.to) + 1) + " days gone" : "";
-      var expVal = g._expected != null && isIntUnit(g._unit) ? Math.round(g._expected) : g._expected;
-      var diffVal = g._expected != null && cur != null ? (isIntUnit(g._unit) ? Math.round(Math.abs(g._expected - cur)) : Math.abs(g._expected - cur)) : null;
+      var intU = isIntUnit(unitOf(g)) || (g.kind === "manual" && unitOf(g) !== "hours");
+      var expVal = g._expected != null && intU ? Math.round(g._expected) : g._expected;
+      var diffVal = g._expected != null && cur != null ? (intU ? Math.round(Math.abs(g._expected - cur)) : Math.abs(g._expected - cur)) : null;
       var figs = el("div", { class: "k-gl-figs" }, [
         /* GO-27: with nothing measured yet the reason is printed under the dash */
         fig(g._period ? "This " + (g.repeat === "week" ? "week" : "month") : "So far", figVal(g, cur),
@@ -835,8 +975,8 @@
   function headActions(g) {
     if (g.archived || g._unlinked) return [];
     if (g.kind === "manual") return [
-      (g.current || 0) > 0 ? btn("−1", "", function () { G.nudge(liveId(g), -1); announce(g.title + ", " + Math.max(0, (g.current || 0) - 1) + " of " + g.target); redraw(); }, "goal.minus") : null,
-      g._status === "failed" ? null : btn("+1", "k-btn--primary", function () { G.nudge(liveId(g), 1); announce(g.title + ", " + ((g.current || 0) + 1) + " of " + g.target); redraw(); }, "goal.plus")];
+      (g.current || 0) > 0 ? btn("−1", "", function () { nudgeManual(g, -1); }, "goal.minus") : null,
+      g._status === "failed" || g._status === "completed" ? null : btn("+1", "k-btn--primary", function () { nudgeManual(g, 1); }, "goal.plus")];
     if (finishedRow(g)) return [];
     var act = actionFor(g);
     return act ? [btn(act[0], "k-btn--primary", act[1], "goal.detail-action")] : [];
@@ -1026,7 +1166,7 @@
     body.appendChild(groups);
     ov = dialogBox("New goal", "標", [body], [el("span"), btn("Cancel", "", function () { ov.remove(); })], "goal.new-dialog", "k-gl-dialog k-msheet--full");
   }
-  function dialogBox(title, mark, body, foot, hook, cls) {
+  function dialogBox(title, mark, body, foot, hook, cls, opts) {
     var overlay = el("div", { class: "k-dialog-overlay", "data-ui": "ui.dialog-overlay" });
     var t = el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: title });
     var box = el("div", { class: "k-dialog k-mn-dialog " + (cls || ""), "data-ui": "ui.dialog " + hook, role: "dialog" }, [
@@ -1036,7 +1176,7 @@
       el("div", { class: "k-dialog-foot" }, foot)]);
     overlay.appendChild(box);
     overlay.close = function () { overlay.remove(); };
-    U.openDialog(overlay, { labelledBy: t });
+    U.openDialog(overlay, Object.assign({ labelledBy: t }, opts || {}));
     return overlay;
   }
   /* the second step: what to aim at, by when, how often */
@@ -1046,7 +1186,16 @@
     var typeId = g.type || seed.type || "custom-manual";
     var def = G.typeDef(typeId);
     var now = today();
-    var title = input("text", g.title || seed.title || def.label, { maxlength: "160", "aria-label": "Title" });
+    var isBlankManual = !existing && typeId === "custom-manual" && !seed.title;
+    var title = input("text", existing ? g.title : (seed.title || (isBlankManual ? "" : def.label)), {
+      maxlength: "160", "aria-label": "Title",
+      placeholder: isBlankManual ? "What are you aiming for?" : null,
+      required: isBlankManual ? "" : null
+    });
+    var unitIn = typeId === "custom-manual" ? input("text", (g.params && g.params.unit) || (seed.params && seed.params.unit) || "", {
+      maxlength: "24", "aria-label": "Unit", "data-ui": "goal.unit", placeholder: "e.g. pages, chapters, runs"
+    }) : null;
+    var stepUnit = null;
     var money = def.unit === "£" || /^money-(spend|income|save|subs)/.test(typeId) || typeId === "spend-below";
     var targetIn = money ? U.amountField({ value: g.target != null ? Math.round(g.target * 100) : seed.target != null ? Math.round(seed.target * 100) : null, label: "Target" })
       : null;
@@ -1069,15 +1218,15 @@
     if (def.exam && !xs.examId) { var first = examChoices(typeId, null)[0]; xs.examId = first ? first.id : null; }
     var byIn = input("date", xs.params.by || "", { "aria-label": "By" });
     if (def.exam && !existing && seed.target == null) countIn.value = String({ exam_grade: 70, exam_recall: 90, exam_topics_green: 10, exam_papers_done: 4, exam_checklist: 1 }[typeId] || 1);
-    title.addEventListener("input", function () { xs.titled = true; });
+    title.addEventListener("input", function () { xs.titled = true; title.removeAttribute("aria-invalid"); if (!err.hidden) err.hidden = true; });
     function autoTitle() {
       if (xs.titled || !def.exam) return;
       var a = KOS.exams.get(xs.examId), t = +countIn.value || 0;
       if (!a) return;
       title.value = typeId === "exam_grade" ? a.title + (xs.params.grade ? " at " + xs.params.grade : " ≥ " + t + "%")
         : typeId === "exam_recall" ? a.title + " projected recall ≥ " + t + "%"
-        : typeId === "exam_topics_green" ? (xs.params.all ? "All of " : t + " topics ") + (xs.params.basis === "covered" ? "covered" : "Green") + " for " + a.title
-        : typeId === "exam_papers_done" ? t + " marked papers before " + a.title : "Pre-exam checklist: " + a.title;
+        : typeId === "exam_topics_green" ? (xs.params.all ? "All of " : U.plural(t, "topic") + " ") + (xs.params.basis === "covered" ? "covered" : "Green") + " for " + a.title
+        : typeId === "exam_papers_done" ? U.plural(t, "marked paper") + " before " + a.title : "Pre-exam checklist: " + a.title;
     }
     function drawExam() {
       var list = examChoices(typeId, xs.examId);
@@ -1108,7 +1257,7 @@
         var allBox = el("input", { type: "checkbox", class: "k-box", "aria-label": "All of the scope" });
         allBox.checked = !!xs.params.all;
         allBox.addEventListener("change", function () { xs.params.all = allBox.checked; autoTitle(); draw(); });
-        form.appendChild(el("label", { class: "k-check" }, [allBox, el("span", { text: "All of the scope (" + KOS.exams.leaves(a).length + " leaves)" })]));
+        form.appendChild(el("label", { class: "k-check" }, [allBox, el("span", { text: "All of the scope (" + U.plural(KOS.exams.leaves(a).length, "leaf", "leaves") + ")" })]));
       }
       var needsTarget = typeId !== "exam_checklist" && !(typeId === "exam_grade" && xs.params.grade) && !(typeId === "exam_topics_green" && xs.params.all);
       if (needsTarget) row.push(field("At least", el("div", { class: "k-gl-stepper" }, [countIn, el("span", { class: "k-muted k-gl-small", text: def.unit === "%" ? "%" : def.unit })])));
@@ -1125,7 +1274,7 @@
       def.measure(tmp, { from: now, to: byIn.value || a.date || now, today: now, stats: function (d) { d({}); } }, function (m) {
         if (!m || m.current == null) { hint.textContent = m && m.meta ? m.meta + "." : ""; return; }
         var t = m.target != null ? m.target : +countIn.value || 0, end = byIn.value || a.date;
-        var text = "Now " + m.current + (def.unit === "%" ? "%" : " of " + t + " " + def.unit) + ".";
+        var text = "Now " + (def.unit === "%" ? m.current + "%" : m.current + " of " + word({ _unit: def.unit }, t)) + ".";
         if (typeId === "exam_recall" && end && t > m.current) {
           var days = Math.max(1, between(now, end)), nextWk = Math.round(m.current + (t - m.current) * Math.min(1, 7 / days));
           text += " On the straight line to " + t + "% by " + shortDate(end) + " it should read " + nextWk + "% next week.";
@@ -1144,7 +1293,7 @@
       /* the source: a subject, topics, a pot, a category, a capstone, a title */
       if (typeId === "custom-manual") {
         extra.domain = select(DOMAIN_ORDER.map(function (d) { return [d, (DOMAIN[d] || { label: d }).label]; }), g.domain || seed.domain || "personal", { "aria-label": "Domain", "data-ui": "goal.domain-pick" });
-        form.appendChild(field("Domain", extra.domain));
+        form.appendChild(el("div", { class: "k-mn-two" }, [field("Domain", extra.domain), field("Unit · optional", unitIn, "Leave blank to count in steps.")]));
       }
       if (def.fields.subject) {
         extra.subject = select([["", "All subjects"]].concat(KOS.subjects.ids(def.fields.subject === "exam" ? "exam" : null).map(function (s) { return [s, KOS.subjects.name(s)]; })), links.subject || "", { "aria-label": "Subject" });
@@ -1236,10 +1385,11 @@
         form.appendChild(field("Shop item", extra.shopItem, "Target follows the item's price. Reaching it never buys on its own."));
       }
       /* how much */
+      stepUnit = money ? null : el("span", { class: "k-muted k-gl-small" });
       var target = money ? targetIn.node : el("div", { class: "k-gl-stepper" }, [
-        el("button", { type: "button", class: "k-iconbtn", "aria-label": "Less", text: "−", onclick: function () { countIn.value = Math.max(0, (+countIn.value || 0) - (def.unit === "hours" ? 1 : 1)); line(); } }),
+        el("button", { type: "button", class: "k-iconbtn", "aria-label": "Less", text: "−", onclick: function () { countIn.value = Math.max(0, (+countIn.value || 0) - 1); line(); } }),
         countIn, el("button", { type: "button", class: "k-iconbtn", "aria-label": "More", text: "＋", onclick: function () { countIn.value = (+countIn.value || 0) + 1; line(); } }),
-        el("span", { class: "k-muted k-gl-small", text: def.unit && def.unit !== "£" ? def.unit : "" })]);
+        stepUnit]);
       /* GO-38: a title goal is judged against the title's own total, so
          no Target is offered that the measure would ignore */
       var chosenItem = typeId === "gov-gold" && xs.params.item && KOS.governor && KOS.governor.item ? KOS.governor.item(xs.params.item) : null;
@@ -1248,7 +1398,8 @@
         : field(def.direction === "under" ? "Stay under" : "Target", target);
       form.appendChild(targetField);
       if (def.repeat) form.appendChild(field("Repeats", seg([["", "Once"], ["week", "Every week"], ["month", "Every month"]], repeat, function (v) { repeat = v; draw(); }, "Repeats", "k-seg--fill")));
-      if (repeat === "week") form.appendChild(field("The week runs", seg([["start", "From the day it starts · " + DAY3[parse(start.value || now).getDay()] + "–" + DAY3[(parse(start.value || now).getDay() + 6) % 7]], ["monday", "Monday to Sunday"]], weekFrom, function (v) { weekFrom = v; draw(); }, "The week runs", "k-seg--fill")));
+      var startDay = parse(start.value || now).getDay();
+      if (repeat === "week" && startDay !== 1) form.appendChild(field("The week runs", seg([["start", "From the day it starts · " + DAY3[startDay] + "–" + DAY3[(startDay + 6) % 7]], ["monday", "Monday to Sunday"]], weekFrom, function (v) { weekFrom = v; draw(); }, "The week runs", "k-seg--fill k-gl-weekseg")));
       /* GO-04: a new period grid re-reads the history on it */
       /* GO-31: so does a week run from the day it starts, when Starts moves
          to another weekday (the periods that ended before it are kept) */
@@ -1262,7 +1413,7 @@
       milestones.sort(function (a, b) { return a - b; }).forEach(function (m, i) {
         msHost.appendChild(el("span", { class: "k-chip", "data-tone": "muted" }, [String(m), el("button", { type: "button", class: "k-tp-x", "aria-label": "Remove milestone " + m, text: "✕", onclick: function () { milestones.splice(i, 1); draw(); } })]));
       });
-      var msIn = input("number", "", { min: "0", class: "k-input k-gl-num", "aria-label": "Add a milestone", placeholder: "＋" });
+      var msIn = input("number", "", { min: "0", class: "k-input k-gl-msin", "aria-label": "Add a milestone", placeholder: "Add a milestone" });
       msIn.addEventListener("keydown", function (e) { if (e.key === "Enter" && +msIn.value > 0) { e.preventDefault(); milestones.push(+msIn.value); draw(); } });
       msHost.appendChild(msIn);
       msHost.appendChild(btn("Add", "k-btn--sm k-btn--quiet", function () { if (+msIn.value > 0) { milestones.push(+msIn.value); draw(); } }));
@@ -1271,10 +1422,19 @@
       form.appendChild(err);
       line();
     }
+    function formUnit() {
+      return typeId === "custom-manual" ? ((unitIn && unitIn.value.trim()) || "steps") : (def.unit || "");
+    }
     function targetValue() { return money ? (targetIn.value() == null ? null : targetIn.value() / 100) : +countIn.value; }
     function line() {
       if (def.exam) { autoTitle(); examLine(); return; }
-      var t = targetValue(), end = repeat ? null : deadline.value, s = start.value || now;
+      var t = targetValue(), end = repeat ? null : deadline.value, s = start.value || now, u = formUnit();
+      if (stepUnit) {
+        if (u === "%") stepUnit.textContent = "%";
+        else if (u === "hours") stepUnit.textContent = t === 1 ? "hour" : "hours";
+        else if (u && u !== "£") { var sf = unitForms(u); stepUnit.textContent = t === 1 ? sf[0] : sf[1]; }
+        else stepUnit.textContent = "";
+      }
       hint.textContent = "";
       if (def.displayOnly) { hint.textContent = "Shown only. Reaching it records nothing and pays nothing."; return; }
       if (def.direction === "under") { hint.textContent = "A stay-under goal has no line: it is Under while under and Over once over."; return; }
@@ -1283,18 +1443,23 @@
       if (span && t) {
         var rateText;
         if (money && KOS.money && KOS.money.formatShown) {
-          rateText = KOS.money.formatShown(Math.round(t / span * 100)) + " a day";
+          rateText = "About " + KOS.money.formatShown(Math.round(t / span * 100)) + " a day";
         } else if (t >= span) {
-          rateText = (Math.round(t / span * 10) / 10) + " a day";
+          var per = Math.round(t / span * 10) / 10;
+          var pf = u ? (u === "hours" ? ["hour", "hours"] : unitForms(u)) : null;
+          rateText = "About " + per + (pf ? " " + (per === 1 ? pf[0] : pf[1]) : "") + " a day";
         } else {
           var everyDays = Math.round(span / t);
-          rateText = everyDays === 1 ? "about one a day" : "one about every " + everyDays + " days";
+          var one = u ? (u === "hours" ? "hour" : unitForms(u)[0]) : "one";
+          rateText = everyDays === 1 ? "The line: about one a day" : "About 1 " + one + " every " + everyDays + " days";
         }
-        hint.textContent = "The line: " + rateText + ". Pace shows once a day has passed.";
+        var running = s < now;
+        hint.textContent = rateText + "." + (running ? "" : " Pace shows once a day has passed.");
       }
       else hint.textContent = "No deadline, so no pace: the figure is shown as it grows.";
     }
     if (countIn) countIn.addEventListener("input", line);
+    if (unitIn) unitIn.addEventListener("input", line);
     deadline.addEventListener("change", line);
     byIn.addEventListener("change", line);
     start.addEventListener("change", function () { if (repeat === "week") draw(); else line(); });
@@ -1323,13 +1488,17 @@
     function save() {
       if (def.exam) { saveExam(); return; }
       var t = targetValue();
-      if (!title.value.trim()) { err.hidden = false; err.textContent = "✕ Give the goal a title"; title.focus(); return; }
+      if (!title.value.trim()) { err.hidden = false; err.textContent = "✕ Give the goal a title"; title.setAttribute("aria-invalid", "true"); title.focus(); return; }
       if (!(t > 0) && !(def.direction === "under" && t === 0)) { err.hidden = false; err.textContent = "✕ The target must be above 0"; return; }
       if (!repeat && deadline.value && start.value && deadline.value < start.value) { err.hidden = false; err.textContent = "✕ The deadline is before the start"; return; }
       if (def.fields.pot && !links.pot) { err.hidden = false; err.textContent = "✕ Choose a pot"; return; }
-      var fields = { title: title.value.trim(), type: typeId, target: t, repeat: repeat || null, weekFrom: repeat === "week" ? weekFrom : null,
+      var fields = { title: title.value.trim(), type: typeId, target: t, repeat: repeat || null, weekFrom: repeat === "week" && parse(start.value || now).getDay() !== 1 ? weekFrom : null,
         startDate: start.value || now, deadline: repeat ? null : (deadline.value || null), milestones: milestones, links: links,
         params: Object.assign({}, seed.params || {}, g.params || {}) };
+      if (unitIn) {
+        var uv = unitIn.value.trim().slice(0, 24);
+        if (uv) fields.params.unit = uv; else delete fields.params.unit;
+      }
       if (extra.domain) fields.domain = extra.domain.value || "personal";
       if (extra.module) fields.module = extra.module.value || null;
       if (extra.linked) fields.linkedEntryId = extra.linked.value ? Number(extra.linked.value) : null;
@@ -1354,7 +1523,8 @@
     }
     var ov = dialogBox(existing ? "Edit goal" : (seed.title || def.label), DOMAIN[def.domain] ? DOMAIN[def.domain].k.replace("C#", "碼") : "標", [form],
       [existing ? el("span") : btn("Back", "k-btn--quiet", function () { ov.remove(); newGoal(); }, "goal.back"),
-        btn("Cancel", "", function () { ov.remove(); }), btn("Save goal", "k-btn--primary", save, "goal.save")], "goal.editor", "k-gl-dialog--form k-msheet--full");
+        btn("Cancel", "", function () { ov.remove(); }), btn("Save goal", "k-btn--primary", save, "goal.save")], "goal.editor", "k-gl-dialog--form k-msheet--full",
+      isBlankManual ? { initialFocus: title } : null);
   }
   /* the old entry point other pages and tests call */
   KOS.goalEditor = function (existing) { if (existing) goalDialog(existing); else newGoal(); };
