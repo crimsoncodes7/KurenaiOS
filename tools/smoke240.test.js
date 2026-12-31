@@ -853,6 +853,36 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
   })()`);
   assert(wlDates.rels.length > 0 && !wlDates.anyIso, "617 wishlist release dates still ISO: " + JSON.stringify(wlDates));
 
+  /* 586: on both iPad sizes a row shows its whole name, with nothing drawn over it */
+  for (const [w, h] of [[1180, 820], [820, 1180]]) {
+    await setVP(ch, w, h, true);
+    await showView(ch, "wishlist");
+    const names = await ch.evaluate(`[...document.querySelectorAll("[data-ui~='plan.row']")].map((row) => {
+      const t = row.querySelector(".k-pl-title"), b = t.getBoundingClientRect();
+      const over = [...row.querySelectorAll(".k-pl-prio, .k-pl-rel, .k-pl-price, .k-pl-row-actions, .k-pl-type")].filter((n) => {
+        const r = n.getBoundingClientRect(); return r.width && r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1; }).length;
+      return { t: t.textContent, w: Math.round(row.querySelector(".k-pl-item").getBoundingClientRect().width), cut: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, over };
+    })`);
+    assert(names.length && names.every((n) => n.w >= 192 && !n.cut && !n.over), "586 wishlist names at " + w + ": " + JSON.stringify(names));
+  }
+
+  /* 676: a simulation's labels are readable on a phone, and it zooms in there */
+  await setVP(ch, 402, 874, true);
+  for (const [id, zooms] of [["turing-machine", true], ["fsm-lab", true], ["dijkstra", false]]) {
+    await showView(ch, "sims", id);
+    const sim = await ch.evaluate(`(() => {
+      const stage = document.querySelector("[data-ui~='lab.stage']"), svg = stage.querySelector("svg");
+      const small = () => Math.min(...[...svg.querySelectorAll("text")].filter((n) => n.textContent.trim() && n.getClientRects().length).map((n) => parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().a));
+      const plus = stage.parentNode.querySelector("[aria-label='Zoom in']") || document.querySelector("[aria-label='Zoom in']");
+      const seen = !!(plus && plus.getClientRects().length), before = small(), h = stage.getBoundingClientRect().height;
+      if (seen) { plus.click(); plus.click(); }
+      return { before: Math.round(before * 10) / 10, after: Math.round(small() * 10) / 10, seen, grew: Math.round(svg.getBoundingClientRect().height) , h: Math.round(h) };
+    })()`);
+    assert(sim.before >= 11.5, "676 " + id + "'s smallest label on a phone: " + JSON.stringify(sim));
+    if (zooms) assert(sim.seen && sim.after >= sim.before * 1.8, "676 " + id + " zooms in on a phone: " + JSON.stringify(sim));
+  }
+  await setVP(ch, 1440, 900, false);
+
   await showView(ch, "anime");
   const entryDate = await ch.evaluate(`(async () => {
     const b = document.querySelector("[data-ui~='vault.hero'] .k-vhero-open");

@@ -57,6 +57,12 @@ step("one shared controller drives drawer and page", async () => {
   const input = drawer.querySelector("[data-ui~='asst.composer']");
   input.value = "shared draft";
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
+  /* issue 585: the panel never stays over the next page */
+  KOS.rerender();
+  assert(doc.querySelector("[data-ui~='asst.drawer']"), "a redraw of the same page keeps it");
+  KOS.show("reminders");
+  assert(!doc.querySelector("[data-ui~='asst.drawer']") && !doc.querySelector("[data-ui~='asst.drawer-scrim']") && !doc.documentElement.hasAttribute("data-assistant-drawer"),
+    "the panel must close with the page it was opened on");
   KOS.show("assistant", { tab: "chat" });
   await tick(20);
   assert(A.state() === shared, "page must not create a second controller");
