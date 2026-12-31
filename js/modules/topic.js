@@ -231,7 +231,8 @@
       line.appendChild(document.createTextNode(" · from " + [some(v.cards, "card", "cards"), some(v.quiz, "quiz", "quizzes"), some(v.papers, "paper", "papers")].filter(Boolean).join(", ")));
     }
     /* 153: a rating, its undo or a finished run moves the inspector in place */
-    function recordMoved() {
+    function recordMoved() { Promise.resolve().then(paintRecord); }      /* once the tally and the ledger have it too */
+    function paintRecord() {
       if (inspector && inspector.refreshRecall) inspector.refreshRecall();
       var fresh = KOS.rag.picker(sid, ref).auto;
       rag.auto.replaceWith(fresh); rag.auto = fresh;

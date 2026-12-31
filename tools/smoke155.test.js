@@ -179,6 +179,9 @@ step("F · Due today: three kinds, the caps, the questions run", async () => {
   } else {
     $("[data-ui~='review.q'] [data-ui~='quiz.reveal']").click();
     $("[data-ui~='review.q'] [data-ui~='quiz.log']").click();
+    /* nothing ticked: 0 marks is asked first (195) */
+    const zero = $$("[data-ui~='ui.dialog'] button").find((b) => /^Log 0 of/.test(b.textContent));
+    assert(zero, "a mark of 0 is asked"); zero.click();
   }
   assert($("[data-ui~='review.q-next']"), "Next once answered");
   eq(Q.dueToday().by.maths.done, 1, "it counted as back today");

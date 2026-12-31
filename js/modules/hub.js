@@ -370,6 +370,7 @@
       var items = phantomAttempts(old.concat(store.state.sessions || []));
       return { needed: !!items.length, summary: { topics: items.length }, items: items, apply: function () {
         var q = (store.state.study || {}).quiz || {};
+        items = phantomAttempts(old.concat(store.state.sessions || []));      /* a pull may have landed since */
         items.forEach(function (x) { if (x.to) q[x.key].attempts = x.to; else delete q[x.key]; });
         store.save();
         return { topics: items.length };
@@ -377,7 +378,7 @@
     });
   }
   function phantomReady() {
-    return !(KOS.cloudsync && KOS.cloudsync.settled && !KOS.cloudsync.settled()) && phantomAttempts(store.state.sessions || []).length > 0;
+    return phantomAttempts(store.state.sessions || []).length > 0;
   }
   document.addEventListener("DOMContentLoaded", function () {
     if (!KOS.repairs) return;                /* repairs.js loads after this file */

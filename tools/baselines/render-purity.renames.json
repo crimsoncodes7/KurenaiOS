@@ -1122,6 +1122,7 @@
   {"surface": "help", "rewriteEffects": {"nav": ["^#/help/the-collection-matrix$", "#/help/the-collection"]}, "hooks": "help.section", "navTo": "^#/help/the-collection-matrix$", "why": "Phase 4, Help & Guide (21 December 2026): the section's own address; the old one still opens it (js/modules/help.js `was`, smoke247)."},
   {"surface": "help", "hooks": "help.toc", "from": "^(Overview|Subjects \\(rail\\)|Search \\(topbar\\)|Back / Forward)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): Getting around is rewritten: Home, The rail and the header, Search, Kurenai, Reports, Notifications. Every old address opens the entry that took it over."},
   {"surface": "help", "from": "^Next →Subjects \\(rail\\)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): the pager's next entry follows the rewritten section."},
-  {"surface": "wishlist", "whenDialog": "^Add to the planner$", "rewriteEffects": {"dialog": ["^Add to the planner$", "Add to your wishlist"]}, "why": "December 2026 audit, 613: the page is the Wishlist, so its add form says so."}
+  {"surface": "wishlist", "whenDialog": "^Add to the planner$", "rewriteEffects": {"dialog": ["^Add to the planner$", "Add to your wishlist"]}, "why": "December 2026 audit, 613: the page is the Wishlist, so its add form says so."},
+  {"hooks": "study.compare", "from": "^Compare topics$", "retire": true, "why": "Phase 1, U1: Compare left the subject desks; it opens from every topic page with that topic as A (study.compare topic.compare)."}
   ]
 }
