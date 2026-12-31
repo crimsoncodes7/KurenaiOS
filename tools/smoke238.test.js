@@ -559,6 +559,33 @@ step("D · AX-12 / PR-10 / PR-18 / PR-41: Alert copy, collapsed empty inspector 
   }
 
   await setVP(chEmpty, 375, 812, true);
+  /* 339, 352, 354: the quick box keeps the cursor and says what it did; the
+     sub-task box is square inside a 44px target and keeps the cursor too */
+  await setVP(chSample, 402, 874, true);
+  await show(chSample, "reminders", undefined, "[data-ui~='rem.layout']");
+  const quick = await chSample.evaluate(`(async () => {
+    const enter = (n, v) => { n.focus(); n.value = v; n.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); return new Promise((r) => setTimeout(r, 350)); };
+    await enter(document.querySelector(".k-rem-quick-in"), "Zz lab book");
+    const out = { focus: document.activeElement.className, strip: (document.querySelector("[data-ui~='rem.added']") || {}).textContent || "" };
+    const press = (t) => [...document.querySelectorAll("[data-ui~='rem.added'] button")].find((b) => b.textContent === t);
+    out.targets = [...document.querySelectorAll("[data-ui~='rem.added'] button")].every((b) => b.getBoundingClientRect().height >= 44);
+    press("Tomorrow").click();
+    await new Promise((r) => setTimeout(r, 300));
+    const item = KOS.reminders.all().find((x) => x.title === "Zz lab book");
+    out.due = item.due === KOS.srs.addDays(KOS.srs.todayISO(), 1); out.gone = !document.querySelector("[data-ui~='rem.added']");
+    document.querySelector("[data-ui~='rem.row'][data-id='" + item.id + "'] [data-ui~='rem.open']").click();
+    await new Promise((r) => setTimeout(r, 500));
+    const sub = () => [...document.querySelectorAll(".k-rem-sub-in")].filter((x) => x.offsetParent).pop();
+    await enter(sub(), "First");
+    out.subFocus = document.activeElement === sub();
+    const b = [...document.querySelectorAll(".k-rem-box")].filter((x) => x.offsetParent).pop(), r = b.getBoundingClientRect(), m = b.firstElementChild.getBoundingClientRect();
+    out.box = [Math.round(r.width), Math.round(r.height), Math.round(m.width), Math.round(m.height)];
+    KOS.ui.closeDialogs(); KOS.reminders.remove(item.id);
+    return out;
+  })()`);
+  assert(/k-rem-quick-in/.test(quick.focus) && quick.subFocus, `339: the cursor left the box after Enter: ${JSON.stringify(quick)}`);
+  assert(/Zz lab book/.test(quick.strip) && quick.targets && quick.due && quick.gone, `354: a new undated reminder offers no date: ${JSON.stringify(quick)}`);
+  assert(quick.box[0] >= 44 && quick.box[1] >= 44 && quick.box[2] === quick.box[3] && quick.box[2] < 30, `352: the sub-task box is not square in a 44px target: ${quick.box}`);
   await show(chEmpty, "reminders", undefined, "[data-ui~='rem.layout']");
   const empRemOv = await chEmpty.evaluate(`(() => { ${OVERFLOW_HELPER} return checkOverflow([".k-rem", ".k-rem-main"]); })()`);
   assert(empRemOv.length === 0, `Empty Reminders overflow at 375×812: ${JSON.stringify(empRemOv)}`);

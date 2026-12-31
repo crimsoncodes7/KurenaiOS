@@ -1,4 +1,4 @@
-/* Kurenai OS — modules/pacecard.js · Home's Week's plan card (invariants 82b, 84). */
+/* Kurenai OS — modules/pacecard.js · Home's Week's plan card (invariants 82b, 84) and the rows of its Today and Upcoming cards (53). */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -8,6 +8,90 @@
     { id: "it", name: "IT · Data Analytics", short: "IT" }
   ];
   var HUE = { compsci: "var(--cs)", maths: "var(--maths)", it: "var(--it)" };
+  function hmMins(t) { var p = String(t || "").split(":"); return +p[0] * 60 + +p[1]; }
+  /* Home's Today and Upcoming, read once (a pure read, invariant 53):
+     items = Today's rows; mustUp = the homework that leads Upcoming;
+     counts = the other countdowns, and pick(n) the n of them to show */
+  KOS.homeDay = function (today, fresh) {
+    var H = KOS.hub._, SUBJ_HUE = H.SUBJ_HUE, SUBJ_SHORT = H.SUBJ_SHORT, todayItems = [];
+    var AS = KOS.assignments, P = fresh ? null : KOS.pacing;
+    /* #736: homework that is overdue or due within two days always shows,
+       once: due today in Today, the rest in Upcoming's first rows */
+    var must = AS && KOS.todo.homework ? KOS.todo.homework().filter(AS.isOpen) : [];
+    var mustToday = must.filter(function (a) { return a.due === today && !AS.isOverdue(a); });
+    var mustUp = must.filter(function (a) { return mustToday.indexOf(a) === -1; });
+    function dueRow(a) {
+      return { title: a.title, sub: KOS.relDue(a.due, { time: a.dueTime, late: AS.isOverdue(a) }) + (a.subject ? " · " + (SUBJ_SHORT[a.subject] || a.subject) : ""),
+        hue: SUBJ_HUE[a.subject] || "var(--muted)", when: AS.isOverdue(a) ? "Overdue" : a.due === today ? a.dueTime || "Today" : AS.daysLeft(a) === 1 ? "Tomorrow" : new Date(a.due + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" }), now: true,
+        ui: "asg.urgent", go: function () { KOS.todo.openAsg(a.id); } };
+    }
+    /* #754: the exam plan's session for today leads the card */
+    (P && P.sessionsOn ? P.sessionsOn(today) : []).forEach(function (x) {
+      todayItems.push({ title: x.entry.title, sub: "Exam session · " + P.sessionLine(x), hue: SUBJ_HUE[x.entry.subject] || "var(--muted)",
+        when: x.entry.done ? "Done" : x.date ? "Today" : "This week", done: x.entry.done, now: !x.entry.done, ui: "home.exam-session",
+        go: function () { if (x.exam) KOS.show("exams", x.exam.id); else P && KOS.show("pacing", { wb: x.entry.wb }); } });
+    });
+    mustToday.forEach(function (a) { todayItems.push(dueRow(a)); });
+    /* a timed event leaves the card once it is over: its end time, else its
+       start plus its length, else its start (all-day events stay the day) */
+    var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    (KOS.calendar.eventsOn ? KOS.calendar.eventsOn(today) : []).filter(function (e) {
+      if (!e.time) return true;
+      var end = e.endTime ? hmMins(e.endTime) : hmMins(e.time) + (e.durationMins || 0);
+      if (e.endTime && end < hmMins(e.time)) return true;   /* runs past midnight */
+      return end > nowMin;
+    }).forEach(function (e) {
+      todayItems.push({ title: e.title, sub: (e.type ? e.type.charAt(0).toUpperCase() + e.type.slice(1) : "") + (e.subject ? " · " + SUBJ_SHORT[e.subject] : "") + (e.ref ? " · " + e.ref : ""),
+        hue: SUBJ_HUE[e.subject] || "var(--muted)", when: e.time ? (e.time >= "18:00" ? "Tonight" : e.time) : "Today",
+        now: e.type === "exam" || e.type === "deadline", go: function () { KOS.todo.openEvent(e, today); } });
+    });
+    /* the class lessons on today's timetable, one row each — the plan's
+       lessons dated by the class timetable (KOS.pacing.lessonPlan). Only
+       the Today card lists single lessons; Upcoming keeps the milestones. */
+    /* one row per class row: its title leads (the scheme of work's lesson
+       text is the detail beneath), and a ticked day reads "Done", never
+       "Sat", which read as Saturday (review) */
+    var byRow = [];
+    (P && P.lessonsOn ? P.lessonsOn(today) : []).forEach(function (x) {
+      var g = byRow.filter(function (r) { return r.entry === x.entry; })[0];
+      if (!g) byRow.push(g = { entry: x.entry, lessons: [], done: true, flag: false });
+      if (!x.lesson.whole && x.lesson.text !== x.entry.title) g.lessons.push(x.lesson.text);
+      if (!x.sat) g.done = false;
+      if (x.lesson.tone !== "lesson") g.flag = true;
+    });
+    byRow.forEach(function (g) {
+      var e = g.entry;
+      todayItems.push({ title: e.title, sub: ["In class", SUBJ_SHORT[e.subject]].concat(g.lessons.length ? [g.lessons.join("; ")] : []).join(" · "),
+        hue: SUBJ_HUE[e.subject] || "var(--muted)", when: g.done ? "Done" : "In class", now: !g.done && g.flag,
+        done: g.done, ui: "home.lesson", go: function () { KOS.show("pacing", { wb: e.wb }); } });
+    });
+    /* what is today's stands under Today only; a class week with no day of
+       its own ("Mock exam week") joins it there */
+    var counts = (KOS.calendar.countdowns ? KOS.calendar.countdowns() : []).filter(function (c) {
+      if (c.kind === "pacing" && fresh) return false;
+      if (c.kind === "assignment" && must.indexOf(c.assignment) !== -1) return false;
+      if (c.days > 0) return true;
+      if (c.kind === "pacing" && !byRow.some(function (g) { return g.entry === c.entry; })) {
+        todayItems.push({ title: c.title, sub: c.meta.split(" · ").slice(0, -1).join(" · "), hue: SUBJ_HUE[c.entry.subject] || "var(--muted)", when: "This week",
+          ui: "home.lesson", go: function () { KOS.show("pacing", { wb: c.entry.wb }); } });
+      }
+      return false;
+    });
+    function isExam(c) { return c.kind === "exam" || (c.ev && c.ev.type === "exam"); }
+    /* the nearest exam and the next real exam each keep a line, then
+       whatever is soonest */
+    function pick(slots) {
+      var keep = [];
+      [counts.filter(isExam)[0], counts.filter(function (c) {
+        var x = c.ev && c.ev.assessmentId && KOS.exams ? KOS.exams.get(c.ev.assessmentId) : null;
+        return !!x && x.tier === "real_exam";
+      })[0]].forEach(function (c) { if (c && keep.indexOf(c) === -1) keep.push(c); });
+      keep = keep.slice(0, Math.max(slots, 1));
+      counts.forEach(function (c) { if (keep.length < slots && keep.indexOf(c) === -1) keep.push(c); });
+      return counts.filter(function (c) { return keep.indexOf(c) !== -1; });
+    }
+    return { items: todayItems, mustUp: mustUp, counts: counts, dueRow: dueRow, isExam: isExam, pick: pick };
+  };
   /* the nearest exam, mock or test whose scope names topics */
   function nearestExam(today) {
     var E = KOS.exams, out = null;

@@ -338,7 +338,7 @@
     isChecked: isChecked,
     /* the time today that was FOR an exam or deadline (Home's Focus card
        reads the same figure) */
-    minsFor: minsFor, examSat: examSat, homework: homework,
+    minsFor: minsFor, examSat: examSat, homework: homework, openAsg: openAsg, openEvent: openEvent,
     goalMinsFor: goalMinsFor,
     pruneAuto: pruneAuto,
     addManual: addManual,

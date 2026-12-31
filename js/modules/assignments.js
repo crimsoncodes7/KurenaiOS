@@ -188,7 +188,7 @@
             (next ? " · Next: " + next.text : "")])
         ]),
         el("div", { class: "k-asg-prog" }, [progressBar(a), el("span", { class: "k-mono k-muted", text: a.progress + "%" })]),
-        el("span", { class: "k-asg-due", "data-state": d.late ? "late" : d.soon ? "soon" : null, text: done ? A().STATUSES.find(function (x) { return x.v === a.status; }).label : d.text }),
+        el("span", { class: "k-asg-due", "data-state": done ? null : d.late ? "late" : d.soon ? "soon" : null, text: done ? A().STATUSES.find(function (x) { return x.v === a.status; }).label : d.text }),
         statusChip(a),
         el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-asg-open", "aria-label": "Open", title: "Open " + a.title, text: "›",
           onclick: function () { select(a.id); } })
@@ -372,17 +372,18 @@
         ready ? el("p", { class: "k-asg-ready", "data-ui": "asg.ready", text: "Everything is ticked. Ready to hand in?" }) : null,
         ready ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇪ Hand in", onclick: function () { handIn(rid(), moved); } }) : null,
         focusBtn,
+        next ? el("p", { class: "k-asg-ready", text: "Next deadline: " + dueLine(next).text.replace(/^due /, "") }) : null,
         next ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "asg.next", title: "Next: " + next.title, onclick: function () {
           if (o.onPick) { o.onPick(next.id); return; }
           held = next; id = next.id; repaint(); host.scrollTop = 0;
-        } }, [el("span", { class: "k-ellipsis", text: "Next: " + next.title + " · " + dueLine(next).text })]) : null,
+        } }, [el("span", { class: "k-ellipsis", text: "Next: " + next.title })]) : null,
         fin ? null : KOS.askOutBtn("assignment", rid, "", { onDone: function (changed) { if (changed) { repaint(); if (o.onChange) o.onChange(); } } }),
         actions
       ].filter(Boolean)));
     }
     function handedText(a) {
       var at = a.submittedAt || a.completedAt;
-      return at ? new Date(at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "Done";
+      return at ? new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Done";
     }
     function stat(k, v) {
       return el("div", { class: "k-asg-stat" }, [el("span", { text: k }), el("b", { text: v })]);
