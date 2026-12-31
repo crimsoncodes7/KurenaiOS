@@ -1341,6 +1341,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-dayfact { display: flex; flex-direction: column; gap: var(--sp-4); min-inline-size: 0; }
 .k-xs-dayfact b { font-size: var(--fs-18); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .k-xs-daywhen b { font-size: var(--fs-28); line-height: 1.1; }
+.k-xs-herofacts { display: flex; flex-wrap: wrap; gap: var(--sp-20) var(--sp-40); padding-block: var(--sp-16); }
 
 @media (max-width: 1080px) {
 .k-xs-daylead { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1487,6 +1488,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-plcrow, .k-xs-plc:not([data-multi]) .k-xs-plcrow { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-8); }
 .k-xs-plc { padding-inline: var(--sp-4); }
 .k-xs-step > .k-xs-stepmins { display: none; }
+/* two buttons beside a title leave it no room: they take a line of their own */
+.k-xs-step > .k-xs-stepacts { grid-column: 2 / -1; }
 .k-xs-steps.k-card { padding: 0; background: none; }
 .k-xs-minis, .k-xs-filters > :not(:first-child) { display: none; }
 }

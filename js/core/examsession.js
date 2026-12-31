@@ -415,6 +415,7 @@
     function link(step, its) {
       if (!its.length) return step;
       step.rows = its.filter(function (it) { return !it.done; }).map(function (it) { return it.row; });
+      if (its[0].mins) step.mins = its.reduce(function (m, it) { return m + it.mins; }, 0);     /* the plan's own length */
       step.seen = step.done;                  /* done by what you did, not by the tick */
       if (!step.rows.length) step.done = true;
       return step;

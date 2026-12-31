@@ -73,7 +73,8 @@ Read this file before editing or testing anything in its domain.
     A form opened from an exam that has been SAT (`KOS.exams.isSat`: its day
     has passed, or its time has run out today) is that exam's result: its
     date, its marks out of, its name. An exam sat and unmarked is
-    `KOS.exams.awaiting()`. An imported timetable matches a stored REAL
+    `KOS.exams.awaiting()`; marks already logged for it as practice
+    (`loggedFor`) are offered as the result before a blank form. An imported timetable matches a stored REAL
     exam only; a school mock of the same paper keeps its own date.
 125. EVIDENCE DATA IS GENERATED from the user's own index
     (`tools/gen_exam_index.py` + the hand-checked `tools/exam-index/map.csv`
@@ -293,6 +294,9 @@ Read this file before editing or testing anything in its domain.
     what changed and offers Update. It writes NOTHING until
     Send, which writes this exam's personal Pacing rows tagged
     `exam:<id>` and replaces only its own unticked ones (invariant 126).
+    A topic is placed once a day at most; on a day the sent plan keeps for
+    a paper, the cheat sheet or the night before, Today adds no topic of its
+    own, and sessions missed this week are counted on Plan.
     THE SCOPE is ticked on its tree (`exams.scope-units`): a unit, a section
     or one topic, in, part or out; `include` and `exclude` are stored as
     before (invariant 121). Scope from a list (`matchList`) matches each pasted line by its words;

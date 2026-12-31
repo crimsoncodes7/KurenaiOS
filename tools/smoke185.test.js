@@ -468,6 +468,8 @@ step("Q · after the exam and on the day (11, 12, 14, 25, 26, 27)", async () => 
   K.exams.remove(am.id);
   /* 12: the day itself opens on the day, with the Exam Room as the one way in */
   const now = K.exams.add({ tier: "topic_test", subject: "compsci", title: "Today's test", date: day(0), location: "Hall", scope: { include: ["compsci:4.5"] } }, { quiet: true });
+  K.show("exams"); await app.settle();
+  if (/Today's test/.test(text("[data-ui~='exams.next']"))) assert(/Hall/.test(text("[data-ui~='exams.hero-day']")) && !q("[data-ui~='exams.session-start']"), "All exams leads with the day too, not a chapter");
   K.show("exams", now.id); await app.settle();
   assert(q("[data-ui~='exams.day-lead']") && q("[data-ui~='exams.day-lead'] [data-ui~='exams.room-btn']"), "room, seat and the Exam Room lead");
   /* 14: Plan and On the day are on the phone's list, the day first */

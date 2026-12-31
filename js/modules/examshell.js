@@ -130,7 +130,7 @@
       btn("＋ Log a result", "", function () { KOS.trackerLog({}, function () { KOS.rerender(); }); }, { "data-ui": "exams.log" }),
       btn("＋ New assessment", "primary", function () { KOS.examEditor(null, {}, function (a) { KOS.show("exams", { id: a.id, tab: "topics" }); }); }, { "data-ui": "exams.add" })];
     main.appendChild(KOS.ui.pageHeader({ kicker: "試 · Exams & Papers", title: "All exams", className: "k-ex-head", actions: acts }));
-    var up = E().upcoming().filter(function (a) { return !a.archived; });
+    var up = E().upcoming().filter(function (a) { return !a.archived && (a.tier === "deadline" || !E().isSat(a)); });
     var tabs = KOS.ui.tabs(TABS.map(function (t) {
       return { label: t[1], active: t[0] === tab, count: t[0] === "exams" ? up.length : null,
         /* Practice opens on your attempts; its Paper files are one tab in */
@@ -183,7 +183,14 @@
         el("div", { class: "k-xs-herodays" }, [el("b", { class: "k-mono", text: days === 0 ? "Today" : String(days) }), days ? U().muted(days === 1 ? "day left" : "days left") : null].filter(Boolean)),
         el("div", { class: "k-ex-inline" }, [stateChip(a), pg ? el("span", { class: "k-xs-prog" }, [el("span", {}, [el("b", { class: "k-mono", text: pg.n + " of " + pg.of }), " " + pg.unit]), bar(pg.n / pg.of)]) : null].filter(Boolean))
       ]),
-      el("div", { class: "k-xs-heror" }, [
+      /* the day itself, and the evening before: where and when, not a chapter (12) */
+      dayNear(a) ? el("div", { class: "k-xs-heror", "data-ui": "exams.hero-day" }, [
+        el("div", { class: "k-xs-herohead" }, [el("b", { text: "On the day" })]),
+        el("div", { class: "k-xs-herofacts" }, dayFacts(a)),
+        el("div", { class: "k-ex-inline" }, [
+          btn("Open the Exam Room", "primary", function () { KOS.show("exams", { id: a.id, tab: "room" }); }, { "data-ui": "exams.room-btn" }),
+          btn("Open the exam", "quiet", function () { KOS.show("exams", a.id); }, { "data-ui": "exams.open" })])
+      ]) : el("div", { class: "k-xs-heror" }, [
         el("div", { class: "k-xs-herohead" }, [el("b", { text: "Today's session" }),
           U().muted(td.steps.length ? td.steps.length + (td.steps.length === 1 ? " step" : " steps") + " · about " + hm(td.mins) : "nothing left"), el("span", { class: "k-ex-grow" }),
           td.paperDay ? U().muted("Paper day") : null].filter(Boolean)),
@@ -747,7 +754,7 @@
   function planState(a, sch) {
     var c = sch.changed, s = sch.sent, text, tone = null, glyph = "→";
     if (!sch.sessions && !s) return null;
-    if (!s) text = [el("b", { text: "Not in Pacing yet" }), " · " + sch.sessions + (sch.sessions === 1 ? " session, " : " sessions, ") + hm(sch.mins) + " · papers first, then the weakest topics"];
+    if (!s) text = [el("b", { text: "Not in Pacing yet" }), " · " + sch.sessions + (sch.sessions === 1 ? " session, " : " sessions, ") + hm(sch.mins) + (sch.paperDays ? " · papers first, then the weakest topics" : " · weakest topics first")];
     else if (c) {
       tone = "warn"; glyph = "!";
       text = c.why === "date" ? [el("b", { text: "Your Pacing rows are from the old date" }), ": " + c.rows + " to move."]
@@ -946,6 +953,12 @@
     var h = Math.floor(m / 60), r = m % 60;
     return m <= 0 ? "Now" : "in " + [h ? h + " h" : null, r ? r + " min" : null].filter(Boolean).join(" ");
   }
+  function dayFacts(a) {
+    return [
+      el("div", { class: "k-xs-dayfact k-xs-daywhen" }, [el("span", { class: "k-xs-celllabel", text: "Starts" }), el("b", { class: "k-mono", text: startsIn(a) }), U().muted([U().pretty(a.date), a.time || "time not set"].join(" · "))]),
+      el("div", { class: "k-xs-dayfact" }, [el("span", { class: "k-xs-celllabel", text: "Room" }), el("b", { text: a.location || "Not set" })]),
+      el("div", { class: "k-xs-dayfact" }, [el("span", { class: "k-xs-celllabel", text: "Seat" }), el("b", { text: a.seat || "Not set" })])];
+  }
   function daySec(content, a) {
     var list = E().checklist(a);
     var night = list.filter(function (c) { return c.group === "night"; }), day = list.filter(function (c) { return c.group === "day"; });
@@ -956,11 +969,8 @@
       near ? [] : [edit, room]);
     /* the day itself and the evening before lead with what you need in your
        hand: how long, where, and the Exam Room (12) */
-    if (near) content.appendChild(el("section", { class: "k-card k-xs-daylead", "data-ui": "exams.day-lead" }, [
-      el("div", { class: "k-xs-dayfact k-xs-daywhen" }, [el("span", { class: "k-xs-celllabel", text: "Starts" }), el("b", { class: "k-mono", text: startsIn(a) }), U().muted([U().pretty(a.date), a.time || "time not set"].join(" · "))]),
-      el("div", { class: "k-xs-dayfact" }, [el("span", { class: "k-xs-celllabel", text: "Room" }), el("b", { text: a.location || "Not set" })]),
-      el("div", { class: "k-xs-dayfact" }, [el("span", { class: "k-xs-celllabel", text: "Seat" }), el("b", { text: a.seat || "Not set" })]),
-      el("div", { class: "k-ex-actions" }, [room, edit])]));
+    if (near) content.appendChild(el("section", { class: "k-card k-xs-daylead", "data-ui": "exams.day-lead" }, dayFacts(a).concat(
+      el("div", { class: "k-ex-actions" }, [room, edit]))));
     function box(title, items, sub) {
       return el("section", { class: "k-card k-xs-check", "data-ui": "exams.check" }, [el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: title }),
         U().muted(items.filter(function (c) { return c.done; }).length + " of " + items.length + (sub ? " · " + sub : ""))])].concat(items.map(function (c) {
