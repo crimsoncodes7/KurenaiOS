@@ -30,6 +30,7 @@
        tick: 900,                 ms per frame at 1× (a sort runs faster)
        onReset: fn,               what ↺ Reset does
        zoom: false,               no zoom control (a bits stage)
+       zoom: "phone",             a zoom control on a phone only
        hint: "Tap a bit…",        a fixed note in the stage's top right
        label: "…",                the stage's accessible name
        readout: ["now", "values", "legend"]   section order
@@ -128,19 +129,24 @@
     var world = svg("g", { class: "k-sv-world" }, [inner]);
     var root = svg("svg", { class: "k-sv", viewBox: "0 0 " + VW + " " + VH, preserveAspectRatio: "xMidYMid meet",
       role: o.interactive ? "group" : "img", "aria-label": o.label || "Simulation stage", "data-ui": "lab.svg" }, [defs, world]);
-    var stage = el("div", { class: "k-lab-stage", "data-ui": "lab.stage" }, [root]);
-    var v = { mode: "auto", zoom: 1, s: 1, px: 0, py: 0, ext: { w: VW, h: VH }, canPan: false };
+    var stage = el("div", { class: "k-lab-stage", "data-ui": "lab.stage", "data-zoom": o.zoom === "phone" ? "phone" : null }, [root]);
+    var v = { mode: "auto", zoom: 1, s: 1, px: 0, py: 0, ext: { w: VW, h: VH }, canPan: false, nz: 1, nx: 0, ny: 0 };
     var pct = null, note = null, mini = null, miniView = null;
     if (o.zoom !== false) {
       pct = el("span", { class: "k-lab-zoom-v k-mono", "data-ui": "lab.zoom-value", text: "100%" });
       stage.appendChild(el("div", { class: "k-lab-zoom", "data-ui": "lab.zoom", role: "group", "aria-label": "Zoom" }, [
         el("button", { type: "button", class: "k-lab-zoom-b", "aria-label": "Zoom out", text: "−",
-          onclick: function () { v.mode = "manual"; v.zoom = Math.max(0.3, Math.round((v.s - 0.1) * 10) / 10); place(); } }),
+          onclick: function () { if (lab.narrow()) { closeIn(-0.5); return; } v.mode = "manual"; v.zoom = Math.max(0.3, Math.round((v.s - 0.1) * 10) / 10); place(); } }),
         pct,
         el("button", { type: "button", class: "k-lab-zoom-b", "aria-label": "Zoom in", text: "+",
-          onclick: function () { v.mode = "manual"; v.zoom = Math.min(2, Math.round((v.s + 0.1) * 10) / 10); place(); } }),
+          onclick: function () { if (lab.narrow()) { closeIn(0.5); return; } v.mode = "manual"; v.zoom = Math.min(2, Math.round((v.s + 0.1) * 10) / 10); place(); } }),
         el("button", { type: "button", class: "k-lab-zoom-b k-lab-zoom-fit", "data-ui": "lab.zoom-fit", text: "Fit",
-          onclick: function () { v.mode = "fit"; v.px = v.py = 0; place(); } })
+          onclick: function () {
+            v.nz = 1; v.px = v.py = v.nx = v.ny = 0;
+            /* a phone's whole drawing is the cropped one, unless it is too big for the stage */
+            if (lab.narrow()) { v.mode = "auto"; place(); if (!v.canPan) return; }
+            v.mode = "fit"; place();
+          } })
       ]));
       note = el("span", { class: "k-lab-stage-note k-mono", "data-ui": "lab.stage-note" });
       stage.appendChild(note);
@@ -293,10 +299,12 @@
        Called inside a draw: var P = lab.plot(x0, x1, y0, y1, {square}). */
     function labelSize(base) {
       base = base || 14;
+      v.hasPlot = true;   /* sized to the stage: a new width redraws */
       if (!lab.narrow()) return base;
       var s = stage.clientWidth / VW;
       return s > 0 ? Math.min(32, Math.max(base, Math.ceil(12 / s))) : base;
     }
+    lab.size = labelSize;   /* a sim's own labels, never under 12px on a phone */
     var clipSeq = 0;
     lab.plot = function (x0, x1, y0, y1, op) {
       op = op || {};
@@ -444,10 +452,10 @@
       var ox = cw <= VW ? (VW - cw) / 2 : -v.px, oy = ch <= VH ? (VH - ch) / 2 : -v.py;
       v.s = sc; v.canPan = maxX > 0.5 || maxY > 0.5;
       world.setAttribute("transform", "translate(" + num(ox) + " " + num(oy) + ") scale(" + num(sc) + ")");
-      KOS.ui.state(stage, "pannable", v.canPan);
       crop(ox, oy, sc);
-      root.setAttribute("tabindex", v.canPan ? "0" : "-1");
-      if (pct) pct.textContent = Math.round(sc * 100) + "%";
+      KOS.ui.state(stage, "pannable", v.canPan || v.nz > 1);
+      root.setAttribute("tabindex", v.canPan || v.nz > 1 ? "0" : "-1");
+      if (pct) pct.textContent = Math.round((lab.narrow() ? v.nz : sc) * 100) + "%";
       if (note) {
         var p = Math.round(sc * 100), lead = v.count != null ? v.count + " " + (v.noun || "item") + (v.count === 1 || /s$/.test(v.noun || "") ? "" : "s") : "";
         var state = v.canPan ? p + "%, drag to pan" : p === 100 ? "fits at 100%" : "fits at " + p + "%";
@@ -486,10 +494,36 @@
           if (w < VW / CROP_GAIN) c = [x0 - side, y0 - top, w, h];
         }
       }
-      root.setAttribute("viewBox", c ? c.map(num).join(" ") : "0 0 " + VW + " " + VH);
+      /* a phone's zoom (issue 676) closes in on part of that frame; the
+         frame itself, and so the stage's height, never changes */
+      if (!cw || cw / VW >= NARROW) v.nz = 1;
+      var f = c || [0, 0, VW, VH];
+      v.box = f;
+      if (v.nz > 1) {
+        var zw = f[2] / v.nz, zh = f[3] / v.nz;
+        v.nx = Math.min(Math.max(0, v.nx), f[2] - zw); v.ny = Math.min(Math.max(0, v.ny), f[3] - zh);
+        f = [f[0] + v.nx, f[1] + v.ny, zw, zh];
+      }
+      root.setAttribute("viewBox", f.map(num).join(" "));
       if (c) stage.style.setProperty("--lab-ar", num(c[2]) + " / " + num(c[3]));
       else stage.style.removeProperty("--lab-ar");
       KOS.ui.state(stage, "cropped", !!c);
+    }
+    /* the phone's zoom, a half step at a time about the middle of the view */
+    function closeIn(by) {
+      var b = v.box || [0, 0, VW, VH], was = v.nz, now = Math.min(4, Math.max(1, was + by));
+      v.nx += b[2] / was / 2 - b[2] / now / 2; v.ny += b[3] / was / 2 - b[3] / now / 2;
+      v.nz = now; place();
+    }
+    /* move the view: within a phone's zoomed frame first, then the drawing */
+    function panBy(dx, dy) {
+      if (v.nz > 1) {
+        var b = v.box, x = v.nx + dx, y = v.ny + dy;
+        v.nx = Math.min(Math.max(0, x), b[2] - b[2] / v.nz); v.ny = Math.min(Math.max(0, y), b[3] - b[3] / v.nz);
+        dx = x - v.nx; dy = y - v.ny;
+      }
+      if (v.canPan) { v.px += dx; v.py += dy; }
+      place();
     }
     /* is the stage a phone's? A sim may lay itself out for it (floating
        point stacks its exponent under the mantissa); crossing the line
@@ -505,11 +539,11 @@
     }
     /* drag (or arrow keys) to pan, in viewBox units */
     root.addEventListener("pointerdown", function (e) {
-      if (!v.canPan) return;
-      var k = VW / (root.clientWidth || VW), sx = e.clientX, sy = e.clientY, px0 = v.px, py0 = v.py;
+      if (!v.canPan && v.nz === 1) return;
+      var k = (v.nz > 1 ? v.box[2] / v.nz : VW) / (root.clientWidth || VW), sx = e.clientX, sy = e.clientY;
       if (root.setPointerCapture) root.setPointerCapture(e.pointerId);
       KOS.ui.state(stage, "panning", true);
-      function move(ev) { v.px = px0 - (ev.clientX - sx) * k; v.py = py0 - (ev.clientY - sy) * k; place(); }
+      function move(ev) { var x = ev.clientX, y = ev.clientY; panBy((sx - x) * k, (sy - y) * k); sx = x; sy = y; }
       function up() {
         KOS.ui.state(stage, "panning", false);
         root.removeEventListener("pointermove", move); root.removeEventListener("pointerup", up); root.removeEventListener("pointercancel", up);
@@ -519,10 +553,10 @@
       root.addEventListener("pointercancel", up);
     });
     root.addEventListener("keydown", function (e) {
-      if (!v.canPan) return;
+      if (!v.canPan && v.nz === 1) return;
       var dx = { ArrowLeft: -40, ArrowRight: 40 }[e.key] || 0, dy = { ArrowUp: -40, ArrowDown: 40 }[e.key] || 0;
       if (!dx && !dy) return;
-      e.preventDefault(); v.px += dx; v.py += dy; place();
+      e.preventDefault(); panBy(dx / v.nz, dy / v.nz);
     });
     lab.view = v;
 

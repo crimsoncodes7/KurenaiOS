@@ -272,6 +272,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 /* the stage chrome of the overflow rule (20a): zoom at the top right, the
    fit state at the bottom left */
 .k-lab-zoom { position: absolute; inset-block-start: var(--sp-10); inset-inline-end: var(--sp-10); display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); }
+.k-lab-stage[data-zoom="phone"] > .k-lab-zoom { display: none; }
 .k-lab-zoom-b { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); padding: 0 var(--sp-8); border-radius: var(--r-pill); font-size: var(--fs-12); color: var(--text-2); }
 .k-lab-zoom-b:hover { background: var(--s2); color: var(--text); }
 .k-lab-zoom-v { min-inline-size: var(--sp-40); text-align: center; font-size: var(--fs-11-5); color: var(--text); }
@@ -695,9 +696,14 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab-body[data-kind="trace"] .k-lab-cl { scroll-margin-block-end: calc(var(--tabbar-h) + var(--hit-coarse) + var(--sp-32)); scroll-margin-block-start: var(--sp-16); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--tabbar-h) + var(--hit-coarse) + var(--sp-32)); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: calc(var(--tabbar-h) + var(--sp-8)); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
-/* a phone's stage is too small to share with chrome: the zoom control
-   shows only while the drawing pans, and the fit note steps aside */
-.k-lab-stage:not([data-state~="pannable"]) > .k-lab-zoom, .k-lab-stage .k-lab-stage-note, .k-lab-bar-sep { display: none; }
+/* a phone's stage is too small to share with chrome: the drawing keeps the
+   stage's shape and the zoom sits on its own row beneath it (issue 676);
+   the fit note steps aside */
+.k-lab-stage:has(> .k-lab-zoom), .k-lab-stage[data-state~="cropped"]:has(> .k-lab-zoom) { aspect-ratio: auto; }
+.k-lab-stage:has(> .k-lab-zoom) > .k-sv { position: static; block-size: auto; aspect-ratio: var(--lab-ar, 16 / 9); }
+.k-lab-stage > .k-lab-zoom, .k-lab-stage[data-zoom="phone"] > .k-lab-zoom { position: static; display: flex; justify-content: flex-end; border-radius: 0; box-shadow: none; }
+.k-lab-stage > .k-lab-mini { inset-block-end: calc(var(--hit-coarse) + var(--sp-10)); }
+.k-lab-stage .k-lab-stage-note, .k-lab-bar-sep { display: none; }
 /* the hint keeps its place only where the crop left it headroom */
 .k-lab-stage:not([data-state~="cropped"]) > .k-lab-stage-hint { display: none; }
 .k-lab-bar-gap { display: none; }

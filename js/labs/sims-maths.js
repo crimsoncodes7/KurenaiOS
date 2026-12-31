@@ -719,29 +719,32 @@
         var W = Wb * g, Lw = load * g, RD = (W * (cm - c) + Lw * (lx - c)) / (dd - c), RC = W + Lw - RD;
         var tip = RC < -1e-6 ? "Tilts about D" : RD < -1e-6 ? "Tilts about C" : Math.min(RC, RD) < 1 ? "On the point of tilting" : "In equilibrium";
         lab.draw(function (d) {
-          var x0 = 80, x1 = 720, y = 250, sc = (x1 - x0) / Lb;
+          var sz = lab.size(14), x0 = 80, x1 = 720, y = 250, sc = (x1 - x0) / Lb;
           function X(v) { return x0 + v * sc; }
           d.rect(X(0), y - 10, X(Lb) - X(0), 20, { rx: 4, tone: "soft" });
-          d.text(X(0), y + 40, "A", { size: 15, tone: "sub", weight: "bold" }); d.text(X(Lb), y + 40, "B", { size: 15, tone: "sub", weight: "bold" });
+          d.text(X(0), y + 26 + sz, "A", { size: Math.max(15, sz), tone: "sub", weight: "bold" }); d.text(X(Lb), y + 26 + sz, "B", { size: Math.max(15, sz), tone: "sub", weight: "bold" });
           [[c, RC, "C"], [dd, RD, "D"]].forEach(function (q) {
             d.path("M" + X(q[0]) + " " + (y + 10) + " l-14 28 h28 z", { fill: true, tone: q[1] < -1e-6 ? "hot" : "ink" });
-            d.text(X(q[0]), y + 60, q[2], { size: 15, weight: "bold" });
+            d.text(X(q[0]), y + 46 + sz, q[2], { size: Math.max(15, sz), weight: "bold" });
             if (q[1] > 0.05) {
               var k = Math.min(150, 26 + q[1] / 8);
               d.line(X(q[0]), y - 11, X(q[0]), y - 11 - k, { tone: "ink", arrow: true });
-              var rt = d.text(X(q[0]), y - 22 - k, "R", { size: 14, tone: "ink", weight: "bold" });
-              d.el("tspan", { text: q[2], dy: 3, "font-size": 10 }, rt);
+              var rt = d.text(X(q[0]), y - 22 - k, "R", { size: sz, tone: "ink", weight: "bold" });
+              d.el("tspan", { text: q[2], dy: 3, "font-size": Math.round(sz * 0.72) }, rt);
               d.el("tspan", { text: " " + num(q[1], 1), dy: -3 }, rt);
             }
           });
+          /* on a phone the labels are wide: the load's steps up over the weight's when they would meet */
+          function near(v2, F2) { return sz > 14 && Math.abs(X(lx) - X(v2)) < sz * 7 && F2 > 0; }
+          function clear(F2, gap) { var a = Math.min(150, 26 + F2 / 8), b = Math.min(150, 26 + Lw / 8); return Math.max(0, a + gap - b); }
           /* a weight: an arrow from above, ending on the beam */
-          function down(xv, F, tone, label) {
+          function down(xv, F, tone, label, lift) {
             var k = Math.min(150, 26 + F / 8);
             d.line(X(xv), y - 11 - k, X(xv), y - 12, { tone: tone, arrow: true });
-            d.text(X(xv), y - 20 - k, label, { size: 14, tone: tone, weight: "bold" });
+            d.text(X(xv), y - 20 - k - (lift || 0), label, { size: sz, tone: tone, weight: "bold" });
           }
           down(cm, W, "hot", "W " + num(W, 1));
-          if (load > 0) down(lx, Lw, "front", "load " + num(Lw, 1));
+          if (load > 0) down(lx, Lw, "front", "load " + num(Lw, 1), near(cm, W) ? clear(W, sz * 1.1) : 0);
           return { w: 800, h: 450 };
         });
         function rSub(letter) { return ["R", el("sub", { text: letter })]; }

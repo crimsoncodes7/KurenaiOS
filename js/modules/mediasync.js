@@ -503,7 +503,7 @@
           KOS.mediadb.bulkUpsert(parsed.entries, replaceOpts(mode, parsed.module, "import"), function (err, res) {
             if (err) { xmlStatus.textContent = "Import failed: " + err.message; return; }
             xmlStatus.textContent = "Imported: " + doneWording(res) + ". Skeleton data only — run the enrichment below to fill covers and genres.";
-            KOS.ui.toast("XML import complete.");
+            KOS.ui.toast("Import complete.");
             renderEnrich();
           });
         });
@@ -545,7 +545,7 @@
         file,
         xmlMode.root,
         el("div", { class: "k-sy-actions" }, [
-          el("button", { type: "button", class: "k-btn", "data-ui": "sync.xml-import", text: "⇪ XML import", onclick: function () { file.click(); } }),
+          el("button", { type: "button", class: "k-btn", "data-ui": "sync.xml-import", text: "⇪ Import a file", onclick: function () { file.click(); } }),
           dedupBtn
         ]),
         xmlStatus,

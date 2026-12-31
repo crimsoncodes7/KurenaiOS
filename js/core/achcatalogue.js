@@ -528,7 +528,7 @@
       if (!pots.length) { cb(0); return; }
       KOS.money.potBalances(function (err, bal) { cb(err ? null : pots.filter(function (p) { return (bal[p.id] || 0) >= p.target; }).length); });
     }, { unit: "pots", glyph: "貯" });
-  reg("goals", "wish-granted", "Wish granted", "Wishlist items bought through the planner", ["collection", "money"], [1, 10],
+  reg("goals", "wish-granted", "Wish granted", "Wishlist items bought from your wishlist", ["collection", "money"], [1, 10],
     function () { var w = st().wishlist; return w && Array.isArray(w.items) ? w.items.filter(function (it) { return it.status === "purchased"; }).length : 0; }, { unit: "items", glyph: "願" });
 
   /* ================= Set 13 · The Collection ================= */

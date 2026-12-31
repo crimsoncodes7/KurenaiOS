@@ -21,24 +21,32 @@
      head's index, `cells(i)` gives a symbol and a tone */
   function tape(d, y, at, sym, o) {
     o = o || {};
-    var CW = o.w || 46, G = 6, n = o.n || 15, mid = Math.floor(n / 2), x0 = 400 - (n * (CW + G) - G) / 2;
+    var sz = o.sz || 14, big = sz > 14, room = o.fixed ? Math.floor(740 / (o.n || 15)) - 6 : 72;
+    var CW = big ? Math.min(72, Math.max(o.w || 46, room)) : o.w || 46, G = 6, n = big && !o.fixed ? 9 : o.n || 15, mid = Math.floor(n / 2), x0 = 400 - (n * (CW + G) - G) / 2;
     for (var k = 0; k < n; k++) {
       var i = o.fixed ? k : at - mid + k, s = sym(i);
       if (s == null) continue;
       var x = x0 + k * (CW + G), tone = i === at ? "hot-ring" : s.tone || null;
       d.rect(x, y, CW, CW, { rx: 10, tone: tone });
-      d.text(x + CW / 2, y + CW / 2 + 7, s.v, { size: 18, weight: "bold", tone: s.blank ? "mute" : i === at ? null : s.textTone || null });
+      d.text(x + CW / 2, y + CW / 2 + (big ? sz * 0.36 : 7), s.v, { size: Math.max(18, sz), weight: "bold", tone: s.blank ? "mute" : i === at ? null : s.textTone || null });
     }
     var hx = o.fixed ? x0 + at * (CW + G) + CW / 2 : x0 + mid * (CW + G) + CW / 2;
     if (at >= 0) {
       d.el("path", { d: "M" + (hx - 8) + " " + (y + CW + 16) + " L" + hx + " " + (y + CW + 5) + " L" + (hx + 8) + " " + (y + CW + 16) + " Z", class: "k-sv-tip", "data-tone": "hot" });
-      if (o.label) d.text(hx, y + CW + 36, o.label, { size: 14, weight: "bold", tone: "hot" });
+      if (o.label) d.text(hx, y + CW + 22 + sz, o.label, { size: sz, weight: "bold", tone: "hot" });
     }
   }
   /* a state diagram: nodes on a line (≤ 4) or an ellipse; edges merged
      per pair, self-loops above; `hot` names the edge about to fire */
   function diagram(d, states, edges, o) {
-    var pos = {}, n = states.length, cy = o.cy || 300, R = o.r || 30;
+    var pos = {}, n = states.length, cy = o.cy || 300, sz = o.sz || 14, big = sz > 14, R = o.r || (big ? 38 : 30);
+    /* a phone stacks an edge's labels, one to a line, away from the edge */
+    function labels(x, y, list, dir, op) {
+      if (big && n > 4) return;   /* a crowded machine: the head names the live rule and the table has them all */
+      op.size = sz;
+      if (!big) { d.text(x, y, list.join(" · "), op); return; }
+      list.forEach(function (t, i) { d.text(x, y + dir * i * sz * 1.05 + (dir > 0 ? sz * 0.7 : 0), t, op); });
+    }
     states.forEach(function (s, i) {
       if (n <= 4) pos[s] = { x: 400 + (i - (n - 1) / 2) * Math.min(220, 640 / Math.max(1, n - 1)), y: cy };
       else { var a = Math.PI + (i / n) * 2 * Math.PI; pos[s] = { x: 400 + 290 * Math.cos(a), y: cy + 92 * Math.sin(a) }; }
@@ -46,12 +54,12 @@
     var pairs = {};
     edges.forEach(function (e) { var k = e.from + ">" + e.to; (pairs[k] = pairs[k] || { from: e.from, to: e.to, labels: [], hot: false }).labels.push(e.label); if (e.hot) pairs[k].hot = true; });
     Object.keys(pairs).forEach(function (k) {
-      var e = pairs[k], a = pos[e.from], b = pos[e.to], tone = e.hot ? "hot" : "mute", lab = e.labels.join(" · ");
+      var e = pairs[k], a = pos[e.from], b = pos[e.to], tone = e.hot ? "hot" : "mute";
       if (!a || !b) return;
       if (e.from === e.to) {
         var up = n > 4 && a.y > cy ? 1 : -1;
         d.path("M" + (a.x - 12) + " " + (a.y + up * R * 0.8) + " C" + (a.x - 34) + " " + (a.y + up * (R + 46)) + " " + (a.x + 34) + " " + (a.y + up * (R + 46)) + " " + (a.x + 12) + " " + (a.y + up * R * 0.85), { tone: tone, arrow: true });
-        d.text(a.x, a.y + up * (R + 50) + (up < 0 ? 0 : 12), lab, { size: 14, tone: e.hot ? "hot" : "sub" });
+        labels(a.x, a.y + up * (R + (big ? 44 : 50)) + (up < 0 ? 0 : big ? 0 : 12), e.labels, up, { tone: e.hot ? "hot" : "sub" });
         return;
       }
       var back = pairs[e.to + ">" + e.from], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
@@ -59,16 +67,17 @@
       var sx = a.x + ux * R, sy = a.y + uy * R, ex = b.x - ux * (R + 2), ey = b.y - uy * (R + 2);
       if (bend) { sx = a.x + (mx - a.x) / Math.hypot(mx - a.x, my - a.y) * R; sy = a.y + (my - a.y) / Math.hypot(mx - a.x, my - a.y) * R; ex = b.x + (mx - b.x) / Math.hypot(mx - b.x, my - b.y) * (R + 2); ey = b.y + (my - b.y) / Math.hypot(mx - b.x, my - b.y) * (R + 2); }
       d.path("M" + sx.toFixed(1) + " " + sy.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1), { tone: tone, arrow: true });
-      d.text(mx - uy * 14, my + ux * 14 + 5, lab, { size: 14, tone: e.hot ? "hot" : "sub" });
+      labels(mx - uy * 14, my + ux * 14 + (big ? 0 : 5), e.labels, ux < 0 ? -1 : 1, { tone: e.hot ? "hot" : "sub" });
     });
     states.forEach(function (s) {
       var p = pos[s], cur = s === o.cur, acc = (o.accept || []).indexOf(s) >= 0;
       d.circle(p.x, p.y, R, { tone: cur ? "hot" : acc ? "done-ring" : null });
       if (acc) d.circle(p.x, p.y, R - 6, { tone: cur ? "hot" : "ghost" });
-      d.text(p.x, p.y + 6, s, { size: s.length > 4 ? 14 : 16, weight: "bold", tone: cur ? "on" : null });
+      d.text(p.x, p.y + (big ? sz * 0.34 : 6), s, { size: big ? (s.length > 3 ? sz * 0.8 : sz) : s.length > 4 ? 14 : 16, weight: "bold", tone: cur ? "on" : null });
       if (s === o.start) {
         d.line(p.x - R - 52, p.y, p.x - R - 3, p.y, { tone: "sub", arrow: true });
-        d.text(p.x - R - 54, p.y + 5, "start", { size: 14, tone: "mute", anchor: "end" });
+        if (big) d.text(p.x - R - 28, p.y - 12, "start", { size: sz, tone: "mute" });
+        else d.text(p.x - R - 54, p.y + 5, "start", { size: 14, tone: "mute", anchor: "end" });
       }
     });
   }
@@ -96,7 +105,7 @@
       var tapeIn = txtIn(TM[cur].tape, 90, function () { build(); });
       var editBtn = L.action("✎ Edit rules", function () { editing = !editing; editBtn.setAttribute("aria-pressed", String(editing)); render(shown); });
       editBtn.setAttribute("aria-pressed", "false");
-      var lab = L.create(panel, { zoom: false, transport: true, speed: true, tick: 800, label: "A Turing machine: its tape, head and state diagram", readout: ["now", "tt", "tape", "edit", "legend"],
+      var lab = L.create(panel, { zoom: "phone", transport: true, speed: true, tick: 800, label: "A Turing machine: its tape, head and state diagram", readout: ["now", "tt", "tape", "edit", "legend"],
         controls: [L.choice(Object.keys(TM).map(function (k) { return [k, TM[k].name]; }), cur, function (k) { cur = k; tapeIn.value = TM[k].tape; rules = TM[k].rules.map(function (r) { return r.slice(); }); build(); }, "Program"),
           L.field("Tape", tapeIn), editBtn], onReset: function () { build(); } });
       lab.legend([["fill-hot", "current state"], ["ring-hot", "cell under the head"], ["line-hot", "rule about to fire"], ["ring-done", "halting state"]]);
@@ -128,10 +137,10 @@
         shown = f;
         var p = TM[cur];
         lab.draw(function (d) {
-          tape(d, 26, f.head, function (k) { var v = f.t[k]; return { v: v === undefined ? "□" : v, blank: v === undefined }; }, { label: "head · " + f.state });
           var states = [];
           [p.start].concat(rules.map(function (r) { return r[0]; })).concat(rules.map(function (r) { return r[4]; })).forEach(function (s) { if (states.indexOf(s) < 0) states.push(s); });
-          diagram(d, states, rules.map(function (r) { return { from: r[0], to: r[4], label: r[1] + "→" + r[2] + "," + r[3], hot: r === f.rule }; }), { cur: f.state, start: p.start, accept: p.halt.filter(function (h) { return h !== "NO"; }), cy: states.length > 4 ? 300 : 310 });
+          tape(d, 26, f.head, function (k) { var v = f.t[k]; return { v: v === undefined ? "□" : v, blank: v === undefined }; }, { label: "head · " + f.state + (lab.narrow() && f.rule && states.length > 4 ? " · " + f.rule[1] + "→" + f.rule[2] + "," + f.rule[3] : ""), sz: lab.size(14) });
+          diagram(d, states, rules.map(function (r) { return { from: r[0], to: r[4], label: r[1] + "→" + r[2] + "," + r[3], hot: r === f.rule }; }), { sz: lab.size(14), cur: f.state, start: p.start, accept: p.halt.filter(function (h) { return h !== "NO"; }), cy: states.length > 4 ? 300 : 310 });
           return { w: 800, h: 450, note: "tape scrolls with the head" };
         });
         lab.now(f.say, i != null ? stepMeta("Step", i, n) : null);
@@ -171,7 +180,7 @@
     mount: function (panel) {
       var key = "parity";
       var input = txtIn(FSM[key].input, 100, function () { build(); });
-      var lab = L.create(panel, { zoom: false, transport: true, tick: 900, label: "A finite-state machine and its input", readout: ["now", "result", "tt", "legend"],
+      var lab = L.create(panel, { zoom: "phone", transport: true, tick: 900, label: "A finite-state machine and its input", readout: ["now", "result", "tt", "legend"],
         controls: [L.choice(Object.keys(FSM).map(function (k) { return [k, FSM[k].name]; }), key, function (k) { key = k; input.value = FSM[k].input; build(); }, "Machine"), L.field("Input", input)],
         onReset: function () { build(); } });
       lab.legend([["fill-hot", "current state"], ["ring-done", "accepting state"], ["line-hot", "transition about to fire"], ["fill-mute", "symbols read"]]);
@@ -192,7 +201,7 @@
       function render(f, i, n) {
         var m = FSM[key];
         lab.draw(function (d) {
-          tape(d, 30, f.pos < f.s.length ? f.pos : -1, function (k) { return k < f.s.length ? { v: f.s[k], tone: k < f.pos ? "well" : null, textTone: k < f.pos ? "mute" : null } : null; }, { fixed: true, n: f.s.length, w: Math.min(46, 700 / Math.max(1, f.s.length) - 6) });
+          tape(d, 30, f.pos < f.s.length ? f.pos : -1, function (k) { return k < f.s.length ? { v: f.s[k], tone: k < f.pos ? "well" : null, textTone: k < f.pos ? "mute" : null } : null; }, { fixed: true, sz: lab.size(14), n: f.s.length, w: Math.min(46, 700 / Math.max(1, f.s.length) - 6) });
           diagram(d, m.states, Object.keys(m.d).map(function (k) { var p = k.split(","); return { from: p[0], to: m.d[k], label: p[1], hot: p[0] === f.cur && f.pos < f.s.length && p[1] === f.s[f.pos] }; }), { cur: f.cur, start: m.start, accept: m.accept, cy: 290, r: 36 });
           return { w: 800, h: 450 };
         });

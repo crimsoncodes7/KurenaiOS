@@ -175,7 +175,7 @@
       };
       if (isNew || linkTouched) payload.linkedEntryId = linkedId;
       var saved = isNew ? add(payload) : update(e.id, payload);
-      KOS.ui.toast(isNew ? "Added to the planner." : "Saved.");
+      KOS.ui.toast(isNew ? "Added to your wishlist." : "Saved.");
       close();
       if (onSaved) onSaved();
       if (saved && saved.status === "purchased") handoffPurchased(saved.id, function (err) {
@@ -184,8 +184,8 @@
       });
     }
 
-    KOS.medview.dialogBox(overlay, "plan.dialog", isNew ? "Add to the planner" : "Edit wishlist item",
-      "Logistics only: nothing here touches XP, gold or HP.",
+    KOS.medview.dialogBox(overlay, "plan.dialog", isNew ? "Add to your wishlist" : "Edit wishlist item",
+      null,
       el("div", { class: "k-dialog-body k-pl-form", "data-ui": "ui.form" }, [
         field("Title", title, true),
         field("Cover URL", el("div", { class: "k-pl-image-field" }, [coverU, coverPosition.node]), true),
@@ -206,7 +206,7 @@
       ]),
       el("div", { class: "k-dialog-foot" }, [
         !isNew ? el("button", { type: "button", class: "k-btn k-btn--danger", text: "Delete", onclick: function () {
-          KOS.ui.confirm({ title: "Remove from planner?", body: "“" + e.title + "” will be removed.", danger: true, confirm: "Remove" }, function () {
+          KOS.ui.confirm({ title: "Remove from your wishlist?", body: "“" + e.title + "” will be removed.", danger: true, confirm: "Remove" }, function () {
             remove(e.id); KOS.ui.toast("Removed."); close(); if (onSaved) onSaved();
           });
         } }) : null,

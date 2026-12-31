@@ -530,6 +530,8 @@
     }
     function paint(d) {
       var f = shown, pos = {};
+      /* a phone draws bigger labels, nodes and weight plates (issue 676) */
+      var sz = lab.size(14), k = sz / 14, GR = k > 1 ? 32 : 22, wide = 26 * (k > 1 ? k * 0.85 : 1), tall = 24 * (k > 1 ? k * 0.75 : 1);
       g.nodes.forEach(function (n) { pos[n[0]] = { x: n[1], y: n[2] }; });
       var weighted = alg === "dijkstra";
       g.edges.forEach(function (e) {
@@ -537,20 +539,20 @@
         var tn = f.edges[ek(e[0], e[1])] || "mute";
         d.line(a.x + ux * GR, a.y + uy * GR, b.x - ux * GR, b.y - uy * GR, { tone: tn });
         var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        d.rect(mx - 13, my - 12, 26, 24, { rx: 8, tone: "well" });
-        d.text(mx, my + 5, String(e[2]), { size: 14, tone: tn === "hot" ? "hot" : weighted ? "sub" : "mute" });
+        d.rect(mx - wide / 2, my - tall / 2, wide, tall, { rx: 8, tone: "well" });
+        d.text(mx, my + sz * 0.36, String(e[2]), { size: sz, tone: tn === "hot" ? "hot" : weighted ? "sub" : "mute" });
       });
       g.nodes.forEach(function (n) {
         var p = pos[n[0]], st = f.st[n[0]];
         var c = d.circle(p.x, p.y, GR, { tone: st || null, cls: editing ? "k-sv-drag" : null });
         c.setAttribute("data-node", n[0]);
-        d.text(p.x, p.y + 6, n[0], { size: 16, weight: "bold", tone: st === "hot" || st === "done" ? "on" : null });
+        d.text(p.x, p.y + 6 * k, n[0], { size: Math.max(16, sz), weight: "bold", tone: st === "hot" || st === "done" ? "on" : null });
         if (f.labels === "dist") {
           var dv = f.dist[n[0]];
-          d.text(p.x, p.y + GR + 22, "d = " + dv, { size: 14, tone: st === "hot" ? "hot" : st === "done" ? "done" : st === "front" ? "front" : "mute" });
+          d.text(p.x + (k > 1 ? 20 : 0), p.y + GR + (k > 1 ? 0 : 8) + sz, (k > 1 ? "" : "d = ") + dv, { size: sz, tone: st === "hot" ? "hot" : st === "done" ? "done" : st === "front" ? "front" : "mute" });
         } else {
           var oi = f.order.indexOf(n[0]);
-          if (oi >= 0) d.text(p.x + GR + 4, p.y - GR + 4, String(oi + 1), { size: 14, tone: "done", anchor: "start" });
+          if (oi >= 0) d.text(p.x + GR + 4, p.y - GR + 4, String(oi + 1), { size: sz, tone: "done", anchor: "start" });
         }
       });
       return { w: 800, h: 450, count: g.nodes.length, noun: "node", note: g.edges.length + " edges" + (weighted ? "" : " · " + alg.toUpperCase() + " ignores weights") };
