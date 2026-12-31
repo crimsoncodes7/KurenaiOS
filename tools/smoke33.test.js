@@ -113,13 +113,21 @@ step("submit stamps the record and forces progress to 100", () => {
   if (s.completedAt) throw new Error("submitting is not completing");
 });
 
-step("complete stamps, pays the governor ONCE, and never pays again", () => {
-  const a = A().all()[0];
+step("handing in pays the governor ONCE; complete stamps, and never pays again (issue 333)", () => {
+  reset();
   const before = todoSessions();
+  const a = A().add({ title: "Lab report", subject: "compsci" });
+  if (todoSessions() !== before) throw new Error("adding one paid");
+  A().setStatus(a.id, "submitted");
+  if (todoSessions() - before !== 1) throw new Error("handing in should log exactly one governor session");
   A().setStatus(a.id, "complete");
   const c = A().get(a.id);
   if (c.status !== "complete" || !c.completedAt) throw new Error("complete did not stamp");
-  if (todoSessions() - before !== 1) throw new Error("completion should log exactly one governor session");
+  if (todoSessions() - before !== 1) throw new Error("the later mark paid a second time");
+  /* straight to complete pays once too */
+  const b = A().add({ title: "Straight there" });
+  A().setStatus(b.id, "complete");
+  if (todoSessions() - before !== 2) throw new Error("completion should log exactly one governor session");
   const paid = KOS.sessions.all().filter(s => s.type === "todo").pop();
   if (paid.metrics.source !== "assignment") throw new Error("the log does not identify its source");
 
@@ -141,6 +149,33 @@ step("reopening clears the terminal stamps and stops claiming 100%", () => {
   if (r.completedAt || r.submittedAt) throw new Error("reopening left a terminal stamp behind");
   if (r.progress === 100) throw new Error("a reopened assignment must stop claiming to be finished");
   if (r.progress !== 0) throw new Error("progress should fall back to what the subtasks say: " + r.progress);
+});
+
+step("333 · Hand in: one press finishes, pays, and Undo takes back exactly that", () => {
+  reset();
+  const g = KOS.store.state.governor, was = { xp: g.xp, gold: g.gold };
+  const a = A().add({ title: "Undo me", subject: "it", progress: 40 });
+  const r = A().finish(a.id);
+  if (A().get(a.id).status !== "submitted" || !r.entry) throw new Error("not handed in, or not paid");
+  r.undo(); r.undo();
+  const back = A().get(a.id);
+  if (back.status !== "notStarted" || back.progress !== 40 || back.submittedAt || back.rewarded) throw new Error("not put back: " + JSON.stringify(back));
+  if (g.xp !== was.xp || g.gold !== was.gold) throw new Error("the pay stayed: " + JSON.stringify([was, g.xp, g.gold]));
+  /* the edited record keeps a change made since */
+  const r2 = A().finish(a.id); A().setStatus(a.id, "complete"); r2.undo();
+  if (A().get(a.id).status !== "complete") throw new Error("Undo overwrote a later change");
+});
+
+step("738 · new homework starts with alerts; an old record is never given any", () => {
+  reset();
+  const a = A().add({ title: "New", due: KOS.srs.addDays(T(), 3), dueTime: "08:40" });
+  if (a.alerts.join() !== "0,1440") throw new Error("no default alerts: " + a.alerts);
+  if (A().add({ title: "None, by choice", due: T(), alerts: [] }).alerts.length) throw new Error("a chosen empty list was overridden");
+  KOS.store.state.assignments.items.push({ id: 9001, title: "Old", due: KOS.srs.addDays(T(), 3), alerts: [], status: "notStarted", subtasks: [] });
+  if (A().update(9001, { title: "Old, renamed" }).alerts.length) throw new Error("an old record was given alerts");
+  /* made after its alert's moment: that alert is not news */
+  A().add({ title: "Late start", due: T(), dueTime: "00:00" });
+  if (A().checkAlerts().some(f => f.assignment.title === "Late start")) throw new Error("an alert from before the record existed fired");
 });
 
 step("overdue is judged by the clock, not just the date", () => {

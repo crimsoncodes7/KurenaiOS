@@ -86,8 +86,12 @@ step("G · AA-29: no backdated carry-over notice on a fresh account", async () =
   const seedRow = K.store.state.pacing.entries.filter((e) => e.source === "personal" && !e.done)[0];
   const seedWb = seedRow.wb;
   seedRow.wb = "2026-09-07"; K.store.save();
-  assert(K.pacing.carriedInto(now).some((c) => c.entry.id === seedRow.id), "the seed row carries (the case is real)");
+  assert(K.pacing.indexOfWb("2026-09-07") !== -1 && !seedRow.done, "an unticked row in an ended week (the case is real)");
+  /* #741: nor is it anywhere else — the page, Home and the count agree */
   K.pacing.noteRollover();
+  eq(K.pacing.carriedInto(now).map((c) => c.entry.id), [], "it carries nowhere");
+  eq(K.pacing.weekStatus(now).carried, 0, "and the week is not behind");
+  eq(K.pacing.dueThisWeek().carried.length, 0, "nor is Home");
   eq(carryN().length, 0, "the shipped plan's earlier weeks are not this account's backlog");
   /* a row the user planned themselves in an earlier week is real backlog,
      and its notice is stamped no earlier than the record began (Thu, not Mon 08:00) */

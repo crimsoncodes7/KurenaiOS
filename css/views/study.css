@@ -303,7 +303,7 @@ button.k-subj-next:hover { background: var(--s2); }
 @media (hover: none) {
 /* a row's own controls that a mouse finds on hover: on an iPad, wider
    than the phone tier that already shows them, they are always there */
-.k-res-del, .k-asg-x, .k-asg-open { opacity: 1; }
+.k-res-del { opacity: 1; }
 .k-n-kv[data-state~="copy"] > .k-n-copy, .k-n-tablewrap[data-state~="copy"] > .k-n-copy, .k-callout[data-state~="copy"] > .k-n-copy, .k-n-steps[data-state~="copy"] > .k-n-copy, .k-n-worked[data-state~="copy"] .k-n-worked-head > .k-n-copy { opacity: 1; }
 .k-n-kv > .k-n-copy, .k-n-tablewrap > .k-n-copy, .k-callout > .k-n-copy, .k-n-steps > .k-n-copy { pointer-events: none; }
 .k-n-worked-head > .k-n-copy { display: none; pointer-events: none; }
@@ -940,6 +940,9 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-asg-open { opacity: 0; }
 .k-asg-row:hover .k-asg-open, .k-asg-open:focus-visible { opacity: 1; }
 .k-asg-panel { position: sticky; inset-block-start: 0; align-self: start; max-block-size: calc(100dvh - var(--topbar-h) - var(--sp-24)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-16); padding: var(--sp-20) var(--sp-22); border-inline-start: var(--hairline) solid var(--line); }
+/* the detail scrolls; its parts never shrink (issue 326: the stats block, which
+   clips its corners, was squeezed to nothing by a long brief) */
+.k-asg-panel > *, .k-asg-dialog > * { flex: 0 0 auto; }
 .k-asg-dhead { display: flex; align-items: center; gap: var(--sp-8); }
 .k-asg-dhead .k-kanji { font: var(--weight-semibold) var(--fs-16) var(--font-kanji); color: var(--crimson); }
 .k-asg-dtitle { font-size: var(--fs-20); letter-spacing: var(--track-figure); line-height: 1.2; }
@@ -959,10 +962,17 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-asg-subtask-t { flex: 1 1 0; min-inline-size: 0; }
 .k-asg-x { color: var(--muted); font-size: var(--fs-11); opacity: 0; }
 .k-asg-subtask:hover .k-asg-x, .k-asg-x:focus-visible, .k-chip .k-asg-x { opacity: 1; }
+/* no hover on touch (issue 327): the delete control is always there, 44px */
+@media (hover: none) {
+.k-asg-x, .k-asg-open { opacity: 1; }
+.k-asg-subtask > .k-asg-x { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
+}
 .k-asg-subin { min-block-size: 0; padding: var(--sp-7) 0; border-block-start: var(--hairline) solid var(--line); border-radius: 0; background: none; font-size: var(--fs-13); }
 .k-asg-att { display: flex; flex-direction: column; align-items: flex-start; }
 .k-asg-foot { display: flex; flex-direction: column; gap: var(--sp-8); padding-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--line); }
 .k-asg-foot > .k-btn--primary { inline-size: 100%; }
+.k-asg-ready { margin: 0; font-size: var(--fs-13); color: var(--text-2); }
+.k-asg-foot > .k-btn { justify-content: center; min-inline-size: 0; }
 .k-asg-actions { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
 .k-asg-dialog { display: flex; flex-direction: column; gap: var(--sp-16); padding: var(--sp-20) var(--sp-22); inline-size: min(var(--asg-panel-w) * 1.4, 100%); max-block-size: 90dvh; overflow-y: auto; }
 .k-asg-form { inline-size: min(var(--dialog-w-lg), 100%); }
