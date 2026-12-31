@@ -162,6 +162,10 @@
   /* a step opens where the work is done */
   function go(a, s) {
     var g = s.go || {};
+    if (s.kind === "redo" && KOS.examRedo) {
+      var due = KOS.examRedo.due(a);
+      if (due.length) return KOS.examRedo.open(due, function () { KOS.rerender(); });
+    }
     if (g.review) return KOS.show("review", { tab: "due", run: g.review });
     if (g.section) return KOS.show("exams", { id: a.id, tab: g.section, sub: g.sub || null });
   }
@@ -496,8 +500,9 @@
     /* the next three things, a line each (45c) */
     var cards = [];
     var rc = KOS.tracker && KOS.tracker.redoCards ? KOS.tracker.redoCards().filter(function (c) { return E().contains(a, c.sid, c.ref); }) : [];
-    if (rc.length) cards.push(el("div", { class: "k-card k-xs-mini", "data-ui": "exams.mini" }, [el("div", { class: "k-ex-inline" }, [el("b", { text: "Redo item" }), U().muted(rc[0].q ? String(rc[0].q).slice(0, 12) : "")]),
-      el("p", { class: "k-xs-minibody", text: String(rc[0].front || rc[0].prompt || "").slice(0, 140) || "From a marked paper" })]));
+    if (rc.length) cards.push(el("div", { class: "k-card k-xs-mini", "data-ui": "exams.mini" }, [el("div", { class: "k-ex-inline" }, [el("b", { text: rc.length === 1 ? "Redo item" : rc.length + " redo items" }), U().muted("from your marked papers")]),
+      el("p", { class: "k-xs-minibody", text: String(rc[0].q || "").replace(/^Redo · /, "") || "From a marked paper" }),
+      KOS.examRedo ? el("div", { class: "k-ex-actions" }, [btn("Do it again", "sm", function () { KOS.examRedo.open([rc[0]], function () { KOS.rerender(); }); }, { "data-ui": "exams.redo-open" })]) : null].filter(Boolean)));
     /* (audit A5: an "After this" card repeated the step list above it) */
     var pp = S().papers(a), np = pp.board.filter(function (p) { return !p.last; })[0] || pp.built;
     var pd = td.paperDay ? today() : td.nextPaperDay;

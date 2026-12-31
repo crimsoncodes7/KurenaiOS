@@ -657,4 +657,123 @@
     render();
   };
 
+/* ---------------- A REDO ITEM, DONE (208) ----------------
+     A missed exam question comes back to be answered again: the question
+     itself (rebuilt when the app wrote the paper, else your clipping of it),
+     the paper and its mark scheme one press away, and a place for the marks.
+     The marks set when it returns, through the same gate as every question
+     (KOS.questions.gradeOf); the attempt it came from is never changed, and
+     redo pays nothing (invariant 124).
+       KOS.examRedo.due(a)              the ones due now, in an exam's scope
+       KOS.examRedo.open(cards, done)   one after another; done(n marked)   */
+  function redoDue(a) {
+    var now = KOS.srs.todayISO();
+    if (!KOS.tracker || !KOS.tracker.redoCards) return [];
+    return KOS.tracker.redoCards().filter(function (c) {
+      if (a && !KOS.exams.contains(a, c.sid, c.ref)) return false;
+      var m = KOS.srs.peek(c.key);
+      return !m || !m.last || (m.due && m.due <= now && !m.leech);
+    });
+  }
+  function redoSource(c) {
+    var e = KOS.tracker.all().filter(function (x) { return x.id === c.entryId; })[0];
+    if (!e) return null;
+    var label = c.key.slice(("x:" + e.uid + ":").length);
+    var q = (e.questions || []).filter(function (x) { return x.q === label; })[0] || { q: label, max: c.marks, got: null };
+    var out = { e: e, q: q, stem: null, parts: null }, a = e.assessmentId ? KOS.exams.get(e.assessmentId) : null;
+    var paper = a && KOS.examReview && KOS.examReview.paperFor ? KOS.examReview.paperFor(a, e) : null;
+    (paper ? paper.questions : []).forEach(function (pq) {
+      var on = pq.parts.filter(function (x) { return pq.n + (x.label || "") === label; });
+      if (!on.length && String(pq.n) === label) on = pq.parts;
+      if (on.length) { out.stem = pq; out.parts = on; }
+    });
+    return out;
+  }
+  function redoOpen(cards, done) {
+    cards = (cards || []).slice();
+    if (!cards.length) { KOS.ui.toast("No redo item is due."); return; }
+    var i = 0, marked = 0;
+    var overlay = el("div", { class: "k-dialog-overlay" });
+    overlay.addEventListener("click", function (ev) { if (ev.target === overlay) finish(); });
+    var box = el("div", { class: "k-dialog k-trk-dialog", "data-ui": "ui.dialog exams.redo" });
+    overlay.appendChild(box);
+    function finish() { overlay.remove(); if (done) done(marked); }
+    function b(text, cls, fn, at) { return el("button", Object.assign({ type: "button", class: "k-btn" + (cls || "").split(" ").filter(Boolean).map(function (x) { return " k-btn--" + x; }).join(""), text: text, onclick: fn }, at || {})); }
+    function rich(cls, text) { var d = el("div", { class: cls }); d.innerHTML = KOS.content.rich(text); return d; }
+    function figs(f, into) {
+      if (f && KOS.figures && KOS.figures.list(f).length) { var d = el("div", { class: "k-ex-pfig k-prose" }); d.innerHTML = KOS.figures.renderAll(f); into.appendChild(d); }
+    }
+    function tableIn(t, into) {
+      if (t) into.appendChild(el("div", { class: "k-scroll-x" }, [el("table", { class: "k-ex-ptable", "data-plain": "" }, [el("thead", {}, [el("tr", {}, t.head.map(function (h) { return el("th", { scope: "col", text: h }); }))]),
+        el("tbody", {}, t.rows.map(function (r) { return el("tr", {}, r.map(function (x) { return el("td", { text: x }); })); }))])]));
+    }
+    function draw() {
+      var c = cards[i], src = redoSource(c), q = src ? src.q : { q: "", max: c.marks }, max = q.max || c.marks || null;
+      box.innerHTML = "";
+      var name = src ? nameOf(src.e) : "Paper";
+      var body = el("div", { class: "k-dialog-body k-redo" });
+      var shown = el("div", { class: "k-redo-q", "data-ui": "exams.redo-question" }), scheme = null;
+      if (src && src.parts) {
+        if (src.stem.ctx) shown.appendChild(rich("k-prose", src.stem.ctx));
+        figs(src.stem.fig, shown);
+        src.parts.forEach(function (p) {
+          shown.appendChild(rich("k-prose", (p.label ? "**" + p.label + "** " : "") + p.q));
+          if (p.code) shown.appendChild(el("pre", { class: "k-ex-pre k-mono", text: Array.isArray(p.code) ? p.code.join("\n") : typeof p.code === "object" ? String(p.code.src || "") : String(p.code) }));
+          tableIn(p.table, shown); tableIn(p.fill, shown);
+          figs(p.fig, shown);
+        });
+        var ms = src.parts.reduce(function (o, p) { return o.concat((p.ms || []).map(function (l) { return (src.parts.length > 1 && p.label ? p.label + " " : "") + l; })); }, []);
+        if (ms.length) {
+          scheme = el("div", { class: "k-redo-scheme", hidden: "", "data-ui": "exams.redo-scheme" }, [el("b", { text: "Mark scheme" })]);
+          scheme.appendChild(rich("k-prose", ms.map(function (l) { return "- " + KOS.content.aqaWords(l); }).join("\n")));
+        }
+      } else shown.appendChild(el("p", { class: "k-redo-find", "data-ui": "exams.redo-find", text: "Question " + q.q + " of " + name + "." }));
+      body.appendChild(shown);
+      if (KOS.ink && KOS.ink.doc && KOS.ink.doc("redo:" + c.key.slice(2))) KOS.ink.listPages("redo:" + c.key.slice(2), function (err, pages) {
+        var pic = null;
+        (pages || []).forEach(function (pg) { (pg.items || []).forEach(function (it) { if (!pic && it.k === "img" && it.src) pic = it.src; }); });
+        if (pic && cards[i] === c) { shown.innerHTML = ""; shown.appendChild(el("img", { class: "k-fc-pic", src: pic, alt: "Question " + q.q + ", clipped from the paper" })); }
+      });
+      var acts = el("div", { class: "k-redo-acts" });
+      if (scheme) {
+        var sb = b("Show the mark scheme", "sm", function () { scheme.hidden = !scheme.hidden; sb.textContent = scheme.hidden ? "Show the mark scheme" : "Hide the mark scheme"; sb.setAttribute("aria-expanded", String(!scheme.hidden)); }, { "aria-expanded": "false", "data-ui": "exams.redo-ms" });
+        acts.appendChild(sb);
+      }
+      var ref = src && src.e.source && src.e.source.kind === "past-paper" ? /^(.+):([^:]+)$/.exec(src.e.source.ref || "") : null;
+      if (ref && KOS.examPapers && KOS.examPractice) KOS.examPapers.list(function (err, files) {
+        if (cards[i] !== c) return;
+        var o = KOS.examPapers.bySitting(files || [])[ref[0]] || {};
+        if (o.qp) acts.appendChild(b("Open the paper", "sm", function () { KOS.examPractice.openPaper(ref[1], ref[2], o); }, { "data-ui": "exams.redo-paper" }));
+        if (o.ms) acts.appendChild(b("Open the mark scheme", "sm", function () { KOS.examPractice.openScheme(ref[1], ref[2], o.ms); }, { "data-ui": "exams.redo-ms" }));
+        if (!o.qp && !o.ms) acts.appendChild(el("span", { class: "k-trk-hint", text: "Add this paper's PDF under Papers to open it from here." }));
+      });
+      body.appendChild(acts);
+      if (scheme) body.appendChild(scheme);
+      var got = el("input", { type: "number", class: "k-input k-redo-got", min: "0", max: max == null ? null : String(max), step: "1", inputmode: "numeric", "aria-label": "Marks this time" + (max ? ", out of " + max : ""), "data-ui": "exams.redo-got" });
+      var maxIn = max ? null : el("input", { type: "number", class: "k-input k-redo-got", min: "1", max: "100", step: "1", inputmode: "numeric", "aria-label": "Out of", "data-ui": "exams.redo-max" });
+      var err = el("div", { class: "k-field-error", role: "alert", hidden: "" });
+      body.appendChild(el("div", { class: "k-redo-marks" }, [el("b", { text: "Marks this time" }), got, el("span", { text: max ? "out of " + max : "out of" }), maxIn,
+        q.got != null ? el("span", { class: "k-trk-hint", text: "Last time " + q.got + (max ? " out of " + max : "") }) : null].filter(Boolean)));
+      if (q.note) body.appendChild(el("p", { class: "k-trk-hint", text: "Your note: " + q.note }));
+      body.appendChild(err);
+      box.appendChild(el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: "Redo question " + q.q }),
+        el("span", { class: "k-trk-hint", text: [name, max ? max + (max === 1 ? " mark" : " marks") : null, cards.length > 1 ? (i + 1) + " of " + cards.length : null].filter(Boolean).join(" · ") })]));
+      box.appendChild(body);
+      box.appendChild(el("div", { class: "k-dialog-foot" }, [el("span", { class: "k-spacer" }), b("Later", "", finish),
+        b(i < cards.length - 1 ? "Save and next" : "Save the marks", "primary", function () {
+          var of = max || Number(maxIn.value), g = got.value === "" ? NaN : Number(got.value);
+          if (!(of > 0) || !(g >= 0) || g > of) { err.hidden = false; err.textContent = !(of > 0) ? "Say what it was out of." : "Marks go from 0 to " + of + "."; (of > 0 ? got : maxIn).focus(); return; }
+          var rec = KOS.srs.rate(c.key, KOS.questions.gradeOf(g, of)), n = rec && rec.due ? KOS.srs.daysBetween(KOS.srs.todayISO(), rec.due) : null;
+          marked++;
+          KOS.ui.toast(g + " out of " + of + (n == null ? "." : ". It comes back " + (n <= 0 ? "today." : n === 1 ? "tomorrow." : "in " + n + " days.")));
+          if (++i < cards.length) { draw(); box.querySelector(".k-redo-got").focus(); } else finish();
+        }, { "data-ui": "exams.redo-save" })]));
+      KOS.content.typeset(body);
+    }
+    draw();
+    KOS.ui.openDialog(overlay);
+    return overlay;
+  }
+  KOS.examRedo = { due: redoDue, open: redoOpen };
+
 })();

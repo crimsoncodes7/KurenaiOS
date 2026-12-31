@@ -163,6 +163,9 @@
       t.qn = mine.length; t.tried = tried; t.today = todayN;
     });
     memo = { at: Date.now(), key: key, v: out };
+    /* one render's reads only: an answer, a tick or a marked paper in the
+       next click must be seen by the page it opens (7, 739) */
+    setTimeout(function () { memo.key = ""; }, 0);
     return out;
   }
   /* every question marked on a logged paper of this exam's subject, with the

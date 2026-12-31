@@ -1161,6 +1161,7 @@
     function drawRule() {
       ruleHost.innerHTML = "";
       var p = draft.pacing;
+      ruleHost.hidden = !p;
       if (!p) return;
       var cur = X.get(a.id), growth = cur && cur.scope.pacing && !cur.scope.pacing.frozen ? X.ruleGrowth(cur) : null;
       var since = cur && cur.created ? new Date(cur.created).toISOString().slice(0, 10) : null;
@@ -1182,7 +1183,7 @@
         redraw();
       } });
     var unitsHost = el("div", { class: "k-ex-unitlist", "data-ui": "exams.scope-units" });
-    var side = el("div", { class: "k-ex-side" });
+    var side = el("div", { class: "k-ex-side", "data-sticky": "" });
     function redraw() {
       var ex = {};
       KOS.spec.resolve(draft.exclude).forEach(function (k) { ex[k] = true; });
@@ -1239,7 +1240,7 @@
             el("span", { class: "k-mono k-ex-muted k-ex-unitref", text: n.ref }), el("span", { class: "k-ex-grow k-ex-unitname", text: n.title }),
             note ? el("span", { class: "k-mono k-ex-small k-ex-muted", text: note }) : null].filter(Boolean)),
           kids.length && !find ? el("button", { type: "button", class: "k-ex-unitopen", "aria-expanded": String(isOpen), "aria-label": (isOpen ? "Close " : "Open ") + n.ref + " " + n.title, "data-key": n.key, "data-part": "open", "data-ui": "exams.scope-open",
-            onclick: function () { openRows[n.key] = !openRows[n.key]; drawUnits(); } }, [el("span", { "aria-hidden": "true", text: isOpen ? "▾" : "▸" })]) : null].filter(Boolean)));
+            onclick: function () { openRows[n.key] = !openRows[n.key]; drawUnits(); } }, [el("span", { class: "k-ex-unitchev", "aria-hidden": "true", text: "›" })]) : null].filter(Boolean)));
         if (isOpen) kids.forEach(function (c) { row(c, depth + 1); });
       }
       var subs = sid ? [sid] : KOS.spec.SUBJECTS.filter(function (s) { return SUBJ[s]; });
@@ -1259,13 +1260,12 @@
       var fromRule = draft.pacing ? X.leaves(probe({ include: [], exclude: [], pacing: draft.pacing })).length : 0;
       var picked = KOS.spec.resolve(draft.include).length, exN = KOS.spec.resolve(draft.exclude).length;
       var of = sid ? KOS.spec.resolve(KOS.spec.units(sid).map(function (u) { return u.key; })).length : null;
-      side.appendChild(card([eyebrow("Resolved"), el("div", { class: "k-ex-bigfig-row" }, [el("span", { class: "k-ex-fig k-ex-fig--44", text: String(n) }), muted(n === 1 ? "leaf" : "leaves")]),
+      side.appendChild(card([eyebrow("In this test"), el("div", { class: "k-ex-bigfig-row" }, [el("span", { class: "k-ex-fig k-ex-fig--44", text: String(n) }), muted(n === 1 ? "leaf" : "leaves")]),
         of ? muted("of the " + of + " in " + SUBJ[sid]) : null,
-        draft.pacing ? kv("From the live rule", String(fromRule)) : null, picked ? kv("Picked", String(picked)) : null, exN ? kv("Excluded by you", "−" + exN) : null, kv("This test", String(n))].filter(Boolean), "", "exams.resolved"));
+        draft.pacing ? kv("From the live rule", String(fromRule)) : null, picked ? kv("Picked", String(picked)) : null, exN ? kv("Left out by you", "−" + exN) : null].filter(Boolean), "", "exams.resolved"));
       var ex = excludedEl(pr, "Readiness, the planner and the cram deck ignore it.");
       if (ex) side.appendChild(el("div", { class: "k-ex-col" }, [el("div", { class: "k-ex-minihead", text: "As it appears on the assessment" }), ex]));
       side.appendChild(card([chead("Year 2 content", y2.checked ? "excluded" : "included"), el("p", { class: "k-ex-body", text: y2list.length ? "The switch removes every leaf the board marks as A-level only (" + y2list.length + " in " + SUBJ[sid] + "), for a Year 12 mock." : "Nothing in this subject is marked as A-level only." })], "", "exams.y2"));
-      side.lastChild.classList.add("k-ex-fill");
     }
     function save() {
       var n = X.leaves(probe()).length;

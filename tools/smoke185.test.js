@@ -26,6 +26,7 @@
          IT unit boundaries; a reply that does not fit stores nothing; one
          that fits is stored and its actions become targets; a target
          measured by minutes a mark closes after two attempts meet it.
+     N–R · the November 2026 audit's fixes, each named by its issue number.
      H · no errors, no request.
 
    Run: node tools/smoke185.test.js */
@@ -158,13 +159,13 @@ step("G · Papers, the attempt, Review, feedback and targets", async () => {
   q("[data-ui~='exams.tally-log']").click(); await app.settle();
   const confirmPartial = q("[data-ui~='ui.confirm-yes']");
   if (confirmPartial) { confirmPartial.click(); await app.settle(); }
-  await new Promise((r) => setTimeout(r, 200)); await app.settle();
+  await app.settle(); await app.settle();
   eq(K.tracker.all().length, n0 + 1, "ONE attempt logged (invariant 124)");
   eq(K.examSession.papers(F).sat, 1, "paper 1 counts as sat");
   /* the estimated grade from the IT unit boundaries */
   const g = K.examReview.grade(F, 41, 60);
   eq([g.grade, g.next.grade, g.next.need], ["Merit", "Distinction", 7], "41 of 60 is Merit, 7 to Distinction");
-  K.show("exams", { id: F.id, tab: "review" }); await app.settle(); await new Promise((r) => setTimeout(r, 200)); await app.settle();
+  K.show("exams", { id: F.id, tab: "review" }); await app.settle(); await app.settle(); await app.settle();
   assert(q("[data-ui~='exams.review-score']") && q("[data-ui~='exams.review-grade']"), "the score and the estimated grade");
   assert(/estimate|straight line/i.test(text("[data-ui~='exams.review-grade']")), "labelled as an estimate");
   /* a reply that does not fit stores nothing */
@@ -175,7 +176,7 @@ step("G · Papers, the attempt, Review, feedback and targets", async () => {
   ta.value = 'Review.\n```json\n{"kos":"exam-feedback/1","model":"Claude Opus","summary":"Apply it to the organisation.","remark":[],"findings":[{"parts":["6"],"error_type":"technique","what":"No weighed conclusion","lost":3}],"actions":[{"text":"Write a weighed conclusion on every 9-marker","kind":"technique"},{"text":"≤ 1.5 min a mark on 2-markers","kind":"timing"}]}\n```';
   ta.dispatchEvent(new app.window.Event("input")); await app.settle();
   qa("[data-ui~='exams.feedback-target']").forEach((b) => b.click());
-  q("[data-ui~='exams.feedback-store']").click(); await new Promise((r) => setTimeout(r, 300)); await app.settle();
+  q("[data-ui~='exams.feedback-store']").click(); await app.settle(); await app.settle();
   const ts = K.examSession.targets(F.id);
   eq(ts.length, 2, "both actions became targets");
   const mpm = ts.filter((t) => t.rule.type === "mpm")[0];
@@ -312,6 +313,177 @@ step("N · the November audit: a sat exam's result, the editor, the import (1, 2
   assert(q("[data-ui~='exams.s-plan']") || q("[data-ui~='exams.plan-send']"), "the plan of an exam in the clash, not All exams: " + app.window.location.hash);
   K.exams.all().filter((a) => a.id !== F.id && a.id !== C.id).forEach((a) => K.exams.remove(a.id));
   K.tracker.all().slice().forEach((e) => { if (e.paper === "Sat mock") K.tracker.remove(e.id); });
+});
+
+step("O · the plan: room for papers, longer weeks, ticks, what changed (5, 6, 22, 24, 739, 740)", async () => {
+  const X = K.examSession, a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Plan check", date: day(27), time: "09:00", planHours: 8 }, { quiet: true });
+  /* 22: more hours are more work, week by week */
+  const at = (h) => X.schedule(K.exams.get(a.id), { hours: h });
+  assert(at(4).mins > at(2).mins && at(8).mins > at(4).mins + 120 && at(15).mins > at(8).mins + 120, "4, 8 and 15 hours differ: " + [2, 4, 8, 15].map((h) => at(h).mins).join(" "));
+  [2, 4, 8, 15].forEach((h) => at(h).weeks.forEach((w) => assert(w.mins <= h * 60, h + " h bounds the week: " + w.mins)));
+  /* 6: papers come first, and a week too short for one says so */
+  assert(at(2).paperDays >= 1, "two hours a week still sit a paper");
+  assert(at(1).paperDays === 0 && at(1).paperNote, "one hour has no room for a 90-minute paper, and says it: " + at(1).paperNote);
+  K.show("exams", { id: a.id, tab: "plan" }); await app.settle();
+  assert(/Not in Pacing yet/.test(text("[data-ui~='exams.plan-state']")), "not sent yet");
+  const send = async () => { q("[data-ui~='exams.plan-send']").click(); await app.settle(); q("[data-ui~='ui.confirm-yes']").click(); await app.settle(); };
+  await send();
+  const rows = () => K.pacing.entries().filter((e) => e.tag === "exam:" + a.id);
+  const n = rows().length;
+  assert(n > 4, "sent: " + n);
+  /* 24: a plan that stands asks for nothing */
+  assert(/In Pacing, up to date/.test(text("[data-ui~='exams.plan-state']")), text("[data-ui~='exams.plan-state']"));
+  eq(text("[data-ui~='exams.plan-send']"), "Rebuild from today", "no Update when nothing changed");
+  assert(!q("[data-ui~='exams.plan-send'].k-btn--primary"), "and it is quiet");
+  /* 739: Today asks for the plan's session, and Pacing's tick finishes it */
+  const td = X.today(K.exams.get(a.id)), first = td.steps.filter((x) => x.kind === "topic")[0];
+  assert(/^Planned: /.test(first.title) && first.rows.length >= 1 && !first.done, "Today reads the sent rows: " + first.title);
+  const rid = first.rows[0], rowTitle = rows().filter((e) => e.id === rid)[0].title;
+  K.pacing.setDone(rid, true);
+  assert(X.today(K.exams.get(a.id)).steps.filter((x) => x.topic === first.topic)[0].done, "ticked in Pacing, done on the exam page");
+  /* 5: sending again keeps the tick and does not add the same session */
+  X.sendSchedule(K.exams.get(a.id), X.schedule(K.exams.get(a.id))); 
+  const after = rows();
+  eq(after.filter((e) => e.done).map((e) => e.id), [rid], "the ticked row stays");
+  eq(after.filter((e) => e.title === rowTitle && e.wb === after.filter((x) => x.id === rid)[0].wb && e.day === after.filter((x) => x.id === rid)[0].day).length, 1, "and is not sent twice");
+  /* 740: moving the exam says the rows are old, here and on Today */
+  K.exams.update(a.id, { date: day(41) });
+  K.show("exams", { id: a.id, tab: "plan" }); await app.settle(); K.rerender(); await app.settle();
+  assert(/from the old date/.test(text("[data-ui~='exams.plan-state']")), text("[data-ui~='exams.plan-state']"));
+  eq(text("[data-ui~='exams.plan-send']"), "Update Pacing", "and offers the one press");
+  K.show("exams", { id: a.id, tab: "today" }); await app.settle();
+  assert(/from the old date/.test(text("[data-ui~='exams.today-plan-changed']")), "Today says so too");
+  K.show("exams", { id: a.id, tab: "plan" }); await app.settle();
+  await send();
+  assert(/up to date/.test(text("[data-ui~='exams.plan-state']")) && rows().some((e) => e.title && !e.done), "moved");
+  /* a drawn page writes nothing */
+  const before = snap(); K.show("exams", { id: a.id, tab: "today" }); await app.settle(); K.rerender(); await app.settle();
+  eq(snap(), before, "rendering ticks no row");
+  /* 739, the other way: work done here ticks its row after a click */
+  const t2 = X.today(K.exams.get(a.id)).steps.filter((x) => x.kind === "topic" && !x.done)[0];
+  if (t2) {
+    X.markRead(a.id, "t:" + t2.topic, true);
+    const qs = X.questions(K.exams.get(a.id)).filter((x) => x.topic === t2.topic);
+    qs.slice(0, 5).forEach((x) => K.questions.answer(x.qk, { got: 1, max: 2 }));
+    await app.settle();
+    q("[data-ui~='exams.s-today']").click(); await app.settle();
+    assert(t2.rows.every((id) => rows().filter((e) => e.id === id)[0].done), "finished here, ticked in Pacing");
+  }
+  rows().forEach((e) => K.pacing.removeEntry(e.id));
+  K.exams.remove(a.id);
+});
+
+step("P · Today: five questions, the way on, the state word, the command word (7, 8, 10, 15, 95, 756)", async () => {
+  const X = K.examSession, wait = () => app.settle();
+  const a = K.exams.add({ tier: "topic_test", subject: "compsci", title: "Stacks test", date: day(9), scope: { include: ["compsci:4.2.3.1", "compsci:4.4.1.1"] } }, { quiet: true });
+  /* 15: nothing practised is Not started, whatever the straight line says */
+  eq(K.exams.readiness(a).band.band === "on" || K.exams.readiness(a).band.band === "ready", false, "never On track with nothing done");
+  K.show("exams"); await app.settle();
+  const row = () => qa("[data-ui~='exams.row']").filter((r) => /Stacks test/.test(r.textContent))[0];
+  assert(/Not started|Behind/.test(row().querySelector("[data-ui~='exams.state']").textContent), row().textContent);
+  const step0 = X.today(a).steps.filter((x) => x.kind === "topic")[0], of = step0.work.of;
+  assert(new RegExp("then " + of + " question").test(step0.title), step0.title);
+  eq(step0.go.section, "revise", "first the chapter");
+  X.start(a, step0);
+  K.show("exams", { id: a.id, tab: "revise", sub: "t:" + step0.topic }); await app.settle();
+  assert(/^Today: read .* then \d+ questions?$/.test(text("[data-ui~='exams.session-bar'] b")), "the session's bar: " + text("[data-ui~='exams.session-bar']"));
+  /* 8: read, so the next press is its questions */
+  X.markRead(a.id, "t:" + step0.topic, true);
+  const s1 = X.today(a).steps.filter((x) => x.kind === "topic")[0];
+  eq([s1.go.section, s1.go.sub, s1.done], ["questions", "topic:" + step0.topic, false], "a chapter read hands on to its questions");
+  K.rerender(); await app.settle();
+  eq(text("[data-ui~='exams.session-next']"), "Go to the questions", "one way on");
+  /* 7: one question, scored nothing, is one of five */
+  const list = X.questions(a).filter((x) => x.topic === step0.topic);
+  assert(list.length >= of, "its questions: " + list.length);
+  K.questions.answer(list[0].qk, { got: 0, max: 3 }); await wait();
+  const s2 = X.today(a).steps.filter((x) => x.kind === "topic")[0];
+  eq([s2.done, s2.progress && s2.progress.n, s2.progress && s2.progress.of], [of === 1, of === 1 ? null : 1, of === 1 ? null : of], "one try is one question");
+  list.slice(1, of).forEach((x) => K.questions.answer(x.qk, { got: 1, max: 3 })); await wait();
+  assert(X.today(a).steps.filter((x) => x.topic === step0.topic)[0].done, "all of them is the step");
+  /* 95 */
+  eq(["Based on its current state, explain why the stack is empty.", "A list is used. State the value of the pointer. You must show your working.", "Using the graph, calculate the gradient.", "You must show your working."].map(X.commandOf), ["Explain", "State", "Calculate", null], "the command word");
+  /* 756: a marked paper's question counts on its topic */
+  const e = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Class paper", date: day(-1), marks: 3, max: 4, questions: [{ q: "1", max: 4, got: 3, refs: ["compsci:4.4.1.1"] }] });
+  await wait();
+  const t = X.topics(K.exams.get(a.id)).filter((x) => x.leaves.indexOf("compsci:4.4.1.1") !== -1)[0];
+  if (t.leaves.length && t.key !== step0.topic) eq([X.bestText(t.best), t.last], ["Best 3/4 from paper", day(-1)], "best and last from the paper");
+  if (e) K.tracker.remove(e.id);
+  K.exams.remove(a.id);
+});
+
+step("Q · after the exam and on the day (11, 12, 14, 25, 26, 27)", async () => {
+  const sat = K.exams.add({ tier: "mock", subject: "compsci", title: "Sat mock", date: day(-11), marks: 100, scope: { include: ["compsci:4.5"] } }, { quiet: true });
+  /* 26: it stays on All exams, first */
+  K.show("exams"); await app.settle();
+  eq(qa("[data-ui~='exams.wait-row']").map((r) => r.getAttribute("data-id")), [sat.id], "waiting for a result");
+  /* 11: its page asks how it went, and has no Today, Plan or On the day */
+  K.show("exams", sat.id); await app.settle();
+  assert(q("[data-ui~='exams.outcome']") && q("[data-ui~='exams.enter-result']"), "it opens on How it went");
+  eq(qa("[data-ui~='exams.sections'] [data-ui~='exams.section']").map((b) => b.getAttribute("data-section")), ["outcome", "topics", "revise", "questions", "papers", "review"], "what is left to do");
+  K.show("exams", { id: sat.id, tab: "plan" }); await app.settle();
+  assert(q("[data-ui~='exams.outcome']"), "an old address opens it too");
+  /* a practice attempt logged for it can become the result, and back */
+  const e = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Sat mock", date: day(-11), marks: 61, max: 100, assessmentId: sat.id });
+  K.show("exams", sat.id); await app.settle(); K.rerender(); await app.settle();
+  q("[data-ui~='exams.use-attempt']").click(); await app.settle();
+  eq([K.exams.get(sat.id).result.marks, K.tracker.all().filter((x) => x.id === e.id)[0].role], [61, "result"], "one press");
+  assert(/61\/100/.test(text("[data-ui~='exams.outcome']")), "and it shows");
+  /* 27: Results has it, and an IT unit already graded, before any series */
+  K.show("exams", "results"); await app.settle();
+  assert(qa("[data-ui~='exams.result-row']").some((r) => /Sat mock/.test(r.textContent) && /61\/100/.test(r.textContent) && /61%/.test(r.textContent)), "a mock's marks are a result: " + text("[data-ui~='exams.results']"));
+  K.show("exams"); await app.settle();
+  assert(!q("[data-ui~='exams.wait-row']") && q("[data-ui~='exams.past-toggle']"), "then it is under Past");
+  /* 25: archiving leaves for All exams and can be undone */
+  K.show("exams", sat.id); await app.settle();
+  q("[data-ui~='exams.next-archive']").click(); await app.settle();
+  assert(K.exams.get(sat.id).archived && q("[data-ui~='exams.all']"), "archived, and back on All exams");
+  assert(/archived/.test(text("#toast")) && q("#toast button"), "with Undo");
+  K.show("exams", sat.id); await app.settle();
+  assert(q("[data-ui~='exams.archived-chip']"), "and its page says it is archived");
+  K.tracker.remove(e.id); K.exams.remove(sat.id);
+  /* 12: the day itself opens on the day, with the Exam Room as the one way in */
+  const now = K.exams.add({ tier: "topic_test", subject: "compsci", title: "Today's test", date: day(0), location: "Hall", scope: { include: ["compsci:4.5"] } }, { quiet: true });
+  K.show("exams", now.id); await app.settle();
+  assert(q("[data-ui~='exams.day-lead']") && q("[data-ui~='exams.day-lead'] [data-ui~='exams.room-btn']"), "room, seat and the Exam Room lead");
+  /* 14: Plan and On the day are on the phone's list, the day first */
+  eq(qa("[data-ui~='exams.section']").filter((b) => b.hasAttribute("data-phone")).map((b) => b.getAttribute("data-section")).filter((x) => x === "plan" || x === "day"), ["plan", "day"], "both reach the phone");
+  assert(q(".k-xs-body[data-day-near]"), "marked so the day leads there");
+  K.exams.remove(now.id);
+});
+
+step("R · the scope is ticked, and a redo item is done (4, 208)", async () => {
+  const a = K.exams.add({ tier: "topic_test", subject: "compsci", title: "Scope check", date: day(9), scope: { include: ["compsci:4.2"] } }, { quiet: true });
+  K.show("exams", { id: a.id, tab: "scope" }); await app.settle();
+  const tick = (k) => q("[data-ui~='exams.scope-tick'][data-key='" + k + "']"), open = (k) => q("[data-ui~='exams.scope-open'][data-key='" + k + "']");
+  eq([tick("compsci:4.2").getAttribute("role"), tick("compsci:4.2").getAttribute("aria-checked"), tick("compsci:4.1").getAttribute("aria-checked")], ["checkbox", "true", "false"], "a real tick box a unit");
+  tick("compsci:4.1").click();
+  eq(tick("compsci:4.1").getAttribute("aria-checked"), "true", "a press ticks it");
+  tick("compsci:4.1").click();
+  eq(tick("compsci:4.1").getAttribute("aria-checked"), "false", "and again unticks it");
+  open("compsci:4.2").click();
+  const kid = K.spec.children("compsci", "4.2")[0].key;
+  tick(kid).click();
+  eq([tick(kid).getAttribute("aria-checked"), tick("compsci:4.2").getAttribute("aria-checked")], ["false", "mixed"], "one section out leaves the unit part ticked");
+  q("[data-ui~='exams.scope-save']").click(); await app.settle();
+  const sc = K.exams.get(a.id).scope;
+  eq([sc.include, sc.exclude], [["compsci:4.2"], [kid]], "stored as before: include, and exclude");
+  K.show("exams", { id: a.id, tab: "scope" }); await app.settle();
+  tick("compsci:4.2").click();
+  eq(tick("compsci:4.2").getAttribute("aria-checked"), "true", "ticking a part-ticked unit puts all of it in");
+  K.exams.remove(a.id);
+  /* 208 */
+  const e = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Old paper", date: day(-3), marks: 4, max: 10, questions: [{ q: "04.2", max: 6, got: 2, refs: ["compsci:4.5.1.1"], redo: true }] });
+  const c = K.tracker.redoCards().filter((x) => x.entryId === e.id)[0];
+  K.examRedo.open([c]); await app.settle();
+  assert(/04\.2/.test(text("[data-ui~='exams.redo']")) && /Last time 2 out of 6/.test(text("[data-ui~='exams.redo']")), "it says which question and what you got: " + text("[data-ui~='exams.redo']"));
+  q("[data-ui~='exams.redo-got']").value = "9"; q("[data-ui~='exams.redo-save']").click(); await app.settle();
+  assert(q("[data-ui~='exams.redo']") && /0 to 6/.test(text("[data-ui~='exams.redo'] [role='alert']")), "marks stay within the question's");
+  q("[data-ui~='exams.redo-got']").value = "6"; q("[data-ui~='exams.redo-save']").click(); await app.settle();
+  const m = K.srs.peek(c.key);
+  eq([m.last, m.lastRating, m.due > day(0), !!q("[data-ui~='exams.redo']")], [day(0), 3, true, false], "full marks set its return, and it closes");
+  eq(K.tracker.all().filter((x) => x.id === e.id)[0].questions[0].got, 2, "the attempt keeps its marks");
+  K.tracker.remove(e.id);
 });
 
 step("H · no errors, no request", async () => {
