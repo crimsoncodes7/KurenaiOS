@@ -267,7 +267,7 @@
      ["reminder", "reminder:1:due", "Email Mr Hart about the NEA extension", "Overdue since yesterday 20:30", 20],
      ["assignment", "assignment:1:due", "NEA — Analysis due in 3 days", "60% done · 2 of 4 subtasks", 26],
      ["airing", "airing:frieren:12", "Frieren: Beyond Journey's End", "Episode 12 has aired", 40],
-     ["wishlist", "wishlist:1:release", "Spice and Wolf vol. 24 is out", "Released today — on the Planner", 70],
+     ["wishlist", "wishlist:1:release", "Spice and Wolf vol. 24 is out", "Released today — on your wishlist", 70],
      ["calendar", "calendar:dentist:1", "Dentist", "In 2 hours", 150],
      ["reminder", "reminder:3:due", "Pack calculator and spare batteries", "Due tomorrow", 200]
     ].forEach(function (n, i) {

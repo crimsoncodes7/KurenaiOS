@@ -385,7 +385,7 @@
       var lab = plot(panel, { label: "Bar chart of X ~ B(n, p) with the critical region", readout: ["now", "values", "legend"],
         controls: [sn.node, sp.node, L.choice([["upper", "p > p₀"], ["lower", "p < p₀"], ["two", "p ≠ p₀"]], tail, function (t) { tail = t; redraw(); }, "H₁"),
           L.choice([["0.1", "10%"], ["0.05", "5%"], ["0.01", "1%"]], "0.05", function (v) { alpha = parseFloat(v); redraw(); }, "Level"), sx.node] });
-      lab.legend([["fill-hot", "critical region"], ["fill-front", "observed x"], ["area-ink", "P(X = x) under H₀"]]);
+      lab.legend([["fill-hot", "critical region"], ["ring-front", "observed x"], ["area-ink", "P(X = x) under H₀"]]);
       function redraw() {
         var pm = [], cdf = [], c = 0, k;
         for (k = 0; k <= n; k++) { pm.push(binPmf(n, p, k)); c += pm[k]; cdf.push(c); }
@@ -395,10 +395,16 @@
         var actual = (lowCR >= 0 ? cdf[lowCR] : 0) + (highCR <= n ? 1 - (highCR > 0 ? cdf[highCR - 1] : 0) : 0);
         var pLow = cdf[x], pHigh = 1 - (x > 0 ? cdf[x - 1] : 0), pval = tail === "upper" ? pHigh : tail === "lower" ? pLow : 2 * Math.min(pLow, pHigh);
         var inCR = x <= lowCR || x >= highCR, peak = Math.max.apply(null, pm);
-        lab.draw(function () {
+        lab.draw(function (d) {
           var P = lab.plot(-0.8, n + 0.8, 0, peak * 1.15);
           P.axes("x", "P(X = x)", { xstep: n > 30 ? 5 : n > 15 ? 2 : 1, yfmt: function (v) { return String(Number(v.toPrecision(2))); } });
-          pm.forEach(function (v, j) { P.bar(j, 0.76, v, { tone: j === x ? "front-wash" : j <= lowCR || j >= highCR ? "hot" : "soft" }); });
+          pm.forEach(function (v, j) { P.bar(j, 0.76, v, { tone: j <= lowCR || j >= highCR ? "hot" : "soft" }); });
+          /* keep the bar's region fill and mark the observed value with an outline and pointer */
+          var ox0 = P.X(x - 0.38), ox1 = P.X(x + 0.38), oyTop = P.Y(pm[x]), oyBot = P.Y(0);
+          var oh = Math.max(4, oyBot - oyTop);
+          d.rect(ox0, oyBot - oh, Math.max(2, ox1 - ox0), oh, { rx: 3, tone: "front", cls: "k-sv-obs" });
+          var ax = P.X(x), tipY = Math.max(P.box.t + 22, oyBot - oh - 6), tailY = Math.max(P.box.t + 4, tipY - 22);
+          d.line(ax, tailY, ax, tipY, { tone: "front", arrow: true });
         });
         var h1 = tail === "upper" ? "p > " + p : tail === "lower" ? "p < " + p : "p ≠ " + p, cr = [];
         if (tail !== "upper") cr.push(lowCR >= 0 ? "X ≤ " + lowCR : "no lower region");
@@ -406,7 +412,7 @@
         lab.answer(inCR ? "Reject H₀" : "Do not reject H₀", (tail === "upper" ? "P(X ≥ " + x + ")" : tail === "lower" ? "P(X ≤ " + x + ")" : "p-value") + " = " + num(pval, 4),
           (inCR ? "There is evidence at the " : "There is insufficient evidence at the ") + alpha * 100 + "% level that " + h1 + ".");
         lab.values([["H₀ / H₁", "p = " + p + " / " + h1], ["X ~", "B(" + n + ", " + p + ")"], ["critical region", cr.join(" and "), "hot"], ["actual level", num(actual, 4) + " (" + num(actual * 100, 2) + "%)"],
-          ["each tail", "≤ " + num(tl, 3) + " (Edexcel)"]]);
+          [tail === "two" ? "each tail" : "level", "≤ " + sf(tl, 3) + " (Edexcel)"]]);
       }
       redraw();
     }
@@ -612,7 +618,18 @@
       var lab = plot(panel, { label: "Vectors a and b on a grid; drag their heads", hint: "drag the heads of a and b", readout: ["now", "values", "legend"], controls: [sl.node] });
       lab.legend([["line-ink", "a"], ["line-front", "b"], ["line-done", "a + b"], ["line-hot", "a − b"]]);
       function bearing(v) { var d = Math.atan2(v[0], v[1]) * 180 / Math.PI; if (d < 0) d += 360; return num(d, 1) + "°"; }
-      function col(v) { return num(v[0], 2) + "i " + (v[1] < 0 ? "− " : "+ ") + num(Math.abs(v[1]), 2) + "j"; }
+      function col(v) {
+        var x = Math.round(v[0] * 100) / 100, y = Math.round(v[1] * 100) / 100;
+        if (!x && !y) return "0";
+        var out = "";
+        if (x) out += (x < 0 ? "−" : "") + (Math.abs(x) === 1 ? "" : num(Math.abs(x), 2)) + "i";
+        if (y) {
+          if (out) out += (y < 0 ? " − " : " + ");
+          else if (y < 0) out += "−";
+          out += (Math.abs(y) === 1 ? "" : num(Math.abs(y), 2)) + "j";
+        }
+        return out;
+      }
       function draw() {
         var sum = [a[0] + b[0], a[1] + b[1]], diff = [a[0] - b[0], a[1] - b[1]], la = [lam * a[0], lam * a[1]];
         lab.draw(function () {
@@ -702,31 +719,44 @@
         var W = Wb * g, Lw = load * g, RD = (W * (cm - c) + Lw * (lx - c)) / (dd - c), RC = W + Lw - RD;
         var tip = RC < -1e-6 ? "Tilts about D" : RD < -1e-6 ? "Tilts about C" : Math.min(RC, RD) < 1 ? "On the point of tilting" : "In equilibrium";
         lab.draw(function (d) {
-          var x0 = 80, x1 = 720, y = 250, sc = (x1 - x0) / Lb;
+          var sz = lab.size(14), x0 = 80, x1 = 720, y = 250, sc = (x1 - x0) / Lb;
           function X(v) { return x0 + v * sc; }
           d.rect(X(0), y - 10, X(Lb) - X(0), 20, { rx: 4, tone: "soft" });
-          d.text(X(0), y + 40, "A", { size: 15, tone: "sub", weight: "bold" }); d.text(X(Lb), y + 40, "B", { size: 15, tone: "sub", weight: "bold" });
+          d.text(X(0), y + 26 + sz, "A", { size: Math.max(15, sz), tone: "sub", weight: "bold" }); d.text(X(Lb), y + 26 + sz, "B", { size: Math.max(15, sz), tone: "sub", weight: "bold" });
           [[c, RC, "C"], [dd, RD, "D"]].forEach(function (q) {
             d.path("M" + X(q[0]) + " " + (y + 10) + " l-14 28 h28 z", { fill: true, tone: q[1] < -1e-6 ? "hot" : "ink" });
-            d.text(X(q[0]), y + 60, q[2], { size: 15, weight: "bold" });
+            d.text(X(q[0]), y + 46 + sz, q[2], { size: Math.max(15, sz), weight: "bold" });
             if (q[1] > 0.05) {
               var k = Math.min(150, 26 + q[1] / 8);
               d.line(X(q[0]), y - 11, X(q[0]), y - 11 - k, { tone: "ink", arrow: true });
-              d.text(X(q[0]), y - 22 - k, "R" + q[2] + " " + num(q[1], 1), { size: 14, tone: "ink", weight: "bold" });
+              var rt = d.text(X(q[0]), y - 22 - k, "R", { size: sz, tone: "ink", weight: "bold" });
+              d.el("tspan", { text: q[2], dy: 3, "font-size": Math.round(sz * 0.72) }, rt);
+              d.el("tspan", { text: " " + num(q[1], 1), dy: -3 }, rt);
             }
           });
+          /* on a phone the labels are wide: the load's steps up over the weight's when they would meet */
+          function near(v2, F2) { return sz > 14 && Math.abs(X(lx) - X(v2)) < sz * 7 && F2 > 0; }
+          function clear(F2, gap) { var a = Math.min(150, 26 + F2 / 8), b = Math.min(150, 26 + Lw / 8); return Math.max(0, a + gap - b); }
           /* a weight: an arrow from above, ending on the beam */
-          function down(xv, F, tone, label) {
+          function down(xv, F, tone, label, lift) {
             var k = Math.min(150, 26 + F / 8);
             d.line(X(xv), y - 11 - k, X(xv), y - 12, { tone: tone, arrow: true });
-            d.text(X(xv), y - 20 - k, label, { size: 14, tone: tone, weight: "bold" });
+            d.text(X(xv), y - 20 - k - (lift || 0), label, { size: sz, tone: tone, weight: "bold" });
           }
           down(cm, W, "hot", "W " + num(W, 1));
-          if (load > 0) down(lx, Lw, "front", "load " + num(Lw, 1));
+          if (load > 0) down(lx, Lw, "front", "load " + num(Lw, 1), near(cm, W) ? clear(W, sz * 1.1) : 0);
           return { w: 800, h: 450 };
         });
-        lab.answer(tip, "R_C " + num(Math.max(0, RC), 1) + " · R_D " + num(Math.max(0, RD), 1), "M(C): R_D × " + num(dd - c, 1) + " = " + num(W, 1) + " × " + num(cm - c, 1) + " + " + num(Lw, 1) + " × " + num(lx - c, 1));
-        lab.values([["R_D", num(RD, 1) + " N", RD < -1e-6 ? "hot" : "ink"], ["R_C = W + load − R_D", num(RC, 1) + " N", RC < -1e-6 ? "hot" : "ink"], ["resolve ↑", num(W + Lw, 1) + " N"]]);
+        function rSub(letter) { return ["R", el("sub", { text: letter })]; }
+        lab.section("now", tip, [
+          el("b", { class: "k-lab-big", "data-ui": "lab.answer" }, rSub("C").concat([" " + num(Math.max(0, RC), 1) + " · "], rSub("D"), [" " + num(Math.max(0, RD), 1)])),
+          el("p", { class: "k-lab-work" }, ["M(C): "].concat(rSub("D"), [" × " + num(dd - c, 1) + " = " + num(W, 1) + " × " + num(cm - c, 1) + " + " + num(Lw, 1) + " × " + num(lx - c, 1)]))
+        ]);
+        lab.section("values", "Values", [el("dl", { class: "k-lab-kv" }, [
+          el("dt", {}, rSub("D")), el("dd", { class: "k-mono", "data-tone": RD < -1e-6 ? "hot" : "ink", text: num(RD, 1).replace(/-/g, "−") + " N" }),
+          el("dt", {}, rSub("C").concat([" = W + load − "], rSub("D"))), el("dd", { class: "k-mono", "data-tone": RC < -1e-6 ? "hot" : "ink", text: num(RC, 1).replace(/-/g, "−") + " N" }),
+          el("dt", { text: "resolve ↑" }), el("dd", { class: "k-mono", text: num(W + Lw, 1) + " N" })
+        ])]);
         lab.section("tip", "Tipping", ["On the point of tilting about one support, the other reaction is zero: set it to 0 and take moments about the near support."]);
       }
       draw();

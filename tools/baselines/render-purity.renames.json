@@ -599,9 +599,9 @@
     },
     {
       "surface": "mediasync",
-      "from": "^⇪ Import an XML export…$",
-      "to": "⇪ XML import",
-      "why": "Graphite step 5f (Sync & Import, frame 11i): the fallback card's XML action reads \"XML import\", as in the frame."
+      "from": "^⇪ (?:Import an XML export…|XML import)$",
+      "to": "⇪ Import a file",
+      "why": "Graphite step 5f (Sync & Import, frame 11i): the fallback card's XML action reads \"XML import\", as in the frame. The December 2026 audit (627) made it \"Import a file\"."
     },
     {
       "surface": "mediasync",
@@ -1121,6 +1121,7 @@
   {"surface": "help", "rewriteEffects": {"nav": ["^#/help/the-behavioural-governor$", "#/help/the-governor"]}, "hooks": "help.section", "navTo": "^#/help/the-behavioural-governor$", "why": "Phase 4, Help & Guide (21 December 2026): the section's own address; the old one still opens it (js/modules/help.js `was`, smoke247)."},
   {"surface": "help", "rewriteEffects": {"nav": ["^#/help/the-collection-matrix$", "#/help/the-collection"]}, "hooks": "help.section", "navTo": "^#/help/the-collection-matrix$", "why": "Phase 4, Help & Guide (21 December 2026): the section's own address; the old one still opens it (js/modules/help.js `was`, smoke247)."},
   {"surface": "help", "hooks": "help.toc", "from": "^(Overview|Subjects \\(rail\\)|Search \\(topbar\\)|Back / Forward)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): Getting around is rewritten: Home, The rail and the header, Search, Kurenai, Reports, Notifications. Every old address opens the entry that took it over."},
-  {"surface": "help", "from": "^Next →Subjects \\(rail\\)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): the pager's next entry follows the rewritten section."}
+  {"surface": "help", "from": "^Next →Subjects \\(rail\\)$", "retire": true, "why": "Phase 4, Help & Guide (21 December 2026): the pager's next entry follows the rewritten section."},
+  {"surface": "wishlist", "whenDialog": "^Add to the planner$", "rewriteEffects": {"dialog": ["^Add to the planner$", "Add to your wishlist"]}, "why": "December 2026 audit, 613: the page is the Wishlist, so its add form says so."}
   ]
 }

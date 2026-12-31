@@ -486,14 +486,17 @@ step("C · CR-14 / CR-16 / CR-18 / CR-24 / CR-27 / CR-28 / CR-29 / CR-38 / CR-39
       const choices = [...document.querySelectorAll("[data-ui~='cr.choice']")];
       const form = document.querySelector("[data-ui~='cr.check-form']");
       const work = document.querySelector(".k-cr-checkcard");
+      const good = document.querySelector("[data-ui~='cr.calibration']");
       return {
         hit: await hit4(choices),
+        goodFirst: !!(good && form) && good.getBoundingClientRect().top < form.getBoundingClientRect().top,
         formAboveWork: form && work ? form.getBoundingClientRect().top < work.getBoundingClientRect().top : false,
         overflow: checkOverflow([".k-cr-checkpage", ".k-card-head"])
       };
     })()`);
     assert(chk.hit.count >= 2 && chk.hit.fails.length === 0 && chk.hit.overlaps.length === 0, `CR-27 Check choices hit4 ${w}×${h}: ${JSON.stringify(chk.hit)}`);
     assert(chk.formAboveWork, `CR-29 Check form not ordered above piece on phone ${w}×${h}`);
+    assert(chk.goodFirst, `CR-29 what good is (the standard) must come before the questions on phone ${w}×${h}`);
     assert(chk.overflow.length === 0, `CR-29 Check page overflow ${w}×${h}: ${JSON.stringify(chk.overflow)}`);
   }
 
@@ -713,6 +716,164 @@ step("D · AX-19 / GO-01 / GO-12–GO-17 / GO-22 / MG-16 / MG-22: Goals loading,
     }
     await setTheme(chSample, "");
   }
+});
+
+step("D2 · Goals batch 4 regressions (743, 490, 493, 486, 487, 489, 492, 494, 760)", async () => {
+  if (SKIP_CHROME) return "SKIP";
+
+  /* 743: goal status pill sits on its own line under the title on phone (no overlap with title) */
+  await setVP(chSample, 402, 874, true);
+  const earlyId = await chSample.evaluate(`(() => KOS.goals.add({ type: "study-hours", title: "10 hours of revision a week", target: 10, repeat: "week", startDate: "2026-12-14" }).id)()`);
+  await show(chSample, "goals", undefined, "[data-ui~='goal.card']");
+  const r743 = await chSample.evaluate(`(() => {
+    const cards = [...document.querySelectorAll(".k-gl-card")];
+    return cards.map((c) => {
+      const t = c.querySelector(".k-gl-cardtitle")?.getBoundingClientRect();
+      const p = c.querySelector("[data-ui~='goal.pace']")?.getBoundingClientRect();
+      if (!t || !p) return { ok: true };
+      const overlap = Math.min(t.right, p.right) > Math.max(t.left, p.left) && Math.min(t.bottom, p.bottom) > Math.max(t.top, p.top);
+      return { ok: !overlap && p.top >= t.bottom - 1, chip: c.querySelector("[data-ui~='goal.pace']")?.textContent };
+    });
+  })()`);
+  assert(r743.length > 0 && r743.every((x) => x.ok), `743 phone pace chip overlaps or is not below title: ${JSON.stringify(r743)}`);
+  await chSample.evaluate(`(() => { KOS.goals.remove(${earlyId}); return true; })()`);
+
+  /* 490: empty This week shows one full-width card with three one-press weekly ideas and no left hole */
+  const weekArchived = await chSample.evaluate(`(() => {
+    const ids = KOS.goals.all().filter((g) => !g.archived && (g.repeat === "week" || (g.deadline && g.deadline <= "2026-12-20"))).map((g) => g.id);
+    ids.forEach((id) => KOS.goals.archive(id, true));
+    return ids;
+  })()`);
+  for (const [w, h, coarse] of [[1440, 900, false], [820, 1180, true]]) {
+    await setVP(chSample, w, h, coarse);
+    await show(chSample, "goals", "week", "[data-ui~='goal.empty']");
+    const r490 = await chSample.evaluate(`(() => {
+      const card = document.querySelector("[data-ui~='goal.empty']");
+      const page = document.querySelector("[data-ui~='goal.page']");
+      const cR = card?.getBoundingClientRect(), pR = page?.getBoundingClientRect();
+      return {
+        fullWidth: !!(cR && pR && Math.abs(cR.width - pR.width) <= 2 && Math.abs(cR.left - pR.left) <= 2),
+        ideas: card ? card.querySelectorAll("[data-ui~='goal.quick-add']").length : 0,
+        hasNewBtn: !!(card && card.querySelector("[data-ui~='goal.new-2']")),
+        hasDeadTile: !!document.querySelector("[data-ui~='goal.new-tile']")
+      };
+    })()`);
+    assert(r490.fullWidth && r490.ideas === 3 && r490.hasNewBtn && !r490.hasDeadTile, `490 empty This week at ${w}×${h}: ${JSON.stringify(r490)}`);
+  }
+  /* pressing a weekly idea adds it in one press with Undo */
+  const r490Add = await chSample.evaluate(`(async () => {
+    const before = KOS.goals.all().length;
+    document.querySelector("[data-ui~='goal.quick-add']").click();
+    await new Promise((r) => setTimeout(r, 150));
+    const added = KOS.goals.all().slice(before);
+    const toast = document.getElementById("toast")?.textContent || "";
+    added.forEach((g) => KOS.goals.remove(g.id));
+    return { addedCount: added.length, addedRepeat: added[0]?.repeat, toast };
+  })()`);
+  assert(r490Add.addedCount === 1 && r490Add.addedRepeat === "week" && /Undo/.test(r490Add.toast), `490 quick-add failed: ${JSON.stringify(r490Add)}`);
+  await chSample.evaluate(`(() => { ${JSON.stringify(weekArchived)}.forEach((id) => KOS.goals.archive(id, false)); return true; })()`);
+
+  /* 493 & 494: week runs hidden on Monday, stacked & unclipped on phone for non-Monday; form hint has unit, hides pace hint for running goals, milestone labelled */
+  await setVP(chSample, 402, 874, true);
+  await show(chSample, "goals", undefined, "[data-ui~='goal.page']");
+  const r493_494 = await chSample.evaluate(`(async () => {
+    KOS.goalsUI.goalDialog(null, { type: "study-hours", target: 10, repeat: "week", startDate: "2026-12-14" });
+    await new Promise((r) => setTimeout(r, 120));
+    const monWeekSeg = !![...document.querySelectorAll("[data-ui~='goal.editor'] .k-seg")].find((s) => s.getAttribute("aria-label") === "The week runs");
+    const newHint = document.querySelector("[data-ui~='goal.editor'] .k-gl-hint")?.textContent || "";
+    const msPlaceholder = document.querySelector("[data-ui~='goal.editor'] input[aria-label='Add a milestone']")?.placeholder || "";
+    const startIn = document.querySelector("[data-ui~='goal.editor'] input[aria-label='Starts']");
+    startIn.value = "2026-12-15";
+    startIn.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 120));
+    const tueSeg = [...document.querySelectorAll("[data-ui~='goal.editor'] .k-seg")].find((s) => s.getAttribute("aria-label") === "The week runs");
+    const tueItems = tueSeg ? [...tueSeg.querySelectorAll("button")].map((b) => { const r = b.getBoundingClientRect(); return { clipped: b.scrollWidth > b.clientWidth + 1, top: Math.round(r.top), h: Math.round(r.height) }; }) : [];
+    KOS.ui.closeDialogs();
+    const running = KOS.goals.all().find((g) => g.startDate && g.startDate < "2026-12-14");
+    KOS.goalsUI.goalDialog(running);
+    await new Promise((r) => setTimeout(r, 120));
+    const editHint = document.querySelector("[data-ui~='goal.editor'] .k-gl-hint")?.textContent || "";
+    KOS.ui.closeDialogs();
+    return { monWeekSeg, newHint, msPlaceholder, tueStacked: tueItems.length === 2 && tueItems[1].top >= tueItems[0].top + tueItems[0].h - 1, tueClipped: tueItems.some((x) => x.clipped), editHint };
+  })()`);
+  assert(!r493_494.monWeekSeg && r493_494.tueStacked && !r493_494.tueClipped, `493 repeat choice failed: ${JSON.stringify(r493_494)}`);
+  assert(/About 1\.4 hours a day/.test(r493_494.newHint) && r493_494.msPlaceholder === "Add a milestone" && !/once a day has passed/.test(r493_494.editHint), `494 goal form hints failed: ${JSON.stringify(r493_494)}`);
+
+  /* 492: custom manual starts with blank focused title and refuses empty save */
+  await setVP(chSample, 1440, 900, false);
+  const r492 = await chSample.evaluate(`(async () => {
+    KOS.goalsUI.goalDialog(null, { type: "custom-manual" });
+    await new Promise((r) => setTimeout(r, 120));
+    const tIn = document.querySelector("[data-ui~='goal.editor'] input[aria-label='Title']");
+    const blank = tIn && tIn.value === "";
+    const focused = document.activeElement === tIn;
+    const before = KOS.goals.all().length;
+    document.querySelector("[data-ui~='goal.save']").click();
+    await new Promise((r) => setTimeout(r, 80));
+    const refused = KOS.goals.all().length === before && !document.querySelector("[data-ui~='goal.editor'] .k-field-error").hidden;
+    KOS.ui.closeDialogs();
+    return { blank, focused, refused };
+  })()`);
+  assert(r492.blank && r492.focused && r492.refused, `492 custom manual blank title: ${JSON.stringify(r492)}`);
+
+  /* 486, 487, 489: plurals, custom unit naming, finished state + toast + Undo, and Met now count */
+  const r486_489 = await chSample.evaluate(`(async () => {
+    const g = KOS.goals.add({ type: "custom-manual", title: "Finish one chapter", target: 1, current: 0, startDate: "2026-12-10", deadline: "2026-12-20", params: { unit: "chapters" } });
+    KOS.show("goals");
+    await new Promise((r) => setTimeout(r, 200));
+    const metBefore = Number((document.querySelector("[data-ui~='goal.run'] [data-k='met'] b")?.textContent || "0").trim());
+    KOS.show("goals", { id: g.id });
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector("[data-ui~='goal.plus']").click();
+    await new Promise((r) => setTimeout(r, 250));
+    const detailTxt = document.getElementById("main").textContent;
+    const fin = document.querySelector("[data-ui~='goal.finished']");
+    const toast = document.getElementById("toast")?.textContent || "";
+    const hasFin = !!(fin && /Met Mon 14 Dec/.test(fin.textContent) && /took 4 days/.test(fin.textContent) && fin.querySelector("[data-ui~='goal.undo']") && fin.querySelector("[data-ui~='goal.next-one']"));
+    const pluralsOk = /1 chapter/.test(detailTxt) && !/1 chapters/.test(detailTxt) && !/1 steps/.test(detailTxt);
+    KOS.show("goals");
+    await new Promise((r) => setTimeout(r, 200));
+    const metAfter = Number((document.querySelector("[data-ui~='goal.run'] [data-k='met'] b")?.textContent || "0").trim());
+    /* come back later: the count before is not known, so no Undo guesses it (12 of a target lowered to 10 lost 3) */
+    KOS.show("goals", { id: g.id });
+    await new Promise((r) => setTimeout(r, 200));
+    const noGuess = !!document.querySelector("[data-ui~='goal.finished']") && !document.querySelector("[data-ui~='goal.undo']");
+    /* verify Undo reopens the goal, straight after the press that met it */
+    KOS.goals.update(g.id, { current: 0 });
+    KOS.show("goals", { id: g.id });
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector("[data-ui~='goal.plus']").click();
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector("[data-ui~='goal.undo']").click();
+    await new Promise((r) => setTimeout(r, 200));
+    const reopened = noGuess && KOS.goals.get(g.id).status === "active" && KOS.goals.get(g.id).current === 0;
+    KOS.goals.remove(g.id);
+    return { hasFin, toastOk: /Goal met/.test(toast) && /Undo/.test(toast), pluralsOk, metBefore, metAfter, reopened };
+  })()`);
+  assert(r486_489.hasFin && r486_489.toastOk && r486_489.reopened, `486 finished state / toast / Undo failed: ${JSON.stringify(r486_489)}`);
+  assert(r486_489.metAfter === r486_489.metBefore + 1, `487 met now did not increment: ${JSON.stringify(r486_489)}`);
+  assert(r486_489.pluralsOk, `489 plurals/unit failed: ${JSON.stringify(r486_489)}`);
+
+  /* review: figures keep one decimal, typed units have a real singular, a percentage has no daily rate */
+  const rWords = await chSample.evaluate(`(async () => {
+    const W = KOS.goalsUI, g = (unit) => ({ type: "custom-manual", params: { unit }, _unit: "steps" });
+    const out = { dec: W.word(g("km"), 42.2), mi: W.word(g("miles"), 26.2), big: W.word(g("cards"), 1200), none: W.word({}, 12.5),
+      ones: ["movies", "series", "quizzes", "calories", "pies", "prizes", "studies", "boxes"].map((u) => W.word(g(u), 1)) };
+    KOS.goalsUI.goalDialog(null, { type: "recall-rate", repeat: "week", target: 90 });
+    await new Promise((r) => setTimeout(r, 120));
+    out.pct = document.querySelector("[data-ui~='goal.editor'] .k-gl-hint").textContent;
+    KOS.ui.closeDialogs();
+    return out;
+  })()`);
+  assert(rWords.dec === "42.2 km" && rWords.mi === "26.2 miles" && rWords.big === "1,200 cards" && rWords.none === "12.5", "decimals are kept: " + JSON.stringify(rWords));
+  assert(rWords.ones.join("|") === "1 movie|1 series|1 quiz|1 calorie|1 pie|1 prize|1 study|1 box", "singulars: " + rWords.ones);
+  assert(/no daily pace/.test(rWords.pct) && !/a day/.test(rWords.pct.replace("no daily", "")), "494: no daily rate for a percentage: " + rWords.pct);
+
+  /* 760: deleted goal explains itself inside the empty card on phone */
+  await setVP(chSample, 402, 874, true);
+  await show(chSample, "goals", { id: 999999 }, "[data-ui~='ui.empty']");
+  const r760 = await chSample.evaluate("document.querySelector('[data-ui~=\"ui.empty\"]')?.textContent || ''");
+  assert(/That goal is not here/.test(r760) && /deleted on another device/.test(r760), `760 deleted goal empty card on phone: ${r760}`);
 });
 
 /* ============================================================================

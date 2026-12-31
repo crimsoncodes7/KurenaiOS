@@ -463,6 +463,182 @@ step("N · CARBON-2-2: a rule made from an imported payment is paid by it", asyn
   eq(app.errors, [], "errors");
 });
 
+/* ---------------- P · Neon batch 3 (Money UI regressions) ---------------- */
+step("P1 · 501/502/503/513: Top merchants flex row, Year scroller/dots/Wishlist legend, Add entry on every tab", async () => {
+  await fresh({ clock: "2026-12-14T10:00:00" });
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ date: "2026-12-05", minor: 1399, kind: "out", cat: "collection", payee: "Spice and Wolf vol. 24" }, c));
+  for (const v of ["overview", "transactions", "budgets", "recurring", "pots", "month"]) {
+    K.show("money", v); await settleN();
+    assert(q("[data-ui~='money.add']"), "513: Add entry button present on " + v);
+  }
+  K.moneyUI.parts.visit.monthMode = "month";
+  K.show("money", "month"); await settleN(15);
+  const mBtn = q("[data-ui~='money.month-merchants'] button");
+  assert(mBtn && mBtn.classList.contains("k-mn-merchrow") && !mBtn.classList.contains("k-mn-catrow"), "501: Top merchants row uses k-mn-merchrow, not k-mn-catrow");
+  assert(q(".k-mn-periodpick"), "502: Month/year arrows grouped with label");
+  K.moneyUI.parts.visit.monthMode = "year";
+  K.show("money", "month"); await settleN(15);
+  const yr = q("[data-ui~='money.year']");
+  assert(yr && yr.closest("[data-ui~='ui.scroller']"), "502: Year chart wrapped in shared scroller");
+  const dots = qa("[data-ui='money.year-out-fig']", yr).filter((n) => n.textContent.trim() === "·");
+  eq(dots.length, 0, "502: No stray dots on empty months");
+  const leg = q("[data-ui~='money.year-card'] .k-legend").textContent;
+  assert(/from the Wishlist/.test(leg) && !/Budget Planner/.test(leg), "503: Year legend says Wishlist, not Budget Planner: " + leg);
+  K.moneyUI.parts.visit.monthMode = "month";
+  eq(app.errors, [], "errors");
+});
+
+step("P2 · 506/507/509/783: Overview axis collision, trial chip, low-data start list & Safe to spend without income", async () => {
+  await fresh({ clock: "2026-12-14T10:00:00" });
+  const M = K.money;
+  await mwipe();
+  await mcb((c) => M.addTx({ date: "2026-12-05", minor: 1399, kind: "out", cat: "food", payee: "Uniqlo" }, c));
+  K.show("money", "overview"); await settleN(15);
+  const labels = qa(".k-mn-days-x > span").map((s) => s.textContent).filter(Boolean);
+  assert(labels.includes("Today") && !labels.includes("15"), "506: Day 15 label dropped next to Today on 14 Dec: " + JSON.stringify(labels));
+  assert(!q("[data-ui~='money.next']"), "509: Empty Next 14 days card hidden when no rules");
+  assert(!q("[data-ui~='money.projection']"), "509: Redundant 7-day projection note omitted under 7 days");
+  assert(q("[data-ui~='money.start-list']"), "509: Next steps start list shown on low-data Overview");
+  assert(q("[data-ui~='money.add-income']").classList.contains("k-btn"), "509: Add income is a visible button, not a faint link");
+  /* 783: 14 days of entries with no income */
+  for (let d = 1; d <= 14; d++) {
+    await mcb((c) => M.addTx({ date: "2026-12-" + String(d).padStart(2, "0"), minor: 400, kind: "out", cat: "food", payee: "Greggs" }, c));
+  }
+  M.addRule({ name: "Crunchyroll", kind: "out", cat: "subscriptions", minor: 599, sub: true, start: "2026-12-01", trialEnd: "2026-12-19", every: { n: 1, unit: "month" } });
+  K.store.save();
+  K.show("money", "overview"); await settleN(15);
+  const safe = q("[data-ui~='money.safe']");
+  assert(safe && /Add this month's income to see this/.test(safe.textContent) && !/Appears after a week/.test(safe.textContent), "783: Safe to spend explains missing income even with 14 days: " + (safe && safe.textContent));
+  assert(q("[data-ui~='money.safe-income']", safe), "783: Safe to spend offers Add income button");
+  const next = q("[data-ui~='money.next']");
+  assert(next && /Crunchyroll/.test(next.textContent), "507: Next 14 days shows Crunchyroll trial");
+  const trialRow = q(".k-mn-next--trial", next);
+  assert(trialRow && q(".k-mn-grow .k-mn-next-chip", trialRow) && !q(".k-mn-strong.k-ellipsis", trialRow), "507: Trial chip sits below whole name");
+  /* 509 polish: established manual account (income + budget, or >= 7 historical entries, 0 CSV imports) does NOT resurface Next steps at start of a new month */
+  await mwipe();
+  M.setBudget("food", 120);
+  M.addRule({ name: "Allowance", kind: "in", cat: "allowance", amount: 200, start: "2026-10-01", every: { n: 1, unit: "month" } });
+  for (let d = 1; d <= 8; d++) {
+    await mcb((c) => M.addTx({ date: "2026-11-" + String(d).padStart(2, "0"), minor: 400, kind: "out", cat: "food", payee: "Greggs" }, c));
+  }
+  await mcb((c) => M.addTx({ date: "2026-12-02", minor: 550, kind: "out", cat: "food", payee: "Tesco" }, c));
+  K.store.save();
+  K.show("money", "overview"); await settleN(15);
+  assert(!q("[data-ui~='money.start-list']"), "509: Established manual account with 0 CSV imports does not resurface Next steps on a new month");
+  /* seven purchases on the first day are not a week of entries: Next steps stays, the side is not empty */
+  await mwipe();
+  M.rules().slice().forEach((r) => M.removeRule(r.id));
+  M.setBudget("food", null);
+  for (let n = 0; n < 8; n++) await mcb((c) => M.addTx({ date: "2026-12-14", minor: 400 + n, kind: "out", cat: "food", payee: "Greggs" }, c));
+  K.store.save();
+  K.show("money", "overview"); await settleN(15);
+  assert(q(".k-mn-side [data-ui~='money.start-list']"), "509: eight entries on day one keep Next steps");
+  /* and when nothing at all stands beside the categories, they take the whole width */
+  const mcss = require("fs").readFileSync(require("path").join(__dirname, "../css/views/money.css"), "utf8");
+  assert(q("[data-ui~='money.overview']").classList.contains("k-mn-cols--over") && /\.k-mn-cols--over:has\(> \.k-mn-side:empty\)\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/.test(mcss), "50d: an empty side gives up its column");
+  /* 506: pay two days from Today: Today is said, Pay is the mark and the chip */
+  M.addRule({ name: "Allowance", kind: "in", cat: "allowance", amount: 200, start: "2026-12-15", every: { n: 1, unit: "month" } });
+  K.store.save(); K.show("money", "transactions"); await settleN(); K.show("money", "overview"); await settleN(15);
+  const near = qa(".k-mn-days-x > span").map((s) => s.textContent);
+  assert(near.includes("Today") && !near.includes("Pay") && q(".k-mn-day-mark[data-k='pay']"), "506: Pay does not collide with Today: " + near.filter(Boolean));
+  eq(app.errors, [], "errors");
+});
+
+step("P3 · 505/511/512/514/515/516/518/520/710: Confirm all checklist, Pots, Budgets, Filters, Toast Undo, Import touch & Pot validation", async () => {
+  await fresh({ clock: "2026-12-14T10:00:00" });
+  const M = K.money;
+  await mwipe();
+  /* 505: Confirm all lists each entry, unticking skips it */
+  M.addRule({ name: "Spotify", kind: "out", cat: "subscriptions", amount: 11.99, start: "2026-11-05", every: { n: 1, unit: "month" } });
+  M.addRule({ name: "Bus pass", kind: "out", cat: "transport", amount: 42, start: "2026-12-10", every: { n: 1, unit: "month" } });
+  K.store.save();
+  K.show("money", "recurring"); await settleN(15);
+  q("[data-ui~='money.occ-confirm-all']").click(); await settleN();
+  const cdlg = q("[data-ui~='money.confirm-all-dialog']");
+  assert(cdlg, "505: Confirm all opens checklist dialog");
+  const ticks = qa("[data-ui='money.confirm-all-tick']", cdlg);
+  eq(ticks.length, 3, "505: Lists all 3 due occurrences");
+  assert(ticks.every((t) => t.checked), "505: All ticked by default");
+  change(ticks[0], false); await settleN();
+  assert(/Adds 2 entries/.test(q("[data-ui='money.confirm-all-total']", cdlg).textContent), "505: Total updates when unticked");
+  q("[data-ui~='ui.confirm-yes']", cdlg).click(); await settleN(20);
+  eq((await mall()).length, 2, "505: Only the 2 ticked occurrences were confirmed");
+
+  /* 511 & 710: Pots placeholder & empty name error */
+  M.addPot({ name: "Laptop", target: 90000, by: "2027-06-01", pinned: true });
+  K.store.save();
+  K.show("money", "pots"); await settleN(15);
+  assert(!/drop one here/i.test(q("#main").textContent), "511: No 'drop one here' placeholder on Pots");
+  assert(q("[data-ui='money.picture-add']"), "511: Add a picture button shown");
+  assert(q(".k-mn-side [data-ui~='money.move-form'].k-mn-move"), "512: Move money card has k-mn-move inside k-mn-side");
+  q("[data-ui='money.pot-add']").click(); await settleN();
+  const pdlg = q("[data-ui~='ui.dialog']");
+  q("[data-ui='money.pot-save']", pdlg).click(); await settleN();
+  const perr = q("[data-ui='money.pot-name-err']", pdlg);
+  assert(perr && !perr.hidden && /Give the pot a name\./.test(perr.textContent), "710: Empty pot name shows inline error");
+  assert(q("input[aria-invalid='true']", pdlg), "710: Name input marked aria-invalid");
+  closeDialogs();
+
+  /* 514: Budgets omits 'No rollover' */
+  M.setBudget("food", 120);
+  M.setBudget("transport", 45);
+  M.updateCategory("food", { rollover: true });
+  K.store.save();
+  K.show("money", "budgets"); await settleN(15);
+  assert(!/No rollover/.test(q("[data-ui~='money.budgets']").textContent), "514: 'No rollover' not repeated on rows");
+  assert(/Rollover on|rolled over/.test(q("[data-ui~='money.budgets']").textContent), "514: Rollover shown when enabled");
+
+  /* 516: Transactions Filters toggle */
+  K.show("money", "transactions"); await settleN(15);
+  const fbtn = q("[data-ui='money.tx-filters']");
+  assert(fbtn && fbtn.getAttribute("aria-expanded") === "false", "516: Filters button present, collapsed by default");
+  fbtn.click(); await settleN();
+  assert(fbtn.getAttribute("aria-expanded") === "true" && K.ui.hasState(q("[data-ui='money.tx-toolbar']"), "open"), "516: Filters button toggles filter panel");
+  change(q("[data-ui='money.tx-cat']"), "food"); await settleN(15);
+  eq(q("[data-ui='money.tx-filters']").textContent, "Filters (1)", "516: a category picked is counted at once");
+  change(q("[data-ui='money.tx-cat']"), ""); await settleN(15);
+  eq(q("[data-ui='money.tx-filters']").textContent, "Filters", "516: and uncounted when cleared");
+
+  /* 518: Saving an entry shows toast with Undo that removes it */
+  const nBefore = (await mall()).length;
+  K.moneyUI.entryEditor(null); await settleN();
+  const ed = q("[data-ui~='money.editor']");
+  const amtIn = q("input[aria-label='Amount']", ed);
+  amtIn.value = "4.50"; amtIn.dispatchEvent(new W.Event("input", { bubbles: true }));
+  q("[data-ui='money.ed-save']", ed).click(); await settleN(20);
+  const toastEl = q("#toast");
+  assert(toastEl && /£4\.50 Food added/.test(toastEl.textContent), "518: Toast confirms saved entry: " + (toastEl && toastEl.textContent));
+  eq((await mall()).length, nBefore + 1, "518: Entry saved");
+  const undoBtn = qa(".k-toast-act", toastEl).find((b) => b.textContent === "Undo");
+  assert(undoBtn, "518: Toast includes Undo button");
+  undoBtn.click(); await settleN(20);
+  eq((await mall()).length, nBefore, "518: Undo removes newly added entry");
+
+  /* 520: Import dialog wording on touch */
+  const mm = W.matchMedia;
+  W.matchMedia = (mq) => ({ matches: /pointer:\s*coarse/.test(mq), media: mq, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  try {
+    K.moneyUI.importDialog(); await settleN();
+    const idlg = q("[data-ui~='money.import-dialog']");
+    assert(idlg && /Choose a statement file/.test(idlg.textContent) && !/Drop a statement/.test(idlg.textContent), "520: Touch import says 'Choose a statement file'");
+    closeDialogs();
+  } finally { W.matchMedia = mm; }
+
+  /* 507 / 512 / 514 / 515 / 516 / 520 CSS contracts */
+  const css = fs.readFileSync(path.join(ROOT, "css/views/money.css"), "utf8");
+  assert(/\.k-mn-side\s+\.k-card-head\s+\.k-card-meta\s*\{\s*flex:\s*1\s+1\s+auto/.test(css), "507: Side card meta flex-basis auto keeps header link on one row");
+  assert(/\.k-mn-move\s+\.k-seg--fill\s+\.k-seg-item\s*\{[^}]*font-size:\s*var\(--fs-13\)/.test(css), "512: Move money switch keeps >= 12.5px body text floor (--fs-13)");
+  assert(/@media\s*\(max-width:\s*1240px\)\s*\{[\s\S]*?\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(odd\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Odd last pot tile spans row from 1240px down");
+  assert(/@media\s*\(max-width:\s*1240px\)\s*\{[\s\S]*?\.k-mn-potgrid\s*>\s*\.k-mn-newpot:last-child:nth-child\(even\)\s*\{\s*grid-column:\s*auto;\s*min-block-size:\s*var\(--mn-pot-tile-min\)/.test(css), "512: Even last pot tile resets to single column from 1240px down");
+  assert(/\.k-mn-potgrid\s*>\s*\.k-mn-newpot:where\(:last-child:nth-child\(3n\s*\+\s*1\):nth-child\(n\s*\+\s*4\)\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/.test(css), "512: Desktop 3-col incomplete final row uses :where() so <=1240px overrides it");
+  assert(/\.k-dialog\.k-mn-dialog\s*\{[^}]*overflow:\s*hidden/.test(css) && /\.k-mn-dialog-body\s*\{[^}]*overflow-y:\s*auto/.test(css), "515: Dialog body scrolls with sticky foot");
+  assert(/\.k-mn:has\(>\s*\.k-mn-fab\)\s*\{\s*padding-block-end:/.test(css), "516: Space reserved for phone FAB");
+  assert(/\.k-mn-drop\s*\{[^}]*padding:/.test(css), "520: Import drop zone has padding");
+  eq(app.errors, [], "errors");
+});
+
 /* ---------------- O · budget ---------------- */
 step("O · boot JS <= 5,370,002 B, the lazy index current, run_smoke finds smoke214", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");

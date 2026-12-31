@@ -240,9 +240,9 @@
 
 /* ================= tracks and settings ================= */
 .k-cr-stagesec { display: flex; flex-direction: column; gap: var(--sp-12); }
-/* the last row fills its line, so no cell is left empty */
-.k-cr-pathgrid { display: flex; flex-wrap: wrap; gap: var(--sp-16); }
-.k-cr-pathgrid > .k-cr-trackcard { flex: 1 1 calc(var(--cr-side-w) + var(--sp-24)); min-inline-size: 0; }
+/* every unit card keeps one column width across every stage */
+.k-cr-pathgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--cr-side-w) + var(--sp-24))), 1fr)); gap: var(--sp-16); }
+.k-cr-pathgrid > .k-cr-trackcard { min-inline-size: 0; }
 .k-cr-trackcard[data-state="locked"] .k-card-title, .k-cr-trackcard[data-state="locked"] .k-cr-unitrow-t { color: var(--text-2); }
 .k-cr-unitlist > li[data-state="done"] .k-mono:last-child { color: var(--green); }
 .k-cr-unitlist > li:last-child > .k-cr-unitrow { border-block-end: 0; }
@@ -396,6 +396,7 @@
 .k-crd-para { margin: 0; max-inline-size: calc(var(--mw) * 1ch); line-height: var(--lh); font: var(--fs-16) / var(--lh) var(--font-read); }
 
 .k-crd-summary { display: flex; flex-direction: column; gap: var(--sp-12); }
+.k-crd-summary > p { margin: 0; font-size: var(--fs-13); }
 .k-crd-results { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-6); font-size: var(--fs-14); }
 .k-crd-results li { display: flex; gap: var(--sp-10); }
 
@@ -546,13 +547,18 @@
 .k-cr-hstage-h { padding-inline-start: 0; }
 .k-cr-hnode::after { content: none; }
 .k-cr-write-main { padding: var(--sp-14); }
+.k-cr-draftrow { align-items: center; gap: var(--sp-10); padding-block: var(--sp-10); }
+.k-cr-draftopen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-10); padding-block: var(--sp-2); }
+.k-cr-draftrow-t { flex: 1 0 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; font-weight: var(--weight-medium); }
+.k-cr-draftopen > .k-mono { font-size: var(--fs-12-5); }
 .k-crs--free .k-crs-refcard, .k-crs--free .k-crs-refcard:not(:has(.k-crs-ref)) { grid-template-columns: minmax(0, 1fr); }
 .k-crs--free .k-crs-refcard > .k-crs-fold-body { grid-area: auto; }
 .k-crs--free .k-crs-ref svg { inline-size: 100%; }
 .k-cr-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); inline-size: 100%; }
 .k-cr-days > .k-cr-day { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
 .k-cr-study-dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.k-cr-checkcol:last-child { order: -1; }
+/* the check on a phone (CR-29): what good is, the questions, then the piece, however long */
+.k-cr-checkcol:last-child, .k-cr-checkform { order: -1; }
 }
 @media (max-width: 560px) {
 .k-cr-kitfields { grid-template-columns: repeat(2, minmax(0, 1fr)); }

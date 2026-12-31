@@ -657,7 +657,8 @@ step("E · Wishlist, Sync & AniList Profile: CL-16, CL-18, CL-19, CL-21, CL-22, 
     const hasPrio = !!pList.querySelector(".k-pl-prio");
     const hasRel = !!pList.querySelector(".k-pl-rel");
     const dates = [...pList.querySelectorAll("[data-ui~='plan.bought-date'] .k-mono")].map(n => n.textContent.trim());
-    const sortedDesc = dates.every((d, i) => i === 0 || dates[i - 1] >= d);
+    const dateTs = dates.map(d => Date.parse(d));
+    const sortedDesc = dateTs.every((t, i) => !isNaN(t) && (i === 0 || dateTs[i - 1] >= t));
     return { anyHtmlDrag, purchaseLabel, reordered, focusOnMovedGrip, amtW, amtClip, dateW, buyFocusRestored, hasPrio, hasRel, dates, sortedDesc };
   })()`);
   assert(!wl.anyHtmlDrag && wl.reordered && wl.focusOnMovedGrip, "CL-18 KOS.ui.reorder keyboard reorder / focus failed: " + JSON.stringify(wl));
@@ -771,6 +772,184 @@ step("F · iPhone 402×874 & 375×812 Zero-Overflow Sweep (Sample & Empty) & Rou
   })()`);
   assert((/^#\/(wishlist|planner)/.test(routeCheck.afterPlanner) && routeCheck.plannerIsWishlist) && /^#\/matrix/.test(routeCheck.back1), "Routing #/planner -> history.back() failed: " + JSON.stringify(routeCheck));
   assert(/^#\/home/.test(routeCheck.afterUnknown) && /^#\/matrix/.test(routeCheck.back2), "Routing unknown Collection route -> history.back() failed: " + JSON.stringify(routeCheck));
+});
+
+/* ================ G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 615, 617, 627, 637) ================ */
+step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 615, 617, 627, 637)", async () => {
+  const ch = await ensureBrowser("sample");
+  if (!ch) { console.log("    SKIP (" + SKIP_BROWSER + ")"); return; }
+
+  await openApp(ch, URL_BASE, "sample");
+
+  /* 618, 619, 637: Shrine descender clearance, Mac podium pill + full rank 2 title, phone rank 1 cover, Share card footer & size chip */
+  await setVP(ch, 1440, 900, false);
+  await showView(ch, "shrine");
+  const shMac = await ch.evaluate(`(() => {
+    const h = document.querySelector(".k-shr-hero-title");
+    const cs = h ? getComputedStyle(h) : null;
+    const lh = cs ? parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) : 0;
+    const pod2 = document.querySelector(".k-shr-pod[data-rank='2'] .k-shr-title");
+    const clipped2 = pod2 ? pod2.scrollHeight > pod2.clientHeight + 2 : true;
+    const medal = document.querySelector(".k-shr-pod[data-rank='2'] .k-shr-pod-medal");
+    const mr = medal ? medal.getBoundingClientRect() : null;
+    return { lh, clipped2, pillShape: mr ? mr.height < 50 : false };
+  })()`);
+  assert(shMac.lh >= 1.15 && !shMac.clipped2 && shMac.pillShape, "618/619 Shrine Mac failed: " + JSON.stringify(shMac));
+
+  await setVP(ch, 820, 1180, true);
+  await showView(ch, "shrine");
+  const scPort = await ch.evaluate(`(async () => {
+    const btn = document.querySelector("[data-ui~='shrine.card-button']");
+    if (btn) btn.click();
+    await new Promise(r => setTimeout(r, 200));
+    const head = document.querySelector("[data-ui~='shrine.share-dialog'] [data-ui~='ui.dialog-head']");
+    const foot = document.querySelector("[data-ui~='shrine.share-dialog'] [data-ui~='shrine.card-actions']");
+    const size = foot && foot.querySelector("[data-ui~='shrine.card-size']");
+    const fr = foot ? foot.getBoundingClientRect() : null;
+    const ok = !!head && !head.querySelector(".k-mchip") && !!size && !!fr && fr.bottom <= innerHeight + 1;
+    KOS.ui.closeDialogs();
+    return { ok, headHasChip: !!(head && head.querySelector(".k-mchip")), sizeInFoot: !!size, footBottom: fr ? Math.round(fr.bottom) : -1, ih: innerHeight };
+  })()`);
+  assert(scPort.ok, "637 Share card portrait footer/chip failed: " + JSON.stringify(scPort));
+
+  await setVP(ch, 402, 874, true);
+  await showView(ch, "shrine");
+  const shPhone = await ch.evaluate(`(() => {
+    const cov = document.querySelector(".k-shr-hero-cover");
+    const body = document.querySelector(".k-shr-hero-body");
+    const cr = cov ? cov.getBoundingClientRect() : null, br = body ? body.getBoundingClientRect() : null;
+    return { visible: !!(cr && cr.width > 40 && cr.height > 60), aboveTitle: !!(cr && br && cr.top < br.top) };
+  })()`);
+  assert(shPhone.visible && shPhone.aboveTitle, "619 Shrine phone rank 1 cover failed: " + JSON.stringify(shPhone));
+
+  /* 587, 615, 617: Phone wishlist rows, budget warning + 'On the list', formatted dates */
+  await showView(ch, "wishlist");
+  const wlPhone = await ch.evaluate(`(async () => {
+    const wantTab = document.querySelector("[data-ui~='plan.tab']");
+    if (wantTab) { wantTab.click(); await new Promise(r => setTimeout(r, 120)); }
+    const row = document.querySelector("[data-ui~='plan.row']");
+    const item = row && row.querySelector(".k-pl-item");
+    const lead = row && row.querySelector(".k-pl-lead");
+    const title = row && row.querySelector(".k-pl-title");
+    const warn = document.querySelector("[data-ui~='plan.budget-warn']");
+    const ledger = document.querySelector("[data-ui~='plan.ledger']")?.textContent || "";
+    const ir = item ? item.getBoundingClientRect() : null, lr = lead ? lead.getBoundingClientRect() : null;
+    return {
+      leadBelowItem: !!(ir && lr && lr.top >= ir.bottom - 2),
+      itemW: ir ? Math.round(ir.width) : 0,
+      titleWraps: title ? getComputedStyle(title).whiteSpace === "normal" : false,
+      hasOnList: /On the list/.test(ledger) && !/Committed/.test(ledger),
+      warnText: warn ? warn.textContent : ""
+    };
+  })()`);
+  assert(wlPhone.leadBelowItem && wlPhone.itemW >= 200 && wlPhone.titleWraps, "587 phone wishlist row layout failed: " + JSON.stringify(wlPhone));
+  assert(wlPhone.hasOnList && /over this month/i.test(wlPhone.warnText) && /Still fits:/i.test(wlPhone.warnText), "615 wishlist budget warning failed: " + JSON.stringify(wlPhone));
+
+  await setVP(ch, 1440, 900, false);
+  await showView(ch, "wishlist");
+  const wlDates = await ch.evaluate(`(() => {
+    const rels = [...document.querySelectorAll(".k-pl-rel .k-mono")].map(n => n.textContent.trim());
+    return { rels, anyIso: rels.some(t => /^\\d{4}-\\d{2}-\\d{2}$/.test(t)) };
+  })()`);
+  assert(wlDates.rels.length > 0 && !wlDates.anyIso, "617 wishlist release dates still ISO: " + JSON.stringify(wlDates));
+
+  await showView(ch, "anime");
+  const entryDate = await ch.evaluate(`(async () => {
+    const b = document.querySelector("[data-ui~='vault.hero'] .k-vhero-open");
+    if (b) b.click();
+    await new Promise(r => setTimeout(r, 150));
+    const ros = [...document.querySelectorAll("[data-ui~='vault.editor'] [data-ui~='vault.ro']")].map(n => n.textContent.trim());
+    KOS.ui.closeDialogs();
+    return { ros, anyIso: ros.some(t => /^\\d{4}-\\d{2}-\\d{2}$/.test(t)) };
+  })()`);
+  assert(entryDate.ros.length > 0 && !entryDate.anyIso, "617 entry editor ro date still ISO: " + JSON.stringify(entryDate));
+
+  /* 622, 623: iPad portrait +1 pill on in-progress cards & compact 2-row controls (covers start higher) */
+  await setVP(ch, 820, 1180, true);
+  await showView(ch, "anime");
+  const ipadVault = await ch.evaluate(`(() => {
+    const plus = [...document.querySelectorAll(".k-mcard .k-mplus")].filter(b => b.checkVisibility && b.checkVisibility());
+    const card = document.querySelector(".k-mcard");
+    const pr = plus[0] ? plus[0].getBoundingClientRect() : null;
+    const cr = card ? card.getBoundingClientRect() : null;
+    return { plusCount: plus.length, plusH: pr ? Math.round(pr.height) : 0, firstCardTop: cr ? Math.round(cr.top) : 9999 };
+  })()`);
+  assert(ipadVault.plusCount >= 1 && ipadVault.plusH >= 44, "622 iPad card +1 missing/small: " + JSON.stringify(ipadVault));
+  assert(ipadVault.firstCardTop < 650, "623 iPad portrait covers still pushed down: " + JSON.stringify(ipadVault));
+
+  /* 623 & 624: Books physical shelf bounded at 820x1180 & 402x874, scroller active, gaps >= 44px coarse & >= 12.5px text */
+  for (const [bw, bh] of [[820, 1180], [402, 874]]) {
+    await setVP(ch, bw, bh, true);
+    await showView(ch, "books", { tab: "physical" });
+    await assertNoOverflow(ch, `books-physical@${bw}`, bw);
+    const shelf = await ch.evaluate(`(() => {
+      const main = document.getElementById("main");
+      const grid = document.querySelector(".k-mgrid");
+      const series = [...document.querySelectorAll(".k-bk-series")];
+      const spice = series.find(s => /Spice and Wolf/.test(s.textContent));
+      const scroller = spice && spice.querySelector("[data-ui~='ui.scroller']");
+      const shelfEl = spice && spice.querySelector("[data-ui~='books.shelf']");
+      const nextBtn = scroller && scroller.querySelector("[data-ui~='ui.scroller-arrow']:last-of-type");
+      const gaps = [...document.querySelectorAll("[data-ui~='books.spine-gap']")];
+      const g0 = gaps[0];
+      const g0Lbl = g0 && g0.querySelector(".k-bk-spine-t");
+      return {
+        mainOverflow: main ? main.scrollWidth > main.clientWidth + 1 : true,
+        gridOverflow: grid ? grid.scrollWidth > grid.clientWidth + 1 : true,
+        scrollerCount: document.querySelectorAll(".k-bk-series [data-ui~='ui.scroller']").length,
+        spiceScrollable: !!(shelfEl && shelfEl.scrollWidth > shelfEl.clientWidth + 1),
+        spiceState: scroller ? (scroller.getAttribute("data-state") || "") : "missing",
+        nextArrowVis: !!(nextBtn && nextBtn.checkVisibility && nextBtn.checkVisibility()),
+        listRole: shelfEl ? shelfEl.getAttribute("role") + "|" + shelfEl.tabIndex + "|" + (shelfEl.getAttribute("aria-label") || "") : "",
+        gaps: gaps.map(g => g.querySelector(".k-bk-spine-n")?.textContent.trim()),
+        gapW: g0 ? Math.round(g0.getBoundingClientRect().width) : 0,
+        gapTextPx: g0Lbl ? parseFloat(getComputedStyle(g0Lbl).fontSize) : 0
+      };
+    })()`);
+    assert(!shelf.mainOverflow && !shelf.gridOverflow, `623/624 Books physical@${bw} overflowed: ` + JSON.stringify(shelf));
+    assert(shelf.scrollerCount >= 1 && shelf.spiceScrollable && !/\bno-scroll\b/.test(shelf.spiceState) && shelf.nextArrowVis,
+      `624 Books physical@${bw} scroller inactive: ` + JSON.stringify(shelf));
+    assert(/^list\|0\|.*Spice and Wolf.* shelf$/.test(shelf.listRole), `624 the shelf is still a list of its volumes, labelled, a tab stop: ` + shelf.listRole);
+    assert(["21", "22", "23", "24"].every(n => shelf.gaps.includes(n)) && shelf.gapW >= 44 && shelf.gapTextPx >= 12.5,
+      `624 Books physical@${bw} gap target/text failed: ` + JSON.stringify(shelf));
+  }
+
+  /* 625: VN short search placeholder & worded Routes/Chapters buttons (>= 12.5px text) */
+  await setVP(ch, 402, 874, true);
+  await showView(ch, "vn");
+  const vnUi = await ch.evaluate(`(() => {
+    const s = document.querySelector("[data-ui~='vault.search']");
+    const r = document.querySelector("[data-layout='routes']");
+    const c = document.querySelector("[data-layout='chapters']");
+    return {
+      ph: s ? s.placeholder : "",
+      rText: r ? r.textContent : "",
+      cText: c ? c.textContent : "",
+      rPx: r ? parseFloat(getComputedStyle(r).fontSize) : 0,
+      cPx: c ? parseFloat(getComputedStyle(c).fontSize) : 0
+    };
+  })()`);
+  assert(/Search$/.test(vnUi.ph) && vnUi.ph.length <= 10 && vnUi.rText === "Routes" && vnUi.cText === "Chapters" && vnUi.rPx >= 12.5 && vnUi.cPx >= 12.5,
+    "625 VN search/layout labels failed: " + JSON.stringify(vnUi));
+
+  /* 627: Sync page plain copy, no three red buttons, no Games portrait orphan gap */
+  await setVP(ch, 820, 1180, true);
+  await showView(ch, "mediasync");
+  const syCheck = await ch.evaluate(`(() => {
+    const visText = document.getElementById("main").innerText;
+    const redBtns = [...document.querySelectorAll(".k-sy .k-btn--primary")].filter(b => b.checkVisibility && b.checkVisibility()).length;
+    const provCards = [...document.querySelectorAll(".k-sy-providers > .k-sy-card")];
+    const provGridW = document.querySelector(".k-sy-providers")?.getBoundingClientRect().width || 1;
+    const gamesW = provCards[2] ? provCards[2].getBoundingClientRect().width : 0;
+    return {
+      redBtns,
+      gamesFullWidth: gamesW / provGridW > 0.95,
+      hasAuto: /Automatic sync/.test(visText),
+      hasTools: /Tools/.test(visText),
+      hasJargon: /Mirror · 1:1|Manual baseline|Server-side, behind a review|Autonomous sync|Zero-setup fallback|Run a cycle now/.test(visText)
+    };
+  })()`);
+  assert(syCheck.redBtns <= 1 && syCheck.gamesFullWidth && syCheck.hasAuto && syCheck.hasTools && !syCheck.hasJargon, "627 Sync page regression failed: " + JSON.stringify(syCheck));
 });
 
 /* ================ Z · Static, Boot Budget & Ratchet Guards ================ */

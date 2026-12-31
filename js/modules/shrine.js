@@ -568,12 +568,15 @@
           } });
       }));
 
+    var localCoverBtn = el("button", { type: "button", class: "k-btn k-btn--quiet k-shr-local-btn", text: "Use a local cover…", onclick: function () {
+      overlay.close();
+      openEntry(entry);
+    } });
     overlay.appendChild(el("div", { class: "k-dialog k-shr-share", "data-ui": "ui.dialog shrine.share-dialog" }, [
       preview,
       el("div", { class: "k-shr-controls" }, [
         el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [
           el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: "Share card" }),
-          el("span", { class: "k-mchip", text: CARD_W + " × " + CARD_H }),
           el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", text: "✕", "aria-label": "Close share card", onclick: overlay.close })
         ]),
         el("p", { class: "k-shr-lede", text: "A foil-edged card for rank " + pad2(rank || 1) + " · " + mod.label +
@@ -583,15 +586,14 @@
         KOS.medview.field("Message on card", message),
         el("div", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Show" }), showGroup]),
         notice,
-        el("div", { class: "k-shr-share-foot", "data-ui": "shrine.card-actions" }, [
-          el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Use a local cover…", onclick: function () {
-            overlay.close();
-            openEntry(entry);
-          } }),
-          el("span", { class: "k-shr-spacer" }),
-          copyButton, shareButton, saveButton
-        ].filter(Boolean))
-      ])
+        localCoverBtn
+      ]),
+      el("div", { class: "k-shr-share-foot", "data-ui": "shrine.card-actions" }, [
+        copyButton, shareButton,
+        el("span", { class: "k-shr-spacer" }),
+        el("span", { class: "k-mchip k-mono", "data-ui": "shrine.card-size", text: CARD_W + " × " + CARD_H }),
+        saveButton
+      ].filter(Boolean))
     ]));
     KOS.ui.openDialog(overlay);
 

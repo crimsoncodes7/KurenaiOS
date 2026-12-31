@@ -1003,10 +1003,16 @@
       ])
     ]);
     var shelf = el("div", { class: "k-bk-shelf", "data-ui": "books.shelf", role: "list" });
+    var byNum = {}, maxOwned = 0;
     e.physical.volumes.forEach(function (v) {
+      byNum[v.number] = v;
+      if (v.number > maxOwned) maxOwned = v.number;
+    });
+    var fmtDate = KOS.medview && KOS.medview.formatDate ? KOS.medview.formatDate : function (x) { return x; };
+    function appendOwned(v) {
       var spine;
       var tip = e.title + " vol " + v.number + " · " + KOS.media.CONDITION_LABEL[v.condition] +
-        (v.purchaseDate ? " · " + v.purchaseDate : "") + (v.price ? " · " + (KOS.money ? KOS.money.formatShown(Math.round(v.price * 100)) : "£" + v.price.toFixed(2)) : "");
+        (v.purchaseDate ? " · " + fmtDate(v.purchaseDate) : "") + (v.price ? " · " + (KOS.money ? KOS.money.formatShown(Math.round(v.price * 100)) : "£" + v.price.toFixed(2)) : "");
       if (v.coverUrl) {
         spine = el("div", { class: "k-bk-spine", "data-ui": "books.spine", role: "listitem", title: tip }, [
           KOS.imageCrop.image(v.coverUrl, { alt: e.title + " volume " + v.number, loading: "lazy" }, v.coverCrop)
@@ -1026,8 +1032,36 @@
       }
       spine.addEventListener("click", function () { booksEditor(e, rerender, { physical: true, volume: v.number }); });
       shelf.appendChild(spine);
-    });
-    row.appendChild(shelf);
+    }
+    function appendGap(num) {
+      var gap = el("div", { class: "k-bk-spine k-bk-spine--gap", "data-ui": "books.spine-gap", role: "listitem",
+        title: e.title + " vol " + num + " · not owned yet" }, [
+        el("span", { class: "k-bk-spine-n k-mono", text: String(num) }),
+        el("span", { class: "k-bk-spine-t", text: "Missing" })
+      ]);
+      gap.addEventListener("click", function () { booksEditor(e, rerender, { physical: true }); });
+      shelf.appendChild(gap);
+    }
+    var targetTotal = Math.max(maxOwned, o.totalVols || 0);
+    var gapCap = Math.min(targetTotal, maxOwned + 24);
+    if (gapCap > 0) {
+      for (var n = 1; n <= gapCap; n++) {
+        if (byNum[n]) appendOwned(byNum[n]);
+        else if (o.totalVols && n <= o.totalVols || n < maxOwned) appendGap(n);
+      }
+      e.physical.volumes.forEach(function (v) { if (v.number < 1 || v.number > gapCap) appendOwned(v); });
+    } else {
+      e.physical.volumes.forEach(appendOwned);
+    }
+    /* the shelf stays a list of its volumes (keepRole), still a tab stop the arrow keys scroll */
+    shelf.setAttribute("tabindex", "0");
+    row.appendChild(KOS.ui.scroller ? KOS.ui.scroller(shelf, {
+      keepRole: true,
+      className: "k-bk-shelf-scroll",
+      label: e.title + " shelf",
+      prevLabel: "Earlier " + e.title + " volumes",
+      nextLabel: "Later " + e.title + " volumes"
+    }) : shelf);
     return row;
   }
 

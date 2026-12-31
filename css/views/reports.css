@@ -90,7 +90,7 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-ohead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); padding: 0 var(--sp-4); }
 .k-rp-ohead-t { margin: var(--sp-2) 0 0; font-size: var(--fs-28); font-weight: var(--weight-semibold); letter-spacing: var(--track-head); line-height: 1.15; text-wrap: pretty; }
 .k-rp-ohead-s { margin: 0; max-inline-size: var(--rp-read-w); font-size: var(--fs-14); line-height: 1.55; color: var(--text-2); }
-.k-rp-rebuilt { --chip-c: var(--amber); }
+.k-rp-rebuilt { margin: var(--sp-6) 0 0; font-size: var(--fs-12-5); color: var(--muted); }
 .k-rp-periods { inline-size: min(var(--rp-period-w), 100%); background: var(--s2); padding: var(--sp-3); }
 .k-rp-periods .k-seg-item, .k-rp-words-switch .k-seg-item, .k-rp-mini-switch .k-seg-item { flex: 1 1 0; justify-content: center; }
 .k-rp-periods .k-seg-item[aria-selected="true"], .k-rp-words-switch .k-seg-item[aria-selected="true"], .k-rp-mini-switch .k-seg-item[aria-selected="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
@@ -166,7 +166,6 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-row-top { display: flex; align-items: center; gap: var(--sp-7); min-inline-size: 0; }
 .k-rp-row-range { font-size: var(--fs-12-5); white-space: nowrap; }
 .k-rp-row-h { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-13); line-height: 1.4; }
-.k-rp-row-note { font-size: var(--fs-11); color: var(--amber); }
 .k-rp-latest { font-size: var(--fs-11); font-weight: var(--weight-semibold); color: var(--crimson); }
 .k-rp-mark { font-size: var(--fs-11); color: var(--bloom); }
 .k-rp-spark { flex: 0 0 auto; inline-size: var(--rp-spark-w); block-size: var(--rp-spark-h); }
@@ -222,20 +221,27 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
 .k-rp-topics, .k-rp-plan, .k-rp-done, .k-rp-highs, .k-rp-flow, .k-rp-next, .k-rp-creators, .k-rp-dna, .k-rp-tlist, .k-rp-genres, .k-rp-decks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .k-rp-topics { container-type: inline-size; }
 .k-rp-topic { display: grid; grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-rev) var(--rp-topic-st); align-items: center; gap: var(--sp-8); inline-size: 100%; min-block-size: var(--sp-32); padding: 0; border-block-start: var(--hairline) solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: start; font-size: var(--fs-13); }
+.k-rp-topics--nostat .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-rev); }
+.k-rp-topics--notime .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-rev) var(--rp-topic-st); }
+.k-rp-topics--norev .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-st); }
+.k-rp-topics--notime.k-rp-topics--nostat .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-rev); }
+.k-rp-topics--norev.k-rp-topics--nostat .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time); }
+.k-rp-topics--notime.k-rp-topics--norev .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-st); }
+.k-rp-topics--notime.k-rp-topics--norev.k-rp-topics--nostat .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr); }
 @container (max-width: 24rem) {
-.k-rp-topic { grid-template-columns: var(--sp-18) auto auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-8); padding-block: var(--sp-6); }
-.k-rp-topic-name { grid-column: 2 / -1; }
-.k-rp-topic-m { grid-column: 2; }
-.k-rp-topic-r { grid-column: 3; }
-.k-rp-topic-s { grid-column: 4; }
-.k-rp-topic-m:empty, .k-rp-topic-r:empty, .k-rp-topic-s:empty { display: none; }
+.k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time) var(--rp-topic-rev); gap: var(--sp-2) var(--sp-6); padding-block: var(--sp-6); }
+.k-rp-topics--notime .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-rev); }
+.k-rp-topics--norev .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr) var(--rp-topic-time); }
+.k-rp-topics--notime.k-rp-topics--norev .k-rp-topic { grid-template-columns: var(--sp-18) minmax(0, 1fr); }
+.k-rp-topic-s { grid-column: 2 / -1; text-align: start; }
+.k-rp-topic-s:empty { display: none; }
 }
 .k-rp-topic:hover { background: none; color: var(--text); }
 .k-rp-topic:hover .k-rp-topic-t { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: var(--sp-3); }
 .k-rp-topic-name { display: flex; align-items: center; gap: var(--sp-7); min-inline-size: 0; }
 .k-rp-topic-t { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-rp-topic-m { font-size: var(--fs-12-5); white-space: nowrap; }
-.k-rp-topic-r { font-size: var(--fs-12-5); color: var(--muted); white-space: nowrap; }
+.k-rp-topic-m { font-size: var(--fs-12-5); text-align: end; white-space: nowrap; }
+.k-rp-topic-r { font-size: var(--fs-12-5); color: var(--muted); text-align: end; white-space: nowrap; }
 .k-rp-topic-s { font-size: var(--fs-12); color: var(--text-2); text-align: end; white-space: nowrap; }
 .k-rp-topic-s[data-tone="green"], .k-rp-table [data-tone="green"] { color: var(--green); }
 .k-rp-topic-s[data-tone="amber"], .k-rp-table [data-tone="amber"] { color: var(--amber); }
@@ -533,7 +539,7 @@ button.k-rp-crumb:hover { background: none; color: var(--text); }
    A dark stage in every theme, 450 × 800 scaled by --s (reportstory.js
    fit()). Motion is CSS run on the player's clock: paused with it, and
    shown finished under reduced motion. */
-.k-dialog-overlay.k-rp-st-overlay { background: color-mix(in oklch, var(--rp-stage-bg) 88%, transparent); }
+.k-dialog-overlay.k-rp-st-overlay { background: var(--rp-stage-bg); }
 .k-dialog.k-rp-st { inline-size: auto; max-block-size: none; overflow: visible; display: grid; grid-template-columns: auto auto auto; align-items: center; justify-content: center; gap: var(--sp-14) var(--sp-18); padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--rp-stage-ink); }
 .k-dialog.k-rp-st::before { display: none; }
 .k-rp-st-arrow { display: grid; place-items: center; inline-size: var(--hit-coarse); block-size: var(--hit-coarse); padding: 0; border-radius: 50%; background: var(--rp-stage-glass-2); color: var(--rp-stage-ink); box-shadow: none; }

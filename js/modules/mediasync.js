@@ -137,7 +137,7 @@
     main.appendChild(KOS.ui.pageHeader({
       kicker: "The bridge",
       title: "Sync & Import",
-      sub: "Where the vault gets its data: AniList mirrors anime and manga, VNDB feeds visual novels, games stay by hand.",
+      sub: "Connect AniList or VNDB to keep your vaults in step, or import a file.",
       actions: [KOS.collectionWorkspaceTabs("sync", "mediasync"), howBtn]
     }));
 
@@ -223,7 +223,7 @@
         setPill(aniPill, connected);
 
         if (connected) {
-          var meta = facts([["Account", conn.viewer.name], ["Sync mode", "Mirror · 1:1"], ["Last successful sync", "Checking…", "last"], ["What it changed", "Checking…", "changed"], ["Items imported", "Checking…", "count"]]);
+          var meta = facts([["Account", conn.viewer.name], ["Last synced", "Checking…", "last"], ["Items imported", "Checking…", "count"], ["Last change", "Checking…", "changed"]]);
           connBody.appendChild(meta);
           stampFacts(meta, ["anilist.lastSync.anime", "anilist.lastSync.books"], ["anime", "books"], "anilist");
           var syncStatus = el("p", { class: "k-sy-status", "data-ui": "sync.status", "aria-live": "polite" });
@@ -272,7 +272,7 @@
           return;
         }
 
-        connBody.appendChild(facts([["Account", "Connect AniList to begin"], ["Sync mode", "Mirror · 1:1"], ["Last successful sync", "—"], ["Items imported", "—"]]));
+        connBody.appendChild(facts([["Status", "Not connected"], ["Last synced", "—"]]));
         var idIn = el("input", { type: "text", class: "k-input", "aria-label": "AniList Client ID", placeholder: "A short number", value: conn.clientId || "" });
         idIn.addEventListener("change", function () { KOS.anilist.setClientId(idIn.value, function () {}); });
         var connectBtn = el("button", { type: "button", class: "k-btn", text: "Connect ↗", "aria-label": "Connect AniList ↗", onclick: function () {
@@ -288,7 +288,7 @@
           });
         } });
         var tokIn = el("input", { type: "password", class: "k-input", "aria-label": "AniList access token", placeholder: "Access token" });
-        var verifyBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Save & verify", onclick: function () {
+        var verifyBtn = el("button", { type: "button", class: "k-btn", text: "Save & verify", onclick: function () {
           var tok = tokIn.value.trim();
           if (!tok) { KOS.ui.toast("Paste the token first.", true); return; }
           verifyBtn.disabled = true;
@@ -305,6 +305,7 @@
           });
         } });
         connBody.appendChild(setup([
+          el("span", { class: "k-kicker k-sy-setup-h", text: "Connect" }),
           formRow("1 · Client ID", idIn, connectBtn),
           formRow("2 · Access token", tokIn, verifyBtn),
           conn.token && !conn.viewer ? el("p", { class: "k-muted k-sy-small", text: "A stored token is unverified — paste it again." }) : null
@@ -330,8 +331,8 @@
 
         if (connected) {
           var canWrite = (conn.user.permissions || []).indexOf("listwrite") !== -1;
-          var vnMeta = facts([["Account", conn.user.username + " · " + conn.user.id], ["Access", canWrite ? "Read & write" : "Read-only token"],
-            ["Last successful sync", "Checking…", "last"], ["What it changed", "Checking…", "changed"], ["Items imported", "Checking…", "count"]]);
+          var vnMeta = facts([["Account", conn.user.username], ["Access", canWrite ? "Read & write" : "Read-only"],
+            ["Last synced", "Checking…", "last"], ["Items imported", "Checking…", "count"], ["Last change", "Checking…", "changed"]]);
           vndbBody.appendChild(vnMeta);
           stampFacts(vnMeta, ["vndb.lastSync", "vndb.lastSync"], ["vn"], "vndb");
           var vnStatus = el("p", { class: "k-sy-status", "data-ui": "sync.status", "aria-live": "polite" });
@@ -373,9 +374,9 @@
           return;
         }
 
-        vndbBody.appendChild(facts([["Account", "Connect VNDB to begin"], ["Import mode", "Update & add"], ["Last successful sync", "—"], ["Items imported", "—"]]));
+        vndbBody.appendChild(facts([["Status", "Not connected"], ["Last synced", "—"]]));
         var tokIn = el("input", { type: "password", class: "k-input", "aria-label": "VNDB personal token", placeholder: "From vndb.org/u/tokens" });
-        var verifyBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Save & verify", onclick: function () {
+        var verifyBtn = el("button", { type: "button", class: "k-btn", text: "Save & verify", onclick: function () {
           var tok = tokIn.value.trim();
           if (!tok) { KOS.ui.toast("Paste the token first — generate one at vndb.org/u/tokens.", true); return; }
           verifyBtn.disabled = true;
@@ -392,6 +393,7 @@
           });
         } });
         vndbBody.appendChild(setup([
+          el("span", { class: "k-kicker k-sy-setup-h", text: "Connect" }),
           formRow("Personal token", tokIn, verifyBtn,
             el("button", { type: "button", class: "k-link k-sy-steplink", text: "Get one ↗", "aria-label": "Get a VNDB token ↗", onclick: function () { window.open(KOS.vndb.TOKEN_URL, "_blank"); } })),
           conn.token && !conn.user ? el("p", { class: "k-muted k-sy-small", text: "A stored token is unverified — paste it again." }) : null
@@ -400,23 +402,23 @@
     }
     renderVndb();
 
-    /* ================= 3 · Games: manual baseline + verified Steam ================= */
+    /* ================= 3 · Games: manual entry & Steam import ================= */
     providerGrid.appendChild(card({
-      title: "Games", tag: "Manual baseline + verified Steam", badge: "St", accent: "var(--games)",
-      note: "Manual entry remains the permanent baseline — ▤ Bulk add still turns any pasted list into draft entries with zero setup. Since Build 4c, signing in to cloud sync additionally unlocks two server-assisted paths, both living in the Games vault and both strictly on-demand: ⊕ Find new searches IGDB (title, cover, release date, genres, publisher — added locally, fully editable), and ◆ Steam links your Steam account through a SERVER-verified OpenID sign-in and imports your owned library behind a review/selection stage. The Build 3e conclusion still stands for the browser alone: Steam's check_authentication response is unreadable cross-origin, which is exactly why the verification now happens in a Supabase Edge Function — the browser never supplies a SteamID, and a Steam import only fills gaps (it never overwrites values you edited by hand). With no cloud sign-in, or either upstream service down, the vault works exactly as before."
+      title: "Games", tag: "Added by hand or imported from Steam", badge: "St", accent: "var(--games)",
+      note: "Manual baseline: manual entry and ▤ Bulk add turn any pasted list into draft entries with zero setup. Signing in to cloud sync also unlocks two on-demand tools inside the Games vault: ⊕ Find new searches IGDB (title, cover, release date, genres, publisher — added locally, fully editable), and ◆ Steam links your Steam account through a server-verified OpenID sign-in and imports your owned library behind a review stage. For the browser alone, Steam's check_authentication response is unreadable cross-origin, which is why verification happens in a Supabase Edge Function — the browser never supplies a SteamID, and a Steam import only fills gaps (it never overwrites values you edited by hand). With no cloud sign-in, the vault works as before."
     }, [
-      el("div", { class: "k-sy-body" }, [
-        facts([["Baseline", "Manual entry · ▤ Bulk add"], ["Steam library", "Imported in the Games vault"], ["Verification", "Server-side, behind a review"], ["Needs", "Cloud sign-in for Steam"]]),
-        setup([
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "遊 Open the Games vault", onclick: function () { KOS.show("game"); } })
+      el("div", { class: "k-sy-body k-sy-games-row" }, [
+        facts([["How to add", "By hand, Bulk add, or Steam"], ["Steam library", "Imported in the Games vault"]]),
+        el("div", { class: "k-sy-actions" }, [
+          el("button", { type: "button", class: "k-btn", text: "遊 Open the Games vault", onclick: function () { KOS.show("game"); } })
         ])
       ])
     ]));
 
-    /* ================= 4 · autonomous sync ================= */
+    /* ================= 4 · automatic sync ================= */
     var autoBody = el("div", { class: "k-sy-auto" });
     middle.appendChild(card({
-      title: "Autonomous sync", tag: "Hands-free · both directions", className: "k-sy-card--auto",
+      title: "Automatic sync", tag: "Every 15 minutes · both directions", className: "k-sy-card--auto",
       note: "Once connected, nothing here needs pressing: local edits push out by themselves (debounced, since 3d), and the app PULLS your AniList (anime + manga) and VNDB lists every 15 minutes, on coming back online, and when the tab wakes past the interval — so updates made elsewhere (mal-sync marking an episode watched, edits on the sites) appear here on their own. Progress a pull discovers was made elsewhere earns the normal XP/gold trickle, sized to what actually advanced — echoes of this app's own pushes are recognised by a per-entry watermark and never rewarded twice. AniList pulls mirror the list 1:1 (what AniList no longer carries is removed; the physical shelf survives); VNDB pulls are plain update-and-add. Still last-write-wins: whichever side wrote most recently overwrites the other."
     }, [autoBody]));
     var autoSeq = 0;
@@ -428,22 +430,22 @@
           KOS.mediadb.getKV("vndb.token", function (_ev, vndbTok) {
             if (seq !== autoSeq) return;
             var connected = !!(aniTok || vndbTok);
-            var toggle = el("input", { type: "checkbox", role: "switch", class: "k-switch", "data-ui": "sync.auto-toggle", "aria-label": "Autonomous sync every 15 minutes" });
+            var toggle = el("input", { type: "checkbox", role: "switch", class: "k-switch", "data-ui": "sync.auto-toggle", "aria-label": "Automatic sync every 15 minutes" });
             toggle.checked = connected && !!on;
             toggle.disabled = !connected;
             toggle.addEventListener("change", function () {
               KOS.autosync.setEnabled(toggle.checked, function () {
-                KOS.ui.toast(toggle.checked ? "Autonomous sync on — pulls every 15 minutes and on reconnect." : "Autonomous sync off — pulls only when you press Sync now.");
+                KOS.ui.toast(toggle.checked ? "Automatic sync on — pulls every 15 minutes and on reconnect." : "Automatic sync off — pulls only when you press Sync now.");
                 renderAuto();
               });
             });
-            var runBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "sync.auto-run", text: "⟳ Run a cycle now", onclick: function () {
+            var runBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "sync.auto-run", text: "⟳ Sync now", onclick: function () {
               runBtn.disabled = true;
               runBtn.textContent = "⟳ Syncing…";
               KOS.autosync.runOnce(function (err, report) {
                 runBtn.disabled = false;
-                runBtn.textContent = "⟳ Run a cycle now";
-                if (!report) { KOS.ui.toast("Nothing to do — autosync is off, offline, or already running."); return; }
+                runBtn.textContent = "⟳ Sync now";
+                if (!report) { KOS.ui.toast("Nothing to do — automatic sync is off, offline, or already running."); return; }
                 renderAuto();
               });
             } });
@@ -500,8 +502,8 @@
             (parsed.userName ? " (" + parsed.userName + "'s export)" : "") + " — importing…";
           KOS.mediadb.bulkUpsert(parsed.entries, replaceOpts(mode, parsed.module, "import"), function (err, res) {
             if (err) { xmlStatus.textContent = "Import failed: " + err.message; return; }
-            xmlStatus.textContent = "Imported: " + doneWording(res) + ". Skeleton data only — run the enrichment below to fill covers and genres.";
-            KOS.ui.toast("XML import complete.");
+            xmlStatus.textContent = "Imported: " + doneWording(res) + ". Skeleton data only — Covers & details fills covers and genres.";
+            KOS.ui.toast("Import complete.");
             renderEnrich();
           });
         });
@@ -536,14 +538,14 @@
       })(null);
     } });
     middle.appendChild(card({
-      title: "Zero-setup fallback", tag: "Import a MAL or AniList XML export, or merge duplicates.", className: "k-sy-card--xml",
-      note: "AniList → Settings → Apps → Export gives a MAL-format XML file (anime or manga — manga lands in Books). No login or token needed. The ids inside are MAL ids; enrichment below backfills the AniList ids so later syncs match these rows instead of duplicating. Imports carry no covers or genres — enrichment fills those too. Replace mode only sweeps entries that themselves arrived by XML import — synced and hand-made entries are out of its reach. Scan for duplicates merges entries sharing an external id — or sharing a title where one copy is missing its id — into one, keeping the union of everything you added yourself; ambiguous cases (same title, different ids) are left untouched."
+      title: "Tools", tag: "Import a file from MAL or AniList, or merge duplicates.", className: "k-sy-card--xml",
+      note: "AniList → Settings → Apps → Export gives a MAL-format XML file (anime or manga — manga lands in Books). No login or token needed. The ids inside are MAL ids; Covers & details backfills the AniList ids so later syncs match these rows instead of duplicating. Imports carry no covers or genres — it fills those too. Replace mode only sweeps entries that themselves arrived by XML import — synced and hand-made entries are out of its reach. Scan for duplicates merges entries sharing an external id — or sharing a title where one copy is missing its id — into one, keeping the union of everything you added yourself; ambiguous cases (same title, different ids) are left untouched."
     }, [
       el("div", { class: "k-sy-body" }, [
         file,
         xmlMode.root,
         el("div", { class: "k-sy-actions" }, [
-          el("button", { type: "button", class: "k-btn", "data-ui": "sync.xml-import", text: "⇪ XML import", onclick: function () { file.click(); } }),
+          el("button", { type: "button", class: "k-btn", "data-ui": "sync.xml-import", text: "⇪ Import a file", onclick: function () { file.click(); } }),
           dedupBtn
         ]),
         xmlStatus,
@@ -559,10 +561,10 @@
           : "no duplicates found.");
     });
 
-    /* ================= 6 · public enrichment ================= */
+    /* ================= 6 · missing covers & details ================= */
     var enrichBody = el("div", { class: "k-sy-enrich" });
     page.appendChild(card({
-      title: "Enrichment", tag: "Covers & metadata · no login",
+      title: "Covers & details", tag: "Fill missing covers and info · no sign-in needed",
       note: "For entries that arrived via XML, were linked by hand, or lost their art: public batched queries — 50 ids a call, paced to each API's limits (AniList 30 req/min; VNDB 200 req/5 min), with automatic backoff if they say slow down."
     }, [enrichBody]));
 

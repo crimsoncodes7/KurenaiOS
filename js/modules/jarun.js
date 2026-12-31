@@ -181,28 +181,72 @@
 
     if (ex.kind === "kana-write") {
       var ch = ex.item.w, n = (KOS.jaStrokes[ch] || []).length;
-      var pad = U().pad({ ch: ch, size: "lg", label: "Write " + ch + " in the square" });
+      var KANA_HINT = {
+        "じ": "the shi one", "ぢ": "the chi one", "ず": "the su one", "づ": "the tsu one",
+        "ジ": "the shi one", "ヂ": "the chi one", "ズ": "the su one", "ヅ": "the tsu one",
+        "お": "the a-row one", "を": "the particle o",
+        "オ": "the a-row one", "ヲ": "the w-row one"
+      };
+      var KANA_TWIN = {
+        "じ": "ぢ", "ぢ": "じ", "ず": "づ", "づ": "ず",
+        "ジ": "ヂ", "ヂ": "ジ", "ズ": "ヅ", "ヅ": "ズ",
+        "お": "を", "を": "お", "オ": "ヲ", "ヲ": "オ"
+      };
+      var scriptName = ex.item.script === "katakana" ? "katakana" : "hiragana";
+      var readingLabel = ch === "っ" || ch === "ッ" ? "small tsu (pause)"
+        : ch === "ー" ? "long vowel mark"
+        : ex.item.row === "small" ? "small " + ex.item.r
+        : ex.item.r;
+      var promptText = "Write " + readingLabel + " in " + scriptName + (KANA_HINT[ch] ? " (" + KANA_HINT[ch] + ")" : "");
+      var first = !(KOS.ja.peek().facets[ex.key] || {}).reps;
+      /* JM-16: the model is shown only on the first meeting; after that the
+         prompt is the reading, and "Show the model" counts as a hint */
+      var showModel = first && !ex.noModel;
+      var padHint = el("p", { class: "k-muted k-ja-pad-hint", "data-ui": "ja.pad-hint", hidden: true });
+      var checkBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.check", text: "Check", disabled: "" });
+      var pad = U().pad({
+        ch: ch, size: "lg", label: showModel ? "Write " + ch + " in the square" : promptText,
+        onChange: function (count) {
+          if (count > 0) { padHint.textContent = ""; padHint.hidden = true; }
+          checkBtn.disabled = locked || count === 0;
+        }
+      });
       var model = el("div", { class: "k-ja-model" }, [
         el("span", { class: "k-ja-model-g", lang: "ja", "aria-hidden": "true", text: ch }),
         el("b", { text: ex.item.r }),
         el("small", { text: n + (n === 1 ? " stroke" : " strokes") + " · copy the model" })
       ]);
-      var first = !(KOS.ja.peek().facets[ex.key] || {}).reps;
-      /* JM-16: the model is shown only on the first meeting; after that the
-         prompt is the reading, and "Show the model" counts as a hint */
-      var showModel = first && !ex.noModel;
       model.hidden = !showModel;
       if (!showModel) model.lastChild.textContent = n + (n === 1 ? " stroke" : " strokes");
       function check() {
         var st = pad.strokes();
-        if (!st.length) { announce("Write it first."); return; }
+        if (!st.length) {
+          padHint.textContent = "Draw it first.";
+          padHint.hidden = false;
+          announce("Draw it first.");
+          return;
+        }
         tries++;
         var r = KOS.jaStroke.check(ch, st);
+        var twin = KANA_TWIN[ch];
+        if (twin && r.verdict !== "correct" && r.verdict !== "accepted") {   // オ drawn for ヲ is "near", not "wrong"
+          var tr = KOS.jaStroke.check(twin, st);
+          if (tr.verdict === "correct" || tr.verdict === "accepted") {
+            pad.mark(r);
+            finish({
+              verdict: "accepted",
+              answer: ch,
+              note: "That is " + twin + " (" + KANA_HINT[twin] + "). Accepted here — this card asked for " + ch + " (" + KANA_HINT[ch] + ")."
+            });
+            return;
+          }
+        }
         pad.mark(r);
         /* JM-17: "accepted" stays accepted (a stroke a little off grades Good, with its note) */
         var v = r.verdict;
         finish({ verdict: v, answer: ch, diagnosis: r.diagnosis || null, note: v === "correct" ? n + (n === 1 ? " stroke" : " strokes") + ", in order" : v === "accepted" ? (r.note || "A stroke is a little off.") : null });
       }
+      checkBtn.addEventListener("click", check);
       ex.retry = function () { pad.clear(); };
       var typeInstead = el("button", { type: "button", class: "k-link", "data-ui": "ja.type-instead", text: "Type instead",
         onclick: function () {
@@ -217,8 +261,9 @@
             done(res);
           });
         } });
-      body.appendChild(el("p", { class: "k-ja-ex-q", text: showModel ? "Write it" : "Write: " + ex.item.r }));
+      body.appendChild(el("p", { class: showModel ? "k-ja-ex-q" : "k-ja-ex-prompt", "data-ui": "ja.write-prompt", text: showModel ? "Write it · " + scriptName : promptText }));
       body.appendChild(el("div", { class: "k-ja-write" }, [pad.node, model]));
+      body.appendChild(padHint);
       var peekBtn = showModel || ex.noModel ? null : el("button", { type: "button", class: "k-btn", "data-ui": "ja.show-model", text: "Show the model",
         onclick: function () { hints++; model.hidden = false; peekBtn.disabled = true; } });
       body.appendChild(el("div", { class: "k-ja-ex-act" }, [
@@ -226,7 +271,7 @@
         ex.noModel ? null : el("button", { type: "button", class: "k-btn", "data-ui": "ja.stroke-order", text: "▶ Stroke order", onclick: function () { if (!showModel && model.hidden) hints++; pad.animate(); } }),
         el("button", { type: "button", class: "k-btn", "data-ui": "ja.undo", text: "↶ Undo", onclick: function () { pad.undo(); } }),
         el("button", { type: "button", class: "k-btn", "data-ui": "ja.clear", text: "Clear", onclick: function () { pad.clear(); } }),
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.check", text: "Check", onclick: check }),
+        checkBtn,
         typeInstead
       ].filter(Boolean)));
       /* the stroke-order animation plays before the first attempt at a new kana (28d) */
@@ -661,7 +706,8 @@
       var fin = syncNow(!early), newPaid = Math.max(0, fin.paid - shownPaid);
       shownPaid = Math.max(shownPaid, fin.paid);
       var paidLesson = null, pass = lessonId ? KOS.ja.lessonPass(answers) : null;
-      if (lessonId && !early && results.length) paidLesson = KOS.ja.finishLesson(lessonId, answers);
+      /* a sitting of re-asked misses alone (picked up on another device) finishes it too (invariant 116) */
+      if (lessonId && !early && answers.length) paidLesson = KOS.ja.finishLesson(lessonId, answers);
       stage.innerHTML = ""; foot.innerHTML = "";
       /* not passed: this sitting's misses, or an earlier sitting's still not answered right */
       if (paidLesson && !paidLesson.passed) pass = { pass: false, asked: Math.max(pass.asked, paidLesson.asked || 0), right: pass.right, misses: paidLesson.misses };
@@ -681,11 +727,20 @@
         return;
       }
       var good = results.filter(function (r) { return r.grade >= 3; }).length;
+      var passedLesson = !!(paidLesson && paidLesson.passed);
       var misses = !early && !lessonId ? KOS.ja.lessonPass(answers).misses : [];
+      var lessonMisses = passedLesson ? results.filter(function (r) {
+        return r.verdict ? (r.verdict !== "correct" && r.verdict !== "accepted") : r.grade != null && r.grade < 3;
+      }).map(function (r) { return r.key; }) : [];
+      var shownMisses = passedLesson ? lessonMisses : misses;
+      var totalXp = newPaid + (paidLesson && paidLesson.paid ? paidLesson.pay.xp : 0);
       var pay = [];
-      if (newPaid) pay.push("+" + newPaid + " XP");
-      if (paidLesson && paidLesson.paid) pay.push("+" + paidLesson.pay.xp + " XP · +" + paidLesson.pay.gold + " gold · +" + paidLesson.pay.hp + " HP");
-      var missList = misses.length ? el("ul", { class: "k-ja-misses", "data-ui": "ja.misses", "aria-label": "Missed answers" }, misses.map(function (k) {
+      if (totalXp) pay.push("+" + totalXp + " XP");
+      if (paidLesson && paidLesson.paid) {
+        if (paidLesson.pay.gold) pay.push("+" + paidLesson.pay.gold + " gold");
+        if (paidLesson.pay.hp) pay.push("+" + paidLesson.pay.hp + " HP");
+      }
+      var missList = shownMisses.length ? el("ul", { class: "k-ja-misses", "data-ui": "ja.misses", "aria-label": "Missed answers" }, shownMisses.map(function (k) {
         var p = KOS.jaSrs.split(k), it = KOS.ja.item(p.item);
         if (!it) return null;
         var sub = it.r || (Array.isArray(it.en) ? it.en[0] : it.en) || "";
@@ -709,19 +764,35 @@
           logPill
         ].filter(Boolean));
       }).filter(Boolean)) : null;
-      stage.appendChild(el("div", { class: "k-ja-run-end", "data-ui": "ja.session-done" }, [
-        el("h2", { text: results.length ? KOS.ui.num(results.length) + " answered" : "Nothing due right now" }),
-        results.length ? el("p", { text: good + " Good or Easy" + (fin.capped ? " · past today's review cap, so no more XP today" : "") }) : null,
-        pay.length ? el("p", { class: "k-ja-pay", "data-ui": "ja.pay", text: "◆ " + pay.join(" · ") }) : results.length ? el("p", { class: "k-muted", text: "No reward · " + (fin.paid ? "already counted" : fin.capped ? "today's review cap reached" : "nothing passed") }) : null,
-        misses.length ? el("p", { class: "k-muted", text: "Missed · retrying is practice only, not scheduled or paid" }) : null,
-        missList,
-        misses.length ? el("div", { class: "k-ja-ex-act" }, [
+      var nextL = passedLesson ? KOS.ja.nextLesson() : null;
+      var actions;
+      if (passedLesson) {
+        actions = el("div", { class: "k-ja-ex-act" }, [
+          nextL && nextL.id !== lessonId ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.next-lesson",
+            text: "Next: " + nextL.id, onclick: function () { KOS.show("ref", { subject: "ja", ref: nextL.id }); } }) : null,
+          el("button", { type: "button", class: nextL && nextL.id !== lessonId ? "k-btn k-btn--quiet" : "k-btn k-btn--primary",
+            "data-intent": nextL && nextL.id !== lessonId ? null : "primary", "data-ui": "ja.back-desk", text: "Back to Japanese",
+            onclick: function () { KOS.show("subject", "ja"); } })
+        ].filter(Boolean));
+      } else if (misses.length) {
+        actions = el("div", { class: "k-ja-ex-act" }, [
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.retry-misses", text: "Try the misses again", onclick: function () { reask(); } }),
           backBtn(false)
-        ]) : backBtn(true)
+        ]);
+      } else {
+        actions = backBtn(true);
+      }
+      stage.appendChild(el("div", { class: "k-ja-run-end", "data-ui": "ja.session-done", "data-state": passedLesson ? "passed" : null }, [
+        el("h2", { text: passedLesson ? lessonId + " passed" : results.length ? KOS.ui.num(results.length) + " answered" : "Nothing due right now" }),
+        results.length ? el("p", { text: (passedLesson ? KOS.ui.num(results.length) + " answered · " : "") + good + " Good or Easy" + (fin.capped ? " · past today's review cap, so no more XP today" : "") }) : null,
+        pay.length ? el("p", { class: "k-ja-pay", "data-ui": "ja.pay", text: "◆ " + pay.join(" · ") }) : results.length ? el("p", { class: "k-muted", text: "No reward · " + (fin.paid ? "already counted" : fin.capped ? "today's review cap reached" : "nothing passed") }) : null,
+        passedLesson && lessonMisses.length ? el("p", { class: "k-muted", text: "Missed along the way (cleared on retry)" }) : null,
+        !passedLesson && misses.length ? el("p", { class: "k-muted", text: "Missed · retrying is practice only, not scheduled or paid" }) : null,
+        missList,
+        actions
       ].filter(Boolean)));
       head.querySelector("[data-ui~='ja.progress']").textContent = "";
-      announce(results.length ? "Session done. " + results.length + " answered." + (misses.length ? " " + misses.length + " missed." : "") : "Nothing due right now.");
+      announce(passedLesson ? lessonId + " passed." + (results.length ? " " + results.length + " answered." : "") : results.length ? "Session done. " + results.length + " answered." + (misses.length ? " " + misses.length + " missed." : "") : "Nothing due right now.");
       /* left early: it can be picked up again today; finished: the next one is a new session */
       if (early && results.length) keepRun(); else { if (!early) finished = true; RR.drop(RUNKEY); }
     }

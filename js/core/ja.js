@@ -208,7 +208,8 @@
       var cu = us.filter(function (u) { return u.id === cp.unit; })[0];
       if (!cu || j.checkpoints[id]) return null;
       var pre = lock(cu.id), left = lessonsLeft(cu);
-      return pre || left.length ? { after: cu.name + "'s lessons", need: (pre ? pre.need : []).concat(left) } : null;
+      var span = cu.lessons && cu.lessons.length > 1 ? cu.lessons[0] + " to " + cu.lessons[cu.lessons.length - 1] : (cu.lessons && cu.lessons[0]) || cu.name;
+      return pre || left.length ? { after: span, need: (pre ? pre.need : []).concat(left) } : null;
     }
     var i = us.map(function (u) { return u.id; }).indexOf(id), far = -1;
     if (i <= 0) return null;
@@ -481,12 +482,15 @@
     };
   }
 
+  // the 92 basic kana: 46 hiragana and 46 katakana, without small, voiced or combined ones
+  var BASIC = /^[あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン]$/;
+
   /* skills() → per skill { started, stable }, plus kana and kanji read — derived once (26d) */
   function skills() {
     var j = peek(), sk = T().skills(j.facets), kana = 0, kanji = 0, words = { R: 0, L: 0, W: 0, S: 0 };
     Object.keys(j.facets).forEach(function (k) {
       var f = j.facets[k], p = T().split(k); if (!f.reps) return;
-      if (p.kind === "k" && p.skill === "R" && f.s >= T().STABLE) kana++;
+      if (p.kind === "k" && p.skill === "R" && BASIC.test(p.item.slice(2)) && f.s >= T().STABLE) kana++;
       if (p.kind === "j" && p.skill === "R" && f.s >= T().STABLE) kanji++;
       if (p.kind === "w" && f.s >= T().STABLE) words[p.skill]++;
     });
@@ -494,8 +498,6 @@
   }
 
   /* ---------------- the timeline (§10.2): a range, never a promise ---------------- */
-  // the 92 basic kana: 46 hiragana and 46 katakana, without small or combined ones
-  var BASIC = /^[あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン]$/;
   var MILESTONES = [
     { id: "kana", title: "Read all kana fluently", kana: 92 },
     { id: "reader1", title: "Graded reader Level 1", words: 300 },

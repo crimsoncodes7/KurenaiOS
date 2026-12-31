@@ -1106,12 +1106,12 @@
       sub: "VNDB fills the covers and tags — the routes, quotes and warnings are yours." });
 
     /* toolbar — the shared pieces come from the medview toolkit */
-    var search = mv.searchInput("Search visual novel titles");
+    var search = mv.searchInput("Search visual novel titles", "Search");
     var genreSel = mv.facetSelect("Filter by genre");
     var devSel = mv.facetSelect("Filter by developer");
     var sortSel = mv.sortSelect(p.sort, { progress: "Progress" });
     var layoutBtn = mv.layoutToggle(p, function () { persist(p); refresh(); },
-      [{ id: "routes", glyph: "路", label: "Routes map" }, { id: "chapters", glyph: "章", label: "Chapter select" }]);
+      [{ id: "routes", glyph: "Routes", label: "Routes map" }, { id: "chapters", glyph: "Chapters", label: "Chapter select" }]);
     var rail = mv.filterRail("vn", function () { refresh(); });
 
     /* the shared toolbar (Category 7 Phase D) — the same controls the

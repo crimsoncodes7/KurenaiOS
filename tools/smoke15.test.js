@@ -283,7 +283,7 @@ step("budget summary panel: allowance ledger keeps committed, spent and remainin
      what remains is the card's headline figure (plan.bn-rem) */
   if (lines.length !== 3) throw new Error("expected 3 decision ledger lines, got " + lines.length);
   if (!/Spent/.test(lines[0].textContent)) throw new Error("spent line missing");
-  if (!/Committed/.test(lines[1].textContent) || !/30/.test(lines[1].textContent)) throw new Error("committed planner value wrong");
+  if (!/On the list/.test(lines[1].textContent) || !/30/.test(lines[1].textContent)) throw new Error("on-the-list planner value wrong");
   if (!/On paper/.test(lines[2].textContent)) throw new Error("on-paper scenario line missing");
   if (!main.querySelector("[data-ui~='plan.budget'] [data-ui~='plan.bn-rem'] b")) throw new Error("remaining headline missing");
   if (!main.querySelector("[data-ui~='plan.budget-edit']") || main.querySelector(".wl-limit")) throw new Error("budget must use the edit action, not a visible numeric input");

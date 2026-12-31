@@ -40,9 +40,30 @@
       el("span", { class: "k-mind-jrow-t" }, [el("b", { text: o.title }), el("small", { text: (KOS.mindJournal.LABEL[o.kind] || "") + (o.meta ? " · " + o.meta : "") })])
     ]);
   }
+  function titleFromText(e) {
+    if (!e || !e.text) return false;
+    /* the store trims both (mindJournal.normalise), so a title cut at a space loses it on reload */
+    var line = String(e.text).split("\n")[0], t = String(e.title || "").trim();
+    return t === String(e.text).trim() || t === line.trim() || (line.length > 120 && t === line.slice(0, 120).trim());
+  }
+  function clipWords(s, max) {
+    s = String(s || "").trim().replace(/\s+/g, " ");
+    if (!max || s.length <= max) return s;
+    var cut = s.slice(0, max);
+    var sp = cut.lastIndexOf(" ");
+    if (sp > Math.floor(max * 0.4)) cut = cut.slice(0, sp);
+    return cut.replace(/[\s,.;:–—-]+$/, "") + "…";
+  }
+  function entryTitle(e, max) {
+    var raw = titleFromText(e) ? String(e.text).split("\n")[0] : (e && e.title) || "";
+    return clipWords(raw, max || 110);
+  }
+  /* the week's Big Question is the entry's first line (as Capture stores it), and the
+     cards that offer it show the same words */
+  function bqText(e) { return entryTitle(e, 200); }
   /* every entry the Journal lists: the store's four kinds and the positions (state.mind) */
   function allEntries() {
-    var out = J().list().map(function (e) { return { kind: e.kind, id: e.id, title: e.title, at: e.at, e: e }; });
+    var out = J().list().map(function (e) { return { kind: e.kind, id: e.id, title: entryTitle(e, 120), at: e.at, e: e }; });
     M().positions().forEach(function (p) { out.push({ kind: "position", id: "pos:" + p.lesson, title: p.q, at: p.current.at, p: p }); });
     return out.sort(function (a, b) { return b.at - a.at; });
   }
@@ -165,7 +186,7 @@
     var nx = emptyExam ? M().nextLesson() : null;
     var box = el("section", { class: "k-card k-mind-daily", "data-ui": "mind.daily", "aria-label": "Daily 15", "data-state": doneToday ? "done" : p.exam ? "exam" : null }, [
       el("div", { class: "k-mind-daily-top" }, [el("span", { class: "k-kicker", text: "Daily 15 · " + dayLabel(p.day) }),
-        el("span", { class: "k-chip", style: "--chip-c: var(--mind)", text: emptyExam ? "Nothing due" : p.exam ? "≈ " + examMin + " min" : "≈ 15 min" })]),
+        el("span", { class: "k-chip", style: "--chip-c: var(--mind)", text: emptyExam || !p.total ? "Nothing due" : "≈ " + Math.max(1, p.total || 0) + " min" })]),
       el("h2", { class: "k-mind-daily-t", text: what }),
       UI().strip(p, { done: d && d.parts || {}, now: resume ? d.step : null }),
       p.exam ? el("p", { class: "k-muted", text: emptyExam ? "Exam Season — your sitting keeps its place for after your exams." : "Exam Season. Your sitting keeps its place." }) : null,
@@ -321,7 +342,7 @@
           return el("li", { "data-state": done ? "done" : null }, [el("span", { "aria-hidden": "true", text: done ? "✓" : "○" }), sp ? sp.id + " " + sp.title : "CS Computer Science"]);
         })));
         var xl = ls.length ? M().lock(p.units[0].id) : null;
-        if (ls.length) body.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.start-crossing", "data-state": xl ? "locked" : null,
+        if (ls.length) body.push(el("button", { type: "button", class: xl ? "k-mind-xlock" : "k-btn k-btn--sm", "data-ui": "mind.start-crossing", "data-state": xl ? "locked" : null,
           "aria-label": xl ? p.id + " " + p.title + ": locked, opens after " + xl.after : null, text: xl ? null : "Start",
           onclick: function () { if (xl) openLock(p.units[0], xl); else { announce("Starting " + p.id + ". It builds on " + (p.sides || []).join(" and ") + "."); KOS.show("ref", { subject: SID, ref: ls[0].id }); } } }, xl ? [KOS.studyLock.foot(xl)] : []));
       } else body = wide ? [el("div", { class: "k-mind-ulist" }, p.units.map(unitRow))] : p.units.map(unitRow);
@@ -404,15 +425,19 @@
       ]);
     }
     var e = r.e;
+    var fromText = e.kind !== "quote" && titleFromText(e);
     return el("article", { class: "k-card k-mind-entry", "data-id": e.id, tabindex: "-1", "data-kind": e.kind }, [
       el("div", { class: "k-mind-entry-h" }, [UI().kind(e.kind), el("small", { class: "k-mono k-muted", text: when(e.at) + (e.src && e.src.kind === "stories" ? " · For your stories" : e.src && e.src.kind === "dialogue" ? " · a dialogue" : e.src && e.src.kind === "kurenai" ? " · Ask Kurenai" : "") })]),
-      e.kind === "quote" ? el("blockquote", { class: "k-mind-read", text: e.text }) : el("b", { class: "k-mind-entry-t", text: e.title }),
-      e.kind === "quote" && e.source ? el("small", { class: "k-muted", text: "— " + e.source }) : e.text && e.text !== e.title ? el("p", { class: "k-mind-entry-x", text: e.text }) : null,
+      e.kind === "quote" ? el("blockquote", { class: "k-mind-read", text: e.text })
+        : fromText && e.text !== e.title ? null
+        : el("b", { class: "k-mind-entry-t", text: fromText ? e.text : e.title }),
+      e.kind === "quote" && e.source ? el("small", { class: "k-muted", text: "— " + e.source })
+        : e.kind !== "quote" && e.text && (!fromText || e.text !== e.title) ? el("p", { class: "k-mind-entry-x", text: e.text }) : null,
       e.concepts.length || e.lesson ? el("div", { class: "k-mind-chips" }, e.concepts.map(C).filter(Boolean).concat(e.lesson ? [el("span", { class: "k-chip k-mono", text: e.lesson })] : [])) : null,
       el("div", { class: "k-mind-row" }, [
-        e.kind === "question" ? el("button", { type: "button", class: "k-btn k-btn--sm", text: "Make it the Big Question", onclick: function () { M().setBq(e.title, e.id); announce("This week's Big Question is set."); KOS.rerender(); } }) : null,
+        e.kind === "question" ? el("button", { type: "button", class: "k-btn k-btn--sm", text: "Make it the Big Question", onclick: function () { M().setBq(bqText(e), e.id); announce("This week's Big Question is set."); KOS.rerender(); } }) : null,
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "mind.entry-edit", text: "Edit", onclick: function () { KOS.mindRun.capture({ entry: e, onDone: function () { KOS.rerender(); } }); } }),
-        el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai", onclick: function () { KOS.mindRun.ask({ concept: e.concepts[0], lesson: e.lesson, typed: e.title }); } }),
+        el("button", { type: "button", class: "k-btn k-btn--sm", text: "Ask Kurenai", onclick: function () { KOS.mindRun.ask({ concept: e.concepts[0], lesson: e.lesson, typed: entryTitle(e, 160) }); } }),
         el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", text: "Delete", onclick: function () {
           KOS.ui.confirm({ title: "Delete this entry?", body: "It leaves this device and your other devices. This can't be undone.", danger: true, confirm: "Delete" }, function () { J().remove(e.id, function () { KOS.rerender(); }); });
         } })
@@ -426,7 +451,10 @@
     if (!b || !b.q) {
       var qs = J().list().filter(function (e) { return e.kind === "question"; });
       box.appendChild(el("p", { class: "k-muted", text: qs.length ? "Pick one of your Questions for the week." : "Capture a Question to start one." }));
-      if (qs.length) box.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: "Use: " + qs[0].title.slice(0, 50), onclick: function () { M().setBq(qs[0].title, qs[0].id); KOS.rerender(); } }));
+      if (qs.length) {
+        box.appendChild(el("p", { class: "k-mind-bq-pick", text: bqText(qs[0]) }));
+        box.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: "Use this one", onclick: function () { M().setBq(bqText(qs[0]), qs[0].id); KOS.rerender(); } }));
+      }
       return box;
     }
     box.appendChild(el("b", { class: "k-mind-entry-t", text: b.q }));
@@ -480,8 +508,16 @@
     tn.forEach(function (t) { col.appendChild(tensionCard(t)); });
     if (!ps.length) {
       var nx = M().lessons().filter(function (l) { return l.kind === "contested" && !M().promptDone(l.id); })[0];
-      col.appendChild(KOS.ui.emptyState({ mark: "◆", title: "No positions yet", body: "Your positions appear here after a contested lesson." + (nx ? " " + nx.id + " is the next one." : ""),
-        action: nx ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Open " + nx.id, onclick: function () { KOS.show("ref", { subject: SID, ref: nx.id }); } }) : null }));
+      var nextL = M().nextLesson();
+      var startFirst = !!(nx && nextL && nextL.id !== nx.id);
+      var target = startFirst ? nextL : nx;
+      var body = startFirst
+        ? "Your first position comes in " + nx.id + ". " + (M().started() ? "Continue with " : "Start with ") + nextL.id + "."
+        : "Your positions appear here after a contested lesson." + (nx ? " " + nx.id + " is the next one." : "");
+      col.appendChild(KOS.ui.emptyState({ mark: "◆", title: "No positions yet", body: body,
+        action: target ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
+          text: (startFirst && !M().started() ? "Start " : "Open ") + target.id,
+          onclick: function () { KOS.show("ref", { subject: SID, ref: target.id }); } }) : null }));
       main.appendChild(col);
       return;
     }
@@ -709,7 +745,7 @@
       box.appendChild(el("div", { class: "k-mind-row" }, [
         el("button", { type: "button", class: "k-btn", text: "Compare with a model map", onclick: function () {
           var model = cp.map.model.map(function (m) { return { t: cp.map.claims[m.t], j: m.j, d: m.d }; });
-          var sh = UI().sheet({ title: "One good map", kicker: "Yours may differ and still be right", body: [UI().argmap({ rows: model })], foot: [el("span"), el("button", { type: "button", class: "k-btn k-btn--primary", text: "Close", onclick: function () { sh.close(); } })] });
+          var sh = UI().sheet({ title: "One good map", kicker: "Yours may differ and still be right", body: [UI().argmap({ rows: model })], foot: [el("button", { type: "button", class: "k-btn k-btn--primary", text: "Close", onclick: function () { sh.close(); } })] });
         } }),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next · the synthesis ›", onclick: function () {
           run.map = mp.value();
@@ -783,7 +819,7 @@
     var visit = KOS.view && KOS.view.memo ? KOS.view.memo("mind.extra-set", function () { return {}; }) : {};
     if (arg.mode === "cards" && d.doneAt && !visit.started && (!d.extra || d.logged)) { visit.started = true; extraSet(d); }
     KOS.store.save();
-    var frame = el("div", { class: "k-mind-run", "data-ui": "mind.daily-run" });
+    var frame = el("div", { class: "k-mind-run", "data-ui": "mind.daily-run", "data-phone-notitle": "" });
     main.appendChild(frame);
     var head = el("div", { class: "k-mind-run-h" }, [
       el("button", { type: "button", class: "k-iconbtn", "aria-label": "Leave the Daily 15 (it keeps its place)", text: "✕", onclick: function () { KOS.show("subject", SID); } }),
@@ -828,13 +864,22 @@
     }
     function intro() {
       var emptyExam = plan.exam && !plan.reviews.n, examMin = Math.max(1, plan.total || 0);
-      var parts = plan.exam ? [["Reviews", plan.reviews.n ? plan.reviews.n + " cards due · capped at 15" : "No cards due", emptyExam ? "0′" : "~" + examMin + "′"]] : [
-        ["Reviews", plan.reviews.n ? plan.reviews.n + (plan.reviews.n === 1 ? " card due" : " cards due") + " · capped at 15" : "No cards due", "~4′"],
-        ["One sitting", plan.sitting ? plan.sitting.lesson + " " + plan.sitting.title + " · page " + (plan.sitting.from + 1) + " of " + M().pages(plan.sitting.lesson).length + " · " + M().pages(plan.sitting.lesson)[plan.sitting.from].t : "Nothing to read today", "~8′"],
-        ["One question", plan.question ? qLabel(plan.question.q) : "—", "~3′"]];
+      var parts = [];
+      if (plan.exam) {
+        parts.push(["Reviews", plan.reviews.n ? KOS.ui.plural(plan.reviews.n, "card") + " due · capped at 15" : "No cards due", emptyExam ? "0′" : "~" + examMin + "′"]);
+      } else {
+        if (plan.reviews.n) parts.push(["Reviews", KOS.ui.plural(plan.reviews.n, "card") + " due · capped at 15", "~" + plan.reviews.min + "′"]);
+        if (plan.sitting) parts.push(["One sitting", plan.sitting.lesson + " " + plan.sitting.title + " · page " + (plan.sitting.from + 1) + " of " + M().pages(plan.sitting.lesson).length + " · " + M().pages(plan.sitting.lesson)[plan.sitting.from].t, "~" + plan.sitting.min + "′"]);
+        if (plan.question) parts.push(["One question", qLabel(plan.question.q), "~" + plan.question.min + "′"]);
+      }
+      var partWords = ["zero parts", "one part", "two parts", "three parts"][parts.length] || (parts.length + " parts");
+      var emptyAll = emptyExam || (!plan.exam && !parts.length);
+      var title = emptyAll ? "Nothing due today" : plan.exam ? "Exam Season: reviews only"
+        : parts.length === 3 && plan.total === 15 ? "Fifteen minutes, in three parts"
+        : "About " + KOS.ui.plural(plan.total, "minute") + ", " + partWords;
       body.appendChild(el("span", { class: "k-kicker", text: "Mind · Daily 15" }));
-      body.appendChild(el("h1", { class: "k-mind-run-t", text: emptyExam ? "Nothing due today" : plan.exam ? "Exam Season: reviews only" : "Fifteen minutes, in three parts" }));
-      body.appendChild(el("ol", { class: "k-mind-parts" }, parts.map(function (p, i) { return el("li", {}, [el("span", { class: "k-mind-partn", text: String(i + 1) }), el("span", {}, [el("b", { text: p[0] }), el("small", { class: "k-muted", text: p[1] })]), el("span", { class: "k-mono k-muted", text: p[2] })]); })));
+      body.appendChild(el("h1", { class: "k-mind-run-t", text: title }));
+      if (parts.length) body.appendChild(el("ol", { class: "k-mind-parts" }, parts.map(function (p, i) { return el("li", {}, [el("span", { class: "k-mind-partn", text: String(i + 1) }), el("span", {}, [el("b", { text: p[0] }), el("small", { class: "k-muted", text: p[1] })]), el("span", { class: "k-mono k-muted", text: p[2] })]); })));
       if (plan.exam) body.appendChild(el("p", { class: "k-muted", text: emptyExam ? "Exam Season — no Mind cards are due today, and your sitting waits for after your exams." : "Your sitting keeps its place for after your exams." }));
       var nx = emptyExam ? M().nextLesson() : null;
       body.appendChild(el("div", { class: "k-mind-thumb" }, emptyExam ? [
@@ -904,11 +949,12 @@
       body.appendChild(KOS.mindTopic.pageBody(l, i, l.id, { onPassed: function () { M().markPage(l.id, i); } }));
       var dwell = setTimeout(function () { if (body.isConnected && d.sitPage === i) M().markPage(l.id, i); }, 2500);
       var last = i >= s.to || i >= l.pages.length - 1;
-      body.appendChild(el("div", { class: "k-mind-thumb k-mind-sitnav" }, [
-        i > s.from ? el("button", { type: "button", class: "k-btn", "aria-label": "Previous page", text: "‹", onclick: function () { clearTimeout(dwell); d.sitPage = i - 1; save(); draw(); } }) : el("span"),
+      var navBtns = [
+        i > s.from ? el("button", { type: "button", class: "k-btn", "aria-label": "Previous page", text: "‹", onclick: function () { clearTimeout(dwell); d.sitPage = i - 1; save(); draw(); } }) : null,
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "mind.sit-next", text: last ? "Sitting done ›" : "Next · " + l.pages[i + 1].t,
           onclick: function () { clearTimeout(dwell); if (Date.now() - at >= 1500) M().markPage(l.id, i); if (last) { announce("Sitting done. Next: one question."); d.sitPage = null; nextAfter("sitting"); } else { d.sitPage = i + 1; save(); draw(); } } })
-      ]));
+      ].filter(Boolean);
+      body.appendChild(el("div", { class: "k-mind-thumb" + (navBtns.length > 1 ? " k-mind-sitnav" : "") }, navBtns));
     }
     /* part 3 · one question */
     function questionPart() {
@@ -960,11 +1006,12 @@
       var b = M().bq();
       if (!b || !b.q) {
         var qs = J().list().filter(function (e) { return e.kind === "question"; });
-        body.appendChild(el("section", { class: "k-card" }, [el("b", { text: "No Big Question this week yet" }),
+        body.appendChild(el("section", { class: "k-card k-mind-bq" }, [el("b", { text: "No Big Question this week yet" }),
           el("p", { class: "k-muted", text: qs.length ? "Make one of your Questions the week's Big Question, then add a line most days." : "Capture a question that's been on your mind; it can become this week's Big Question." }),
-          el("div", { class: "k-mind-thumb" }, [qs.length ? el("button", { type: "button", class: "k-btn k-btn--primary", text: "Use: " + qs[0].title.slice(0, 40), onclick: function () { M().setBq(qs[0].title, qs[0].id); draw(); } })
+          qs.length ? el("p", { class: "k-mind-bq-pick", text: bqText(qs[0]) }) : null,
+          el("div", { class: "k-mind-thumb" }, [qs.length ? el("button", { type: "button", class: "k-btn k-btn--primary", text: "Use this one", onclick: function () { M().setBq(bqText(qs[0]), qs[0].id); draw(); } })
             : el("button", { type: "button", class: "k-btn k-btn--primary", text: "+ Capture a question", onclick: function () { KOS.mindRun.capture({ kind: "question", offerBq: true, onDone: function (entry, asBq) { if (asBq) draw(); else fin(); } }); } }),
-            el("button", { type: "button", class: "k-btn", text: "Skip today", onclick: function () { d.qSkipped = true; fin(); } })])]));
+            el("button", { type: "button", class: "k-btn", text: "Skip today", onclick: function () { d.qSkipped = true; fin(); } })])].filter(Boolean)));
         return;
       }
       if (q.sunday && !b.closedAt) { body.appendChild(bqCard()); body.appendChild(el("button", { type: "button", class: "k-btn", text: "Done ›", onclick: fin })); return; }
@@ -1148,5 +1195,5 @@
     draw();
   }
 
-  KOS.mindPages = { checkpoint: checkpoint, journalRow: journalRow, when: when, allEntries: allEntries, tensionCard: tensionCard, srs: mindSrs, cards: mindCardList };
+  KOS.mindPages = { checkpoint: checkpoint, journalRow: journalRow, when: when, allEntries: allEntries, entryTitle: entryTitle, tensionCard: tensionCard, srs: mindSrs, cards: mindCardList };
 })();

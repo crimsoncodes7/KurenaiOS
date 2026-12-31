@@ -375,10 +375,46 @@
     }
     return out;
   }
+  function clearSpot(parentId, ignoreId) {
+    var m = model(), pad = 24;
+    function free(x, y) {
+      return !m.classes.some(function (k) {
+        if (k.id === ignoreId) return false;
+        return x < k.x + CARD.w + pad && x + CARD.w + pad > k.x && y < k.y + CARD.h + pad && y + CARD.h + pad > k.y;
+      });
+    }
+    var p = parentId != null ? byId(parentId) : null;
+    if (p) {
+      var y = p.y + CARD.h + 80;
+      var offsets = [0, 290, -290, 580, -580, 870];
+      for (var i = 0; i < offsets.length; i++) {
+        var cx = p.x + offsets[i];
+        if (cx >= 40 && free(cx, y)) return { x: cx, y: y };
+      }
+      for (var j = 0; j < offsets.length; j++) {
+        if (free(p.x + offsets[j], y)) return { x: p.x + offsets[j], y: y };
+      }
+      return { x: p.x, y: y + 260 };
+    }
+    for (var row = 0; row < 12; row++) {
+      for (var col = 0; col < 2; col++) {
+        var gx = 40 + col * 290, gy = 40 + row * 260;
+        if (free(gx, gy)) return { x: gx, y: gy };
+      }
+    }
+    return { x: 40, y: 40 + m.classes.length * 260 };
+  }
   function setBase(childId, parentId) {
     var m = model();
     m.links = m.links.filter(function (l) { return l.child !== childId; });
-    if (parentId != null) m.links.push({ child: childId, parent: parentId });
+    if (parentId != null) {
+      m.links.push({ child: childId, parent: parentId });
+      var ch = byId(childId), p = byId(parentId);
+      if (ch && p && ch.y < p.y + CARD.h + 30) {
+        var spot = clearSpot(parentId, childId);
+        ch.x = spot.x; ch.y = spot.y;
+      }
+    }
   }
   function copyText(code) {
     function fallback(text) {
@@ -497,7 +533,8 @@
     function addClass() {
       var m = model(), n = m.classes.length, name = "Class" + (n + 1), k = n + 1;
       while (m.classes.some(function (c) { return c.name === name; })) name = "Class" + (++k);
-      var c = newClass(40 + (n % 3) * 290, 40 + Math.floor(n / 3) * 260);
+      var spot = clearSpot(null, null);
+      var c = newClass(spot.x, spot.y);
       c.name = name;
       save();
       setView({ selected: c.id, mode: viewState().mode });
@@ -560,24 +597,24 @@
       }
       var name = el("button", { type: "button", class: "k-ide-file-name", "aria-label": fileName(c) + (c.abstract ? ", abstract" : "") + (errs.length ? ", " + errs.length + " problem" + (errs.length === 1 ? "" : "s") : ""),
         onclick: function () { select(c.id); } }, [
-        el("span", { class: "k-ide-badge k-mono", "aria-hidden": "true", text: "C#" }),
         el("span", { class: "k-ide-cls" }, [el("span", { class: c.abstract ? "k-ide-abs" : null, text: identOf(c) }), el("span", { class: "k-ide-ext k-mono", text: ".cs" })])
       ]);
       li.appendChild(name);
-      if (c.abstract && !on) li.appendChild(el("span", { class: "k-ide-tag k-mono", text: "abstract" }));
       if (errs.length) li.appendChild(el("span", { class: "k-ide-dot", "aria-hidden": "true" }));
       if (on) {
-        li.appendChild(el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "oop.file-rename", "aria-label": "Rename " + fileName(c), text: "✎",
-          onclick: function () { ide.renaming = c.id; render(); } }));
-        li.appendChild(el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "oop.file-delete", "aria-label": "Delete " + fileName(c), text: "✕",
-          onclick: function () {
-            KOS.ui.confirm({ title: "Delete " + fileName(c) + "?", body: "The class and its inheritance arrows go.", confirm: "Delete", danger: true }, function () {
-              var m = model();
-              m.classes = m.classes.filter(function (k) { return k.id !== c.id; });
-              m.links = m.links.filter(function (l) { return l.child !== c.id && l.parent !== c.id; });
-              edited(true);
-            });
-          } }));
+        li.appendChild(el("span", { class: "k-ide-file-acts" }, [
+          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "oop.file-rename", "aria-label": "Rename " + fileName(c), text: "✎",
+            onclick: function () { ide.renaming = c.id; render(); } }),
+          el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "oop.file-delete", "aria-label": "Delete " + fileName(c), text: "✕",
+            onclick: function () {
+              KOS.ui.confirm({ title: "Delete " + fileName(c) + "?", body: "The class and its inheritance arrows go.", confirm: "Delete", danger: true }, function () {
+                var m = model();
+                m.classes = m.classes.filter(function (k) { return k.id !== c.id; });
+                m.links = m.links.filter(function (l) { return l.child !== c.id && l.parent !== c.id; });
+                edited(true);
+              });
+            } })
+        ]));
       }
       /* drag a file onto another to make that one its base */
       li.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", String(c.id)); e.dataTransfer.effectAllowed = "link"; });
@@ -671,7 +708,7 @@
       })();
       line([], "k-ide-blank");
       line([tok("// Fields", "k-cs-cm")], "k-ide-in1");
-      c.fields.forEach(function (f, i) { line(memberRow(c, f, i, "fields"), "k-ide-in1 k-ide-member", "oop.field"); });
+      c.fields.forEach(function (f, i) { line(memberRow(c, f, i, "fields"), "k-ide-in1 k-ide-member k-ide-field", "oop.field"); });
       line([el("button", { type: "button", class: "k-ide-add", "data-ui": "oop.add-field", text: "+ Add field", onclick: function () {
         c.fields.push({ acc: "private", type: "int", name: "field" + (c.fields.length + 1) });
         edited(true);
@@ -680,7 +717,7 @@
       } })], "k-ide-in1");
       line([], "k-ide-blank");
       line([tok("// Methods", "k-cs-cm")], "k-ide-in1");
-      c.methods.forEach(function (mt, i) { line(memberRow(c, mt, i, "methods"), "k-ide-in1 k-ide-member", "oop.method"); });
+      c.methods.forEach(function (mt, i) { line(memberRow(c, mt, i, "methods"), "k-ide-in1 k-ide-member k-ide-method", "oop.method"); });
       line([el("button", { type: "button", class: "k-ide-add", "data-ui": "oop.add-method", text: "+ Add method", onclick: function () {
         c.methods.push({ acc: "public", type: "void", name: "Method" + (c.methods.length + 1), virt: "none" });
         edited(true);
@@ -826,16 +863,57 @@
         ]));
         return canvas;
       }
-      canvas.appendChild(el("span", { class: "k-ide-hint", text: "Drag to pan · ⌘ + scroll to zoom · double-click a card to edit" }));
-      canvas.appendChild(el("span", { class: "k-ide-key k-mono", "aria-hidden": "true" }, [
-        el("b", { text: "+" }), " public ", el("b", { text: "−" }), " private ", el("b", { text: "#" }), " protected ", el("i", { text: "—▷" }), " inherits"
-      ]));
+      var isTouch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      var hintText = isTouch ? "Drag to move · pinch to zoom · double-tap a card to edit" : "Drag to pan · ⌘ + scroll to zoom · double-click a card to edit";
+      var notes = el("div", { class: "k-ide-notes" }, [
+        el("span", { class: "k-ide-hint", text: hintText }),
+        el("span", { class: "k-ide-key k-mono", "aria-hidden": "true" }, [
+          el("b", { text: "+" }), " public ", el("b", { text: "−" }), " private ", el("b", { text: "#" }), " protected ", el("i", { text: "—▷" }), " inherits"
+        ])
+      ]);
+      canvas.appendChild(notes);
       var world = el("div", { class: "k-ide-world" });
       var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("class", "k-ide-links");
       svg.setAttribute("width", "1"); svg.setAttribute("height", "1");
       world.appendChild(svg);
-      var cards = {};
+      var cards = {}, layoutPos = null;
+      /* the press under way: its pointers, and whether it pans, pinches or moves a card;
+         `gestured` once it has moved, so letting go is not a click on a card */
+      var ptrs = {}, pinch = null, drag = null, pan = null, gestured = false;
+      function posOf(c) { return (layoutPos && layoutPos[c.id]) || { x: c.x, y: c.y }; }
+      function applyPositions() {
+        m.classes.forEach(function (c) {
+          var p = posOf(c), card = cards[c.id];
+          if (!card) return;
+          card.style.setProperty("--x", p.x + "px");
+          card.style.setProperty("--y", p.y + "px");
+        });
+      }
+      /* on narrow viewports stack cards top-to-bottom in inheritance order so
+         they stay readable without mutating the synced desktop layout */
+      function computeNarrowLayout() {
+        var vw = canvas.clientWidth || 0;
+        if (!(vw > 0 && vw <= 560)) { layoutPos = null; applyPositions(); return; }
+        var ordered = [], seen = {};
+        function walk(id, depth) {
+          if (seen[id]) return;
+          seen[id] = true;
+          var c = byId(id);
+          if (c) ordered.push({ c: c, depth: depth });
+          m.links.filter(function (l) { return l.parent === id; }).forEach(function (l) { walk(l.child, depth + 1); });
+        }
+        m.classes.forEach(function (c) { var p = baseOf(c.id); if (p == null || !byId(p)) walk(c.id, 0); });
+        m.classes.forEach(function (c) { if (!seen[c.id]) walk(c.id, 0); });
+        var map = {}, y = 24;
+        ordered.forEach(function (item) {
+          var card = cards[item.c.id], ch = (card && card.offsetHeight) || CARD.h;
+          map[item.c.id] = { x: 32 + Math.min(item.depth, 2) * 24, y: y };
+          y += ch + 52;
+        });
+        layoutPos = map;
+        applyPositions();
+      }
       m.classes.forEach(function (c) {
         var sym = { "public": "+", "private": "−", "protected": "#" };
         var card = el("article", { class: "k-ide-card", "data-ui": "oop.card", "data-cid": c.id, "aria-label": identOf(c) + (c.abstract ? ", abstract" : ""),
@@ -855,26 +933,8 @@
         if (errorsFor(c.id).length) KOS.ui.state(card, "error", true);
         cards[c.id] = card;
         world.appendChild(card);
-        card.addEventListener("click", function () { if (!card.dataset.moved) select(c.id, "diagram"); });
+        card.addEventListener("click", function () { if (!gestured) select(c.id, "diagram"); });
         card.addEventListener("dblclick", function () { select(c.id, "code"); });
-        card.addEventListener("pointerdown", function (e) {
-          if (e.button !== 0) return;
-          e.stopPropagation();
-          var sx = e.clientX, sy = e.clientY, x0 = c.x, y0 = c.y, z = cur.zoom;
-          delete card.dataset.moved;
-          function move(ev) {
-            var dx = (ev.clientX - sx) / z, dy = (ev.clientY - sy) / z;
-            if (Math.abs(dx) + Math.abs(dy) > 3) card.dataset.moved = "1";
-            c.x = Math.round(x0 + dx); c.y = Math.round(y0 + dy);
-            card.style.setProperty("--x", c.x + "px"); card.style.setProperty("--y", c.y + "px");
-            drawLinks(); paintMini();
-          }
-          function up() {
-            document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up);
-            if (card.dataset.moved) { save(); setTimeout(function () { delete card.dataset.moved; }, 0); }
-          }
-          document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
-        });
       });
       canvas.appendChild(world);
       var cur = { x: v.x, y: v.y, zoom: v.zoom };
@@ -891,24 +951,54 @@
       function keep() { clearTimeout(persist); persist = setTimeout(function () { setView({ x: cur.x, y: cur.y, zoom: cur.zoom, framed: true }); }, 250); }
       function drawLinks() {
         while (svg.firstChild) svg.removeChild(svg.firstChild);
-        var NS = "http://www.w3.org/2000/svg";
+        var NS = "http://www.w3.org/2000/svg", triDrawn = {};
         m.links.forEach(function (l) {
           var a = byId(l.child), b = byId(l.parent), ca = cards[l.child], cb = cards[l.parent];
           if (!a || !b) return;
-          var aw = (ca && ca.offsetWidth) || CARD.w, bw = (cb && cb.offsetWidth) || CARD.w, bh = (cb && cb.offsetHeight) || CARD.h;
-          var x1 = a.x + aw / 2, y1 = a.y, x2 = b.x + bw / 2, y2 = b.y + bh + 14;
-          var mid = y2 + Math.max(12, (y1 - y2) / 2);
+          var pa = posOf(a), pb = posOf(b);
+          var aw = (ca && ca.offsetWidth) || CARD.w, ah = (ca && ca.offsetHeight) || CARD.h;
+          var bw = (cb && cb.offsetWidth) || CARD.w, bh = (cb && cb.offsetHeight) || CARD.h;
+          var x1 = pa.x + aw / 2, y1 = pa.y, x2 = pb.x + bw / 2, y2 = pb.y + bh + 14;
+          var blocked = y1 >= y2 + 12 && m.classes.some(function (other) {
+            if (other.id === a.id || other.id === b.id) return false;
+            var po = posOf(other), co = cards[other.id];
+            var ow = (co && co.offsetWidth) || CARD.w, oh = (co && co.offsetHeight) || CARD.h;
+            return po.y < y1 && po.y + oh > y2 && x1 >= po.x - 8 && x1 <= po.x + ow + 8;
+          });
+          var dStr;
+          if (y1 >= y2 + 12 && !blocked) {
+            var mid = y2 + (y1 - y2) / 2;
+            dStr = "M" + x1 + "," + y1 + " V" + mid + " H" + x2 + " V" + y2;
+          } else if (y1 >= y2 + 12 && blocked) {
+            /* another card sits directly between child and base (e.g. stacked narrow layout):
+               route cleanly along the left rail outside every card */
+            var railX = Math.min(pa.x, pb.x) - 18;
+            dStr = "M" + pa.x + "," + (pa.y + 24) + " H" + railX + " V" + (y2 + 16) + " H" + x2 + " V" + y2;
+          } else {
+            /* route with right angles below the base arrowhead so the line never crosses its base */
+            var laneY = Math.max(y2 + 24, pa.y + ah + 20);
+            var horizOverlap = pa.x < pb.x + bw + 12 && pa.x + aw > pb.x - 12;
+            if (horizOverlap && pa.y + ah <= pb.y + bh) {
+              var sideX = x1 <= x2 ? Math.min(pb.x, pa.x) - 24 : Math.max(pb.x + bw, pa.x + aw) + 24;
+              dStr = "M" + x1 + "," + (pa.y + ah) + " V" + (pa.y + ah + 16) + " H" + sideX + " V" + laneY + " H" + x2 + " V" + y2;
+            } else {
+              dStr = "M" + x1 + "," + (pa.y + ah) + " V" + laneY + " H" + x2 + " V" + y2;
+            }
+          }
           var path = document.createElementNS(NS, "path");
           path.setAttribute("class", "k-ide-link");
-          path.setAttribute("d", y1 > y2 ? "M" + x1 + "," + y1 + " V" + mid + " H" + x2 + " V" + y2 : "M" + x1 + "," + y1 + " L" + x2 + "," + y2);
+          path.setAttribute("d", dStr);
           svg.appendChild(path);
-          var tri = document.createElementNS(NS, "path");
-          tri.setAttribute("class", "k-ide-tri");
-          tri.setAttribute("d", "M" + x2 + "," + (y2 - 14) + " l-9,14 h18 z");
-          svg.appendChild(tri);
+          if (!triDrawn[l.parent]) {
+            triDrawn[l.parent] = true;
+            var tri = document.createElementNS(NS, "path");
+            tri.setAttribute("class", "k-ide-tri");
+            tri.setAttribute("d", "M" + x2 + "," + (y2 - 14) + " l-9,14 h18 z");
+            svg.appendChild(tri);
+          }
         });
       }
-      /* the minimap: every class and the crimson viewport; press to move */
+      /* the minimap: every class and the crimson viewport; hidden when all cards already fit */
       var mini = el("div", { class: "k-ide-mini", "data-ui": "oop.minimap", "aria-hidden": "true" });
       var msvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       mini.appendChild(msvg);
@@ -916,28 +1006,59 @@
       var MW = 160, MH = 100, box = null;
       function bounds() {
         var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        m.classes.forEach(function (c) { x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + CARD.w); y1 = Math.max(y1, c.y + CARD.h); });
+        var mx0 = Infinity, my0 = Infinity, mx1 = -Infinity, my1 = -Infinity;
+        m.classes.forEach(function (c) {
+          var p = posOf(c), card = cards[c.id];
+          var cw = (card && card.offsetWidth) || CARD.w, ch = (card && card.offsetHeight) || CARD.h;
+          mx0 = Math.min(mx0, p.x); my0 = Math.min(my0, p.y); mx1 = Math.max(mx1, p.x + cw); my1 = Math.max(my1, p.y + ch);
+        });
         var vw = canvas.clientWidth || 800, vh = canvas.clientHeight || 500;
         var vx0 = -cur.x / cur.zoom, vy0 = -cur.y / cur.zoom;
-        x0 = Math.min(x0, vx0); y0 = Math.min(y0, vy0); x1 = Math.max(x1, vx0 + vw / cur.zoom); y1 = Math.max(y1, vy0 + vh / cur.zoom);
-        return { x0: x0 - 40, y0: y0 - 40, x1: x1 + 40, y1: y1 + 40, vw: vw, vh: vh, vx0: vx0, vy0: vy0 };
+        var vx1 = vx0 + vw / cur.zoom, vy1 = vy0 + vh / cur.zoom;
+        var allFit = !m.classes.length || (mx0 >= vx0 - 4 && mx1 <= vx1 + 4 && my0 >= vy0 - 4 && my1 <= vy1 + 4);
+        x0 = Math.min(mx0, vx0); y0 = Math.min(my0, vy0); x1 = Math.max(mx1, vx1); y1 = Math.max(my1, vy1);
+        return { x0: x0 - 40, y0: y0 - 40, x1: x1 + 40, y1: y1 + 40, vw: vw, vh: vh, vx0: vx0, vy0: vy0, allFit: allFit };
       }
       function paintMini() {
-        var b = box = bounds(), s = Math.min(MW / (b.x1 - b.x0), MH / (b.y1 - b.y0));
+        var b = box = bounds();
+        KOS.ui.state(mini, "on", !b.allFit);
+        if (b.allFit) return;
+        var s = Math.min(MW / (b.x1 - b.x0), MH / (b.y1 - b.y0));
         box.s = s;
         msvg.setAttribute("viewBox", "0 0 " + MW + " " + MH);
         while (msvg.firstChild) msvg.removeChild(msvg.firstChild);
         function rect(cls, x, y, w, h) {
-          var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          var r = document.createElementNS(NS_SVG, "rect");
           r.setAttribute("class", cls);
           r.setAttribute("x", x.toFixed(1)); r.setAttribute("y", y.toFixed(1));
           r.setAttribute("width", w.toFixed(1)); r.setAttribute("height", h.toFixed(1)); r.setAttribute("rx", "2");
           msvg.appendChild(r);
         }
+        var NS_SVG = "http://www.w3.org/2000/svg";
         m.classes.forEach(function (c) {
-          rect(c.id === sel ? "k-ide-mini-c k-ide-mini-on" : "k-ide-mini-c", (c.x - b.x0) * s, (c.y - b.y0) * s, CARD.w * s, CARD.h * s);
+          var p = posOf(c), card = cards[c.id];
+          var cw = (card && card.offsetWidth) || CARD.w, ch = (card && card.offsetHeight) || CARD.h;
+          rect(c.id === sel ? "k-ide-mini-c k-ide-mini-on" : "k-ide-mini-c", (p.x - b.x0) * s, (p.y - b.y0) * s, cw * s, ch * s);
         });
         rect("k-ide-mini-v", (b.vx0 - b.x0) * s, (b.vy0 - b.y0) * s, b.vw / cur.zoom * s, b.vh / cur.zoom * s);
+      }
+      function fitCanvas(pad, floor) {
+        var vw = canvas.clientWidth || 800, vh = canvas.clientHeight || 500;
+        var noteH = notes.offsetHeight ? notes.offsetHeight + 16 : 44;
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        m.classes.forEach(function (c) {
+          var p = posOf(c), card = cards[c.id];
+          var cw = (card && card.offsetWidth) || CARD.w, ch = (card && card.offsetHeight) || CARD.h;
+          x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + cw); y1 = Math.max(y1, p.y + ch);
+        });
+        var bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+        var availH = Math.max(120, vh - noteH - pad * 2);
+        var z = clampZoom(Math.min((vw - 2 * pad) / bw, availH / bh, 1));
+        /* a stack on a narrow canvas opens at a readable 70% at least; Fit itself shows it all */
+        if (floor && z < floor) z = floor;
+        var fx = (vw - bw * z) / 2 - x0 * z;
+        var fy = bh * z <= availH ? noteH + pad + (availH - bh * z) / 2 - y0 * z : noteH + pad - y0 * z;
+        return { x: Math.round(fx), y: Math.round(fy), zoom: Math.round(z * 100) / 100 };
       }
       mini.addEventListener("pointerdown", function (e) {
         e.stopPropagation();
@@ -952,14 +1073,67 @@
         function up() { document.removeEventListener("pointermove", go); document.removeEventListener("pointerup", up); }
         document.addEventListener("pointermove", go); document.addEventListener("pointerup", up);
       });
-      /* pan the background; ⌘/Ctrl + wheel zooms about the pointer */
+      /* one pointer on a card moves it, on the canvas pans; two pinch to zoom wherever they land
+         (a card half dragged goes back). A narrow canvas stacks its cards itself, so there a
+         card is part of the canvas and one finger always pans. */
+      function pointers() { return Object.keys(ptrs); }
+      function startPan(id) { pan = { id: id, sx: ptrs[id].x, sy: ptrs[id].y, x: cur.x, y: cur.y }; KOS.ui.state(canvas, "panning", true); }
+      function startPinch() {
+        var ids = pointers(), a = ptrs[ids[0]], b = ptrs[ids[1]];
+        if (drag) { moveCard(drag, drag.x, drag.y); drag = null; }
+        pan = null; gestured = true;
+        pinch = { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, zoom: cur.zoom, x: cur.x, y: cur.y };
+      }
+      function moveCard(d, x, y) {
+        d.c.x = Math.round(x); d.c.y = Math.round(y);
+        d.card.style.setProperty("--x", d.c.x + "px"); d.card.style.setProperty("--y", d.c.y + "px");
+        drawLinks(); paintMini();
+      }
+      function gMove(ev) {
+        var id = String(ev.pointerId), ids = pointers();
+        if (!ptrs[id]) return;
+        ptrs[id] = { x: ev.clientX, y: ev.clientY };
+        if (pinch) {
+          if (ids.length !== 2) return;
+          var p1 = ptrs[ids[0]], p2 = ptrs[ids[1]], r = canvas.getBoundingClientRect();
+          var z = zoomAt({ x: pinch.x, y: pinch.y, zoom: pinch.zoom }, (Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1) / pinch.dist,
+            (p1.x + p2.x) / 2 - r.left, (p1.y + p2.y) / 2 - r.top);
+          cur.x = z.x; cur.y = z.y; cur.zoom = z.zoom; apply();
+          return;
+        }
+        var g = drag || pan;
+        if (!g || g.id !== id) return;
+        var dx = ev.clientX - g.sx, dy = ev.clientY - g.sy;
+        if (Math.abs(dx) + Math.abs(dy) > 3) gestured = true;
+        if (drag) moveCard(drag, drag.x + dx / cur.zoom, drag.y + dy / cur.zoom);
+        else { cur.x = pan.x + dx; cur.y = pan.y + dy; apply(); }
+      }
+      function gUp(ev) {
+        var id = String(ev.pointerId);
+        if (!ptrs[id]) return;
+        delete ptrs[id];
+        var ids = pointers();
+        /* a finger lifted out of a pinch: the rest carry on from where the drawing is now */
+        if (ids.length === 2) { startPinch(); return; }
+        if (ids.length === 1) { pinch = null; drag = null; startPan(ids[0]); return; }
+        if (ids.length) return;
+        document.removeEventListener("pointermove", gMove); document.removeEventListener("pointerup", gUp); document.removeEventListener("pointercancel", gUp);
+        KOS.ui.state(canvas, "panning", false);
+        if (gestured) { if (drag) save(); else keep(); }
+        drag = pan = pinch = null;
+        setTimeout(function () { gestured = false; }, 0);   // after the click this press may end in
+      }
       canvas.addEventListener("pointerdown", function (e) {
-        if (e.button !== 0 || e.target.closest(".k-ide-card, .k-ide-zoom, .k-ide-mini")) return;
-        var sx = e.clientX, sy = e.clientY, x0 = cur.x, y0 = cur.y;
-        KOS.ui.state(canvas, "panning", true);
-        function move(ev) { cur.x = x0 + ev.clientX - sx; cur.y = y0 + ev.clientY - sy; apply(); }
-        function up() { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); KOS.ui.state(canvas, "panning", false); keep(); }
-        document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+        if (e.button !== 0 || e.target.closest(".k-ide-zoom, .k-ide-mini")) return;
+        var id = String(e.pointerId), first = !pointers().length;
+        ptrs[id] = { x: e.clientX, y: e.clientY };
+        if (first) {
+          gestured = false;
+          document.addEventListener("pointermove", gMove); document.addEventListener("pointerup", gUp); document.addEventListener("pointercancel", gUp);
+          var card = layoutPos ? null : e.target.closest(".k-ide-card"), c = card && byId(+card.getAttribute("data-cid"));
+          if (c) { drag = { id: id, c: c, card: card, sx: e.clientX, sy: e.clientY, x: c.x, y: c.y }; return; }
+          startPan(id);
+        } else if (pointers().length === 2) startPinch();
       });
       canvas.addEventListener("wheel", function (e) {
         if (!(e.ctrlKey || e.metaKey)) return;
@@ -975,14 +1149,16 @@
         pct,
         el("button", { type: "button", class: "k-ide-zoom-b", "aria-label": "Zoom in", text: "+", onclick: function () { zoomBy(1.2); } }),
         el("button", { type: "button", class: "k-ide-zoom-b", "data-ui": "oop.fit", text: "Fit", onclick: function () {
-          var f = fit(m, canvas.clientWidth || 800, canvas.clientHeight || 500);
+          var f = fitCanvas(24);
           cur.x = f.x; cur.y = f.y; cur.zoom = f.zoom; apply(); keep();
         } })
       ]));
       apply();
       setTimeout(function () {
-        /* never framed here: open on the whole model (a read — nothing is saved until you move it) */
-        if (!framed && canvas.clientWidth) { var f = fit(m, canvas.clientWidth, canvas.clientHeight, 56); cur.x = f.x; cur.y = f.y; cur.zoom = f.zoom; apply(); }
+        computeNarrowLayout();
+        /* never framed here: open on the whole model, or the top of a narrow stack (a read —
+           nothing is saved until you move it) */
+        if (!framed && canvas.clientWidth) { var f = fitCanvas(24, layoutPos ? 0.7 : 0); cur.x = f.x; cur.y = f.y; cur.zoom = f.zoom; apply(); }
         drawLinks(); paintMini();
       }, 0);
       drawLinks();

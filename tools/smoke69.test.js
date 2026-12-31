@@ -220,7 +220,7 @@ step("I · the template words, in the order of 24f", async (app) => {
   const f = R.compute(input({ ledger, snapStart, snapEnd, prev: { mins: 585 },
     planRows: [{ id: "a", source: "personal", title: "x", done: true }, { id: "b", source: "personal", title: "y", done: false }], planWb: W.start }), W);
   const w = Wd.template(f);
-  eq(w.headline, "11h 40m studied and 1 topic to Green.", "the headline");
+  eq(w.headline, "You studied for 11h 40m and moved 1 topic to Green.", "the headline");
   const order = ["Computer Science took the largest share, 5h 10m of 11h 40m", "1h 55m more than last week", "Recall was 86% across 312 reviews",
     "moved to Green", "Most Focus came around", "1 of 2 plan rows ticked; 1 row carried on"];
   let at0 = -1;

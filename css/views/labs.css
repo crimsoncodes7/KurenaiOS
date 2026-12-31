@@ -16,12 +16,20 @@
 /* ---------- the lab pages: toolbar, category pills, generator tabs ---------- */
 .k-lab-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10); }
 .k-lab-cats, .k-lab-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
-/* 20g: the generators are one strip of text tabs, the open one underlined */
-.k-wk-tabs-scroll { border-block-end: var(--hairline) solid var(--line); }
-.k-wk-tabs { display: flex; flex-wrap: nowrap; gap: var(--sp-18); }
-.k-wk-tab { flex: 0 0 auto; padding: var(--sp-8) 0 var(--sp-10); border-radius: 0; background: none; box-shadow: none; white-space: nowrap; font-size: var(--fs-13-5); color: var(--text-2); }
-.k-wk-tab:hover { color: var(--text); }
-.k-wk-tab[aria-pressed="true"] { color: var(--text); font-weight: var(--weight-semibold); box-shadow: inset 0 calc(-1 * var(--bar-3)) 0 var(--crimson); }
+/* 20g: grouped side list on wide screens, native grouped picker on narrow */
+.k-wk-layout { display: grid; grid-template-columns: var(--lab-read-w) minmax(0, 1fr); gap: var(--sp-22); align-items: start; }
+.k-wk-tabs-scroll { display: contents; border-block-end: 0; }
+.k-wk-tabs-scroll > .k-scroller-arrow { display: none; }
+.k-wk-tabs { position: sticky; inset-block-start: var(--sp-12); max-block-size: calc(100dvh - var(--sp-48)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-2); padding-inline-end: var(--sp-4); }
+.k-wk-group-h { padding: var(--sp-12) var(--sp-10) var(--sp-4); font-size: var(--fs-11); font-weight: var(--weight-semibold); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--muted); }
+.k-wk-group-h:first-child { padding-block-start: var(--sp-2); }
+.k-wk-tab { flex: 0 0 auto; display: flex; align-items: baseline; gap: var(--sp-8); padding: var(--sp-7) var(--sp-10); border-radius: var(--r-12); background: none; box-shadow: none; text-align: start; font-size: var(--fs-13); line-height: var(--lh-snug); color: var(--text-2); }
+.k-wk-tab:hover { background: var(--s1); color: var(--text); }
+.k-wk-tab[aria-pressed="true"] { background: var(--s2); color: var(--text); font-weight: var(--weight-semibold); box-shadow: inset var(--bar-3) 0 0 var(--crimson); }
+.k-wk-tab-ref { flex: 0 0 auto; min-inline-size: 3.2ch; font-size: var(--fs-11); color: var(--muted); }
+.k-wk-tab-t { flex: 1 1 auto; min-inline-size: 0; }
+.k-wk-picker-wrap { display: none; flex-direction: column; gap: var(--sp-4); }
+.k-wk-picker { inline-size: 100%; min-block-size: var(--hit-coarse); font-size: var(--fs-13-5); }
 .k-lab-search { inline-size: var(--lab-search-w); margin-inline-start: auto; }
 .k-lab-cat, .k-lab-tab { border-radius: var(--r-pill); background: var(--s1); box-shadow: none; color: var(--text-2); font-weight: var(--weight-medium); }
 .k-lab-cat { padding: var(--sp-7) var(--sp-16); font-size: var(--fs-13); }
@@ -46,13 +54,14 @@
 .k-lab-sec-h > h2 { margin: 0; font-size: var(--fs-17); font-weight: var(--weight-semibold); }
 .k-lab-sec-n { font-size: var(--fs-12); color: var(--muted); }
 .k-lab-sec-all { margin-inline-start: auto; font-size: var(--fs-12-5); }
-.k-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--lab-card-min), 1fr)); gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
+.k-lab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
 .k-lab-grid > li { display: flex; }
 .k-lab-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-8) var(--sp-8) var(--sp-12); border-radius: var(--r-20); background: var(--s1); box-shadow: none; text-align: start; }
 .k-lab-card:hover { background: var(--s2); }
-.k-lab-card > .k-lab-card-title, .k-lab-card > .k-lab-card-ref { padding-inline: var(--sp-6); }
+.k-lab-card > .k-lab-card-title, .k-lab-card > .k-lab-card-desc, .k-lab-card > .k-lab-card-ref { padding-inline: var(--sp-6); }
 .k-lab-card-title { margin-block-start: var(--sp-6); font-size: var(--fs-14-5); font-weight: var(--weight-semibold); line-height: var(--lh-snug); }
-.k-lab-card-ref { font-size: var(--fs-11-5); color: var(--muted); }
+.k-lab-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-12-5); line-height: var(--lh-snug); color: var(--text-2); }
+.k-lab-card-ref { margin-block-start: auto; padding-block-start: var(--sp-4); font-size: var(--fs-11-5); color: var(--muted); }
 /* the archetype drawing, in the subject's hue */
 .k-lab-thumb { --sim-hue: var(--cs); position: relative; display: block; aspect-ratio: var(--lab-thumb-ratio); border-radius: var(--r-14); background: var(--bg); }
 [data-subject="maths"] > .k-lab-thumb, .k-lab-thumb[data-subject="maths"] { --sim-hue: var(--maths); }
@@ -263,6 +272,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 /* the stage chrome of the overflow rule (20a): zoom at the top right, the
    fit state at the bottom left */
 .k-lab-zoom { position: absolute; inset-block-start: var(--sp-10); inset-inline-end: var(--sp-10); display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); }
+.k-lab-stage[data-zoom="phone"] > .k-lab-zoom { display: none; }
 .k-lab-zoom-b { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); padding: 0 var(--sp-8); border-radius: var(--r-pill); font-size: var(--fs-12); color: var(--text-2); }
 .k-lab-zoom-b:hover { background: var(--s2); color: var(--text); }
 .k-lab-zoom-v { min-inline-size: var(--sp-40); text-align: center; font-size: var(--fs-11-5); color: var(--text); }
@@ -284,6 +294,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-sv-node[data-tone~="new"] { fill: color-mix(in oklch, var(--teal) 14%, var(--s1)); stroke: var(--teal); stroke-width: 1.6; }
 .k-sv-node[data-tone~="front"] { stroke: var(--amber); stroke-width: 2; }
 .k-sv-node[data-tone~="front-wash"] { fill: color-mix(in oklch, var(--amber) 16%, var(--s1)); stroke: var(--amber); stroke-width: 1.6; }
+.k-sv-obs { fill: none; stroke: var(--amber); stroke-width: 2.4; }
 .k-sv-node[data-tone~="hot"] { fill: var(--crimson); stroke: var(--crimson); }
 .k-sv-node[data-tone~="hot-ring"] { fill: color-mix(in oklch, var(--crimson) 14%, var(--s1)); stroke: var(--crimson); stroke-width: 2; }
 .k-sv-node[data-tone~="done"] { fill: var(--teal); stroke: var(--teal); }
@@ -428,8 +439,8 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab[data-state~="embedded"] .k-lab-body[data-kind="trace"] > .k-lab-readout { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
 
 /* ---------- the Trace Lab (20f): code · structure · trace ---------- */
-.k-lab-body[data-kind="trace"] { grid-template-columns: minmax(0, var(--lab-code-w)) minmax(0, 1fr) var(--lab-read-w); }
-.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 5; }
+.k-lab-body[data-kind="trace"] { grid-template-columns: minmax(0, var(--lab-code-w)) minmax(0, 1fr) var(--lab-read-w); align-items: stretch; }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: 4 / 5; align-self: start; }
 /* text labs (lab.js `work`): the editor and its output in the stage's
    column, as panes on the code ground — the readout beside is the same */
 .k-lab-workpane { display: flex; flex-direction: column; gap: var(--sp-12); min-inline-size: 0; }
@@ -492,15 +503,17 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-tree-h > .k-iconbtn { margin-inline-start: auto; }
 .k-ide-tree-n { font-size: var(--fs-11); color: var(--muted); }
 .k-ide-files { flex: 1 1 auto; min-block-size: 0; margin: 0; padding: 0 var(--sp-8); overflow-y: auto; list-style: none; }
-.k-ide-file { display: flex; align-items: center; gap: var(--sp-4); padding-inline-start: calc(var(--depth, 0) * var(--sp-18)); border-radius: var(--r-10); font-size: var(--fs-13); }
+.k-ide-file { display: flex; align-items: center; gap: var(--sp-2); padding-inline-start: calc(var(--depth, 0) * var(--sp-10)); border-radius: var(--r-10); font-size: var(--fs-13); }
 .k-ide-file[aria-current="true"] { background: var(--s2); }
 .k-ide-file[data-state~="drop"] { box-shadow: inset 0 0 0 var(--hairline) var(--teal); }
-.k-ide-file-name { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--sp-8); min-block-size: var(--hit); padding: var(--sp-4) var(--sp-8); border-radius: var(--r-10); text-align: start; color: var(--text); }
+.k-ide-file-name { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--sp-6); min-block-size: var(--hit); padding: var(--sp-4) var(--sp-8); border-radius: var(--r-10); text-align: start; color: var(--text); }
+.k-ide-file-acts { display: inline-flex; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
 .k-ide-badge { flex: 0 0 auto; padding: 0 var(--sp-4); border-radius: var(--r-6); background: color-mix(in oklch, var(--syn-fn) 18%, transparent); font-size: var(--fs-11); font-weight: var(--weight-bold); color: var(--syn-fn); }
 .k-ide-file[data-state~="error"] .k-ide-badge { background: color-mix(in oklch, var(--red) 20%, transparent); color: var(--red); }
 .k-ide-cls { min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-ide-abs { font-style: italic; }
 .k-ide-ext { color: var(--muted); }
+.k-ide-file-name .k-ide-ext { display: none; }
 .k-ide-tag { font-size: var(--fs-11); color: var(--muted); }
 .k-ide-dot { inline-size: var(--sp-6); block-size: var(--sp-6); flex: 0 0 auto; margin-inline: var(--sp-4); border-radius: 50%; background: var(--red); }
 .k-ide-rename-wrap { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-4) 0; }
@@ -519,7 +532,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-tab-x:hover { background: var(--s2); color: var(--text); }
 .k-ide-doc { flex: 1 1 auto; min-block-size: 0; margin: 0; padding: var(--sp-14) var(--sp-8) var(--sp-24) 0; overflow: auto; list-style: none; counter-reset: ide-ln; font-size: var(--fs-13); line-height: 1.5; }
 .k-ide-line { counter-increment: ide-ln; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); min-block-size: var(--hit); padding-inline-start: var(--ide-ln-w); position: relative; }
-.k-ide-line::before { content: counter(ide-ln); position: absolute; inset-inline-start: 0; inline-size: calc(var(--ide-ln-w) - var(--sp-12)); text-align: end; font-size: var(--fs-11-5); color: var(--syn-com); }
+.k-ide-line::before { content: counter(ide-ln); position: absolute; inset-block-start: var(--sp-6); inset-inline-start: 0; inline-size: calc(var(--ide-ln-w) - var(--sp-12)); text-align: end; font-size: var(--fs-11-5); color: var(--syn-com); }
 .k-ide-line.k-ide-in1 { padding-inline-start: calc(var(--ide-ln-w) + var(--sp-24)); }
 .k-ide-member:hover, .k-ide-member:focus-within { background: color-mix(in oklch, var(--text) 4%, transparent); }
 .k-ide-errline { counter-increment: none; padding-block: var(--sp-6); }
@@ -575,11 +588,11 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-card-h { display: flex; flex-direction: column; align-items: center; padding: var(--sp-8) var(--sp-10); border-radius: var(--r-14) var(--r-14) 0 0; background: var(--s2); color: var(--syn-fn); }
 .k-ide-stereo { font-size: var(--fs-11); color: var(--muted); }
 .k-ide-card-l { margin: 0; padding: var(--sp-8) var(--sp-12); list-style: none; border-block-start: var(--hairline) solid var(--line); line-height: 1.6; color: var(--text-2); }
-.k-ide-hint, .k-ide-key { position: absolute; inset-block-start: var(--sp-12); z-index: 1; padding: var(--sp-4) var(--sp-12); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); font-size: var(--fs-12); color: var(--muted); pointer-events: none; }
-.k-ide-hint { inset-inline-start: var(--sp-12); }
-.k-ide-key { inset-inline-end: var(--sp-12); }
+.k-ide-notes { position: absolute; inset-block-start: var(--sp-12); inset-inline: var(--sp-12); z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-6); pointer-events: none; }
+.k-ide-hint, .k-ide-key { padding: var(--sp-4) var(--sp-12); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); font-size: var(--fs-12); color: var(--muted); pointer-events: none; max-inline-size: 100%; }
 .k-ide-key > b { color: var(--syn-kw); font-weight: var(--weight-bold); }
-.k-ide-mini { position: absolute; inset-block-start: calc(var(--sp-12) + var(--sp-40)); inset-inline-end: var(--sp-12); z-index: 1; inline-size: var(--ide-mini-w); block-size: var(--ide-mini-h); padding: var(--sp-4); border-radius: var(--r-12); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); cursor: pointer; }
+.k-ide-mini { position: absolute; inset-block-start: calc(var(--sp-12) + var(--sp-48)); inset-inline-end: var(--sp-12); z-index: 1; inline-size: var(--ide-mini-w); block-size: var(--ide-mini-h); padding: var(--sp-4); border-radius: var(--r-12); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); cursor: pointer; }
+.k-ide-mini:not([data-state~="on"]) { display: none; }
 .k-ide-mini > svg { display: block; inline-size: 100%; block-size: 100%; }
 .k-ide-mini-c { fill: var(--s3); }
 .k-ide-mini-on { fill: color-mix(in oklch, var(--crimson) 45%, var(--s3)); }
@@ -608,6 +621,12 @@ h2.k-lab-title { font-size: var(--fs-17); }
 }
 
 @media (max-width: 860px) {
+/* Worked examples: swap the side list for the native grouped picker */
+.k-wk-layout { grid-template-columns: minmax(0, 1fr); }
+.k-wk-tabs-scroll { display: none; }
+.k-wk-picker-wrap:not([hidden]) { display: flex; }
+/* Simulations grid: two even columns so four-card sections form two full rows */
+.k-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* the areas become one declared chip scroller over the groups */
 .k-lab-index { grid-template-columns: minmax(0, 1fr); gap: var(--sp-14); }
 .k-lab-areas-scroll { display: flex; }
@@ -624,9 +643,9 @@ h2.k-lab-title { font-size: var(--fs-17); }
 }
 
 @media (max-width: 700px) {
-/* the Trace Lab stacks too: code, the structure, then the trace (its
-   two-column tier above left the structure a zero-width column) */
+/* the Trace Lab stacks too: structure above code so both are seen together */
 .k-lab-body[data-kind="trace"], .k-lab[data-state~="embedded"] .k-lab-body[data-kind="trace"] { grid-template-columns: minmax(0, 1fr); }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { order: -1; }
 /* the IDE stacks: the file list above the editor, both at their own height */
 .k-ide-body, .k-ide-body[data-side] { grid-template-columns: minmax(0, 1fr); block-size: auto; }
 .k-ide-tree { border-inline-end: 0; border-block-end: var(--hairline) solid var(--line); }
@@ -636,7 +655,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-code { max-block-size: var(--ide-h); }
 .k-ide-canvas { block-size: min(var(--ide-h), 60dvh); }
 .k-ide-mini, .k-ide-hint { display: none; }
-.k-ide-key { inset-inline-start: var(--sp-12); font-size: var(--fs-11); }
+.k-ide-key { font-size: var(--fs-11); }
 /* the toolbar is two even rows: the view switch and Add class, then the
    C# commands, every button its full width (it wrapped raggedly in three) */
 .k-ide-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -654,21 +673,61 @@ h2.k-lab-title { font-size: var(--fs-17); }
 @media (max-width: 560px) {
 .k-lab-search { inline-size: 100%; margin-inline-start: 0; }
 .k-lab-toolbar { inline-size: 100%; }
+.k-lab-cats { flex-wrap: nowrap; inline-size: 100%; }
+.k-lab-cats > .k-seg-item { flex: 1 1 auto; justify-content: center; padding-inline: var(--sp-8); font-size: var(--fs-12-5); white-space: nowrap; }
 .k-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-10); }
 .k-lab-card-title { font-size: var(--fs-13-5); }
 .k-lab-lockstage { min-block-size: 0; padding: var(--sp-16); }
 .k-lab-bit, .k-lab-bw { inline-size: var(--lab-bit-sm); }
 .k-lab-bit { block-size: var(--lab-bit-sm); font-size: var(--fs-15); }
 .k-lab-readout, .k-lab[data-state~="embedded"] .k-lab-readout { grid-template-columns: minmax(0, 1fr); }
-/* a phone's stage is too small to share with chrome: the zoom control
-   shows only while the drawing pans, and the fit note steps aside */
-.k-lab-stage:not([data-state~="pannable"]) > .k-lab-zoom, .k-lab-stage .k-lab-stage-note, .k-lab-bar-sep { display: none; }
+/* Trace Lab on phone: compact header/controls, horizontal matched-aspect stage
+   above active pseudocode, with Step fixed cleanly at the bottom */
+.k-lab[data-lab-kind="trace"] { gap: var(--sp-8); }
+.k-lab[data-lab-kind="trace"] > .k-lab-head { padding-block-end: var(--sp-6); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) > .k-lab-head .k-kicker { display: none; }
+.k-lab[data-lab-kind="trace"] .k-lab-bar { gap: var(--sp-6); padding-block-end: var(--sp-8); }
+.k-lab[data-lab-kind="trace"] .k-lab-bar button { min-inline-size: var(--hit-coarse); }
+.k-lab[data-lab-kind="trace"] .k-lab-pill { padding-inline: var(--sp-10); }
+.k-lab[data-lab-kind="trace"] .k-lab-speed > input { --w: var(--sp-64); }
+.k-lab-body[data-kind="trace"] { gap: var(--sp-8); }
+.k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: var(--lab-ar, 7 / 3); }
+.k-lab-body[data-kind="trace"] .k-lab-code-h { padding: var(--sp-8) var(--sp-12) var(--sp-4); }
+.k-lab-body[data-kind="trace"] .k-lab-code-l { padding-block-end: var(--sp-16); line-height: 1.55; }
+/* the fixed Step bar stands above the tab bar and its safe area, and above the Focus dock while that is up */
+.k-lab[data-lab-kind="trace"] { --lab-tp-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-8)); }
+:root[data-focus="minimised"] .k-lab[data-lab-kind="trace"] { --lab-tp-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-8) + var(--fx-dock-phone-h) + var(--sp-8)); }
+.k-lab-body[data-kind="trace"] .k-lab-cl { scroll-margin-block-end: calc(var(--lab-tp-end) + var(--hit-coarse) + var(--sp-24)); scroll-margin-block-start: var(--sp-16); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--lab-tp-end) + var(--hit-coarse) + var(--sp-24)); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: var(--lab-tp-end); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
+/* a phone's stage is too small to share with chrome: the drawing keeps the
+   stage's shape and the zoom sits on its own row beneath it (issue 676);
+   the fit note steps aside */
+.k-lab-stage:has(> .k-lab-zoom), .k-lab-stage[data-state~="cropped"]:has(> .k-lab-zoom) { aspect-ratio: auto; }
+.k-lab-stage:has(> .k-lab-zoom) > .k-sv { position: static; block-size: auto; aspect-ratio: var(--lab-ar, 16 / 9); }
+.k-lab-stage > .k-lab-zoom, .k-lab-stage[data-zoom="phone"] > .k-lab-zoom { position: static; display: flex; justify-content: flex-end; border-radius: 0; box-shadow: none; }
+.k-lab-stage > .k-lab-mini { inset-block-end: calc(var(--hit-coarse) + var(--sp-10)); }
+.k-lab-stage .k-lab-stage-note, .k-lab-bar-sep { display: none; }
 /* the hint keeps its place only where the crop left it headroom */
 .k-lab-stage:not([data-state~="cropped"]) > .k-lab-stage-hint { display: none; }
 .k-lab-bar-gap { display: none; }
-/* the IDE: a narrower line gutter, and "Clear" keeps its full name for
-   assistive tech only */
+/* the IDE on phone: a simple form per class, with generated C# shown below */
 .k-ide { --ide-ln-w: var(--sp-32); }
+.k-ide-body[data-side] > .k-ide-cs { display: flex; border-inline-start: 0; border-block-start: var(--hairline) solid var(--line); }
+.k-ide-doc { display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-12); }
+.k-ide-line, .k-ide-line.k-ide-in1 { padding-inline-start: 0; min-block-size: 0; }
+.k-ide-line::before { content: none; }
+.k-ide-punct, .k-ide-blank, .k-ide-line.k-ide-head > .k-cs-kw { display: none; }
+.k-ide-line.k-ide-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-8); }
+.k-ide-line.k-ide-head > .k-ide-name { grid-column: 1; grid-row: 1; inline-size: 100%; }
+.k-ide-line.k-ide-head > .k-ide-chip { grid-column: 2; grid-row: 1; }
+.k-ide-line.k-ide-head > .k-ide-base { grid-column: 1 / -1; inline-size: 100%; }
+.k-ide-member { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--sp-8); padding: var(--sp-10); border-radius: var(--r-12); background: var(--s1); }
+.k-ide-member > .k-ide-in, .k-ide-member > .k-ide-pick { inline-size: 100%; min-inline-size: 0; }
+.k-ide-field > .k-ide-mname { grid-column: 1 / -1; }
+.k-ide-method > .k-ide-type { grid-column: 1; }
+.k-ide-method > .k-ide-mname { grid-column: 2 / -1; }
+.k-ide-member > .k-ide-rm { grid-column: 3; grid-row: 1; margin-inline-start: 0; }
 /* the NEA verdicts: a row is a small card — number, objective, verdict,
    then the reason under them — rather than four columns of prose */
 .k-lab-verdicts, .k-lab-verdicts tbody { display: block; }
@@ -694,6 +753,12 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-in, .k-ide-pick { min-block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); }
 .k-lab-zoom-b { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-ide-tab-x { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }
+.k-ide-file[aria-current="true"] { flex-wrap: wrap; }
+.k-ide-file[aria-current="true"] > .k-ide-file-name { flex: 1 1 var(--lab-range-w); }
+.k-ide-file-acts { margin-inline-start: auto; }
+/* align gutter line numbers with 44px coarse inputs/buttons on single-line rows
+   while staying anchored to the first row if a line wraps */
+.k-ide-head::before, .k-ide-member::before, .k-ide-line:has(> .k-ide-add)::before { inset-block-start: calc((var(--hit-coarse) - 1.5em) / 2); }
 }
 
 /* ---------- the NEA tools (labs/nea-tools.js): sections, audits, verdicts ---------- */

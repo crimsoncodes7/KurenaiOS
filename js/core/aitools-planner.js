@@ -453,7 +453,7 @@
     run: function (args, cb) {
       var it = KOS.wishlist.get(args.id);
       if (!it) { cb(fail("No wishlist item with id " + args.id + ".")); return; }
-      if (it.status === "purchased") { cb(fail("“" + it.title + "” is already purchased — reverting a purchase is done in the Planner UI.")); return; }
+      if (it.status === "purchased") { cb(fail("“" + it.title + "” is already purchased — reverting a purchase is done on the Wishlist UI.")); return; }
       if (it.status === args.status) { cb(null, Object.assign(wishOut(it), { unchanged: true })); return; }
       var prev = it.status, place = it.priority;
       KOS.wishlist.setStatus(args.id, args.status);

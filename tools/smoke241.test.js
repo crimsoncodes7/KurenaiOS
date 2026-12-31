@@ -859,23 +859,23 @@ step("F · Carbon#1 & #5: zero overflow at 402×874 & 375×812 (Sample & Empty) 
   /* Routing history.back() without redirect loop */
   await setVP(CH_SAMPLE, 1440, 900, false);
   const routeBack = await CH_SAMPLE.evaluate(`(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = async (f) => { for (let i = 0; i < 80 && !f(); i++) await sleep(50); };
+    /* waits for what should happen (a busy machine is slow), then holds: a redirect loop leaves Home again */
+    const back = async (bad) => {
+      location.hash = bad;
+      await until(() => location.hash !== bad);
+      await sleep(200);
+      history.back();
+      await until(() => location.hash === "#/home");
+      await sleep(300);
+      return location.hash;
+    };
     KOS.show("home");
-    await new Promise((r) => setTimeout(r, 120));
-    location.hash = "#/governor/not-a-real-tab";
-    await new Promise((r) => setTimeout(r, 200));
-    history.back();
-    await new Promise((r) => setTimeout(r, 200));
-    const h1 = location.hash;
-    location.hash = "#/achievements/not-a-real-tab";
-    await new Promise((r) => setTimeout(r, 200));
-    history.back();
-    await new Promise((r) => setTimeout(r, 200));
-    const h2 = location.hash;
-    location.hash = "#/assistant/not-a-real-tab";
-    await new Promise((r) => setTimeout(r, 200));
-    history.back();
-    await new Promise((r) => setTimeout(r, 200));
-    const h3 = location.hash;
+    await until(() => location.hash === "#/home");
+    const h1 = await back("#/governor/not-a-real-tab");
+    const h2 = await back("#/achievements/not-a-real-tab");
+    const h3 = await back("#/assistant/not-a-real-tab");
     return { h1, h2, h3 };
   })()`);
   assert(routeBack.h1 === "#/home" && routeBack.h2 === "#/home" && routeBack.h3 === "#/home",

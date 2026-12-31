@@ -21,14 +21,14 @@
   }
   function longDate(iso) {
     var d = new Date(iso + "T00:00:00");
-    return isNaN(d) ? iso : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
   function releaseText(iso) {
     var d = daysUntil(iso);
     if (d == null) return "no date set";
     if (d === 0) return "releases today";
-    if (d > 0) return "in " + d + (d === 1 ? " day" : " days") + " · " + iso;
-    return "released " + (-d) + (d === -1 ? " day ago" : " days ago") + " · " + iso;
+    if (d > 0) return "in " + d + (d === 1 ? " day" : " days") + " · " + longDate(iso);
+    return "released " + (-d) + (d === -1 ? " day ago" : " days ago") + " · " + longDate(iso);
   }
   function moduleTag(module) {
     var n = el("span", { class: "k-pl-module", text: MODULE_LABEL[module] });
@@ -175,7 +175,7 @@
       };
       if (isNew || linkTouched) payload.linkedEntryId = linkedId;
       var saved = isNew ? add(payload) : update(e.id, payload);
-      KOS.ui.toast(isNew ? "Added to the planner." : "Saved.");
+      KOS.ui.toast(isNew ? "Added to your wishlist." : "Saved.");
       close();
       if (onSaved) onSaved();
       if (saved && saved.status === "purchased") handoffPurchased(saved.id, function (err) {
@@ -184,8 +184,8 @@
       });
     }
 
-    KOS.medview.dialogBox(overlay, "plan.dialog", isNew ? "Add to the planner" : "Edit wishlist item",
-      "Logistics only: nothing here touches XP, gold or HP.",
+    KOS.medview.dialogBox(overlay, "plan.dialog", isNew ? "Add to your wishlist" : "Edit wishlist item",
+      null,
       el("div", { class: "k-dialog-body k-pl-form", "data-ui": "ui.form" }, [
         field("Title", title, true),
         field("Cover URL", el("div", { class: "k-pl-image-field" }, [coverU, coverPosition.node]), true),
@@ -206,7 +206,7 @@
       ]),
       el("div", { class: "k-dialog-foot" }, [
         !isNew ? el("button", { type: "button", class: "k-btn k-btn--danger", text: "Delete", onclick: function () {
-          KOS.ui.confirm({ title: "Remove from planner?", body: "“" + e.title + "” will be removed.", danger: true, confirm: "Remove" }, function () {
+          KOS.ui.confirm({ title: "Remove from your wishlist?", body: "“" + e.title + "” will be removed.", danger: true, confirm: "Remove" }, function () {
             remove(e.id); KOS.ui.toast("Removed."); close(); if (onSaved) onSaved();
           });
         } }) : null,
@@ -337,9 +337,35 @@
       }
       barWrap.appendChild(el("dl", { class: "k-pl-ledger", "data-ui": "plan.ledger" }, [
         ledgerLine("spent", "Spent this month", purchases === 1 ? "1 purchase" : purchases + " purchases", money(spent)),
-        ledgerLine("committed", "Committed / planned", "wishlist value, not paid yet", money(committed)),
+        ledgerLine("committed", "On the list", "wishlist value, not paid yet", money(committed)),
         ledgerLine("paper", "On paper", selectedNow ? "a scenario, not spent" : "tick items to try a purchase", money(selectedNow))
       ]));
+      var avail = Math.max(0, limit - spent);
+      var over = Math.round((committed - avail) * 100) / 100;
+      if (limit && over > 0) {
+        var fits = [], leftForFit = avail;
+        byStatus("wantToBuy").concat(byStatus("waitingForRelease")).forEach(function (it) {
+          var p = it.price || 0;
+          if (p > 0 && p <= leftForFit + 0.001) {
+            fits.push(it.title);
+            leftForFit = Math.round((leftForFit - p) * 100) / 100;
+          }
+        });
+        var fitText = "";
+        if (!avail) {
+          fitText = " Nothing left in this month’s budget.";
+        } else if (!fits.length) {
+          fitText = " No item on the list fits in " + money(avail) + ".";
+        } else {
+          var shown = fits.slice(0, 3), extra = fits.length - shown.length;
+          var listStr = shown.length === 1 ? shown[0]
+            : (extra ? shown.join(", ") + " and " + extra + " more"
+              : shown.slice(0, -1).join(", ") + " and " + shown[shown.length - 1]);
+          fitText = " Still fits: " + listStr + ".";
+        }
+        barWrap.appendChild(el("p", { class: "k-pl-allow-warn", "data-ui": "plan.budget-warn",
+          text: "Your list is " + money(over) + " over this month." + fitText }));
+      }
       barWrap.appendChild(el("div", { class: "k-pl-allow-foot" }, [
         el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "plan.budget-edit",
           text: limit ? "Money › Budgets →" : "Set a Collection budget in Money", onclick: function () { KOS.show("money", "budgets"); } })
@@ -535,7 +561,7 @@
       ]);
       if (tab === "purchased") {
         var bought = el("span", { class: "k-pl-bought", "data-ui": "plan.bought-date" }, it.purchasedAt
-          ? [el("span", { class: "k-mono", text: dayKey(it.purchasedAt) }), el("small", { text: longDate(dayKey(it.purchasedAt)) })]
+          ? [el("span", { class: "k-mono", text: longDate(dayKey(it.purchasedAt)) })]
           : [el("small", { text: "Date not recorded" })]);
         return el("article", { class: "k-pl-row", "data-ui": "plan.row", "data-id": String(it.id) }, [
           itemCell,
@@ -550,7 +576,7 @@
       /* the release column: the date, then what it means today */
       var dd = daysUntil(it.releaseDate);
       var release = el("span", { class: "k-pl-rel" }, it.releaseDate ? [
-        el("span", { class: "k-mono", text: it.releaseDate }),
+        el("span", { class: "k-mono", text: longDate(it.releaseDate) }),
         el("small", { "data-state": dd > 0 ? "soon" : null, text: dd > 0 ? "Pre-order · in " + dd + (dd === 1 ? " day" : " days") : dd === 0 ? "Out today" : "Available now" })
       ] : [el("small", { text: tab === "waitingForRelease" ? "Date needed" : "No date" })]);
       var tone = rank === 1 ? "high" : rank <= 3 ? "mid" : null;

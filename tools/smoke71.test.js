@@ -110,7 +110,7 @@ step("B · the month's facts and words", async (app) => {
   assert(f.studyPersona && f.studyPersona.name, "the study persona");
   assert(f.stories[0] === "intro" && f.stories.indexOf("compare") !== -1 && f.stories[f.stories.length - 1] === "recap", "the month's stories: " + f.stories);
   const w = Wd.template(f);
-  assert(/^6h 20m studied, more than double Aug/.test(w.headline), "the month leads with its comparison: " + w.headline);
+  assert(/^You studied for 6h 20m, more than double Aug, and recall rose 10 points\.$/.test(w.headline), "the month leads with its comparison: " + w.headline);
   assert(/Your busiest day was Sunday 27 September/.test(w.narrative), "the busiest day in the words: " + w.narrative);
   const pay = JSON.stringify(Wd.payload({ facts: f }));
   assert(!/CS Paper 1/.test(pay) && /practice 77% A/.test(pay), "the payload sends a result's kind, mark and grade, never its name: " + pay);
@@ -183,6 +183,8 @@ step("E · the period switch, the month, one study day, the term, the year", asy
   await put(app, AUG, R.compute(input({ ledger: [focus("2026-08-15", 11, 80)] }), AUG));
   await show(app, { period: "month", start: "2026-08-01" });
   assert(main(app).querySelector("[data-ui~='reports.one-day']") && /One day isn't a pattern/.test(main(app).textContent), "one study day: the day marked, no chart");
+  const augTiles = [...main(app).querySelectorAll("[data-ui~='reports.tiles']")].map(n => n.textContent).join(" ");
+  assert(/1\s*block(?!s)/.test(augTiles) && !/blocks/.test(augTiles), "#523 one Focus block is 1 block on the month page: " + augTiles);
   assert(![...main(app).querySelectorAll("[data-ui~='part.label']")].some(n => /Busiest day|Peak hour/.test(n.textContent)), "no busiest day or peak hour from one day");
   /* the year */
   await put(app, YEAR, yearFacts);

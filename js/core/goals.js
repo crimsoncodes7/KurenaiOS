@@ -316,9 +316,9 @@
     if (g.linkedEntryId != null && !g.linkedSyncId && KOS.mediaLink) KOS.mediaLink.fill("goal", g);   /* GO-29 */
     return g;
   }
-  /* the params a goal's measure reads, without what the engine itself
-     keeps there (a baseline, a recorded breach, a deleted exam) */
-  var OWN_PARAMS = { baseline: 1, favBase: 1, breach: 1, examGone: 1 };
+  /* the params a goal's measure reads, without the engine's own (a baseline,
+     a breach, a deleted exam) or the unit's name, a word only */
+  var OWN_PARAMS = { baseline: 1, favBase: 1, breach: 1, examGone: 1, unit: 1 };
   function readParams(g) {
     var out = {};
     Object.keys(g.params || {}).sort().forEach(function (k) { if (!OWN_PARAMS[k]) out[k] = g.params[k]; });
@@ -1285,6 +1285,7 @@
       var mf = function (v) { return v == null ? "–" : M.format(Math.round(v * 100), { currency: unit }); };
       return mf(r._current) + " of " + mf(r._target);
     }
+    if (KOS.goalsUI) unit = KOS.goalsUI.unitFor(r);
     return fmt(r._current) + " of " + fmt(r._target) + (unit ? " " + unit : "");
   }
   function notices(rows, today) {

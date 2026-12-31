@@ -186,11 +186,47 @@
       if (b.beginner) return beginnerFigure(b.beginner);
       return el("span");
     }
-    function nextLesson() {
+    function openTopicTab(tabId) {
+      var btn = document.querySelector('[data-ui~="topic.tabs"] [data-tab="' + tabId + '"]');
+      if (!btn) return;
+      btn.click();
+      var nav = document.querySelector('[data-ui~="topic.nav"]');
+      if (nav && nav.scrollIntoView) nav.scrollIntoView({ block: "start", behavior: KOS.ui.scrollBehavior() });
+    }
+    function nextStep(onLeave) {
+      var todo = L && (L.studies || []).filter(function (s) { return !CR().studyPassed(L.id, s.id); })[0] || null;
+      if (todo) {
+        var works = CR().studyWorks(L.id, todo.id), last = works[0];
+        var unchecked = last && !last.check ? last : null;
+        return el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page cr.next-study", "data-state": "next",
+          onclick: function () {
+            if (onLeave) onLeave();
+            if (unchecked) KOS.show("creatives", { page: "check", id: unchecked.id });
+            else openTopicTab("studies");
+          } }, [
+          el("span", { class: "k-kicker", text: (unchecked ? "Next: check study " : "Next: do study ") + todo.id + " ›" }),
+          el("span", { class: "k-note-step-t", text: todo.t })]);
+      }
+      var ev = CR().evidence(ref);
+      if (ev.cards > 0 && !ev.checks[3]) {
+        return el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page cr.next-cards", "data-state": "next",
+          onclick: function () { if (onLeave) onLeave(); openTopicTab("cards"); } }, [
+          el("span", { class: "k-kicker", text: "Next: theory cards ›" }),
+          el("span", { class: "k-note-step-t", text: ev.cards + (ev.cards === 1 ? " theory card" : " theory cards") })]);
+      }
+      if (u && u.project && u.project.after === L.id) {
+        var ps = CR().projectState(u.id);
+        if (ps && !ps.ready) {
+          return el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page cr.next-project", "data-state": "next",
+            onclick: function () { if (onLeave) onLeave(); openTopicTab("project"); } }, [
+            el("span", { class: "k-kicker", text: "Next: unit project ›" }),
+            el("span", { class: "k-note-step-t", text: u.project.t })]);
+        }
+      }
       var ls = CR().lessons(u ? u.track : null), i = ls.indexOf(L), n = i >= 0 ? ls[i + 1] : null;
       if (!n) return el("span");
       return el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page cr.next-lesson", "data-state": "next",
-        onclick: function () { KOS.show("ref", { subject: SID, ref: n.id }); } }, [
+        onclick: function () { if (onLeave) onLeave(); KOS.show("ref", { subject: SID, ref: n.id }); } }, [
         el("span", { class: "k-kicker", text: "Next lesson ›" }), el("span", { class: "k-note-step-t", text: n.id + " " + n.title })]);
     }
     function renderLearn(panel, pagerSlot) {
@@ -222,8 +258,9 @@
         foot.appendChild(cur > 0 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", onclick: function () { show(cur - 1, true); } }, [
           el("span", { class: "k-kicker", text: "‹ Previous page" }), el("span", { class: "k-note-step-t", text: pages[cur - 1].t })]) : el("span"));
         foot.appendChild(el("span", { class: "k-mono k-muted", "data-ui": "topic.note-count", text: "Page " + (cur + 1) + " of " + pages.length }));
+        function leaveLast() { if (shownAt && Date.now() - shownAt >= LEAVE) markRead(cur); }
         foot.appendChild(cur < pages.length - 1 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", "data-state": "next", onclick: function () { show(cur + 1, true); } }, [
-          el("span", { class: "k-kicker", text: "Next page ›" }), el("span", { class: "k-note-step-t", text: pages[cur + 1].t })]) : nextLesson());
+          el("span", { class: "k-kicker", text: "Next page ›" }), el("span", { class: "k-note-step-t", text: pages[cur + 1].t })]) : nextStep(leaveLast));
         var at = cur;
         clearTimeout(dwell);
         dwell = setTimeout(function () { if (article.isConnected && cur === at) markRead(at); }, DWELL);

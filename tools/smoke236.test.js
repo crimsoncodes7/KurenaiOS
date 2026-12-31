@@ -273,55 +273,74 @@ step("A · JM-01 / JM-03 / JM-24 / JM-25: Japanese hero height, unclipped stage 
 step("B · JM-03 / JM-14 / JM-15 / JM-23 / JM-35 / JM-39: Rework, Settings/Licences, Kana scroller, Checkpoints & Fluency", async () => {
   if (SKIP_CHROME) return "SKIP";
 
-  /* 1. JM-14: Set-aside leech chip on Desk & Skill map + slipping row Relearn button */
-  await setVP(chSample, 1440, 900, false);
+  /* 1. JM-14 & 571: Set-aside leech chip on Desk & Skill map + slipping row Relearn button,
+        balanced Desk Rework/Analytics height, single-line leech actions, Show all navigates to Skills */
+  await setVP(chSample, 1470, 832, false);
   const rw = await chSample.evaluate(`(() => {
     const j = KOS.store.state.japanese;
     const orig = JSON.parse(JSON.stringify(j.facets || {}));
     const today = KOS.srs.todayISO();
-    j.facets["k:あ|R"] = { reps: 10, lapses: 8, s: 1.2, d: 8, due: today, last: today };
-    j.facets["k:い|R"] = { reps: 6, lapses: 5, s: 2, d: 6, due: today, last: today };
+    ["あ", "い", "う", "え"].forEach((c) => {
+      j.facets["k:" + c + "|R"] = { reps: 10, lapses: 8, s: 1.2, d: 8, due: today, last: today };
+    });
+    j.facets["k:お|R"] = { reps: 6, lapses: 5, s: 2, d: 6, due: today, last: today };
     KOS.show("subject", "ja");
-    const deskLeech = document.querySelector("[data-ui~='ja.rework'] [data-ui~='ja.leech-row']");
-    const deskSlip = document.querySelector("[data-ui~='ja.rework'] [data-ui~='ja.rework-row']");
+    const a = document.querySelector("[data-ui~='ja.analytics']");
+    const ag = a && a.querySelector("[data-ui~='study.analytics-grid']");
+    const ah = a && a.querySelector(".k-card-head");
+    const rwCard = document.querySelector("[data-ui~='ja.rework']");
+    const deskLeech = rwCard && rwCard.querySelector("[data-ui~='ja.leech-row']");
     const deskLeechChip = !!(deskLeech && /Set aside/.test(deskLeech.textContent));
-    const deskSlipBtn = !!(deskSlip && deskSlip.querySelector("[data-ui~='ja.rework-lesson']"));
-    KOS.show("japanese", { page: "skills" });
+    const b1 = deskLeech && deskLeech.querySelector("[data-ui~='ja.leech-lesson']").getBoundingClientRect();
+    const b2 = deskLeech && deskLeech.querySelector("[data-ui~='ja.leech-unleech']").getBoundingClientRect();
+    const sameLine = !!(b1 && b2 && Math.abs(b1.top - b2.top) <= 2);
+    const emptyTop = a && ag && ah ? Math.round(ag.getBoundingClientRect().top - ah.getBoundingClientRect().bottom) : 999;
+    const emptyBot = a && ag ? Math.round(a.getBoundingClientRect().bottom - ag.getBoundingClientRect().bottom) : 999;
+    const toggle = rwCard && rwCard.querySelector("[data-ui~='ja.rework-toggle']");
+    const toggleText = toggle ? toggle.textContent : "";
+    if (toggle) toggle.click();
+    const onSkills = location.hash.indexOf("/japanese/skills") >= 0;
+    const skLeeches = document.querySelectorAll("[data-ui~='ja.rework'] [data-ui~='ja.leech-row']").length;
     const skSlip = document.querySelector("[data-ui~='ja.rework'] [data-ui~='ja.rework-row']");
     const skSlipBtn = !!(skSlip && skSlip.querySelector("[data-ui~='ja.rework-lesson']"));
     j.facets = orig; KOS.store.save();
-    return { deskLeechChip, deskSlipBtn, skSlipBtn };
+    return { deskLeechChip, sameLine, emptyTop, emptyBot, toggleText, onSkills, skLeeches, skSlipBtn };
   })()`);
-  assert(rw.deskLeechChip && rw.deskSlipBtn && rw.skSlipBtn, `JM-14 rework rows: ${JSON.stringify(rw)}`);
+  assert(rw.deskLeechChip && rw.sameLine && rw.emptyTop <= 36 && rw.emptyBot <= 36 && /Show all 5/.test(rw.toggleText) && rw.onSkills && rw.skLeeches === 4 && rw.skSlipBtn,
+    `JM-14/571 rework rows: ${JSON.stringify(rw)}`);
 
-  /* 2. JM-15 & JM-03: Settings disabled Speech switch, What-is-sent Escape/✕ focus restore, coarse slider, honest Licences */
+  /* 2. JM-15 & JM-03 & 576: Settings hides dead Speech toggle, drops second title, marks gear active, slider gap & coarse hit, speechOptIn Escape focus restore, honest Licences */
   await setVP(chSample, 402, 874, true);
   await show(chSample, "japanese", { page: "settings" }, "[data-ui~='ja.settings']");
   const setRes = await chSample.evaluate(`(async () => {
     ${HIT4_HELPER}
     const main = document.getElementById("main");
     const sw = document.querySelector("[data-ui~='ja.speech-switch']");
+    const cardTitle = document.querySelector("[data-ui~='ja.settings'] .k-card-title");
+    const gear = document.querySelector("[data-ui~='ja.settings-open']");
     const range = document.querySelector("[data-ui~='ja.daily-min']");
-    const whatBtn = [...document.querySelectorAll("[data-ui~='ja.settings'] .k-link")].find((b) => /What is sent/.test(b.textContent));
-    whatBtn.focus();
-    whatBtn.click();
+    const sliderOut = range && range.nextElementSibling;
+    const sliderGap = range && sliderOut ? Math.round(sliderOut.getBoundingClientRect().left - range.getBoundingClientRect().right) : -1;
+    range.focus();
+    KOS.jaPages.speechOptIn(null, true);
     await new Promise((r) => setTimeout(r, 60));
     const hasOptin = !!document.querySelector("[data-ui~='ja.speech-optin']");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await new Promise((r) => setTimeout(r, 60));
-    const restoredEsc = document.activeElement === whatBtn;
+    const restoredEsc = document.activeElement === range;
     return {
       overflow: main.scrollWidth > main.clientWidth,
-      swDisabled: !!(sw && sw.disabled && sw.getAttribute("aria-checked") === "false"),
-      settingsText: document.querySelector("[data-ui~='ja.settings']").textContent,
+      swHidden: !sw,
+      noDupTitle: !cardTitle,
+      gearCurrent: gear ? gear.getAttribute("aria-current") : null,
+      sliderGap,
       hasOptin, restoredEsc,
-      rangeHit: await hit4([range]),
-      whatHit: await hit4([whatBtn])
+      rangeHit: await hit4([range])
     };
   })()`);
-  assert(!setRes.overflow && setRes.swDisabled && /Arrives with the Speech release/.test(setRes.settingsText), `JM-15 settings: ${JSON.stringify(setRes)}`);
-  assert(setRes.hasOptin && setRes.restoredEsc, `JM-15 What is sent Escape focus restore: ${JSON.stringify(setRes)}`);
-  assert(setRes.rangeHit.fails.length === 0 && setRes.whatHit.fails.length === 0, `JM-03 settings touch hit4: ${JSON.stringify(setRes)}`);
+  assert(!setRes.overflow && setRes.swHidden && setRes.noDupTitle && setRes.gearCurrent === "page" && setRes.sliderGap >= 8, `JM-15/576 settings: ${JSON.stringify(setRes)}`);
+  assert(setRes.hasOptin && setRes.restoredEsc, `JM-15 speechOptIn Escape focus restore: ${JSON.stringify(setRes)}`);
+  assert(setRes.rangeHit.fails.length === 0, `JM-03 settings touch hit4: ${JSON.stringify(setRes)}`);
 
   await show(chSample, "japanese", { page: "licences" }, "[data-ui~='ja.licences']");
   const licText = await chSample.evaluate("document.querySelector('[data-ui~=\"ja.licences\"]').textContent");
@@ -393,6 +412,75 @@ step("B · JM-03 / JM-14 / JM-15 / JM-23 / JM-35 / JM-39: Rework, Settings/Licen
   })()`);
   assert(!sk.hasReader && sk.twocolAlign === "start", `JM-39 skills: ${JSON.stringify(sk)}`);
   if (sk.noteFont) assert(!/mono/i.test(sk.noteFont), `JM-39 placeholder still monospace: ${sk.noteFont}`);
+
+  /* 6. 538: Skill map on phone stacks unit name above 2x2 labelled bars with zero overlap */
+  await setVP(chSample, 402, 874, true);
+  await show(chSample, "japanese", { page: "skills" }, "[data-ui~='ja.skill-units']");
+  const skPhone = await chSample.evaluate(`(() => {
+    const main = document.getElementById("main");
+    const hdr = document.querySelector(".k-ja-skilltab-h");
+    const rows = [...document.querySelectorAll(".k-ja-skilltab-r:not(.k-ja-skilltab-h)")];
+    let overlaps = 0;
+    for (const r of rows) {
+      const cells = [...r.children].map((c) => c.getBoundingClientRect());
+      for (let i = 0; i < cells.length; i++) {
+        for (let j = i + 1; j < cells.length; j++) {
+          const ox = Math.min(cells[i].right, cells[j].right) - Math.max(cells[i].left, cells[j].left);
+          const oy = Math.min(cells[i].bottom, cells[j].bottom) - Math.max(cells[i].top, cells[j].top);
+          if (ox > 1 && oy > 1) overlaps++;
+        }
+      }
+    }
+    return { overflow: main.scrollWidth > main.clientWidth, hdrHidden: hdr && getComputedStyle(hdr).display === "none", overlaps };
+  })()`);
+  assert(!skPhone.overflow && skPhone.hdrHidden && skPhone.overlaps === 0, `538 phone skill map: ${JSON.stringify(skPhone)}`);
+
+  /* 7. 546: Lesson end card drops min-block-size (no dead space) and + Log button meets >= 44px on iPad */
+  await setVP(chSample, 1180, 820, true);
+  const endRes = await chSample.evaluate(`(async () => {
+    ${HIT4_HELPER}
+    const orig = JSON.parse(JSON.stringify(KOS.store.state.japanese || {}));
+    const origRuns = JSON.parse(JSON.stringify(KOS.store.state.ui.runs || {}));
+    try {
+      KOS.store.state.japanese = KOS.ja.normalise({});
+      delete KOS.store.state.ui.runs;
+      KOS.store.save();
+      KOS.show("japanese", { page: "session", id: "learn-H1" });
+      await new Promise((r) => setTimeout(r, 120));
+      let miss = true;
+      for (let step = 0; step < 30; step++) {
+        if (document.querySelector("[data-ui~='ja.session-done']")) break;
+        const inp = document.querySelector("[data-ui~='ja.answer']");
+        if (inp) {
+          const c = inp.getAttribute("aria-label").replace("Type the reading of ", "");
+          const it = KOS.ja.item("k:" + c);
+          inp.value = miss ? "zzz" : it.r;
+          miss = false;
+          document.querySelector("[data-ui~='ja.check']").click();
+          await new Promise((r) => setTimeout(r, 15));
+          const nx = document.querySelector("[data-ui~='ja.next']");
+          if (nx) nx.click();
+          await new Promise((r) => setTimeout(r, 15));
+        }
+      }
+      const box = document.querySelector("[data-ui~='ja.runner']");
+      const stage = box && box.querySelector(".k-ja-run-stage");
+      const end = box && box.querySelector("[data-ui~='ja.session-done']");
+      const logBtn = box && box.querySelector("[data-ui~='ja.log-error']");
+      return {
+        done: box ? box.getAttribute("data-done") : null,
+        stageMinH: stage ? getComputedStyle(stage).minBlockSize : null,
+        bottomGap: stage && end ? Math.round(stage.getBoundingClientRect().bottom - end.getBoundingClientRect().bottom) : 999,
+        logHit: logBtn ? await hit4([logBtn]) : null
+      };
+    } finally {
+      KOS.store.state.japanese = orig;
+      KOS.store.state.ui.runs = origRuns;
+      KOS.store.save();
+    }
+  })()`);
+  assert(endRes.done === "1" && endRes.stageMinH === "0px" && endRes.bottomGap <= 2 && endRes.logHit && endRes.logHit.fails.length === 0,
+    `546 lesson end card & iPad + Log hit4: ${JSON.stringify(endRes)}`);
 });
 
 step("C · JM-05 / JM-18 / JM-28 / JM-29 / JM-31 / JM-33 / JM-34 / JM-37: Japanese lesson inspector, Practice, Reference mode, VN scene & runner", async () => {
