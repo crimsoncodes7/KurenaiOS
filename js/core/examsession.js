@@ -424,11 +424,14 @@
     tops.forEach(function (t) { byKey[t.key] = t; });
     var planned = ofKind("topic").filter(function (it) { return byKey[it.topic]; });
     var list = planned.length ? planned.map(function (it) { return byKey[it.topic]; }) : [];
-    if (!list.length && !(pl.sent && !pl.changed && mine.length && mine.every(function (it) { return it.done; }))) {
-      /* the topic you started; one you have begun today; else the weakest */
+    if (!list.length && !(mine.length && mine.every(function (it) { return it.done; }))) {
+      /* the topic you started; one you have begun today; else the weakest —
+         but not on a day the sent plan keeps for a paper, the cheat sheet or
+         the night before: Today asks for no more than the plan does */
+      var full = mine.some(function (it) { return it.kind === "paper" || it.kind === "cheat" || it.kind === "night"; });
       var pinned = r && r.topic ? byKey[r.topic] : null;
       var weak = pinned || tops.filter(function (t) { var w = work(a, t, now); return w.begun && !w.done; })[0] || tops.filter(function (t) { return work(a, t, now).done; })[0]
-        || tops.filter(function (t) { return t.today === 0; })[0] || tops[0] || null;
+        || (full ? null : tops.filter(function (t) { return t.today === 0; })[0] || tops[0]) || null;
       if (weak) list = [weak];
     }
     list.filter(function (t, i) { return list.indexOf(t) === i; }).slice(0, 3).forEach(function (t, i) {
@@ -462,7 +465,7 @@
         reason: timed.length ? "Practice " + timed[timed.length - 1].marks + "/" + timed[timed.length - 1].max + " · " + timed.length + (timed.length === 1 ? " timed paper" : " timed papers") + " so far" : "No timed paper yet: this one sets the baseline",
         mins: next.mins || 60, done: sat, go: { section: "paper", sub: String(next.n) } }, ofKind("paper")));
     }
-        targets(a.id).filter(function (t) { return t.state === "open"; }).slice(0, 2).forEach(function (t) {
+    targets(a.id).filter(function (t) { return t.state === "open"; }).slice(0, 2).forEach(function (t) {
       var ev = evidence(t);
       steps.push({ id: "target:" + t.id, glyph: "◎", kind: "target", title: "Target: " + t.text,
         reason: (t.from && t.from.model ? "From " + t.from.model + "'s feedback" : "Your target") + " · " + ev.met + " of 2 met",
@@ -630,6 +633,14 @@
     var queue = tops.filter(function (t) { return !doneTopic[t.key]; });
     if (!queue.length) queue = tops.slice();
     var ti = 0, byW = {}, order = [];
+    /* the next topic in turn that is not on that day already */
+    function nextFor(d) {
+      for (var j = 0; j < queue.length; j++) {
+        var t = queue[(ti + j) % queue.length];
+        if (!d.items.some(function (it) { return it.topic === t.key; })) { ti += j + 1; return t; }
+      }
+      return null;
+    }
     days.forEach(function (d, i) {
       if (d.exam || last - i <= 2) return;
       var w = weekOf(d.date);
@@ -648,7 +659,7 @@
       room = Math.min(room, free.length * 3);
       var take = free.map(function () { return Math.floor(room / free.length); }), over = free.length ? room % free.length : 0;
       for (var k = 0; k < over; k++) take[Math.floor(k * free.length / over)]++;
-      free.forEach(function (d, j) { for (var m = 0; m < take[j]; m++) place(d, topicItem(queue[ti++ % queue.length], len)); });
+      free.forEach(function (d, j) { for (var m = 0, t; m < take[j] && (t = nextFor(d)); m++) place(d, topicItem(t, len)); });
     });
     var RANKED = { paper: 0, topic: 1, redo: 2, cheat: 3, night: 4, cards: 5 };
     days.forEach(function (d) { d.items.sort(function (x, y) { return RANKED[x.kind] - RANKED[y.kind]; }); });
@@ -733,7 +744,9 @@
   function plan(a, o) {
     var now = (o && o.now) || today(), sch = schedule(a, o);
     if (!sch.sent || !sch.days.length || (o && o.hours)) return sch;
-    var live = rowItems(a, now).filter(function (x) { return x.date && x.date >= now; });
+    var rows = rowItems(a, now), live = rows.filter(function (x) { return x.date && x.date >= now; });
+    /* this week's sessions whose day went by unticked: said, never hidden */
+    sch.missed = rows.filter(function (x) { return x.date && x.date < now && weekOf(x.date) === weekOf(now) && !x.it.done; }).length;
     if (!live.length) { sch.sent = null; return sch; }
     sch.changed = changedSince(a, sch, live);
     if (sch.changed) return sch;

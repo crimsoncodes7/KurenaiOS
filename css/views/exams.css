@@ -1305,7 +1305,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-day[data-state="exam"] .k-xs-dow { color: inherit; }
 .k-xs-day b { font-size: var(--fs-13); font-weight: var(--weight-semibold); }
 .k-xs-daymarks { color: var(--s, var(--muted)); font-size: var(--fs-11); letter-spacing: -0.05em; }
-.k-xs-weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--xs-week-min) + var(--sp-40))), 1fr)); gap: var(--sp-16); }
+.k-xs-weeks { display: flex; flex-wrap: wrap; gap: var(--sp-16); }
+.k-xs-weeks > * { flex: 1 1 min(100%, calc(var(--xs-week-min) + var(--sp-40))); min-inline-size: 0; }
 .k-xs-week { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-14) var(--sp-16); }
 .k-xs-weekrow { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: var(--sp-8); align-items: baseline; align-content: center; padding: var(--sp-6) 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-13); text-align: start; cursor: pointer; }
 .k-xs-weekrow:hover .k-xs-weektitle { text-decoration: underline; }

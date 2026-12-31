@@ -205,6 +205,13 @@
   function awaiting() {
     return all().filter(function (a) { return !a.archived && a.tier !== "deadline" && !a.result && isSat(a); }).reverse();
   }
+  /* marks logged for a sat exam on or after its day, but as practice: most
+     likely its result, so they are offered before a blank form (11) */
+  function loggedFor(a) {
+    if (!a || a.result || !KOS.tracker) return null;
+    return KOS.tracker.all().filter(function (e) { return e.assessmentId === a.id && e.role !== "result" && e.marks != null && e.max && e.date >= a.date; })
+      .sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }).slice(-1)[0] || null;
+  }
 
   /* ---------------- the scope ---------------- */
   /* every leaf the plan covers in weeks ending on or before `upTo`, class
@@ -1289,6 +1296,7 @@
     daysTo: daysTo,
     isSat: isSat,
     awaiting: awaiting,
+    loggedFor: loggedFor,
     add: add,
     update: update,
     remove: remove,

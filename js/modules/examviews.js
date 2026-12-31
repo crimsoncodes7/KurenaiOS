@@ -268,7 +268,8 @@
           return el("div", { class: "k-ex-resline", "data-ui": "exams.result-row", "data-state": r.wait ? "waiting" : null }, [
             el("button", { type: "button", class: "k-ex-resmain", onclick: r.go }, [el("b", { text: r.title }),
               el("span", { class: "k-ex-muted", text: [r.kind, r.date ? u.pretty(r.date) : r.when || null].filter(Boolean).join(" · ") })]),
-            r.wait ? u.btn("Enter the result", "sm", function () { KOS.trackerLog({ assessmentId: r.wait.id }, function () { KOS.rerender(); }); }, { "aria-label": "Enter the result of " + r.title })
+            r.wait && E().loggedFor(r.wait) ? u.btn("Is " + E().loggedFor(r.wait).marks + "/" + E().loggedFor(r.wait).max + " the result?", "sm", r.go, { "aria-label": "Is this the result of " + r.title + "?" })
+              : r.wait ? u.btn("Enter the result", "sm", function () { KOS.trackerLog({ assessmentId: r.wait.id }, function () { KOS.rerender(); }); }, { "aria-label": "Enter the result of " + r.title })
               : el("span", { class: "k-ex-resfig" }, [r.marks != null && r.max ? el("span", { class: "k-mono", title: r.est ? "Converted from the raw mark, an estimate" : null, text: r.marks + "/" + r.max + (r.ums ? " UMS" : "") + (r.est ? " ≈" : "") }) : null,
                 pct != null ? el("span", { class: "k-mono k-ex-muted", text: pct + "%" }) : null,
                 r.grade ? el("b", { class: "k-ex-resgrade", text: r.grade }) : null].filter(Boolean))]);

@@ -1153,7 +1153,10 @@
         presetRow.appendChild(el("button", { type: "button", class: "k-ex-preset", role: "radio", "aria-checked": String(on === p.id), "data-ui": "exams.scope-preset",
           onclick: function () {
             draft.include = p.scope.include.slice(); draft.pacing = p.scope.pacing ? Object.assign({}, p.scope.pacing) : null;
+            /* a fresh start: only the Year 2 switch, while it is on, still takes topics out */
+            draft.exclude = y2.checked ? y2list.slice() : [];
             announce(p.t + ". " + plural(X.leaves(probe()).length, "leaf", "leaves") + " in scope."); redraw();
+            var nx = presetRow.children[PRE.indexOf(p)]; if (nx) nx.focus();
           } }, [el("b", { text: p.t }), muted(p.s)]));
       });
     }

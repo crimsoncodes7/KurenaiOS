@@ -227,7 +227,10 @@
     var wait = E().awaiting(), waiting = {};
     wait.forEach(function (a) { waiting[a.id] = true; });
     var up = E().upcoming().filter(function (a) { return !a.archived && !waiting[a.id]; });
-    var gone = E().past().filter(function (a) { return !waiting[a.id]; });
+    /* sat this morning and marked already: past, not the next exam */
+    var over = up.filter(function (a) { return a.tier !== "deadline" && E().isSat(a); });
+    up = up.filter(function (a) { return over.indexOf(a) === -1; });
+    var gone = over.concat(E().past().filter(function (a) { return !waiting[a.id]; }));
     var wrap = el("div", { class: "k-ex-page", "data-ui": "exams.all" });
     main.appendChild(wrap);
     if (wait.length) wrap.appendChild(waitingCard(wait));
@@ -290,14 +293,15 @@
   }
   function waitingCard(list) {
     return el("section", { class: "k-card k-xs-upcoming", "data-ui": "exams.waiting" }, [
-      el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: "Waiting for a result" }), U().muted(list.length === 1 ? "sat, no marks yet" : list.length + " sat, no marks yet")])]
+      el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: "Waiting for a result" }), U().muted(list.length === 1 ? "one exam sat" : list.length + " exams sat")])]
       .concat(list.map(function (a) {
-        var ago = -E().daysTo(a);
+        var ago = -E().daysTo(a), near = E().loggedFor(a);
         return el("div", { class: "k-xs-waitrow", "data-ui": "exams.wait-row", "data-id": a.id, style: "--s: " + U().hueOf(a) }, [
           el("span", { class: "k-ex-hbar", "aria-hidden": "true" }),
           el("button", { type: "button", class: "k-xs-waitmain", onclick: function () { KOS.show("exams", a.id); } }, [el("b", { class: "k-xs-uptitle", text: a.title }),
-            el("span", { class: "k-ex-muted", text: [U().TIER[a.tier][1], U().pretty(a.date), agoText(ago)].join(" · ") })]),
-          btn("Enter the result", "primary sm", function () { enterResult(a); }, { "data-ui": "exams.enter-result", "aria-label": "Enter the result of " + a.title }),
+            el("span", { class: "k-ex-muted", text: [U().TIER[a.tier][1], U().pretty(a.date), agoText(ago), near ? near.marks + "/" + near.max + " logged as practice" : null].filter(Boolean).join(" · ") })]),
+          near ? btn("Is " + near.marks + "/" + near.max + " the result?", "primary sm", function () { KOS.show("exams", a.id); }, { "data-ui": "exams.check-result", "aria-label": "Is " + near.marks + "/" + near.max + " the result of " + a.title + "?" })
+            : btn("Enter the result", "primary sm", function () { enterResult(a); }, { "data-ui": "exams.enter-result", "aria-label": "Enter the result of " + a.title }),
           examMenu(a)]);
       })));
   }
@@ -616,9 +620,8 @@
     var r = a.result, X = E(), ago = -X.daysTo(a);
     var att = X.attemptsFor(a).filter(function (e) { return e.marks != null && e.max; });
     var res = r ? att.filter(function (e) { return r.attempt && e.uid === r.attempt; })[0] || null : null;
-    /* marks logged on or after the day, as practice: most likely this result */
-    var near = r ? null : att.filter(function (e) { return e.assessmentId === a.id && e.role !== "result" && e.date >= a.date; }).slice(-1)[0] || null;
-    sectionHead(content, "How it went", "Sat " + U().pretty(a.date) + " · " + agoText(ago), []);
+    var near = X.loggedFor(a);
+    sectionHead(content, "How it went", U().pretty(a.date) + " · " + agoText(ago), []);
     var kids;
     if (r) {
       var g = !r.grade && r.marks != null && KOS.examReview && KOS.examReview.grade ? KOS.examReview.grade(a, r.marks, r.max) : null;
@@ -634,8 +637,10 @@
         el("div", { class: "k-xs-outfig" }, [el("b", { class: "k-mono", text: near.marks + "/" + near.max }), U().muted(Math.round(100 * near.marks / near.max) + "%")]),
         el("p", { class: "k-xs-minibody", text: "You logged this on " + U().pretty(near.date) + " as practice" + (near.paper && near.paper !== a.title ? " (" + near.paper + ")" : "") + "." }),
         el("div", { class: "k-ex-actions" }, [btn("Use it as the result", "primary sm", function () {
+          /* an IT unit's exam fills the unit too (26f): Undo gives it back */
+          var code = a.links && a.links.itUnit, unit = code && KOS.itUnits ? Object.assign({}, KOS.itUnits.get(code)) : null;
           KOS.tracker.update(near.id, { role: "result" });
-          KOS.ui.toast(near.marks + "/" + near.max + " is now the result of " + a.title + ".", false, { label: "Undo", run: function () { KOS.tracker.update(near.id, { role: "practice" }); KOS.rerender(); } });
+          KOS.ui.toast(near.marks + "/" + near.max + " is now the result of " + a.title + ".", false, { label: "Undo", run: function () { KOS.tracker.update(near.id, { role: "practice" }); if (unit) KOS.itUnits.setUnit(code, { raw: unit.raw == null ? null : unit.raw, status: unit.status }, { fromExam: true }); KOS.rerender(); } });
           KOS.rerender();
         }, { "data-ui": "exams.use-attempt" }), btn("Enter other marks", "sm", function () { enterResult(a); }, { "data-ui": "exams.enter-result" })])];
     } else {
@@ -749,7 +754,7 @@
         : [el("b", { text: "Changed since you sent it" }), ": " + (c.why === "hours" ? "new hours" : "new topics") + ", " + c.n + (c.n === 1 ? " session differs." : " sessions differ.")];
     } else {
       glyph = "✓";
-      text = [el("b", { text: "In Pacing, up to date" }), " · " + s.done + " of " + s.n + " done" + (s.at ? " · sent " + U().pretty(isoLocal(s.at)) : "")];
+      text = [el("b", { text: "In Pacing, up to date" }), " · " + s.done + " of " + s.n + " done" + (sch.missed ? " · " + sch.missed + " missed this week" : "") + (s.at ? " · sent " + U().pretty(isoLocal(s.at)) : "")];
     }
     return el("div", { class: "k-card k-xs-note", "data-ui": "exams.plan-state", "data-tone": tone }, [el("span", { "aria-hidden": "true", text: glyph }),
       el("span", { class: "k-ex-grow" }, [el("span", {}, text), sch.paperNote ? el("span", { class: "k-xs-notesub", "data-ui": "exams.paper-note", text: sch.paperNote }) : null].filter(Boolean)),

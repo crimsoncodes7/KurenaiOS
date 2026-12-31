@@ -331,7 +331,10 @@
     }
     timed.addEventListener("change", function () { tmins.parentNode.hidden = !timed.checked; syncNote(); });
     tmins.addEventListener("input", syncNote);
-    isResult.addEventListener("change", function () { fillAssessments(); syncLink(); syncMode(); syncNote(); });
+    isResult.addEventListener("change", function () {
+      /* practice for it is dated today, its result on its own day */
+      if (sat && !date._own) date.value = isResult.checked ? sat.date : KOS.srs.todayISO();
+      fillAssessments(); syncLink(); syncMode(); syncNote(); });
     [marks, max, predicted].forEach(function (i) { i.addEventListener("input", preview); });
 
     if (existing) {
@@ -349,6 +352,7 @@
       if (existing.conditions) cond.value = existing.conditions;
       isResult.checked = existing.role === "result";
     } else date.value = sat ? sat.date : KOS.srs.todayISO();
+    date.addEventListener("input", function () { date._own = true; });
     if (sat) { isResult.checked = true; if (sat.marks) max.value = String(sat.marks); }
     fillAssessments();
     aidSel.value = (existing && existing.assessmentId) || seed.assessmentId || "";
@@ -697,7 +701,9 @@
     overlay.addEventListener("click", function (ev) { if (ev.target === overlay) finish(); });
     var box = el("div", { class: "k-dialog k-trk-dialog", "data-ui": "ui.dialog exams.redo" });
     overlay.appendChild(box);
-    function finish() { overlay.remove(); if (done) done(marked); }
+    var shut = false;
+    function finish() { if (shut) return; shut = true; overlay.remove(); if (done) done(marked); }
+    overlay.close = finish;     /* Escape and Back too: the page behind counts what was marked */
     function b(text, cls, fn, at) { return el("button", Object.assign({ type: "button", class: "k-btn" + (cls || "").split(" ").filter(Boolean).map(function (x) { return " k-btn--" + x; }).join(""), text: text, onclick: fn }, at || {})); }
     function rich(cls, text) { var d = el("div", { class: cls }); d.innerHTML = KOS.content.rich(text); return d; }
     function figs(f, into) {
@@ -772,6 +778,8 @@
           KOS.ui.toast(g + " out of " + of + (n == null ? "." : ". It comes back " + (n <= 0 ? "today." : n === 1 ? "tomorrow." : "in " + n + " days.")));
           if (++i < cards.length) { draw(); box.querySelector(".k-redo-got").focus(); } else finish();
         }, { "data-ui": "exams.redo-save" })]));
+      /* the next item keeps the dialog's name (openDialog named the first) */
+      if (box.getAttribute("aria-labelledby")) box.querySelector(".k-dialog-title").id = box.getAttribute("aria-labelledby");
       KOS.content.typeset(body);
     }
     draw();

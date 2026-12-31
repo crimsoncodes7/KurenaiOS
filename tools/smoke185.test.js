@@ -335,6 +335,10 @@ step("O · the plan: room for papers, longer weeks, ticks, what changed (5, 6, 2
   assert(/In Pacing, up to date/.test(text("[data-ui~='exams.plan-state']")), text("[data-ui~='exams.plan-state']"));
   eq(text("[data-ui~='exams.plan-send']"), "Rebuild from today", "no Update when nothing changed");
   assert(!q("[data-ui~='exams.plan-send'].k-btn--primary"), "and it is quiet");
+  const past = X.plan(K.exams.get(a.id), { now: day(1) });
+  eq(past.missed, new Date(day(1) + "T00:00:00").getDay() === 1 ? 0 : rows().filter((e) => K.srs.addDays(e.wb, e.day - 1) === day(0)).length, "a session whose day went by is counted, not hidden");
+  /* the evening before asks for the plan's own light work, no extra topic */
+  eq(X.today(K.exams.get(a.id), day(26)).steps.filter((s) => s.kind === "topic").length, 0, "no unplanned chapter the day before the exam");
   /* 739: Today asks for the plan's session, and Pacing's tick finishes it */
   const td = X.today(K.exams.get(a.id)), first = td.steps.filter((x) => x.kind === "topic")[0];
   assert(/^Planned: /.test(first.title) && first.rows.length >= 1 && !first.done, "Today reads the sent rows: " + first.title);
@@ -356,6 +360,10 @@ step("O · the plan: room for papers, longer weeks, ticks, what changed (5, 6, 2
   K.show("exams", { id: a.id, tab: "plan" }); await app.settle();
   await send();
   assert(/up to date/.test(text("[data-ui~='exams.plan-state']")) && rows().some((e) => e.title && !e.done), "moved");
+  /* one topic and many hours: never the same topic twice in a day */
+  const one = K.exams.add({ tier: "topic_test", subject: "compsci", title: "One topic", date: day(10), scope: { include: ["compsci:4.2.3.1"] } }, { quiet: true });
+  assert(X.schedule(one, { hours: 15 }).days.every((d) => d.items.filter((i) => i.kind === "topic").length <= 1), "one topic is asked for once a day");
+  K.exams.remove(one.id);
   /* a drawn page writes nothing */
   const before = snap(); K.show("exams", { id: a.id, tab: "today" }); await app.settle(); K.rerender(); await app.settle();
   eq(snap(), before, "rendering ticks no row");
@@ -425,6 +433,11 @@ step("Q · after the exam and on the day (11, 12, 14, 25, 26, 27)", async () => 
   assert(q("[data-ui~='exams.outcome']"), "an old address opens it too");
   /* a practice attempt logged for it can become the result, and back */
   const e = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Sat mock", date: day(-11), marks: 61, max: 100, assessmentId: sat.id });
+  /* All exams and Results lead to those marks, not to a second blank form */
+  K.show("exams"); await app.settle();
+  eq([text("[data-ui~='exams.check-result']"), !!q("[data-ui~='exams.wait-row'] [data-ui~='exams.enter-result']")], ["Is 61/100 the result?", false], "the logged marks are offered");
+  K.show("exams", "results"); await app.settle();
+  assert(qa("[data-ui~='exams.result-row'] button").some((b) => b.textContent === "Is 61/100 the result?"), "and on Results");
   K.show("exams", sat.id); await app.settle(); K.rerender(); await app.settle();
   q("[data-ui~='exams.use-attempt']").click(); await app.settle();
   eq([K.exams.get(sat.id).result.marks, K.tracker.all().filter((x) => x.id === e.id)[0].role], [61, "result"], "one press");
@@ -442,6 +455,17 @@ step("Q · after the exam and on the day (11, 12, 14, 25, 26, 27)", async () => 
   K.show("exams", sat.id); await app.settle();
   assert(q("[data-ui~='exams.archived-chip']"), "and its page says it is archived");
   K.tracker.remove(e.id); K.exams.remove(sat.id);
+  /* sat this morning with its marks in: past, not the next exam */
+  const am = K.exams.add({ tier: "mock", subject: "compsci", title: "This morning", date: day(-1), scope: { include: ["compsci:4.5"] } }, { quiet: true });
+  K.exams.update(am.id, { date: day(0), time: "00:00", durationMins: 1 });
+  const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+  if (nowMins >= 2) {
+    const ae = K.tracker.add({ kind: "exam", subject: "compsci", paper: "This morning", date: day(0), marks: 40, max: 60, assessmentId: am.id, role: "result" });
+    K.show("exams"); await app.settle();
+    assert(!/This morning/.test(text("[data-ui~='exams.next']")) && /This morning/.test(text("[data-ui~='exams.past']")), "a marked exam is never the next one");
+    K.tracker.remove(ae.id);
+  }
+  K.exams.remove(am.id);
   /* 12: the day itself opens on the day, with the Exam Room as the one way in */
   const now = K.exams.add({ tier: "topic_test", subject: "compsci", title: "Today's test", date: day(0), location: "Hall", scope: { include: ["compsci:4.5"] } }, { quiet: true });
   K.show("exams", now.id); await app.settle();
@@ -471,8 +495,25 @@ step("R · the scope is ticked, and a redo item is done (4, 208)", async () => {
   K.show("exams", { id: a.id, tab: "scope" }); await app.settle();
   tick("compsci:4.2").click();
   eq(tick("compsci:4.2").getAttribute("aria-checked"), "true", "ticking a part-ticked unit puts all of it in");
+  /* a preset is a fresh start: nothing taken out before stays out unseen */
+  open("compsci:4.2") && tick("compsci:4.2.1") && tick("compsci:4.2.1").click();
+  const whole = qa("[data-ui~='exams.scope-preset']").filter((b) => /Whole specification/.test(b.textContent))[0];
+  whole.click();
+  eq(qa("[data-ui~='exams.scope-tick']").filter((b) => b.getAttribute("aria-checked") !== "true").length, 0, "Whole specification ticks everything");
+  assert(D.activeElement && /Whole specification/.test(D.activeElement.textContent), "and keeps the focus");
   K.exams.remove(a.id);
   /* 208 */
+  /* two in a row, closed with Escape after the first: the page hears of it,
+     and the second item's dialog still has its name */
+  const e0 = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Two items", date: day(-3), marks: 2, max: 8, questions: [{ q: "1", max: 4, got: 1, refs: ["compsci:4.5.1.1"], redo: true }, { q: "2", max: 4, got: 1, refs: ["compsci:4.5.1.1"], redo: true }] });
+  let told = null;
+  K.examRedo.open(K.tracker.redoCards().filter((x) => x.entryId === e0.id), (n) => { told = n; }); await app.settle();
+  q("[data-ui~='exams.redo-got']").value = "4"; q("[data-ui~='exams.redo-save']").click(); await app.settle();
+  const dlg = q("[data-ui~='exams.redo']");
+  assert(/Redo question 2/.test((D.getElementById(dlg.getAttribute("aria-labelledby")) || {}).textContent), "the second item names the dialog");
+  D.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await app.settle();
+  eq([told, !!q("[data-ui~='exams.redo']")], [1, false], "Escape reports the one marked");
+  K.tracker.remove(e0.id);
   const e = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Old paper", date: day(-3), marks: 4, max: 10, questions: [{ q: "04.2", max: 6, got: 2, refs: ["compsci:4.5.1.1"], redo: true }] });
   const c = K.tracker.redoCards().filter((x) => x.entryId === e.id)[0];
   K.examRedo.open([c]); await app.settle();
