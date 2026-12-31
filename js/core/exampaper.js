@@ -166,6 +166,8 @@
     return { aid: a.id, seed: String(seed), kind: "mix", title: "Mixed set " + /^mix-(\d+)/.exec(seed)[1], for: a.title, subject: a.subject, board: bp.board, blueprint: bp,
       questions: number(items), marks: sum, mins: Math.round(bp.perMark * sum * 100 / (100 + bp.extra)), allowed: Math.round(bp.perMark * sum) };
   }
+  /* o.was: the draw as it was before papers were brought to their exact total
+     (December 2026), so one sat then still opens with its own questions */
   function build(a, seed, o) {
     o = o || {};
     if (!a) return null;
@@ -203,11 +205,11 @@
         var share = secs.reduce(function (t, x) { return t + x.s.marks; }, 0);
         pr = { picked: [], sum: 0 };
         secs.forEach(function (x) {
-          var one = pick(x.pool, Math.round(left * x.s.marks / share));
+          var one = pick(x.pool, Math.round(left * x.s.marks / share), false, o.was);
           if (one.picked.length) sect[pr.picked.length] = x.s.title + " · " + one.sum + " marks";
           pr.picked = pr.picked.concat(one.picked); pr.sum += one.sum;
         });
-      } else pr = pick(pool, left, !!(shape && shape.areas));
+      } else pr = pick(pool, left, !!(shape && shape.areas), o.was);
       exts.forEach(function (x) { pr.picked.push(x); pr.sum += x.marks; });
       return { aid: a.id, seed: seed, kind: "predicted", title: "Predicted paper " + seed, for: a.title, subject: a.subject, board: bp.board, blueprint: bp,
         questions: number(pr.picked).map(function (q, i) { if (sect[i]) q.section = sect[i]; return q; }), marks: pr.sum, mins: minsFor(bp, pr.sum), allowed: allowedFor(bp, pr.sum) };
@@ -220,7 +222,7 @@
         pool.push({ it: it, w: 0.5 + lw, r: rand() });
       });
     });
-    var pk = pick(pool, target), sum = pk.sum;
+    var pk = pick(pool, target, false, o.was), sum = pk.sum;
     var qs = number(pk.picked);
     return { aid: a.id, seed: seed, kind: "practice", title: "Practice paper " + seed, for: a.title, subject: a.subject, board: bp.board, blueprint: bp,
       questions: qs, marks: sum, mins: minsFor(bp, sum), allowed: allowedFor(bp, sum) };
@@ -260,7 +262,7 @@
   /* weighted order (an exponential race, −ln r ÷ weight, stable by seed),
      at most two items a leaf, until the marks reach the target; then short
      to long */
-  function pick(pool, target, areas) {
+  function pick(pool, target, areas, was) {
     var picked = [], sum = 0, perLeaf = {};
     pool.sort(function (x, y) { return (-Math.log(x.r || 1e-9) / x.w) - (-Math.log(y.r || 1e-9) / y.w); });
     /* a paper that asks every topic area takes each one's first item first */
@@ -290,8 +292,38 @@
         if (over && sum + over.it.marks - target <= 2) { picked.push(over.it); sum += over.it.marks; }
       }
     }
+    if (sum !== target && !was) sum += toTotal(pool, picked, target - sum, areas);
     picked.sort(function (x, y) { return x.marks - y.marks || (x.id < y.id ? -1 : 1); });
     return { picked: picked, sum: sum };
+  }
+  /* #664: a paper a mark or two out is brought to its board's total: one
+     question is swapped for another, or for two (or two for one), the
+     difference being exactly what is out. The likeliest question comes in,
+     the least likely goes out, and no topic area loses its only question.
+     Changes `picked`; answers the marks it moved (0: the bank cannot). */
+  function toTotal(pool, picked, by, areas) {
+    var out = picked.slice().reverse(), rest = pool.map(function (c) { return c.it; }).filter(function (it) { return picked.indexOf(it) === -1; });
+    function area(it) { var n = E().nodeOf(it.key); return n ? n.parent || n.unit : it.ref; }
+    function fits(go, come) {
+      var next = picked.filter(function (x) { return go.indexOf(x) === -1; }).concat(come), n = {};
+      if (next.some(function (x) { return (n[x.key] = (n[x.key] || 0) + 1) > 3; })) return false;
+      return !areas || go.every(function (x) { return next.some(function (y) { return area(y) === area(x); }); });
+    }
+    function pairs(list) { return function (fn) { for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) if (fn([list[i], list[j]])) return true; return false; }; }
+    function singles(list) { return function (fn) { return list.some(function (x) { return fn([x]); }); }; }
+    function m(l) { return l.reduce(function (t, x) { return t + x.marks; }, 0); }
+    var none = function (fn) { return fn([]); }, found = null;
+    [[none, singles(rest)], [singles(out), none], [singles(out), singles(rest)], [singles(out), pairs(rest)], [pairs(out), singles(rest)]].some(function (w) {
+      return w[0](function (go) { return w[1](function (come) {
+        if (m(come) - m(go) !== by || !fits(go, come)) return false;
+        found = { go: go, come: come };
+        return true;
+      }); });
+    });
+    if (!found) return 0;
+    found.go.forEach(function (x) { picked.splice(picked.indexOf(x), 1); });
+    found.come.forEach(function (x) { picked.push(x); });
+    return by;
   }
   /* mark points from a scheme's lines: "[M1 A1]", "M1", "(1)", "[2 marks]".
      When the lines do not add up to the part's marks, one chip a mark. */
@@ -345,6 +377,11 @@
       return s + c.value;
     }, 0);
   }
+  /* a part's name: AQA's labels already carry the question (01.1); any other
+     is the question's number and a letter. Attempts logged before 31 December
+     2026 kept "101.1" for AQA's: partNameWas finds those rows. */
+  function partName(q, p) { var l = String(p.label || ""); return /^\d/.test(l) ? l : q.n + l; }
+  function partNameWas(q, p) { return q.n + (p.label || ""); }
   function partMarked(t) { return !!(t && Object.keys(t).some(function (k) { return t[k]; })); }
   /* ticks[n][partIndex][chipId] → one attempt */
   function toAttempt(paper, ticks, meta) {
@@ -354,7 +391,7 @@
       q.parts.forEach(function (p, j) {
         var t = (ticks && ticks[q.n] && ticks[q.n][j]) || {}, marked = partMarked(t);
         var got = marked ? partScore(p, t) : null;
-        var row = { q: q.n + (p.label ? p.label : ""), max: p.marks, got: got, refs: [p.ref ? paper.subject + ":" + p.ref : q.key] };
+        var row = { q: partName(q, p), max: p.marks, got: got, refs: [p.ref ? paper.subject + ":" + p.ref : q.key] };
         if (p.shape || q.shape) row.shape = p.shape || q.shape;   /* its question type (invariant 130c) */
         if (q.id && KOS.examTypes) row.item = KOS.examTypes.mark(q);
         questions.push(row);
@@ -364,7 +401,7 @@
     });
     var marked = questions.filter(function (x) { return x.got != null; }).length;
     return {
-      kind: "paper", paper: paper.title + " · " + paper.for, topic: paper.title, subject: paper.subject,
+      kind: "paper", paper: paper.title + " · " + (paper.org || paper.for), topic: paper.title, subject: paper.subject,
       marks: marked ? total : null, max: max, date: meta.date || KOS.srs.todayISO(),
       assessmentId: paper.aid, role: "practice", source: { kind: "custom-mock", ref: paper.aid + ":" + paper.seed },
       timed: !!meta.timed, mins: meta.mins || null, conditions: meta.timed ? "exam" : "untimed",
@@ -373,5 +410,5 @@
     };
   }
 
-  KOS.examPaper = { blueprint: blueprint, build: build, authored: authored, authoredList: authoredList, chips: chips, partScore: partScore, partMarked: partMarked, toAttempt: toAttempt };
+  KOS.examPaper = { blueprint: blueprint, build: build, authored: authored, authoredList: authoredList, chips: chips, partScore: partScore, partMarked: partMarked, partName: partName, partNameWas: partNameWas, toAttempt: toAttempt };
 })();

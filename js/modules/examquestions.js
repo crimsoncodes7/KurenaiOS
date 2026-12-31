@@ -23,6 +23,8 @@
   function btn(t, k, f, x) { return U().btn(t, k, f, x); }
   var BANDS = [["any", "Any"], ["1-2", "1–2"], ["3-5", "3–5"], ["6+", "6+"]];
 
+  /* what a set holds, said plainly: these are single questions, not papers */
+  var SETNAME = { wrong: "Single questions I got wrong" };
   function st(a) { var m = KOS.store.state.ui.examQ; return m && m[a.id] ? m[a.id] : {}; }
   function setSt(a, patch, redraw) {
     var u = KOS.store.state.ui;
@@ -85,8 +87,13 @@
     var sets = S().sets(a);
     content.appendChild(el("div", { class: "k-xq-sets", "data-ui": "exams.q-sets" }, sets.map(function (x) {
       return el("button", { type: "button", class: "k-xq-set", "data-ui": "exams.q-set", "data-set": x.id, "aria-pressed": String(sub === x.id), disabled: x.items.length ? null : "",
-        onclick: function () { setSt(a, { at: 0 }, false); KOS.show("exams", { id: a.id, tab: "questions", sub: x.id }); } }, [el("b", { text: x.title }), U().muted(x.sub)]);
+        onclick: function () { setSt(a, { at: 0 }, false); KOS.show("exams", { id: a.id, tab: "questions", sub: x.id }); } }, [el("b", { text: SETNAME[x.id] || x.title }), U().muted(x.id === "wrong" && !x.items.length ? "No single question dropped yet" : x.sub)]);
     })));
+    /* a sat paper's parts are not single questions: their marks are said here,
+       with the way to them (#98) */
+    var lostN = KOS.examReview && KOS.examReview.lostTotal ? KOS.examReview.lostTotal(a) : 0;
+    if (lostN) content.appendChild(el("div", { class: "k-card k-xs-quietcard", "data-ui": "exams.q-papers" }, [el("span", { text: U().plural(lostN, "mark") + " lost on papers you sat" }), el("span", { class: "k-ex-grow" }),
+      btn("Where you lose marks", "sm", function () { KOS.show("exams", { id: a.id, tab: "revise", sub: "lose" }); }, { "data-ui": "exams.q-lose" })]));
     var list = listFor(a, sub, qs, f);
     if (!list.items.length) {
       content.appendChild(el("div", { class: "k-card k-xs-quietcard", "data-ui": "exams.q-none" }, [el("span", { text: "No question matches these filters." }),
@@ -106,7 +113,7 @@
           onclick: function () { goTo(i); } }, [el("b", { class: "k-mono", text: String(i + 1) }), sc ? el("span", { class: "k-mono", text: sc }) : null].filter(Boolean));
       }))
       .concat([el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Next question", disabled: at < list.items.length - 1 ? null : "", text: "›", onclick: function () { goTo(at + 1); } })]));
-    content.appendChild(el("div", { class: "k-xq-navrow" }, [el("span", { class: "k-ex-muted" }, ["Set · ", el("b", { text: list.id ? list.title : "Filtered · " + list.items.length })]), el("span", { class: "k-ex-grow" }), nav]));
+    content.appendChild(el("div", { class: "k-xq-navrow" }, [el("span", { class: "k-ex-muted" }, ["Set · ", el("b", { text: list.id ? SETNAME[list.id] || list.title : "Filtered · " + list.items.length })]), el("span", { class: "k-ex-grow" }), nav]));
     var q = list.items[at];
     var t = S().topics(a).filter(function (x) { return x.key === q.topic; })[0];
     var label = el("div", { class: "k-xq-qhead" }, [el("b", { class: "k-mono", text: "Q" + (at + 1) }),

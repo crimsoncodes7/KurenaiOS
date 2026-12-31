@@ -13,9 +13,10 @@
                                  tracker attempt with marks by question
      print                       A4 sheets, the same as on screen: the
                                  questions flow, every page labelled ours
-   The timed session is per device (state.ui.examPaperSess) so a reload
-   carries on, its clock still running as in the hall, and says so once
-   (EX-42); nothing else is stored until the tally is logged.   */
+   A sitting is per device and per paper (state.ui.examSits, keyed
+   "<exam>|<seed>"), so a second paper never replaces the first (#69) and
+   a reload carries on, its clock still running as in the hall, and says
+   so once (EX-42); nothing else is stored until the tally is logged. */
 (function () {
   "use strict";
   var el = KOS.ui.el;
@@ -51,23 +52,95 @@
     return h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x;
   }
 
-  /* ---------------- the timed session (per device) ---------------- */
+  /* ---------------- the sittings (per device, one a paper) ---------------- */
+  /* Until 31 December 2026 there was ONE slot (ui.examPaperSess) and a second
+     paper overwrote the first. The slot is read as one more sitting, and the
+     next write moves it into the map; a render never writes. */
   var seenThisLoad = {};
-  function sessions() { var ui = KOS.store.state.ui; return ui.examPaperSess && typeof ui.examPaperSess === "object" ? ui.examPaperSess : null; }
-  function sessFor(paper) { var s = sessions(); return s && s.aid === paper.aid && String(s.seed) === String(paper.seed) ? s : null; }
-  function saveSess(s) { KOS.store.state.ui.examPaperSess = s; KOS.store.save(); }
-  function clearSess() { delete KOS.store.state.ui.examPaperSess; KOS.store.save(); }
+  function sitKey(aid, seed) { return aid + "|" + seed; }
+  function allSits() {
+    var ui = KOS.store.state.ui, old = ui.examPaperSess, map = ui.examSits, out = {};
+    if (old && typeof old === "object" && old.aid) out[sitKey(old.aid, old.seed)] = old;
+    if (map && typeof map === "object") Object.keys(map).forEach(function (k) { if (map[k] && typeof map[k] === "object" && map[k].aid) out[k] = map[k]; });
+    return out;
+  }
+  function sessFor(paper) { return allSits()[sitKey(paper.aid, paper.seed)] || null; }
+  function writeSits(map) {
+    var ui = KOS.store.state.ui;
+    ui.examSits = map;
+    delete ui.examPaperSess;
+    KOS.store.save();
+  }
+  function saveSess(s) { var m = allSits(); m[sitKey(s.aid, s.seed)] = s; writeSits(m); }
+  function clearSess(s) { var m = allSits(); delete m[sitKey(s.aid, s.seed)]; writeSits(m); }
   function elapsed(s) { var now = Date.now(); return (s.paused ? s.paused : now) - s.started - (s.pausedMs || 0); }
   function used(s) {
     /* breaks only stop the clock when Rest breaks is on; otherwise a pause
        is logged and the paper's clock keeps running, as in the hall */
     return E().prefs().restBreaks ? elapsed(s) : Date.now() - s.started;
   }
+  /* the clock ran out (a rest break stops it, so a paused one has not) */
+  function timeUp(s, total) { return total - used(s) <= 0 && !(s.paused && E().prefs().restBreaks); }
+  /* stop a sitting and open its marking. `at` is when the clock stopped: the
+     moment its time ran out, not the moment the page was next opened */
+  function finishSit(s, qn, at, mins) {
+    if (s.marking) return;
+    if (!s.paused && qn != null) s.spent[qn] = (s.spent[qn] || 0) + Math.max(0, at - (s.enteredAt || at));
+    var A = KOS.attempts;
+    if (A && s.rec) {
+      if (A.isLive(s.rec)) A.end(s.rec, at);
+      else A.resume(s.rec, function (err, r) { if (r) A.end(s.rec, at); });
+    }
+    s.marking = { at: 0, ticks: {}, timed: true, mins: mins };
+    saveSess(s);
+  }
+  /* a sitting's own paper. One begun before December 2026 keeps no title or
+     total, and its questions are the draw as it was then. */
+  function paperOfSit(a, s) { return P().build(a, s.seed, s.total ? null : { was: true }); }
+  /* what is open, read for other pages: [{aid, seed, title, state: "running"
+     | "paused" | "marking", leftMs, marked, parts, text, action, open()}].
+     A pure read. A sitting begun before titles were kept builds its paper. */
+  function sittings(aid) {
+    var map = allSits();
+    return Object.keys(map).map(function (k) {
+      var s = map[k], a = E().get(s.aid);
+      if (!a || (aid && s.aid !== aid)) return null;
+      var paper = null;
+      function pp() { return paper || (paper = paperOfSit(a, s)); }
+      var total = s.total || pp().allowed * 60000;
+      var out = { aid: s.aid, seed: String(s.seed), title: s.title || paperName(pp()), sess: s, started: s.started };
+      if (s.marking || timeUp(s, total)) {
+        var T = (s.marking && s.marking.ticks) || {};
+        out.state = "marking";
+        out.parts = s.nParts || flatParts(pp()).length;
+        out.marked = Object.keys(T).reduce(function (n, q) { return n + Object.keys(T[q] || {}).filter(function (j) { return P().partMarked(T[q][j]); }).length; }, 0);
+        out.text = "Waiting to be marked, " + out.marked + " of " + out.parts + " parts";
+        out.action = out.marked ? "Continue marking" : "Mark it";
+      } else {
+        out.state = s.paused ? "paused" : "running";
+        out.leftMs = Math.max(0, total - used(s));
+        out.text = (s.paused ? "Paused, " : "In progress, ") + leftWords(out.leftMs) + " left";
+        out.action = "Resume";
+      }
+      out.open = function () { KOS.show("exams", { id: s.aid, tab: "paper", sub: String(s.seed) }); };
+      return out;
+    }).filter(Boolean).sort(function (x, y) { return y.started - x.started; });
+  }
+  function sitting(aid, seed) { return sittings(aid).filter(function (x) { return x.seed === String(seed); })[0] || null; }
+  function leftWords(ms) { var m = Math.ceil(ms / 60000), h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + (r < 10 ? "0" : "") + r : "") : m + " min"; }
+  function paperName(paper) { return paper.title + (paper.org ? " · " + paper.org : ""); }
 
+  /* another question or part starts at its top: a redraw keeps every
+     scroller where it was, which is right for a flag and wrong for a step */
+  function toTop() {
+    var st = document.querySelector("#main .k-ex-sit");
+    if (st) [st].concat(Array.prototype.slice.call(st.querySelectorAll(".k-ex-sitbody, .k-ex-msplit, .k-ex-mans, .k-ex-mright"))).forEach(function (n) { n.scrollTop = 0; });
+  }
   function page(main, a, seed) {
     seed = /^(pack|set|mix)-/.test(String(seed || "")) ? String(seed) : Math.max(1, parseInt(seed, 10) || 1);
     var paper = P().build(a, seed);
     var s = sessFor(paper);
+    if (s) paper = paperOfSit(a, s);
     if (s && s.marking) return markPage(main, a, paper, s);
     if (s && !s.ended) return timed(main, a, paper, s);
     viewer(main, a, paper);
@@ -108,7 +181,13 @@
       return;
     }
     var pages = el("div", { class: "k-ex-pages", "data-ui": "exams.pages" });
-    var msB = u.btn("Mark scheme", "sm", function () { showMs = !showMs; msB.setAttribute("aria-pressed", showMs ? "true" : "false"); draw(); }, { "aria-pressed": "false", "data-ui": "exams.ms-toggle" });
+    var msB = u.btn("Mark scheme", "sm", function () {
+      showMs = !showMs; msB.setAttribute("aria-pressed", showMs ? "true" : "false"); draw();
+      /* it comes after the last question's sheet: go to it, and back (#665) */
+      var to = showMs ? pages.querySelector(".k-ex-ms-page") : bar;
+      if (to && to.scrollIntoView) to.scrollIntoView({ block: "start" });
+      U().announce(showMs ? "The mark scheme is open, after the last question." : "The mark scheme is closed.");
+    }, { "aria-pressed": "false", "data-ui": "exams.ms-toggle" });
     var bar = el("div", { class: "k-ex-viewbar" }, [el("b", { text: paper.title + " · " + (leafRun ? paper.for : a.title) }), el("span", { class: "k-ex-grow" }), msB,
       printMenu(a, paper),
       u.btn("Mark an untimed attempt", "sm", function () { tally(a, paper, { timed: false }); }, { "data-ui": "exams.tally-open" }),
@@ -160,7 +239,7 @@
      complete (authored papers, the rework §7.1) */
   function tableEl(t, blanks, plain) {
     /* plain: every column in one type, not the mark scheme's columns */
-    return el("div", { class: "k-scroll-x" }, [el("table", { class: "k-ex-ms-table k-ex-ptable", "data-plain": plain ? "" : null }, [
+    return el("div", { class: "k-scroll-x", tabindex: "0", role: "group", "aria-label": "Table" }, [el("table", { class: "k-ex-ms-table k-ex-ptable", "data-plain": plain ? "" : null }, [
       el("thead", {}, [el("tr", {}, t.head.map(function (h) { return el("th", { scope: "col", text: h }); }))]),
       el("tbody", {}, t.rows.map(function (r) { return el("tr", {}, r.map(function (c) { return el("td", { text: c === "" && blanks ? " " : c, "data-blank": c === "" && blanks ? "" : null, "data-word": plain && /^\S{1,12}$/.test(c) ? "" : null }); })); }))])]);
   }
@@ -177,6 +256,18 @@
     var pf = figEl(p.fig);
     if (pf) out.push(pf);
     return el("div", { class: "k-ex-pbody" }, out);
+  }
+  /* a question whole, for a page that reads it back (marking, and Review's
+     feedback): the paper's case, its context, table and figure, then the
+     parts asked for, each with its own table, listing and figure */
+  function partRow(paper, q, p) { return el("div", { class: "k-ex-mpart" }, [el("b", { class: "k-mono", text: pname(q, p) }), partBody(p, ocr(paper)), el("span", { class: "k-mono k-ex-muted", text: marksTag(paper, p.marks) })]); }
+  function questionEls(paper, q, parts) {
+    var out = [];
+    if (paper.context) out.push(el("details", { class: "k-ex-tq-case" }, [el("summary", { text: "The context" + (paper.org ? " · " + paper.org : "") }), el("p", { text: paper.context }), paper.contextTable ? tableEl(paper.contextTable) : null].filter(Boolean)));
+    if (q.ctx) out.push(html("div", "k-ex-mstem k-prose", rich(q.ctx)));
+    if (q.table) out.push(tableEl(q.table));
+    if (q.fig) out.push(figEl(q.fig));
+    return out.concat(parts.map(function (p) { return partRow(paper, q, p); })).filter(Boolean);
   }
   /* OCR's print: marks in square brackets and no total line. An authored
      paper says its format; one drawn from the bank goes by its board. */
@@ -322,7 +413,7 @@
         var total = last && !(ocr(paper) || paper.format === "aqa") ? function () { return el("div", { class: "k-ex-pq-total", text: "(Total for Question " + q.n + " is " + q.marks + (q.marks === 1 ? " mark)" : " marks)") }); } : null;
         var textLen = String(p.q || "").length + (p.table ? 260 : 0) + (p.fill ? 200 : 0) + (p.code ? codeText(p.code).split("\n").length * 22 : 0) + (p.fig ? 1200 : 0);
         units.push({ lines: Math.min(18, p.marks * 2 + 2), est: 30 + Math.ceil(textLen / 80) * 21, build: function (n, cont, final) {
-          var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + q.n + p.label + " continued" }), el("b")]
+          var kids = cont ? [el("span"), el("div", { class: "k-ex-small k-ex-pq-cont", text: "Question " + pname(q, p) + " continued" }), el("b")]
             : [el("span", { text: lbl }), partBody(p, ocr(paper)), el("b", { text: marksTag(paper, p.marks) })];
           /* a rule a line, never a gradient: macOS draws a PDF's gradient too
              coarsely to show 1 px rules, and most of the lines went missing */
@@ -393,7 +484,44 @@
   }
 
   /* ================= timed mode (29t) ================= */
+  /* a paper is already being sat: say so, and let the user choose. Nothing is
+     dropped without its own question. Papers waiting to be marked keep their
+     own place and are not in the way. */
   function start(a, paper) {
+    var open = sittings().filter(function (x) { return x.state !== "marking"; })[0];
+    if (!open) { begin(a, paper); return; }
+    var u = U(), other = E().get(open.aid);
+    var ov = G().dialog("Another paper is open", "紙", [
+      el("b", { text: open.title + (other && other.id !== a.id ? " · " + other.title : "") }),
+      u.muted(open.text + ". Choose what to do with it before you start " + paperName(paper) + ".")], [
+      u.btn("Discard it", "danger", function () {
+        KOS.ui.confirm({ title: "Discard " + open.title + "?", body: "Your typed and handwritten answers, flags and timing on this paper are deleted. This cannot be undone.", confirm: "Discard it", danger: true }, function () {
+          ov.close();
+          discard(open.sess);
+          start(a, paper);
+        });
+      }, { "data-ui": "exams.open-discard" }),
+      el("span", { class: "k-ex-grow" }),
+      u.btn("Finish and mark it", "", function () {
+        ov.close();
+        var s = open.sess, op = paperOfSit(other, s), cur = op.questions[Math.max(0, Math.min(op.questions.length - 1, (s.cur || 1) - 1))];
+        finishSit(s, cur && cur.n, Date.now(), Math.max(1, Math.round(used(s) / 60000)));
+        open.open();
+      }, { "data-ui": "exams.open-finish" }),
+      u.btn("Continue it", "primary", function () { ov.close(); open.open(); }, { "data-ui": "exams.open-continue" })], "exams.open-dialog");
+    ov.querySelector(".k-dialog").classList.add("k-ex-choice");
+    var go = ov.querySelector("[data-ui~='exams.open-continue']");
+    if (go) go.focus();
+  }
+  /* all of a sitting goes: its place, its recording and the pages written for it */
+  function discard(s) {
+    clearSess(s);
+    if (!s.rec) return;
+    if (KOS.attempts) KOS.attempts.remove(s.rec);
+    var I = KOS.ink, pre = "attempt:" + s.rec + ":";
+    if (I && I.allDocs) I.allDocs().filter(function (d) { return String(d.item || "").indexOf(pre) === 0; }).forEach(function (d) { I.deleteDoc(d.key); });
+  }
+  function begin(a, paper) {
     var now = Date.now(), bp = paper.blueprint || {};
     /* the attempt is recorded part by part (KOS.attempts, rework plan §8.1):
        here a part is a question, the timed page's own step */
@@ -401,7 +529,8 @@
       seed: paper.seed, started: now, allowedMs: Math.round(paper.allowed * 60000), budget: bp.perMark,
       parts: paper.questions.map(function (q) { return { id: String(q.n), label: "Q" + q.n, marks: q.marks, topic: (q.refs && q.refs[0]) || q.ref || "", command: "" }; }) }) : null;
     if (rec) KOS.attempts.open(rec, String(paper.questions[0].n), now);
-    saveSess({ aid: a.id, seed: paper.seed, started: now, paused: null, pausedMs: 0, breaks: 0, cur: 1, flags: {}, spent: {}, enteredAt: now, rec: rec });
+    seenThisLoad[now] = true;
+    saveSess({ aid: a.id, seed: paper.seed, title: paperName(paper), total: Math.round(paper.allowed * 60000), nParts: flatParts(paper).length, started: now, paused: null, pausedMs: 0, breaks: 0, cur: 1, flags: {}, spent: {}, enteredAt: now, rec: rec });
     U().announce("Timed. " + hm(paper.allowed) + ". Question 1 of " + paper.questions.length + ".");
     KOS.rerender();
   }
@@ -417,8 +546,7 @@
     var u = U(), bp = paper.blueprint, total = paper.allowed * 60000;
     if (!s.paused && !seenThisLoad[s.started]) {
       seenThisLoad[s.started] = true;
-      if (s.loadedAt) setTimeout(function () { KOS.ui.toast("Still timed: the clock kept running while the page was away."); }, 0);
-      s.loadedAt = Date.now(); saveSess(s);
+      if (!timeUp(s, total)) setTimeout(function () { KOS.ui.toast("Still timed: the clock kept running while the page was away."); }, 0);
     }
     /* s.cur is a place in the paper, which is not always the question's
        number: a mixed set keeps its numbers when a type is taken out */
@@ -428,12 +556,8 @@
     var rest = !!E().prefs().restBreaks, extra = bp.extra || 0;
     var clockEl = el("div", { class: "k-mono k-ex-tclock", "data-ui": "exams.tclock" });
     var leftEl = u.muted("");
-    function finish(mins) {
-      var now = Date.now();
-      if (!s.paused) s.spent[q.n] = (s.spent[q.n] || 0) + (now - (s.enteredAt || now));
-      if (A && rec) A.end(rec, now);
-      s.marking = { at: 0, ticks: {}, timed: true, mins: mins };
-      saveSess(s);
+    function finish(mins, at) {
+      finishSit(s, q.n, at || Date.now(), mins);
       u.announce("Finished. Mark it beside your answers, part by part.");
       KOS.rerender();
     }
@@ -442,7 +566,15 @@
       var left = total - used(s);
       clockEl.textContent = s.paused && rest ? "Paused" : clock(left).replace(/^0:/, "") + (s.paused ? " · paused" : "");
       leftEl.textContent = "left" + (extra ? " · +" + extra + " % extra time" : " of " + clock(total).replace(/:00$/, ""));
-      if (left <= 0 && (!s.paused || !rest)) { clearInterval(iv); u.announce("Time is up."); finish(Math.round(paper.allowed)); }
+      if (timeUp(s, total)) {
+        clearInterval(iv);
+        /* never inside the draw itself: a render writes nothing */
+        setTimeout(function () {
+          if (s.marking) return;
+          u.announce("Time is up.");
+          finish(Math.round(paper.allowed), Math.min(Date.now(), s.started + total + (rest ? s.pausedMs || 0 : 0)));
+        }, 0);
+      }
     }
     var iv = setInterval(tick, 1000);
     if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { clearInterval(iv); });
@@ -454,14 +586,32 @@
       if (A && rec) A.open(rec, String(nq.n), now);
       saveSess(s);
       u.announce("Question " + (nq.n === n ? n : nq.n + ", " + n) + " of " + paper.questions.length + ", " + u.plural(nq.marks, "mark") + ", budget " + Math.round(bp.perMark * nq.marks) + " minutes.");
+      toTop();
       KOS.rerender();
     }
     function flag() { if (s.flags[q.n]) delete s.flags[q.n]; else s.flags[q.n] = 1; if (A && rec) A.flag(rec, String(q.n), !!s.flags[q.n]); saveSess(s); KOS.rerender(); }
+    /* the navigator says what is on the page, not where you have been: an
+       answer, opened but blank, or not opened; a flag shows on any of them */
+    var inked = inkedParts(s);
+    function stateOf(x) {
+      return blankParts(s, x, inked).length < x.parts.length ? "done" : x.n === q.n || s.spent[x.n] ? "blank" : null;
+    }
+    function paintNav(b, x) {
+      var st = stateOf(x), left = blankParts(s, x, inked).length;
+      if (st) b.setAttribute("data-state", st); else b.removeAttribute("data-state");
+      b.toggleAttribute("data-flag", !!s.flags[x.n]);
+      b.setAttribute("aria-label", "Question " + x.n + ", " + (st === "done" ? (left ? "answered, " + u.plural(left, "part") + " blank" : "answered") : st === "blank" ? "opened, blank" : "not opened") + (s.flags[x.n] ? ", flagged" : ""));
+    }
     var nav = el("div", { class: "k-ex-tnav", role: "group", "aria-label": "Questions", "data-ui": "exams.tnav" }, paper.questions.map(function (x, i) {
-      var st = x.n === q.n ? "cur" : s.flags[x.n] ? "flag" : s.spent[x.n] ? "done" : null;
       var lab = paper.format === "aqa" ? ("0" + x.n).slice(-2) : String(x.n);
-      return el("button", { type: "button", class: "k-ex-tnav-b", "data-state": st, "aria-current": x.n === q.n ? "true" : null, "aria-label": "Question " + x.n + (s.flags[x.n] ? ", flagged" : ""), text: lab, onclick: function () { if (x.n !== q.n) go(i + 1); } });
+      var b = el("button", { type: "button", class: "k-ex-tnav-b", "aria-current": x.n === q.n ? "true" : null, text: lab, onclick: function () { if (x.n !== q.n) go(i + 1); } });
+      paintNav(b, x);
+      return b;
     }));
+    var navKey = el("div", { class: "k-ex-tkey", "data-ui": "exams.tkey", "aria-hidden": "true" }, [["done", "Answered"], ["blank", "Opened, blank"], ["flag", "Flagged"]].map(function (k) {
+      return el("span", {}, [el("i", { "data-state": k[0] === "flag" ? null : k[0], "data-flag": k[0] === "flag" ? "" : null }), k[1]]);
+    }));
+    function answersChanged() { inked = inkedParts(s); paintNav(nav.children[at - 1], q); }
     var pauseB = u.btn(s.paused ? "▶ Resume" : "Ⅱ Pause", "sm", function () {
       var now = Date.now();
       if (s.paused) { s.pausedMs = (s.pausedMs || 0) + (now - s.paused); s.paused = null; s.enteredAt = now; if (A && rec) A.resumeClock(rec, now); u.announce("Resumed."); }
@@ -469,7 +619,34 @@
       saveSess(s); KOS.rerender();
     }, { "data-ui": "exams.tpause" });
     var endB = u.btn("Finish", "quiet sm", function () {
-      KOS.ui.confirm({ title: "Finish the paper?", body: "The clock stops and you mark it beside your answers.", confirm: "Finish" }, function () { finish(Math.max(1, Math.round(used(s) / 60000))); });
+      function done() { finish(Math.max(1, Math.round(used(s) / 60000))); }
+      inked = inkedParts(s);
+      var none = [], some = [], flagged = [];
+      qs.forEach(function (x, i) {
+        var b = blankParts(s, x, inked);
+        if (b.length === x.parts.length) none.push([String(x.n), i + 1]);
+        else b.forEach(function (p) { some.push([pname(x, p), i + 1]); });
+        if (s.flags[x.n]) flagged.push([String(x.n), i + 1]);
+      });
+      if (!none.length && !some.length && !flagged.length) {
+        KOS.ui.confirm({ title: "Finish the paper?", body: "The clock stops and you mark it beside your answers.", confirm: "Finish" }, done);
+        return;
+      }
+      /* what is left, each a link to its question */
+      function row(label, list) {
+        return list.length ? el("div", { class: "k-ex-endrow" }, [el("b", { text: label }), el("span", { class: "k-ex-chips" }, list.map(function (x) {
+          return el("button", { type: "button", class: "k-ex-mchip", "data-ui": "exams.tend-jump", "aria-label": "Go to question " + x[0], text: x[0], onclick: function () { ov.close(); if (x[1] !== at) go(x[1]); } });
+        }))]) : null;
+      }
+      var onPaper = (KOS.store.state.ui.answerMode || "type") === "paper";
+      var left = none.length + some.length;
+      var ov = G().dialog("Finish the paper?", "終", [
+        u.muted("The clock stops and you mark it beside your answers." + (onPaper && left ? " Answers on paper are not seen by the app." : "")),
+        row(onPaper ? "Nothing in the app" : "Not answered", none), row("Parts left blank", some), row("Flagged", flagged)].filter(Boolean),
+      [el("span", { class: "k-ex-grow" }), u.btn("Finish anyway", "", function () { ov.close(); done(); }, { "data-ui": "ui.confirm-yes exams.tend-yes" }),
+        u.btn("Keep going", "primary", function () { ov.close(); }, { "data-ui": "ui.confirm-no exams.tend-no" })], "exams.tend-dialog");
+      var keep = ov.querySelector("[data-ui~='exams.tend-no']");
+      if (keep) keep.focus();
     }, { "data-ui": "exams.tend" });
     var bar = el("div", { class: "k-ex-sitbar", "data-ui": "exams.tbar" }, [
       el("div", { class: "k-ex-sittitle" }, [el("b", { text: paper.title + (paper.org ? " · " + paper.org : "") }), u.muted("Written by KurenaiOS, not a board paper", "k-ex-small")]),
@@ -496,17 +673,19 @@
       if (q.fig) col.appendChild(figEl(q.fig));
       col.appendChild(el("div", { class: "k-ex-tq-parts" }, q.parts.map(function (p, j) {
         return el("div", { class: "k-ex-tq-part", "data-ui": "exams.tpart" }, [partLabel(paper, q, p, j), partBody(p, ocr(paper)), el("span", { class: "k-mono k-ex-muted k-ex-tq-mk", text: marksTag(paper, p.marks) }),
-          answerPad(a, paper, q, p, j, s)]);
+          answerPad(a, paper, q, p, j, s, answersChanged)]);
       })));
       col.appendChild(el("div", { class: "k-ex-inline" }, [at > 1 ? u.btn("‹ Question " + qs[at - 2].n, "sm", function () { go(at - 1); }) : null, el("span", { class: "k-ex-grow" }),
         at < qs.length ? u.btn("Question " + qs[at].n + " ›", "primary sm", function () { go(at + 1); }, { "data-ui": "exams.tnext" }) : u.btn("Finish", "primary sm", function () { endB.click(); })].filter(Boolean)));
       body.appendChild(col);
     }
-    var seen = paper.questions.filter(function (x) { return s.spent[x.n] || x.n === q.n; }).length;
-    var foot = el("div", { class: "k-ex-sitfoot" }, [u.muted(seen + " of " + paper.questions.length), KOS.ui.scroller ? KOS.ui.scroller(nav, { keepRole: true }) : nav, el("span", { class: "k-ex-grow" }),
+    var foot = el("div", { class: "k-ex-sitfoot" }, [u.muted("Question " + at + " of " + paper.questions.length, "k-ex-tcount"), KOS.ui.scroller ? KOS.ui.scroller(nav, { keepRole: true }) : nav, navKey, el("span", { class: "k-ex-grow" }),
       u.btn("⚑ Come back", "sm", flag, { "aria-pressed": s.flags[q.n] ? "true" : "false", "data-ui": "exams.tcomeback" })]);
     var stage = el("div", { class: "k-ex-page k-ex-sit", "data-ui": "exams.timed", role: "region", "aria-label": paper.title + ", timed", style: "--s: " + u.hueOf(a) }, [bar, body, foot]);
     main.appendChild(stage);
+    /* the navigator opens where you are, when it is one scrolling row */
+    var cb = nav.children[at - 1];
+    if (cb && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cb.offsetLeft - nav.offsetLeft - (nav.clientWidth - cb.offsetWidth) / 2;
     tick();
     typeset(stage);
   }
@@ -520,6 +699,18 @@
      content as a list to tick (evidence, not a sum). Finish logs ONE
      attempt (invariant 124) and opens its Review. The marks in progress
      are per device, in the session, so a reload keeps them. */
+  /* what has an answer in the app: typed words, or a pad with ink on it */
+  function inkedParts(s) {
+    var out = {}, I = KOS.ink, pre = s.rec ? "attempt:" + s.rec + ":" : null;
+    if (!pre || !I || !I.allDocs) return out;
+    I.allDocs().forEach(function (d) {
+      if (typeof d.item === "string" && d.item.indexOf(pre) === 0 && Object.keys(d.inked || {}).some(function (k) { return d.inked[k] > 0; })) out[d.item.slice(pre.length)] = 1;
+    });
+    return out;
+  }
+  function blankParts(s, q, inked) {
+    return q.parts.filter(function (p, j) { var k = q.n + "|" + (p.label || j); return !String((s.typed || {})[k] || "").trim() && !inked[k]; });
+  }
   function flatParts(paper) {
     var out = [];
     paper.questions.forEach(function (q) { q.parts.forEach(function (p, j) { out.push({ q: q, p: p, j: j, key: q.n + "|" + (p.label || j) }); }); });
@@ -527,7 +718,7 @@
   }
   /* a part's name as marking says it: AQA's labels already carry the
      question (01.1), the others are the question's number and a letter */
-  function pname(q, p) { var l = String(p.label || ""); return /^\d/.test(l) ? l : q.n + l; }
+  function pname(q, p) { return P().partName(q, p); }
   function levelsOf(p) {
     return (p.levels || []).map(function (t) {
       var m = /^(Level\s*\d+)\s*\((\d+)\s*[–-]\s*(\d+)\s*marks?\)\s*:?\s*(.*)$/i.exec(String(t));
@@ -547,22 +738,39 @@
     }
     var markedCount = parts.filter(function (x) { return P().partMarked(getT(x.q.n, x.j)); }).length;
     function save() { saveSess(s); }
-    function goPart(n) { M.at = n; save(); KOS.rerender(); }
+    function goPart(n) { M.at = n; save(); toTop(); KOS.rerender(); }
     var predIn = el("input", { type: "number", class: "k-input k-ex-tally-pred", min: "0", max: String(paper.marks), "aria-label": "What you predicted before marking", placeholder: "—", value: M.predicted != null ? String(M.predicted) : "",
       oninput: function () { M.predicted = predIn.value === "" ? null : +predIn.value; save(); } });
-    var logB = u.btn("Finish and log", "primary sm", function () { logIt(); }, { "data-ui": "exams.tally-log" });
+    /* part-marked: the main button keeps the marks and comes back later.
+       Logging it as it stands is still there, and asks first (#71). */
+    var allMarked = markedCount === parts.length;
+    var later = u.btn(allMarked ? "Mark later" : "Save and mark the rest later", allMarked ? "quiet sm" : "primary sm", function () {
+      u.announce("Saved. " + markedCount + " of " + parts.length + " parts marked.");
+      KOS.show("exams", { id: a.id, tab: "papers" });
+    }, { "data-ui": "exams.mark-later" });
+    var logB = u.btn(allMarked ? "Finish and log" : "Log it as it is", allMarked ? "primary sm" : "quiet sm", function () { logIt(); }, { "data-ui": "exams.tally-log" });
     var bar = el("div", { class: "k-ex-sitbar", "data-ui": "exams.mbar" }, [
       el("div", { class: "k-ex-sittitle" }, [el("b", { text: "Marking · " + paper.title }), u.muted("Tick each mark you earned beside its line of the scheme", "k-ex-small")]),
       el("span", { class: "k-ex-grow" }),
       el("label", { class: "k-ex-inline k-ex-small" }, [el("span", { text: "You predicted" }), predIn]),
-      el("div", { class: "k-ex-tclockbox" }, [el("b", { class: "k-mono k-ex-tclock", text: (markedCount ? scoreAll() : "—") + "/" + paper.marks }), u.muted("marked " + markedCount + " of " + parts.length + " · " + (at + 1) + " of " + parts.length)]),
-      u.btn("Mark later", "quiet sm", function () { KOS.show("exams", { id: a.id, tab: "papers" }); }, { "data-ui": "exams.mark-later" }), logB]);
+      el("div", { class: "k-ex-tclockbox" }, [el("b", { class: "k-mono k-ex-tclock", text: (markedCount ? scoreAll() : "—") + "/" + paper.marks }), u.muted("Part " + (at + 1) + " of " + parts.length + " · " + markedCount + " marked")]),
+      el("div", { class: "k-ex-mbtns" }, allMarked ? [later, logB] : [logB, later])]);
     /* the answer */
     var typed = (s.typed || {})[cur.key];
-    var stem = q.ctx || null;
-    var ans = el("div", { class: "k-ex-mans", "data-ui": "exams.mark-answer" }, [
-      el("div", { class: "k-ex-inline" }, [el("b", { class: "k-mono", text: pname(q, p) }), html("span", "k-ex-muted k-ex-small", inline(String(p.q || "").slice(0, 160)) + " " + KOS.ui.esc(marksTag(paper, p.marks))), el("span", { class: "k-ex-grow" }), u.muted("Your answer")])]);
-    if (stem) ans.appendChild(html("div", "k-ex-mstem k-prose", rich(stem)));
+    /* the question whole, as it was sat: the paper's case, the question's
+       context, table and figure, then the part with its own (#72, #73) */
+    var qbox = el("div", { class: "k-ex-mq", "data-ui": "exams.mark-question" });
+    questionEls(paper, q, [p]).forEach(function (n) { qbox.appendChild(n); });
+    /* the parts before it, which it may lean on: drawn when opened */
+    if (j) {
+      var before = el("details", { class: "k-ex-tq-case", "data-ui": "exams.mark-before", ontoggle: function () {
+        if (!before.open || before.children.length > 1) return;
+        q.parts.slice(0, j).forEach(function (pp) { before.appendChild(partRow(paper, q, pp)); });
+        typeset(before);
+      } }, [el("summary", { text: "The earlier parts of question " + q.n })]);
+      qbox.appendChild(before);
+    }
+    var ans = el("div", { class: "k-ex-mans", "data-ui": "exams.mark-answer" }, [qbox, el("div", { class: "k-xs-celllabel", text: "Your answer" })]);
     var sheet = el("div", { class: "k-ex-msheet" });
     ans.appendChild(sheet);
     if (typed && String(typed).trim()) sheet.appendChild(el("pre", { class: "k-ex-mtyped", text: typed }));
@@ -575,7 +783,7 @@
         });
       });
     });
-    if (!(typed && String(typed).trim()) && !docs.length) sheet.appendChild(u.muted("Nothing written here in the app: mark it from your paper."));
+    if (!(typed && String(typed).trim()) && !docs.length) { sheet.setAttribute("data-empty", ""); sheet.appendChild(u.muted("Nothing written here in the app: mark it from your paper.")); }
     /* the scheme */
     var t = getT(q.n, j) || {}, hasMark = P().partMarked(t);
     var scheme = el("div", { class: "k-ex-mscheme", "data-ui": "exams.tally exams.tally-row" });
@@ -651,8 +859,12 @@
       u.announce(pname(q, p) + ", " + m + " of " + p.marks + ".");
     }
     var prev = parts[at - 1], next = parts[at + 1];
+    /* at the end, the first part still to mark comes before logging */
+    var gap = next ? -1 : parts.reduce(function (n, x, i) { return n < 0 && i !== at && !P().partMarked(getT(x.q.n, x.j)) ? i : n; }, -1);
     var nav = el("div", { class: "k-ex-inline k-ex-mnav" }, [prev ? u.btn("‹ " + pname(prev.q, prev.p), "quiet sm", function () { goPart(at - 1); }, { "data-ui": "exams.mark-prev" }) : el("span"), el("span", { class: "k-ex-grow" }),
-      next ? u.btn("Next part · " + pname(next.q, next.p) + " ›", "primary", function () { goPart(at + 1); }, { "data-ui": "exams.mark-next" }) : u.btn("Finish and log", "primary", function () { logIt(); })]);
+      next ? u.btn("Next part · " + pname(next.q, next.p) + " ›", "primary", function () { goPart(at + 1); }, { "data-ui": "exams.mark-next" })
+        : gap >= 0 ? u.btn("Not marked yet · " + pname(parts[gap].q, parts[gap].p) + " ›", "primary", function () { goPart(gap); }, { "data-ui": "exams.mark-gap" })
+          : u.btn("Finish and log", "primary", function () { logIt(); })]);
     var right = el("div", { class: "k-ex-mright" }, [scheme, el("span", { class: "k-ex-grow" }), nav]);
     var stage = el("div", { class: "k-ex-page k-ex-sit k-ex-marking", "data-ui": "exams.marking", role: "region", "aria-label": "Marking " + paper.title }, [bar,
       el("div", { class: "k-ex-msplit" }, [ans, right])]);
@@ -663,7 +875,7 @@
       var fields = P().toAttempt(paper, M.ticks, { timed: !!M.timed, mins: M.mins || null, predicted: M.predicted == null ? null : M.predicted, breaks: s.breaks || 0, notes: notes });
       var e = KOS.tracker.add(fields);
       function doneNav() {
-        clearSess();
+        clearSess(s);
         u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
         KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + e.uid });
       }
@@ -695,8 +907,8 @@
         ? unmarkedN + " of " + parts.length + " parts are not marked"
         : "None of the " + parts.length + " parts are marked";
       var body = markedN
-        ? "You have marked " + markedN + " of " + parts.length + " parts (" + scoreAll() + " of " + markedMax + " marked marks; paper total " + paper.marks + "). Logging now records an incomplete score — choose Keep marking, or Mark later in the bar to finish first."
-        : "Logging now saves this paper as not marked (no score recorded). Choose Keep marking, or Mark later in the bar to finish marking it.";
+        ? "You have marked " + markedN + " of " + parts.length + " parts (" + scoreAll() + " of " + markedMax + " marked marks; paper total " + paper.marks + "). Logging now records an incomplete score — choose Keep marking, or Save and mark the rest later."
+        : "Logging now saves this paper as not marked (no score recorded). Choose Keep marking, or Save and mark the rest later.";
       var noteExtra = markedN
         ? "Partially marked (" + markedN + " of " + parts.length + " parts · " + scoreAll() + " of " + markedMax + " marked marks; " + unmarkedN + " unmarked)"
         : "Not yet marked (" + parts.length + " parts unmarked)";
@@ -720,23 +932,26 @@
      kept per device with the session; a stroke or a key is an event in
      the attempt's journal (KOS.attempts), tied to this question. The ink
      doc names the attempt and the part, so the review pack finds it. */
-  function answerPad(a, paper, q, p, j, s) {
+  function answerPad(a, paper, q, p, j, s, changed) {
     var host = el("div", { class: "k-ex-tq-pad", "data-ui": "exams.tpad" });
     if (!KOS.inkPad) return host;
     var key = q.n + "|" + (p.label || j);
     s.typed = s.typed || {};
-    var ta = el("textarea", { class: "k-input k-ex-tq-ta", rows: String(Math.min(12, 2 + p.marks)), "aria-label": "Your answer to " + q.n + " " + (p.label || ""), placeholder: "Your answer…" });
+    var ta = el("textarea", { class: "k-input k-ex-tq-ta", rows: String(Math.min(12, 2 + p.marks)), "aria-label": "Your answer to " + pname(q, p), placeholder: "Your answer…" });
     ta.value = s.typed[key] || "";
     var A = KOS.attempts, rec = s.rec || null, keep = null;
     ta.addEventListener("input", function () {
       s.typed[key] = ta.value;
+      if (changed) changed();
       if (A && rec) A.keys(rec, String(q.n), 1);
       clearTimeout(keep); keep = setTimeout(function () { saveSess(s); }, 600);
     });
     var shownFigs = KOS.figures ? KOS.figures.list(q.fig).concat(q.parts.slice(0, j + 1).reduce(function (acc, x) { return acc.concat(KOS.figures.list(x.fig)); }, [])) : [];
-    var ans = KOS.inkPad.answer(host, { textarea: ta, marks: p.marks, item: rec ? "attempt:" + rec + ":" + key : null, title: "Q" + q.n + " " + (p.label || ""), q: key, figs: shownFigs });
+    var ans = KOS.inkPad.answer(host, { textarea: ta, marks: p.marks, item: rec ? "attempt:" + rec + ":" + key : null, title: "Q" + pname(q, p), q: key, figs: shownFigs });
     /* the doc is tied to the question before its first stroke lands */
     host.addEventListener("pointerdown", function () { var pd = ans.pad(); if (pd && A && rec) A.bindDoc(rec, pd.key, String(q.n)); }, true);
+    /* a stroke is saved a moment after the pen lifts */
+    host.addEventListener("pointerup", function () { if (changed) setTimeout(function () { if (host.isConnected) changed(); }, 900); });
     return host;
   }
 
@@ -764,7 +979,7 @@
         function chipBtn(c, t) {
           var on = !!(t && t[c.id]), blocked = !!(c.needs && !(t && t[c.needs]));
           return el("button", { type: "button", class: "k-ex-mchip", "aria-pressed": on ? "true" : "false", disabled: blocked && !on ? "" : null, "data-ui": "exams.mchip",
-            "aria-label": q.n + p.label + " " + c.label + (on ? ", earned" : ""), onclick: function () {
+            "aria-label": pname(q, p) + " " + c.label + (on ? ", earned" : ""), onclick: function () {
               ticks[q.n] = ticks[q.n] || {};
               var m = ticks[q.n][j] = ticks[q.n][j] || {};
               delete m._zero;
@@ -772,7 +987,7 @@
               if (!P().partMarked(m)) delete ticks[q.n][j];
               drawChips();
               var sc = P().partScore(p, m), tt = score();
-              u.announce("Q" + q.n + " " + p.label + ", " + sc + " of " + p.marks + ". Total " + tt + ".");
+              u.announce("Q" + pname(q, p) + ", " + sc + " of " + p.marks + ". Total " + tt + ".");
             } }, [on ? "✓ " : "○ ", c.label]);
         }
         function drawChips() {
@@ -780,7 +995,7 @@
           var t = (ticks[q.n] && ticks[q.n][j]) || null;
           var byLine = {}, loose = [];
           p.chips.forEach(function (c) { if (c.line == null) loose.push(c); else (byLine[c.line] = byLine[c.line] || []).push(c); });
-          var zero = el("button", { type: "button", class: "k-ex-mchip", "data-zero": "", "aria-label": q.n + p.label + " no marks", onclick: function () { ticks[q.n] = ticks[q.n] || {}; ticks[q.n][j] = { _zero: true }; drawChips(); score(); } }, ["0"]);
+          var zero = el("button", { type: "button", class: "k-ex-mchip", "data-zero": "", "aria-label": pname(q, p) + " no marks", onclick: function () { ticks[q.n] = ticks[q.n] || {}; ticks[q.n][j] = { _zero: true }; drawChips(); score(); } }, ["0"]);
           var ms = p.ms || [];
           ms.forEach(function (line, li) {
             var mine = (byLine[li] || []).map(function (c) { return chipBtn(c, t); });
@@ -800,7 +1015,7 @@
           typeset(chipsEl);
         }
         drawChips();
-        row.appendChild(el("span", { class: "k-mono k-ex-tally-q", text: q.n + p.label }));
+        row.appendChild(el("span", { class: "k-mono k-ex-tally-q", text: pname(q, p) }));
         row.appendChild(el("div", { class: "k-ex-tally-main" }, [
           p.q ? el("p", { class: "k-ex-tally-stem", html: KOS.content.inline(String(p.q)) }) : null,
           chipsEl,
@@ -837,7 +1052,7 @@
               tm[o.sess.rec] = o.sess.typed;
               Object.keys(tm).slice(0, Math.max(0, Object.keys(tm).length - 12)).forEach(function (k) { delete tm[k]; });
             }
-            if (o.sess) clearSess();
+            if (o.sess) clearSess(o.sess);
             ov.close();
             u.announce("Logged: " + (fields.marks != null ? fields.marks + " of " + fields.max : "not marked") + ".");
             KOS.show("exams", { attempt: e.uid });
@@ -860,5 +1075,5 @@
     return ov;
   }
 
-  KOS.examPaperView = { page: page, tally: tally, pageEls: pageEls, print: printPaper, printMenu: printMenu };
+  KOS.examPaperView = { page: page, tally: tally, pageEls: pageEls, print: printPaper, printMenu: printMenu, sitting: sitting, sittings: sittings, questionEls: questionEls };
 })();

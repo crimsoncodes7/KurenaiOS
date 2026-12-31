@@ -107,16 +107,23 @@
     if (i < 1) return null;
     var a = E().get(ref.slice(0, i)), key = ref + "|" + (a ? a.updatedAt : "");
     if (!a || !KOS.examPaper) return null;
-    if (!Object.prototype.hasOwnProperty.call(BUILT, key)) {
-      BUILT[key] = null;
-      try {
-        var p = KOS.examPaper.build(a, ref.slice(i + 1)), by = {}, n = 0;
-        (p && p.questions || []).forEach(function (q) { q.parts.forEach(function (x) { by[q.n + (x.label || "")] = { max: x.marks, key: q.key, own: x.ref ? a.subject + ":" + x.ref : q.key, shape: x.shape || q.shape || null, hand: p.kind === "authored" }; n++; }); });
-        BUILT[key] = { by: by, n: n };
-      } catch (x) { /* a paper that will not build places nothing */ }
+    if (!Object.prototype.hasOwnProperty.call(BUILT, key)) BUILT[key] = [];
+    /* the paper as it is drawn now, else as it was before its total was made
+       exact (December 2026): the one whose rows are this attempt's */
+    var qs = e.questions || [];
+    for (var w = 0; w < 2; w++) {
+      if (BUILT[key][w] === undefined) BUILT[key][w] = rowsOf(a, ref.slice(i + 1), !!w);
+      var b = BUILT[key][w];
+      if (b && b.n === qs.length && qs.every(function (q) { var x = b.by[q.q]; return x && x.max === q.max && (!x.key || (q.refs || []).some(function (r) { return r === x.key || r === x.own; })); })) return b.by;
     }
-    var b = BUILT[key], qs = e.questions || [];
-    return b && b.n === qs.length && qs.every(function (q) { var x = b.by[q.q]; return x && x.max === q.max && (!x.key || (q.refs || []).some(function (r) { return r === x.key || r === x.own; })); }) ? b.by : null;
+    return null;
+  }
+  function rowsOf(a, seed, was) {
+    try {
+      var EP = KOS.examPaper, p = EP.build(a, seed, was ? { was: true } : null), by = {}, n = 0;
+      (p && p.questions || []).forEach(function (q) { q.parts.forEach(function (x) { by[EP.partName(q, x)] = by[EP.partNameWas(q, x)] = { max: x.marks, key: q.key, own: x.ref ? a.subject + ":" + x.ref : q.key, shape: x.shape || q.shape || null, hand: p.kind === "authored" }; n++; }); });
+      return { by: by, n: n };
+    } catch (x) { return null; }   /* a paper that will not build places nothing */
   }
 
   function place(e, q) {

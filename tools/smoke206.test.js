@@ -95,7 +95,7 @@ step("B · EX-54: unmarked {} parts are null (not 0), explicit 0 works, Finish w
   q("[data-ui~='exams.timed-start']").click(); await app.settle();
   q("[data-ui~='exams.tend']").click(); await app.settle();
   q("[data-ui~='ui.confirm-yes']").click(); await app.settle();
-  const sess = K.store.state.ui.examPaperSess;
+  const sess = K.store.state.ui.examSits[a.id + "|1"];
   assert(sess && sess.marking && Object.keys(sess.marking.ticks || {}).length === 0, "rendering marking screen does not mutate M.ticks with {}");
 
   const trBefore = K.tracker.all().length;
@@ -104,7 +104,7 @@ step("B · EX-54: unmarked {} parts are null (not 0), explicit 0 works, Finish w
   assert(warnDlg && /None of the \d+ parts are marked/i.test(warnDlg.textContent), "0-marked Finish warns clearly");
   q("[data-ui~='ui.confirm-no']").click(); await app.settle();
   eq(K.tracker.all().length, trBefore, "Keep marking cancels without logging");
-  assert(!!K.store.state.ui.examPaperSess, "Keep marking preserves marking session");
+  assert(!!K.store.state.ui.examSits[a.id + "|1"], "Keep marking preserves marking session");
 
   /* Confirm logging with 0 marked -> marks: null, not 0/60 */
   q("[data-ui~='exams.tally-log']").click(); await app.settle();

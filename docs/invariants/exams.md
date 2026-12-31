@@ -108,10 +108,21 @@ Read this file before editing or testing anything in its domain.
     and set prints `[n]` with no total line and keeps a question's context on the sheet
     of its first part; `pack-<ref>`
     and `set-<ref>` are a leaf's subtopic pack and practice set. A paper is the board paper's
-    marks exactly where its items allow (topped up with the largest item that fits the gap) and
-    then takes the board paper's own time (EX-25). The tally prints each scheme line beside
-    its chips, so marking needs no trip to the scheme (EX-33). A timed session is per device
-    (`state.ui.examPaperSess`) and starts only on Start; extra time is
+    marks EXACTLY: topped up with the largest item that fits the gap, then one or two of its
+    items are swapped for others of the same areas until it adds up (smoke183). A paper an older
+    draw built is found again by its marks, so an old attempt still shows its own questions. A
+    paper takes the board paper's own time (EX-25). The tally prints each scheme line beside
+    its chips, so marking needs no trip to the scheme (EX-33). A sitting is per device and
+    there is ONE A PAPER (`state.ui.examSits`, keyed `<exam>|<seed>`; the single
+    slot `examPaperSess` it replaced is still read, and moved by the next write).
+    It starts only on Start; starting a paper while another is being sat asks
+    first (continue it, finish and mark it, or discard it), so a sitting is
+    never overwritten. Discard, once confirmed, takes that sitting whole: its
+    place, its recording and the handwriting tied to it. One waiting to be
+    marked stays until it is logged. Time
+    that runs out while the app is closed ends at the paper's own time.
+    `KOS.examPaperView.sittings(aid)` is the read other pages use. A draw writes
+    nothing (smoke183). Extra time is
     the assessment's own, else `prefs.extraTime`. The Companion is
     ASSEMBLED on read (`KOS.examCompanion`) from the scope's notes, their
     callouts (formula, memorise, mnemonic, miscon, warn), items, cards,
@@ -255,7 +266,9 @@ Read this file before editing or testing anything in its domain.
     Scope from a list (`matchList`) matches each pasted line by its words;
     two candidates wait for a choice and a line with none is kept as a note
     — nothing is dropped silently. TARGETS (`state.exams.targets`, synced)
-    are made only from an imported action or a "Where you lose marks" row;
+    are made only from imported feedback (an action or a finding) or a "Where
+    you lose marks" row, keep the topic they are about in `refs`, and link to
+    questions on it;
     one whose rule is minutes a mark closes itself when TWO recorded
     attempts meet it (`noteEvidence`), any other by hand. The estimated
     grade of an IT unit is `KOS.hub.it`'s from `js/data/it-grades.js`
@@ -268,7 +281,25 @@ Read this file before editing or testing anything in its domain.
     is sat FULL SCREEN (a fixed stage, as the Exam Room is) and marked
     beside the answer, one part at a time; a levels-of-response part is
     marked by level, then a mark inside it; Finish logs ONE attempt
-    (invariant 124). Zero Governor traffic (invariant 129).
+    (invariant 124). Marking shows the question whole (context, table, figure,
+    code) above the answer. While parts are unmarked the main button keeps the
+    marks for later; logging it part-marked asks first. The navigator says
+    answered, opened but blank, and flagged, and Finish lists what is left.
+    MARKS LOST ARE ONE SUM (`KOS.examReview.losses`, read by Review, "Where
+    you lose marks" and Questions; smoke185). A part is matched by its question
+    AND its label (`KOS.examPaper.partName`: AQA's "01.1" as it stands; rows
+    logged as "101.1" are still found); every column and the table add up to the marks lost, with a
+    row for what no question explains; a part-marked attempt is scored out of
+    the marks marked and shows no grade. What feedback found is listed apart
+    and never added in. IMPORTED FEEDBACK IS A PAGE TO READ (Review, sub
+    `f:<id>`): the verdict, then each question with your answer, the finding
+    and its evidence, and the suggested mark, the question drawn whole with its
+    tables, listings and figures (`KOS.examPaperView.questionEls`). Accept alone changes a mark: the
+    attempt's own update, which pays nothing. THE CHEAT SHEET covers every
+    topic, or names the one with nothing yet; a line is whole sentences, list
+    items or formulas, never cut inside one, and numbered steps stand together.
+    A chapter prints black on white in every theme, without its buttons.
+    Zero Governor traffic (invariant 129).
 
 130c. QUESTION-TYPE MASTERY IS READ FROM LOGGED MARKS, NEVER STORED
     (`KOS.examTypes`, `js/core/examtypes.js`; the page `#/exams/<id>/types`,
