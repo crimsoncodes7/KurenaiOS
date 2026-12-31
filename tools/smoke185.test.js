@@ -251,6 +251,7 @@ step("P1 · #75, #76, #101: the feedback is a page to read, with Accept and Make
   /* a mark is taken only when you accept it */
   eq(K.exams.attemptsFor(F).slice(-1)[0].marks, 41, "nothing changes on its own");
   const xp = JSON.stringify(K.store.state.sessions || []);
+  K.tracker.update(K.exams.attemptsFor(F).slice(-1)[0].id, { notes: "Rest breaks: 5 · Partially marked (3 of 4 parts · 2 of 3 marked marks; 1 unmarked)" });
   await tap("exams.reader-accept"); await wait(100);
   const ins = qa("[data-ui~='exams.reader-part']");
   if (ins.length) {
@@ -260,6 +261,7 @@ step("P1 · #75, #76, #101: the feedback is a page to read, with Accept and Make
   await wait(200);
   eq(K.exams.attemptsFor(F).slice(-1)[0].marks, 42, "the accepted mark is in the attempt");
   eq(JSON.stringify(K.store.state.sessions || []), xp, "and nothing was paid");
+  eq(K.exams.attemptsFor(F).slice(-1)[0].notes, "Rest breaks: 5", "marked whole, it is no longer noted as part-marked");
   /* the action's topic goes with the target */
   await tap("exams.reader-target", false, "[data-ui~='exams.reader-actions']");
   const t = K.examSession.targets(F.id).filter((x) => /cleaning technique/.test(x.text))[0];
@@ -297,6 +299,17 @@ step("P1 · #71: beside an earlier attempt, full marks say so and a part-marked 
   K.show("exams", { id: F.id, tab: "review", sub: "a:" + e.uid }); await app.settle();
   assert(!/ on Practice paper 1/.test(text("[data-ui~='exams.review-score']")) && q("[data-ui~='exams.review-partial']"), "part-marked: no comparison");
   K.tracker.remove(e.id);
+});
+
+step("P1 · #77, #78: a printed chapter is black on white in every theme, without its column of buttons", () => {
+  const css = require("fs").readFileSync(require("path").join(__dirname, "..", "css/views/exams.css"), "utf8");
+  assert(/\.k-ex-print > :is\(h1, \.k-xr-chapter\)\) \{[^}]*--text: var\(--ex-paper-ink\)[^}]*--text-2: var\(--ex-paper-ink\)/.test(css), "the paper's own inks");
+  K.show("exams", { id: F.id, tab: "revise", sub: "lose" });
+  const real = app.window.print; let row = null; app.window.print = () => { row = q("#k-ex-print .k-xr-loserow"); };
+  qa(".k-xr button").filter((b) => /Print$/.test(b.textContent.trim()))[0].click();
+  app.window.print = real; app.window.dispatchEvent(new app.window.Event("afterprint"));
+  eq(row && row.children.length, 4, "no empty Target column");
+  assert(/\.k-xr-cheath \{ break-after: avoid; break-inside: avoid; \}/.test(css), "a heading is never split over two columns");
 });
 
 step("P1 · #78, #98, #100: one sum for the marks lost, each row with its action", async () => {

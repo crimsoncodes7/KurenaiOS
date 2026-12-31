@@ -205,7 +205,10 @@
   }
   function attemptPicker(a, att, e) {
     var sel = el("select", { class: "k-input k-xq-sel k-xv-pick", "aria-label": "Attempt", "data-ui": "exams.review-pick", onchange: function () { KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + sel.value }); } },
-      att.slice().reverse().map(function (x) { return el("option", { value: x.uid, selected: x === e ? "" : null, text: (x.paper || "Attempt") + " · " + U().pretty(x.date, { dow: false }) + (x.marks != null ? " · " + x.marks + "/" + x.max : "") }); }));
+      att.slice().reverse().map(function (x) {
+        var L = x.marks != null ? scoreOf(a, x) : null;
+        return el("option", { value: x.uid, selected: x === e ? "" : null, text: (x.paper || "Attempt") + " · " + U().pretty(x.date, { dow: false }) + (L ? " · " + L.got + "/" + L.max + (L.partial ? " so far" : "") : "") });
+      }));
     return sel;
   }
   /* WHERE THE MARKS WENT, once, for Review and for Where you lose marks
@@ -606,7 +609,8 @@
     if (one.length) return one;
     return /^\d+$/.test(k) ? rows.filter(function (q) { return new RegExp("^0*" + (+k) + "(?!\\d)").test(rowName(q.q)); }) : [];
   }
-  function putMarks(e, f, changes, done) {
+  function putMarks(was, f, changes, done) {
+    var e = KOS.tracker.get(was.id) || was;   /* as it is now, not as the page drew it */
     var by = {}, diff = 0;
     changes.forEach(function (c) { by[c.q] = c.got; });
     var qs = (e.questions || []).map(function (q) {
@@ -616,6 +620,8 @@
     });
     var patch = { questions: qs };
     if (e.marks != null) patch.marks = Math.max(0, e.marks + diff);
+    /* the note a part-marked paper was logged with goes once every part is marked */
+    if (e.notes && qs.every(function (q) { return q.got != null; })) patch.notes = String(e.notes).replace(/(?: · )?(?:Partially marked|Not yet marked) \([^)]*\)/, "");
     KOS.tracker.update(e.id, patch);
     if (!f.rec || !KOS.attempts) { done(); return; }
     var m = Object.assign({}, f.rec.marks);

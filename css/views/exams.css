@@ -748,7 +748,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-ppage-f { margin-block-start: auto; padding-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--ex-paper-rule); }
 /* a figure on the paper paints in paper ink, black on white with darker
    hues, in every theme (invariants 89c, 127): its tokens re-pointed here */
-.k-ex-ppage :is(.k-ex-pfig, .k-ex-pq-ctx, .k-ex-pnote, .k-prose) { --s1: var(--ex-paper); --s2: var(--ex-paper-head); --line: var(--ex-paper-edge); --text: var(--ex-paper-ink); --text-2: var(--ex-paper-ink); --muted: var(--ex-paper-soft); --accent: var(--ex-paper-accent); --crimson: var(--ex-paper-accent); --amber: var(--ex-paper-amber); --green: var(--ex-paper-green); --red: var(--ex-paper-red); --cs: var(--ex-paper-cs); --maths: var(--ex-paper-maths); --it: var(--ex-paper-it); --bg: var(--ex-paper); --s3: var(--ex-paper-head); }
+:is(.k-ex-ppage :is(.k-ex-pfig, .k-ex-pq-ctx, .k-ex-pnote, .k-prose), .k-ex-print > :is(h1, .k-xr-chapter)) { --s1: var(--ex-paper); --s2: var(--ex-paper-head); --line: var(--ex-paper-edge); --text: var(--ex-paper-ink); --text-2: var(--ex-paper-ink); --muted: var(--ex-paper-soft); --accent: var(--ex-paper-accent); --crimson: var(--ex-paper-accent); --amber: var(--ex-paper-amber); --green: var(--ex-paper-green); --red: var(--ex-paper-red); --cs: var(--ex-paper-cs); --maths: var(--ex-paper-maths); --it: var(--ex-paper-it); --bg: var(--ex-paper); --s3: var(--ex-paper-head); }
 .k-ex-ms-figrow td { padding: var(--sp-8); }
 .k-ex-cover-top { display: flex; justify-content: space-between; gap: var(--sp-12); font: var(--fs-11) Arial, Helvetica, sans-serif; letter-spacing: 0.04em; }
 .k-ex-cover-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10); font: var(--fs-11) Arial, Helvetica, sans-serif; }
@@ -896,6 +896,12 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
    scaled by 210 mm / 595 px; a hair under, so no sheet spills a blank page).
    The @page rule is set per print (examguide.printNow). */
 :root[data-printing="exams"], :root[data-printing="exams"] body { background: var(--ex-paper) !important; color-scheme: light; }
+/* a chapter of Revise: black on white in every theme, to the page's own
+   margins; its tables come without their column of buttons (examrevise) */
+:root[data-printing="exams"] .k-ex-print > :is(h1, .k-xr-chapter) { margin: 0; padding: 0; color: var(--ex-paper-ink); print-color-adjust: exact; }
+:root[data-printing="exams"] .k-ex-print > .k-xr-chapter { margin-block-start: var(--sp-16); --alarm: var(--ex-paper-red); --teal: var(--ex-paper-cs); }
+:root[data-printing="exams"] .k-ex-print .k-xr-lose { grid-template-columns: var(--xs-step-n) minmax(0, 1fr) max-content; }
+:root[data-printing="exams"] .k-ex-print .k-xr-loserow { break-inside: avoid; }
 :root[data-printing="exams"] .k-ex-print .k-prose { max-inline-size: none; color: var(--ex-paper-ink); font: inherit; }
 :root[data-printing="exams"] .k-ex-ppage.k-ex-sheet { zoom: 1.333; inline-size: var(--ex-paper-w); block-size: var(--ex-paper-h); margin: 0; padding: var(--sp-48) var(--sp-48) var(--sp-28); box-shadow: none; break-after: page; break-inside: avoid; }
 :root[data-printing="exams"] .k-ex-ppage.k-ex-sheet:last-child { break-after: auto; }
@@ -1484,7 +1490,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-toclink { padding: var(--sp-6) var(--sp-12); border: 0; border-inline-start: var(--ring-1-5) solid var(--line); background: none; color: var(--muted); font: inherit; font-size: var(--fs-13); text-align: start; cursor: pointer; }
 .k-xr-toclink[aria-current="true"] { border-inline-start-color: var(--crimson); color: var(--text); font-weight: var(--weight-semibold); }
 .k-xr-toc > .k-btn { align-self: flex-start; margin-block-start: var(--sp-12); }
-.k-xr-lose { display: grid; grid-template-columns: var(--xs-step-n) minmax(0, 1.5fr) minmax(0, 1fr) max-content max-content; column-gap: var(--sp-12); font-size: var(--fs-13); }
+.k-xr-lose { display: grid; grid-template-columns: var(--xs-step-n) minmax(0, 1.5fr) minmax(0, 1fr) minmax(var(--xs-lose-cost), max-content) minmax(var(--xs-lose-act), max-content); column-gap: var(--sp-12); font-size: var(--fs-13); }
 .k-xr-losefound { display: flex; flex-direction: column; gap: var(--sp-12); }
 .k-xr-losefound[hidden] { display: none; }
 .k-xr-losehost { display: flex; flex-direction: column; gap: var(--sp-12); }
@@ -1505,7 +1511,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 /* columns that pack: a short topic does not leave a hole beside a long one */
 .k-xr-cheat { columns: 3; column-gap: var(--sp-28); }
 .k-xr-cheatblk { margin-block-end: var(--sp-20); }
-.k-xr-cheath { break-after: avoid; }
+.k-xr-cheath { break-after: avoid; break-inside: avoid; }
 .k-xr-cheatul > li { break-inside: avoid; margin-block-end: var(--sp-8); }
 .k-xr-cheatul .katex { font-size: 1em; }
 .k-xr-cheatul .katex > [aria-hidden] > span { margin-block: var(--sp-2); }
@@ -1540,7 +1546,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-list:not([data-open]) .k-xr-row:not([aria-current="page"]), .k-xr-list:not([data-open]) .k-xr-group,
 .k-xr-list:not([data-open]) .k-xr-more, .k-xr-list:not([data-open]) .k-xr-listfoot { display: none; }
 /* the parts go under the name, and the action keeps its place on the row */
-.k-xr-lose { grid-template-columns: var(--xs-step-n) minmax(0, 1fr) max-content max-content; }
+.k-xr-lose { grid-template-columns: var(--xs-step-n) minmax(0, 1fr) minmax(var(--xs-lose-cost), max-content) minmax(var(--xs-lose-act), max-content); }
 .k-xr-loserow { row-gap: var(--sp-4); }
 .k-xr-loserow > :nth-child(1) { grid-row: 1 / span 2; }
 .k-xr-loserow > :nth-child(3) { grid-area: 2 / 2; }

@@ -1321,6 +1321,8 @@ color-scheme: dark;
 --xs-week-min: 200px;         /* a week of the plan, at least */
 --xs-paper-g: 40px;           /* a paper row's glyph tile (47a) */
 --xs-paper-col: 64px;         /* a paper row's marks and time columns */
+--xs-lose-cost: 72px;         /* Where you lose marks: a cost, so its two tables line up */
+--xs-lose-act: 120px;         /* and the action on a row */
 --xs-paper-last: 128px;
 --xs-sheet-w: 420px;          /* the portrait iPad's sections sheet */
 --xs-sheet-row: 56px;

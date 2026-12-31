@@ -762,7 +762,7 @@
     if (!G) { window.print(); return; }
     var root = G.printRoot(false);
     var copy = art.cloneNode(true);
-    copy.querySelectorAll("button, .k-xr-prevnext, .k-xr-chips").forEach(function (n) { n.remove(); });
+    copy.querySelectorAll("button, .k-xr-prevnext, .k-xr-chips, .k-xr-loserow > :nth-child(5)").forEach(function (n) { n.remove(); });
     root.appendChild(el("h1", { text: a.title }));
     root.appendChild(copy);
     G.printNow(root);

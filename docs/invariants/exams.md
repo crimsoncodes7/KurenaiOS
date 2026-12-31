@@ -117,7 +117,9 @@ Read this file before editing or testing anything in its domain.
     slot `examPaperSess` it replaced is still read, and moved by the next write).
     It starts only on Start; starting a paper while another is being sat asks
     first (continue it, finish and mark it, or discard it), so a sitting is
-    never overwritten. One waiting to be marked stays until it is logged. Time
+    never overwritten. Discard, once confirmed, takes that sitting whole: its
+    place, its recording and the handwriting tied to it. One waiting to be
+    marked stays until it is logged. Time
     that runs out while the app is closed ends at the paper's own time.
     `KOS.examPaperView.sittings(aid)` is the read other pages use. A draw writes
     nothing (smoke183). Extra time is
@@ -285,15 +287,18 @@ Read this file before editing or testing anything in its domain.
     answered, opened but blank, and flagged, and Finish lists what is left.
     MARKS LOST ARE ONE SUM (`KOS.examReview.losses`, read by Review, "Where
     you lose marks" and Questions; smoke185). A part is matched by its question
-    AND its label; every column and the table add up to the marks lost, with a
+    AND its label (`KOS.examPaper.partName`: AQA's "01.1" as it stands; rows
+    logged as "101.1" are still found); every column and the table add up to the marks lost, with a
     row for what no question explains; a part-marked attempt is scored out of
     the marks marked and shows no grade. What feedback found is listed apart
     and never added in. IMPORTED FEEDBACK IS A PAGE TO READ (Review, sub
     `f:<id>`): the verdict, then each question with your answer, the finding
-    and its evidence, and the suggested mark. Accept alone changes a mark: the
+    and its evidence, and the suggested mark, the question drawn whole with its
+    tables, listings and figures (`KOS.examPaperView.questionEls`). Accept alone changes a mark: the
     attempt's own update, which pays nothing. THE CHEAT SHEET covers every
     topic, or names the one with nothing yet; a line is whole sentences, list
     items or formulas, never cut inside one, and numbered steps stand together.
+    A chapter prints black on white in every theme, without its buttons.
     Zero Governor traffic (invariant 129).
 
 130c. QUESTION-TYPE MASTERY IS READ FROM LOGGED MARKS, NEVER STORED
