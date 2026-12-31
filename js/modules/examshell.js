@@ -618,14 +618,17 @@
     var res = r ? att.filter(function (e) { return r.attempt && e.uid === r.attempt; })[0] || null : null;
     /* marks logged on or after the day, as practice: most likely this result */
     var near = r ? null : att.filter(function (e) { return e.assessmentId === a.id && e.role !== "result" && e.date >= a.date; }).slice(-1)[0] || null;
-    sectionHead(content, "How it went", "Sat " + U().pretty(a.date) + " · " + agoText(ago), [r && res ? btn("Edit the result", "quiet sm", function () { KOS.trackerEdit(res, function () { KOS.rerender(); }); }, { "data-ui": "exams.result-edit" }) : null]);
+    sectionHead(content, "How it went", "Sat " + U().pretty(a.date) + " · " + agoText(ago), []);
     var kids;
     if (r) {
       var g = !r.grade && r.marks != null && KOS.examReview && KOS.examReview.grade ? KOS.examReview.grade(a, r.marks, r.max) : null;
       kids = [el("div", { class: "k-xs-celllabel", text: "Result" }),
         el("div", { class: "k-xs-outfig" }, [el("b", { class: "k-mono", text: r.marks != null && r.max ? r.marks + "/" + r.max : r.grade || "In" }),
           r.marks != null && r.max ? U().muted(Math.round(100 * r.marks / r.max) + "%") : null].filter(Boolean)),
-        r.grade ? el("div", {}, [U().muted("Grade "), el("b", { text: r.grade })]) : g && g.grade ? el("div", {}, [U().muted("Estimated grade "), el("b", { text: g.grade }), g.from ? U().muted(" from " + g.from) : null].filter(Boolean)) : null];
+        r.grade ? el("div", {}, [U().muted("Grade "), el("b", { text: r.grade })]) : g && g.grade ? el("div", {}, [U().muted("Estimated grade "), el("b", { text: g.grade }), g.from ? U().muted(" from " + g.from) : null].filter(Boolean)) : null,
+        r.marks != null && r.max ? bar(Math.min(1, r.marks / r.max)) : null,
+        res ? el("div", { class: "k-ex-actions" }, [btn("Edit the result", "sm", function () { KOS.trackerEdit(res, function () { KOS.rerender(); }); }, { "data-ui": "exams.result-edit" }),
+          btn("Marks by question", "quiet sm", function () { KOS.show("exams", { attempt: res.uid, page: "marks" }); })]) : null];
     } else if (near) {
       kids = [el("div", { class: "k-xs-celllabel", text: "Is this the result?" }),
         el("div", { class: "k-xs-outfig" }, [el("b", { class: "k-mono", text: near.marks + "/" + near.max }), U().muted(Math.round(100 * near.marks / near.max) + "%")]),

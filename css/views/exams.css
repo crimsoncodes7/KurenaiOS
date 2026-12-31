@@ -1359,6 +1359,12 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-redo-marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); }
 .k-redo-got { inline-size: calc(var(--sp-40) * 2); }
 
+.k-redo-part { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-10); align-items: baseline; margin-block-start: var(--sp-10); }
+.k-redo-part > .k-prose > :first-child { margin-block-start: 0; }
+.k-redo-part > .k-prose > :last-child { margin-block-end: 0; }
+.k-redo-scheme > b { display: block; margin-block-end: var(--sp-8); }
+.k-redo-head { flex: none; flex-wrap: wrap; row-gap: var(--sp-4); }
+
 /* How it went: the page of an exam that has been sat */
 .k-xs-out { justify-content: center; }
 .k-xs-outfig { display: flex; align-items: baseline; gap: var(--sp-10); }
@@ -1424,8 +1430,6 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-secbtn { display: inline-flex; align-items: center; gap: var(--sp-10); justify-self: start; min-block-size: var(--hit-coarse); }
 .k-xs-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--sp-16); }
 .k-xs-cell:nth-child(3) { border-inline-start: 0; }
-.k-xs-minis { --n: 1; }
-.k-xs-minis > :nth-child(2) { display: none; }
 .k-xs-plchead { display: none; }
 .k-xs-plcrow, .k-xs-plc:not([data-multi]) .k-xs-plcrow { grid-template-columns: var(--xs-plc-ref) minmax(0, 1fr) var(--xs-plc-rag) var(--xs-plc-pct); }
 .k-xs-plcrow > :nth-child(3), .k-xs-plcrow > :nth-child(5), .k-xs-plcrow > :nth-child(7) { display: none; }
@@ -1476,6 +1480,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-waitmain { flex-basis: calc(100% - var(--sp-40)); }
 .k-xs-lostrow { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-8); }
 .k-xs-lostrow > .k-btn { display: none; }
+.k-ex-resline { flex-wrap: wrap; gap: 0 var(--sp-12); padding-block-end: var(--sp-8); }
+.k-ex-resline > .k-ex-resmain { flex-basis: 55%; padding-block-end: 0; }
 .k-xs-step { grid-template-columns: var(--xs-step-n) minmax(0, 1fr) auto; }
 .k-xs-plcrow, .k-xs-plc:not([data-multi]) .k-xs-plcrow { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-8); }
 .k-xs-plc { padding-inline: var(--sp-4); }

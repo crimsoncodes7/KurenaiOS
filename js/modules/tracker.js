@@ -717,7 +717,7 @@
         if (src.stem.ctx) shown.appendChild(rich("k-prose", src.stem.ctx));
         figs(src.stem.fig, shown);
         src.parts.forEach(function (p) {
-          shown.appendChild(rich("k-prose", (p.label ? "**" + p.label + "** " : "") + p.q));
+          shown.appendChild(p.label ? el("div", { class: "k-redo-part" }, [el("b", { text: p.label }), rich("k-prose", p.q)]) : rich("k-prose", p.q));
           if (p.code) shown.appendChild(el("pre", { class: "k-ex-pre k-mono", text: Array.isArray(p.code) ? p.code.join("\n") : typeof p.code === "object" ? String(p.code.src || "") : String(p.code) }));
           tableIn(p.table, shown); tableIn(p.fill, shown);
           figs(p.fig, shown);
@@ -747,6 +747,10 @@
         if (o.ms) acts.appendChild(b("Open the mark scheme", "sm", function () { KOS.examPractice.openScheme(ref[1], ref[2], o.ms); }, { "data-ui": "exams.redo-ms" }));
         if (!o.qp && !o.ms) acts.appendChild(el("span", { class: "k-trk-hint", text: "Add this paper's PDF under Papers to open it from here." }));
       });
+      /* a paper the app wrote, whose question has changed since: the paper
+         itself, for this exam, is still one press away */
+      var own = !scheme && src && src.e.source && /^(custom-mock|predicted)$/.test(src.e.source.kind) ? /^([^:]+):(\d+)$/.exec(src.e.source.ref || "") : null;
+      if (own && KOS.exams.get(own[1])) acts.appendChild(b("Open the paper", "sm", function () { finish(); KOS.show("exams", { id: own[1], tab: "paper", sub: own[2] }); }, { "data-ui": "exams.redo-paper" }));
       body.appendChild(acts);
       if (scheme) body.appendChild(scheme);
       var got = el("input", { type: "number", class: "k-input k-redo-got", min: "0", max: max == null ? null : String(max), step: "1", inputmode: "numeric", "aria-label": "Marks this time" + (max ? ", out of " + max : ""), "data-ui": "exams.redo-got" });
@@ -756,7 +760,7 @@
         q.got != null ? el("span", { class: "k-trk-hint", text: "Last time " + q.got + (max ? " out of " + max : "") }) : null].filter(Boolean)));
       if (q.note) body.appendChild(el("p", { class: "k-trk-hint", text: "Your note: " + q.note }));
       body.appendChild(err);
-      box.appendChild(el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: "Redo question " + q.q }),
+      box.appendChild(el("div", { class: "k-dialog-head k-redo-head", "data-ui": "ui.dialog-head" }, [el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: "Redo question " + q.q }),
         el("span", { class: "k-trk-hint", text: [name, max ? max + (max === 1 ? " mark" : " marks") : null, cards.length > 1 ? (i + 1) + " of " + cards.length : null].filter(Boolean).join(" · ") })]));
       box.appendChild(body);
       box.appendChild(el("div", { class: "k-dialog-foot" }, [el("span", { class: "k-spacer" }), b("Later", "", finish),
