@@ -107,7 +107,7 @@ step("the Phase E module loads before main binds the canonical rail", () => {
   const shellAt = html.indexOf('src="js/modules/mobile-shell.js"');
   const mainAt = html.indexOf('src="js/main.js"');
   assert(shellAt !== -1 && shellAt < mainAt, "mobile-shell.js is missing or loads after main.js");
-  assert($$("#rail > [data-ui~='shell.rail-item']").length === 7, "a canonical desktop rail destination was removed");
+  assert($$("#rail > [data-ui~='shell.rail-item']").length === 9, "a canonical desktop rail destination was removed");
 });
 
 step("phone navigation is four primary destinations plus More, with no cloned routes", () => {
@@ -118,7 +118,7 @@ step("phone navigation is four primary destinations plus More, with no cloned ro
      the old "Focus" abbreviation named one page, not the section */
   assert($("[data-section=productivity] [data-ui~='shell.rail-label']").textContent === "Productivity",
     "the phone bar abbreviates Productivity");
-  ["governor", "assistant", "system"].forEach(section => {
+  ["life", "governor", "assistant", "system", "settings"].forEach(section => {
     assert(new RegExp('data-section="' + section + '"').test(html), section + " was hidden by deletion");
   });
   /* M2, invariant 72 without the legacy classes: the enhanced phone shell
@@ -129,7 +129,7 @@ step("phone navigation is four primary destinations plus More, with no cloned ro
   assert(/\[data-shell="ready"\]/.test(css), "nothing in the stylesheet waits for the enhanced shell");
   const hides = (css.match(/[^{}]*\{[^{}]*display:\s*none[^{}]*\}/g) || [])
     .map(r => r.split("{")[0]).filter(sel => /#searchbox|#rail\b[^,]*data-section/.test(sel));
-  assert(hides.length, "the three low-frequency destinations are not presentation-only hidden at the phone tier");
+  assert(hides.length, "the five low-frequency destinations are not presentation-only hidden at the phone tier");
   assert(hides.every(sel => sel.split(",").every(part => !/#searchbox|data-section/.test(part) || /\[data-shell="ready"\]/.test(part))),
     "a failed mobile-shell load can hide canonical search/nav without mounting replacements: " + hides.join(" | "));
 });
