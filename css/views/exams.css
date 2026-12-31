@@ -1435,8 +1435,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-notes { min-inline-size: 0; }
 /* a long formula goes on to a second line at an = or a +, as in a book; one
    that cannot be broken scrolls, with a shadow on the side that has more */
-.k-xr-chapter .katex-display .katex-html { white-space: normal; }
-.k-xr-chapter .katex-display .base { margin-block: var(--sp-2); }
+.k-xr-chapter .katex-display .katex > [aria-hidden] { white-space: normal; }
+.k-xr-chapter .katex-display .katex > [aria-hidden] > span { margin-block: var(--sp-2); }
 .k-xr-chapter .katex-display { background: linear-gradient(to right, var(--s1) 40%, transparent) 0 0 / var(--sp-40) 100% no-repeat local, linear-gradient(to left, var(--s1) 40%, transparent) 100% 0 / var(--sp-40) 100% no-repeat local, linear-gradient(to right, color-mix(in oklch, var(--text) 30%, transparent), transparent) 0 0 / var(--sp-14) 100% no-repeat scroll, linear-gradient(to left, color-mix(in oklch, var(--text) 30%, transparent), transparent) 100% 0 / var(--sp-14) 100% no-repeat scroll; }
 .k-xr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ex-q-topic), 1fr)); gap: var(--sp-12); }
 .k-xr-tile { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-16); background: var(--s2); }
@@ -1497,17 +1497,16 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-empty { display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-20); border-radius: var(--r-16); background: var(--s2); }
 .k-xr-empty p { margin: 0; color: var(--text-2); }
 /* columns that pack: a short topic does not leave a hole beside a long one */
-.k-xr-cheat { columns: 2; column-gap: var(--sp-28); }
+.k-xr-cheat { columns: 3; column-gap: var(--sp-28); }
 .k-xr-cheatblk { margin-block-end: var(--sp-20); }
 .k-xr-cheath { break-after: avoid; }
 .k-xr-cheatul > li { break-inside: avoid; margin-block-end: var(--sp-8); }
 .k-xr-cheatul .katex { font-size: 1em; }
-.k-xr-cheatul .katex .base { margin-block: var(--sp-2); }
+.k-xr-cheatul .katex > [aria-hidden] > span { margin-block: var(--sp-2); }
 .k-xr-cheatul .katex-display { margin: var(--sp-4) 0; }
 /* it has no headings to list, so it takes that column's width too */
 .k-xr:has(.k-xr-cheat) { grid-template-columns: var(--xs-chap-w) minmax(0, 1fr); }
 .k-xr:has(.k-xr-cheat) > .k-xr-toc { display: none; }
-@media (min-width: 1241px) { .k-xr-cheat { columns: 3; } }
 .k-ex-print .k-xr-cheat { columns: 3; column-gap: var(--sp-16); }
 .k-xr-cheath { margin: 0 0 var(--sp-6); padding-block-end: var(--sp-4); border-block-end: var(--hairline) solid var(--line); color: var(--text-2); font-size: var(--fs-13); font-weight: var(--weight-semibold); }
 .k-xr-cheatul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-13); line-height: var(--lh-snug); }
@@ -1522,6 +1521,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-body[data-section="revise"] .k-xs-content > .k-xs-shead { display: none; }
 
 @media (max-width: 1240px) {
+.k-xr-cheat { columns: 2; }
 .k-xr { grid-template-columns: var(--xs-chap-w) minmax(0, 1fr); }
 .k-xr-toc { display: none; }
 .k-xr-chips { display: flex; }
@@ -1533,7 +1533,6 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-fold { display: inline; }
 .k-xr-list:not([data-open]) .k-xr-row:not([aria-current="page"]), .k-xr-list:not([data-open]) .k-xr-group,
 .k-xr-list:not([data-open]) .k-xr-more, .k-xr-list:not([data-open]) .k-xr-listfoot { display: none; }
-.k-xr-cheat { columns: 2; }
 /* the parts go under the name, and the action keeps its place on the row */
 .k-xr-loserow { grid-template-columns: var(--xs-step-n) minmax(0, 1fr) max-content max-content; gap: var(--sp-4) var(--sp-12); }
 .k-xr-loserow > :nth-child(1) { grid-row: 1 / span 2; }
@@ -1788,8 +1787,8 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-ex-mbtns { flex: 1 0 100%; justify-content: flex-end; }
 .k-ex-endrow { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 /* three choices: one under the other, the safe one first */
-.k-dialog[data-ui~="exams.open-dialog"] .k-dialog-foot { flex-direction: column-reverse; align-items: stretch; }
-.k-dialog[data-ui~="exams.open-dialog"] .k-dialog-foot > .k-btn { flex: 0 0 auto; margin-inline: 0; }
+.k-ex-choice .k-dialog-foot { flex-direction: column-reverse; align-items: stretch; }
+.k-ex-choice .k-dialog-foot > .k-btn { flex: 0 0 auto; margin-inline: 0; }
 }
 
 }

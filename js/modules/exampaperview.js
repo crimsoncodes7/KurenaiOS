@@ -491,6 +491,7 @@
         open.open();
       }, { "data-ui": "exams.open-finish" }),
       u.btn("Continue it", "primary", function () { ov.close(); open.open(); }, { "data-ui": "exams.open-continue" })], "exams.open-dialog");
+    ov.querySelector(".k-dialog").classList.add("k-ex-choice");
     var go = ov.querySelector("[data-ui~='exams.open-continue']");
     if (go) go.focus();
   }
