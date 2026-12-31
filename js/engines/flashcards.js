@@ -37,7 +37,7 @@
     if (d === 0) return "due today";
     return "due in " + d + "d";
   }
-  function ivlText(days) { return days <= 0 ? "<1m" : days < 30 ? days + "d" : days < 365 ? Math.round(days / 30) + "mo" : (days / 365).toFixed(1) + "y"; }
+  function ivlText(days) { return days == null ? "" : days <= 0 ? "<1m" : days < 30 ? days + "d" : days < 365 ? Math.round(days / 30) + "mo" : (days / 365).toFixed(1) + "y"; }
   function kbd(t) { return el("kbd", { class: "k-kbd", text: t }); }
 
   /* FR-1.5 — the per-card history panel */
@@ -71,7 +71,7 @@
   function historyLine(card, srs) {
     srs = srs || KOS.srs;
     var m = srs.peek(card.key);
-    if (!m || !m.views) return "new card — enters the schedule on its first rating";
+    if (!m || !m.views) return m && m.due ? "new card — " + (dueLabel(m) === "due in 1d" ? "due tomorrow" : dueLabel(m)) : "new card — enters the schedule on its first rating";
     var mem = srs.memory(card.key);
     return ["seen " + m.views + "×", m.last ? "last " + dayName(m.last) : null,
       m.lapses ? m.lapses + (m.lapses === 1 ? " lapse" : " lapses") : null,
@@ -130,6 +130,8 @@
       resumed = reviews > 0;
     })();
     var srs = opts.srs || KOS.srs;
+    var missed = {};        /* the cards rated Again in this run (213) */
+    if (RUN && resumed) (R.get(RUN).missed || []).forEach(function (k) { missed[k] = true; });
     function sync(done) {
       if (ratedN && !opts.noSessionLog) {
         if (!runSid) runSid = R.newId();
@@ -147,7 +149,7 @@
       if (done) R.drop(RUN);
       else R.put(RUN, { kind: "fc", sid: runSid, queue: queue.map(function (i) { return cards[i].key; }), graduated: graduated,
         gradN: gradN, redoG: redoG, rated: ratedN, reviews: reviews, secs: secs, counts: Object.assign({}, counts),
-        bySid: opts.split ? JSON.parse(JSON.stringify(bySid)) : undefined });
+        missed: Object.keys(missed).length ? Object.keys(missed) : undefined, bySid: opts.split ? JSON.parse(JSON.stringify(bySid)) : undefined });
     }
     function startFresh() {
       if (RUN) R.drop(RUN);
@@ -205,8 +207,15 @@
     function group(title, kids) {
       return el("section", { class: "k-fc-pgroup" }, [el("h3", { class: "k-kicker", text: title })].concat(kids));
     }
+    var shuffleBtn = el("button", { type: "button", class: "k-fc-foot-btn", "data-ui": "fc.shuffle", text: "⇄ Shuffle", onclick: function () {
+      if (finished) return;
+      shuffleArr(queue); flipped = false; if (reviews) sync(false); show();
+    } });
+    var undoBtn = el("button", { type: "button", class: "k-btn k-btn--sm k-fc-undo", "data-ui": "fc.undo", "aria-keyshortcuts": "Z", title: "Undo the last rating (Z)", hidden: "", onclick: undo });
+    var missBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "fc.practise-missed", hidden: "", onclick: practise });
+    var after = el("div", { class: "k-fc-after", "data-ui": "fc.after" }, [undoBtn, missBtn]);
     var foot = el("div", { class: "k-fc-foot", "data-ui": "lab.controls fc.foot" }, [
-      el("button", { type: "button", class: "k-fc-foot-btn", text: "⇄ Shuffle", onclick: function () { shuffleArr(queue); flipped = false; if (reviews) sync(false); show(); } }),
+      shuffleBtn,
       opts.noRestart ? null : el("button", { type: "button", class: "k-fc-foot-btn", text: "↺ Restart", onclick: restart }),
       el("button", { type: "button", class: "k-fc-foot-btn", "aria-expanded": "false", text: "ⓘ Card stats", onclick: function (e) {
         e.stopPropagation();
@@ -264,7 +273,7 @@
     }
     function answered() { return mode === "think" || (mode === "write" ? !!(pad && pad.hasInk()) : !!(typed && typed.value.trim())); }
 
-    [resumedLine, meter, heldLine, modeRow, deckEdge, answerBox, rateRow, panel].forEach(function (n) { holder.appendChild(n); });
+    [resumedLine, meter, heldLine, modeRow, deckEdge, answerBox, rateRow, after, panel].forEach(function (n) { holder.appendChild(n); });
     /* a redraw of the page says nothing: only coming back to it does */
     if (resumed && !(KOS.ui && KOS.ui.redrawing)) {
       resumedLine.firstChild.textContent = "Picked up where you left off · " + graduated + " of " + total + " done · ";
@@ -294,7 +303,7 @@
 
     function badgeHtml(c) {
       var b = "";
-      if (opts.showTopic) b += '<span class="k-chip" data-ui="fc.topic">' + KOS.hub.esc(c.sid + " · " + c.ref) + "</span>";
+      if (opts.showTopic) b += '<span class="k-chip" data-ui="fc.topic">' + KOS.hub.esc(c.sid === KOS.srs.PERSONAL_SID ? "Personal deck" : ((KOS.subjects.meta(c.sid) || {}).short || c.sid) + " · " + c.ref) + "</span>";
       if (c.tag) b += '<span class="k-chip" data-ui="fc.tag">' + KOS.hub.esc(c.tag) + "</span>";
       if (c.concept) b += '<span class="k-chip" data-ui="fc.concept">' + KOS.hub.esc(c.concept) + "</span>";
       if (c.custom) b += '<span class="k-chip" data-ui="fc.custom" data-tone="bloom">' + (c.ai ? "AI · Custom" : "Custom") + "</span>";
@@ -306,6 +315,8 @@
 
     function show() {
       var c = cur();
+      if (!c) return;
+      shuffleBtn.disabled = queue.length < 2;
       var rec = srs.peek(c.key);
       if (!mine[c.key] && rec && rec.last && rec.last === KOS.srs.todayISO() && rec.last !== seen0[c.key]) { skipElsewhere(c); return; }
       flipped = false;
@@ -393,12 +404,19 @@
     }
     function rate(r) {
       if (!flipped || finished || skipping) return;
-      var c = cur();
+      var c = cur(), before = null;
+      if (!opts.srs && c.key.indexOf("creatives:") !== 0) before = {
+        c: c, mine: mine[c.key], queue: queue.slice(), graduated: graduated, gradN: gradN, redoG: redoG, ratedN: ratedN, reviews: reviews, secs: secs,
+        lastAt: lastAt, counts: Object.assign({}, counts), bySid: JSON.parse(JSON.stringify(bySid)), missed: Object.assign({}, missed),
+        runSid: runSid, legacy: legacy ? Object.assign({}, legacy) : null, name: RATE_META[r].label
+      };
       mine[c.key] = true;
+      if (r === 0) missed[c.key] = true;
       /* long-term schedule updates on EVERY rating — the FSRS opinion.
          The in-session requeue below is a separate mechanism. */
       var wasLeech = !!(srs.peek(c.key) || {}).leech;
-      var rated = srs.rate(c.key, r);
+      var rated = before ? KOS.srs.holding(function () { return srs.rate(c.key, r); }, dropUndo) : srs.rate(c.key, r);
+      last = before; paintUndo();
       if (pad) pad.logged({ grade: r, card: c.key });
       if (rated && rated.leech && !wasLeech) {
         /* phase 2: lapsed too often to keep drilling — it finishes this
@@ -429,8 +447,74 @@
       if (queue.length) { sync(false); show(); }
       else finish();
     }
+    /* 182: the last rating, taken back until the next card is rated. The
+       card's record and its log row go back through KOS.srs.undoRate; the
+       run's own figures from `before`; and the ledger entry is upserted
+       with the earlier figures. What it paid stays its receipt, so rating
+       the card again pays nothing twice (invariant 167). A run whose only
+       rating is undone reviewed nothing: its entry is reversed by one
+       correction (invariant 1) and the next rating begins a new one. */
+    var last = null;
+    function paintUndo() {
+      undoBtn.hidden = !last;
+      if (last) undoBtn.textContent = "↶ Undo " + last.name;
+    }
+    function dropUndo() { last = null; paintUndo(); }
+    function undo() {
+      var b = last;
+      if (!b) return;
+      last = null; paintUndo();
+      if (!KOS.srs.undoRate(b.c.key)) { KOS.ui.toast("That rating has changed since, so it stays.", true); return; }
+      var sidNow = runSid;
+      queue = b.queue; graduated = b.graduated; gradN = b.gradN; redoG = b.redoG; ratedN = b.ratedN; reviews = b.reviews; secs = b.secs;
+      lastAt = Date.now(); counts = b.counts; bySid = b.bySid; missed = b.missed;
+      if (b.mine) mine[b.c.key] = true; else delete mine[b.c.key];
+      if (legacy && b.legacy) Object.assign(legacy, b.legacy);
+      total = Math.max(total, graduated + queue.length);
+      if (finished) {
+        finished = false; heldLine.setAttribute("data-run-line", "");
+        missBtn.hidden = true;
+        var fin = sidNow && KOS.sessions.bySid(sidNow);
+        if (fin && fin.metrics) delete fin.metrics.cleared;      /* the queue is not clear any more */
+      }
+      if (!ratedN && sidNow && !opts.noSessionLog) {
+        var e = KOS.sessions.upsert(sidNow, { metrics: { cards: 0, again: 0, hard: 0, good: 0, easy: 0, pct: 0, redo: redoG || undefined, reviews: 0, secs: 0, done: false, bySubject: undefined } });
+        KOS.sessions.undo(e.id, "Card rating", e.ts);
+        runSid = null;
+      }
+      store.save();
+      sync(false);
+      if (RUN && !reviews) R.drop(RUN);
+      show();
+      /* the answer was already seen: straight back to the four ratings */
+      answerFor(null);
+      flipped = true; KOS.ui.state(stage, "flipped", true); faces();
+      KOS.ui.state(rateRow, "concealed", false);
+      if (KOS.a11y) KOS.a11y.announce(b.name + " undone. Rate the card again.");
+      if (opts.onUndo) opts.onUndo(b.c);
+      if (KOS.refreshHUD) KOS.refreshHUD();
+    }
+    /* 213: a finished due run offers the misses again as practice: the
+       same cards, no schedule, no log row and no pay */
+    function practise() {
+      var again = cards.filter(function (c) { return missed[c.key]; });
+      KOS.srs.settle();
+      if (!again.length) return;
+      /* a holder of its own: this session's keys go with the old one */
+      var fresh = holder.cloneNode(false);
+      holder.replaceWith(fresh);
+      session(fresh, again, { showTopic: opts.showTopic, noSessionLog: true, noTally: true, noRestart: true, requeueAgain: true,
+        doneHint: "practice only — no dates moved",
+        srs: { peek: KOS.srs.peek, memory: KOS.srs.memory, preview: function () { return null; }, rate: function () { return null; } } });
+      var first = fresh.querySelector("[data-ui~='fc.card']");
+      if (first) first.focus();
+    }
     function finish() {
       finished = true;
+      shuffleBtn.disabled = true;
+      var nMiss = opts.practiseMissed ? Object.keys(missed).length : 0;
+      missBtn.hidden = !nMiss;
+      missBtn.textContent = nMiss === 1 ? "Practise the one I missed" : "Practise the " + nMiss + " I missed";
       answerFor(null);
       KOS.ui.state(stage, "flipped", false);
       KOS.ui.state(rateRow, "concealed", true);
@@ -473,6 +557,7 @@
       if (opts.onRestart && opts.onRestart() === true) return;
       if (RUN) R.drop(RUN);
       heldLine.setAttribute("data-run-line", "");
+      KOS.srs.settle(); missed = {};
       seen0 = {}; mine = {};
       cards.forEach(function (c) { seen0[c.key] = (srs.peek(c.key) || {}).last || null; });
       runSid = null; gradN = 0; redoG = 0; ratedN = 0; reviews = 0; secs = 0; lastAt = Date.now();
@@ -500,12 +585,14 @@
         document.removeEventListener("keydown", onKey);
         return;
       }
-      if (finished || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || KOS.ui.topDialog()) return;
       /* never steal a key from someone writing a custom card, a note or a
          self-mark — the manage panel lives in this same holder */
       var t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""))) return;
       var k = e.key;
+      if ((k === "z" || k === "Z") && last) { e.preventDefault(); undo(); return; }
+      if (finished) return;
       if (k === " " || k === "Spacebar" || k === "Enter") { e.preventDefault(); flip(); return; }
       if (k === "ArrowLeft") { if (flipped) { e.preventDefault(); flip(); } return; }
       if (k === "ArrowRight") { e.preventDefault(); flipped ? rate(2) : flip(); return; }
@@ -515,6 +602,7 @@
         rate(Number(k) - 1);
       }
     }
+    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(KOS.srs.settle);
     show();
   }
 
@@ -539,6 +627,52 @@
         } })
       ])
     ]);
+  }
+
+  /* 178: a card written in a small dialog, not the whole deck editor. The
+     Error Log's "make a card" uses it too (206). o: {title, q, a, note, save,
+     another, onSave(q, a, more)}; an empty question or answer never saves. */
+  function cardDialog(o) {
+    var form = {}, first;
+    function field(k, label, ph) {
+      var id = "fc-dlg-" + k;
+      form[k] = el("textarea", { class: "k-input", id: id, "data-ui": "ui.note-area fc.dlg-" + k, rows: k === "q" ? "3" : "4", placeholder: ph });
+      form[k].value = o[k] || "";
+      return el("div", { class: "k-field" }, [el("label", { class: "k-field-label", for: id, text: label }), form[k]]);
+    }
+    var overlay = el("div", { class: "k-dialog-overlay" });
+    var said = el("p", { class: "k-field-hint", "data-ui": "fc.dlg-note", role: "status", text: o.note || "" });
+    function save(more) {
+      var q = form.q.value.trim(), a = form.a.value.trim();
+      if (!q || !a) {
+        said.textContent = q ? "Write the answer first. A card needs one to check against." : "Write the question first.";
+        said.setAttribute("data-tone", "danger");
+        (q ? form.a : form.q).focus();
+        return;
+      }
+      if (!more) overlay.remove();
+      o.onSave(q, a, more);
+      if (!more) return;
+      form.q.value = ""; form.a.value = "";
+      said.removeAttribute("data-tone");
+      said.textContent = "Saved. Write the next one.";
+      form.q.focus();
+    }
+    overlay.appendChild(el("div", { class: "k-dialog k-fc-dlg", "data-ui": "ui.dialog fc.dlg" }, [
+      el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [
+        el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: o.title || "New card" }),
+        el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", text: "✕", "aria-label": "Close", onclick: function () { overlay.remove(); } })
+      ]),
+      el("div", { class: "k-dialog-body k-fc-dlg-body" }, [field("q", "Question", "What you will be asked"), field("a", "Answer", "The wording that earns the mark"), said]),
+      el("div", { class: "k-dialog-foot" }, [
+        el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { overlay.remove(); } }),
+        o.another ? el("button", { type: "button", class: "k-btn", "data-ui": "fc.dlg-another", text: "Save and add another", onclick: function () { save(true); } }) : null,
+        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "fc.dlg-save", text: o.save || "Save", onclick: function () { save(false); } })
+      ].filter(Boolean))
+    ]));
+    first = form.q.value && !form.a.value ? form.a : form.q;
+    KOS.ui.openDialog(overlay, { label: o.title || "New card", initialFocus: first });
+    return overlay;
   }
 
   /* ---------------- the deck browser ----------------
@@ -648,7 +782,15 @@
       /* a topic page writes cards in the study editor; a deck with no page
          adds them in the deck browser's own form */
       opts.noCrud || opts.editing || !opts.onEdit ? null : el("button", { type: "button", class: "k-seg-item k-fc-new", "data-ui": "fc.new", text: "+ New card",
-        onclick: function () { opts.onEdit(); } })
+        "aria-haspopup": "dialog", onclick: function () {
+          cardDialog({ title: "New card", another: true, note: "It joins this deck as your own card.", onSave: function (q, a) {
+            KOS.srs.addCustom(sid, ref, q, a);
+            KOS.ui.toast("Card added. It joins the schedule when you first rate it.");
+            if (opts.onAdd) opts.onAdd();
+            /* a run in progress keeps its place: its queue is a record */
+            render();
+          } });
+        } })
     ].filter(Boolean));
     var body = el("div", { class: "k-fc-body" });
     holder.appendChild(bar);
@@ -677,7 +819,7 @@
         session(holder2, activeCards, { sid: sid, ref: ref, type: "flashcards",
           runKey: baseRun ? baseRun + (newOnly ? ":new" : "") : null,
           srs: opts.srs, noSessionLog: opts.noSessionLog, noTally: opts.noTally,
-          requeueAgain: opts.requeueAgain, onRate: opts.onRate, noRestart: opts.noRestart, doneHint: opts.doneHint,
+          requeueAgain: opts.requeueAgain, onRate: opts.onRate, onUndo: opts.onUndo, noRestart: opts.noRestart, doneHint: opts.doneHint,
           onRestart: function () {
             if (newOnly && freshCards(readCards()).length === 0) { newMemo.on = false; render(); return true; }
             return false;
@@ -699,6 +841,7 @@
     stats: stats,
     session: session,
     mount: mount,
+    cardDialog: cardDialog,
     metricsPanel: metricsPanel
   };
 })();

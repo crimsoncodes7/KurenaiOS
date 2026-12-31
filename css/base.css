@@ -151,6 +151,27 @@ transition: transform var(--dur) var(--ease);
 /* ---------- KaTeX: third-party output, inheriting our ink ---------- */
 .katex { font-size: 1.05em; color: inherit; }
 .katex-display { margin-block: var(--sp-16); overflow-x: auto; overflow-y: hidden; }
+/* 640, 641: a formula wider than its column scrolls, and a shaded edge on
+   the side that holds more says so (a gap between two formulas can fall at
+   the edge, so fading the glyphs alone would show nothing). A formula that
+   fits has no scroll timeline, so both edges stay at zero. */
+@property --kx-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --kx-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes katex-edge {
+0% { --kx-l: 0px; --kx-r: 28px; }
+4%, 96% { --kx-l: 28px; --kx-r: 28px; }
+100% { --kx-l: 28px; --kx-r: 0px; }
+}
+@supports (animation-timeline: scroll(self inline)) {
+.katex-display {
+--kx-c: color-mix(in oklch, var(--text) 34%, transparent);
+padding-block: var(--sp-4);
+border-radius: var(--r-6);
+background: linear-gradient(to left, var(--kx-c), transparent) right / var(--kx-r) 100% no-repeat, linear-gradient(to right, var(--kx-c), transparent) left / var(--kx-l) 100% no-repeat;
+animation: katex-edge linear both;
+animation-timeline: scroll(self inline);
+}
+}
 
 /* ---------- the phone tier ---------- */
 @media (max-width: 700px) {

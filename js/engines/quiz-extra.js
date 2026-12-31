@@ -6,7 +6,7 @@
   "use strict";
   var el = KOS.ui.el, store = KOS.store;
   var Q = KOS.quiz._;
-  var pill = Q.pill, qstats = Q.qstats, qrecord = Q.qrecord, shuffle = Q.shuffle;
+  var pill = Q.pill, shuffle = Q.shuffle;
 
   /* mark-scheme points (CM-14, CC-14, CC-17) */
   function isAnswerLine(m) { return /^\s*\*\*Answer:\*\*/.test(String(m || "")); }
@@ -80,8 +80,13 @@
       var total = parts.reduce(function (a, p) { return a + (Number(p.marks) || 0); }, 0);
       return { i: i, item: it, parts: parts, total: total };
     });
-    var st = qstats(sid, ref);
     var QS = KOS.questions;
+    /* 149: a logged exam question is an exam entry in the ledger. It used to
+       add an attempt to the topic's QUIZ record too, which read as a quiz at
+       0% (and as Red); KOS.hub's repair takes those back. */
+    function timesBefore() {
+      return KOS.sessions.all().filter(function (e) { return e.type === "exam" && e.subject === sid && e.ref === ref && !KOS.sessions.undone(e); }).length;
+    }
     function qkeyOf(n) { return QS ? QS.keyOf("exam", sid, ref, n.item, n.i) : null; }
 
     /* tariff filter: the short "state/define" items, the 3–5 mark
@@ -144,7 +149,7 @@
 
     function updateTally() {
       var keys = Object.keys(logged);
-      if (!keys.length) { tally.textContent = st.attempts ? "Self-marked " + st.attempts + " time" + (st.attempts === 1 ? "" : "s") + " before — be a harsh marker." : ""; return; }
+      if (!keys.length) { var before = timesBefore(); tally.textContent = before ? "Self-marked " + before + " time" + (before === 1 ? "" : "s") + " before — be a harsh marker." : ""; return; }
       var got = 0, max = 0;
       keys.forEach(function (k) { got += logged[k].got; max += logged[k].max; });
       tally.innerHTML = "";
@@ -367,6 +372,10 @@
         if (KOS.errorLog && KOS.errorLog.inlinePill) {
           var exNode = (KOS.spec && KOS.spec.node && sid && ref) ? KOS.spec.node(sid + ":" + ref) : null;
           var exPlain = String(part.q || title || "").split(/\n\s*```/)[0].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+          /* 269: the scheme is the right answer: the model answer, else its points */
+          var schemeText = (answers.length ? answers.map(function (m) { return String(m).replace(/^\s*\*\*Answer:\*\*\s*/, ""); })
+            : points.filter(function (_, i) { return weights[i]; })).join("; ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+          if (schemeText.length > 300) schemeText = schemeText.slice(0, 300).replace(/\s+\S*$/, "") + "…";
           self.appendChild(el("div", { class: "k-el-inline-row" }, [
             KOS.errorLog.inlinePill(function () {
               var got = curAward();
@@ -377,7 +386,7 @@
                 topicTitle: (exNode && exNode.title) || "",
                 source: "exam-q",
                 title: KOS.quiz._.ask(part.q) || exPlain || (title || "Exam question"),
-                context: "Self-marked " + got + " / " + total + " marks" + (label ? " · Part " + label : ""),
+                context: "Self-marked " + got + " / " + total + " marks" + (label ? " · Part " + label : "") + (schemeText ? " · Correct: " + schemeText : ""),
                 dedupeKey: "examq:" + (sid || "gen") + ":" + (ref || "") + ":" + (label || "") + ":" + exPlain.slice(0, 48),
                 deepLink: sid && ref ? { view: "ref", arg: { subject: sid, ref: ref } } : null
               };
@@ -524,24 +533,29 @@
       } });
       var logBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "quiz.log", hidden: "", text: "Log self-mark",
         disabled: logged[n.i] ? "" : null, onclick: function () {
+          /* 195: nothing ticked and no mark chosen: is it really 0? */
+          if (n.parts.some(function (p, pi) { return marks[pi] != null; })) { log(); return; }
+          KOS.ui.confirm({ title: "Log 0 of " + n.total + "?", body: "No mark is ticked. Tick what your answer earned, or log it as 0.", confirm: "Log 0 of " + n.total }, log);
+        } });
+      function log() {
+        if (logged[n.i]) return;
         var got = 0;
         n.parts.forEach(function (p, pi) { got += marks[pi] || 0; });
-        st = qrecord(sid, ref);   // ST-27: the record is made by a logged answer, never by a render
-        st.attempts++;
-        store.save();
+        /* the question's history and schedule (5.19 item 4): the marks and
+           each mark point ticked, part by part. Held (KOS.srs.holding), so
+           the toast's Undo can take the rating back whole. */
+        var qk = qkeyOf(n), items0 = (store.state.questions || {}).items || {}, had = qk && items0[qk] ? JSON.stringify(items0[qk]) : null, ans = null, late = false;
         /* FR-3.2 — self-marked exam questions are sessions too */
-        KOS.sessions.log({ type: "exam", subject: sid, ref: ref, metrics: { marks: got, max: n.total } });
+        var entry = KOS.sessions.log({ type: "exam", subject: sid, ref: ref, metrics: { marks: got, max: n.total } });
         /* the pads are kept with what they answered (30f) */
         pads.forEach(function (p) { p.logged({ marks: got, max: n.total }); });
         logged[n.i] = { got: got, max: n.total };
-        /* the question's history and schedule (5.19 item 4): the marks and
-           each mark point ticked, part by part */
-        var qk = qkeyOf(n);
         if (qk) {
-          QS.answer(qk, { kind: "exam", got: got, max: n.total, back: !!opts.back,
-            pts: n.parts.map(function (p) { return (ticksBy && ticksBy.get(p)) || []; }) });
-          var fresh = examHistory(qk, n);
-          hist.replaceWith(fresh); hist = fresh;
+          KOS.srs.holding(function () {
+            ans = QS.answer(qk, { kind: "exam", got: got, max: n.total, back: !!opts.back,
+              pts: n.parts.map(function (p) { return (ticksBy && ticksBy.get(p)) || []; }) });
+          }, function () { late = true; });
+          paintHist();
         }
         /* CARBON-4-1: kept and drawn as logged BEFORE the page hears of it,
            so a listener that redraws remounts the logged question */
@@ -550,8 +564,18 @@
         done.textContent = "Logged " + got + "/" + n.total;
         logBtn.disabled = true;
         if (typeof opts.onLog === "function") opts.onLog({ got: got, max: n.total, key: qk });
-        KOS.ui.toast("Logged " + got + "/" + n.total + " — be a harsh marker, future-you benefits.");
-      } });
+        KOS.ui.toast("Logged " + got + "/" + n.total, false, { label: "Undo", run: function () {
+          /* answered again or the app was hidden since: its rating is written */
+          if (KOS.sessions.undone(entry) || late || (ans && ans.rated && !KOS.srs.undoRate(qk))) { KOS.ui.toast("That mark is saved now, so it stays. Log the question again when it comes back.", true); return; }
+          if (qk) { var all = store.state.questions.items; if (had) all[qk] = JSON.parse(had); else delete all[qk]; }
+          KOS.sessions.undo(entry.id, "Exam question", entry.ts);
+          delete logged[n.i];
+          store.save(); keepNow(); updateTally();
+          done.textContent = ""; logBtn.disabled = false; paintHist();
+          if (typeof opts.onUndo === "function") opts.onUndo();
+        } });
+      }
+      function paintHist() { var fresh = examHistory(qkeyOf(n), n); hist.replaceWith(fresh); hist = fresh; }
       card.appendChild(el("div", { class: "k-qz-foot k-qz-exam-foot", "data-ui": "quiz.exam-foot" }, [sum, done, revealBtn, logBtn]));
       var hist = examHistory(qkeyOf(n), n);
       card.appendChild(hist);
@@ -559,6 +583,7 @@
       stage.appendChild(card);
       KOS.content.typeset(card);
     }
+    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(KOS.srs.settle);
     render();
     updateTally();
   }

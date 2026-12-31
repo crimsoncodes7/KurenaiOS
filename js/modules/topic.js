@@ -176,7 +176,12 @@
       ].filter(Boolean)),
       /* the ONE spine opener rides the phone row (a display:contents
          wrapper above the phone tier), so it is not repeated here */
-      el("div", { class: "k-topic-steps" }, [stepBtn(prevLeaf, "prev"), stepBtn(nextLeaf, "next")])
+      el("div", { class: "k-topic-steps" }, [
+        /* U1: line this topic up with another; it opens as Topic A */
+        !cx && content ? el("button", { type: "button", class: "k-btn k-btn--sm k-topic-compare", "data-ui": "study.compare topic.compare", "aria-haspopup": "dialog", "aria-label": "Compare this topic with another",
+          onclick: function () { KOS.lazy.need(["page-subject"]).then(function () { KOS.compareTopics(sid, ref); }, function () { KOS.ui.toast("Compare could not load. Try again.", true); }); } },
+          [el("span", { "aria-hidden": "true", text: "⇆" }), el("span", { text: "Compare" })]) : null,
+        stepBtn(prevLeaf, "prev"), stepBtn(nextLeaf, "next")].filter(Boolean))
     ]);
 
     /* the four checks; marking a topic Completed fills them in the store,
@@ -213,8 +218,26 @@
     ctl.appendChild(tsBar);
     var rag = KOS.rag.picker(sid, ref);
     if (rag && rag.node) rag.node.addEventListener("click", function (e) {
-      if (e.target && e.target.closest && e.target.closest("[data-ui~='rag.pick']")) paintStatusChip();
+      if (e.target && e.target.closest && e.target.closest("[data-ui~='rag.pick']")) { paintStatusChip(); paintEvidence(); }
     });
+    /* 150: what the data says, and what it is read from. One or two rated
+       cards alone are too few to name a colour. */
+    function paintEvidence() {
+      var a = KOS.rag.auto(sid, ref), v = a && a.evidence, line = rag.auto;
+      if (!a) return;
+      function some(n, one, many) { return n ? n + " " + (n === 1 ? one : many) : null; }
+      line.setAttribute("title", a.reasons.join(" · "));
+      if (v.cards < 3 && !v.quiz && !v.papers) { line.textContent = "Only " + some(v.cards, "card", "cards") + " rated: too little to judge yet"; return; }
+      line.appendChild(document.createTextNode(" · from " + [some(v.cards, "card", "cards"), some(v.quiz, "quiz", "quizzes"), some(v.papers, "paper", "papers")].filter(Boolean).join(", ")));
+    }
+    /* 153: a rating, its undo or a finished run moves the inspector in place */
+    function recordMoved() {
+      if (inspector && inspector.refreshRecall) inspector.refreshRecall();
+      var fresh = KOS.rag.picker(sid, ref).auto;
+      rag.auto.replaceWith(fresh); rag.auto = fresh;
+      paintEvidence();
+      syncMastery();
+    }
     ctl.appendChild(el("div", { class: "k-ts-row" }, [
       el("div", { class: "k-ts-field", "data-ui": "topic.status-field topic.status-field-status" }, [
         el("label", { class: "sr-only", "data-ui": "topic.status-lbl", for: "ts-status", text: "Status" }),
@@ -228,6 +251,7 @@
       el("span", { class: "sr-only", "data-ui": "topic.status-lbl", text: "Progress checks" }), checkGrid
     ]));
     ctl.appendChild(rag.auto);
+    paintEvidence();
     paintStatus();
     syncStatusControls();
 
@@ -285,7 +309,7 @@
     /* the inspector's Quiz best opens the quiz's history; Due's questions
        open the topic on their tab (5.19 item 4) */
     var quizView = !editing && arg && arg.tab === "quiz" && arg.view === "history" ? "history" : null;
-    if (!editing && arg && (arg.tab === "quiz" || arg.tab === "exam") && TABDEFS.some(function (t) { return t[0] === arg.tab; })) curTab = arg.tab;
+    if (!editing && arg && (arg.tab === "quiz" || arg.tab === "exam" || arg.tab === "cards") && TABDEFS.some(function (t) { return t[0] === arg.tab; })) curTab = arg.tab;
     /* a redraw (a cloud pull, a habit ticking itself) keeps the tab that
        was open; it used to drop the reader back on Notes mid-question */
     var topicKey = sid + ":" + ref;
@@ -389,9 +413,21 @@
     var workPane = el("aside", { class: "k-topic-workpane", "data-ui": "topic.workpane", "aria-label": "Your working", hidden: "" });
     var workPad = null;
     var TAB_NAME = {};
+    /* 176, iPad portrait: the question keeps the top of the screen, in a
+       scroller of its own at the question being read, and the page of
+       working sits under it */
+    function pinQuestion() {
+      if (!panel.isConnected || !panel.getBoundingClientRect().height) return;
+      var stage = document.getElementById("stage"), top = stage ? stage.getBoundingClientRect().top : 0;
+      var at = [].filter.call(panel.querySelectorAll("[data-ui~='quiz.exam'], [data-ui~='quiz.card'], [data-ui~='fc.front']"), function (n) { return n.getBoundingClientRect().bottom > top + 80; })[0];
+      if (!at || getComputedStyle(panel).overflowY !== "auto") return;
+      panel.scrollTop += at.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+      panel.parentNode.scrollIntoView({ block: "start", behavior: "auto" });
+    }
     function setWork(on) {
       if (workPad) { workPad.destroy(); workPad = null; }
       workPane.innerHTML = "";
+      KOS.ui.state(workPane, "peek", false);
       workPane.hidden = !on;
       workBtn.setAttribute("aria-pressed", String(!!on));
       KOS.ui.state(workBtn, "on", !!on);
@@ -401,6 +437,14 @@
         var early = KOS.inkPad.earlierLink(item, null, "Earlier working");
         workPane.appendChild(el("div", { class: "k-topic-workhead" }, [
           el("span", { class: "k-kicker", text: "Working · " + name }), early,
+          /* 176, phone: the page fills the screen; this shows the question and back */
+          el("button", { type: "button", class: "k-btn k-btn--sm k-topic-workq", "data-ui": "topic.work-question", "aria-pressed": "false", text: "Question", onclick: function (e) {
+            var peek = KOS.ui.state(workPane, "peek");
+            e.currentTarget.setAttribute("aria-pressed", String(!!peek));
+            e.currentTarget.textContent = peek ? "Back to working" : "Question";
+            var at = peek && panel.querySelector("[data-ui~='quiz.card'], [data-ui~='fc.front']");
+            if (at && at.scrollIntoView) at.scrollIntoView({ block: "start", behavior: "auto" });
+          } }),
           el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "topic.work-close", "aria-label": "Close the working page", text: "✕", onclick: function () { setWork(false); } })
         ].filter(Boolean)));
         workPad = KOS.inkPad.mount(workPane, { kind: "page", prefix: "work", item: item, title: "Working · " + name, q: curTab,
@@ -426,6 +470,7 @@
         if (chk) tools.appendChild(chk);
         if (tools.childNodes.length) workPane.insertBefore(tools, workPad.node);
         KOS.a11y.announce("A blank working page beside " + name + ".");
+        pinQuestion();
       }
       if (window.innerWidth > 1080) inkSide(!!on);
     }
@@ -587,6 +632,10 @@
       floatCheck();
       paintTabs();
       paintEditBtn();
+      /* 179: the tab is drawn again as it reads outside the editor (its "+
+         New card" and "Edit deck" step aside while editing); openTab itself
+         closes the editor on a tab it cannot edit, and draws next */
+      if (EDIT_KIND[curTab]) openTab({ keep: true });
       editBtn.focus();
     }
     /* scroll the rendered block into view and mark it, so a selection in
@@ -738,6 +787,11 @@
             pagerSlot.appendChild(el("div", { class: "k-topic-reader", "data-ui": "topic.pager" }, [
               el("span", { class: "k-kicker", text: "Note pages" }), stepPrev, pageSelect, stepNext, dots
             ]));
+            var pageName = function (pg) {
+              var n = el("span", { class: "k-note-step-t", html: KOS.content.inline(pg.title) });
+              KOS.content.typeset(n);
+              return n;
+            };
             var showPage = function (i, moved) {
               cur = Math.max(0, Math.min(pages.length - 1, i));
               noteMemo.n = cur;
@@ -752,14 +806,22 @@
               foot.innerHTML = "";
               foot.appendChild(cur > 0 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", onclick: function () { showPage(cur - 1, true); } }, [
                 el("span", { class: "k-kicker", "data-ui": "part.detail", text: "‹ Previous page" }),
-                el("span", { class: "k-note-step-t", text: pages[cur - 1].title })
+                pageName(pages[cur - 1])
               ]) : el("span"));
               foot.appendChild(el("span", { class: "k-mono k-muted", "data-ui": "topic.note-count", text: "Page " + (cur + 1) + " of " + pages.length }));
               foot.appendChild(cur < pages.length - 1 ? el("button", { type: "button", class: "k-note-step", "data-ui": "topic.page", "data-state": "next", onclick: function () { showPage(cur + 1, true); } }, [
                 el("span", { class: "k-kicker", "data-ui": "part.detail", text: "Next page ›" }),
-                el("span", { class: "k-note-step-t", text: pages[cur + 1].title })
+                pageName(pages[cur + 1])
               ]) : el("span"));
             };
+            /* 644: a page title may carry maths; an option cannot, so the
+               list reads the formula's text off its typeset copy */
+            pages.forEach(function (pg, i) {
+              if (!/[$\\]/.test(pg.title)) return;
+              var t = pageName(pg), k = t.querySelectorAll(".katex");
+              [].forEach.call(k, function (n) { var m = n.querySelector(".katex-html"); n.replaceWith(document.createTextNode(m ? m.textContent.replace(/\u200b/g, "") : n.textContent)); });
+              pageSelect.options[i].textContent = "Page " + (i + 1) + " of " + pages.length + " — " + t.textContent;
+            });
             panel.appendChild(article);
             panel.appendChild(foot);
             showPage(cur);
@@ -787,7 +849,7 @@
       else if (curTab === "cards") {
         var fcHolder = el("div", { class: "k-topic-engine", "data-ui": "fc.wrap" });
         panel.appendChild(fcHolder);
-        KOS.flashcards.mount(fcHolder, sid, ref, { onEdit: openEditor, editing: !!editing });
+        KOS.flashcards.mount(fcHolder, sid, ref, { onEdit: openEditor, editing: !!editing, onRate: recordMoved, onUndo: recordMoved, onFinish: recordMoved, onAdd: recordMoved });
       }
       else if (curTab === "quiz") {
         var customN = KOS.srs.customQuizFor(sid, ref).length;
@@ -833,8 +895,8 @@
           KOS.quiz.mountExam(eHolder, sid, ref, content.exam, { runKey: "exam:" + sid + ":" + ref, onLog: function () {
             /* CARBON-4-1: the inspector's counts move in place; a whole
                redraw would close the mark scheme under the reader */
-            if (inspector && inspector.refreshRecall) inspector.refreshRecall();
-          } });
+            recordMoved();
+          }, onUndo: recordMoved });
         } else {
           panel.appendChild(KOS.ui.emptyState({
             compact: true, mark: "試", title: "No exam questions on this topic yet",

@@ -467,6 +467,111 @@ step("J · CC-29 (Carbon's sign-off): a twin at its own key, chained and swapped
   eq(app.errors, [], "no errors");
 });
 
+/* ---------------- K · Phase 1: Undo a rating, and the card session's ends ---------------- */
+const fcHost = () => { const h = doc.createElement("div"); doc.querySelector("#main").appendChild(h); return h; };
+const rateCard = (h, i) => { click(q("[data-ui~='fc.card']", h)); click(qa("[data-ui~='fc.r']", h)[i]); };
+const rowsOf = (key) => new Promise((res, rej) => K.reviewLog.all((e, r) => e ? rej(e) : res(r.filter((x) => x.key === key))));
+step("K · 182: Undo puts back the exact record, writes no log row, and the ledger entry keeps one pay", async () => {
+  const st = K.store.state, sid = "compsci", ref = "4.2.1.3";
+  const cards = K.srs.cardsFor(sid, ref).slice(0, 3), [a, b] = cards.map((c) => c.key);
+  st.srs[a] = { ef: 2.5, ivl: 9, reps: 3, due: "2026-11-20", last: "2026-11-11", views: 4, lapses: 1, lastRating: 2, s: 9, d: 5, fl: "2026-11-11" };
+  delete st.srs[b];
+  const a0 = JSON.stringify(st.srs[a]), g = st.governor, xp0 = g.xp, gold0 = g.gold, n0 = st.sessions.length;
+  const h = fcHost();
+  K.flashcards.session(h, cards, { type: "due-review", runKey: "due:t182", noTally: true, practiseMissed: true });
+  const undo = q("[data-ui~='fc.undo']", h);
+  assert(undo.hidden, "nothing to undo before a rating");
+  rateCard(h, 2);
+  assert(!undo.hidden && /Undo Good/.test(undo.textContent), "Undo names the rating");
+  assert(JSON.stringify(st.srs[a]) !== a0, "the rating moved the card");
+  eq(st.sessions.length, n0 + 1, "one entry");
+  eq((await rowsOf(a)).length, 0, "its log row waits");
+  click(undo);
+  eq(JSON.stringify(st.srs[a]), a0, "the exact earlier record is back");
+  eq((await rowsOf(a)).length, 0, "and no row was written");
+  eq([g.xp, g.gold], [xp0, gold0], "a lone rating undone leaves no pay");
+  assert(st.sessions[n0].metrics.undone && st.sessions.filter((e) => e.type === "correction" && e.metrics.reverses === st.sessions[n0].id).length === 1, "one correction reverses the entry");
+  assert(q("[data-ui~='fc.card']", h).getAttribute("data-state").includes("flipped"), "the answer stays up, ready to rate");
+  /* rated again: a new entry, one row; the second card new, undone with Z */
+  click(qa("[data-ui~='fc.r']", h)[0]);
+  const e = st.sessions[st.sessions.length - 1], xp1 = g.xp;
+  rateCard(h, 2);
+  eq((await rowsOf(a)).map((r) => r.g), [1], "the next rating writes the first card's one row");
+  const xp2 = g.xp;
+  assert(st.srs[b], "the second card entered the schedule");
+  key("z");
+  assert(!st.srs[b], "Z takes a new card back out of the schedule");
+  eq([e.metrics.cards, e.metrics.good, e.metrics.again, e.metrics.reviews], [0, 0, 1, 1], "the entry's counts are the earlier ones");
+  click(qa("[data-ui~='fc.r']", h)[2]);
+  eq(g.xp, xp2, "rated again: nothing is paid twice");
+  assert(xp2 > xp1 - 1 && !e.metrics.undone, "the entry stands");
+  /* hiding the app writes the waiting row, and Undo goes */
+  Object.defineProperty(doc, "visibilityState", { value: "hidden", configurable: true });
+  doc.dispatchEvent(new app.window.Event("visibilitychange"));
+  delete doc.visibilityState;
+  assert(undo.hidden, "Undo goes once the row is written");
+  eq((await rowsOf(b)).length, 1, "the row is kept");
+  h.remove(); K.sessions.run.drop("due:t182");
+  eq(app.errors, [], "no errors");
+});
+step("K · 203, 213: a finished run cannot be shuffled; its misses are practice that moves nothing", async () => {
+  const st = K.store.state, cards = K.srs.cardsFor("compsci", "4.2.1.4").slice(0, 2);
+  cards.forEach((c) => { delete st.srs[c.key]; });
+  const h = fcHost();
+  K.flashcards.session(h, cards, { type: "due-review", runKey: "due:t213", noTally: true, noRestart: true, practiseMissed: true });
+  assert(!/Restart/.test(h.textContent), "no Restart in a due run");
+  rateCard(h, 0); rateCard(h, 2); rateCard(h, 2);
+  const e = st.sessions[st.sessions.length - 1];
+  assert(e.metrics.done === true, "finished");
+  const sh = q("[data-ui~='fc.shuffle']", h);
+  assert(sh.disabled, "Shuffle is off once finished");
+  sh.disabled = false; click(sh);
+  assert(e.metrics.done === true && !app.errors.length, "and does nothing if it is reached");
+  /* a finished run's last rating can still be undone, and finishes once */
+  const xp = st.governor.xp;
+  click(q("[data-ui~='fc.undo']", h));
+  assert(e.metrics.done === false, "undone: in progress again");
+  click(qa("[data-ui~='fc.r']", h)[2]);
+  assert(e.metrics.done === true && st.governor.xp === xp, "finished again, paid once");
+  const before = JSON.stringify([st.srs, st.sessions.length, st.governor.xp]);
+  const go = q("[data-ui~='fc.practise-missed']", h), par = h.parentNode, i = [...par.children].indexOf(h);
+  assert(!go.hidden && /Practise the one I missed/.test(go.textContent), "the miss is offered");
+  click(go);
+  const h2 = par.children[i];
+  rateCard(h2, 0); rateCard(h2, 2);
+  eq(JSON.stringify([st.srs, st.sessions.length, st.governor.xp]), before, "practice moves no date and pays nothing");
+  assert(/Session complete/.test(h2.textContent), "and ends");
+  h2.remove();
+});
+step("K · 178: + New card is a small dialog; an empty answer is refused; add another keeps it open", () => {
+  const h = fcHost(), n0 = K.store.state.custom.cards.length;
+  let editor = 0;
+  K.flashcards.mount(h, "compsci", "4.2.1.3", { onEdit: () => { editor++; } });
+  click(q("[data-ui~='fc.new']", h));
+  const d = q("[data-ui~='fc.dlg']");
+  assert(d && !editor, "a dialog, not the deck editor");
+  q("[data-ui~='fc.dlg-q']", d).value = "What is a stack?";
+  click(q("[data-ui~='fc.dlg-save']", d));
+  eq(K.store.state.custom.cards.length, n0, "no answer, no card");
+  assert(/answer first/.test(q("[data-ui~='fc.dlg-note']", d).textContent), "and it says why");
+  q("[data-ui~='fc.dlg-a']", d).value = "Last in, first out.";
+  click(q("[data-ui~='fc.dlg-another']", d));
+  eq(K.store.state.custom.cards.length, n0 + 1, "saved");
+  assert(q("[data-ui~='fc.dlg']") && q("[data-ui~='fc.dlg-q']", d).value === "", "still open for the next one");
+  K.ui.closeDialogs();
+  K.store.state.custom.cards.pop(); h.remove();
+});
+step("K · 755: a card failed today is not recalled; 205: a new card with a date says when it is due", () => {
+  const st = K.store.state, sid = "compsci", ref = "4.1.2.2", t = K.srs.todayISO();
+  const cs = K.srs.cardsFor(sid, ref).slice(0, 2);
+  cs.forEach((c) => { delete st.srs[c.key]; K.srs.rate(c.key, 0); });
+  eq(K.srs.topicMemory(sid, ref).recall, 0, "two misses today read 0%, not 100%");
+  K.srs.rate(cs[0].key, 2);
+  assert(K.srs.memory(cs[0].key).r > 0.9, "recalled since: known");
+  assert(K.srs.memory(cs[1].key, K.srs.addDays(t, 1)).r > 0, "tomorrow the model speaks again");
+  cs.forEach((c) => { delete st.srs[c.key]; });
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {
