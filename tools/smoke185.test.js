@@ -272,6 +272,48 @@ step("M · the editor: required fields marked, a paper named once, IT graded by 
   K.exams.remove(it.id);
 });
 
+step("N · the November audit: a sat exam's result, the editor, the import (1, 2, 3, 35, 64)", async () => {
+  const closeDialogs = () => qa(".k-dialog-overlay").forEach((o) => o.close && o.close());
+  /* 1 and 64: opened from a sat exam, the form is that exam's result */
+  const sat = K.exams.add({ tier: "mock", subject: "compsci", title: "Sat mock", date: day(-11), marks: 100, scope: { include: ["compsci:4.5"] } }, { quiet: true });
+  assert(K.exams.awaiting().some((a) => a.id === sat.id), "a sat exam with no marks waits for a result");
+  K.trackerLog({ assessmentId: sat.id }, () => {}); await app.settle();
+  eq([q("[aria-label='Date']").value, q("[data-ui~='tracker.result']").checked, q("[data-ui~='tracker.assessment']").value], [day(-11), true, sat.id], "its own date, ticked as the result, linked");
+  eq(q("[data-ui~='tracker.assessment']").closest("label").querySelector(".k-field-label").textContent, "Result of", "the label says result, not practice");
+  assert(q("[data-ui~='tracker.ix-field']").closest("[hidden]"), "the past-paper index waits");
+  q("[data-ui~='tracker.marks']").value = "61";
+  q("[data-ui~='tracker.save']").click(); await app.settle();
+  const r = K.exams.get(sat.id).result;
+  assert(r && r.marks === 61 && r.max === 100 && r.at === day(-11), "Record result saves with no name asked for: " + JSON.stringify(r));
+  eq(K.tracker.all().filter((e) => e.uid === r.attempt).map((e) => [e.paper, e.role, e.subject]), [["Sat mock", "result", "compsci"]], "named by its exam");
+  closeDialogs();
+  K.trackerLog({ assessmentId: F.id }, () => {}); await app.settle();
+  assert(!q("[data-ui~='tracker.result']").checked && !q("[data-ui~='tracker.ix-field']").closest("[hidden]"), "an exam still to come logs practice as before");
+  closeDialogs();
+  /* 2: opening the editor and saving changes nothing */
+  const ed = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Own length", date: day(20) }, { quiet: true });
+  K.exams.update(ed.id, { durationMins: 113, marks: 55, calculator: "none" });
+  K.examEditor(K.exams.get(ed.id), {}, () => {}); await app.settle();
+  q("[data-ui~='exams.save']").click(); await app.settle();
+  const e2 = K.exams.get(ed.id);
+  eq([e2.durationMins, e2.marks, e2.calculator, e2.subject], [113, 55, "none", "it"], "length, marks and calculator set by hand survive Save");
+  K.exams.remove(ed.id);
+  /* 3: the board's date never moves a school mock */
+  const mk = K.exams.add({ preset: "aqa-7517-1", tier: "mock", title: "CS P1 mock", date: day(39) }, { quiet: true });
+  const rows = K.exams.importMatch(K.examStats.parseTimetable("7517/1 Computer Science P1  Mon 07 Jun 2027 am 2h30"));
+  eq([rows[0].status, /CS P1 mock stays/.test(rows[0].why)], ["new", true], "a real exam beside the mock: " + JSON.stringify(rows[0]));
+  K.exams.importApply(rows);
+  const both = K.exams.all().filter((a) => a.preset === "aqa-7517-1");
+  eq(both.map((a) => [a.tier, a.date]), [["mock", day(39)], ["real_exam", "2027-06-07"]], "the mock keeps its date");
+  /* 35: a clash opens that exam's own plan */
+  K.exams.add({ tier: "mock", subject: "maths", title: "Same day", date: day(39), scope: { include: ["maths:5"] } }, { quiet: true });
+  K.show("exams", "load"); await app.settle();
+  q("[data-ui~='exams.run-plan']").click(); await app.settle();
+  assert(q("[data-ui~='exams.s-plan']") || q("[data-ui~='exams.plan-send']"), "the plan of an exam in the clash, not All exams: " + app.window.location.hash);
+  K.exams.all().filter((a) => a.id !== F.id && a.id !== C.id).forEach((a) => K.exams.remove(a.id));
+  K.tracker.all().slice().forEach((e) => { if (e.paper === "Sat mock") K.tracker.remove(e.id); });
+});
+
 step("H · no errors, no request", async () => {
   eq(app.errors, [], "no error");
   assert(!app.fetches.length, "no request: " + JSON.stringify(app.fetches.slice(0, 3)));

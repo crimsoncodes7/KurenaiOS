@@ -191,6 +191,20 @@
     return all().filter(function (a) { return !a.archived && a.date && a.date < t; }).reverse();
   }
   function daysTo(a, from) { return a && a.date ? KOS.srs.daysBetween(from || today(), a.date) : null; }
+  /* sat: its day has passed, or it was today and its time (with the extra
+     time) has run out. With no start time, today is not over yet. */
+  function isSat(a, at) {
+    if (!a || !a.date) return false;
+    var t = today(), now = at || new Date();
+    if (a.date !== t) return a.date < t;
+    if (!a.time) return false;
+    var hm = a.time.split(":"), len = Math.round((a.durationMins || 60) * (1 + ((a.extraTime || X().prefs.extraTime || 0) / 100)));
+    return now.getHours() * 60 + now.getMinutes() >= +hm[0] * 60 + +hm[1] + len;
+  }
+  /* sat, and nobody has said how it went */
+  function awaiting() {
+    return all().filter(function (a) { return !a.archived && a.tier !== "deadline" && !a.result && isSat(a); }).reverse();
+  }
 
   /* ---------------- the scope ---------------- */
   /* every leaf the plan covers in weeks ending on or before `upTo`, class
@@ -982,14 +996,17 @@
     var now = from || today();
     return (parsed || []).map(function (p, i) {
       var pr = presetFor(p);
-      var mine = all().filter(function (a) {
+      /* a board date is a real exam's: a school mock made from the same preset
+         stays where it is, and the board's paper is offered beside it (3) */
+      var same = all().filter(function (a) {
         return !a.archived && !a.result && ((pr && a.preset === pr.id) || (p.unit && a.links.itUnit === p.unit)) && (!a.date || a.date >= KOS.srs.addDays(now, -1));
-      })[0] || null;
+      });
+      var mine = same.filter(function (a) { return a.tier === "real_exam"; })[0] || null, mock = same.filter(function (a) { return a.tier === "mock"; })[0] || null;
       var status, why;
       var taking = pr && (pr.level !== "AS" || all().some(function (a) { return a.preset && preset(a.preset) && preset(a.preset).level === "AS"; }));
       if (p.unit && KOS.itUnits) { var u = KOS.itUnits.get(p.unit); taking = !!(u && u.status === "sitting"); }
       if (mine) { status = mine.date === p.date ? "same" : "moves"; why = mine.date === p.date ? "already in your timetable" : "matches your " + mine.title; }
-      else if (pr && taking) { status = "new"; why = "a new assessment from the board's paper"; }
+      else if (pr && taking) { status = "new"; why = mock ? "a new real exam; your " + mock.title + " stays" : "a new assessment from the board's paper"; }
       else { status = "notyours"; why = pr ? (pr.level === "AS" ? "an AS paper; you take the A-level" : "not one of your units") : "not a paper you take"; }
       return { i: i, parsed: p, preset: pr ? pr.id : null, assessment: mine ? mine.id : null, from: mine ? mine.date : null,
         status: status, why: why, pick: status !== "notyours" && status !== "same", title: pr ? pr.title : p.title };
@@ -1252,6 +1269,8 @@
     upcoming: upcoming,
     past: past,
     daysTo: daysTo,
+    isSat: isSat,
+    awaiting: awaiting,
     add: add,
     update: update,
     remove: remove,

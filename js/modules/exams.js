@@ -508,7 +508,7 @@
         el("span", { class: "k-ex-warn", text: "▲ " + titles }),
         el("p", { class: "k-ex-body", text: dl ? "One of these is a hand-in. If it can go in a day earlier, the exam has the day to itself." : r.kind === "day" ? "Two papers on one day: keep the evening before for the cram deck of the first, and eat between them." : "The planner gives these papers more of the weeks before. Keep the evenings between them for the cram deck, not new papers." }),
         el("div", { class: "k-ex-grow" }),
-        el("div", { class: "k-ex-actions" }, [dl ? btn("Move the hand-in", "sm", function () { editor(E().get(dl.id), {}, function () { KOS.rerender(); }); }) : btn("See the planner", "sm", function () { KOS.show("exams", "plan"); }),
+        el("div", { class: "k-ex-actions" }, [dl ? btn("Move the hand-in", "sm", function () { editor(E().get(dl.id), {}, function () { KOS.rerender(); }); }) : btn("Open its plan", "sm", function () { KOS.show("exams", { id: r.items[0].id, tab: "plan" }); }, { "data-ui": "exams.run-plan" }),
           btn("Open " + r.items[0].title, "quiet sm", function () { KOS.show("exams", r.items[0].id); })])], "k-ex-flexcard", "exams.run");
     });
     var rest = lv.cells.filter(function (c) { return c.rest; });
@@ -1010,9 +1010,14 @@
     cap.checked = !!d.cap;
     var capRow = el("label", { class: "k-ex-swrow", "data-ui": "exams.caprow" }, [cap, el("span", { class: "k-ex-grow" }, [el("b", { text: "Fit reviews to this date" }),
       el("span", { class: "k-ex-hint", text: "Mock only. Card intervals in this scope are capped so every card comes round before the mock. Real exams always do this; on a mock it adds reviews now, so it is your call." })])]);
+    function hintPreset(p) {
+      presetHint.textContent = p ? "Fills the subject, duration, marks, calculator and the scope (" + p.include.map(function (k) { return k.split(":")[1]; }).join(", ") + "). You can narrow the scope next." : "";
+    }
+    /* only choosing a preset fills the form: opening it never does, or a
+       length and marks set by hand would be lost on the next save (2) */
     function applyPreset() {
       var p = X.preset(presetSel.value);
-      presetHint.textContent = p ? "Fills the subject, duration, marks, calculator and the scope (" + p.include.map(function (k) { return k.split(":")[1]; }).join(", ") + "). You can narrow the scope next." : "";
+      hintPreset(p);
       if (!p) return;
       var old = d.preset && X.preset(d.preset);
       if (!title.value.trim() || (old && title.value === old.title)) title.value = p.title;
@@ -1024,7 +1029,7 @@
     }
     presetSel.addEventListener("change", function () { applyPreset(); d.preset = presetSel.value || null; gradeOptions(); });
     subjSel.addEventListener("change", gradeOptions);
-    applyPreset();
+    hintPreset(X.preset(presetSel.value));
     var msHost = el("div", { class: "k-ex-mslist", "data-ui": "exams.ms-edit" });
     var ms = d.milestones.map(function (m) { return Object.assign({}, m); });
     function drawMs() {

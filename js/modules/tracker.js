@@ -107,6 +107,12 @@
       return el("label", { class: "k-field" + (cls ? " " + cls : "") }, [el("span", { class: "k-field-label", text: label }), control, hint ? el("span", { class: "k-trk-hint", text: hint }) : null].filter(Boolean));
     }
     var src = existing && existing.source ? Object.assign({}, existing.source) : null;
+    /* opened from an exam that has been sat and has no marks yet: the form is
+       its result (the exam's own date and marks, ticked), not practice (1, 64).
+       A paper or pack handed in with it is still practice. */
+    var sat = !existing && seed.assessmentId && !seed.index && !seed.pack && X ? X.get(seed.assessmentId) : null;
+    if (sat && (sat.result || sat.tier === "deadline" || !X.isSat(sat))) sat = null;
+    var satPaper = false;     /* the sat exam used a past paper: the index is shown */
     var mode = src && src.kind === "past-paper" ? "paper" : src && (src.kind === "topic-pack" || src.kind === "pmt-pack") ? "pack" : existing ? "other" : (seed.pack ? "pack" : IX ? "paper" : "other");
     var qs = existing && existing.questions ? existing.questions.map(function (q) { return Object.assign({}, q, { tags: q.tags.slice(), refs: q.refs.slice() }); }) : [];
     var paper = input("text", { placeholder: "e.g. Paper 1 · June 2024", "aria-label": "Paper" });
@@ -317,9 +323,15 @@
         : (m ? "Logs a " + m + "-minute study session today" : "Logs a study session today") + " and feeds RAG for the paper's topics.";
       saveBtn.textContent = r ? "Record result" : existing ? "Save changes" : "Log it";
     }
+    /* what the link means, on its own label: practice for it, or its result */
+    function syncLink() {
+      var w = isResult.checked ? "Result of" : "Practice for";
+      aidWrap.querySelector(".k-field-label").textContent = w;
+      aidSel.setAttribute("aria-label", w);
+    }
     timed.addEventListener("change", function () { tmins.parentNode.hidden = !timed.checked; syncNote(); });
     tmins.addEventListener("input", syncNote);
-    isResult.addEventListener("change", function () { fillAssessments(); syncNote(); });
+    isResult.addEventListener("change", function () { fillAssessments(); syncLink(); syncMode(); syncNote(); });
     [marks, max, predicted].forEach(function (i) { i.addEventListener("input", preview); });
 
     if (existing) {
@@ -336,7 +348,8 @@
       if (existing.mins) tmins.value = String(existing.mins);
       if (existing.conditions) cond.value = existing.conditions;
       isResult.checked = existing.role === "result";
-    } else date.value = KOS.srs.todayISO();
+    } else date.value = sat ? sat.date : KOS.srs.todayISO();
+    if (sat) { isResult.checked = true; if (sat.marks) max.value = String(sat.marks); }
     fillAssessments();
     aidSel.value = (existing && existing.assessmentId) || seed.assessmentId || "";
     if (!existing && seed.assessmentId && X) { var sa = X.get(seed.assessmentId); if (sa && sa.subject) subjSel.value = sa.subject; }
@@ -353,23 +366,44 @@
     var otherWrap = el("div", { class: "k-trk-span k-trk-grid2" }, [f("Paper", paper), f("Topic", topic), f("Subject", subjSel), f("Record type", recType)]);
     var topicsWrap = el("div", { class: "k-trk-span" }, [refPick.el]);
     var gradeWrap = f("Grade", grade);
+    var predWrap = f("What do you think you got?", predicted, "", null), aidWrap = f("Practice for", aidSel);
+    var topGrid = el("div", { class: "k-trk-span k-trk-grid3" }), moreGrid = el("div", { class: "k-trk-grid3" });
+    var marksWrap = f("Marks", marks), maxWrap = f("Out of", max), condWrap = f("Conditions", cond);
+    var revWrap = el("label", { class: "k-check" }, [reviewed, el("span", { text: "I've reviewed this result properly" })]);
+    var predRow = el("div", { class: "k-trk-span" }, [predHint]);
+    var usedPaper = el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "tracker.used-paper", text: "It was a past paper", onclick: function () { satPaper = true; syncMode(); ixField.focus(); } });
+    var usedRow = el("div", { class: "k-trk-span" }, [usedPaper]);
+    /* a sat exam's result leads with the marks and the grade; what you were
+       going to log as practice (the index, timing, a guess) waits */
     function syncMode() {
-      ixWrap.hidden = mode === "other";
-      otherWrap.hidden = mode !== "other";
-      topicsWrap.hidden = mode !== "other";
+      var lead = !!sat && isResult.checked;
+      modeRow.hidden = lead;
+      ixWrap.hidden = lead ? !satPaper : mode === "other";
+      otherWrap.hidden = lead || mode !== "other";
+      topicsWrap.hidden = lead || mode !== "other";
+      timedRow.hidden = lead;
+      predRow.hidden = lead;
+      usedRow.hidden = !lead || satPaper || !IX;
+      (lead ? [marksWrap, maxWrap, gradeWrap] : [predWrap, marksWrap, maxWrap]).forEach(function (n) { topGrid.appendChild(n); });
+      (lead ? [predWrap, condWrap, revWrap] : [gradeWrap, condWrap, revWrap]).forEach(function (n) { moreGrid.appendChild(n); });
+      moreHead.textContent = lead ? "Reflections and conditions" : "Grade, reflections and conditions";
       drawIx();
     }
     var minsWrap = el("span", { class: "k-trk-minsw" }, [el("span", { class: "k-trk-hint", text: "Minutes" }), tmins, tminsOf]);
     minsWrap.hidden = !timed.checked;
     var saveBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "tracker.save", text: existing ? "Save changes" : "Log it", onclick: function () { save(false); } });
     function save(perQ) {
-      if (!topic.value.trim() && !paper.value.trim()) { KOS.ui.toast("Give it at least a topic or a paper name.", true); return; }
+      /* a result is named by the exam it belongs to; practice needs a name */
+      var forA = X && aidSel.value ? X.get(aidSel.value) : null, isRes = !!(isResult.checked && forA);
+      var name = paper.value.trim();
+      if (!name && !topic.value.trim() && forA) name = isRes ? forA.title : "Practice for " + forA.title;
+      if (!topic.value.trim() && !name) { KOS.ui.toast("Give it at least a topic or a paper name.", true); return; }
       var m = marks.value === "" ? null : Math.max(0, parseInt(marks.value, 10)), x = max.value === "" ? null : Math.max(1, parseInt(max.value, 10));
       if (m != null && x != null && m > x) { marks.setAttribute("aria-invalid", "true"); KOS.ui.toast("Marks are more than out of.", true); marks.focus(); return; }
       var res = isResult.checked && aidSel.value;
       var data = {
         kind: res ? "exam" : mode === "other" ? recType.value : "paper",
-        topic: topic.value.trim(), paper: paper.value.trim(), subject: subjSel.value || null, refs: refPick.value(),
+        topic: topic.value.trim(), paper: name, subject: subjSel.value || (forA && forA.subject) || null, refs: refPick.value(),
         marks: m, max: x, grade: grade.value.trim(), date: date.value || KOS.srs.todayISO(),
         well: well.value.trim(), badly: badly.value.trim(), notes: notes.value.trim(), reviewed: reviewed.checked,
         assessmentId: aidSel.value || null, role: res ? "result" : "practice", source: mode === "other" ? null : src,
@@ -388,26 +422,28 @@
       if (perQ && e && e.uid) { KOS.show("exams", { attempt: e.uid, page: "marks" }); return; }
       onSaved && onSaved(e);
     }
+    var modeRow = el("div", { class: "k-trk-span" }, [modeTabs]), timedRow, moreHead = el("summary");
     var body = el("div", { class: "k-dialog-body k-trk-form k-trk-quick" }, [
-      el("div", { class: "k-trk-span" }, [modeTabs]),
+      modeRow,
       ixWrap, otherWrap, topicsWrap,
-      el("div", { class: "k-trk-span k-trk-grid3" }, [f("What do you think you got?", predicted, "", null), f("Marks", marks), f("Out of", max)]),
-      el("div", { class: "k-trk-span" }, [predHint]),
+      topGrid,
+      predRow,
       pv,
-      el("div", { class: "k-trk-span k-trk-timed" }, [timed, el("span", { class: "k-trk-grow" }, [el("b", { text: "Timed" }), el("span", { class: "k-trk-hint", text: "Under exam conditions" })]), minsWrap]),
-      el("div", { class: "k-trk-span k-trk-grid2" }, [f("Practice for", aidSel), f("Date", date)]),
+      usedRow,
+      timedRow = el("div", { class: "k-trk-span k-trk-timed" }, [timed, el("span", { class: "k-trk-grow" }, [el("b", { text: "Timed" }), el("span", { class: "k-trk-hint", text: "Under exam conditions" })]), minsWrap]),
+      el("div", { class: "k-trk-span k-trk-grid2" }, [aidWrap, f("Date", date)]),
       el("label", { class: "k-check k-trk-span" }, [isResult, el("span", {}, ["This IS the result of… ", el("span", { class: "k-trk-hint", text: "an assessment you have sat: a mock, a real exam, a topic or retrieval test (records it as that assessment's result, not as practice)" })])]),
       el("details", { class: "k-trk-more k-trk-span", open: existing && (existing.well || existing.badly || existing.notes || existing.grade) ? "" : null }, [
-        el("summary", { text: "Grade, reflections and conditions" }),
-        el("div", { class: "k-trk-grid3" }, [gradeWrap, f("Conditions", cond), el("label", { class: "k-check" }, [reviewed, el("span", { text: "I've reviewed this result properly" })])]),
+        moreHead,
+        moreGrid,
         el("div", { class: "k-trk-reflect" }, [f("Went well", well, "k-trk-well"), f("Didn't go well", badly, "k-trk-badly"), f("Mistakes / notes", notes, "k-trk-notes")])
       ]),
       note
     ]);
     overlay.appendChild(el("div", { class: "k-dialog k-trk-dialog", "data-ui": "ui.dialog tracker.dialog" }, [
       el("div", { class: "k-dialog-head", "data-ui": "ui.dialog-head" }, [el("span", { class: "k-kanji k-trk-mark", lang: "ja", "aria-hidden": "true", text: "試" }),
-        el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: existing ? "Edit the record" : "Log a result" }),
-        el("span", { class: "k-trk-hint", text: "Quick mode · one screen" })]),
+        el("h2", { class: "k-dialog-title", "data-ui": "ui.dialog-title", text: existing ? "Edit the record" : sat ? "How did it go?" : "Log a result" }),
+        el("span", { class: "k-trk-hint", text: sat ? sat.title : "Quick mode · one screen" })]),
       body,
       el("div", { class: "k-dialog-foot" }, [
         el("button", { type: "button", class: "k-btn k-btn--quiet", "data-ui": "tracker.perq", text: "Marks by question ›", onclick: function () { save(true); } }),
@@ -420,12 +456,13 @@
       ].filter(Boolean))
     ]));
     KOS.ui.openDialog(overlay);
+    syncLink();
     syncMode();
     preview();
     syncNote();
     if (seed.index && seed.index.paper) applyPaper(seed.index.paper, seed.index.sitting);
     else if (seed.pack) applyPack(seed.pack);
-    (src || existing ? marks : mode === "other" ? paper : ixField).focus();
+    (src || existing || sat ? marks : mode === "other" ? paper : ixField).focus();
   }
 
   /* the log dialog from anywhere: the Exams hub opens it for an assessment
