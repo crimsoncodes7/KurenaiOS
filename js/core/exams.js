@@ -804,7 +804,25 @@
     var f = runUp(a, now);
     var target = KOS.srs.examTarget() || 0.9;
     var b = t === "retrieval_test" ? null : X.band(sig, { target: target, targetPct: tPct, f: f });
+    /* before any practice the straight line proves nothing: an exam nobody
+       has started is Not started, never On track (15). One that has fallen
+       behind the line still says so. */
+    if (b && (b.band === "on" || b.band === "ready") && !practised(ls, atts)) b = { band: "none", limit: null, silent: b.silent, ratio: b.ratio, why: "Nothing in this scope has been practised yet." };
     return { tier: t, signals: sig, band: b, f: f, target: target, targetPct: tPct, perLeaf: perLeaf, attempts: atts, bounds: rows, detail: detail };
+  }
+  /* one card rated, one question tried or one paper logged in the scope */
+  function practised(ls, atts) {
+    if (atts.length) return true;
+    var on = {}, items = (KOS.store.state.questions || {}).items || {};
+    ls.forEach(function (k) { on[k] = true; });
+    if (Object.keys(items).some(function (k) {
+      var p = KOS.questions && KOS.questions.parse(k), r = items[k];
+      return p && on[p.sid + ":" + p.ref] && r && r.tries && Object.keys(r.tries).length;
+    })) return true;
+    return ls.some(function (k) {
+      var p = KOS.spec.parse(k);
+      return !!p && KOS.srs.cardsFor(p.subject, p.ref).some(function (c) { var m = KOS.srs.peek(c.key); return !!(m && m.last); });
+    });
   }
   /* a deadline has no readiness model: At risk comes from an overdue
      milestone, or from more estimated work than days left (§11) */

@@ -17,6 +17,8 @@
      marks(a)          each section's progress mark for the sidebar
      chapters(a)       Revise's chapters, in order (46a)
      schedule(a)       the days to the exam with the sessions placed (45f)
+     plan(a)           the same as it was sent to Pacing, with its ticks,
+                       until the exam's date, hours or scope change
      targets(aid)      the exam's targets (47h) and their evidence
 
    Writes, each from a click and never from a render:
@@ -25,6 +27,7 @@
      setRag                   a topic's confidence (through KOS.rag)
      sendSchedule             the plan's personal Pacing rows, tagged
                               exam:<id> (invariant 126's one write)
+     tickRows                 a sent row ticked when its session is done here
      addTarget / closeTarget  state.exams.targets (synced)
 
    Zero Governor traffic (invariant 129).                                 */
@@ -109,7 +112,7 @@
       var p = KOS.spec.parse(k);
       if (p) expand(p.subject, p.ref, out, seen, held);
     });
-    var qs = questions(a, out);
+    var qs = questions(a, out), pm = markedQuestions(a);
     out.forEach(function (t) {
       var mem = { cards: 0, rated: 0, sum: 0, due: 0, last: null };
       t.leaves.forEach(function (k) {
@@ -135,12 +138,21 @@
       var mine = qs.filter(function (q) { return t.leaves.indexOf(q.leaf) !== -1; });
       var best = null, last = mem.last, tried = 0, todayN = 0;
       mine.forEach(function (q) {
+        var onDay = false;
         if (q.tries.length) tried++;
         q.tries.forEach(function (x) {
           if (x.max && (!best || x.got / x.max > best.got / best.max)) best = { got: x.got, max: x.max, d: x.d };
           if (x.d && (!last || x.d > last)) last = x.d;
-          if (x.d === now) todayN++;
+          if (x.d === now) onDay = true;
         });
+        /* questions tried today, each once however often it was tried (7) */
+        if (onDay) todayN++;
+      });
+      /* a marked paper's questions on this topic are practice too (756):
+         the paper's own marks, said to be the paper's */
+      paperMarks(t, pm).forEach(function (x) {
+        if (!best || x.got / x.max > best.got / best.max) best = { got: x.got, max: x.max, d: x.d, from: "paper", paper: x.paper, q: x.q };
+        if (x.d && (!last || x.d > last)) last = x.d;
       });
       t.paper = paperOfLeaf(t.leaves[0]);
       t.rag = rag && rag.band ? rag.band : null;
@@ -152,6 +164,37 @@
     });
     memo = { at: Date.now(), key: key, v: out };
     return out;
+  }
+  /* every question marked on a logged paper of this exam's subject, with the
+     leaves it was tagged to. A tag wider than a topic (a whole paper) names
+     no topic, so it counts for none. */
+  function markedQuestions(a) {
+    var out = [];
+    (KOS.tracker ? KOS.tracker.all() : []).forEach(function (e) {
+      if (a.subject && e.subject && e.subject !== a.subject) return;
+      (e.questions || []).forEach(function (q) {
+        if (q.got == null || !(q.max > 0) || !(q.refs || []).length) return;
+        out.push({ got: q.got, max: q.max, d: e.date, paper: e.paper || e.topic || "", q: q.q, refs: q.refs });
+      });
+    });
+    return out;
+  }
+  /* the topics one exam's logged marks were lost on, most first (11) */
+  function lostTopics(a) {
+    var att = E().attemptsFor(a), list = [];
+    att.forEach(function (e) { (e.questions || []).forEach(function (q) { if (q.got != null && q.max > 0 && (q.refs || []).length) list.push({ got: q.got, max: q.max, refs: q.refs }); }); });
+    return topics(a).map(function (t) {
+      var m = paperMarks(t, list), max = m.reduce(function (s, x) { return s + x.max; }, 0), got = m.reduce(function (s, x) { return s + x.got; }, 0);
+      return { topic: t, got: got, max: max, lost: max - got };
+    }).filter(function (x) { return x.lost > 0; }).sort(function (x, y) { return y.lost - x.lost; });
+  }
+  function paperMarks(t, list) {
+    return list.filter(function (x) {
+      return x.refs.some(function (r) {
+        var ls = KOS.spec.resolve([r]);
+        return ls.length && ls.every(function (k) { return t.leaves.indexOf(k) !== -1; });
+      });
+    });
   }
   /* the papers a scope's topics span ("Both papers · P1 · P2") */
   function papersOf(a) {
@@ -184,11 +227,25 @@
      The scope's exam questions from each topic's own material (the study
      exam questions, through KOS.content.get), one row a question with its
      history; the engine that runs them is KOS.quiz.mountExam. */
+  /* the command word opens a sentence ("State one…"), follows a comma
+     ("Using the table, calculate…"), or is what a "Use…", "Hence…" or "By…"
+     sentence asks for ("Use integration by parts to find…"). Anywhere else
+     the word is the question's own ("the member's name", "the current
+     state") and is not a command (95): no word is better than a wrong one. */
+  var CMD = "(" + COMMANDS.join("|") + ")", VERB = "(" + COMMANDS.filter(function (c) { return !/^(Name|State|Complete)$/.test(c); }).join("|") + ")";
+  var CMD_RE = [
+    new RegExp("(?:^|[.?!:;\\n)\\]]\\s*|[•–—]\\s*)[^A-Za-z]*" + CMD + "\\b(?!')", "i"),
+    new RegExp(",\\s+(?:and\\s+|then\\s+|hence\\s+|briefly\\s+|fully\\s+)?" + CMD + "\\s+(?=[$]|(?:the|a|an|all|one|two|three|four|five|what|why|which|how|whether|that|your|its|each|and|any|if|to|in)\\b)", "i"),
+    new RegExp("(?:^|[.?!)\\]]\\s*)[^A-Za-z]*(?:use|using|hence|by|perform|given)\\b[^.?!]{0,200}?\\b" + VERB + "\\b", "i")];
   function commandOf(text) {
-    var s = String(text || "").replace(/^[^A-Za-z]+/, "");
-    for (var i = 0; i < COMMANDS.length; i++) if (new RegExp("^" + COMMANDS[i] + "\\b", "i").test(s)) return COMMANDS[i];
-    var m = new RegExp("\\b(" + COMMANDS.join("|") + ")\\b", "i").exec(s);
-    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() : null;
+    var s = String(text || "").replace(/<[^>]+>/g, " ").replace(/[*_`]+/g, ""), best = null, at = -1;
+    CMD_RE.forEach(function (re) {
+      var m = re.exec(s);
+      if (!m) return;
+      var end = m.index + m[0].replace(/\s+$/, "").length;
+      if (at < 0 || end < at) { at = end; best = m[1]; }
+    });
+    return best ? best.charAt(0).toUpperCase() + best.slice(1).toLowerCase() : null;
   }
   function questions(a, tops) {
     var out = [];
@@ -348,43 +405,95 @@
         mins: Math.max(5, 5 * (cd.redo || 1)), done: !cd.redo && cd.redoDone > 0,
         progress: cd.redoDone && cd.redo ? { n: cd.redoDone, of: cd.redoDone + cd.redo } : null, go: { review: "scope:" + a.id } });
     }
-    var tops = weakest(topics(a, now));
-    var pinned = r && r.step === "topic" && r.topic ? tops.filter(function (t) { return t.key === r.topic; })[0] : null;
-    var weak = pinned || tops.filter(function (t) { return t.today === 0; })[0] || null;
-    if (weak) {
-      var read = isRead(a.id, "t:" + weak.key, now);
-      var tdone = read && weak.today > 0;
-      steps.push({ id: "topic", glyph: "✎", kind: "topic", topic: weak.key,
-        title: "Weakest topic: " + weak.title + " · " + (a.tier === "retrieval_test" ? "its cards" : weak.qn ? "read the chapter, then 5 questions" : "read the chapter"),
+    /* today's rows of the plan sent to Pacing, if it was sent: Today asks for
+       the same sessions, and a row ticked there is done here (739) */
+    var pl = plan(a, { now: now }), mine = pl.sent && !pl.changed && pl.days.length ? pl.days[0].items.filter(function (it) { return it.row; }) : [];
+    function ofKind(k) { return mine.filter(function (it) { return it.kind === k; }); }
+    function link(step, its) {
+      if (!its.length) return step;
+      step.rows = its.filter(function (it) { return !it.done; }).map(function (it) { return it.row; });
+      step.seen = step.done;                  /* done by what you did, not by the tick */
+      if (!step.rows.length) step.done = true;
+      return step;
+    }
+    steps.forEach(function (s) { if (s.kind === "cards" || s.kind === "redo") link(s, ofKind(s.kind)); });
+    var tops = weakest(topics(a, now)), byKey = {};
+    tops.forEach(function (t) { byKey[t.key] = t; });
+    var planned = ofKind("topic").filter(function (it) { return byKey[it.topic]; });
+    var list = planned.length ? planned.map(function (it) { return byKey[it.topic]; }) : [];
+    if (!list.length && !(pl.sent && !pl.changed && mine.length && mine.every(function (it) { return it.done; }))) {
+      /* the topic you started; one you have begun today; else the weakest */
+      var pinned = r && r.topic ? byKey[r.topic] : null;
+      var weak = pinned || tops.filter(function (t) { var w = work(a, t, now); return w.begun && !w.done; })[0] || tops.filter(function (t) { return work(a, t, now).done; })[0]
+        || tops.filter(function (t) { return t.today === 0; })[0] || tops[0] || null;
+      if (weak) list = [weak];
+    }
+    list.filter(function (t, i) { return list.indexOf(t) === i; }).slice(0, 3).forEach(function (t, i) {
+      var w = work(a, t, now), recallOnly = a.tier === "retrieval_test";
+      steps.push(link({ id: i ? "topic:" + t.key : "topic", glyph: "✎", kind: "topic", topic: t.key,
+        title: (planned.length ? "Planned: " : "Weakest topic: ") + t.title + " · " + (recallOnly ? "its cards" : w.of ? "read the chapter, then " + w.of + (w.of === 1 ? " question" : " questions") : "read the chapter"),
         /* audit A5: "Red · Recall 100 %" read as a contradiction; Red is
            your own rating, recall is the cards' — each says whose it is */
-        reason: [weak.short || weak.ref, weak.rag === "r" ? "you rated it Red" : weak.rag === "a" ? "you rated it Amber" : null, weak.best ? "Best " + weak.best.got + "/" + weak.best.max : null,
-          weak.recall != null ? "cards recall " + pct(weak.recall) : null, ago(weak.last, now)].filter(Boolean).join(" · "),
-        mins: a.tier === "retrieval_test" ? 10 : weak.qn ? 35 : 20, done: a.tier === "retrieval_test" ? weak.today > 0 || !!(weak.last && weak.last === now) : tdone, progress: !tdone && (read || weak.today) ? { n: (read ? 1 : 0) + (weak.today ? 1 : 0), of: 2, text: read ? "chapter read" : weak.today + " tried" } : null,
-        /* a retrieval quiz is recall: the topic's cards, not a chapter */
-        go: a.tier === "retrieval_test" ? { review: "scope:" + a.id } : { section: "revise", sub: "t:" + weak.key } });
-    }
+        reason: [t.short || t.ref, t.rag === "r" ? "you rated it Red" : t.rag === "a" ? "you rated it Amber" : null, bestText(t.best),
+          t.recall != null ? "cards recall " + pct(t.recall) : null, ago(t.last, now)].filter(Boolean).join(" · "),
+        mins: recallOnly ? 10 : w.of ? 35 : 20, done: w.done,
+        progress: !w.done && w.begun && !recallOnly && w.of ? { n: w.n, of: w.of, text: (w.of === 1 ? "question" : "questions") + (w.read ? " · chapter read" : " · chapter still to read") } : null,
+        work: w,
+        /* a retrieval quiz is recall: the topic's cards, not a chapter; a
+           chapter read today hands on to its questions (8) */
+        go: recallOnly ? { review: "scope:" + a.id } : w.read && w.of ? { section: "questions", sub: "topic:" + t.key } : { section: "revise", sub: "t:" + t.key } },
+        planned.filter(function (it) { return it.topic === t.key; })));
+    });
+    ofKind("cheat").concat(ofKind("night")).forEach(function (it) {
+      steps.push(link({ id: it.kind, glyph: it.glyph, kind: it.kind, title: it.title, reason: "From your plan", mins: it.mins, done: isRead(a.id, it.kind, now), go: it.go }, [it]));
+    });
     var pp = papers(a), att = E().attemptsFor(a);
-    /* a retrieval quiz is recall only: no paper day */
-    if (a.tier !== "retrieval_test" && isPaperDay(a, now)) {
-      var next = pp.board.filter(function (p) { return !p.last; })[0] || pp.built;
-      var sat = att.filter(function (e) { return e.date === now && e.timed; }).length > 0;
+    /* a retrieval quiz is recall only: no paper day. A paper is asked for on
+       the days the plan has room for one, so the two never disagree (6) */
+    var sat = att.filter(function (e) { return e.date === now && e.timed; }).length > 0;
+    var paperToday = a.tier !== "retrieval_test" && isPaperDay(a, now) && (sat || !!pl.days.length && pl.days[0].items.some(function (it) { return it.kind === "paper"; }));
+    if (paperToday) {
+      var next = (sat ? pp.board.concat([pp.built]).filter(function (p) { return p.last && p.last.date === now; })[0] : null) || pp.board.filter(function (p) { return !p.last; })[0] || pp.built;
       var timed = att.filter(function (e) { return e.timed && e.marks != null; });
-      steps.push({ id: "paper", glyph: "▤", kind: "paper", title: "Paper day: " + next.title + (next.mins ? " · " + KOS.examUI.mins(next.mins) : ""),
+      steps.push(link({ id: "paper", glyph: "▤", kind: "paper", title: "Paper day: " + next.title + (next.mins ? " · " + KOS.examUI.mins(next.mins) : ""),
         reason: timed.length ? "Practice " + timed[timed.length - 1].marks + "/" + timed[timed.length - 1].max + " · " + timed.length + (timed.length === 1 ? " timed paper" : " timed papers") + " so far" : "No timed paper yet: this one sets the baseline",
-        mins: next.mins || 60, done: sat, go: { section: "paper", sub: String(next.n) } });
+        mins: next.mins || 60, done: sat, go: { section: "paper", sub: String(next.n) } }, ofKind("paper")));
     }
-    targets(a.id).filter(function (t) { return t.state === "open"; }).slice(0, 2).forEach(function (t) {
+        targets(a.id).filter(function (t) { return t.state === "open"; }).slice(0, 2).forEach(function (t) {
       var ev = evidence(t);
       steps.push({ id: "target:" + t.id, glyph: "◎", kind: "target", title: "Target: " + t.text,
         reason: (t.from && t.from.model ? "From " + t.from.model + "'s feedback" : "Your target") + " · " + ev.met + " of 2 met",
-        mins: null, inPaper: isPaperDay(a, now), done: false, go: t.go || { section: "review", sub: "targets" } });
+        mins: null, inPaper: paperToday, done: false, go: t.go || { section: "review", sub: "targets" } });
     });
     steps = steps.slice(0, 5);
-    steps.forEach(function (s) { s.running = !!(r && r.step === s.id && !s.done); });
+    steps.forEach(function (s) { s.running = !!(r && !s.done && (s.topic && r.topic ? r.topic === s.topic : r.step === s.id)); });
     var done = steps.filter(function (s) { return s.done; }).length;
     return { steps: steps, done: done, mins: steps.reduce(function (m, s) { return m + (s.done ? 0 : s.mins || 0); }, 0),
-      paperDay: isPaperDay(a, now), nextPaperDay: nextPaperDay(a, addDays(now, 1)), skipped: skipped(a.id, now), strip: st };
+      paperDay: paperToday, nextPaperDay: (pl.days.filter(function (d) { return d.date > now && d.items.some(function (it) { return it.kind === "paper"; }); })[0] || {}).date || null, skipped: skipped(a.id, now), strip: st, planChanged: pl.changed || null };
+  }
+  /* one topic's work today: its chapter read, then five of its questions
+     (all of them, when it has fewer) — one 0/3 is not five questions (7) */
+  function work(a, t, now) {
+    if (a.tier === "retrieval_test") { var did = t.today > 0 || !!(t.last && t.last === now); return { read: false, n: t.today, of: 0, begun: did, done: did }; }
+    var of = Math.min(5, t.qn), n = Math.min(of, t.today), read = isRead(a.id, "t:" + t.key, now);
+    return { read: read, n: n, of: of, begun: read || n > 0, done: read && n >= of };
+  }
+  function bestText(b) { return b ? "Best " + b.got + "/" + b.max + (b.from === "paper" ? " from paper" : "") : null; }
+  /* the step you have started today and not finished, for the bar the other
+     sections carry (10) */
+  function running(a, now) { return runOf(a.id, now) ? today_(a, now).steps.filter(function (s) { return s.running; })[0] || null : null; }
+  /* AFTER A CLICK on the exam's pages, never from a render: a session done
+     here ticks its own Pacing row (739). Each row is ticked by the app once,
+     so taking the tick off again in Pacing stands. */
+  var tickedHere = {};
+  function tickRows(a, now) {
+    if (!a || !KOS.pacing || !sentState(a)) return 0;
+    var n = 0;
+    today_(a, now).steps.forEach(function (s) {
+      if (!s.seen) return;
+      (s.rows || []).forEach(function (id) { if (!tickedHere[id]) { tickedHere[id] = true; if (KOS.pacing.setDone(id, true)) n++; } });
+    });
+    return n;
   }
   /* a step's Start (a click): the running mark, per device */
   function start(a, step, now) {
@@ -420,7 +529,7 @@
     var td = today_(a, now), tops = topics(a, now), ch = chapters(a);
     var qs = questions(a, tops), pp = papers(a);
     var night = E().checklist(a).filter(function (c) { return c.group === "day" || c.group === "night"; });
-    var sch = schedule(a, { now: now });
+    var sch = plan(a, { now: now });
     var att = E().attemptsFor(a);
     return {
       today: td.steps.length ? { n: td.done, of: td.steps.length } : null,
@@ -435,80 +544,218 @@
   }
 
   /* ---------------- the plan (45f) ----------------
-     The days from today to the exam, each with what is placed on it:
-     one paper a week on the exam's weekday, the weakest topics in turn on
-     the other days, cards on Sundays, and the last week's redo items,
-     cheat sheet and the night before. Hours a week bound it. Nothing is
-     written until Send. */
-  function hoursOf(a) { return a.planHours || Math.max(1, Math.round((E().weeklyHours().hours || 6) / Math.max(1, E().upcoming().filter(function (x) { return x.tier === "real_exam" || x.tier === "mock"; }).length) * 2) / 2); }
-  function schedule(a, o) {
-    o = o || {};
-    var now = o.now || today();
-    if (!a || !a.date || a.date <= now || !a.scope) return { days: [], weeks: [], sessions: 0, mins: 0, hours: a ? hoursOf(a) : 0 };
-    var hours = o.hours || hoursOf(a), perWeek = Math.round(hours * 60);
-    var tops = weakest(topics(a, now)), pp = papers(a);
-    var boardLeft = pp.board.filter(function (p) { return !p.last; });
-    var days = [], ti = 0, pi = 0;
-    var n = between(now, a.date);
-    for (var i = 0; i < n; i++) days.push({ date: addDays(now, i), items: [] });
-    days.push({ date: a.date, exam: true, items: [] });
-    var used = {};
-    function wk(d) { return KOS.examPlan ? KOS.examPlan.mondayOf(d) : d; }
-    function fits(d, m) { var w = wk(d.date); return (used[w] || 0) + m <= perWeek; }
-    function place(d, it) { d.items.push(it); var w = wk(d.date); used[w] = (used[w] || 0) + (it.mins || 0); }
-    var last = days.length - 1;
-    /* EX-50: the last week's own items first, the night before first of
-       all, and only what fits the week's hours, as everything else */
-    [[1, { kind: "night", glyph: "□", title: "The night before", mins: 20, go: { section: "revise", sub: "night" } }],
-      [2, { kind: "cheat", glyph: "✎", title: "Cheat sheet", mins: 30, go: { section: "revise", sub: "cheat" } }],
-      [4, { kind: "redo", glyph: "↺", title: "Redo items", mins: 30, go: { section: "today" } }]].forEach(function (x) {
-      var d = days[last - x[0]];
-      if (d && fits(d, x[1].mins)) place(d, x[1]);
-    });
-    days.forEach(function (d, i) {
-      var toGo = last - i;
-      if (d.exam || toGo === 1 || toGo === 2 || toGo === 4) return;
-      if (a.tier !== "retrieval_test" && isPaperDay(a, d.date)) {
-        var p = boardLeft[pi] || pp.built, pm = p.mins || 60;
-        if (fits(d, pm)) { if (boardLeft[pi]) pi++; place(d, { kind: "paper", glyph: "▤", title: p.title, mins: pm, go: { section: "paper", sub: String(p.n) } }); return; }
-      }
-      if (dowOf(d.date) === 0) { if (fits(d, 15)) place(d, { kind: "cards", glyph: "↻", title: "Cards in scope", mins: 15, go: { review: "scope:" + a.id } }); return; }
-      if (!tops.length) return;
-      var t = tops[ti % tops.length];
-      if (fits(d, 30)) { place(d, { kind: "topic", glyph: "✎", title: (t.short || t.ref) + " " + t.title, mins: 30, topic: t.key, refs: t.leaves, go: { section: "revise", sub: "t:" + t.key } }); ti++; }
-    });
+     The days from today to the exam, each with what is placed on it. The
+     papers are placed first, on the exam's weekday: one a week when that
+     leaves an hour for topics, every second week when it does not, none
+     (and it is said) when one paper is longer than the week's hours. Then
+     the last week's redo items, cheat sheet and the night before, cards on
+     Sundays, and the weakest topics in turn spread over the week — longer
+     sessions, then more in a day, as the hours grow. A session already
+     ticked stays where it is and is not placed again. Hours a week bound
+     every week. Nothing is written until Send. */
+  function hoursOf(a) {
+    var s = sentMark(a);
+    /* once sent, the plan keeps the hours it was sent with until you change
+       them: a default that drifts with your log is not a change of plan */
+    return a.planHours || (s && s.hours) || Math.max(1, Math.round((E().weeklyHours().hours || 6) / Math.max(1, E().upcoming().filter(function (x) { return x.tier === "real_exam" || x.tier === "mock"; }).length) * 2) / 2);
+  }
+  function weekOf(d) { return KOS.examPlan ? KOS.examPlan.mondayOf(d) : d; }
+  var LAST = { night: { kind: "night", glyph: "□", title: "The night before", mins: 20, go: { section: "revise", sub: "night" } },
+    cheat: { kind: "cheat", glyph: "✎", title: "Cheat sheet", mins: 30, go: { section: "revise", sub: "cheat" } },
+    redo: { kind: "redo", glyph: "↺", title: "Redo items", mins: 30, go: { section: "today" } } };
+  function lastItem(k) { return Object.assign({}, LAST[k]); }
+  function cardsItem(a) { return { kind: "cards", glyph: "↻", title: "Cards in scope", mins: 15, go: { review: "scope:" + a.id } }; }
+  function topicItem(t, mins) { return { kind: "topic", glyph: "✎", title: (t.short || t.ref) + " " + t.title, mins: mins, topic: t.key, refs: t.leaves, go: { section: "revise", sub: "t:" + t.key } }; }
+  function paperItem(p) { return { kind: "paper", glyph: "▤", title: p.title, mins: p.mins || 60, go: { section: "paper", sub: String(p.n) } }; }
+  function group(days) {
     var weeks = [], byW = {};
     days.forEach(function (d) {
-      var w = wk(d.date);
+      var w = weekOf(d.date);
       if (!byW[w]) { byW[w] = { wb: w, days: [], mins: 0 }; weeks.push(byW[w]); }
       byW[w].days.push(d);
       d.items.forEach(function (it) { byW[w].mins += it.mins || 0; });
     });
-    var sessions = 0, mins = 0, paperDays = 0;
-    days.forEach(function (d) { d.items.forEach(function (it) { sessions++; mins += it.mins || 0; if (it.kind === "paper") paperDays++; }); });
-    return { days: days, weeks: weeks, sessions: sessions, mins: mins, hours: hours, paperDays: paperDays, sent: sentState(a) };
+    var out = { days: days, weeks: weeks, sessions: 0, mins: 0, paperDays: 0, done: 0 };
+    days.forEach(function (d) { d.items.forEach(function (it) {
+      if (it.kind === "paper") out.paperDays++;
+      if (it.done) { out.done++; return; }
+      out.sessions++; out.mins += it.mins || 0;
+    }); });
+    return out;
   }
+  function schedule(a, o) {
+    o = o || {};
+    var now = o.now || today();
+    if (!a || !a.date || a.date <= now || !a.scope) return { days: [], weeks: [], sessions: 0, mins: 0, done: 0, paperDays: 0, hours: a ? hoursOf(a) : 0, sent: a && a.id ? sentState(a) : null };
+    var hours = o.hours || hoursOf(a), perWeek = Math.round(hours * 60);
+    var tops = weakest(topics(a, now)), pp = papers(a), quizOnly = a.tier === "retrieval_test";
+    var days = [], used = {}, ahead = {}, n = between(now, a.date);
+    for (var i = 0; i < n; i++) days.push({ date: addDays(now, i), items: [] });
+    days.push({ date: a.date, exam: true, items: [] });
+    var last = days.length - 1, thisWeek = weekOf(now), doneTopic = {}, donePaper = {};
+    function fits(d, m) { return (used[weekOf(d.date)] || 0) + m <= perWeek; }
+    function place(d, it) { d.items.push(it); var w = weekOf(d.date); used[w] = (used[w] || 0) + (it.mins || 0); ahead[w] = (ahead[w] || 0) + (it.mins || 0); }
+    /* what is ticked already this week keeps its place and its hours (5) */
+    rowItems(a, now).forEach(function (x) {
+      if (!x.it.done || !x.date || weekOf(x.date) < thisWeek) return;
+      if (x.it.topic) doneTopic[x.it.topic] = true;
+      if (x.it.kind === "paper") donePaper[weekOf(x.date)] = true;
+      var d = x.date >= now ? days[between(now, x.date)] : null;
+      if (d && !d.exam) place(d, x.it);
+      else used[weekOf(x.date)] = (used[weekOf(x.date)] || 0) + (x.it.mins || 0);
+    });
+    function has(d, kind) { return d.items.some(function (it) { return it.kind === kind; }); }
+    /* EX-50: the night before first of all, and only what fits the hours */
+    [[1, "night"], [2, "cheat"]].forEach(function (x) { var d = days[last - x[0]]; if (d && !has(d, x[1]) && fits(d, LAST[x[1]].mins)) place(d, lastItem(x[1])); });
+    /* the papers, before any topic (6) */
+    var boardLeft = pp.board.filter(function (p) { return !p.last; }), pm = (boardLeft[0] || pp.built).mins || 60;
+    var every = quizOnly ? 0 : perWeek - pm >= 60 ? 1 : pm <= perWeek ? 2 : 0;
+    var paperDays = every ? days.filter(function (d) { return !d.exam && isPaperDay(a, d.date); }) : [];
+    var pi = 0;
+    paperDays.filter(function (d, i) { return (paperDays.length - 1 - i) % every === 0; }).forEach(function (d) {
+      if (donePaper[weekOf(d.date)]) return;
+      var it = paperItem(boardLeft[pi] || pp.built);
+      if (!fits(d, it.mins)) return;
+      if (boardLeft[pi]) pi++;
+      place(d, it);
+    });
+    var rd = days[last - 4];
+    if (rd && !has(rd, "redo") && fits(rd, 30)) place(rd, lastItem("redo"));
+    /* topics, spread over each week: today first, no topic on a paper day,
+       a Sunday or the last days' own work until the other days are full */
+    var len = hours <= 4 ? 30 : hours <= 8 ? 45 : 60;
+    var queue = tops.filter(function (t) { return !doneTopic[t.key]; });
+    if (!queue.length) queue = tops.slice();
+    var ti = 0, byW = {}, order = [];
+    days.forEach(function (d, i) {
+      if (d.exam || last - i <= 2) return;
+      var w = weekOf(d.date);
+      if (!byW[w]) { byW[w] = []; order.push(w); }
+      byW[w].push(d);
+    });
+    order.forEach(function (w) {
+      var wd = byW[w], sun = wd.filter(function (d) { return dowOf(d.date) === 0; })[0];
+      if (sun && !has(sun, "cards") && fits(sun, 15)) place(sun, cardsItem(a));
+      if (!queue.length) return;
+      /* a week already begun has only the share of the hours that is left */
+      var share = w === thisWeek ? perWeek * (7 - between(thisWeek, now)) / 7 : perWeek;
+      var room = Math.floor(Math.min(perWeek - (used[w] || 0), share - (ahead[w] || 0)) / len);
+      var free = wd.filter(function (d) { return dowOf(d.date) !== 0 && !d.items.some(function (it) { return !it.done && it.kind !== "cards"; }); });
+      if (!free.length) free = wd.filter(function (d) { return !has(d, "paper"); });
+      room = Math.min(room, free.length * 3);
+      var take = free.map(function () { return Math.floor(room / free.length); }), over = free.length ? room % free.length : 0;
+      for (var k = 0; k < over; k++) take[Math.floor(k * free.length / over)]++;
+      free.forEach(function (d, j) { for (var m = 0; m < take[j]; m++) place(d, topicItem(queue[ti++ % queue.length], len)); });
+    });
+    var RANKED = { paper: 0, topic: 1, redo: 2, cheat: 3, night: 4, cards: 5 };
+    days.forEach(function (d) { d.items.sort(function (x, y) { return RANKED[x.kind] - RANKED[y.kind]; }); });
+    var out = group(days);
+    out.hours = hours;
+    out.every = every;
+    out.paperMins = pm;
+    /* said when the hours do not hold a paper a week, never left out silently */
+    out.paperNote = quizOnly || !out.days.some(function (d) { return !d.exam && isPaperDay(a, d.date); }) ? null
+      : every === 2 ? hours + " h a week leaves room for a paper every second week. " + need(pm + 60) + " a week leaves room for one every week."
+      : every === 0 ? "A paper takes " + KOS.examUI.mins(pm) + ", more than " + hours + " h a week. " + need(pm) + " a week leaves room for one every second week." : null;
+    out.sent = sentState(a);
+    return out;
+  }
+  function need(m) { return Math.ceil(m / 60) + " h"; }
+
+  /* ---------------- the plan as it was sent (126, 24, 739, 740) ----------------
+     Each sent session is a personal Pacing row tagged exam:<id>. Its day is
+     the row's own `day`; a row sent before days were kept says it in its
+     detail. planSent[<id>] = {at, n, date, hours, scope} remembers what it
+     was built from, so a changed exam can say so. */
   function sentRows(a) {
     return KOS.pacing ? KOS.pacing.entries().filter(function (e) { return e.source === "personal" && e.tag === "exam:" + a.id; }) : [];
   }
-  function sentState(a) {
-    var s = (KOS.store.state.exams.planSent || {})[a.id];
+  function sentMark(a) { var m = KOS.store.state.exams.planSent; return (m && typeof m === "object" && a && m[a.id]) || null; }
+  function rowDate(e) {
+    if (e.day) return addDays(e.wb, e.day - 1);
+    for (var i = 0; i < 7; i++) { var d = addDays(e.wb, i); if (String(e.detail || "").indexOf(KOS.examUI.pretty(d, { dow: true }) + " ·") === 0) return d; }
+    return null;
+  }
+  function rowItems(a, now) {
     var rows = sentRows(a).filter(function (e) { return !e.hidden; });
-    return s || rows.length ? { at: s ? s.at : null, n: rows.length, done: rows.filter(function (e) { return e.done; }).length } : null;
+    if (!rows.length) return [];
+    var tops = topics(a, now), pp = papers(a), list = pp.board.concat([pp.built]);
+    return rows.map(function (e) {
+      var m = /(\d+) min\b/.exec(e.detail || ""), len = m ? +m[1] : 0, it = null;
+      ["night", "cheat", "redo"].forEach(function (k) { if (e.title === LAST[k].title) it = lastItem(k); });
+      if (!it && e.title === "Cards in scope") it = cardsItem(a);
+      if (!it) {
+        var t = tops.filter(function (x) { return (x.short || x.ref) + " " + x.title === e.title; })[0];
+        if (t) it = topicItem(t, len || 30);
+      }
+      if (!it) { var p = list.filter(function (x) { return x.title === e.title; })[0]; if (p) it = paperItem(p); }
+      /* a row you renamed, or a topic since taken out: still your row */
+      if (!it) it = { kind: "topic", glyph: "✎", title: e.title, mins: 0, go: { section: "topics" } };
+      if (len) it.mins = len;
+      it.row = e.id; it.done = !!e.done;
+      return { date: rowDate(e), it: it };
+    });
+  }
+  function sentState(a) {
+    var s = sentMark(a);
+    var rows = sentRows(a).filter(function (e) { return !e.hidden; });
+    return rows.length ? { at: s ? s.at : null, n: rows.length, done: rows.filter(function (e) { return e.done; }).length } : null;
+  }
+  function scopeSig(a) {
+    var h = 5381, t = topics(a).map(function (x) { return x.key; }).sort().join("|");
+    for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  /* has the exam changed since its plan was sent? A day passing or a topic's
+     colour moving is not a change; its date, hours or scope is. Null when
+     the rows still stand for it. */
+  function changedSince(a, sch, live) {
+    var s = sentMark(a) || {}, why = null;
+    if (s.date) { if (s.date !== a.date) why = "date"; }
+    else {
+      var nb = live.filter(function (x) { return x.it.kind === "night" && x.date; })[0];
+      if (nb && nb.date !== addDays(a.date, -1)) why = "date";
+    }
+    if (!why && s.hours && s.hours !== hoursOf(a)) why = "hours";
+    if (!why && s.scope && s.scope !== scopeSig(a)) why = "scope";
+    if (!why) return null;
+    var have = {}, extra = 0, left = live.filter(function (x) { return !x.it.done; });
+    left.forEach(function (x) { var k = x.date + "|" + x.it.title; have[k] = (have[k] || 0) + 1; });
+    sch.days.forEach(function (d) { d.items.forEach(function (it) { if (it.done) return; var k = d.date + "|" + it.title; if (have[k]) have[k]--; else extra++; }); });
+    return { why: why, rows: left.length, n: Math.max(extra, Object.keys(have).reduce(function (m, k) { return m + have[k]; }, 0)) };
+  }
+  /* what the Plan page and Today read: the sessions as they were sent, with
+     their ticks, while they still stand; the fresh schedule before Send or
+     once the exam has changed */
+  function plan(a, o) {
+    var now = (o && o.now) || today(), sch = schedule(a, o);
+    if (!sch.sent || !sch.days.length || (o && o.hours)) return sch;
+    var live = rowItems(a, now).filter(function (x) { return x.date && x.date >= now; });
+    if (!live.length) { sch.sent = null; return sch; }
+    sch.changed = changedSince(a, sch, live);
+    if (sch.changed) return sch;
+    var days = sch.days.map(function (d) { return { date: d.date, exam: d.exam, items: [] }; });
+    live.forEach(function (x) { var d = days[between(now, x.date)]; if (d) d.items.push(x.it); });
+    return Object.assign(sch, group(days));
   }
   /* THE ONE WRITE of the plan (invariant 126): this exam's sessions as
-     personal Pacing rows, a row a session in the week it falls in, tagged
-     exam:<id>, replacing this exam's own unticked rows; never the Calendar */
+     personal Pacing rows, a row a session in the week and on the day it
+     falls, tagged exam:<id>, replacing this exam's own unticked rows; a
+     ticked one stays and is not sent twice (5); never the Calendar */
   function sendSchedule(a, sch) {
     if (!KOS.pacing) return { added: 0, skipped: 0 };
-    var added = 0, skippedN = 0;
-    sentRows(a).forEach(function (e) { if (!e.done && e.wb >= KOS.examPlan.mondayOf(today())) KOS.pacing.removeEntry(e.id); });
+    var added = 0, skippedN = 0, kept = {};
+    sentRows(a).forEach(function (e) {
+      if (e.done) { kept[rowDate(e) + "|" + e.title] = true; return; }
+      if (e.wb >= weekOf(today())) KOS.pacing.removeEntry(e.id);
+    });
     sch.weeks.forEach(function (w) {
       w.days.forEach(function (d) {
         d.items.forEach(function (it) {
+          if (it.done || kept[d.date + "|" + it.title]) return;
           if (!KOS.pacing.weekAt(w.wb)) { skippedN++; return; }
           var refs = (it.refs || []).map(function (k) { var p = KOS.spec.parse(k); return p && p.subject === a.subject ? p.ref : null; }).filter(Boolean);
-          var e = KOS.pacing.addEntry({ source: "personal", wb: w.wb, subject: a.subject, kind: "Exam", title: it.title,
+          var e = KOS.pacing.addEntry({ source: "personal", wb: w.wb, day: between(w.wb, d.date) + 1, subject: a.subject, kind: "Exam", title: it.title,
             detail: KOS.examUI.pretty(d.date, { dow: true }) + " · " + it.mins + " min · " + a.title, refs: refs, tag: "exam:" + a.id });
           if (e) added++;
         });
@@ -516,7 +763,7 @@
     });
     var x = KOS.store.state.exams;
     x.planSent = x.planSent && typeof x.planSent === "object" ? x.planSent : {};
-    x.planSent[a.id] = { at: Date.now(), n: added };
+    x.planSent[a.id] = { at: Date.now(), n: added, date: a.date, hours: sch.hours, scope: scopeSig(a) };
     KOS.store.save();
     return { added: added, skipped: skippedN };
   }
@@ -673,6 +920,7 @@
     pause: pause,
     skip: skip,
     runOf: runOf,
+    running: running, work: work, bestText: bestText, tickRows: tickRows, plan: plan, lostTopics: lostTopics,
     isPaperDay: isPaperDay,
     nextPaperDay: nextPaperDay,
     chapters: chapters,

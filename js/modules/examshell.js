@@ -16,7 +16,12 @@
    The sidebar is 216 px; at 1240 and below it lies flat as a strip under
    the header, at 860 and below it is one Sections button with a sheet,
    and on the phone (700) the exam is a list of its sections with one open
-   at a time (45h, D5: Today, Topics, Revise, Cards and Review).
+   at a time (45h, D5: Today, Plan, Topics, Revise, Cards, Review and On
+   the day, which comes first in the last two days).
+
+   Where an exam opens follows its date: Today; On the day from the evening
+   before; How it went once it has been sat, when Today, Plan and On the day
+   have nothing left to say and go.
 
    Pages only READ (invariants 54, 129): a render writes nothing. A click
    writes through KOS.examSession, KOS.exams, KOS.rag or KOS.pacing.
@@ -36,7 +41,7 @@
   /* the full Companion's index (#/exams/<id>/deep) keeps its address: Revise's
      shapes open it, one shape or all of them */
   var REDIRECT = { readiness: "today", overview: "today", practice: "review", guide: "revise" };
-  var PHONE = { today: 1, topics: 1, revise: 1, cards: 1, review: 1 };
+  var PHONE = { outcome: 1, today: 1, plan: 1, topics: 1, revise: 1, cards: 1, review: 1, day: 1 };
 
   function mins(m) { return m ? U().mins(m) : ""; }
   function hm(m) { if (m == null) return ""; var h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + " h " + ("0" + r).slice(-2) : r + " min"; }
@@ -83,19 +88,31 @@
   /* the sections a tier has: a retrieval quiz is recall only (no plan of
      papers, no question sets); every other tier has all eight */
   var TIER_SECTIONS = { retrieval_test: ["today", "topics", "revise", "review", "day"] };
+  var OUTCOME = ["outcome", "果", "How it went"], AHEAD = { today: 1, plan: 1, day: 1 };
   function sectionsFor(a) {
-    var only = TIER_SECTIONS[a.tier];
-    return S().SECTIONS.filter(function (s) { return !only || only.indexOf(s[0]) !== -1; });
+    var only = TIER_SECTIONS[a.tier], over = a.tier !== "deadline" && E().isSat(a);
+    var list = S().SECTIONS.filter(function (s) { return (!only || only.indexOf(s[0]) !== -1) && !(over && AHEAD[s[0]]); });
+    return over ? [OUTCOME].concat(list) : list;
+  }
+  /* the exam day, and the evening before it (from 17:00) */
+  function dayNear(a) { var n = E().daysTo(a); return !E().isSat(a) && (n === 0 || (n === 1 && new Date().getHours() >= 17)); }
+  function openOn(a) {
+    if (a.tier !== "deadline" && E().isSat(a)) return "outcome";
+    if (a.tier !== "deadline" && dayNear(a)) return "day";
+    return E().leaves(a).length ? "today" : "topics";
   }
   function markWords(m) { return !m ? "no measure yet" : m.of ? m.n + " of " + m.of : String(m.n); }
   function stateWord(a) {
     var X = E();
     if (a.tier !== "deadline" && !X.leaves(a).length) return ["Needs a scope", "amber", "!"];
+    if (a.tier !== "deadline" && a.result) return ["Result in", "green", "✓"];
+    if (a.tier !== "deadline" && X.isSat(a)) return ["Waiting for a result", "amber", "◌"];
     var rd = X.readiness(a);
     if (a.tier === "deadline") return rd && rd.milestones && rd.milestones.overdue.length ? ["Behind", "danger", "▼"] : rd && rd.milestones && rd.milestones.done ? ["Started", "muted", "◐"] : ["Not started", "muted", "○"];
     if (rd && rd.band && rd.band.band === "risk") return ["Behind", "danger", "▼"];
     if (rd && rd.band && (rd.band.band === "on" || rd.band.band === "ready")) return ["On track", "teal", "●"];
-    var started = S().topics(a).some(function (t) { return t.last || t.rag; });
+    /* a topic rated is not a topic practised (15) */
+    var started = X.attemptsFor(a).length || S().topics(a).some(function (t) { return t.last; });
     return started ? ["Started", "muted", "◐"] : ["Not started", "muted", "○"];
   }
   function stateChip(a) { var w = stateWord(a); return el("span", { class: "k-chip", "data-ui": "exams.state", "data-tone": w[1] }, [el("span", { "aria-hidden": "true", text: w[2] + " " }), w[0]]); }
@@ -202,9 +219,20 @@
   }
   function allExams(main) {
     hubHead(main, "exams");
-    var up = E().upcoming().filter(function (a) { return !a.archived; });
+    /* a sat exam stays here until its marks are in, then under Past (26) */
+    var wait = E().awaiting(), waiting = {};
+    wait.forEach(function (a) { waiting[a.id] = true; });
+    var up = E().upcoming().filter(function (a) { return !a.archived && !waiting[a.id]; });
+    var gone = E().past().filter(function (a) { return !waiting[a.id]; });
     var wrap = el("div", { class: "k-ex-page", "data-ui": "exams.all" });
     main.appendChild(wrap);
+    if (wait.length) wrap.appendChild(waitingCard(wait));
+    if (!up.length && (wait.length || gone.length)) {
+      wrap.appendChild(el("div", { class: "k-card k-xs-quietcard", "data-ui": "exams.none-ahead" }, [el("span", { class: "k-ex-grow", text: "No exam ahead of you." }),
+        btn("＋ New assessment", "sm", function () { KOS.examEditor(null, {}, function (a) { KOS.show("exams", { id: a.id, tab: "topics" }); }); })]));
+      pastAndArchived(wrap, gone);
+      return;
+    }
     if (!up.length) {
       wrap.appendChild(KOS.ui.emptyState({ mark: "試", title: "Add your first exam", body: "A mock, a real exam, a test or a deadline: each gets its own page with today's session.",
         action: el("div", { class: "k-ex-inline" }, [btn("＋ New assessment", "primary", function () { KOS.examEditor(null, {}, function (a) { KOS.show("exams", { id: a.id, tab: "topics" }); }); }),
@@ -238,15 +266,39 @@
       box.appendChild(more);
     }
     wrap.appendChild(box);
-    /* archived exams stay reachable, to bring back or delete (audit U11) */
-    var arch = E().all().filter(function (a) { return a.archived; });
-    if (arch.length) {
-      var ab = el("div", { class: "k-xs-far", hidden: true, "data-ui": "exams.archived" }), aOpen = false;
-      arch.forEach(function (a) { ab.appendChild(upRow(a)); });
-      var at = btn("Show ›", "quiet sm", function () { aOpen = !aOpen; ab.hidden = !aOpen; at.textContent = aOpen ? "Hide ‹" : "Show ›"; }, { "data-ui": "exams.archived-toggle" });
-      wrap.appendChild(el("section", { class: "k-card k-xs-upcoming" }, [el("div", { class: "k-xs-farrow" }, [el("span", { class: "k-ex-grow" }, [el("b", { text: "Archived" }), " · " + arch.length]), at]), ab]));
-    }
+    pastAndArchived(wrap, gone);
   }
+  /* a folded group: its name and count, and its rows on Show. Where each is
+     open is the page's own memory, so a redraw keeps it. */
+  function folded(wrap, name, list, ui) {
+    if (!list.length) return;
+    var memo = KOS.view && KOS.view.memo ? KOS.view.memo("exams.fold." + ui, function () { return { on: false }; }) : { on: false };
+    var box = el("div", { class: "k-xs-far", hidden: memo.on ? null : true, "data-ui": "exams." + ui });
+    list.forEach(function (a) { box.appendChild(upRow(a)); });
+    var t = btn(memo.on ? "Hide ‹" : "Show ›", "quiet sm", function () { memo.on = !memo.on; box.hidden = !memo.on; t.textContent = memo.on ? "Hide ‹" : "Show ›"; t.setAttribute("aria-expanded", String(memo.on)); },
+      { "data-ui": "exams." + ui + "-toggle", "aria-expanded": String(memo.on), "aria-label": (memo.on ? "Hide " : "Show ") + name.toLowerCase() + " exams" });
+    wrap.appendChild(el("section", { class: "k-card k-xs-upcoming" }, [el("div", { class: "k-xs-farrow k-xs-foldrow" }, [el("span", { class: "k-ex-grow" }, [el("b", { text: name }), " · " + list.length]), t]), box]));
+  }
+  function pastAndArchived(wrap, gone) {
+    folded(wrap, "Past", gone, "past");
+    /* archived exams stay reachable, to bring back or delete (audit U11) */
+    folded(wrap, "Archived", E().all().filter(function (a) { return a.archived; }), "archived");
+  }
+  function waitingCard(list) {
+    return el("section", { class: "k-card k-xs-upcoming", "data-ui": "exams.waiting" }, [
+      el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: "Waiting for a result" }), U().muted(list.length === 1 ? "sat, no marks yet" : list.length + " sat, no marks yet")])]
+      .concat(list.map(function (a) {
+        var ago = -E().daysTo(a);
+        return el("div", { class: "k-xs-waitrow", "data-ui": "exams.wait-row", "data-id": a.id, style: "--s: " + U().hueOf(a) }, [
+          el("span", { class: "k-ex-hbar", "aria-hidden": "true" }),
+          el("button", { type: "button", class: "k-xs-waitmain", onclick: function () { KOS.show("exams", a.id); } }, [el("b", { class: "k-xs-uptitle", text: a.title }),
+            el("span", { class: "k-ex-muted", text: [U().TIER[a.tier][1], U().pretty(a.date), agoText(ago)].join(" · ") })]),
+          btn("Enter the result", "primary sm", function () { enterResult(a); }, { "data-ui": "exams.enter-result", "aria-label": "Enter the result of " + a.title }),
+          examMenu(a)]);
+      })));
+  }
+  function agoText(n) { return n <= 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"; }
+  function enterResult(a) { KOS.trackerLog({ assessmentId: a.id }, function () { KOS.rerender(); }); }
 
   /* ---------------- one exam (45b) ---------------- */
   function head(main, a, o) {
@@ -266,7 +318,7 @@
       el("div", { class: "k-xs-headl" }, [
         U().backLink("All exams", function () { KOS.show("exams"); }),
         el("div", { class: "k-xs-headmain" }, [
-          el("div", { class: "k-ex-inline" }, [U().tierChip(a.tier, true), board ? U().muted(board) : null].filter(Boolean)),
+          el("div", { class: "k-ex-inline" }, [U().tierChip(a.tier, true), a.archived ? el("span", { class: "k-chip", "data-tone": "muted", "data-ui": "exams.archived-chip", text: "Archived" }) : null, board ? U().muted(board) : null].filter(Boolean)),
           el("h1", { class: "k-xs-title", text: a.title }),
           el("div", { class: "k-xs-meta", text: [a.date ? U().pretty(a.date) : "No date yet", a.time, a.durationMins ? hm(a.durationMins).replace(" 00", "") : null,
             a.marks ? a.marks + " marks" : null, a.location || null].filter(Boolean).join(" · ") })])]),
@@ -329,14 +381,20 @@
     if (tab === "scope") return KOS.examLegacyPage(main, id, "scope", sub);
     if ((tab === "paper" || tab === "trend") && KOS.examGuide) return KOS.examGuide.page(main, a, tab, sub);
     if (a.tier === "deadline" && !tab) return KOS.examLegacyPage(main, id, null, sub);
-    var sec = tab || (E().leaves(a).length ? "today" : "topics");
-    if (!sectionsFor(a).some(function (s) { return s[0] === sec; })) sec = "today";
+    var sec = tab || openOn(a), secs = sectionsFor(a);
+    /* a section this exam no longer has (Today, once it is sat) opens where
+       the exam does */
+    if (!secs.some(function (s) { return s[0] === sec; })) sec = secs.some(function (s) { return s[0] === openOn(a); }) ? openOn(a) : secs[0][0];
     if (a.subject) main.style.setProperty("--accent", U().HUE[a.subject]);
     var m = S().marks(a);
+    m.outcome = a.result && a.result.marks != null && a.result.max ? { n: Math.min(a.result.marks, a.result.max - 0.01), of: a.result.max, fig: Math.round(100 * a.result.marks / a.result.max) + "%" } : null;
     var folded = sec === "revise";
     head(main, a, sec === "revise" && KOS.examRevise ? { actions: KOS.examRevise.headActions(a), phoneRevise: true } : null);
-    var body = el("div", { class: "k-xs-body", "data-ui": "exams.body", "data-section": sec, "data-folded": folded ? "" : null, style: "--s: " + U().hueOf(a) });
+    var body = el("div", { class: "k-xs-body", "data-ui": "exams.body", "data-section": sec, "data-folded": folded ? "" : null, "data-day-near": dayNear(a) || E().daysTo(a) === 1 ? "" : null, style: "--s: " + U().hueOf(a) });
     main.appendChild(body);
+    /* a session finished here ticks its row in Pacing: after the click that
+       finished it, never while drawing (739) */
+    body.addEventListener("click", function () { setTimeout(function () { S().tickRows(E().get(a.id)); }, 0); });
     body.appendChild(sectionsBtn(a, sec, m));
     body.appendChild(nav(a, sec, m, folded));
     var content = el("section", { class: "k-xs-content", "data-ui": "exams.content exams.s-" + sec, "aria-labelledby": "k-xs-h2" });
@@ -351,8 +409,27 @@
     var idx = S().SECTIONS.map(function (s) { return s[0]; }).indexOf(sec);
     body.setAttribute("data-tier", a.tier);
     content.style.setProperty("--k-xs-order", String(idx * 2 + 1));
+    var bar2 = sessionBar(a, sec, sub);
+    if (bar2) content.appendChild(bar2);
     var F = SECTION[sec];
     F(content, a, sub);
+  }
+  /* the topic you started, above the chapter and its questions (10): what
+     today asks, how far you are, and the one next thing */
+  function sessionBar(a, sec, sub) {
+    if (sec !== "revise" && sec !== "questions" && sec !== "topics") return null;
+    var s = S().running(a);
+    if (!s || s.kind !== "topic" || !s.work.of) return null;
+    var w = s.work, t = S().topics(a).filter(function (x) { return x.key === s.topic; })[0], name = t ? (t.short || t.ref) + " " + t.title : "the topic";
+    var here = (sec === "revise" && sub === "t:" + s.topic) || (sec === "questions" && sub === "topic:" + s.topic);
+    return el("div", { class: "k-xs-session", "data-ui": "exams.session-bar", role: "group", "aria-label": "Today's session" }, [
+      el("span", { class: "k-xs-stepn", "data-state": "running", "aria-hidden": "true" }),
+      el("div", { class: "k-xs-sessiontext" }, [
+        el("b", { text: "Today: read " + name + ", then " + w.of + (w.of === 1 ? " question" : " questions") }),
+        el("span", { class: "k-ex-muted", text: (w.read ? "Chapter read" : "Chapter to read") + " · " + w.n + " of " + w.of + (w.of === 1 ? " question" : " questions") })]),
+      w.read && !(here && sec === "questions") ? btn("Go to the questions", "primary sm", function () { go(a, s); }, { "data-ui": "exams.session-next" })
+        : !w.read && !(here && sec === "revise") ? btn("Go to the chapter", "primary sm", function () { go(a, s); }, { "data-ui": "exams.session-next" }) : null,
+      btn("Back to Today", "quiet sm", function () { KOS.show("exams", { id: a.id, tab: "today" }); }, { "data-ui": "exams.session-back" })].filter(Boolean));
   }
 
   function sectionHead(content, title, sub, right) {
@@ -410,6 +487,9 @@
         U().linkBtn("Papers", function () { KOS.show("exams", { id: a.id, tab: "papers" }); })]));
       return;
     }
+    if (td.planChanged) content.appendChild(el("div", { class: "k-card k-xs-note", "data-ui": "exams.today-plan-changed", "data-tone": "warn" }, [el("span", { "aria-hidden": "true", text: "!" }),
+      el("span", { class: "k-ex-grow", text: td.planChanged.why === "date" ? "Your Pacing rows are from the old date: " + td.planChanged.rows + " to move." : "This exam has changed since its plan was sent to Pacing." }),
+      U().linkBtn("Open the plan", function () { KOS.show("exams", { id: a.id, tab: "plan" }); })]));
     var firstOpen = td.steps.filter(function (s) { return !s.done && !s.running; })[0];
     var anyRun = td.steps.some(function (s) { return s.running; });
     content.appendChild(el("div", { class: "k-card k-xs-steps", "data-ui": "exams.steps" }, td.steps.map(function (s, i) { return stepRow(a, s, i, { primary: !anyRun && s === firstOpen }); })));
@@ -494,7 +574,8 @@
         })]),
         el("span", { role: "cell", class: "k-xs-plcbar" }, [t.cards ? bar(t.recall || 0, t.rag === "r" ? "alarm" : t.rag === "a" ? "amber" : null) : U().muted("No cards")]),
         el("span", { role: "cell", class: "k-mono k-xs-plcpct", text: t.recall != null ? pct(t.recall) : "" }),
-        el("span", { role: "cell", class: "k-mono", text: t.best ? t.best.got + "/" + t.best.max : "–" }),
+        el("span", { role: "cell", class: "k-xs-plcbest", title: t.best && t.best.from === "paper" ? "From " + (t.best.paper || "a marked paper") : null }, [el("span", { class: "k-mono", text: t.best ? t.best.got + "/" + t.best.max : "–" }),
+          t.best && t.best.from === "paper" ? el("span", { class: "k-ex-muted", text: "from paper" }) : null].filter(Boolean)),
         el("span", { role: "cell", class: "k-xs-plclast", "data-tone": t.last ? null : "alarm", text: t.last ? U().pretty(t.last, { dow: false }) : "Never" })]);
       table.appendChild(r);
       if (isOpen) {
@@ -505,7 +586,7 @@
           t.cards ? btn("↻ " + t.cards + " cards · " + t.due + " due", "sm", function () { KOS.show("ref", { subject: t.sid, ref: t.leaves.length === 1 ? KOS.spec.parse(t.leaves[0]).ref : t.ref, tab: "cards" }); }, { "data-ui": "exams.topic-cards" })
             : btn("Make cards", "sm", function () { KOS.show("ref", { subject: t.sid, ref: KOS.spec.parse(t.leaves[0]).ref, tab: "cards" }); }),
           el("span", { class: "k-ex-grow" }),
-          t.best ? U().muted("Best " + t.best.got + "/" + t.best.max + (t.best.d ? ", " + U().pretty(t.best.d, { dow: false }) : "")) : null].filter(Boolean)));
+          t.best ? U().muted(S().bestText(t.best) + (t.best.d ? ", " + U().pretty(t.best.d, { dow: false }) : "")) : null].filter(Boolean)));
       }
     });
     if (!rows.length) table.appendChild(el("p", { class: "k-xs-quiet", text: "No topics match these filters." }));
@@ -525,36 +606,89 @@
     w.print();
   }
 
+  /* ---------------- How it went (11): the page of an exam that has been sat ---------------- */
+  function outcomeSec(content, a) {
+    var r = a.result, X = E(), ago = -X.daysTo(a);
+    var att = X.attemptsFor(a).filter(function (e) { return e.marks != null && e.max; });
+    var res = r ? att.filter(function (e) { return r.attempt && e.uid === r.attempt; })[0] || null : null;
+    /* marks logged on or after the day, as practice: most likely this result */
+    var near = r ? null : att.filter(function (e) { return e.assessmentId === a.id && e.role !== "result" && e.date >= a.date; }).slice(-1)[0] || null;
+    sectionHead(content, "How it went", "Sat " + U().pretty(a.date) + " · " + agoText(ago), [r && res ? btn("Edit the result", "quiet sm", function () { KOS.trackerEdit(res, function () { KOS.rerender(); }); }, { "data-ui": "exams.result-edit" }) : null]);
+    var kids;
+    if (r) {
+      var g = !r.grade && r.marks != null && KOS.examReview && KOS.examReview.grade ? KOS.examReview.grade(a, r.marks, r.max) : null;
+      kids = [el("div", { class: "k-xs-celllabel", text: "Result" }),
+        el("div", { class: "k-xs-outfig" }, [el("b", { class: "k-mono", text: r.marks != null && r.max ? r.marks + "/" + r.max : r.grade || "In" }),
+          r.marks != null && r.max ? U().muted(Math.round(100 * r.marks / r.max) + "%") : null].filter(Boolean)),
+        r.grade ? el("div", {}, [U().muted("Grade "), el("b", { text: r.grade })]) : g && g.grade ? el("div", {}, [U().muted("Estimated grade "), el("b", { text: g.grade }), g.from ? U().muted(" from " + g.from) : null].filter(Boolean)) : null];
+    } else if (near) {
+      kids = [el("div", { class: "k-xs-celllabel", text: "Is this the result?" }),
+        el("div", { class: "k-xs-outfig" }, [el("b", { class: "k-mono", text: near.marks + "/" + near.max }), U().muted(Math.round(100 * near.marks / near.max) + "%")]),
+        el("p", { class: "k-xs-minibody", text: "You logged this on " + U().pretty(near.date) + " as practice" + (near.paper && near.paper !== a.title ? " (" + near.paper + ")" : "") + "." }),
+        el("div", { class: "k-ex-actions" }, [btn("Use it as the result", "primary sm", function () {
+          KOS.tracker.update(near.id, { role: "result" });
+          KOS.ui.toast(near.marks + "/" + near.max + " is now the result of " + a.title + ".", false, { label: "Undo", run: function () { KOS.tracker.update(near.id, { role: "practice" }); KOS.rerender(); } });
+          KOS.rerender();
+        }, { "data-ui": "exams.use-attempt" }), btn("Enter other marks", "sm", function () { enterResult(a); }, { "data-ui": "exams.enter-result" })])];
+    } else {
+      kids = [el("div", { class: "k-xs-celllabel", text: "Result" }), el("b", { class: "k-xs-outask", text: "How did it go?" }),
+        el("p", { class: "k-xs-minibody", text: "Enter the marks when you have them. Only the result closes this exam." }),
+        el("div", { class: "k-ex-actions" }, [btn("Enter the marks", "primary sm", function () { enterResult(a); }, { "data-ui": "exams.enter-result" })])];
+    }
+    var next = X.upcoming().filter(function (x) { return x.subject === a.subject && x.id !== a.id && x.tier !== "deadline" && !X.isSat(x); })[0] || null;
+    var lost = S().lostTopics(a), src = res || near || att.slice(-1)[0] || null;
+    var what = [];
+    function line(text, label, fn, ui) { what.push(el("div", { class: "k-xs-whatrow" }, [el("span", { class: "k-ex-grow", text: text }), btn(label, "sm", fn, { "data-ui": ui })])); }
+    if (lost.length) line(lost[0].topic.title + " lost the most: " + lost[0].lost + (lost[0].lost === 1 ? " mark" : " marks"), "Revise it", function () { KOS.show("exams", { id: a.id, tab: "revise", sub: "t:" + lost[0].topic.key }); }, "exams.next-revise");
+    else if (src) line("Add the marks by question to see where they went", "Add them", function () { KOS.show("exams", { attempt: src.uid, page: "marks" }); }, "exams.next-marks");
+    if (next) line("Next in " + U().SHORT[a.subject] + ": " + next.title + ", " + U().inDays(X.daysTo(next)), "Open it", function () { KOS.show("exams", next.id); }, "exams.next-exam");
+    if (r) line("Finished with this exam? It keeps its marks and papers.", "Archive it", function () { archive(a, true); }, "exams.next-archive");
+    if (!what.length) line("Practise its questions while it is fresh", "Questions", function () { KOS.show("exams", { id: a.id, tab: "questions" }); }, "exams.next-questions");
+    content.appendChild(el("div", { class: "k-xs-two" }, [
+      el("section", { class: "k-card k-xs-mini k-xs-out", "data-ui": "exams.outcome" }, kids.filter(Boolean)),
+      el("section", { class: "k-card k-xs-mini", "data-ui": "exams.what-next" }, [el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: "What next" })])].concat(what))]));
+    if (lost.length) content.appendChild(el("section", { class: "k-card k-xs-papers", "data-ui": "exams.lost-topics" }, [
+      el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: "Topics that lost marks" }), U().muted("from the marks by question")])]
+      .concat(lost.slice(0, 8).map(function (x) {
+        return el("div", { class: "k-xs-lostrow" }, [el("span", { class: "k-mono k-ex-muted", text: x.topic.short || x.topic.ref }), el("span", { class: "k-xs-plcname", text: x.topic.title }),
+          el("span", { class: "k-mono", text: x.got + "/" + x.max }), el("span", { class: "k-xs-lostn", text: "−" + x.lost }),
+          btn("Revise", "quiet sm", function () { KOS.show("exams", { id: a.id, tab: "revise", sub: "t:" + x.topic.key }); }, { "aria-label": "Revise " + x.topic.title })]);
+      }))));
+  }
+
   /* ---------------- Plan (45f) ---------------- */
   function planSec(content, a) {
-    var sch = S().schedule(a);
+    var sch = S().plan(a);
     var hours = sch.hours;
     var all = Math.round((E().weeklyHours().hours || 0) * 10) / 10;
     var field = el("select", { class: "k-input k-xs-hours", "data-ui": "exams.plan-hours", "aria-label": "Hours a week for " + a.title,
-      onchange: function () { E().update(a.id, { planHours: Number(field.value) }); var s2 = S().schedule(E().get(a.id)); announce("Replanned: " + s2.sessions + " sessions, " + hm(s2.mins) + "."); KOS.rerender(); } },
+      onchange: function () { E().update(a.id, { planHours: Number(field.value) }); var s2 = S().plan(E().get(a.id)); announce("Replanned: " + s2.sessions + " sessions, " + hm(s2.mins) + "."); KOS.rerender(); } },
       [1, 2, 3, 4, 5, 6, 8, 10, 12, 15].concat(hours && [1, 2, 3, 4, 5, 6, 8, 10, 12, 15].indexOf(hours) === -1 ? [hours] : []).sort(function (x, y) { return x - y; }).map(function (h) {
         return el("option", { value: String(h), selected: h === hours ? "" : null, text: h + " h a week" });
       }));
     sectionHead(content, "Plan", hours + " h a week for " + a.title + (all ? " · of your " + all + " h" : ""), [field,
       a.archived || (KOS.exams.daysTo(a) || 0) < 0 ? null : KOS.askOutBtn("exam", a.id, "k-btn--sm"),
-      sch.sessions ? btn(sch.sent ? "Update the plan" : "Send to the plan", "primary sm", function () { send(a, sch); }, { "data-ui": "exams.plan-send" }) : null]);
+      planSendBtn(a, sch)]);
     if (!a.date || !E().leaves(a).length) {
       content.appendChild(el("div", { class: "k-card k-xs-quietcard" }, [el("span", { text: a.date ? "Set the scope to plan." : "Give it a date to plan." }),
         btn(a.date ? "Set the scope" : "Edit", "primary sm", function () { a.date ? KOS.show("exams", { id: a.id, tab: "topics" }) : KOS.examEditor(a, {}, function () { KOS.rerender(); }); })]));
       return;
     }
+    var stateEl = planState(a, sch);
+    if (stateEl) content.appendChild(stateEl);
     var n = sch.days.length - 1;
     var stripBox = el("div", { class: "k-card k-xs-planstrip", "data-ui": "exams.plan-strip" }, [
-      el("div", { class: "k-ex-inline" }, [el("b", { text: n + (n === 1 ? " day" : " days") }), U().muted("to " + U().pretty(a.date) + " · " + sch.sessions + " sessions placed · " + sch.paperDays + (sch.paperDays === 1 ? " paper day" : " paper days")),
+      el("div", { class: "k-ex-inline" }, [el("b", { text: n + (n === 1 ? " day" : " days") }), U().muted("to " + U().pretty(a.date) + " · " + sch.sessions + (sch.sessions === 1 ? " session" : " sessions") + (sch.done ? " to do, " + sch.done + " done" : " placed") + " · " + sch.paperDays + (sch.paperDays === 1 ? " paper day" : " paper days")),
         el("span", { class: "k-ex-grow" }), U().muted("▤ Paper · ● Topic · ↻ Cards")])]);
     var grid = el("div", { class: "k-xs-daygrid", role: "grid", "aria-label": "The days to the exam", "data-short": n < 7 ? "" : null });
     sch.days.forEach(function (d, i) {
       var dt = new Date(d.date + "T00:00:00"), dow = dt.getDay();
-      var marks2 = d.exam ? "試" : d.items.map(function (it) { return it.kind === "paper" ? "▤" : it.kind === "cards" ? "↻" : it.kind === "topic" ? "●" : "·"; }).join("");
+      var allDone = !!d.items.length && d.items.every(function (it) { return it.done; });
+      var marks2 = d.exam ? "試" : allDone ? "✓" : d.items.map(function (it) { return it.kind === "paper" ? "▤" : it.kind === "cards" ? "↻" : it.kind === "topic" ? "●" : "·"; }).join("");
       grid.appendChild(el("button", { type: "button", class: "k-xs-day", role: "gridcell", "data-ui": "exams.plan-day",
-        "data-state": d.exam ? "exam" : i === 0 ? "today" : null, "data-weekend": dow === 0 || dow === 6 ? "" : null,
+        "data-state": d.exam ? "exam" : i === 0 ? "today" : null, "data-weekend": dow === 0 || dow === 6 ? "" : null, "data-done": allDone ? "" : null,
         title: d.items.map(function (it) { return it.title + " · " + it.mins + " min"; }).join("\n") || null,
-        "aria-label": U().pretty(d.date) + (d.exam ? ", the exam" : d.items.length ? ", " + d.items.map(function (it) { return it.title; }).join(", ") : ", nothing placed"),
+        "aria-label": U().pretty(d.date) + (d.exam ? ", the exam" : d.items.length ? ", " + d.items.map(function (it) { return it.title + (it.done ? ", done" : ""); }).join(", ") : ", nothing placed"),
         onkeydown: function (e) {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           var all2 = Array.prototype.slice.call(grid.children), j = all2.indexOf(e.currentTarget), nx = all2[j + (e.key === "ArrowRight" ? 1 : -1)];
@@ -574,29 +708,54 @@
         el("div", { class: "k-ex-inline" }, [el("b", { text: "Week of " + U().pretty(w.wb, { dow: false }) }), el("span", { class: "k-ex-grow" }), el("span", { class: "k-mono k-ex-muted", text: hm(w.mins) })])]
         .concat(items.map(function (x) {
           var d = x[0], it = x[1];
-          return el("button", { type: "button", class: "k-xs-weekrow", "data-today": d.date === today() ? "" : null, onclick: function () { go(a, it); } }, [
+          return el("button", { type: "button", class: "k-xs-weekrow", "data-today": d.date === today() ? "" : null, "data-state": it.done ? "done" : null, "data-ui": "exams.plan-row", "aria-label": U().pretty(d.date) + ", " + it.title + ", " + it.mins + " minutes" + (it.done ? ", done" : ""), onclick: function () { go(a, it); } }, [
             el("span", { class: "k-mono k-xs-weekday", text: U().pretty(d.date, { dow: true }).split(" ").slice(0, 2).join(" ") }),
-            el("span", { class: "k-xs-stepglyph", "aria-hidden": "true", text: it.glyph }),
+            el("span", { class: "k-xs-stepglyph", "aria-hidden": "true", text: it.done ? "✓" : it.glyph }),
             el("span", { class: "k-ex-ell k-ex-grow", text: it.title }),
             el("span", { class: "k-mono k-ex-muted", text: it.mins >= 60 ? hm(it.mins) : it.mins + " m" })]);
         }))));
     });
     content.appendChild(weeks);
-    var st = sch.sent;
     /* the preparation checklist (auto items tick themselves from the
        evidence) and the exam's linked goals */
     var prep = KOS.examParts ? KOS.examParts.checklistCard(a, "prep") : null;
     var gl = KOS.examGoalsCard ? KOS.examGoalsCard(a) : null;
     if (prep || gl) content.appendChild(el("div", { class: "k-xs-two" }, [prep, gl].filter(Boolean)));
-    content.appendChild(el("div", { class: "k-card k-xs-note", "data-ui": "exams.plan-state" }, [el("span", { "aria-hidden": "true", text: "→" }),
-      el("span", { class: "k-ex-grow" }, st ? ["In your plan", st.at ? " · sent " + U().pretty(new Date(st.at).toISOString().slice(0, 10)) : "", " · " + st.n + " rows, " + st.done + " done"]
-        : ["Not in your plan yet · ", el("b", { text: sch.sessions + " sessions, " + hm(sch.mins) }), " · weakest topics first, papers on " + ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"][a.date ? new Date(a.date + "T00:00:00").getDay() : 6]])]));
   }
-  function send(a, sch) {
-    var lines = sch.sessions + " sessions, " + hm(sch.mins) + ", go into your weekly plan as personal rows tagged with this exam. Nothing goes on the Calendar.";
-    KOS.ui.confirm({ title: "Send to the plan?", body: lines, confirm: "Send " + sch.sessions + " sessions" }, function () {
+  /* Send, Update or nothing: a plan that still stands asks for no click (24) */
+  function planSendBtn(a, sch) {
+    if (!sch.sessions) return null;
+    if (!sch.sent) return btn("Send to Pacing", "primary sm", function () { send(a, sch); }, { "data-ui": "exams.plan-send" });
+    if (sch.changed) return btn("Update Pacing", "primary sm", function () { send(a, sch); }, { "data-ui": "exams.plan-send" });
+    return btn("Rebuild from today", "quiet sm", function () { send(a, S().schedule(a), true); }, { "data-ui": "exams.plan-send" });
+  }
+  /* where the plan stands, under its title: not sent yet, in Pacing and up
+     to date, or what changed since; and what the hours leave no room for */
+  function planState(a, sch) {
+    var c = sch.changed, s = sch.sent, text, tone = null, glyph = "→";
+    if (!sch.sessions && !s) return null;
+    if (!s) text = [el("b", { text: "Not in Pacing yet" }), " · " + sch.sessions + (sch.sessions === 1 ? " session, " : " sessions, ") + hm(sch.mins) + " · papers first, then the weakest topics"];
+    else if (c) {
+      tone = "warn"; glyph = "!";
+      text = c.why === "date" ? [el("b", { text: "Your Pacing rows are from the old date" }), ": " + c.rows + " to move."]
+        : [el("b", { text: "Changed since you sent it" }), ": " + (c.why === "hours" ? "new hours" : "new topics") + ", " + c.n + (c.n === 1 ? " session differs." : " sessions differ.")];
+    } else {
+      glyph = "✓";
+      text = [el("b", { text: "In Pacing, up to date" }), " · " + s.done + " of " + s.n + " done" + (s.at ? " · sent " + U().pretty(isoLocal(s.at)) : "")];
+    }
+    return el("div", { class: "k-card k-xs-note", "data-ui": "exams.plan-state", "data-tone": tone }, [el("span", { "aria-hidden": "true", text: glyph }),
+      el("span", { class: "k-ex-grow" }, [el("span", {}, text), sch.paperNote ? el("span", { class: "k-xs-notesub", "data-ui": "exams.paper-note", text: sch.paperNote }) : null].filter(Boolean)),
+      s ? U().linkBtn("See it in Pacing", function () { seeWeek(); }, "exams.see-pacing") : null].filter(Boolean));
+  }
+  function isoLocal(ms) { var d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function seeWeek() { KOS.show("pacing", KOS.examPlan.mondayOf(today())); }
+  function send(a, sch, fresh) {
+    var st = sch.sent, left = st ? st.n - st.done : 0;
+    var lines = sch.sessions + (sch.sessions === 1 ? " session, " : " sessions, ") + hm(sch.mins) + ", go into your weekly plan as personal rows tagged with this exam." +
+      (left ? " They replace the " + left + (left === 1 ? " row" : " rows") + " you have not ticked." + (st.done ? " The " + st.done + " ticked " + (st.done === 1 ? "stays." : "stay.") : "") : "") + " Nothing goes on the Calendar.";
+    KOS.ui.confirm({ title: fresh ? "Rebuild the plan from today?" : st ? "Update Pacing?" : "Send to Pacing?", body: lines, confirm: (st ? "Replace with " : "Send ") + sch.sessions + (sch.sessions === 1 ? " session" : " sessions") }, function () {
       var r = S().sendSchedule(a, sch);
-      announce(r.added + " sessions added to your plan." + (r.skipped ? " " + r.skipped + " fell outside your Pacing weeks." : ""));
+      KOS.ui.toast(r.added + (r.added === 1 ? " session" : " sessions") + " added to Pacing." + (r.skipped ? " " + r.skipped + " fell outside your Pacing weeks." : ""), false, r.added ? { label: "See this week", run: seeWeek } : null);
       KOS.rerender();
     });
   }
@@ -627,11 +786,16 @@
     return (a.archived || !a.date || KOS.exams.daysTo(a) < 0 ? [] : [{ label: "Ask Claude or Gemini", onSelect: function () { KOS.askOut("exam", a.id); } }]).concat([
       { label: "Edit details", onSelect: function () { KOS.examEditor(a, {}, function () { KOS.rerender(); }); } },
       { label: a.archived ? "Bring back from the archive" : "Archive", onSelect: function () {
-        E().update(a.id, { archived: !a.archived });
-        announce(a.archived ? a.title + " is back." : a.title + " archived: off the list and the plan, kept with its attempts.");
-        KOS.rerender();
+        archive(a, !a.archived);
       } },
       { label: "Delete…", onSelect: function () { if (KOS.examDelete) KOS.examDelete(a); } }]);
+  }
+  /* archiving says so, can be undone, and leaves for All exams (25) */
+  function archive(a, on) {
+    E().update(a.id, { archived: on });
+    KOS.ui.toast(on ? a.title + " is archived. It keeps its marks and papers." : a.title + " is back.", false,
+      { label: "Undo", run: function () { E().update(a.id, { archived: !on }); KOS.rerender(); } });
+    if (on) KOS.show("exams"); else KOS.rerender();
   }
   function examMenu(a) {
     var m = KOS.ui.menu({ label: "⋯", className: "k-btn--quiet", hint: "Edit, archive or delete " + a.title, align: "end", items: examMenuItems(a) });
@@ -760,11 +924,30 @@
   }
 
   /* ---------------- On the day ---------------- */
+  /* "in 3 h 20 min", "tomorrow", "now" */
+  function startsIn(a) {
+    var n = E().daysTo(a);
+    if (n > 1) return "in " + n + " days";
+    if (!a.time) return n === 0 ? "Today" : "Tomorrow";
+    var hm2 = a.time.split(":"), now = new Date(), m = n * 1440 + +hm2[0] * 60 + +hm2[1] - (now.getHours() * 60 + now.getMinutes());
+    var h = Math.floor(m / 60), r = m % 60;
+    return m <= 0 ? "Now" : "in " + [h ? h + " h" : null, r ? r + " min" : null].filter(Boolean).join(" ");
+  }
   function daySec(content, a) {
     var list = E().checklist(a);
     var night = list.filter(function (c) { return c.group === "night"; }), day = list.filter(function (c) { return c.group === "day"; });
+    var near = dayNear(a) || E().daysTo(a) === 1;
+    var edit = btn("Edit", near ? "sm" : "quiet sm", function () { KOS.examEditor(a, {}, function () { KOS.rerender(); }); }, { "data-ui": "exams.day-edit" });
+    var room = btn("Open the Exam Room", near ? "primary" : "primary sm", function () { KOS.show("exams", { id: a.id, tab: "room" }); }, { "data-ui": "exams.room-btn" });
     sectionHead(content, "On the day", [a.date ? U().pretty(a.date) : null, a.time, a.location, a.seat ? "seat " + a.seat : null].filter(Boolean).join(" · ") || "Add the room and time",
-      [btn("Edit", "quiet sm", function () { KOS.examEditor(a, {}, function () { KOS.rerender(); }); }), btn("Open the Exam Room", "primary sm", function () { KOS.show("exams", { id: a.id, tab: "room" }); }, { "data-ui": "exams.room-btn" })]);
+      near ? [] : [edit, room]);
+    /* the day itself and the evening before lead with what you need in your
+       hand: how long, where, and the Exam Room (12) */
+    if (near) content.appendChild(el("section", { class: "k-card k-xs-daylead", "data-ui": "exams.day-lead" }, [
+      el("div", { class: "k-xs-dayfact k-xs-daywhen" }, [el("span", { class: "k-xs-celllabel", text: "Starts" }), el("b", { class: "k-mono", text: startsIn(a) }), U().muted([U().pretty(a.date), a.time || "time not set"].join(" · "))]),
+      el("div", { class: "k-xs-dayfact" }, [el("span", { class: "k-xs-celllabel", text: "Room" }), el("b", { text: a.location || "Not set" })]),
+      el("div", { class: "k-xs-dayfact" }, [el("span", { class: "k-xs-celllabel", text: "Seat" }), el("b", { text: a.seat || "Not set" })]),
+      el("div", { class: "k-ex-actions" }, [room, edit])]));
     function box(title, items, sub) {
       return el("section", { class: "k-card k-xs-check", "data-ui": "exams.check" }, [el("div", { class: "k-ex-chead" }, [el("span", { class: "k-ex-ctitle", text: title }),
         U().muted(items.filter(function (c) { return c.done; }).length + " of " + items.length + (sub ? " · " + sub : ""))])].concat(items.map(function (c) {
@@ -790,7 +973,7 @@
     };
   }
   var SECTION = {
-    today: todaySec, plan: planSec, topics: topicsSec, papers: papersSec, day: daySec,
+    outcome: outcomeSec, today: todaySec, plan: planSec, topics: topicsSec, papers: papersSec, day: daySec,
     revise: function (c, a, sub) { return KOS.examRevise ? KOS.examRevise.page(c, a, sub) : later("Revise")(c, a); },
     questions: function (c, a, sub) { return KOS.examQuestions ? KOS.examQuestions.page(c, a, sub) : later("Questions")(c, a); },
     review: function (c, a, sub) { return KOS.examReview ? KOS.examReview.page(c, a, sub) : later("Review", function (x) { KOS.show("exams", { tab: "practice" }); })(c, a); }

@@ -36,7 +36,7 @@
     retrieval_test: "One card: recall on the day and a cram deck",
     deadline: "Milestones and a start-by date; no readiness model"
   };
-  var BAND = { ready: ["✓ Ready", "green"], on: ["● On track", "teal"], risk: ["▲ At risk", "danger"], thin: ["○ Not enough evidence", "muted"] };
+  var BAND = { ready: ["✓ Ready", "green"], on: ["● On track", "teal"], risk: ["▲ At risk", "danger"], thin: ["○ Not enough evidence", "muted"], none: ["○ Not started", "muted"] };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -97,7 +97,7 @@
     o = o || {};
     var x = BAND[b.band];
     /* EX-47: with thin evidence nothing is "limiting" — it says what is missing */
-    var lim = b.band === "ready" || b.band === "thin" ? null : b.limitName;
+    var lim = b.band === "ready" || b.band === "thin" || b.band === "none" ? null : b.limitName;
     var NM = { coverage: "coverage", rag: "topic colours", recall: "recall", practice: "a timed paper", calibration: "predictions" };
     var needs = b.band === "thin" && b.silent && b.silent.length ? b.silent.map(function (k) { return NM[k] || k; }) : null;
     return el("div", { class: "k-ex-band", "data-ui": "exams.band", "data-band": b.band, "data-row": o.row ? "" : null, "data-size": o.big ? "big" : null, title: b.why || null }, [

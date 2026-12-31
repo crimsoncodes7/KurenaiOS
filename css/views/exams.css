@@ -1286,6 +1286,12 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-weekrow:hover .k-ex-ell { text-decoration: underline; }
 .k-xs-weekday { color: var(--muted); font-size: var(--fs-12); }
 .k-xs-weekrow[data-today] .k-xs-weekday { color: var(--crimson); }
+.k-xs-weekrow[data-state="done"] { color: var(--muted); }
+.k-xs-weekrow[data-state="done"] .k-xs-stepglyph, .k-xs-day[data-done] .k-xs-daymarks { color: var(--green); }
+@media (pointer: coarse) { .k-xs-weekrow { min-block-size: var(--hit-coarse); align-items: center; } }
+.k-xs-notesub { display: block; margin-block-start: var(--sp-4); color: var(--muted); }
+.k-xs-note[data-tone="warn"] > span:first-child { color: var(--amber); font-weight: var(--weight-bold); }
+.k-xs-plcbest { display: flex; flex-direction: column; font-size: var(--fs-12); }
 .k-xs-note { display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-14) var(--sp-18); border-radius: var(--r-16); color: var(--text-2); font-size: var(--fs-13); }
 
 /* Papers (47a) */
@@ -1301,6 +1307,34 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-check { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-16) var(--sp-20); }
 .k-xs-checkrow { display: flex; align-items: center; gap: var(--sp-10); min-block-size: var(--sp-32); font-size: var(--fs-14); cursor: pointer; }
 .k-xs-checkrow[data-state="done"] > span { color: var(--muted); text-decoration: line-through; }
+
+.k-xs-daylead { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto; gap: var(--sp-20); align-items: center; padding: var(--sp-20) var(--sp-24); }
+.k-xs-dayfact { display: flex; flex-direction: column; gap: var(--sp-4); min-inline-size: 0; }
+.k-xs-dayfact b { font-size: var(--fs-18); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.k-xs-daywhen b { font-size: var(--fs-28); line-height: 1.1; }
+
+/* How it went: the page of an exam that has been sat */
+.k-xs-out { justify-content: center; }
+.k-xs-outfig { display: flex; align-items: baseline; gap: var(--sp-10); }
+.k-xs-outfig b { font-size: var(--fs-42); font-weight: var(--weight-semibold); line-height: 1.1; }
+.k-xs-outask { font-size: var(--fs-22); }
+.k-xs-whatrow { display: flex; align-items: center; gap: var(--sp-12); min-block-size: var(--hit); padding-block: var(--sp-8); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-14); }
+.k-xs-whatrow > .k-btn { flex: none; }
+.k-xs-lostrow { display: grid; grid-template-columns: var(--xs-plc-ref) minmax(0, 1fr) auto auto auto; gap: var(--sp-14); align-items: center; padding: var(--sp-8) 0; border-block-start: var(--hairline) solid var(--line); }
+.k-xs-lostn { color: var(--alarm); font-family: var(--font-mono); font-size: var(--fs-13); }
+
+/* All exams: a sat exam waiting for its marks, and the folded groups */
+.k-xs-waitrow { display: flex; align-items: center; gap: var(--sp-14); padding: var(--sp-10) var(--sp-4); border-block-start: var(--hairline) solid var(--line); }
+.k-xs-waitrow > .k-btn { flex: none; }
+.k-xs-waitmain { display: flex; flex-direction: column; gap: var(--sp-4); flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--hit); justify-content: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.k-xs-waitmain:hover .k-xs-uptitle { text-decoration: underline; }
+.k-xs-waitmain:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.k-xs-foldrow { padding-block-start: 0; border-block-start: 0; margin-block-start: 0; }
+
+/* the session you started, above the chapter and its questions */
+.k-xs-session { display: flex; align-items: center; gap: var(--sp-14); flex-wrap: wrap; padding: var(--sp-10) var(--sp-16); border-radius: var(--r-16); background: var(--s2); }
+.k-xs-sessiontext { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1 1 var(--xs-week-min); min-inline-size: 0; font-size: var(--fs-13); }
+.k-xs-sessiontext b { font-size: var(--fs-14); }
 
 /* the portrait iPad's sheet (45g) */
 .k-xs-sheet { inline-size: min(var(--xs-sheet-w), 100%); padding: var(--sp-20) 0 var(--sp-8); }
@@ -1381,6 +1415,21 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xs-content { order: var(--k-xs-order, 2); margin-block-start: calc(-1 * var(--sp-10)); padding: 0 var(--sp-16) var(--sp-16); border-end-start-radius: var(--r-16); border-end-end-radius: var(--r-16); background: var(--s1); }
 .k-xs-content > .k-xs-shead { display: none; }
 .k-xs-strip { display: none; }
+/* a section whose actions live in its head keeps them here (14): the row
+   above already names it */
+.k-xs-body[data-section="plan"] .k-xs-shead, .k-xs-body[data-section="day"] .k-xs-shead, .k-xs-body[data-section="outcome"] .k-xs-shead { display: flex; padding-block-start: var(--sp-10); }
+.k-xs-body[data-section="plan"] .k-xs-h2, .k-xs-body[data-section="day"] .k-xs-h2, .k-xs-body[data-section="outcome"] .k-xs-h2 { display: none; }
+.k-xs-shead > .k-ex-grow { display: none; }
+.k-xs-navitem[data-section="outcome"] { --o: -2; }
+/* On the day comes first in the last two days */
+.k-xs-body[data-day-near] .k-xs-navitem[data-section="day"] { --o: -2; }
+.k-xs-body[data-day-near][data-section="day"] .k-xs-content { order: -1; }
+.k-xs-daylead { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--sp-16) 0 0; }
+.k-xs-daylead > .k-xs-daywhen, .k-xs-daylead > .k-ex-actions { grid-column: 1 / -1; }
+.k-xs-waitrow { flex-wrap: wrap; }
+.k-xs-waitmain { flex-basis: calc(100% - var(--sp-40)); }
+.k-xs-lostrow { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-8); }
+.k-xs-lostrow > .k-btn { display: none; }
 .k-xs-step { grid-template-columns: var(--xs-step-n) minmax(0, 1fr) auto; }
 .k-xs-plcrow, .k-xs-plc:not([data-multi]) .k-xs-plcrow { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-8); }
 .k-xs-plc { padding-inline: var(--sp-4); }
