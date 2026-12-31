@@ -40,7 +40,11 @@ Read this file before editing or testing anything in its domain.
     below the straight line from start-by to the window's start, naming
     that signal; Ready when every target is met (coverage ≥ 95%, no red
     leaves, recall ≥ the exam-day target, the last timed paper ≥ the
-    target grade's cut or 70%); On track otherwise. A predicted grade is a
+    target grade's cut or 70%); On track otherwise. Not started while
+    nothing in the scope has been practised: a straight line met by nobody's
+    work proves nothing, so On track or Ready needs a rated card, a tried
+    question or a logged attempt there (a colour chip is a rating, not
+    practice). A predicted grade is a
     range from the boundaries, saying which series it used, and the
     prediction at the exam (`predictedAtExam`) is kept once at boot.
     Exam Season is on while a real exam is within 28 days, through the
@@ -61,6 +65,17 @@ Read this file before editing or testing anything in its domain.
     `redo` is an FSRS review item `x:<uid>:<q>` (decision G): due the day
     after, on its question's leaf, self-marked, weighing its marks in topic
     memory (`KOS.srs.weightOf`); unmarked or deleted, its schedule goes.
+    It is DONE from its own step (`KOS.examRedo.open`, tracker.js): the
+    question (rebuilt from a paper the app wrote, or your clipping), the
+    paper and its scheme one press away, and the marks this time, which set
+    its return through `KOS.questions.gradeOf`; the attempt it came from
+    never changes and redo pays nothing.
+    A form opened from an exam that has been SAT (`KOS.exams.isSat`: its day
+    has passed, or its time has run out today) is that exam's result: its
+    date, its marks out of, its name. An exam sat and unmarked is
+    `KOS.exams.awaiting()`; marks already logged for it as practice
+    (`loggedFor`) are offered as the result before a blank form. An imported timetable matches a stored REAL
+    exam only; a school mock of the same paper keeps its own date.
 125. EVIDENCE DATA IS GENERATED from the user's own index
     (`tools/gen_exam_index.py` + the hand-checked `tools/exam-index/map.csv`
     → `js/data/exam-index.js`, committed) and the boundaries table
@@ -80,7 +95,14 @@ Read this file before editing or testing anything in its domain.
     rows tagged `exam:<assessment>` (`KOS.examPlan.send`); never the
     Calendar. The week's plan is computed, never stored; a send replaces
     that week's unticked tagged rows, found by tag (never by id, which the
-    merge may re-key), keeps ticked ones, and is undoable.
+    merge may re-key), keeps ticked ones, and is undoable. One exam's plan
+    (`KOS.examSession.sendSchedule`, 130b) writes the same rows with the
+    `day` each falls on, never a session already ticked on that day, and
+    notes what it was sent for (`state.exams.planSent[<id>]`: date, hours,
+    a signature of the scope). A tick goes both ways: a row ticked in Pacing
+    is done on the exam's Today and Plan, and a session finished on the
+    exam's pages ticks its row after the click that finished it, once a row
+    (`tickRows`), never from a render.
 127. A PAPER IS DERIVED AND LABELLED (phase 5, `KOS.examPaper`): never
     stored, rebuilt from its assessment and seed (the same seed, the same
     paper), to the board paper's blueprint from the index (marks, short to
@@ -244,26 +266,51 @@ Read this file before editing or testing anything in its domain.
     WRITE ONLY FROM A CLICK (the Exams & Papers rework, design 45–47;
     smoke185). `#/exams` is All exams: the next exam with today's session,
     every exam as a row with ONE state word (On track · Behind · Started ·
-    Not started · Needs a scope), one tab row (Exams · Timetable · Results
-    · Library · Load). An exam is its header above eight sections (Today,
-    Plan, Topics, Revise, Questions, Papers, Review, On the day), drawn by
+    Not started · Needs a scope; once sat, Waiting for a result · Result
+    in), above them the exams waiting for a result, below them Past and
+    Archived, folded; one tab row (Exams · Timetable · Results
+    · Library · Load). RESULTS is every result by subject, newest first
+    (mocks, tests, exams, graded IT units, and those still waiting); a sat
+    series adds its grades above. An exam is its header above eight sections
+    (Today, Plan, Topics, Revise, Questions, Papers, Review, On the day). It
+    opens on Today; on On the day from 17:00 the evening before; and once
+    sat on HOW IT WENT, which takes the place of Today, Plan and On the day
+    (an old address to one of them opens it). The phone lists How it went,
+    Today, Plan, Topics, Revise, Cards, Review and On the day, that one first
+    in the last two days. The sections are drawn by
     `KOS.examShell` from `KOS.examSession` (`js/core/examsession.js`, in
     the lazy `exams-pages` bundle with the pages, invariant 168). Old
     addresses redirect: readiness → Today, guide → Revise (D3), practice
     → Review; the full Companion's index (`#/exams/<id>/deep`) keeps its
-    address. TODAY IS NEVER STORED: due cards, redo items, the weakest
-    topic's next step, a paper on paper days (the exam's own weekday), at
-    most two open targets — three to five steps; only the running step
+    address. TODAY IS NEVER STORED: due cards, redo items, the topics the
+    sent plan puts on today (else the weakest topic's next step), a paper
+    when the plan has one today, at most two open targets — up to five
+    steps. A topic's step is its chapter read AND five different questions
+    tried today (all of them, when it has fewer); once the chapter is read
+    it leads to the questions, and the running step's bar stands above
+    Topics, Revise and Questions. A topic's best and last count the
+    questions of marked papers tagged to it, said to be from paper. Only the running step
     (`state.ui.examRun`) and a skipped day (`state.ui.examSkip`) are kept,
     per device, from a click. The strip's empty cells name the action that
     fills them, never "Not enough evidence"; there is no readiness band.
     Topics' confidence is `KOS.rag`'s (a tap cycles Red · Amber · Green).
     Revise's reading progress is per device (`state.ui.examRead`), set by
     Mark as read or a chapter's foot on screen for three seconds, never by
-    a render. The PLAN places sessions day by day and writes NOTHING until
+    a render. The PLAN places sessions day by day: papers first, one a week
+    or every second week as the hours allow, and it says so when a week has
+    no room for one; then the last week's redo, cheat sheet and night
+    before; then the weakest topics, longer and more a day as the hours
+    grow, never past the week's hours. Sent, it shows the rows as sent with
+    their ticks until the exam's date, hours or scope changes; then it says
+    what changed and offers Update. It writes NOTHING until
     Send, which writes this exam's personal Pacing rows tagged
     `exam:<id>` and replaces only its own unticked ones (invariant 126).
-    Scope from a list (`matchList`) matches each pasted line by its words;
+    A topic is placed once a day at most; on a day the sent plan keeps for
+    a paper, the cheat sheet or the night before, Today adds no topic of its
+    own, and sessions missed this week are counted on Plan.
+    THE SCOPE is ticked on its tree (`exams.scope-units`): a unit, a section
+    or one topic, in, part or out; `include` and `exclude` are stored as
+    before (invariant 121). Scope from a list (`matchList`) matches each pasted line by its words;
     two candidates wait for a choice and a line with none is kept as a note
     — nothing is dropped silently. TARGETS (`state.exams.targets`, synced)
     are made only from imported feedback (an action or a finding) or a "Where
