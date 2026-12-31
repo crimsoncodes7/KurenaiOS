@@ -233,6 +233,12 @@
       function areaById(id) { return AREAS.filter(function (a) { return a.id === id; })[0]; }
       function inSubj(s) { return subj === "all" || s.subject === subj; }
       function matches(s) { return (s.title + " " + s.desc + " " + s.ref + " " + leafTitle(s)).toLowerCase().indexOf(query) >= 0; }
+      function shortDesc(d) {
+        var s = String(d || "").trim();
+        var dot = s.indexOf(". ");
+        if (dot > 0 && dot <= 92) s = s.slice(0, dot + 1);
+        return s;
+      }
       function card(s) {
         var acc = KOS.governor ? KOS.governor.simAccess(s.id) : { ok: true };
         var th = thumb(s);
@@ -243,8 +249,9 @@
           onclick: function () { KOS.show("sims", s.id); } }, [
           th,
           el("b", { class: "k-lab-card-title", text: s.title }),
+          s.desc ? el("span", { class: "k-lab-card-desc", text: shortDesc(s.desc) }) : null,
           el("span", { class: "k-lab-card-ref k-mono", text: s.ref + " · " + KIND_LABEL[kindOf(s)] })
-        ])]);
+        ].filter(Boolean))]);
       }
       function paint() {
         seg.querySelectorAll("[data-ui~='lab.category']").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-subject") === subj)); });
@@ -265,12 +272,19 @@
           });
         });
         sections.innerHTML = "";
-        var total = 0;
+        var total = 0, smallCards = [], smallNames = [];
         AREAS.forEach(function (a) {
           if (area !== "all" && a.id !== area) return;
           var list = withMount.filter(function (s) { return areaOf(s) === a && inSubj(s) && (!query || matches(s)); });
           if (!list.length) return;
           total += list.length;
+          /* join 1- and 2-card areas when viewing All areas so they do not leave
+             near-empty rows; picking an area in the rail still isolates it */
+          if (area === "all" && !query && list.length < 4) {
+            smallCards = smallCards.concat(list);
+            smallNames.push(a.label);
+            return;
+          }
           var collapse = area === "all" && !query && list.length > 4;
           sections.appendChild(el("section", { class: "k-lab-sec", "aria-label": a.label }, [
             el("div", { class: "k-lab-sec-h" }, [
@@ -282,6 +296,16 @@
             el("ul", { class: "k-lab-grid" }, (collapse ? list.slice(0, 4) : list).map(card))
           ]));
         });
+        if (smallCards.length) {
+          var label = smallNames.length > 1 ? "More Computer Science" : smallNames[0];
+          sections.appendChild(el("section", { class: "k-lab-sec", "aria-label": label }, [
+            el("div", { class: "k-lab-sec-h" }, [
+              el("h2", { text: label }),
+              el("span", { class: "k-lab-sec-n k-mono", text: String(smallCards.length) })
+            ]),
+            el("ul", { class: "k-lab-grid" }, smallCards.map(card))
+          ]));
+        }
         empty.hidden = !!total;
       }
       paint();

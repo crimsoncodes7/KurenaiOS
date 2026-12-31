@@ -166,10 +166,14 @@
     validate: function (v) { if (v.a === 0) return "a must be non-zero (otherwise it isn't a quadratic)."; },
     solve: function (v) {
       var a = v.a, b = v.b, c = v.c;
-      var D = b * b - 4 * a * c;
+      var D = b * b - 4 * a * c, ac4 = 4 * a * c;
+      function mn(s) { return String(s).replace(/-/g, "−"); }
       var steps = [];
+      var discLine = ac4 < 0
+        ? "D = " + fmt(b * b) + " − (" + mn(fmt(ac4)) + ") = " + fmt(b * b) + " + " + fmt(-ac4) + " = " + mn(fmt(D))
+        : "D = " + fmt(b * b) + " − " + fmt(ac4) + " = " + mn(fmt(D));
       steps.push({ h: "State the discriminant", 
-        m: "D = b² − 4ac\nD = (" + fmt(b) + ")² − 4(" + fmt(a) + ")(" + fmt(c) + ")\nD = " + fmt(b*b) + " − " + fmt(4*a*c) + " = " + fmt(D),
+        m: "D = b² − 4ac\nD = (" + mn(fmt(b)) + ")² − 4(" + mn(fmt(a)) + ")(" + mn(fmt(c)) + ")\n" + discLine,
         n: "Quote the formula before substituting — the structure line is a method mark." });
       var nature = D > 0 ? "D > 0 → two distinct real roots" : D === 0 ? "D = 0 → one repeated real root" : "D < 0 → no real roots";
       steps.push({ h: "Interpret the discriminant", m: nature });
@@ -179,29 +183,31 @@
         else if (sd[0] === 1) root = "√" + sd[1];
         else root = sd[0] + "√" + sd[1];
         steps.push({ h: "Apply the quadratic formula",
-          m: "x = (−b ± √D) / 2a\nx = (" + fmt(-b) + " ± √" + fmt(D) + ") / " + fmt(2*a) +
+          m: "x = (−b ± √D) / 2a\nx = (" + mn(fmt(-b)) + " ± √" + fmt(D) + ") / " + mn(fmt(2 * a)) +
              (sd[1] !== D ? "\n√" + fmt(D) + " simplifies to " + root : ""),
           n: "Simplify the surd before dividing — un-simplified surds lose accuracy marks." });
-        var x1 = (-b + Math.sqrt(D)) / (2*a), x2 = (-b - Math.sqrt(D)) / (2*a);
+        var x1 = (-b + Math.sqrt(D)) / (2 * a), x2 = (-b - Math.sqrt(D)) / (2 * a);
         steps.push({ h: "Evaluate the roots",
-          m: D === 0 ? "x = " + fmt(x1, 3)
-            : "x₁ = (" + fmt(-b) + " + " + root + ") / " + fmt(2*a) + " = " + fmt(x1, 3) +
-              "\nx₂ = (" + fmt(-b) + " − " + root + ") / " + fmt(2*a) + " = " + fmt(x2, 3) });
+          m: D === 0 ? "x = " + mn(fmt(x1, 3))
+            : "x₁ = (" + mn(fmt(-b)) + " + " + root + ") / " + mn(fmt(2 * a)) + " = " + mn(fmt(x1, 3)) +
+              "\nx₂ = (" + mn(fmt(-b)) + " − " + root + ") / " + mn(fmt(2 * a)) + " = " + mn(fmt(x2, 3)) });
       }
       // completing the square: a(x + b/2a)^2 + c - b^2/4a
-      var p = frac(b, 2*a), q = frac(4*a*c - b*b, 4*a);
+      var q = frac(4 * a * c - b * b, 4 * a), vx = mn(frac(-b, 2 * a)), vy = mn(q);
+      var aLead = a === 1 ? "" : a === -1 ? "−" : mn(fmt(a));
       steps.push({ h: "Complete the square",
-        m: fmt(a) + "x² " + (b ? sgn(b).trim() + "x " : "") + (c ? sgn(c).trim() : "") +
-           "\n= " + (a !== 1 ? fmt(a) : "") + "(x " + (b/(2*a) >= 0 ? "+ " : "− ") + frac(Math.abs(b), 2*a) + ")² " +
-           ((4*a*c - b*b) / (4*a) >= 0 ? "+ " : "− ") + frac(Math.abs(4*a*c - b*b), Math.abs(4*a)),
+        m: aLead + "x² " + (b ? sgn(b).trim() + "x " : "") + (c ? sgn(c).trim() : "") +
+           "\n= " + aLead + "(x " + (b / (2 * a) >= 0 ? "+ " : "− ") + frac(Math.abs(b), Math.abs(2 * a)) + ")² " +
+           ((4 * a * c - b * b) / (4 * a) >= 0 ? "+ " : "− ") + frac(Math.abs(4 * a * c - b * b), Math.abs(4 * a)),
         n: a !== 1 ? "Factor a out of the x-terms first when a ≠ 1." : undefined });
       steps.push({ h: "Read off the vertex",
-        m: "Vertex at ( " + frac(-b, 2*a) + " , " + q + " )  →  " +
+        m: "Vertex at (" + vx + ", " + vy + ")  →  " +
            (a > 0 ? "minimum point (a > 0, ∪-shaped)" : "maximum point (a < 0, ∩-shaped)"),
         n: "Watch the sign: (x + p)² has its vertex at x = −p." });
+      var vert = "vertex at (" + vx + ", " + vy + ")";
       return { steps: steps, answer: D >= 0
-        ? "Roots: x = " + fmt((-b + Math.sqrt(D))/(2*a), 3) + (D > 0 ? "  and  x = " + fmt((-b - Math.sqrt(D))/(2*a), 3) : " (repeated)")
-        : "No real roots (D = " + fmt(D) + " < 0); vertex at (" + frac(-b,2*a) + ", " + q + ")" };
+        ? "Roots: x = " + mn(fmt((-b + Math.sqrt(D)) / (2 * a), 3)) + (D > 0 ? " and x = " + mn(fmt((-b - Math.sqrt(D)) / (2 * a), 3)) : " (repeated)") + "; " + vert
+        : "No real roots (D = " + mn(fmt(D)) + " < 0); " + vert };
     }
   },
   {
@@ -1052,8 +1058,46 @@
     parsePoly: parsePoly, polyStr: polyStr, polyEval: polyEval
   };
 
-  /* ---------- view: grouped by subject area ---------- */
+  /* ---------- view: grouped by subject area and topic code ---------- */
   var CATS = [["pure", "Pure Maths"], ["applied", "Stats & Mechanics"], ["cs", "Computer Science"]];
+  var TOPIC_GROUPS = {
+    "2": [2, "2 · Algebra & functions"],
+    "3": [3, "3 · Coordinate geometry"],
+    "4": [4, "4 · Sequences & binomial"],
+    "5": [5, "5 · Trigonometry"],
+    "6": [6, "6 · Exponentials & logs"],
+    "7": [7, "7 · Differentiation"],
+    "8": [8, "8 · Integration"],
+    "9": [9, "9 · Numerical methods"],
+    "10": [10, "10 · Vectors"],
+    "S2": [22, "S2 · Summary measures"],
+    "S3": [23, "S3 · Probability"],
+    "S4": [24, "S4 · Distributions"],
+    "S5": [25, "S5 · Hypothesis testing"],
+    "M7": [37, "M7 · Kinematics"],
+    "M8": [38, "M8 · Forces & Newton's laws"],
+    "M9": [39, "M9 · Moments"],
+    "4.3": [43, "4.3 · Algorithms"],
+    "4.4": [44, "4.4 · Theory of computation"],
+    "4.5": [45, "4.5 · Data representation"],
+    "4.9": [49, "4.9 · Networking"]
+  };
+  function topicGroup(g) {
+    var ref = String(g.ref || "").trim();
+    var m = g.cat === "cs" ? /^(\d+\.\d+)/.exec(ref) : /^([SM]?\d+)/.exec(ref);
+    var k = m ? m[1] : ref;
+    var hit = TOPIC_GROUPS[k];
+    return hit ? { key: k, order: hit[0], label: hit[1] } : { key: k || "other", order: 99, label: k || "Other" };
+  }
+  function groupGens(gens) {
+    var by = {}, order = [];
+    gens.forEach(function (g) {
+      var tg = topicGroup(g);
+      if (!by[tg.key]) { by[tg.key] = { key: tg.key, order: tg.order, label: tg.label, items: [] }; order.push(by[tg.key]); }
+      by[tg.key].items.push(g);
+    });
+    return order.sort(function (a, b) { return a.order - b.order; });
+  }
 
   KOS.views.worked = function (main) {
     KOS.shell.tree("none");
@@ -1065,12 +1109,17 @@
     var savedGen = GENS.find(function (g) { return g.id === saved; }) || GENS[0];
     var curCat = savedGen.cat;
 
-    /* frame 20g: the papers are a segmented switch and the generators one
-       edge-marked strip that scrolls (it was a wall of wrapping pills) */
+    /* grouped side list on desktop (preserving the scroller wrapper for narrow
+       fallback and control contracts) and a native grouped picker on narrow
+       viewports so twenty generators never sit in one sideways strip */
     var catRow = el("div", { class: "k-seg k-lab-cats", role: "group", "aria-label": "Paper" });
     var tabs = el("div", { class: "k-wk-tabs", role: "group", "aria-label": "Generators" });
     var tabStrip = KOS.ui.scroller(tabs, { keepRole: true, label: "Generators", className: "k-wk-tabs-scroll" });
+    var pickerSel = el("select", { class: "k-input k-wk-picker", "data-ui": "lab.picker", "aria-label": "Choose a worked example" });
+    var pickerWrap = el("label", { class: "k-wk-picker-wrap" }, [el("span", { class: "k-kicker", text: "Topic" }), pickerSel]);
+    var emptyMsg = el("p", { class: "k-lab-msg", "data-ui": "lab.message", hidden: "", text: "No generator matches \u2014 try a shorter word." });
     var panel = el("section", { class: "k-lab k-card", "aria-label": "Worked example" });
+    var layout = el("div", { class: "k-wk-layout" }, [tabStrip, panel]);
     var query = "";
     var search = el("input", { type: "search", class: "k-input k-lab-search", placeholder: "Search generators\u2026", "aria-label": "Search worked example generators" });
     search.oninput = function () { query = search.value.trim().toLowerCase(); buildTabs(); };
@@ -1091,36 +1140,72 @@
       }, [c[1]]));
     });
     main.appendChild(el("div", { class: "k-lab-toolbar", "data-ui": "lab.toolbar" }, [catRow, search]));
-    main.appendChild(tabStrip);
-    main.appendChild(panel);
+    main.appendChild(pickerWrap);
+    main.appendChild(emptyMsg);
+    main.appendChild(layout);
+
+    var shownGens = [];
+    pickerSel.onchange = function () {
+      var g = shownGens.find(function (x) { return x.id === pickerSel.value; });
+      if (!g) return;
+      remember = true;
+      syncActive(g);
+      openGen(g);
+    };
+    function syncActive(g) {
+      tabs.querySelectorAll("[data-ui~='lab.tab']").forEach(function (b) {
+        var on = b.getAttribute("data-gid") === g.id;
+        KOS.ui.state(b, "active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      pickerSel.value = g.id;
+    }
 
     function buildTabs() {
       tabs.innerHTML = "";
+      pickerSel.innerHTML = "";
       /* a search spans every paper; the category pills apply when it is empty */
       var gens = GENS.filter(function (g) {
         if (query) return (g.title + " " + g.blurb + " " + g.ref).toLowerCase().indexOf(query) >= 0;
         return g.cat === curCat;
       });
-      if (!gens.length) { tabs.appendChild(el("span", { class: "k-lab-msg", "data-ui": "lab.message", text: "No generator matches \u2014 try a shorter word." })); panel.innerHTML = ""; return; }
+      shownGens = gens;
+      if (!gens.length) {
+        emptyMsg.hidden = false;
+        pickerWrap.hidden = true;
+        layout.hidden = true;
+        panel.innerHTML = "";
+        return;
+      }
+      emptyMsg.hidden = true;
+      pickerWrap.hidden = false;
+      layout.hidden = false;
       var cur = gens.find(function (g) { return g.id === store.state.worked.last; }) || gens[0];
-      gens.forEach(function (g) {
-        tabs.appendChild(el("button", {
-          type: "button", class: "k-wk-tab", "data-ui": "lab.tab",
-          "data-state": g === cur ? "active" : null, "aria-pressed": String(g === cur),
-          onclick: function () {
-            remember = true;
-            tabs.querySelectorAll("[data-ui~='lab.tab']").forEach(function (b, i) {
-              KOS.ui.state(b, "active", gens[i] === g);
-              b.setAttribute("aria-pressed", String(gens[i] === g));
-            });
-            openGen(g);
-          }
-        }, [g.title]));
+      var groups = groupGens(gens);
+      groups.forEach(function (grp) {
+        tabs.appendChild(el("span", { class: "k-wk-group-h", "aria-hidden": "true", text: grp.label }));
+        var og = el("optgroup", { label: grp.label });
+        grp.items.forEach(function (g) {
+          var shortRef = String(g.ref || "").split(" ")[0];
+          tabs.appendChild(el("button", {
+            type: "button", class: "k-wk-tab", "data-ui": "lab.tab", "data-gid": g.id,
+            "aria-label": g.title,
+            "data-state": g === cur ? "active" : null, "aria-pressed": String(g === cur),
+            onclick: function () {
+              remember = true;
+              syncActive(g);
+              openGen(g);
+            }
+          }, [
+            el("span", { class: "k-wk-tab-ref k-mono", "aria-hidden": "true", text: shortRef }),
+            el("span", { class: "k-wk-tab-t", text: g.title })
+          ]));
+          og.appendChild(el("option", { value: g.id, text: shortRef + " · " + g.title }));
+        });
+        pickerSel.appendChild(og);
       });
+      pickerSel.value = cur.id;
       openGen(cur);
-      /* the open generator is in view, and the strip's edges say which way more lies */
-      var on = tabs.querySelector("[aria-pressed='true']");
-      if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = Math.max(0, on.offsetLeft - tabs.offsetLeft - 24);
       if (tabStrip.sync) tabStrip.sync();
     }
     /* opening is a read: only the reader's own choice (a paper or a
