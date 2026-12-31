@@ -53,7 +53,7 @@
       ["Last reviewed", fmtDate(m.last)],
       ["Next review", fmtDate(m.due) + " (" + dueLabel(m) + ")"],
       ["Interval", m.ivl + (m.ivl === 1 ? " day" : " days")],
-      mem ? ["Recall today", "≈ " + Math.round(mem.r * 100) + "%"] : null,
+      mem ? ["Recall today", "≈ " + Math.round(mem.now * 100) + "%"] : null,
       mem ? ["Stability", stabText(mem.s)] : null,
       mem ? ["Difficulty", (Math.round(mem.d * 10) / 10) + " / 10"] : null,
       ["Lapses", String(m.lapses)],
@@ -75,7 +75,7 @@
     var mem = srs.memory(card.key);
     return ["seen " + m.views + "×", m.last ? "last " + dayName(m.last) : null,
       m.lapses ? m.lapses + (m.lapses === 1 ? " lapse" : " lapses") : null,
-      mem ? "recall ≈ " + Math.round(mem.r * 100) + "%" : null,
+      mem ? "recall ≈ " + Math.round(mem.now * 100) + "%" : null,
       m.leech ? "in Rework" : null].filter(Boolean).join(" · ");
   }
 

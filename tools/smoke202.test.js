@@ -570,8 +570,8 @@ step("K · 755: a card failed today is not recalled; 205: a new card with a date
   cs.forEach((c) => { delete st.srs[c.key]; K.srs.rate(c.key, 0); });
   eq(K.srs.topicMemory(sid, ref).recall, 0, "two misses today read 0%, not 100%");
   K.srs.rate(cs[0].key, 2);
-  assert(K.srs.memory(cs[0].key).r > 0.9, "recalled since: known");
-  assert(K.srs.memory(cs[1].key, K.srs.addDays(t, 1)).r > 0, "tomorrow the model speaks again");
+  assert(K.srs.memory(cs[0].key).now > 0.9, "recalled since: known");
+  assert(K.srs.memory(cs[1].key, K.srs.addDays(t, 1)).now > 0, "tomorrow the model speaks again");
   cs.forEach((c) => { delete st.srs[c.key]; });
 });
 

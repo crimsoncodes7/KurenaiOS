@@ -158,9 +158,9 @@ transition: transform var(--dur) var(--ease);
 @property --kx-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --kx-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes katex-edge {
-0% { --kx-l: 0px; --kx-r: 28px; }
-4%, 96% { --kx-l: 28px; --kx-r: 28px; }
-100% { --kx-l: 28px; --kx-r: 0px; }
+0% { --kx-l: 0px; --kx-r: var(--sp-28); }
+4%, 96% { --kx-l: var(--sp-28); --kx-r: var(--sp-28); }
+100% { --kx-l: var(--sp-28); --kx-r: 0px; }
 }
 @supports (animation-timeline: scroll(self inline)) {
 .katex-display {

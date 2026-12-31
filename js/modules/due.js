@@ -44,8 +44,8 @@
         if (m && m.leech) return;                        /* set aside: Rework, not a cram */
         c.meta = m; c.overdue = 0;
         if (!mem) { fresh.push(c); return; }
-        c.r = mem.r;
-        (mem.r < 0.75 ? weak : strong).push(c);
+        c.r = mem.now;
+        (mem.now < 0.75 ? weak : strong).push(c);
       });
     });
     weak.sort(function (x, y) { return x.r - y.r; });

@@ -120,7 +120,7 @@
         if (m.due <= today) out.due++;
         /* recall today, the mean over rated cards (the review strip, 44e) */
         var mem = !c.redo && KOS.srs.memory(c.key, today);
-        if (mem) { rs += mem.r; rn++; }
+        if (mem) { rs += mem.now; rn++; }
       });
     });
     if (rn) out.recall = Math.round(100 * rs / rn);

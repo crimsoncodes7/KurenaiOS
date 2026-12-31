@@ -577,7 +577,7 @@
         part("Papers", "study.review-papers", [
           fig(papers.length ? String(papers.length) : null, timed && timed === papers.length ? "timed" : "marked" + (timed ? " · " + timed + " timed" : "")),
           fig(last ? (last.grade || lastPct + "%") : null, "last paper", null, last ? last.paper || last.topic : null),
-          fig(delta != null ? (delta > 0 ? "▲ " : delta < 0 ? "▼ " : "") + Math.abs(delta) + "%" : null, "on the one before")
+          fig(delta != null ? (delta > 0 ? "▲ " : delta < 0 ? "▼ " : "") + Math.abs(delta) + "%" : null, "on last time")
         ], !papers.length)
       ])
     ]);

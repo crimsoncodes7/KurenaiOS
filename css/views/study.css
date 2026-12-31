@@ -51,7 +51,8 @@ overflow: hidden;
 
 /* U2: Start focus sits at the top right, on the hero's first row; the papers
    are under it (and under everything on a narrow hero) */
-.k-subj-hero--desk { grid-template-rows: auto minmax(0, 1fr); row-gap: var(--sp-12); }
+/* one height for the three desks: Start focus over three meters (ST-08) */
+.k-subj-hero--desk { grid-template-rows: auto minmax(0, 1fr); row-gap: var(--sp-12); min-block-size: calc(var(--sp-28) * 8 + var(--sp-12)); }
 .k-subj-hero--desk > .k-subj-ring, .k-subj-hero--desk > .k-subj-id { grid-row: 1 / -1; }
 .k-subj-focus { grid-column: -2 / -1; grid-row: 1; justify-self: end; align-self: start; }
 .k-subj-hero--desk > .k-subj-papers { grid-column: -2 / -1; grid-row: 2; align-self: center; }
@@ -1188,7 +1189,7 @@ body:has(.k-topic-workpane[data-state~="peek"]) .k-ink-pal { display: none; }
 .k-subj-hero { grid-template-columns: auto minmax(0, 1fr); min-block-size: 0; }
 .k-subj-hero:is(.k-cx-hero, .k-ja-hero, .k-mind-hero, .k-cr-hero) { min-block-size: 0; }
 .k-subj-papers { grid-column: 1 / -1; }
-.k-subj-hero--desk { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; }
+.k-subj-hero--desk { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; min-block-size: 0; }
 .k-subj-hero--desk > .k-subj-ring, .k-subj-hero--desk > .k-subj-id { grid-row: 1; }
 .k-subj-hero--desk > .k-subj-papers { grid-column: 1 / -1; grid-row: 2; }
 }

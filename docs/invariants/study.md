@@ -167,7 +167,8 @@ Read this file before editing or testing anything in its domain.
     its entry reversed by one correction (invariant 1). It is offered only
     where `KOS.srs` keeps the schedule, and not for a Creatives theory card,
     whose rating ticks a check. A card missed today and not recalled since
-    reads 0% (`KOS.srs.memory`), never FSRS's day-0 100%. Every rating
+    shows 0% (`KOS.srs.memory().now`), never FSRS's day-0 100% (`r`, which
+    only orders). Every rating
     appends ONE row to the review log
     (`KOS.reviewLog`, IndexedDB `kurenai-os-reviews`: key, grade, elapsed,
     memory before and after, interval, source — never card text), which

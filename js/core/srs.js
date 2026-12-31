@@ -301,8 +301,8 @@
       if (!mem) return;
       out.rated++;
       var w = weightOf(c);
-      sum += mem.r * w; wsum += w;
-      if (!out.weakest || mem.r < out.weakest.r) out.weakest = { key: c.key, r: mem.r };
+      sum += mem.now * w; wsum += w;
+      if (!out.weakest || mem.now < out.weakest.r) out.weakest = { key: c.key, r: mem.now };
     });
     if (wsum) out.recall = sum / wsum;
     return out;
@@ -315,10 +315,12 @@
     var mem = F.recordMemory(m, weights());
     if (!mem) return null;
     var t = today || todayISO();
-    /* 755: FSRS puts recall at 100% on the day of any review, so a card
-       just missed read as known. Missed today and not yet recalled is 0. */
-    var missed = m.lastRating === 0 && m.last === t;
-    return { s: mem.s, d: mem.d, r: missed ? 0 : F.retrievability(elapsedOf(m, t), mem.s, weights()), due: m.due };
+    /* 755: FSRS puts recall (`r`) at 100% on the day of any review, so a card
+       just missed read as known. `now` is the figure to show: a card missed
+       today and not yet recalled is 0. `r` stays the model's, which orders
+       the catch-up plan (a card missed today is asked again today). */
+    var r = F.retrievability(elapsedOf(m, t), mem.s, weights());
+    return { s: mem.s, d: mem.d, r: r, now: m.lastRating === 0 && m.last === t ? 0 : r, due: m.due };
   }
 
   /* ---- the last rating can be taken back (182) ----
