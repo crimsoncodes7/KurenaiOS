@@ -94,6 +94,9 @@
     s.marking = { at: 0, ticks: {}, timed: true, mins: mins };
     saveSess(s);
   }
+  /* a sitting's own paper. One begun before December 2026 keeps no title or
+     total, and its questions are the draw as it was then. */
+  function paperOfSit(a, s) { return P().build(a, s.seed, s.total ? null : { was: true }); }
   /* what is open, read for other pages: [{aid, seed, title, state: "running"
      | "paused" | "marking", leftMs, marked, parts, text, action, open()}].
      A pure read. A sitting begun before titles were kept builds its paper. */
@@ -103,7 +106,7 @@
       var s = map[k], a = E().get(s.aid);
       if (!a || (aid && s.aid !== aid)) return null;
       var paper = null;
-      function pp() { return paper || (paper = P().build(a, s.seed)); }
+      function pp() { return paper || (paper = paperOfSit(a, s)); }
       var total = s.total || pp().allowed * 60000;
       var out = { aid: s.aid, seed: String(s.seed), title: s.title || paperName(pp()), sess: s, started: s.started };
       if (s.marking || timeUp(s, total)) {
@@ -131,6 +134,7 @@
     seed = /^(pack|set|mix)-/.test(String(seed || "")) ? String(seed) : Math.max(1, parseInt(seed, 10) || 1);
     var paper = P().build(a, seed);
     var s = sessFor(paper);
+    if (s) paper = paperOfSit(a, s);
     if (s && s.marking) return markPage(main, a, paper, s);
     if (s && !s.ended) return timed(main, a, paper, s);
     viewer(main, a, paper);
@@ -482,7 +486,7 @@
       el("span", { class: "k-ex-grow" }),
       u.btn("Finish and mark it", "", function () {
         ov.close();
-        var s = open.sess, op = P().build(other, s.seed), cur = op.questions[Math.max(0, Math.min(op.questions.length - 1, (s.cur || 1) - 1))];
+        var s = open.sess, op = paperOfSit(other, s), cur = op.questions[Math.max(0, Math.min(op.questions.length - 1, (s.cur || 1) - 1))];
         finishSit(s, cur && cur.n, Date.now(), Math.max(1, Math.round(used(s) / 60000)));
         open.open();
       }, { "data-ui": "exams.open-finish" }),

@@ -255,6 +255,34 @@ step("P1 · #71, #72, #73, #656, #665: marking shows the whole question; part-ma
   K.exams.remove(a.id);
 });
 
+step("P1 · #664: a paper from your scope adds up to the board's total exactly", async () => {
+  for (const pre of ["edexcel-9ma0-1", "edexcel-9ma0-2", "edexcel-9ma0-3", "aqa-7517-1", "aqa-7517-2"]) {
+    const a = K.exams.add({ preset: pre, tier: "mock", title: pre, date: day(25) }, { quiet: true });
+    const want = K.examPaper.blueprint(a).marks;
+    for (let n = 1; n <= 12; n++) {
+      const p = K.examPaper.build(a, n), got = p.questions.reduce((t, q) => t + q.parts.reduce((u, x) => u + x.marks, 0), 0);
+      eq([got, p.marks], [want, want], pre + " paper " + n);
+      if (n === 3) eq(JSON.stringify(K.examPaper.build(a, n)), JSON.stringify(p), "and it is the same paper each time");
+    }
+    K.exams.remove(a.id);
+  }
+});
+
+step("P1 · #70: Review shows a paper being sat or waiting to be marked", async () => {
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Waiting", date: day(30) }, { quiet: true });
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
+  await tap("exams.timed-start");
+  K.show("exams", { id: a.id, tab: "review" }); await app.settle();
+  assert(/In progress, 1 h \d+ left|In progress, \d/.test(hook("exams.review-open").textContent) && /Resume/.test(hook("exams.review-open-go").textContent), "in progress: " + hook("exams.review-open").textContent);
+  await tap("exams.review-open-go"); await tap("exams.tend"); await tap("ui.confirm-yes");
+  K.show("exams", { id: a.id, tab: "review" }); await app.settle();
+  assert(/Waiting to be marked, 0 of \d+ parts/.test(hook("exams.review-open").textContent), "waiting: " + hook("exams.review-open").textContent);
+  await tap("exams.review-open-go");
+  assert(hook("exams.marking"), "it opens the marking");
+  delete K.store.state.ui.examSits;
+  K.exams.remove(a.id);
+});
+
 step("H · §9.2: a school mock borrows a guide, never a predicted paper", async () => {
   const a = K.exams.add({ preset: "aqa-7517-ppe", tier: "mock", title: "PPE", date: day(25) }, { quiet: true });
   assert(K.examDeep.paperOf(a) && K.examDeep.paperOf(a, true) === null, "the guide borrows; the engine does not");

@@ -40,6 +40,8 @@ const day = (n) => K.srs.addDays(K.srs.todayISO(), n);
 const q = (s) => D.querySelector(s);
 const qa = (s) => Array.from(D.querySelectorAll(s));
 const text = (s) => (q(s) || {}).textContent || "";
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function tap(hook, soft, within) { const b = q((within ? within + " " : "") + "[data-ui~='" + hook + "']"); if (!b && soft) return; assert(b, hook + " is on the page"); b.click(); await app.settle(); }
 function snap() { return JSON.stringify(Object.assign({}, K.store.state, { ui: null })); }
 
 step("boot", async () => {
@@ -127,7 +129,16 @@ step("E · Revise: chapters, read per device, the drill", async () => {
   assert(K.examSession.isRead(F.id, chs[1].id), "Mark as read");
   assert(K.store.state.ui.examRead[F.id + "|" + chs[1].id], "kept per device (state.ui)");
   K.show("exams", { id: F.id, tab: "revise", sub: "cheat" }); await app.settle();
-  assert(qa("[data-ui~='exams.cheat'] section").length >= 3 && qa("[data-ui~='exams.cheat'] section").length <= 9, "nine short blocks at most");
+  /* P1 · #77, #657: every topic, whole sentences, no raw marks */
+  const tops = K.examSession.topics(F).length, none = (text("[data-ui~='exams.cheat-none']").match(/\d+\.\d+ /g) || []).length;
+  eq(qa("[data-ui~='exams.cheat'] section").length + none, tops, "every topic is on the sheet, or named as having nothing yet");
+  assert(qa("[data-ui~='exams.cheat'] section").length > 9, "not only the first nine");
+  qa("[data-ui~='exams.cheat'] li").forEach((li) => {
+    const t = li.textContent.trim();
+    assert(t.length > 12 && !/\*\*/.test(t), "no empty item and no raw asterisks: " + t.slice(0, 60));
+    assert(!/(^| )\d+\.$|:$/.test(t), "never ends on a bare number or a colon: " + t.slice(-40));
+  });
+  assert(!/one page/i.test(text("[data-ui~='exams.chapter']")), "it does not say it is one page");
   K.show("exams", { id: F.id, tab: "revise", sub: "night" }); await app.settle();
   assert(qa("[data-ui~='exams.night'] input[type=checkbox]").length >= 4, "the night-before checklist");
   K.show("exams", { id: F.id, tab: "revise", sub: "drill" }); await app.settle();
@@ -165,7 +176,24 @@ step("G · Papers, the attempt, Review, feedback and targets", async () => {
   const g = K.examReview.grade(F, 41, 60);
   eq([g.grade, g.next.grade, g.next.need], ["Merit", "Distinction", 7], "41 of 60 is Merit, 7 to Distinction");
   K.show("exams", { id: F.id, tab: "review" }); await app.settle(); await new Promise((r) => setTimeout(r, 200)); await app.settle();
-  assert(q("[data-ui~='exams.review-score']") && q("[data-ui~='exams.review-grade']"), "the score and the estimated grade");
+  /* P1 · #71: part-marked, so the score is of what is marked and there is no grade yet */
+  let e1 = K.exams.attemptsFor(F).slice(-1)[0];
+  const seen = e1.questions.filter((x) => x.got != null);
+  assert(seen.length < e1.questions.length, "this attempt is part-marked");
+  assert(q("[data-ui~='exams.review-partial']") && !q("[data-ui~='exams.review-grade']"), "part-marked: no grade");
+  assert(text("[data-ui~='exams.review-score']").includes("of the " + seen.reduce((t, x) => t + x.max, 0) + " marks marked so far"), "out of the marks marked");
+  /* every part marked: the grade */
+  K.tracker.update(e1.id, { marks: 41, questions: e1.questions.map((x, i, l) => { const left = 41 - l.slice(0, i).reduce((t, y) => t + y.max, 0); return Object.assign({}, x, { got: Math.max(0, Math.min(x.max, left)) }); }) });
+  K.show("exams", { id: F.id, tab: "review" }); await app.settle(); await new Promise((r) => setTimeout(r, 200)); await app.settle();
+  assert(q("[data-ui~='exams.review-score']") && q("[data-ui~='exams.review-grade']") && !q("[data-ui~='exams.review-partial']"), "the score and the estimated grade");
+  /* P1 · #74: each column adds up to the marks lost */
+  e1 = K.exams.attemptsFor(F).slice(-1)[0];
+  const L = K.examReview.losses(F, e1);
+  eq(L.lost, 19, "60 less 41");
+  K.examReview.lossCols(F, e1, L).forEach((c) => { if (c.rows.length) eq(c.rows.reduce((t, x) => t + x[1], 0), L.lost, c.title + " adds up to the marks lost"); });
+  const paper1 = K.examPaper.build(F, 1), last = e1.questions[e1.questions.length - 1], lastQ = paper1.questions[paper1.questions.length - 1];
+  const it = L.items.filter((x) => x.q === last.q)[0];
+  assert(it && lastQ.parts[lastQ.parts.length - 1].q.toLowerCase().includes(it.command.toLowerCase().split(" ")[0]), "the command word is the part's own: " + (it && it.command));
   assert(/estimate|straight line/i.test(text("[data-ui~='exams.review-grade']")), "labelled as an estimate");
   /* a reply that does not fit stores nothing */
   q("[data-ui~='exams.add-feedback']").click(); await app.settle();
@@ -190,6 +218,84 @@ step("G · Papers, the attempt, Review, feedback and targets", async () => {
   assert(K.examSession.today(F).steps.some((s) => s.kind === "target"), "an open target rides Today");
   K.show("exams", { id: F.id, tab: "review", sub: "targets" }); await app.settle();
   eq(qa("[data-ui~='exams.target']").length, 2, "Targets lists both");
+});
+
+step("P1 · #75, #76, #101: the feedback is a page to read, with Accept and Make a target", async () => {
+  K.show("exams", { id: F.id, tab: "review" }); await app.settle(); await wait(200);
+  assert(q("[data-ui~='exams.get-feedback']") && q("[data-ui~='exams.add-feedback']"), "Get and Add feedback");
+  const e1 = K.exams.attemptsFor(F).slice(-1)[0], sum = (n) => e1.questions.filter((x) => parseInt(x.q, 10) === n).reduce((t, x) => t + x.got, 0);
+  const qs = e1.questions.map((x) => parseInt(x.q, 10)), last = Math.max(...qs), was = sum(last);
+  await tap("exams.add-feedback");
+  const ta = q("[data-ui~='exams.feedback-paste']");
+  ta.value = "```json\n" + JSON.stringify({ kos: "exam-feedback/1", model: "Claude Opus", summary: "Read the second one.", remark: [{ part: String(last), was, should: was + 1, why: "The scheme allows it" }],
+    findings: [{ parts: [String(last)], error_type: "technique", what: "Named but not explained", evidence: "it is big", lost: 1 }], actions: [{ text: "Say what each cleaning technique does", kind: "topic", topic: "2.2" }] }) + "\n```";
+  ta.dispatchEvent(new app.window.Event("input")); await app.settle();
+  assert(!q("[data-ui~='exams.feedback-bad']"), "the reply fits: " + text("[data-ui~='exams.feedback-bad']"));
+  await tap("exams.feedback-store"); await wait(300);
+  K.show("exams", { id: F.id, tab: "review", sub: "feedback" }); await app.settle(); await wait(200);
+  const card = qa("[data-ui~='exams.feedback-item']").filter((c) => /Read the second one/.test(c.textContent))[0];
+  card.querySelector("[data-ui~='exams.feedback-read']").click(); await app.settle(); await wait(200);
+  assert(/Read the second one/.test(text("[data-ui~='exams.reader-verdict']")), "the verdict first");
+  const box = q("[data-ui~='exams.reader-question']"), paper1 = K.examPaper.build(F, 1);
+  const plain = (t) => { const n = D.createElement("div"); n.innerHTML = K.content.inline(t); return n.textContent.replace(/\s+/g, ""); };
+  assert(box.textContent.replace(/\s+/g, "").includes(plain(paper1.questions[last - 1].parts[0].q.split(/\n\n/)[0]).slice(0, 60)), "the question itself is shown");
+  assert(/Your answer/.test(box.textContent) && /Named but not explained/.test(box.textContent) && /it is big/.test(box.textContent), "your answer, the finding and its evidence");
+  const n0 = K.examSession.targets(F.id).length;
+  await tap("exams.reader-target");
+  eq(K.examSession.targets(F.id).length, n0 + 1, "Make a target from the finding");
+  /* a mark is taken only when you accept it */
+  eq(K.exams.attemptsFor(F).slice(-1)[0].marks, 41, "nothing changes on its own");
+  const xp = JSON.stringify(K.store.state.sessions || []);
+  await tap("exams.reader-accept"); await wait(100);
+  const ins = qa("[data-ui~='exams.reader-part']");
+  if (ins.length) {
+    const free = ins.filter((x) => +x.value < +x.max)[0]; free.value = String(+free.value + 1); free.dispatchEvent(new app.window.Event("input"));
+    await tap("exams.reader-save");
+  }
+  await wait(200);
+  eq(K.exams.attemptsFor(F).slice(-1)[0].marks, 42, "the accepted mark is in the attempt");
+  eq(JSON.stringify(K.store.state.sessions || []), xp, "and nothing was paid");
+  /* the action's topic goes with the target */
+  await tap("exams.reader-target", false, "[data-ui~='exams.reader-actions']");
+  const t = K.examSession.targets(F.id).filter((x) => /cleaning technique/.test(x.text))[0];
+  assert(t && t.refs.length === 1 && /2\.2/.test(t.refs[0]), "the target keeps its topic: " + JSON.stringify(t && t.refs));
+  K.show("exams", { id: F.id, tab: "review", sub: "targets" }); await app.settle();
+  const go = qa("[data-ui~='exams.target']").filter((x) => /cleaning technique/.test(x.textContent))[0].querySelector("[data-ui~='exams.target-practise']");
+  assert(go && /^Practise \d questions? on 2\.2$/.test(go.textContent), "Practise n questions on 2.2: " + (go && go.textContent));
+  go.click(); await app.settle();
+  assert(q("[data-ui~='exams.q-card']"), "it opens those questions");
+});
+
+step("P1 · #78, #98, #100: one sum for the marks lost, each row with its action", async () => {
+  K.show("exams", { id: F.id, tab: "revise", sub: "lose" }); await app.settle(); await wait(300);
+  const lost = K.examReview.lostTotal(F), rows = qa("[data-ui~='exams.lose-row']");
+  eq(+text("[data-ui~='exams.lose-total']"), lost, "the page's total is Review's");
+  const mine = Array.from(q("[data-ui~='exams.lose'] .k-xr-lose").querySelectorAll("[data-ui~='exams.lose-row']"));
+  eq(mine.reduce((t, r) => t + +r.dataset.n, 0), lost, "the rows add up to it");
+  assert(!mine.some((r) => /untagged/i.test(r.textContent)), "no lump of untagged marks");
+  assert(/Practice paper 1/.test(text("[data-ui~='exams.lose-papers']")), "the papers are named");
+  rows.forEach((r) => { assert(r.querySelector(".k-xr-loseact").textContent.trim(), "an action on every row"); });
+  K.show("exams", { id: F.id, tab: "questions" }); await app.settle();
+  assert(/Single questions I got wrong/.test(text("[data-ui~='exams.q-sets']")), "the set says it holds single questions");
+  assert(text("[data-ui~='exams.q-papers']").includes(lost + " marks lost on papers"), "the papers' marks are said beside it");
+  await tap("exams.q-lose");
+  assert(q("[data-ui~='exams.lose']"), "with the way to them");
+  /* the rules that hid them on a tablet and a phone are gone */
+  const css = require("fs").readFileSync(require("path").join(__dirname, "../css/views/exams.css"), "utf8");
+  assert(!/\.k-xr-loserow > :nth-child\(5\)[^{}]*\{[^}]*display: none/.test(css), "the action shows at every width");
+  assert(/\.k-xs-body\[data-section="review"\] \.k-xs-content > \.k-xs-shead \{ display: flex/.test(css), "#76: Review keeps its actions on a phone");
+});
+
+step("P1 · #657, #658: formulas are cut only between whole ones", async () => {
+  const R = K.examRevise;
+  eq(R.formulas("a = b \\qquad \\text{if } c \\qquad d"), ["a = b", "\\text{if } c", "d"], "one formula a line");
+  eq(R.formulas("\\begin{cases} a \\qquad b \\end{cases}"), ["\\begin{cases} a \\qquad b \\end{cases}"], "never inside an environment");
+  const l = R.cheatLine({ h: "**Laws**", body: ["$$a^m \\times a^n = a^{m+n} \\qquad (a^m)^n = a^{mn}$$", "Learn **both ways**. " + "A long sentence that will not fit on the line at all. ".repeat(6)] }, 80);
+  assert(l.h === "Laws" && l.text.indexOf("$a^m \\times a^n = a^{m+n}$ · $(a^m)^n = a^{mn}$") === 0, "whole formulas: " + l.text);
+  eq((l.text.match(/\$/g) || []).length % 2, 0, "no formula is cut");
+  assert(/\.$/.test(l.text), "ends at the end of a sentence");
+  assert(R.cheatLine({ h: "Steps", body: ["1. One", "2. " + "x".repeat(300)] }, 80) === null, "steps stand together or not at all");
+  assert(R.cheatLine({ h: "Nothing", body: ["", "  "] }, 80) === null, "an empty item is dropped");
 });
 
 step("I · Scope from a list (45e): every line matched, chosen or kept; nothing dropped", async () => {

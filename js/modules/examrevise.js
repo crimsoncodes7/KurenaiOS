@@ -301,6 +301,31 @@
     t.leaves.forEach(function (k) { on[k] = true; });
     return ix.questions.filter(function (q) { return (q[5] || []).some(function (k) { return on[k]; }); }).slice(-6).reverse();
   }
+  /* #658: display maths written side by side ("A \\qquad B \\qquad C") runs off
+     a chapter's column, so here each formula has its own line. The notes
+     themselves are not changed. */
+  function formulas(tex) {
+    var out = [], from = 0, depth = 0, env = 0;
+    for (var i = 0; i < tex.length; i++) {
+      var c = tex.charAt(i);
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === "\\") {
+        if (tex.substr(i, 6) === "\\begin") env++;
+        else if (tex.substr(i, 4) === "\\end") env--;
+        else if (!depth && !env && tex.substr(i, 6) === "\\qquad") { out.push(tex.slice(from, i)); from = i + 6; i += 5; continue; }
+        i++;
+      }
+    }
+    out.push(tex.slice(from));
+    return out.map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+  function stacked(v) {
+    if (typeof v === "string") return v.indexOf("\\qquad") === -1 ? v : v.replace(/\$\$([\s\S]+?)\$\$/g, function (m, tex) { return formulas(tex).map(function (t) { return "$$" + t + "$$"; }).join(" "); });
+    if (Array.isArray(v)) return v.map(stacked);
+    if (v && typeof v === "object") { var o = {}; Object.keys(v).forEach(function (k) { o[k] = k === "fig" || k === "code" ? v[k] : stacked(v[k]); }); return o; }
+    return v;
+  }
   function topicCh(art, a, cur, chs, g, sec) {
     var t = cur.topic, x = RAG[t.rag];
     chHead(art, a, cur, chs, t.short || t.ref, [x ? el("span", { class: "k-chip", "data-tone": x[2], text: x[0] + " " + x[1] }) : null, readBtn(a, cur)]);
@@ -316,7 +341,7 @@
       if (t.leaves.length > 1) art.appendChild(el("h4", { class: "k-xr-h4", text: (KOS.spec.node(p.subject, p.ref) || {}).title || p.ref }));
       if (!list || !list.length) { art.appendChild(el("p", { class: "k-ex-muted", text: "No notes for " + p.ref + " yet." })); return; }
       any = true;
-      art.appendChild(html("div", "k-xr-notes k-notes", blocks(list.filter(function (b, i) { return !(i === 0 && b && b.h && !b.callout); }))));
+      art.appendChild(html("div", "k-xr-notes k-notes", blocks(stacked(list.filter(function (b, i) { return !(i === 0 && b && b.h && !b.callout); })))));
     });
     if (!any && t.leaves.length === 1) art.appendChild(btn("Open the topic", "sm", function () { var p = KOS.spec.parse(t.leaves[0]); KOS.show("ref", { subject: p.subject, ref: p.ref }); }));
     /* must memorise and the mnemonics, as callouts */
@@ -326,8 +351,8 @@
     var mn = g ? (g.mnemonics || []).filter(function (r) { return on[r.key]; }) : [];
     if (mem.length || mn.length) {
       art.appendChild(sec("Must memorise", "memorise"));
-      art.appendChild(el("div", { class: "k-xr-callouts" }, mem.map(function (r) { return html("div", "", blocks([{ callout: { t: "memorise", h: r.h || "Learn this", body: [r.text] } }])); })
-        .concat(mn.map(function (r) { return html("div", "", blocks([{ callout: { t: "mnemonic", h: r.h || "Mnemonic", body: [r.text] } }])); }))));
+      art.appendChild(el("div", { class: "k-xr-callouts" }, mem.map(function (r) { return html("div", "", blocks(stacked([{ callout: { t: "memorise", h: r.h || "Learn this", body: r.body && r.body.length ? r.body : [r.text] } }]))); })
+        .concat(mn.map(function (r) { return html("div", "", blocks(stacked([{ callout: { t: "mnemonic", h: r.h || "Mnemonic", body: r.body && r.body.length ? r.body : [r.text] } }]))); }))));
     }
     /* how it is asked: the shapes, ONE worked answer open */
     var shapes = shapesFor(a, t);
@@ -422,99 +447,202 @@
     return el("div", { class: "k-xr-shape", "data-state": open ? "open" : null }, [head, body]);
   }
 
-  /* ---------------- Where you lose marks (46d) ---------------- */
+  /* ---------------- Where you lose marks (46d) ----------------
+     The marks lost are Review's own sum (KOS.examReview.losses, #100), over
+     every marked paper, each named. Tagged marks stand under their error;
+     untagged ones under their topic; what a total lost that no question
+     explains has its own row, so the table adds up to the marks lost. What
+     feedback found is listed apart: it speaks of the same marks. */
   function loseCh(art, a, cur, chs, g, sec) {
-    var atts = E().attemptsFor(a).filter(function (e) { return (e.questions || []).some(function (q) { return q.got != null; }); });
+    var R = KOS.examReview;
+    var atts = E().attemptsFor(a).filter(function (e) { return e.marks != null || (e.questions || []).some(function (q) { return q.got != null; }); });
     chHead(art, a, cur, chs, "yours", [btn("＋ Add feedback", "sm", function () { KOS.show("exams", { id: a.id, tab: "review" }); }, { "data-ui": "exams.lose-feedback" })]);
-    var last = atts[atts.length - 1];
-    title(art, "Where you lose marks", last ? [last.paper || "Last paper", U().pretty(last.date, { dow: false }), last.marks != null && last.max ? last.marks + "/" + last.max : null].filter(Boolean).join(" · ") : null);
-    var host = el("div", { "data-ui": "exams.lose" });
+    /* "Practice paper 2", without its scenario, while no two papers share it */
+    var short = function (e) { return String(e.paper || "Paper").split(" · ")[0]; };
+    var name = function (e) { return atts.filter(function (x) { return short(x) === short(e); }).length > 1 ? short(e) + ", " + U().pretty(e.date, { dow: false }) : short(e); };
+    title(art, "Where you lose marks", atts.length ? "From " + U().plural(atts.length, "marked paper") : null);
+    var host = el("div", { class: "k-xr-losehost", "data-ui": "exams.lose" });
     art.appendChild(host);
-    var rows = [], lost = 0;
-    var byTag = {};
+    var by = {}, lost = 0, papers = [];
+    function row(k, o) { return by[k] = by[k] || Object.assign({ parts: {}, cost: 0 }, o); }
     atts.forEach(function (e) {
-      (e.questions || []).forEach(function (q) {
-        if (q.got == null || q.got >= q.max) return;
-        lost += q.max - q.got;
-        var tags = q.tags && q.tags.length ? q.tags : ["untagged"];
-        tags.forEach(function (tg) {
-          var r = byTag[tg] = byTag[tg] || { what: tg === "untagged" ? "Marks dropped, not tagged" : KOS.tracker.tagLabel ? KOS.tracker.tagLabel(tg) : tg, kind: tg === "time" ? "timing" : tg === "command" ? "command word" : tg === "knowledge" || tg === "recall" ? "knowledge" : "technique", parts: [], cost: 0 };
-          r.parts.push(q.q); r.cost += (q.max - q.got) / tags.length;
+      var L = R.losses(a, e);
+      lost += L.lost;
+      papers.push({ e: e, L: L });
+      function put(rw, q, n) { rw.cost += n; if (q) { var l = rw.parts[e.uid] = rw.parts[e.uid] || []; if (l.indexOf(q) === -1) l.push(q); } }
+      L.items.forEach(function (x) {
+        if (!x.lost) return;
+        if (x.tags.length) x.tags.forEach(function (tg) {
+          put(row("tag:" + tg, { what: KOS.tracker.tagLabel ? KOS.tracker.tagLabel(tg) : tg, kind: tg === "time" ? "timing" : tg === "command" ? "command word" : tg === "knowledge" || tg === "recall" ? "knowledge" : "technique" }), x.q, x.lost / x.tags.length);
         });
+        else if (x.topic) put(row("t:" + x.topic.key, { what: (x.topic.short || x.topic.ref) + " " + x.topic.title, kind: "topic", topic: x.topic }), x.q, x.lost);
+        else put(row("other", { what: "On no topic in this scope", kind: "other" }), x.q, x.lost);
       });
+      if (L.rest) put(row("rest:" + e.uid, { what: "Not marked by question", kind: name(e), last: true, e: e }), null, L.rest);
     });
-    Object.keys(byTag).forEach(function (k) { rows.push(byTag[k]); });
+    var keys = Object.keys(by), marks = {};
+    R.whole(keys.map(function (k) { return [k, by[k].cost]; })).forEach(function (x) { marks[x[0]] = x[1]; });
+    var rows = keys.map(function (k) { by[k].cost = marks[k] || 0; return by[k]; }).filter(function (x) { return x.cost; })
+      .sort(function (x, y) { return (x.last ? 1 : 0) - (y.last ? 1 : 0) || y.cost - x.cost; });
+    function partsText(rw) {
+      return papers.filter(function (p) { return rw.parts[p.e.uid]; }).map(function (p) {
+        var l = rw.parts[p.e.uid];
+        return (papers.length > 1 ? name(p.e) + ": " : "") + l.slice(0, 6).join(", ") + (l.length > 6 ? " and " + (l.length - 6) + " more" : "");
+      }).join(" · ");
+    }
+    function lossTable(list, head, targets) {
+      var tbl = el("div", { class: "k-xr-lose", role: "table" }, [el("div", { class: "k-xr-loserow k-xr-th", role: "row" }, ["", head, "Parts", "Cost", "Target"].map(function (h) { return el("span", { role: "columnheader", text: h }); }))]);
+      list.forEach(function (rw, i) {
+        var words = rw.topic ? "Fewer marks lost on " + rw.what : rw.what;
+        var tg = targets.filter(function (x) { return x.text === words.slice(0, 160); })[0];
+        tbl.appendChild(el("div", { class: "k-xr-loserow", role: "row", "data-ui": "exams.lose-row", "data-n": String(rw.cost) }, [
+          el("span", { class: "k-xs-stepn", role: "cell", text: String(i + 1) }),
+          el("span", { role: "cell", class: "k-xr-losewhat" }, [el("b", { text: rw.what }), U().muted(rw.kind)]),
+          el("span", { role: "cell", class: "k-xr-loseparts" }, (typeof rw.parts === "string" ? rw.parts : partsText(rw)) ? [el("span", { class: "k-xr-partsl", text: "Parts " }), el("span", { class: "k-mono", text: typeof rw.parts === "string" ? rw.parts : partsText(rw) })] : []),
+          el("span", { role: "cell", class: "k-mono k-xr-losecost", "data-tone": rw.cost ? "alarm" : null, text: rw.cost ? "−" + rw.cost + (rw.cost === 1 ? " mark" : " marks") : "" }),
+          el("span", { role: "cell", class: "k-xr-loseact" }, [rw.e ? U().linkBtn("Marks by question", function () { KOS.show("exams", { attempt: rw.e.uid, page: "marks" }); }, "exams.lose-marks")
+            : tg ? el("span", { class: "k-xr-target" }, [el("span", { "aria-hidden": "true", text: "◎" }), "Target", U().muted(S().evidence(tg).met + " of 2")])
+            : U().linkBtn("＋ Make a target", function () {
+              S().addTarget(a.id, { text: words, kind: rw.kind === "timing" ? "timing" : rw.kind === "topic" || rw.kind === "knowledge" ? "topic" : "technique", parts: typeof rw.parts === "string" ? rw.list : [].concat.apply([], Object.keys(rw.parts).map(function (u) { return rw.parts[u]; })), refs: rw.topic ? [rw.topic.key] : [] });
+              announce("Target made."); KOS.rerender();
+            }, "exams.lose-target")])]));
+      });
+      return tbl;
+    }
     function draw(fb) {
       host.textContent = "";
-      var all = rows.concat(fb).sort(function (x, y) { return (y.cost || 0) - (x.cost || 0); }).slice(0, 10);
       var targets = S().targets(a.id);
-      if (!all.length) {
+      if (!atts.length && !fb.length) {
         host.appendChild(el("div", { class: "k-xr-empty", "data-ui": "exams.lose-empty" }, [
           el("p", { text: "This fills from your marked papers and from feedback you bring back from Claude or Gemini." }),
           el("div", { class: "k-ex-inline" }, [btn("Sit a paper", "primary sm", function () { KOS.show("exams", { id: a.id, tab: "papers" }); }), btn("Log a result", "sm", function () { KOS.trackerLog({ assessmentId: a.id }, function () { KOS.rerender(); }); })])]));
         return;
       }
+      var inRows = rows.filter(function (x) { return !x.last; }).reduce(function (t, x) { return t + x.cost; }, 0);
       host.appendChild(el("div", { class: "k-xr-tiles" }, [
-        el("div", { class: "k-xr-tile" }, [el("b", { class: "k-mono", text: String(Math.round(lost)) }), U().muted("marks lost")]),
-        el("div", { class: "k-xr-tile" }, [el("b", { class: "k-mono", text: String(all.length) }), U().muted("explained below")]),
+        el("div", { class: "k-xr-tile" }, [el("b", { class: "k-mono", "data-ui": "exams.lose-total", text: String(lost) }), U().muted("marks lost")]),
+        el("div", { class: "k-xr-tile" }, [el("b", { class: "k-mono", text: String(inRows) }), U().muted("placed by question")]),
         el("div", { class: "k-xr-tile" }, [el("b", { class: "k-mono", text: String(targets.filter(function (x) { return x.state === "open"; }).length) }), U().muted("targets open")])]));
-      var tbl = el("div", { class: "k-xr-lose", role: "table" }, [el("div", { class: "k-xr-loserow k-xr-th", role: "row" }, ["", "What", "Parts", "Cost", "Target"].map(function (h) { return el("span", { role: "columnheader", text: h }); }))]);
-      all.forEach(function (r, i) {
-        var tg = targets.filter(function (x) { return x.text === r.target || x.text === r.what; })[0];
-        tbl.appendChild(el("div", { class: "k-xr-loserow", role: "row", "data-ui": "exams.lose-row" }, [
-          el("span", { class: "k-xs-stepn", role: "cell", text: String(i + 1) }),
-          el("span", { role: "cell", class: "k-xr-losewhat" }, [el("b", { text: r.what }), U().muted(r.kind)]),
-          el("span", { role: "cell", class: "k-mono k-ex-small", text: r.parts.slice(0, 4).join(" · ") }),
-          el("span", { role: "cell", class: "k-mono", "data-tone": r.cost ? "alarm" : null, text: r.cost ? "▼ " + Math.round(r.cost) + (Math.round(r.cost) === 1 ? " mark" : " marks") : "time" }),
-          el("span", { role: "cell" }, [tg ? el("span", { class: "k-xr-target" }, [el("span", { "aria-hidden": "true", text: "◎ " }), tg.text, U().muted(" " + S().evidence(tg).met + " of 2")])
-            : U().linkBtn("＋ Make a target", function () { S().addTarget(a.id, { text: r.target || r.what, kind: r.kind === "timing" ? "timing" : r.kind === "knowledge" ? "topic" : "technique", parts: r.parts }); announce("Target made."); KOS.rerender(); })])]));
-      });
-      host.appendChild(tbl);
-      host.appendChild(el("div", { class: "k-xs-note k-card" }, [el("span", { "aria-hidden": "true", text: "▤" }), el("span", { text: "Each paper adds its evidence; a target closes after two papers meet it." })]));
+      if (papers.length) host.appendChild(el("div", { class: "k-xr-losepapers", "data-ui": "exams.lose-papers" }, papers.map(function (p) {
+        return el("button", { type: "button", class: "k-chip", "aria-label": "Open the review of " + name(p.e), onclick: function () { KOS.show("exams", { id: a.id, tab: "review", sub: "a:" + p.e.uid }); },
+          text: name(p.e) + " · " + p.L.got + "/" + p.L.max + (p.L.partial ? " so far" : "") });
+      })));
+      if (rows.length) host.appendChild(lossTable(rows, "What", targets));
+      else if (atts.length) host.appendChild(el("p", { class: "k-ex-muted", text: "No marks lost." }));
+      if (fb.length) {
+        host.appendChild(el("h4", { class: "k-xr-h4", text: "What feedback found" }));
+        host.appendChild(lossTable(fb, "Finding", targets));
+      }
+      host.appendChild(el("div", { class: "k-xs-note k-card" }, [el("span", { "aria-hidden": "true", text: "▤" }), el("span", { text: "Each paper adds its evidence. A timing target closes after two papers meet it; close any other by hand." })]));
     }
     draw([]);
     /* imported feedback findings (asynchronous: the attempts store) */
-    if (KOS.attempts) KOS.attempts.list({ aid: a.id }, function (err, recs) {
-      if (err || !host.isConnected) return;
-      var fb = [];
-      (recs || []).forEach(function (r) {
-        Object.keys(r.feedback || {}).forEach(function (k) {
-          var f = r.feedback[k];
-          (f.findings || []).forEach(function (x) {
-            fb.push({ what: x.what, kind: String(x.error_type || "").replace(/_/g, " "), parts: x.parts || [], cost: x.lost || 0, target: null });
-          });
-        });
+    var fb = [];
+    function add(f) {
+      (f.findings || []).forEach(function (x) {
+        fb.push({ what: x.what, kind: String(x.error_type || "").replace(/_/g, " "), parts: (x.parts || []).join(", "), list: x.parts || [], cost: Math.round(x.lost || 0) });
       });
-      if (fb.length) draw(fb);
+    }
+    var kept = KOS.store.state.exams.feedback || {};
+    Object.keys(kept).forEach(function (k) { if (kept[k].aid === a.id) add(kept[k]); });
+    function show() { if (fb.length && host.isConnected) draw(fb.sort(function (x, y) { return y.cost - x.cost; }).slice(0, 10)); }
+    if (!KOS.attempts) { setTimeout(show, 0); return; }
+    KOS.attempts.list({ aid: a.id }, function (err, recs) {
+      (err ? [] : recs || []).forEach(function (rc) { Object.keys(rc.feedback || {}).forEach(function (k) { add(rc.feedback[k]); }); });
+      show();
     });
   }
 
-  /* ---------------- Cheat sheet (46e) ---------------- */
+  /* ---------------- Cheat sheet (46e) ----------------
+     Every topic, each with its mnemonics, lists and definitions. A line is
+     made of whole pieces of the callout's body: a sentence, a list item or a
+     formula, never cut inside one (#77, #657). */
+  function pieces(body) {
+    var out = [];
+    function text(t) {
+      t = String(t || "").trim();
+      if (!t) return;
+      /* what must stay whole is held back while the sentences are split */
+      var kept = [], hold = function (m) { kept.push(m); return "\u0001" + (kept.length - 1) + "\u0002"; };
+      function back(x) { while (/\u0001/.test(x)) x = x.replace(/\u0001(\d+)\u0002/g, function (m, i) { return kept[+i]; }); return x; }
+      var u = t.replace(/\$\$[\s\S]+?\$\$/g, function (m) { return " " + formulas(m.slice(2, -2)).map(function (f) { return hold("$" + f + "$") + "\u0003"; }).join(" ") + " "; })
+        .replace(/\$[^$]+\$/g, hold).replace(/`[^`]+`/g, hold).replace(/\*\*[^*]+\*\*/g, hold).replace(/\([^()]*\)/g, hold)
+        .replace(/\b(e\.g|i\.e|etc|vs|cf|no|approx)\./gi, hold).replace(/(^|\s)\d+\.(?=\s)|\b(d\.p|s\.f)\./g, hold);
+      u.split(/\u0003|(?<=[.!?][”"’')]?)\s+(?=\S)/).forEach(function (x) {
+        x = back(x || "").trim();
+        if (/[\p{L}\p{N}$]/u.test(x)) out.push(x);
+      });
+    }
+    (function walk(list) {
+      var words = list.every(function (x) { return typeof x === "string" && x.length <= 40 && !/[.$:]/.test(x); });
+      if (words && list.length > 2) { out.push(list.join(" · ")); return; }
+      list.forEach(function (b) {
+        if (typeof b === "string") text(b);
+        else if (b && (b.ul || b.ol)) walk(b.ul || b.ol);
+        else if (b && (b.p || b.md)) text(b.p || b.md);
+        else if (b && Array.isArray(b.body)) walk(b.body);
+      });
+    })(Array.isArray(body) ? body : [body]);
+    return out;
+  }
+  function weight(t) { return t.replace(/\$([^$]+)\$/g, function (m, x) { return x.replace(/\\[a-z]+/gi, "x").replace(/[{}^_\s]/g, ""); }).replace(/\*\*/g, "").length; }
+  function cheatLine(r, room) {
+    var all = pieces(r.body && r.body.length ? r.body : [r.text]), out = [], n = 0;
+    for (var i = 0; i < all.length; i++) {
+      var w = weight(all[i]);
+      /* numbered steps stand together or not at all */
+      if (/^1\.\s/.test(all[i])) {
+        for (var j = i + 1, run = w; j < all.length && !/^1\.\s/.test(all[j]); j++) run += weight(all[j]);
+        if (n + run > room * 2) break;
+        out = out.concat(all.slice(i, j)); n += run; i = j - 1;
+        continue;
+      }
+      /* one that ends in a colon brings what it announces */
+      if (out.length && n + w > room && !/:$/.test(out[out.length - 1])) break;
+      out.push(all[i]); n += w;
+    }
+    /* never end on "…:" */
+    while (out.length > 1 && /:$/.test(out[out.length - 1])) out.pop();
+    /* two pieces with no stop between them (formulas, list items) get a dot;
+       words that lead into a formula do not */
+    var line = out.reduce(function (t, x) {
+      if (!t) return x;
+      return t + (/[.!?:;,…][”"’')*]*$/.test(t) || (/^\$/.test(x) && !/\$$/.test(t)) ? " " : " · ") + x;
+    }, "");
+    return line ? { h: String(r.h || "").replace(/\*\*/g, "").trim(), text: line } : null;
+  }
   function cheatCh(art, a, cur, chs, g, sec) {
-    chHead(art, a, cur, chs, "one page", [btn("⎙ Print one page", "sm", function () { printChapter(a, art); }, { "data-ui": "exams.cheat-print" })]);
+    chHead(art, a, cur, chs, "by topic", [btn("⎙ Print", "sm", function () { printChapter(a, art); }, { "data-ui": "exams.cheat-print" })]);
     var pr = a.preset ? E().preset(a.preset) : null;
-    title(art, "Cheat sheet", "Every mnemonic, definition and list in the " + (pr ? pr.paper : a.title) + " scope");
+    title(art, "Cheat sheet", "The mnemonics, lists and definitions of the " + (pr ? pr.paper : a.title) + " scope, topic by topic");
     var tops = S().topics(a), byTopic = {};
-    function push(key, line) {
-      var t = tops.filter(function (x) { return x.leaves.indexOf(key) !== -1; })[0];
+    function push(r, room) {
+      var t = tops.filter(function (x) { return x.leaves.indexOf(r.key) !== -1; })[0];
       if (!t) return;
       var b = byTopic[t.key] = byTopic[t.key] || { t: t, lines: [] };
-      if (b.lines.length < 6) b.lines.push(line);
+      if (b.lines.length >= 6) return;
+      var l = cheatLine(r, room);
+      if (l && !b.lines.some(function (x) { return x.text === l.text; })) b.lines.push(l);
     }
     if (g) {
-      (g.mnemonics || []).forEach(function (r) { push(r.key, { h: r.h, text: r.text }); });
-      (g.memorise || []).forEach(function (r) { push(r.key, { h: r.h, text: r.text }); });
-      (g.defs || []).forEach(function (r) { push(r.key, { h: r.h, text: String(r.text || "").split(/(?<=\.)\s/)[0] }); });
+      (g.mnemonics || []).forEach(function (r) { push(r, 240); });
+      (g.memorise || []).forEach(function (r) { push(r, 220); });
+      (g.defs || []).forEach(function (r) { push(r, 120); });
+      /* a topic with none of those keeps its rule, or its notes' own warning */
+      (g.booklet || []).concat((g.traps || []).filter(function (r) { return r.from === "notes"; })).forEach(function (r) {
+        var t = tops.filter(function (x) { return x.leaves.indexOf(r.key) !== -1; })[0];
+        if (t && (!byTopic[t.key] || byTopic[t.key].lines.length < 2)) push(r, 160);
+      });
     }
-    var list = tops.map(function (t) { return byTopic[t.key]; }).filter(Boolean).slice(0, 9);
-    var none = tops.filter(function (t) { return !byTopic[t.key]; });
+    var list = tops.map(function (t) { return byTopic[t.key]; }).filter(function (b) { return b && b.lines.length; });
+    var none = tops.filter(function (t) { return list.every(function (b) { return b.t !== t; }); });
     var grid = el("div", { class: "k-xr-cheat", "data-ui": "exams.cheat" }, list.map(function (b) {
-      return el("section", { class: "k-xr-cheatblk" }, [el("h4", { class: "k-xr-cheath", text: b.t.title }),
-        el("ul", { class: "k-xr-cheatul" }, b.lines.map(function (l) { return html("li", "", (l.h ? "<b>" + inline(String(l.h).replace(/\*\*/g, "")) + "</b> · " : "") + inline(String(l.text || "").slice(0, 160))); }))]);
+      return el("section", { class: "k-xr-cheatblk" }, [el("h4", { class: "k-xr-cheath", text: (b.t.short || b.t.ref) + " " + b.t.title }),
+        el("ul", { class: "k-xr-cheatul" }, b.lines.map(function (l) { return html("li", "", (l.h ? "<b>" + inline(l.h) + "</b> · " : "") + inline(l.text)); }))]);
     }));
     art.appendChild(grid);
-    if (!list.length) art.appendChild(el("p", { class: "k-ex-muted", text: "No memorise or mnemonic callouts in this scope yet." }));
-    else if (none.length) art.appendChild(el("p", { class: "k-ex-muted k-ex-small", text: none.length + (none.length === 1 ? " topic has" : " topics have") + " nothing to put here yet: " + none.slice(0, 4).map(function (t) { return t.title; }).join(", ") + (none.length > 4 ? "…" : "") + "." }));
+    if (!list.length) art.appendChild(el("p", { class: "k-ex-muted", text: "No lists, definitions or mnemonics in this scope yet." }));
+    else if (none.length) art.appendChild(el("p", { class: "k-ex-muted k-ex-small", "data-ui": "exams.cheat-none", text: "Nothing to put here yet for " + none.map(function (t) { return (t.short || t.ref) + " " + t.title; }).join(", ") + "." }));
   }
 
   /* ---------------- The night before (46e) ---------------- */
@@ -641,5 +769,5 @@
     G.printNow(root);
   }
 
-  KOS.examRevise = { page: page, headActions: headActions, drillCards: drillCards };
+  KOS.examRevise = { page: page, headActions: headActions, drillCards: drillCards, cheatLine: cheatLine, formulas: formulas };
 })();
