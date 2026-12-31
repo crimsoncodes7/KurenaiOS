@@ -34,7 +34,7 @@
     var sh = UI().sheet({ kicker: w.kicker, title: w.title, hook: w.ui, body: [], foot: [] });
     var body = sh.box.querySelector(".k-mind-sheet-body"), foot = sh.box.querySelector(".k-dialog-foot");
     function clear() { body.innerHTML = ""; foot.innerHTML = ""; }
-    function doneBtn() { foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close })); }
+    function doneBtn() { foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close })); }
     function later() {
       w.later();
       announce("Parked for a coming Daily 15.");
@@ -243,7 +243,7 @@
       if (r.changedAnswer) body.appendChild(el("div", { class: "k-mind-milestone", "data-ui": "mind.changed-mind" }, [el("span", { class: "k-mind-emblem", lang: "ja", "aria-hidden": "true", text: "心" }),
         el("div", {}, [el("b", { text: "You changed your mind, for a reason." }), el("small", { class: "k-muted", text: "In your milestones. No reward: changing your mind for a reason is the point." })])]));
       announce(l.prompt.options[v.answer] + ", " + v.conf + " percent. Saved as version " + v.n + ".");
-      foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close }));
+      foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Done", onclick: sh.close }));
       if (o.onDone) o.onDone("saved");
     }
     draw();
@@ -406,7 +406,7 @@
       var entries = KOS.mindJournal.list().slice(0, 30);
       if (entries.length) {
         var sel = el("select", { class: "k-mind-select", "aria-label": "Add a Journal entry by hand", onchange: function () { extras.entry = KOS.mindJournal.get(sel.value) || null; count(); } }, [el("option", { value: "", text: "+ Add a Journal entry by hand" })]
-          .concat(entries.map(function (e) { return el("option", { value: e.id, text: KOS.mindJournal.LABEL[e.kind] + " · " + e.title.slice(0, 60) }); })));
+          .concat(entries.map(function (e) { var t = KOS.mindPages && KOS.mindPages.entryTitle ? KOS.mindPages.entryTitle(e, 60) : e.title.slice(0, 60); return el("option", { value: e.id, text: KOS.mindJournal.LABEL[e.kind] + " · " + t }); })));
         xs.appendChild(sel);
       }
       if (!xs.children.length) xs.appendChild(el("p", { class: "k-muted", text: "No extras to add yet." }));
@@ -442,7 +442,7 @@
         KOS.store.save();
         body.innerHTML = ""; foot.innerHTML = "";
         body.appendChild(el("p", { class: "k-mind-offline", role: "status", text: "Offline. Saved on the Mind desk to ask when you're online — you will see \"What is sent\" again before it goes." }));
-        foot.appendChild(el("span")); foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", text: "Done", onclick: sh.close }));
+        foot.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", text: "Done", onclick: sh.close }));
         announce("Queued until you're online.");
         return;
       }
@@ -453,7 +453,6 @@
       body.innerHTML = ""; foot.innerHTML = "";
       body.appendChild(el("p", { class: "k-muted", role: "status", text: "Kurenai is thinking…" }));
       announce("Sending one request.");
-      foot.appendChild(el("span"));
       foot.appendChild(el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { if (req && KOS.ai.cancel) KOS.ai.cancel(req); req = null; sh.close(); } }));
       if (!KOS.ai || !KOS.ai.chat) { fail({ kind: "config" }); return; }
       req = KOS.ai.chat("tutor", { system: BASE + " " + (SYSTEM[mode] || SYSTEM.socratic), messages: [{ role: "user", content: text }], temperature: 0.6, maxTokens: 600 }, function (err, res) {
@@ -544,7 +543,7 @@
     }
     drawConcepts();
     var sh = UI().sheet({ kicker: "Mind · Journal", title: editing ? "Edit entry" : "Quick capture", hook: "mind.capture", body: [kinds, area, bqRow, srcRow, conceptWrap,
-      el("small", { class: "k-muted", text: "Private: only you read it." })].filter(Boolean), foot: [el("span"), done], initialFocus: area, scrimCloses: false,
+      el("small", { class: "k-muted", text: "Private: only you read it." })].filter(Boolean), foot: [done], initialFocus: area, scrimCloses: false,
       onClose: null });
     var origClose = sh.overlay.close;
     function isDirty() {
