@@ -499,13 +499,15 @@
   function countHeld() {
     if (!S || !S.held) return;
     var m = heldMins();
+    readHeld();
     S.held = null;
     noteActivity(true);
     store.save();
     render();
     KOS.ui.toast(m + " min counted — paused. ▶ to resume.");
   }
-  function dropHeld() { if (S && S.held) finish(true, { ended: "idle" }); }
+  function dropHeld() { if (S && S.held) { readHeld(); finish(true, { ended: "idle" }); } }
+  function readHeld() { if (KOS.notify) KOS.notify.markRead("focus:held:" + S.id + ":" + S.lastActiveTs); }
 
   function tick() {
     if (!S || S.state !== "running") return;
@@ -819,15 +821,14 @@
       store.save();
     }
   });
-  /* a phone or an iPad, where hiding the page is how it is put down: a
-     screen lock looks exactly like switching apps to the browser, and a
-     screen lock is not a distraction (UR-5) */
+  /* a phone or an iPad: a screen lock looks exactly like switching apps to the
+     browser, and it is not a distraction (UR-5) */
   function touchFirst() {
     try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(hover: hover)").matches); }
     catch (e) { return false; }
   }
   document.addEventListener("visibilitychange", function () {
-    /* leaving the page fires this too, and is no distraction */
+    /* leaving the page fires this too */
     if (unloading) return;
     if (touchFirst()) { pendingDistractToast = false; return; }
     if (!S || S.kind === "reading" || S.state !== "running" || S.phase !== "work") {
@@ -927,9 +928,8 @@
     var d = new Date(now() + Math.max(0, sec) * 1000);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
-  /* the award ticks (frames 16a, 16c, 16f): n segments of 10 minutes,
-     the first `full` earned, the next one `part`% of the way, labelled
-     0, 10, 20 … under the row when `labels` */
+  /* the award ticks (16a, 16c, 16f): n segments of 10 minutes, `full` earned,
+     the next `part`% of the way, labelled 0, 10, 20 … when `labels` */
   function tickRow(n, full, part, labels) {
     var row = el("div", { class: "k-fx-ticks", "data-ui": "focus.ticks", "aria-hidden": "true" });
     var bar = el("div", { class: "k-fx-tick-bar" });
@@ -2547,7 +2547,6 @@
       el("label", { class: "k-fx-check", for: "fxsound" }, [soundIn, el("span", { text: "Sound at cycle end" })]),
       volIn, volOut
     ]);
-    soundRow.insertBefore(paperField, soundRow.firstChild);
     var startBtn = el("button", { type: "button", class: "k-btn k-btn--primary k-fx-start", "data-ui": "focus.start", text: "▶ Start focus", onclick: function () { go(); } });
     /* `ask`: About to Study opens even with the first action filled in */
     function go(ask) {
@@ -2606,6 +2605,7 @@
         } }) : null,
       penField
     ].filter(Boolean)));
+    form.appendChild(paperField);
     form.appendChild(soundRow);
 
     hero.appendChild(dial);
