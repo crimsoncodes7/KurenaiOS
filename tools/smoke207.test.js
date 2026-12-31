@@ -420,7 +420,7 @@ step("F · 路 persists the layout and shows an empty state with no routed VN", 
   await add({ title: "No routes", chapters: [{ name: "One" }] });
   K.show("vn"); await app.settle();
   const btn = q("[data-layout='routes']");
-  assert(btn && btn.textContent === "路" && btn.getAttribute("aria-label") === "Routes map", "the 路 layout button");
+  assert(btn && btn.textContent === "Routes" && btn.getAttribute("aria-label") === "Routes map", "the Routes layout button");
   btn.click(); await app.settle();
   eq(K.store.state.media.vn.layout, "routes", "the layout persists");
   eq(qa("[data-ui~='vn.rmap']").length, 0, "no routed VN, no map");
