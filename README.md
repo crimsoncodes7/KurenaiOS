@@ -19,7 +19,7 @@ or at the production site:
 The release in production, its service-worker version and the size of the test
 gate are stated once, in [CLAUDE.md](CLAUDE.md) › Current baseline. What each
 release shipped is in [docs/RELEASES.md](docs/RELEASES.md), and in plain words
-inside the app (Archive › Help & Guide › What's new). What is still to do is in
+inside the app (Settings › Help & Guide › What's new). What is still to do is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 `main` is the line; every release is made from a branch and merged into it.

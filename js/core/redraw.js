@@ -142,6 +142,9 @@
           function () { KOS.show(viewId, arg, { _force: true }); });
           return false;
         }
+        /* a form open over the page holds typing too (invariant 49a) */
+        var form = KOS.ui.unsavedDialog && KOS.ui.unsavedDialog();
+        if (form) { form.ask(function () { KOS.show(viewId, arg, { _force: true }); }); return false; }
       }
       endRender(render, !same);
       if (!same) {

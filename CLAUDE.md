@@ -397,6 +397,7 @@ domain file AND its line here, in the same commit.
 - **47** Only five width breakpoints exist (1240, 1080, 860, 700, 560); other reflow needs are handled intrinsically.
 - **48** Within a component, media query tiers are written widest-first.
 - **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter; focus goes back to what opened it, in Safari too.
+- **49a** Typing in a form is never thrown away silently: Escape, the backdrop and any navigation ask first; ✕, Cancel and the form's own buttons never do.
 - **50** Repeated UI uses the shared `KOS.ui` primitives (tabs, scroller, pageHeader and so on), and horizontal overflow must be declared.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
 - **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav.
@@ -601,7 +602,12 @@ depth contracts, merges, banks, callout kinds, the lab system) is in
   so carries none.
   Creatives is three spaces (156a): `#/creatives/<art|design|writing>[/<page>[/<id>]]`;
   an address without a space still lands on the page it meant.
-- Productivity: Focus, Reminders, Habits, Calendar, Money and Goals.
+- Productivity: Focus, Calendar, Reminders and Routines.
+- Life: Money and Goals (it opens on the one open last).
+- Archive (`system`), what you keep: Files, Backup & Restore and Storage.
+- Settings, how the app behaves: Connections, Notifications, Pen and ink and
+  Help & Guide. On a phone Life, Governor, Assistant, Archive and Settings are
+  under More.
 - Collection: Overview and four vaults, Shrine, Wishlist (`#/wishlist`; the
   old `#/planner` route aliases to it) and Sync.
 - Review retains `due` and `cardstats` compatibility routes.

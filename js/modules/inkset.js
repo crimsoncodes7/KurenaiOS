@@ -1,4 +1,4 @@
-/* Kurenai OS — modules/inkset.js · KOS.views.pen (Archive › Pen and ink) */
+/* Kurenai OS — modules/inkset.js · KOS.views.pen (Settings › Pen and ink) */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -29,7 +29,7 @@
   }
 
   KOS.views.pen = function (main) {
-    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 筆", title: "Pen and ink", sub: "What this device saw of your pen, and the choices that change how ink behaves." }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 筆", title: "Pen and ink", sub: "What this device saw of your pen, and the choices that change how ink behaves." }));
     var p = KOS.inkUI.prefs();
     var grid = el("div", { class: "k-pen-grid", "data-ui": "pen.page" });
     main.appendChild(grid);

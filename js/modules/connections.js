@@ -1,5 +1,5 @@
 /* Kurenai OS — modules/connections.js · KOS.views.connections
-   Archive › Connections (roadmap 5.15, docs/integrations-plan.md §6):
+   Settings › Connections (roadmap 5.15, docs/integrations-plan.md §6):
    Google Calendar, Google Tasks and Todoist.
 
      · Google: connect (one sign-in for Calendar and Tasks), two-way with
@@ -66,7 +66,7 @@
   var SHOW = 5;
 
   KOS.views.connections = function (main) {
-    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 繋", title: "Connections", sub: "Google Calendar, Google Tasks and Todoist, kept in step with Calendar and Reminders." }));
+    main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 繋", title: "Connections", sub: "Google Calendar, Google Tasks and Todoist, kept in step with Calendar and Reminders." }));
     var grid = el("div", { class: "k-st-grid", "data-ui": "cx.page" });
     main.appendChild(grid);
     var busy = {}, gen = 0;

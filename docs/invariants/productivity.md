@@ -30,7 +30,7 @@ Read this file before editing or testing anything in its domain.
     Airing data is still never written to the vault (invariant 23).
 97. The bell in the global header (`#notify-mount`, a `KOS.ui.menu`
     popover) shows the five most recent items; the whole feed is the
-    `notifications` view under Archive. Read state syncs with the state
+    `notifications` view under Settings. Read state syncs with the state
     document (cloudmerge knows `notify.items` as a natural-key array).
 98. Device alerts are a per-device opt-in: `state.ui.notifyDevice` AND a
     granted Notification permission, requested from a user gesture on the

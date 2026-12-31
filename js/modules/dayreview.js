@@ -50,7 +50,7 @@
     overlay.close = function () { if (overlay.parentNode) overlay.remove(); };
     st.overlay = overlay; st.panel = panel;
     paint();
-    KOS.ui.openDialog(overlay, { label: V().LABEL[slot], onClose: function () { if (open === st) { open = null; minimise(st); under(st); } paintChip(); } });
+    KOS.ui.openDialog(overlay, { unsaved: false /* every step saves itself */, label: V().LABEL[slot], onClose: function () { if (open === st) { open = null; minimise(st); under(st); } paintChip(); } });
     KOS.a11y && KOS.a11y.announce(V().LABEL[slot] + ". " + st.steps.length + " steps.");
     /* Kurenai's words, written ahead when they can be; the template meanwhile */
     if (V().cfg().words === "kurenai") {

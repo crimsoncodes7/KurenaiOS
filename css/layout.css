@@ -535,7 +535,7 @@ padding-block-start: 0;
 .k-msheet .k-sr-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-msheet .k-sr-sub { font-size: var(--fs-12-5); }
 :root[data-shell="ready"] #mobile-search-trigger { inline-size: var(--icon-btn); block-size: var(--icon-btn); display: grid; place-items: center; border-radius: 50%; background: var(--s1); font-size: var(--fs-18); }
-:root[data-shell="ready"] #rail [data-section="governor"], :root[data-shell="ready"] #rail [data-section="assistant"], :root[data-shell="ready"] #rail [data-section="system"] { display: none; }
+:root[data-shell="ready"] #rail :is([data-section="life"], [data-section="governor"], [data-section="assistant"], [data-section="system"], [data-section="settings"]) { display: none; }
 }
 
 @media (max-width: 560px) {

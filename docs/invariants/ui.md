@@ -235,6 +235,14 @@ Read this file before editing or testing anything in its domain.
     button, so when focus is only on something AROUND the last control clicked,
     that control is the opener; a dialog from a ▾ menu goes back to the menu's
     button (smoke249).
+49a. Typing in a form is never thrown away silently. `openDialog` compares every
+    text field with what it held when the person reached it; when one differs,
+    Escape, a tap on the backdrop and any navigation (`redraw.js _enter`, so
+    Back too) ask "Discard what you typed?" first. ✕, Cancel and the form's own
+    buttons are decisions and never ask. A dialog with no primary button, a
+    search box and a field that saves itself (`data-autosave`) are not
+    watched; `opts.unsaved` answers for a dialog that knows better. No dialog
+    adds its own check (smoke249).
 50. Repeated UI uses `KOS.ui.tabs`, `emptyState`, `statTile`, `scroller`,
     `pageHeader`, `sectionHeader` and `num`. Horizontal overflow must be declared.
     The compact section `<nav>` is the sole scroller exception: preserve its nav

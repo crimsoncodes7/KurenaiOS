@@ -162,7 +162,7 @@
   KOS.views.help = function (main, arg) {
     KOS.shell.tree("none");
     var at = resolve(arg), si = at[0], ei = at[1], sec = SECTIONS[si], entry = sec.entries[ei];
-    main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 導", title: "Help & Guide",
+    main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 導", title: "Help & Guide",
       sub: "What everything is and how to use it. Search, or open a section to read." }));
 
     var nav = el("nav", { class: "k-help-nav", "data-ui": "help.nav", "aria-label": "Guide sections" });

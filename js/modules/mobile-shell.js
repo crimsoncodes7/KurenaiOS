@@ -130,12 +130,14 @@
 
   /* ------------------------------------------------------------------
      Phone primary navigation: four high-frequency destinations remain in
-     the bar. Governor, Assistant and Archive stay as their original rail
+     the bar. Life, Governor, Assistant, Archive and Settings stay as their original rail
      buttons and are activated through a bottom-sheet More surface. */
   var hiddenRail = [
+    { section: "life", label: "Life", glyph: "暮", hint: "Money, Goals" },
     { section: "governor", label: "Governor", glyph: "守", hint: "Status, Gold Shop, Avatar, Session Log" },
     { section: "assistant", label: "Assistant", glyph: "助", hint: "Chat, History, Settings, Memory" },
-    { section: "system", label: "Archive", glyph: "蔵", hint: "Notifications, Backup & Restore, Help & Guide",
+    { section: "system", label: "Archive", glyph: "蔵", hint: "Files, Backup & Restore, Storage" },
+    { section: "settings", label: "Settings", glyph: "設", hint: "Connections, Notifications, Pen and ink, Help & Guide",
       badge: function () { return KOS.notify && KOS.notify.unread ? KOS.notify.unread() : 0; } }
   ].map(function (item) {
     item.button = rail.querySelector('[data-section="' + item.section + '"]');
@@ -226,7 +228,7 @@
     activeMoreOverlay = overlay;
     close.addEventListener("click", function () { overlay.close(); });
     moreButton.setAttribute("aria-expanded", "true");
-    KOS.ui.openDialog(overlay, {
+    KOS.ui.openDialog(overlay, { unsaved: false,
       initialFocus: first || close,
       onClose: function () {
         if (activeMoreOverlay === overlay) activeMoreOverlay = null;
@@ -291,7 +293,7 @@
     activeSearchOverlay = overlay;
     close.addEventListener("click", function () { overlay.close(); });
     searchTrigger.setAttribute("aria-expanded", "true");
-    KOS.ui.openDialog(overlay, {
+    KOS.ui.openDialog(overlay, { unsaved: false,
       initialFocus: searchInput,
       onClose: function () {
         restoreSearchbox();
@@ -382,7 +384,7 @@
     activeCompactSheet = { overlay: overlay, origin: anchor ? anchor.origin : document.body, query: q };
     close.addEventListener("click", function () { overlay.close(); });
     if (opts.trigger) opts.trigger.setAttribute("aria-expanded", "true");
-    KOS.ui.openDialog(overlay, {
+    KOS.ui.openDialog(overlay, { unsaved: false,
       initialFocus: slot.querySelector("button, input, select, textarea") || close,
       onClose: function () {
         if (onQ) listenMedia(q, onQ, true);
@@ -504,7 +506,7 @@
     var overlay = overlayFor(box, "section");
     activeSectionOverlay = overlay;
     close.addEventListener("click", function () { overlay.close(); });
-    KOS.ui.openDialog(overlay, { initialFocus: first || close, onClose: function () { if (activeSectionOverlay === overlay) activeSectionOverlay = null; } });
+    KOS.ui.openDialog(overlay, { unsaved: false, initialFocus: first || close, onClose: function () { if (activeSectionOverlay === overlay) activeSectionOverlay = null; } });
   }
   /* the page's ⋯ sheet: its [data-phone-more] nodes, moved in and back */
   function openTools(nodes, title) {
@@ -527,7 +529,7 @@
     overlay.stale = function () { return homes.some(function (h) { return !h.parent.isConnected; }); };
     activeToolsOverlay = overlay;
     close.addEventListener("click", function () { overlay.close(); });
-    KOS.ui.openDialog(overlay, { initialFocus: slot.querySelector("button, input, select, textarea") || close, onClose: function () {
+    KOS.ui.openDialog(overlay, { unsaved: false, initialFocus: slot.querySelector("button, input, select, textarea") || close, onClose: function () {
       homes.forEach(function (h) {
         if (h.parent.isConnected) h.parent.insertBefore(h.node, h.next && h.next.parentNode === h.parent ? h.next : null);
       });

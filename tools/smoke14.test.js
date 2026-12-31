@@ -463,12 +463,12 @@ step("Goals fires ZERO governor traffic and zero network", async () => {
   if (after.hp !== before.hp || after.gold !== before.gold || after.xp !== before.xp) throw new Error("governor HP/gold/XP moved");
   if (netLog.length !== 0) throw new Error("Goals emitted network: " + netLog.map(r => r.url).join(", "));
 });
-step("nav: Goals is a Productivity page (27a); goals ride the serialised backup", async () => {
-  const rb = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item']")].find(b => b.dataset.section === "productivity");
+step("nav: Goals is a Life page; goals ride the serialised backup", async () => {
+  const rb = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item']")].find(b => b.dataset.section === "life");
   rb.click();
   await tick(60);
   const goals = [...document.querySelectorAll("#subnav [data-ui~='shell.subnav-item']")].find(b => /^Goals$/.test(subnavName(b)));
-  if (!goals) throw new Error("Goals missing from the Productivity strip");
+  if (!goals) throw new Error("Goals missing from the Life strip");
   goals.click();
   await tick(60);
   if (!/Goals/.test(document.getElementById("main").textContent)) throw new Error("Goals navigation failed");

@@ -12,7 +12,7 @@
      alert, a fired assignment alert, an aired episode remembered from the
      airing cache, a Planner release day, an autosync with new entries;
    - the bell in the global header with its unread badge and five-row
-     popover; the page under Archive with section filters and Mark all;
+     popover; the page under Settings with section filters and Mark all;
    - device alerts are a per-device opt-in gated on permission AND the
      switch; the service worker opens what a tapped notification is about;
    - the favicon is wired; the seasonal art kv key is honoured.          */
@@ -192,10 +192,10 @@ step("the bell rides the global header with an unread badge and a five-row popov
   assert(KOS.store.state.ui.view === "notifications", "View all must open the page");
   assert(!document.querySelector("[data-ui~='ui.menu-panel'][data-ui~='notify.panel']"), "the popover must close");
 });
-step("the page lives under Archive: section filters, day groups, Mark all, device-alert opt-in", async () => {
-  assert(KOS.sectionOf("notifications") === "system", "the page is not in the Archive section");
+step("the page lives under Settings: section filters, day groups, Mark all, device-alert opt-in", async () => {
+  assert(KOS.sectionOf("notifications") === "settings", "the page is not in the Settings section");
   const nav = document.getElementById("subnav");
-  assert(nav && /Notifications/.test(nav.textContent), "Archive's section nav does not list Notifications");
+  assert(nav && /Notifications/.test(nav.textContent), "Settings' section nav does not list Notifications");
   await waitFor(() => main().querySelectorAll("[data-ui~='notify.list'] [data-ui~='notify.row']").length === 7, 3000);
   assert(main().querySelector("[data-ui~='ui.page-head'] [data-ui~='ui.page-actions'] button"), "Mark all as read must ride the page header's action slot");
   assert(main().querySelector("[data-ui~='notify.day']") && /Today/.test(main().querySelector("[data-ui~='notify.day']").textContent), "rows are grouped by day");

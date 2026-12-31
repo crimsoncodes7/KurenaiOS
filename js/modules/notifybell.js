@@ -12,10 +12,10 @@
   var el = KOS.ui.el;
 
   /* the section a kind belongs to, marked like the main rail */
-  var SECTION_MARK = { study: "学", productivity: "整", collection: "蒐", assistant: "助", reports: "録", governor: "守" };
+  var SECTION_MARK = { study: "学", productivity: "整", life: "暮", collection: "蒐", assistant: "助", reports: "録", governor: "守" };
   var KIND_MARK = { wishlist: "願", focus: "集", goal: "標", money: "円", achievement: "章" };
   var KIND_TONE = { calendar: "amber", reminder: "amber", pacing: "amber", assignment: "teal", airing: "anime", wishlist: "books", focus: "amber", reports: "teal", goal: "teal", money: "amber", achievement: "amber" };
-  var SECTION_LABEL = { study: "Study", productivity: "Productivity", collection: "Collection", assistant: "Assistant", reports: "Reports", governor: "Badges" };
+  var SECTION_LABEL = { study: "Study", productivity: "Productivity", life: "Life", collection: "Collection", assistant: "Assistant", reports: "Reports", governor: "Badges" };
 
   function clock(ts) {
     return new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -62,7 +62,7 @@
       render: function (panel, close) {
         panel.setAttribute("data-ui", (panel.getAttribute("data-ui") || "") + " notify.panel");
         /* the bell is an inbox: read items leave it (they stay in the
-           full feed under Archive) — review A */
+           full feed under Settings) — review A */
         var items = KOS.notify.all().filter(function (it) { return !KOS.notify.isRead(it); }).slice(0, 5);
         var unread = KOS.notify.unread();
         panel.appendChild(el("div", { class: "k-nt-pop-head" }, [

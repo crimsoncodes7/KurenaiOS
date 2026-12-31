@@ -16,6 +16,9 @@
      C · Chrome with Safari's rule put in its place (focus on press goes to the
          nearest focusable box, never the button), and Chrome as it is, on
          the app's own dialogs with real clicks.
+     D · invariant 49a, with real keys: a form that was typed in asks before
+         Escape, the backdrop or a navigation throws it away; one that was
+         not typed in, a saved one and Cancel never ask.
 
    Chrome is not Safari: C tests the rule, not the browser.
    Run: node tools/smoke249.test.js */
@@ -122,6 +125,36 @@ async function run(safari) {
       assert(!(await B.evaluate("!!KOS.ui.topDialog()")), view + ": Escape closed it");
       assert(await B.evaluate(`document.activeElement.matches(${JSON.stringify(sel)})`), view + ": focus is back on its opener, not " + (await B.evaluate("document.activeElement.tagName + '.' + document.activeElement.className")));
     }
+    /* D: typed work (issues 584 and 709) */
+    const key = async (k, code) => { await B.send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k, windowsVirtualKeyCode: code }); await B.send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k, windowsVirtualKeyCode: code }); await sleep(250); };
+    const top = () => B.evaluate("(KOS.ui.topDialog() && KOS.ui.topDialog().textContent || '').slice(0, 60)");
+    const dialogs = () => B.evaluate("document.querySelectorAll('[data-ui~=\"ui.dialog-overlay\"]').length");
+    const button = async (name) => { const n = await B.evaluate(`(() => { const b = [...KOS.ui.topDialog().querySelectorAll("button")].find((x) => x.textContent.trim() === ${JSON.stringify(name)}); if (b) b.setAttribute("data-press", "1"); return !!b; })()`); assert(n, "a " + name + " button"); await press("[data-press]"); };
+    const open = async () => { await B.evaluate("KOS.show('calendar')"); await sleep(400); await press("#main button.k-btn--primary"); };
+    const title = "KOS.ui.topDialog().querySelector('input[type=text], input:not([type])')";
+    const typed = async () => { await B.evaluate(title + ".focus()"); await B.send("Input.insertText", { text: "Open evening" }); };
+    await open(); await typed();
+    await key("Escape", 27);
+    assert(/Discard what you typed/.test(await top()), "Escape asks: " + (await top()));
+    await key("Escape", 27);
+    assert((await dialogs()) === 1 && (await B.evaluate(title + ".value")) === "Open evening", "Escape on the question keeps the form and its words");
+    await B.evaluate("KOS.show('home')"); await sleep(300);
+    assert(/Discard what you typed/.test(await top()) && (await B.evaluate("location.hash")) !== "#/home", "a navigation asks and has not moved");
+    await button("Keep editing");
+    assert((await dialogs()) === 1 && (await B.evaluate(title + ".value")) === "Open evening", "Keep editing keeps it");
+    await B.evaluate("history.back()"); await sleep(400);
+    assert(/Discard what you typed/.test(await top()), "Back asks");
+    await button("Keep editing");
+    for (const type of ["mousePressed", "mouseReleased"]) await B.send("Input.dispatchMouseEvent", { type, x: 4, y: 400, button: "left", clickCount: 1 });
+    await sleep(250);
+    assert((await dialogs()) >= 1, "a tap on the backdrop does not lose it");
+    if ((await dialogs()) === 2) await button("Keep editing");
+    await B.evaluate("KOS.show('home')"); await sleep(300); await button("Discard"); await sleep(300);
+    assert((await dialogs()) === 0 && /home/.test(await B.evaluate("location.hash")), "Discard goes where it was asked to: " + (await B.evaluate("location.hash")));
+    await open(); await typed(); await button("Cancel");
+    assert((await dialogs()) === 0, "Cancel is a decision: it closes");
+    await open(); await typed(); await B.send("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", commands: ["selectAll"] }); await B.evaluate(title + ".value = ''"); await key("Escape", 27);
+    assert((await dialogs()) === 0, "typing taken back is not work: Escape closes");
   } finally { await B.close(); srv.close(); }
 }
 step("C · real clicks on the app's own dialogs, under Safari's rule and Chrome's", async () => {

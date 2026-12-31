@@ -2,7 +2,7 @@
    The notification centre's two surfaces over core/notify.js:
    - the BELL in the global header: a KOS.ui.menu popover with the five
      most recent items, Mark as read, and the way through to the page;
-   - the PAGE, under Archive: the whole feed grouped by day, filtered by
+   - the PAGE, under Settings: the whole feed grouped by day, filtered by
      section, with the device-alert opt-in and the housekeeping actions.
    Both read the same ledger and repaint on KOS.notify.onChange, so a
    reminder read in the popover is read on the page and on every synced
@@ -46,7 +46,7 @@
     var markAll = el("button", { type: "button", class: "k-btn", "data-phone-action": "", title: "Mark all as read", onclick: function () { KOS.notify.markAllRead(); } },
       [el("span", { "aria-hidden": "true", text: "✓" }), el("span", { class: "k-btn-label", text: " Mark all as read" })]);
     main.appendChild(KOS.ui.pageHeader({
-      kicker: "The archive · 通",
+      kicker: "Settings · 通",
       title: "Notifications",
       sub: "Everything the app would have tapped you on the shoulder for. Reading one here reads it on every device.",
       actions: [markAll]

@@ -113,7 +113,7 @@
     };
   }
   var SEC_NAME = { home: "Home", study: "Study", productivity: "Productivity", collection: "Collection",
-    governor: "Governor", assistant: "Assistant", system: "Archive" };
+    governor: "Governor", assistant: "Assistant", system: "Archive", life: "Life", settings: "Settings" };
 
   /* Exams & Papers: an assessment by its title, subject or paper */
   function examsDomain(q, ts) {

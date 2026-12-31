@@ -134,16 +134,16 @@ step("phone navigation is four primary destinations plus More, with no cloned ro
     "a failed mobile-shell load can hide canonical search/nav without mounting replacements: " + hides.join(" | "));
 });
 
-step("More is a focus-managed surface over the three hidden original buttons", async () => {
+step("More is a focus-managed surface over the five hidden original buttons", async () => {
   const more = $("#mobile-more");
   click(more);
   const sheet = $("[data-ui~='shell.mobile-nav-sheet']");
   assert(sheet && sheet.getAttribute("role") === "dialog", "More did not use openDialog");
   assert(document.documentElement.hasAttribute("data-scroll-lock"), "More does not lock background scroll");
   const labels = $$("[data-ui~='shell.mobile-sheet-destination'] b").map(node => node.textContent);
-  assert(labels.join("|") === "Governor|Assistant|Archive", "More routes are " + labels.join(", "));
+  assert(labels.join("|") === "Life|Governor|Assistant|Archive|Settings", "More routes are " + labels.join(", "));
   assert(sheet.contains(document.activeElement), "focus did not enter More");
-  click($("[data-ui~='shell.mobile-sheet-destination']"));
+  click($$("[data-ui~='shell.mobile-sheet-destination']")[1]);
   await tick();
   assert(KOS.currentNav().viewId === "governor", "More bypassed the Governor's canonical landing");
   assert(!$("[data-ui~='shell.mobile-nav-sheet']") && !document.documentElement.hasAttribute("data-scroll-lock"),

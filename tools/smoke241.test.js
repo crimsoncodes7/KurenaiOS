@@ -809,14 +809,14 @@ step("E · AA-23 & AA-28: Storage folded empty state & unified Archive kickers",
   assert(stEmpty.hasTidy && stEmpty.hooks, "AA-23: Empty Storage folds tidy cards while keeping smoke106 hooks: " + JSON.stringify(stEmpty));
   assert(stEmpty.kicker === "The archive · 庫", "AA-28: Storage kicker is 'The archive · 庫', got: " + stEmpty.kicker);
 
-  /* AA-28: verify unified 'The archive · <kanji>' kicker across all 7 Archive pages */
+  /* AA-28: verify one kicker a section: The archive · and Settings · with the page's kanji */
   const archivePages = [
     ["storage", "The archive · 庫"],
     ["data", "The archive · 蔵"],
-    ["help", "The archive · 導"],
-    ["notifications", "The archive · 通"],
-    ["connections", "The archive · 繋"],
-    ["pen", "The archive · 筆"],
+    ["help", "Settings · 導"],
+    ["notifications", "Settings · 通"],
+    ["connections", "Settings · 繋"],
+    ["pen", "Settings · 筆"],
     ["files", "The archive · 紙"]
   ];
   for (const [view, want] of archivePages) {

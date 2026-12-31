@@ -56,10 +56,10 @@
     reports:    { label: "Reports",    glyph: "録", section: "reports", view: "reports" },
     /* a goal (core/goals.js, roadmap 5.4): a period ending tomorrow, a
        deadline tomorrow, reached, or missed — one notice each, by id */
-    goal:       { label: "Goals",      glyph: "標", section: "productivity", view: "goals" },
+    goal:       { label: "Goals",      glyph: "標", section: "life", view: "goals" },
     /* Money (core/money.js): a trial ending tomorrow, a bill two days
        ahead, income a day late — id money:<rule>:<date> */
-    money:      { label: "Money",      glyph: "円", section: "productivity", view: "money" },
+    money:      { label: "Money",      glyph: "円", section: "life", view: "money" },
     /* the Exams & Deadlines hub (roadmap 5.8, core/exams.js notices): a
        start-by that is today, an overdue milestone, a test tomorrow, exam
        season starting — id exam:<assessment>:<event> */

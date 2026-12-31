@@ -15,7 +15,7 @@
          hidden badge is not.
      G · WORDS (SH-18). Dates read 'Wed 28 Oct', overdue says so, a goal
          says Reached / In progress / Missed and opens itself.
-     H · CHIPS (SH-06). Goals sit under Productivity, Reports under Home,
+     H · CHIPS (SH-06). Goals sit under Life, Reports under Home,
          Files under Archive: the rail's own table, never a fake Pages.
      I · THE ASSISTANT (SH-34). Every registered view is a navigation
          target of app_navigate, and the pages with parts take them.
@@ -143,7 +143,7 @@ function location_hash() { return app.window.location.hash; }
 step("H · chips come from the rail's own table", async () => {
   const gs = await run("quokka");
   const sectionOf = (id) => { const g = gs.find((x) => x.id === id); return g ? K.sectionOf(g.view) : null; };
-  eq(sectionOf("goals"), "productivity", "Goals is Productivity");
+  eq(sectionOf("goals"), "life", "Goals is Life");
   eq(K.sectionOf("files"), "system", "Files is Archive in the rail table");
   const box = D.getElementById("search");
   box.value = "report"; box.dispatchEvent(new app.window.Event("input", { bubbles: true }));

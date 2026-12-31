@@ -187,6 +187,11 @@
        escape       false to opt out of Escape-closes (a nested cropper)
        returnFocus  where focus goes on close (default: what opened it)
        onClose      run when the dialog leaves the document, however it left
+       unsaved      whether typing here can be lost: true or false, or a
+                    function that says so. By default a form with a primary
+                    button is watched, and Escape, the backdrop and a
+                    navigation ask before what was typed is thrown away
+                    (invariant 49a). ✕ and Cancel are deliberate: they close.
      ============================================================ */
   var dialogStack = [];
   var dlgSeq = 0;
@@ -209,6 +214,34 @@
       if (typeof n.offsetParent === "undefined") return true;
       return !!(n.offsetParent || n.getClientRects().length || !document.body.offsetParent);
     });
+  }
+
+  /* what a person typed, against what each field held when they reached it.
+     A search box and a field that saves itself ([data-autosave]) never count */
+  var TYPED = "textarea, [contenteditable='true'], input:not([type='search']):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button'])";
+  function valueOf(n) { return n.isContentEditable || n.value === undefined ? n.textContent : n.value; }
+  function watchTyping(box, unsaved) {
+    var was = [];                       /* [field, value before typing] */
+    function note(e) {
+      var n = e.target;
+      if (!n || !n.matches || !n.matches(TYPED) || n.closest("[data-autosave], [role='search']")) return;
+      if (!was.some(function (w) { return w[0] === n; })) was.push([n, valueOf(n)]);
+    }
+    /* focus arrives before a key does; beforeinput covers a field focused by script */
+    box.addEventListener("focusin", note);
+    box.addEventListener("beforeinput", note);
+    return function () {
+      if (unsaved === false) return false;
+      if (typeof unsaved === "function") return !!unsaved();
+      if (unsaved !== true && !box.querySelector("[data-intent~='primary'], .k-btn--primary")) return false;
+      return was.some(function (w) { return box.contains(w[0]) && valueOf(w[0]) !== w[1]; });
+    };
+  }
+  function askDiscard(rec, then) {
+    var h = rec.box.getAttribute("aria-labelledby"), hn = h && document.getElementById(h);
+    var name = (hn ? hn.textContent : rec.box.getAttribute("aria-label") || "").trim();
+    confirmModal({ title: "Discard what you typed?", body: (name ? "“" + name + "” has not been saved." : "It has not been saved."),
+      confirm: "Discard", cancel: "Keep editing", danger: true, mark: "留" }, then);
   }
 
   function openDialog(overlay, opts) {
@@ -250,7 +283,7 @@
            handler; this listener is in the capture phase, so stopping
            propagation here keeps a close path from running twice */
         e.stopPropagation();
-        closeIt();
+        if (rec.unsaved()) askDiscard(rec, closeIt); else closeIt();
         return;
       }
       if (e.key !== "Tab") return;
@@ -284,7 +317,19 @@
       if (opts.onClose) opts.onClose();
     }
 
-    var rec = { overlay: overlay, box: box, teardown: teardown, close: closeIt, persist: !!opts.persist };
+    var rec = { overlay: overlay, box: box, teardown: teardown, close: closeIt, persist: !!opts.persist,
+      unsaved: watchTyping(box, opts.unsaved) };
+    /* a button (or Enter) in the form that goes to another page chose to:
+       a Save that opens its record is never asked about */
+    function acted(e) { if (e.type === "click" ? e.target.closest && e.target.closest("button, a[href]") : e.key === "Enter") rec.acted = Date.now(); }
+    box.addEventListener("click", acted, true);
+    box.addEventListener("keydown", acted, true);
+    /* a stray tap outside the box is not a decision either */
+    if (box !== overlay) overlay.addEventListener("click", function (e) {
+      if (e.target !== overlay || !rec.unsaved()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      askDiscard(rec, closeIt);
+    }, true);
     dialogStack.push(rec);
     document.addEventListener("keydown", onKey, true);
 
@@ -323,6 +368,15 @@
       try { rec.close(); } catch (e) { console.error("Kurenai OS: a dialog would not close", e); }
       if (dialogStack.indexOf(rec) !== -1) { try { rec.overlay.remove(); } catch (e2) { /* already gone */ } }
     });
+  }
+
+  /* the open dialog a navigation would lose typing in, asked before it closes:
+     ask(then) (redraw.js _enter); null when nothing would be lost */
+  function unsavedDialog() {
+    for (var i = dialogStack.length - 1; i >= 0; i--) {
+      if (!dialogStack[i].persist && !(Date.now() - dialogStack[i].acted < 1500) && dialogStack[i].unsaved()) return { ask: askDiscard.bind(null, dialogStack[i]) };
+    }
+    return null;
   }
 
   /* the dialog currently on top — used by the toast layer so a status
@@ -437,7 +491,7 @@
   function scrollBehavior() { return reducedMotion() ? "auto" : "smooth"; }
   function gold(n) { return "\u25C6 " + num(n); }
   KOS.ui = { el: el, toast: toast, flashSaved: flashSaved, esc: esc, debounce: debounce, bytes: bytes,
-    confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, num: num, plural: plural,
+    confirm: confirmModal, openDialog: openDialog, topDialog: topDialog, closeDialogs: closeDialogs, unsavedDialog: unsavedDialog, num: num, plural: plural,
     setClass: setClass, state: state, hasState: hasState, hookify: hookify, hook: hook, banner: banner,
     reducedMotion: reducedMotion, scrollBehavior: scrollBehavior, gold: gold };
   /* notices the store raised before this file loaded */
@@ -474,7 +528,7 @@
     return true;
   };
 
-  /* ---- sections: seven rail entries, each owning a family of views.
+  /* ---- sections: nine rail entries, each owning a family of views.
      The rail carries the section; the subnav (in-page, above #main)
      carries the views inside it. ---- */
   var SECTION_OF = {
@@ -484,14 +538,15 @@
     tracker: "study", exams: "study", pacing: "study", errorlog: "study", personaldeck: "study", assignments: "study",
     worked: "study", trace: "study", oop: "study", sims: "study",
     focus: "productivity", calendar: "productivity", tasks: "productivity", routines: "productivity",
-    reminders: "productivity", money: "productivity", goals: "productivity",
+    reminders: "productivity", money: "life", goals: "life",
     matrix: "collection", anime: "collection", books: "collection",
     vn: "collection", game: "collection", seasonal: "collection",
     mangaka: "collection", wishlist: "collection", shrine: "collection",
     aniprofile: "collection", vndbprofile: "collection", mediasync: "collection",
     governor: "governor", achievements: "governor",
     assistant: "assistant",
-    data: "system", help: "system", notifications: "system", pen: "system", files: "system", storage: "system", connections: "system"
+    data: "system", files: "system", storage: "system",
+    connections: "settings", notifications: "settings", pen: "settings", help: "settings"
   };
   /* subnav entries per section — null is the divider. The first group sits
      in the pill track; the groups after a divider are loose pills.
@@ -516,10 +571,12 @@
     ],
     productivity: [
       { label: "Focus Timer", view: "focus" },
-      { label: "Reminders", view: "reminders", count: "pc-rem", tone: "neutral" },
-      { label: "Routines", view: "routines" },
       { label: "Calendar", view: "calendar" },
-      /* 27a: Money and Goals join the strip; the rail keeps seven sections */
+      { label: "Reminders", view: "reminders", count: "pc-rem", tone: "neutral" },
+      { label: "Routines", view: "routines" }
+    ],
+    /* the longer view: what you are working towards and what it costs */
+    life: [
       { label: "Money", view: "money" },
       { label: "Goals", view: "goals" }
     ],
@@ -534,15 +591,17 @@
       { label: "Wishlist", view: "wishlist", mark: "願" },
       { label: "Sync", view: "mediasync", mark: "同" }
     ],
-    /* Archive opens on Backup, so Backup leads the strip (review A) */
+    /* Archive is what you keep; Settings is how the app behaves */
     system: [
-      { label: "Backup & Restore", view: "data", mark: "蔵" },
-      { label: "Help & Guide", view: "help", mark: "導" },
-      { label: "Notifications", view: "notifications", mark: "通", count: "pc-notify", tone: "urgent" },
       { label: "Files", view: "files", mark: "紙" },
-      { label: "Storage", view: "storage", mark: "庫" },
+      { label: "Backup & Restore", view: "data", mark: "蔵" },
+      { label: "Storage", view: "storage", mark: "庫" }
+    ],
+    settings: [
+      { label: "Connections", view: "connections", mark: "繋" },
+      { label: "Notifications", view: "notifications", mark: "通", count: "pc-notify", tone: "urgent" },
       { label: "Pen and ink", view: "pen", mark: "筆" },
-      { label: "Connections", view: "connections", mark: "繋" }
+      { label: "Help & Guide", view: "help", mark: "導" }
     ]
   };
   KOS.sectionOf = function (viewId) { return SECTION_OF[viewId] || null; };
@@ -556,8 +615,10 @@
       if (st.focus && st.focus.active) return ["focus", undefined];
       if (lp && KOS.views[lp.view] && SECTION_OF[lp.view] === "productivity") return [lp.view, lp.arg == null ? undefined : lp.arg];
     }
-    return [{ home: "home", productivity: "focus", collection: "matrix", governor: "governor",
-      assistant: "assistant", system: "data" }[sec] || "home", undefined];
+    /* Life opens on whichever of its two pages was open last */
+    if (sec === "life" && KOS.store.state.ui.lastLife === "goals") return ["goals", undefined];
+    return [{ home: "home", productivity: "focus", life: "money", settings: "connections", collection: "matrix", governor: "governor",
+      assistant: "assistant", system: "files" }[sec] || "home", undefined];
   };
   /* ============================================================
      THE TABS PRIMITIVE (G-23/U-12): one builder, three variants:
@@ -1705,6 +1766,7 @@
       KOS.store.state.ui.subject = subj;
       if (KOS.subjects) KOS.store.state.ui.subjectOf = Object.assign({}, KOS.store.state.ui.subjectOf, (function (o) { o[KOS.subjects.kind(subj)] = subj; return o; })({}));
     }
+    if (sec === "life") KOS.store.state.ui.lastLife = viewId;
     if (sec === "productivity") KOS.store.state.ui.lastProd = { view: viewId, arg: typeof arg === "string" ? arg : null };
     KOS.store.save();
   };

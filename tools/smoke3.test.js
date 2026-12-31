@@ -195,9 +195,20 @@ step("Study Review and Productivity own the intended navigation", () => {
      record. This stays an exact match on purpose: the Productivity section's list of
      destinations is a deliberate decision, not something a page may join by
      registering itself. Money and Goals joined it with roadmap 5.4 (design
-     27a, 20 October 2026): the Budget Planner's money moved to Money and
-     Goals left the Collection's workspace. */
-  if (productivityTabs.join("|") !== "Focus Timer|Reminders|Routines|Calendar|Money|Goals") throw new Error("productivity tabs: " + productivityTabs.join("|"));
+     27a, 20 October 2026) and left it for a rail tab of their own, Life
+     (the user's navigation, 28 December 2026), when Archive split in two:
+     Archive is what you keep, Settings is how the app behaves. */
+  const strip = (view) => { KOS.show(view); return $$("#subnav [data-ui~='shell.subnav-item']").map(b => subnavName(b)).join("|"); };
+  if (productivityTabs.join("|") !== "Focus Timer|Calendar|Reminders|Routines") throw new Error("productivity tabs: " + productivityTabs.join("|"));
+  if (strip("money") !== "Money|Goals") throw new Error("life tabs: " + strip("money"));
+  if (strip("files") !== "Files|Backup & Restore|Storage") throw new Error("archive tabs: " + strip("files"));
+  if (!/^Connections\|Notifications[^|]*\|Pen and ink\|Help & Guide$/.test(strip("connections"))) throw new Error("settings tabs: " + strip("connections"));
+  const rail = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item']")].map(b => b.dataset.section).join("|");
+  if (rail !== "home|study|productivity|life|collection|governor|assistant|system|settings") throw new Error("rail: " + rail);
+  /* Life opens on whichever of its two pages was open last */
+  KOS.show("goals"); KOS.show("home");
+  click(document.querySelector("#rail [data-section='life']"));
+  if (KOS.currentNav().viewId !== "goals") throw new Error("Life opened " + KOS.currentNav().viewId);
   KOS.show("tracker");
   /* Graphite (frame 9d): the record switch leads the row of filters under the header */
   if (!$("[data-ui~='tracker.tools'] [data-ui~='tracker.kinds']")) throw new Error("the record switch is missing");
