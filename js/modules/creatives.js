@@ -567,7 +567,9 @@
       el("div", { class: "k-cr-checkcol" }, [
         el("section", { class: "k-card k-cr-checkcard", "aria-label": "Your work" }, [el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: w.title }), el("span", { class: "k-card-meta", text: L.id + "·" + s.id })]), mine,
           w.critique ? el("section", { class: "k-cr-kept", "data-ui": "cr.critique-kept" }, [el("span", { class: "k-kicker", text: "✦ Kurenai's critique" }), critiqueView(w.critique)]) : null,
-          w.critique ? null : el("div", { class: "k-cr-checkcard-foot" }, [critiqueBtn(wid, { sm: true })])].filter(Boolean))
+          w.critique ? null : el("div", { class: "k-cr-checkcard-foot" }, [critiqueBtn(wid, { sm: true })])].filter(Boolean)),
+        el("section", { class: "k-card k-cr-checkform", "data-ui": "cr.check-form", "aria-label": "The check" }, (prevLine ? [prevLine] : []).concat(rows, [note, el("div", { class: "k-cr-daily-go" }, [saveBtn,
+          el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-back", text: "Back to the lesson", onclick: function () { KOS.show("ref", { subject: SID, ref: L.id }); } })]), out]))
       ]),
       el("div", { class: "k-cr-checkcol" }, [
         el("section", { class: "k-card k-cr-calib", "data-ui": "cr.calibration", "aria-label": "Good for this unit" }, [
@@ -576,9 +578,7 @@
           el("p", { class: "k-cr-calib-text", text: L.check.good }),
           el("div", { class: "k-cr-ignore" }, [el("span", { class: "k-kicker", text: "Ignore for now" }), el("ul", {}, L.check.ignore.map(function (x) { return el("li", {}, [el("s", { text: x[0] })]); }))])
         ]),
-        bgCard,
-        el("section", { class: "k-card k-cr-checkform", "data-ui": "cr.check-form", "aria-label": "The check" }, (prevLine ? [prevLine] : []).concat(rows, [note, el("div", { class: "k-cr-daily-go" }, [saveBtn,
-          el("button", { type: "button", class: "k-btn", "data-ui": "cr.check-back", text: "Back to the lesson", onclick: function () { KOS.show("ref", { subject: SID, ref: L.id }); } })]), out]))
+        bgCard
       ].filter(Boolean))
     ]));
   }

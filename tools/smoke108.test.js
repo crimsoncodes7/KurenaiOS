@@ -497,6 +497,87 @@ step("O · Design 4 shows the colours it names: a chip per code, the words uncha
   assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
 });
 
+step("P · batch 7 regressions: lesson next-step (#560), check layout (#561), phone drafts (#563), drill copy (#564), path grid (#565)", async (app) => {
+  const K = app.KOS, CR = K.creatives, doc = app.document;
+  const ui = K.store.state.ui.creatives = K.store.state.ui.creatives || {};
+  const page0 = Object.assign({}, ui.page || {});
+
+  /* #560: last notes page offers studies, then theory cards, then next lesson */
+  const pages = CR.pagesOf("D1.1"), L = CR.lesson("D1.1");
+  ui.page = Object.assign({}, ui.page || {}, { "D1.1": pages.length - 1 });
+  K.show("ref", { subject: SID, ref: "D1.1" }); await app.settle();
+  const stepStudy = doc.querySelector('[data-ui~="cr.next-study"]');
+  assert(stepStudy && !doc.querySelector('[data-ui~="cr.next-lesson"]'), "#560: last page offers study before next lesson");
+  assert(stepStudy.textContent.indexOf("do study " + L.studies[0].id) >= 0 && stepStudy.textContent.indexOf(L.studies[0].t) >= 0, "#560: names first study: " + stepStudy.textContent);
+  stepStudy.click(); await app.settle();
+  assert(doc.querySelector('[data-ui~="cr.studies"]'), "#560: clicking study step opens Micro-studies tab");
+
+  const wd1 = await addText(app, { lesson: "D1.1", study: L.studies[0].id, kind: "text", title: "d1a" }, "draft");
+  K.show("ref", { subject: SID, ref: "D1.1" }); await app.settle();
+  const stepChk = doc.querySelector('[data-ui~="cr.next-study"]');
+  assert(stepChk && stepChk.textContent.indexOf("check study " + L.studies[0].id) >= 0, "#560: saved unchecked study offers check: " + (stepChk && stepChk.textContent));
+
+  CR.setCheck(wd1, { rows: L.check.rows.map(() => true) });
+  for (let i = 1; i < L.studies.length; i++) {
+    const wi = await addText(app, { lesson: "D1.1", study: L.studies[i].id, kind: "text", title: "d1-" + i }, "draft");
+    CR.setCheck(wi, { rows: L.check.rows.map(() => true) });
+  }
+  K.show("ref", { subject: SID, ref: "D1.1" }); await app.settle();
+  const stepCards = doc.querySelector('[data-ui~="cr.next-cards"]');
+  assert(stepCards && !doc.querySelector('[data-ui~="cr.next-lesson"]'), "#560: after studies pass, offers theory cards before next lesson");
+  stepCards.click(); await app.settle();
+  assert(doc.querySelector('[data-ui~="topic.tabs"] [data-tab="cards"][aria-selected="true"]'), "#560: clicking cards step opens Theory cards tab");
+
+  K.srs.rate(CR.cardKeys("D1.1")[0], 2);
+  CR.syncChecks("D1.1");
+  K.show("ref", { subject: SID, ref: "D1.1" }); await app.settle();
+  const stepNext = doc.querySelector('[data-ui~="cr.next-lesson"]');
+  assert(stepNext && stepNext.textContent.indexOf("D1.2") >= 0, "#560: after studies and a held card, offers next lesson: " + (stepNext && stepNext.textContent));
+  ui.page = page0;
+
+  /* #561: check questions sit under Your work in the left column; calibration and beginner example stay in the right */
+  K.show("creatives", { page: "check", id: wd1 }); await app.settle();
+  const cols = [...doc.querySelectorAll('[data-ui~="cr.check"] .k-cr-checkcol')];
+  assert(cols.length === 2, "#561: two columns on check page");
+  assert(cols[0].querySelector(".k-cr-checkcard") && cols[0].querySelector('[data-ui~="cr.check-form"]'), "#561: Your work and check form share the left column");
+  assert(cols[1].querySelector('[data-ui~="cr.calibration"]') && cols[1].querySelector('[data-ui~="cr.beginner"]'), "#561: calibration and beginner example stay in the right column");
+  assert(!cols[1].querySelector('[data-ui~="cr.check-form"]'), "#561: check form is no longer buried at the bottom of the right column");
+
+  /* #563 & #565: phone draft rows wrap title onto full line; path grid holds every unit card to one width */
+  const css = fs.readFileSync(path.join(ROOT, "css/views/creatives.css"), "utf8");
+  const phoneCss = css.slice(css.lastIndexOf("@media (max-width: 700px)"));
+  assert(/\.k-cr-draftopen\s*\{[^}]*flex-wrap:\s*wrap/.test(phoneCss) && /\.k-cr-draftrow-t\s*\{[^}]*flex:\s*1 0 100%[^}]*white-space:\s*normal/.test(phoneCss), "#563: phone draft rows give the title its own wrapping line");
+  assert(/\.k-cr-checkform\s*\{\s*order:\s*-1;\s*\}/.test(phoneCss), "#561: phone keeps the check form first");
+  assert(/\.k-cr-pathgrid\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(auto-fill,/.test(css), "#565: path grid holds every unit card to one column width");
+
+  /* #564: kerning avoids /1000 em, explains target + worst pair, and makes Another batch primary when 0 pass */
+  K.show("creatives", { page: "drills", id: "kerning" }); await app.settle();
+  for (let i = 0; i < 3; i++) {
+    doc.querySelector('[data-ui~="cr.drill-check"]').click(); await app.settle();
+    const vtxt = doc.querySelector(".k-crd-verdict").textContent;
+    assert(vtxt.indexOf("/1000 em") === -1 && /25 or under/.test(vtxt) && /Worst pair:/.test(vtxt), "#564: kerning verdict uses plain wording and worst pair: " + vtxt);
+    doc.querySelector('[data-ui~="cr.drill-next"]').click(); await app.settle();
+  }
+  const sum = doc.querySelector('[data-ui~="cr.drill-summary"]');
+  assert(sum && sum.textContent.indexOf("/1000 em") === -1, "#564: summary drops /1000 em");
+  assert(sum.querySelector('[data-ui~="cr.drill-range"]') && /25 or under/.test(sum.querySelector('[data-ui~="cr.drill-range"]').textContent), "#564: summary explains within range");
+  assert(/gaps still uneven/i.test(sum.textContent) && /worst pair:/i.test(sum.textContent), "#564: summary names gap issue and worst pair");
+  assert(sum.querySelector('[data-ui~="cr.drill-again"]').getAttribute("data-intent") === "primary", "#564: Another batch is primary when 0 passed");
+  assert(!sum.querySelector('[data-ui~="cr.drill-save"]').getAttribute("data-intent"), "#564: Save is secondary when 0 passed");
+
+  /* passing batch keeps Save primary */
+  K.show("creatives", { page: "drills", id: "measure" }); await app.settle();
+  const sliders = [...doc.querySelectorAll(".k-crd-range")];
+  sliders[0].value = "60"; sliders[0].dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  sliders[1].value = "1.5"; sliders[1].dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  doc.querySelector('[data-ui~="cr.drill-check"]').click(); await app.settle();
+  doc.querySelector('[data-ui~="cr.drill-next"]').click(); await app.settle();
+  const sumPass = doc.querySelector('[data-ui~="cr.drill-summary"]');
+  assert(sumPass && sumPass.querySelector('[data-ui~="cr.drill-save"]').getAttribute("data-intent") === "primary", "#564: Save stays primary when a round passes");
+  assert(!sumPass.querySelector('[data-ui~="cr.drill-again"]').getAttribute("data-intent"), "#564: Another batch is secondary when a round passes");
+  assert(app.errors.length === 0, "errors: " + app.errors.join(" | "));
+});
+
 (async () => {
   let failed = 0;
   const app = await boot();

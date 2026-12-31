@@ -24,12 +24,12 @@
   function pick(arr, n, r) { var a = arr.slice(), out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; }
 
   var TYPES = [
-    { id: "kerning", t: "Kerning by eye", what: "Even out the spaces between letters.", rounds: 3 },
-    { id: "pairing", t: "Font pairing", what: "A heading and a body face for a brief.", rounds: 3 },
-    { id: "hierarchy", t: "Hierarchy", what: "Make the important thing read first.", rounds: 2 },
-    { id: "palette", t: "Palette and contrast", what: "Three colours that pass the contrast check.", rounds: 2 },
-    { id: "grid", t: "Snap to the grid", what: "Put four blocks back on 12 columns.", rounds: 2 },
-    { id: "measure", t: "Measure and leading", what: "A paragraph that is comfortable to read.", rounds: 1 }
+    { id: "kerning", t: "Kerning by eye", what: "Even out the spaces between letters.", rounds: 3, range: "Within range means an average spacing error of 25 or under against the typeface outline." },
+    { id: "pairing", t: "Font pairing", what: "A heading and a body face for a brief.", rounds: 3, range: "Within range means a heading and body pairing that fits the brief without clashing." },
+    { id: "hierarchy", t: "Hierarchy", what: "Make the important thing read first.", rounds: 2, range: "Within range means passing all 5 hierarchy rules." },
+    { id: "palette", t: "Palette and contrast", what: "Three colours that pass the contrast check.", rounds: 2, range: "Within range means at least 4.5 : 1 contrast for text and 3 : 1 for the accent." },
+    { id: "grid", t: "Snap to the grid", what: "Put four blocks back on 12 columns.", rounds: 2, range: "Within range means every block starts and ends on column lines." },
+    { id: "measure", t: "Measure and leading", what: "A paragraph that is comfortable to read.", rounds: 1, range: "Within range means 45–75 characters a line with leading between 1.35 and 1.70." }
   ];
   function type(id) { return TYPES.filter(function (x) { return x.id === id; })[0] || null; }
 
@@ -88,21 +88,24 @@
       var first = worked ? CR().logDrill(T.id, { lesson: ctx ? ctx.lesson : null, reps: worked }) : false;
       var pay = first && KOS.governor && KOS.governor.lastAward ? KOS.governor.lastAward() : null;
       var good = results.filter(function (x) { return x.good; }).length;
+      var failed = good === 0;
       var text = T.t + " · " + today() + "\n\n" + results.map(function (x, i) { return (i + 1) + ". " + x.line; }).join("\n");
-      var save = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "cr.drill-save",
+      var save = el("button", { type: "button", class: failed ? "k-btn" : "k-btn k-btn--primary", "data-intent": failed ? null : "primary", "data-ui": "cr.drill-save",
         text: ctx ? "Save and check" : "Save to Practice Log", onclick: function () {
           save.disabled = true;
           CR().addWork({ kind: "text", title: T.t + " · " + results.length + (results.length === 1 ? " round" : " rounds"), lesson: ctx ? ctx.lesson : null, study: ctx ? ctx.study : null, track: "design" }, { text: text }, function (wid) {
             KOS.show("creatives", ctx ? { page: "check", id: wid } : { page: "log", id: wid });
           });
         } });
+      var again = el("button", { type: "button", class: failed ? "k-btn k-btn--primary" : "k-btn", "data-intent": failed ? "primary" : null, "data-ui": "cr.drill-again",
+        text: "Another batch", onclick: function () { results = []; round = 0; touched = false; r = rng(T.id + "|" + today() + "|" + Date.now()); next(); } });
       stage.appendChild(el("section", { class: "k-card k-crd-summary", "data-ui": "cr.drill-summary" }, [
         el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: good + " of " + results.length + " within range" }),
           el("span", { class: "k-card-meta", "data-ui": "cr.drill-pay", text: pay && pay.xp ? "+" + pay.xp + " XP" : worked ? "No reward · once a day per drill" : "No reward · nothing was changed" })]),
+        T.range ? el("p", { class: "k-muted", "data-ui": "cr.drill-range", text: T.range }) : null,
         el("ol", { class: "k-crd-results" }, results.map(function (x) { return el("li", { "data-state": x.good ? "good" : null }, [el("span", { "aria-hidden": "true", text: x.good ? "✓" : "·" }), el("span", { text: x.line })]); })),
-        el("div", { class: "k-cr-daily-go" }, [save,
-          el("button", { type: "button", class: "k-btn", text: "Another batch", onclick: function () { results = []; round = 0; touched = false; r = rng(T.id + "|" + today() + "|" + Date.now()); next(); } })])
-      ]));
+        el("div", { class: "k-cr-daily-go" }, failed ? [again, save] : [save, again])
+      ].filter(Boolean)));
       announce(T.t + " finished: " + good + " of " + results.length + " within range.");
     }
     next();
@@ -155,12 +158,25 @@
     });
     paint();
     var foot = roundFoot(function (out) {
-      var moved = off.filter(function (_, j) { return j < letters.length - 1 && letters[j] !== " " && letters[j + 1] !== " "; });
-      var err = Math.round(moved.reduce(function (a, v) { return a + Math.abs(v); }, 0) / Math.max(1, moved.length));
+      var pairs = [];
+      letters.forEach(function (c, j) {
+        if (j < letters.length - 1 && c !== " " && letters[j + 1] !== " ") pairs.push({ pair: c + letters[j + 1], v: off[j] });
+      });
+      var err = Math.round(pairs.reduce(function (a, p) { return a + Math.abs(p.v); }, 0) / Math.max(1, pairs.length));
+      var worst = pairs.reduce(function (best, p) { return !best || Math.abs(p.v) > Math.abs(best.v) ? p : best; }, null);
       KOS.ui.state(stage, "reference", true);
       var good = err <= 25;
-      verdict(out, good, good ? "Even spacing" : "Still uneven", ["Off by " + err + "/1000 em on average from the typeface's own spacing (the outline).", good ? "" : "Look at the widest and tightest gaps first."].filter(Boolean));
-      return { good: good, line: word + ": off by " + err + "/1000 em" };
+      var worstNote = worst && worst.v ? "Worst pair: " + worst.pair + " (" + (worst.v > 0 ? "too wide" : "too tight") + ")." : "";
+      verdict(out, good, good ? "Even spacing" : "Still uneven", [
+        good ? "Within range: average error " + err + " (target: 25 or under against the outline)." : "Gaps still uneven. You need 25 or under; you were at " + err + ".",
+        good ? "" : worstNote
+      ].filter(Boolean));
+      return {
+        good: good,
+        line: good
+          ? word + ": even spacing (average error " + err + ", target 25 or under)"
+          : word + ": gaps still uneven — you need 25 or under; you were at " + err + (worst && worst.v ? " (worst pair: " + worst.pair + ", " + (worst.v > 0 ? "too wide" : "too tight") + ")" : "")
+      };
     }, next);
     stage.appendChild(el("section", { class: "k-card k-crd-board" }, [
       el("p", { class: "k-muted", text: "Make the spaces between the letters look even. Squint: it's the area between letters, not the distance." }),
