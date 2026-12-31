@@ -666,7 +666,7 @@
       [1, 2, 3, 4, 5, 6, 8, 10, 12, 15].concat(hours && [1, 2, 3, 4, 5, 6, 8, 10, 12, 15].indexOf(hours) === -1 ? [hours] : []).sort(function (x, y) { return x - y; }).map(function (h) {
         return el("option", { value: String(h), selected: h === hours ? "" : null, text: h + " h a week" });
       }));
-    sectionHead(content, "Plan", hours + " h a week for " + a.title + (all ? " · of your " + all + " h" : ""), [field,
+    sectionHead(content, "Plan", hours + " h a week for " + a.title + (all > hours ? " · of your " + all + " h" : ""), [field,
       a.archived || (KOS.exams.daysTo(a) || 0) < 0 ? null : KOS.askOutBtn("exam", a.id, "k-btn--sm"),
       planSendBtn(a, sch)]);
     if (!a.date || !E().leaves(a).length) {
@@ -705,13 +705,13 @@
       w.days.forEach(function (d) { d.items.forEach(function (it) { items.push([d, it]); }); });
       if (!items.length) return;
       weeks.appendChild(el("div", { class: "k-card k-xs-week", "data-ui": "exams.plan-week" }, [
-        el("div", { class: "k-ex-inline" }, [el("b", { text: "Week of " + U().pretty(w.wb, { dow: false }) }), el("span", { class: "k-ex-grow" }), el("span", { class: "k-mono k-ex-muted", text: hm(w.mins) })])]
+        el("div", { class: "k-ex-inline k-xs-weekhead" }, [el("b", { text: "Week of " + U().pretty(w.wb, { dow: false }) }), el("span", { class: "k-ex-grow" }), el("span", { class: "k-mono k-ex-muted", text: hm(w.mins) })])]
         .concat(items.map(function (x) {
           var d = x[0], it = x[1];
           return el("button", { type: "button", class: "k-xs-weekrow", "data-today": d.date === today() ? "" : null, "data-state": it.done ? "done" : null, "data-ui": "exams.plan-row", "aria-label": U().pretty(d.date) + ", " + it.title + ", " + it.mins + " minutes" + (it.done ? ", done" : ""), onclick: function () { go(a, it); } }, [
             el("span", { class: "k-mono k-xs-weekday", text: U().pretty(d.date, { dow: true }).split(" ").slice(0, 2).join(" ") }),
             el("span", { class: "k-xs-stepglyph", "aria-hidden": "true", text: it.done ? "✓" : it.glyph }),
-            el("span", { class: "k-ex-ell k-ex-grow", text: it.title }),
+            el("span", { class: "k-xs-weektitle", text: it.title }),
             el("span", { class: "k-mono k-ex-muted", text: it.mins >= 60 ? hm(it.mins) : it.mins + " m" })]);
         }))));
     });

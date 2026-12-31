@@ -3,7 +3,9 @@
    turn 29:
      Planner (29l)    the week's guide across every exam, with Send to
                       Pacing as its one write (#/exams/plan)
-     Results (29ab)   one calm page per summer series
+     Results (29ab)   every result by subject, newest first: exams, mocks,
+                      tests and IT units; a series of real exams adds its
+                      grades above them
    Readiness (29g) and Season (29m) retired with the rework (design 45):
    readiness lives on as each exam's Today strip and step reasons.
    The shared pieces are KOS.examUI (modules/exams.js). Pages only read;
@@ -157,11 +159,19 @@
     var cur = series && seriesList.indexOf(series) !== -1 ? series : seriesList[0];
     /* the rework (45a): Results is a tab of All exams, under its one tab row */
     u.head(main, "results");
+    var rowsAll = timeline();
+    if (!cur) {
+      var w0 = el("div", { class: "k-ex-page", "data-ui": "exams.results" });
+      main.appendChild(w0);
+      if (!rowsAll.length) { w0.appendChild(KOS.ui.emptyState({ compact: true, mark: "試", title: "No results yet", body: "Marks for a mock, a test, an exam or an IT unit show here as soon as they are in.", action: u.btn("＋ Log a result", "primary", function () { KOS.trackerLog({}, function () { KOS.rerender(); }); }) })); return; }
+      var sideIt = itCard(true);
+      w0.appendChild(sideIt ? el("div", { class: "k-ex-grid2", "data-side": "wide" }, [timelineCard(rowsAll), el("div", { class: "k-ex-side" }, [sideIt])]) : timelineCard(rowsAll));
+      return;
+    }
     main.appendChild(KOS.ui.sectionHeader ? KOS.ui.sectionHeader({ title: cur ? (cur.slice(5) === "06" ? "Summer " + cur.slice(0, 4) : u.MONTHS[+cur.slice(5) - 1] + " " + cur.slice(0, 4)) + " results" : "Results",
       sub: "One page for the series: the grade, what was predicted, and one line on why" }) : el("h2", { text: "Results" }));
     var wrap = el("div", { class: "k-ex-page", "data-ui": "exams.results" });
     main.appendChild(wrap);
-    if (!cur) { wrap.appendChild(KOS.ui.emptyState({ compact: true, mark: "試", title: "No series has been sat yet", body: "This page fills in after your real exams." })); return; }
     var mine = reals.filter(function (a) { return X.seriesOf(a) === cur; });
     var subs = {};
     mine.forEach(function (a) { var s = a.subject || "other"; (subs[s] = subs[s] || []).push(a); });
@@ -194,14 +204,22 @@
     gc.appendChild(el("div", { class: "k-ex-calline" }, [el("b", { text: "Calibration" }), el("span", { class: "k-ex-grow", text: cal.thin ? "Five predictions give a calibration line · " + cal.have + " so far." : "On your papers you " + (cal.gap > 1 ? "over-predict by about " + cal.gap + "%" : cal.gap < -1 ? "under-predict by about " + (-cal.gap) + "%" : "predict within a point") + "." }),
       u.linkBtn("Analytics →", function () { KOS.show("exams", { tab: "practice", sub: "analytics" }); })]));
     var side = el("div", { class: "k-ex-side" });
-    /* IT: each unit's UMS from the slip and the aggregate, both from
-       KOS.hub.it (invariant 26f) */
+    side.appendChild(itCard());
+    wrap.appendChild(el("div", { class: "k-ex-grid2", "data-side": "wide" }, [gc, side]));
+    if (rowsAll.length) wrap.appendChild(timelineCard(rowsAll));
+  }
+
+  /* IT: each unit's UMS from the slip and the aggregate, both from
+     KOS.hub.it (invariant 26f) */
+  function itCard(onlyIfAny) {
+    var u = U();
     var H = KOS.hub && KOS.hub.it ? KOS.hub.it : null;
     var rows = H ? H.units() : [], agg = H ? H.aggregate() : null;
+    var c = null;
     if (rows.length) {
-      var c = u.card([u.chead("IT units · UMS", "from your results slip, else converted")], "k-ex-fill", "exams.itunits");
+      c = u.card([u.chead("IT units · UMS", "from your results slip, else converted")], "k-ex-fill", "exams.itunits");
       rows.forEach(function (x) {
-        c.appendChild(el("div", { class: "k-ex-unitum" }, [el("span", { class: "k-mono k-ex-muted", text: x.code }), el("span", { class: "k-ex-ell", text: x.title || "" }),
+        c.appendChild(el("div", { class: "k-ex-unitum" }, [el("span", { class: "k-mono k-ex-muted", text: x.code }), el("span", { class: "k-ex-unittitle", text: x.title || "" }),
           el("span", { class: "k-mono", title: x.estimated ? "converted from the raw mark, an estimate" : null, text: x.ums != null ? x.ums + " / " + x.umsMax + (x.estimated ? " ≈" : "") : x.status === "sitting" ? "to sit" : "—" }),
           el("b", { text: x.grade || "" })]));
       });
@@ -211,9 +229,52 @@
           agg.grade ? el("span", { class: "k-chip", "data-tone": "green", text: agg.grade }) : agg.soFar ? el("span", { class: "k-chip", "data-tone": "muted", text: agg.soFar + " so far" }) : null].filter(Boolean)));
         c.appendChild(u.muted("From the IT desk" + (agg.estimated ? "; a unit without a slip UMS is converted, an estimate" : "") + (agg.provisional ? "; boundaries provisional" : "") + ".", "k-ex-block"));
       }
-      side.appendChild(c);
-    } else side.appendChild(u.card([u.chead("IT units", ""), u.quiet("Unit marks live on the IT desk.", "")], "k-ex-fill"));
-    wrap.appendChild(el("div", { class: "k-ex-grid2", "data-side": "wide" }, [gc, side]));
+    } else if (!onlyIfAny) c = u.card([u.chead("IT units", ""), u.quiet("Unit marks live on the IT desk.", "")], "k-ex-fill");
+    return c;
+  }
+
+  /* every result there is, by subject and newest first (27): an exam, a mock
+     or a test with its marks in, one still waiting for them, an exam logged
+     on its own, and each graded IT unit no assessment speaks for */
+  function timeline() {
+    var X = E(), out = [], taken = {}, units = {};
+    X.all().forEach(function (a) {
+      if (a.tier === "deadline") return;
+      var r = a.result;
+      if (!r && (a.archived || !X.isSat(a))) return;
+      if (r && r.attempt) taken[r.attempt] = true;
+      if (r && a.links && a.links.itUnit) units[a.links.itUnit] = true;
+      out.push({ subject: a.subject, date: a.date || (r && r.date) || "", title: a.title, kind: U().TIER[a.tier][1], marks: r ? r.marks : null, max: r ? r.max : null, grade: r ? r.grade : null, wait: r ? null : a,
+        go: function () { KOS.show("exams", a.id); } });
+    });
+    (KOS.tracker ? KOS.tracker.all() : []).forEach(function (e) {
+      if (e.kind !== "exam" || e.assessmentId || e.source || taken[e.uid] || (e.marks == null && !e.grade)) return;
+      out.push({ subject: e.subject, date: e.date, title: e.paper || e.topic || "Exam", kind: "Exam", marks: e.marks, max: e.max, grade: e.grade, go: function () { KOS.show("exams", { attempt: e.uid }); } });
+    });
+    (KOS.hub && KOS.hub.it ? KOS.hub.it.units() : []).forEach(function (x) {
+      if (x.ums == null || units[x.code]) return;
+      out.push({ subject: "it", date: x.date || "", when: x.date ? null : [x.series, x.year ? "Year " + x.year : null].filter(Boolean).join(" · "), title: x.code + " " + (x.title || ""), kind: "IT unit", marks: x.ums, max: x.umsMax, ums: true, est: x.estimated, grade: x.grade, go: function () { KOS.show("it"); } });
+    });
+    return out;
+  }
+  function timelineCard(rows) {
+    var u = U(), card = u.card([u.chead("Every result", u.plural(rows.filter(function (r) { return !r.wait; }).length, "result") + ", newest first")], "k-ex-results", "exams.timeline");
+    KOS.spec.SUBJECTS.concat([null]).forEach(function (sid) {
+      var mine = rows.filter(function (r) { return (r.subject || null) === sid; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+      if (!mine.length) return;
+      card.appendChild(el("section", { class: "k-ex-resgroup", style: "--s: " + (u.HUE[sid] || "var(--muted)"), "data-subject": sid || "other" }, [
+        el("h3", { class: "k-ex-ressubj" }, [el("span", { class: "k-ex-vbar", "aria-hidden": "true" }), u.SUBJ[sid] || "Other"])].concat(mine.map(function (r) {
+          var pct = r.marks != null && r.max ? Math.round(100 * r.marks / r.max) : null;
+          return el("div", { class: "k-ex-resline", "data-ui": "exams.result-row", "data-state": r.wait ? "waiting" : null }, [
+            el("button", { type: "button", class: "k-ex-resmain", onclick: r.go }, [el("b", { text: r.title }),
+              el("span", { class: "k-ex-muted", text: [r.kind, r.date ? u.pretty(r.date) : r.when || null].filter(Boolean).join(" · ") })]),
+            r.wait ? u.btn("Enter the result", "sm", function () { KOS.trackerLog({ assessmentId: r.wait.id }, function () { KOS.rerender(); }); }, { "aria-label": "Enter the result of " + r.title })
+              : el("span", { class: "k-ex-resfig" }, [r.marks != null && r.max ? el("span", { class: "k-mono", title: r.est ? "Converted from the raw mark, an estimate" : null, text: r.marks + "/" + r.max + (r.ums ? " UMS" : "") + (r.est ? " ≈" : "") }) : null,
+                pct != null ? el("span", { class: "k-mono k-ex-muted", text: pct + "%" }) : null,
+                r.grade ? el("b", { class: "k-ex-resgrade", text: r.grade }) : null].filter(Boolean))]);
+        }))));
+    });
+    return card;
   }
 
   KOS.examViews = { planner: planner, results: results };

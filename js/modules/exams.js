@@ -1135,7 +1135,6 @@
     main.appendChild(errBox);
     var wrap = el("div", { class: "k-ex-page", "data-ui": "exams.scope-builder" });
     main.appendChild(wrap);
-    var mode = "include";
     function probe(sc) { return X.normalise({ subject: sid, preset: a.preset, date: a.date, tier: a.tier, scope: sc || draft }); }
     /* presets: the subject's papers, the live rule, the whole subject */
     var papers = sid ? KOS.spec.papers(sid) : [];
@@ -1154,9 +1153,8 @@
         presetRow.appendChild(el("button", { type: "button", class: "k-ex-preset", role: "radio", "aria-checked": String(on === p.id), "data-ui": "exams.scope-preset",
           onclick: function () {
             draft.include = p.scope.include.slice(); draft.pacing = p.scope.pacing ? Object.assign({}, p.scope.pacing) : null;
-            if (p.id !== "pacing") draft.exclude = draft.exclude.slice();
-            inc.set(draft.include); redraw();
-          } }, [el("b", { class: "k-ex-ell", text: p.t }), muted(p.s, "k-ex-ell")]));
+            announce(p.t + ". " + plural(X.leaves(probe()).length, "leaf", "leaves") + " in scope."); redraw();
+          } }, [el("b", { text: p.t }), muted(p.s)]));
       });
     }
     var ruleHost = el("div");
@@ -1177,47 +1175,83 @@
       ].filter(Boolean), "", "exams.rule");
       ruleHost.appendChild(c);
     }
-    var inc = KOS.topicPicker({ label: "Include", multi: true, value: draft.include, subject: sid || undefined, onChange: function (refs) { draft.include = refs; redraw(true); } });
-    var exc = KOS.topicPicker({ label: "Exclude (always wins)", multi: true, value: draft.exclude, subject: sid || undefined, onChange: function (refs) {
-      var before = draft.exclude.length; draft.exclude = refs; redraw(true);
-      if (refs.length > before) { var k = refs[refs.length - 1], n = X.nodeOf(k); announce((n ? n.ref + " " + n.title : k) + " excluded. " + plural(X.leaves(probe()).length, "leaf", "leaves") + " in scope."); }
-    } });
-    var modeTabs = KOS.ui.tabs([{ label: "Include", active: true, onSelect: function () { setMode("include"); } }, { label: "Exclude", active: false, countId: null, onSelect: function () { setMode("exclude"); } }], { variant: "workspace", label: "Scope mode" });
-    function setMode(m) {
-      mode = m;
-      modeTabs.querySelectorAll("[data-ui~='ui.tab']").forEach(function (b, i) { var on = (i === 0) === (m === "include"); KOS.ui.state(b, "active", on); b.setAttribute("aria-selected", String(on)); });
-      inc.el.hidden = m !== "include"; exc.el.hidden = m !== "exclude";
-      modeNote.textContent = m === "include" ? "Include mode: a pick puts a paper, a unit or a single leaf IN. The topic picker, the same tree and keys." : "Exclude mode: a pick takes a topic OUT, down to a single leaf. An exclusion always wins.";
-    }
-    var modeNote = el("p", { class: "k-ex-small k-ex-muted" });
     var y2list = sid ? X.year2Only(sid) : [];
     var y2 = el("input", { type: "checkbox", class: "k-switch", "aria-label": "Exclude Year 2 content", "data-ui": "exams.year2", disabled: y2list.length ? null : "",
       onchange: function () {
         draft.exclude = y2.checked ? KOS.spec.normaliseRefs(draft.exclude.concat(y2list)) : draft.exclude.filter(function (k) { return y2list.indexOf(k) === -1; });
-        exc.set(draft.exclude); redraw(true);
+        redraw();
       } });
-    y2.checked = y2list.length > 0 && y2list.every(function (k) { return draft.exclude.indexOf(k) !== -1; });
     var unitsHost = el("div", { class: "k-ex-unitlist", "data-ui": "exams.scope-units" });
     var side = el("div", { class: "k-ex-side" });
-    function redraw(noPicker) {
-      if (!noPicker) { inc.set(draft.include); exc.set(draft.exclude); }
+    function redraw() {
+      var ex = {};
+      KOS.spec.resolve(draft.exclude).forEach(function (k) { ex[k] = true; });
+      y2.checked = y2list.length > 0 && y2list.every(function (k) { return ex[k]; });
       drawPresets(); drawRule(); drawUnits(); drawSide();
       errBox.hidden = true;
     }
+    /* THE TREE IS THE CONTROL (4): a tick puts a unit, a section or one topic
+       in or takes it out, and the chevron opens what is inside. What is
+       stored is unchanged: `include`, and `exclude` for a part taken out of
+       something still included (or that the live Pacing rule brings in). */
+    var openRows = {}, find = "";
+    function leavesUnder(k) { return KOS.spec.resolve([k]); }
+    function within(k, set) { return leavesUnder(k).every(function (l) { return set[l]; }); }
+    function setOf(list) { var o = {}; list.forEach(function (k) { o[k] = true; }); return o; }
+    function takeOut(key) {
+      var L = leavesUnder(key), on = setOf(L);
+      draft.include = draft.include.filter(function (k) { return !within(k, on); });
+      draft.exclude = draft.exclude.filter(function (k) { return !within(k, on); });
+      var still = setOf(KOS.spec.resolve(draft.include));
+      if ((draft.pacing && !draft.pacing.frozen) || X.leaves(probe()).some(function (l) { return on[l]; }) || L.some(function (l) { return still[l]; })) draft.exclude = draft.exclude.concat(key);
+    }
+    /* an exclusion larger than the pick keeps everything in it but the pick */
+    function without(k, on) {
+      if (!leavesUnder(k).some(function (l) { return on[l]; })) return [k];
+      if (within(k, on)) return [];
+      var n = KOS.spec.node(k);
+      return KOS.spec.children(n.subject, n.ref).reduce(function (out, c) { return out.concat(without(c.key, on)); }, []);
+    }
+    function putIn(key) {
+      var L = leavesUnder(key), on = setOf(L);
+      draft.exclude = draft.exclude.reduce(function (out, k) { return out.concat(without(k, on)); }, []);
+      var now = setOf(X.leaves(probe()));
+      if (!L.every(function (l) { return now[l]; })) draft.include = draft.include.filter(function (k) { return !within(k, on); }).concat(key);
+    }
+    var findBox = el("input", { type: "search", class: "k-input k-ex-find", placeholder: "Find a topic", "aria-label": "Find a topic", "data-ui": "exams.scope-find", oninput: function () { find = findBox.value.trim(); drawUnits(); } });
     function drawUnits() {
+      var act = document.activeElement, keep = act && unitsHost.contains(act) ? [act.getAttribute("data-key"), act.getAttribute("data-part")] : null;
       unitsHost.innerHTML = "";
-      if (!sid) { unitsHost.appendChild(quiet("Pick the assessment's subject (Edit) to see its units here.", "")); return; }
-      var ls = {}, ex = {};
-      X.leaves(probe()).forEach(function (k) { ls[k] = true; });
-      KOS.spec.resolve(draft.exclude).forEach(function (k) { ex[k] = true; });
-      KOS.spec.units(sid).forEach(function (u) {
-        var all = KOS.spec.resolve([u.key]), n = all.filter(function (k) { return ls[k]; }).length, x = all.filter(function (k) { return ex[k]; }).length;
-        var st = x === all.length ? "out" : n === all.length ? "in" : n ? "part" : "none";
-        unitsHost.appendChild(el("div", { class: "k-ex-unitrow", "data-state": st }, [
-          el("span", { class: "k-ex-tri", "data-state": st, "aria-hidden": "true", text: st === "in" ? "✓" : st === "part" ? "–" : st === "out" ? "⊘" : "" }),
-          el("span", { class: "k-mono k-ex-muted", text: u.ref }), el("span", { class: "k-ex-ell k-ex-grow", text: u.title }),
-          el("span", { class: "k-mono k-ex-small", "data-state": st, text: st === "out" ? "excluded" : st === "none" ? "—" : n + " of " + all.length })]));
+      var ls = setOf(X.leaves(probe())), ex = setOf(KOS.spec.resolve(draft.exclude)), y2on = setOf(y2list);
+      function row(n, depth) {
+        var all = leavesUnder(n.key), have = all.filter(function (k) { return ls[k]; }).length;
+        var st = have === all.length ? "in" : have ? "part" : "none", kids = n.level === "leaf" ? [] : KOS.spec.children(n.subject, n.ref), isOpen = !!openRows[n.key] && !find;
+        var note = kids.length ? have + " of " + all.length : st === "none" && ex[n.key] ? (y2on[n.key] ? "Year 2, left out" : "left out") : "";
+        unitsHost.appendChild(el("div", { class: "k-ex-unitrow", "data-state": st, "data-depth": String(Math.min(depth, 3)), "data-ui": "exams.scope-row" }, [
+          el("button", { type: "button", class: "k-ex-unitpick", role: "checkbox", "aria-checked": st === "in" ? "true" : st === "part" ? "mixed" : "false", "data-key": n.key, "data-part": "tick", "data-ui": "exams.scope-tick",
+            "aria-label": n.ref + " " + n.title + (kids.length ? ", " + have + " of " + all.length + " topics in" : ""),
+            onclick: function () {
+              if (st === "in") takeOut(n.key); else putIn(n.key);
+              redraw();
+              announce(n.ref + " " + n.title + (st === "in" ? " is out. " : " is in. ") + plural(X.leaves(probe()).length, "leaf", "leaves") + " in scope.");
+            } }, [
+            el("span", { class: "k-ex-tri", "data-state": st, "aria-hidden": "true", text: st === "in" ? "✓" : st === "part" ? "–" : "" }),
+            el("span", { class: "k-mono k-ex-muted k-ex-unitref", text: n.ref }), el("span", { class: "k-ex-grow k-ex-unitname", text: n.title }),
+            note ? el("span", { class: "k-mono k-ex-small k-ex-muted", text: note }) : null].filter(Boolean)),
+          kids.length && !find ? el("button", { type: "button", class: "k-ex-unitopen", "aria-expanded": String(isOpen), "aria-label": (isOpen ? "Close " : "Open ") + n.ref + " " + n.title, "data-key": n.key, "data-part": "open", "data-ui": "exams.scope-open",
+            onclick: function () { openRows[n.key] = !openRows[n.key]; drawUnits(); } }, [el("span", { "aria-hidden": "true", text: isOpen ? "▾" : "▸" })]) : null].filter(Boolean)));
+        if (isOpen) kids.forEach(function (c) { row(c, depth + 1); });
+      }
+      var subs = sid ? [sid] : KOS.spec.SUBJECTS.filter(function (s) { return SUBJ[s]; });
+      if (find) {
+        var hits = KOS.spec.search(find, { subject: sid || undefined, level: ["unit", "parent", "leaf"], limit: 40 }).filter(function (n) { return subs.indexOf(n.subject) !== -1; });
+        hits.forEach(function (n) { row(n, 0); });
+        if (!hits.length) unitsHost.appendChild(quiet("No topic matches \u201c" + find + "\u201d.", ""));
+      } else subs.forEach(function (s) {
+        if (!sid) unitsHost.appendChild(el("div", { class: "k-ex-minihead", text: SUBJ[s] }));
+        KOS.spec.units(s).forEach(function (u) { row(u, 0); });
       });
+      if (keep) { var back = unitsHost.querySelector("[data-key='" + keep[0] + "'][data-part='" + keep[1] + "']"); if (back) back.focus(); }
     }
     function drawSide() {
       side.innerHTML = "";
@@ -1243,11 +1277,10 @@
     var left = el("div", { class: "k-ex-col" }, [
       card([chead("Start from", "one tap; you can still change topics below"), presetRow], "", "exams.scope-presets"),
       ruleHost,
-      card([el("div", { class: "k-ex-inline" }, [el("span", { class: "k-ex-ctitle", text: "Topics" }), modeTabs, el("span", { class: "k-ex-grow" }),
-        el("label", { class: "k-ex-inline k-ex-small" }, [y2, el("span", { text: "Exclude Year 2 content" })])]), modeNote, inc.el, exc.el, unitsHost], "k-ex-fill", "exams.topics")
+      card([el("div", { class: "k-ex-inline" }, [el("span", { class: "k-ex-ctitle", text: "Topics" }), muted("tick what the test covers; open a unit for its topics"), el("span", { class: "k-ex-grow" }),
+        el("label", { class: "k-ex-inline k-ex-small" }, [y2, el("span", { text: "Exclude Year 2 content" })])]), findBox, unitsHost], "k-ex-fill", "exams.topics")
     ]);
-    setMode("include");
-    redraw(true);
+    redraw();
     wrap.appendChild(el("div", { class: "k-ex-grid2" }, [left, side]));
   }
 
