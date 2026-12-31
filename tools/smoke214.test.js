@@ -527,6 +527,22 @@ step("P2 · 506/507/509/783: Overview axis collision, trial chip, low-data start
   K.store.save();
   K.show("money", "overview"); await settleN(15);
   assert(!q("[data-ui~='money.start-list']"), "509: Established manual account with 0 CSV imports does not resurface Next steps on a new month");
+  /* seven purchases on the first day are not a week of entries: Next steps stays, the side is not empty */
+  await mwipe();
+  M.rules().slice().forEach((r) => M.removeRule(r.id));
+  M.setBudget("food", null);
+  for (let n = 0; n < 8; n++) await mcb((c) => M.addTx({ date: "2026-12-14", minor: 400 + n, kind: "out", cat: "food", payee: "Greggs" }, c));
+  K.store.save();
+  K.show("money", "overview"); await settleN(15);
+  assert(q(".k-mn-side [data-ui~='money.start-list']"), "509: eight entries on day one keep Next steps");
+  /* and when nothing at all stands beside the categories, they take the whole width */
+  const mcss = require("fs").readFileSync(require("path").join(__dirname, "../css/views/money.css"), "utf8");
+  assert(q("[data-ui~='money.overview']").classList.contains("k-mn-cols--over") && /\.k-mn-cols--over:has\(> \.k-mn-side:empty\)\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/.test(mcss), "50d: an empty side gives up its column");
+  /* 506: pay two days from Today: Today is said, Pay is the mark and the chip */
+  M.addRule({ name: "Allowance", kind: "in", cat: "allowance", amount: 200, start: "2026-12-15", every: { n: 1, unit: "month" } });
+  K.store.save(); K.show("money", "transactions"); await settleN(); K.show("money", "overview"); await settleN(15);
+  const near = qa(".k-mn-days-x > span").map((s) => s.textContent);
+  assert(near.includes("Today") && !near.includes("Pay") && q(".k-mn-day-mark[data-k='pay']"), "506: Pay does not collide with Today: " + near.filter(Boolean));
   eq(app.errors, [], "errors");
 });
 
@@ -580,6 +596,10 @@ step("P3 · 505/511/512/514/515/516/518/520/710: Confirm all checklist, Pots, Bu
   assert(fbtn && fbtn.getAttribute("aria-expanded") === "false", "516: Filters button present, collapsed by default");
   fbtn.click(); await settleN();
   assert(fbtn.getAttribute("aria-expanded") === "true" && K.ui.hasState(q("[data-ui='money.tx-toolbar']"), "open"), "516: Filters button toggles filter panel");
+  change(q("[data-ui='money.tx-cat']"), "food"); await settleN(15);
+  eq(q("[data-ui='money.tx-filters']").textContent, "Filters (1)", "516: a category picked is counted at once");
+  change(q("[data-ui='money.tx-cat']"), ""); await settleN(15);
+  eq(q("[data-ui='money.tx-filters']").textContent, "Filters", "516: and uncounted when cleared");
 
   /* 518: Saving an entry shows toast with Undo that removes it */
   const nBefore = (await mall()).length;

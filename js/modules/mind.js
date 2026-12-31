@@ -42,8 +42,9 @@
   }
   function titleFromText(e) {
     if (!e || !e.text) return false;
-    var line = String(e.text).split("\n")[0];
-    return e.title === e.text || e.title === line || (line.length > 120 && e.title === line.slice(0, 120));
+    /* the store trims both (mindJournal.normalise), so a title cut at a space loses it on reload */
+    var line = String(e.text).split("\n")[0], t = String(e.title || "").trim();
+    return t === String(e.text).trim() || t === line.trim() || (line.length > 120 && t === line.slice(0, 120).trim());
   }
   function clipWords(s, max) {
     s = String(s || "").trim().replace(/\s+/g, " ");
@@ -57,9 +58,9 @@
     var raw = titleFromText(e) ? String(e.text).split("\n")[0] : (e && e.title) || "";
     return clipWords(raw, max || 110);
   }
-  function bqText(e) {
-    return titleFromText(e) ? clipWords(e.text, 200) : (e && e.title) || "";
-  }
+  /* the week's Big Question is the entry's first line (as Capture stores it), and the
+     cards that offer it show the same words */
+  function bqText(e) { return entryTitle(e, 200); }
   /* every entry the Journal lists: the store's four kinds and the positions (state.mind) */
   function allEntries() {
     var out = J().list().map(function (e) { return { kind: e.kind, id: e.id, title: entryTitle(e, 120), at: e.at, e: e }; });
@@ -451,7 +452,7 @@
       var qs = J().list().filter(function (e) { return e.kind === "question"; });
       box.appendChild(el("p", { class: "k-muted", text: qs.length ? "Pick one of your Questions for the week." : "Capture a Question to start one." }));
       if (qs.length) {
-        box.appendChild(el("p", { class: "k-mind-bq-pick", text: entryTitle(qs[0], 160) }));
+        box.appendChild(el("p", { class: "k-mind-bq-pick", text: bqText(qs[0]) }));
         box.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: "Use this one", onclick: function () { M().setBq(bqText(qs[0]), qs[0].id); KOS.rerender(); } }));
       }
       return box;
@@ -1007,7 +1008,7 @@
         var qs = J().list().filter(function (e) { return e.kind === "question"; });
         body.appendChild(el("section", { class: "k-card k-mind-bq" }, [el("b", { text: "No Big Question this week yet" }),
           el("p", { class: "k-muted", text: qs.length ? "Make one of your Questions the week's Big Question, then add a line most days." : "Capture a question that's been on your mind; it can become this week's Big Question." }),
-          qs.length ? el("p", { class: "k-mind-bq-pick", text: entryTitle(qs[0], 160) }) : null,
+          qs.length ? el("p", { class: "k-mind-bq-pick", text: bqText(qs[0]) }) : null,
           el("div", { class: "k-mind-thumb" }, [qs.length ? el("button", { type: "button", class: "k-btn k-btn--primary", text: "Use this one", onclick: function () { M().setBq(bqText(qs[0]), qs[0].id); draw(); } })
             : el("button", { type: "button", class: "k-btn k-btn--primary", text: "+ Capture a question", onclick: function () { KOS.mindRun.capture({ kind: "question", offerBq: true, onDone: function (entry, asBq) { if (asBq) draw(); else fin(); } }); } }),
             el("button", { type: "button", class: "k-btn", text: "Skip today", onclick: function () { d.qSkipped = true; fin(); } })])].filter(Boolean)));

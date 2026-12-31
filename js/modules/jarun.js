@@ -229,7 +229,7 @@
         tries++;
         var r = KOS.jaStroke.check(ch, st);
         var twin = KANA_TWIN[ch];
-        if (twin && r.verdict === "wrong") {
+        if (twin && r.verdict !== "correct" && r.verdict !== "accepted") {   // オ drawn for ヲ is "near", not "wrong"
           var tr = KOS.jaStroke.check(twin, st);
           if (tr.verdict === "correct" || tr.verdict === "accepted") {
             pad.mark(r);
@@ -706,7 +706,8 @@
       var fin = syncNow(!early), newPaid = Math.max(0, fin.paid - shownPaid);
       shownPaid = Math.max(shownPaid, fin.paid);
       var paidLesson = null, pass = lessonId ? KOS.ja.lessonPass(answers) : null;
-      if (lessonId && !early && results.length) paidLesson = KOS.ja.finishLesson(lessonId, answers);
+      /* a sitting of re-asked misses alone (picked up on another device) finishes it too (invariant 116) */
+      if (lessonId && !early && answers.length) paidLesson = KOS.ja.finishLesson(lessonId, answers);
       stage.innerHTML = ""; foot.innerHTML = "";
       /* not passed: this sitting's misses, or an earlier sitting's still not answered right */
       if (paidLesson && !paidLesson.passed) pass = { pass: false, asked: Math.max(pass.asked, paidLesson.asked || 0), right: pass.right, misses: paidLesson.misses };
@@ -726,10 +727,10 @@
         return;
       }
       var good = results.filter(function (r) { return r.grade >= 3; }).length;
-      var passedLesson = !!(lessonId && !early && pass && pass.pass);
+      var passedLesson = !!(paidLesson && paidLesson.passed);
       var misses = !early && !lessonId ? KOS.ja.lessonPass(answers).misses : [];
       var lessonMisses = passedLesson ? results.filter(function (r) {
-        return r.verdict ? (r.verdict !== "correct" && r.verdict !== "accepted") : r.grade < 3;
+        return r.verdict ? (r.verdict !== "correct" && r.verdict !== "accepted") : r.grade != null && r.grade < 3;
       }).map(function (r) { return r.key; }) : [];
       var shownMisses = passedLesson ? lessonMisses : misses;
       var totalXp = newPaid + (paidLesson && paidLesson.paid ? paidLesson.pay.xp : 0);
@@ -791,7 +792,7 @@
         actions
       ].filter(Boolean)));
       head.querySelector("[data-ui~='ja.progress']").textContent = "";
-      announce(passedLesson ? lessonId + " passed. " + results.length + " answered." : results.length ? "Session done. " + results.length + " answered." + (misses.length ? " " + misses.length + " missed." : "") : "Nothing due right now.");
+      announce(passedLesson ? lessonId + " passed." + (results.length ? " " + results.length + " answered." : "") : results.length ? "Session done. " + results.length + " answered." + (misses.length ? " " + misses.length + " missed." : "") : "Nothing due right now.");
       /* left early: it can be picked up again today; finished: the next one is a new session */
       if (early && results.length) keepRun(); else { if (!early) finished = true; RR.drop(RUNKEY); }
     }

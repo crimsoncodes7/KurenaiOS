@@ -931,6 +931,7 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
         spiceScrollable: !!(shelfEl && shelfEl.scrollWidth > shelfEl.clientWidth + 1),
         spiceState: scroller ? (scroller.getAttribute("data-state") || "") : "missing",
         nextArrowVis: !!(nextBtn && nextBtn.checkVisibility && nextBtn.checkVisibility()),
+        listRole: shelfEl ? shelfEl.getAttribute("role") + "|" + shelfEl.tabIndex + "|" + (shelfEl.getAttribute("aria-label") || "") : "",
         gaps: gaps.map(g => g.querySelector(".k-bk-spine-n")?.textContent.trim()),
         gapW: g0 ? Math.round(g0.getBoundingClientRect().width) : 0,
         gapTextPx: g0Lbl ? parseFloat(getComputedStyle(g0Lbl).fontSize) : 0
@@ -939,6 +940,7 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
     assert(!shelf.mainOverflow && !shelf.gridOverflow, `623/624 Books physical@${bw} overflowed: ` + JSON.stringify(shelf));
     assert(shelf.scrollerCount >= 1 && shelf.spiceScrollable && !/\bno-scroll\b/.test(shelf.spiceState) && shelf.nextArrowVis,
       `624 Books physical@${bw} scroller inactive: ` + JSON.stringify(shelf));
+    assert(/^list\|0\|.*Spice and Wolf.* shelf$/.test(shelf.listRole), `624 the shelf is still a list of its volumes, labelled, a tab stop: ` + shelf.listRole);
     assert(["21", "22", "23", "24"].every(n => shelf.gaps.includes(n)) && shelf.gapW >= 44 && shelf.gapTextPx >= 12.5,
       `624 Books physical@${bw} gap target/text failed: ` + JSON.stringify(shelf));
   }

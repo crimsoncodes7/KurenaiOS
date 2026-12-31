@@ -651,8 +651,12 @@
     var today = KOS.srs && KOS.srs.todayISO ? KOS.srs.todayISO() : dateIso(new Date());
     var cur = KOS.report && KOS.report.week ? KOS.report.week(today) : null;
     if (!cur) return null;
-    var nextMon = parse(KOS.report.addDays(cur.end, 1));
+    /* before Monday's 07:00 last week is still to be written: with anything recorded in it, that is the first report */
+    var last = KOS.report.week(KOS.report.addDays(cur.start, -1));
+    var dueToday = !KOS.report.isReady(last);
     var list = (KOS.store && KOS.store.state && KOS.store.state.sessions) || [];
+    dueToday = dueToday && list.some(function (e) { return e && e.date >= last.start && e.date <= last.end && e.type !== "correction"; });
+    var nextMon = parse(dueToday ? cur.start : KOS.report.addDays(cur.end, 1));
     var mins = 0, sessions = 0, reviews = 0, daySet = {};
     list.forEach(function (e) {
       if (!e || !e.date || e.date < cur.start || e.date > cur.end) return;
@@ -666,9 +670,10 @@
         daySet[e.date] = 1;
       }
     });
-    return { cur: cur, nextMon: nextMon, mins: Math.round(mins), sessions: sessions, reviews: reviews, days: Object.keys(daySet).length };
+    return { cur: cur, nextMon: nextMon, dueToday: dueToday, mins: Math.round(mins), sessions: sessions, reviews: reviews, days: Object.keys(daySet).length };
   }
   function emptyCopy(period, wk) {
+    if (period === "week" && wk && wk.dueToday) return ["Your first weekly report arrives today at 07:00", EMPTY.week[1]];
     if (period === "week" && wk) {
       return ["Your first weekly report arrives on Monday " + wk.nextMon.getDate() + " " + MONTH_LONG[wk.nextMon.getMonth()], EMPTY.week[1]];
     }

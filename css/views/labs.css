@@ -687,15 +687,19 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab[data-lab-kind="trace"] > .k-lab-head { padding-block-end: var(--sp-6); }
 .k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) > .k-lab-head .k-kicker { display: none; }
 .k-lab[data-lab-kind="trace"] .k-lab-bar { gap: var(--sp-6); padding-block-end: var(--sp-8); }
+.k-lab[data-lab-kind="trace"] .k-lab-bar button { min-inline-size: var(--hit-coarse); }
 .k-lab[data-lab-kind="trace"] .k-lab-pill { padding-inline: var(--sp-10); }
 .k-lab[data-lab-kind="trace"] .k-lab-speed > input { --w: var(--sp-64); }
 .k-lab-body[data-kind="trace"] { gap: var(--sp-8); }
 .k-lab-body[data-kind="trace"] > .k-lab-stage { aspect-ratio: var(--lab-ar, 7 / 3); }
 .k-lab-body[data-kind="trace"] .k-lab-code-h { padding: var(--sp-8) var(--sp-12) var(--sp-4); }
 .k-lab-body[data-kind="trace"] .k-lab-code-l { padding-block-end: var(--sp-16); line-height: 1.55; }
-.k-lab-body[data-kind="trace"] .k-lab-cl { scroll-margin-block-end: calc(var(--tabbar-h) + var(--hit-coarse) + var(--sp-32)); scroll-margin-block-start: var(--sp-16); }
-.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--tabbar-h) + var(--hit-coarse) + var(--sp-32)); }
-.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: calc(var(--tabbar-h) + var(--sp-8)); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
+/* the fixed Step bar stands above the tab bar and its safe area, and above the Focus dock while that is up */
+.k-lab[data-lab-kind="trace"] { --lab-tp-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-8)); }
+:root[data-focus="minimised"] .k-lab[data-lab-kind="trace"] { --lab-tp-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-8) + var(--fx-dock-phone-h) + var(--sp-8)); }
+.k-lab-body[data-kind="trace"] .k-lab-cl { scroll-margin-block-end: calc(var(--lab-tp-end) + var(--hit-coarse) + var(--sp-24)); scroll-margin-block-start: var(--sp-16); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) { padding-block-end: calc(var(--lab-tp-end) + var(--hit-coarse) + var(--sp-24)); }
+.k-lab[data-lab-kind="trace"]:not([data-state~="embedded"]) .k-lab-tp { position: fixed; inset-block-end: var(--lab-tp-end); inset-inline: var(--sp-16); z-index: var(--z-sticky); justify-content: center; box-shadow: var(--elev-3); }
 /* a phone's stage is too small to share with chrome: the drawing keeps the
    stage's shape and the zoom sits on its own row beneath it (issue 676);
    the fit note steps aside */

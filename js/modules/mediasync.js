@@ -502,7 +502,7 @@
             (parsed.userName ? " (" + parsed.userName + "'s export)" : "") + " — importing…";
           KOS.mediadb.bulkUpsert(parsed.entries, replaceOpts(mode, parsed.module, "import"), function (err, res) {
             if (err) { xmlStatus.textContent = "Import failed: " + err.message; return; }
-            xmlStatus.textContent = "Imported: " + doneWording(res) + ". Skeleton data only — run the enrichment below to fill covers and genres.";
+            xmlStatus.textContent = "Imported: " + doneWording(res) + ". Skeleton data only — Covers & details fills covers and genres.";
             KOS.ui.toast("Import complete.");
             renderEnrich();
           });
@@ -539,7 +539,7 @@
     } });
     middle.appendChild(card({
       title: "Tools", tag: "Import a file from MAL or AniList, or merge duplicates.", className: "k-sy-card--xml",
-      note: "AniList → Settings → Apps → Export gives a MAL-format XML file (anime or manga — manga lands in Books). No login or token needed. The ids inside are MAL ids; enrichment below backfills the AniList ids so later syncs match these rows instead of duplicating. Imports carry no covers or genres — enrichment fills those too. Replace mode only sweeps entries that themselves arrived by XML import — synced and hand-made entries are out of its reach. Scan for duplicates merges entries sharing an external id — or sharing a title where one copy is missing its id — into one, keeping the union of everything you added yourself; ambiguous cases (same title, different ids) are left untouched."
+      note: "AniList → Settings → Apps → Export gives a MAL-format XML file (anime or manga — manga lands in Books). No login or token needed. The ids inside are MAL ids; Covers & details backfills the AniList ids so later syncs match these rows instead of duplicating. Imports carry no covers or genres — it fills those too. Replace mode only sweeps entries that themselves arrived by XML import — synced and hand-made entries are out of its reach. Scan for duplicates merges entries sharing an external id — or sharing a title where one copy is missing its id — into one, keeping the union of everything you added yourself; ambiguous cases (same title, different ids) are left untouched."
     }, [
       el("div", { class: "k-sy-body" }, [
         file,

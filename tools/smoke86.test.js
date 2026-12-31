@@ -212,6 +212,19 @@ step("D · goal notices, once each", async () => {
   eq(n[0].body, "7 h 30 m of 10 h", "hours read as hours");
   eq(n[3].body.slice(0, 17), "£40.00 of £75.00.", "money reads as money, in Money's own format (GO-35)");
   assert(n.every(x => x.kind === "goal" && K.notify.KINDS.goal), "the goal kind");
+  eq(G.amount({ type: "custom-manual", params: { unit: "chapters" }, _current: 10, _target: 10, _unit: "steps" }), "10 of 10 chapters", "a goal's own unit, not steps (489)");
+  eq(G.amount({ type: "custom-manual", params: { unit: "chapters" }, _current: 0, _target: 1, _unit: "steps" }), "0 of 1 chapter", "one is singular");
+  eq(G.amount({ _current: 1, _target: 1, _unit: "topics" }), "1 of 1 topic", "for a measured type too");
+  /* naming the unit of a goal met weeks ago is wording: it stays met on its day, and is not news again */
+  const met = G.add({ title: "Read", type: "custom-manual", target: 10, current: 10 });
+  const rec = K.store.state.goals.items.find((x) => x.id === met.id);
+  const day = Date.parse("2026-10-01T12:00:00");
+  rec.status = "completed"; rec.completedAt = day; rec.completionRecordedAt = day;
+  G.update(met.id, { params: { unit: "chapters" } });
+  eq([G.get(met.id).status, G.get(met.id).completedAt, G.get(met.id).params.unit], ["completed", day, "chapters"], "a unit edit reopens nothing (GO-05)");
+  G.update(met.id, { target: 12 });
+  eq(G.get(met.id).status, "active", "a new target still does");
+  G.remove(met.id);
   const g = G.add({ title: "Read tonight", type: "custom-manual", target: 2, deadline: "2026-10-20" });
   const first = await p(cb => G.tick(cb));
   assert(first.includes("goal:" + g.id + ":due:2026-10-20"), "posted");

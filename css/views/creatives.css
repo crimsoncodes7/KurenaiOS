@@ -557,7 +557,8 @@
 .k-cr-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); inline-size: 100%; }
 .k-cr-days > .k-cr-day { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
 .k-cr-study-dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.k-cr-checkform { order: -1; }
+/* the check on a phone (CR-29): what good is, the questions, then the piece, however long */
+.k-cr-checkcol:last-child, .k-cr-checkform { order: -1; }
 }
 @media (max-width: 560px) {
 .k-cr-kitfields { grid-template-columns: repeat(2, minmax(0, 1fr)); }

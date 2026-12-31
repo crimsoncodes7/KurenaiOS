@@ -18,6 +18,8 @@
      F · RC21 review P2. A learn session with a miss is logged and paid at the end of its first
          round, before the re-ask: leaving the re-ask loses nothing and logs nothing more.
      G · a re-ask finished right pays the lesson; the session stays ONE entry, its pay shown once.
+     J · a sitting made only of an earlier sitting's misses passes and pays the lesson, and a
+         typed-instead (self-marked) answer is never listed as missed.
 
    Run: node tools/smoke132.test.js */
 "use strict";
@@ -219,6 +221,35 @@ step("H · misses carry across sittings: a later sitting cannot pass around them
   const c = K.ja.finishLesson(id, R.map((k) => ({ key: k, verdict: "correct" })));
   assert(c.passed && c.paid, "passes once every miss is answered right: " + JSON.stringify(c));
   eq(K.ja.lessonMisses(id), [], "no misses left");
+});
+
+step("J · a sitting of re-asked misses alone finishes the lesson; typed-instead is never a miss", async () => {
+  /* another device missed one facet today: here only that miss is asked, as practice */
+  const id = "H7", L = K.ja.lesson(id), S = K.store.state.japanese, miss = L.items[0] + "|R";
+  const settle = (lid) => { K.ja.startLesson(lid); K.ja.lesson(lid).items.forEach((k) => Object.keys(S.facets).filter((f) => f.indexOf(k + "|") === 0)
+    .forEach((f) => { S.facets[f] = { due: "2026-11-20", reps: 1, s: 4, d: 5, last: TODAY, firstAt: TODAY }; })); };
+  settle(id);
+  S.lessons[id] = { startAt: Date.now(), miss: { [miss]: Date.now() } };
+  const L0 = lessonEntries().length;
+  K.show("japanese", { page: "session", id: "learn-" + id }); await app.settle();
+  await answerAll(true);
+  const done = q('[data-ui~="ja.session-done"]');
+  assert(done && new RegExp(id + " passed").test(done.textContent) && K.store.state.japanese.lessons[id].doneAt, "passed, and finished: " + (done && done.textContent));
+  eq(lessonEntries().length, L0 + 1, "paid once");
+  assert(q('[data-ui~="ja.next-lesson"]', done), "and the next lesson is offered");
+  /* a lesson whose Writing is due: typed instead, then passed */
+  const id2 = "H6", L2 = K.ja.lesson(id2);
+  settle(id2);
+  L2.items.forEach((k, i) => {
+    S.facets[k + "|R"] = { due: i ? "2026-11-20" : TODAY, reps: 2, s: 9, d: 5, last: "2026-11-05", firstAt: "2026-10-20" };
+    if (i === 1) S.facets[k + "|W"] = { due: TODAY, reps: 2, s: 4, d: 5, last: "2026-11-05", firstAt: "2026-10-25" };
+    else if (S.facets[k + "|W"]) S.facets[k + "|W"].last = "2026-11-05";   // a sibling reviewed today would hold the Reading back
+  });
+  K.show("japanese", { page: "session", id: "learn-" + id2 }); await app.settle();
+  await answerAll(true);
+  const d2 = q('[data-ui~="ja.session-done"]');
+  assert(d2 && new RegExp(id2 + " passed").test(d2.textContent), "passed: " + (d2 && d2.textContent));
+  assert(!q('[data-ui~="ja.misses"]'), "a typed-instead answer is not listed as missed: " + d2.textContent);
 });
 
 step("I · a second Check on the same question records nothing (found on staging, 9 Nov)", async () => {

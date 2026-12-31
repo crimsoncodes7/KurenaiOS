@@ -204,24 +204,28 @@
     M.summary(key, function (err, s) {
       if (err || !s) { failed(page); return; }
       var ins = M.insights(s, now);
-      /* MG-91 + #509: check recent entries across the whole account (capped at LOW_DATA_DAYS)
-         so first run is an account with no entry at all, and Next steps stays quiet on an
-         established manual account at the start of a new month */
-      M.list({ limit: M.LOW_DATA_DAYS }, function (e2, recent) {
+      /* MG-91 + #509: check recent entries across the whole account, so first run is an account
+         with no entry at all, and Next steps stays quiet on an established manual account at the
+         start of a new month: seven DAYS with an entry, not seven entries on the first day */
+      M.list({ limit: 100 }, function (e2, recent) {
         recent = !e2 && recent ? recent : [];
+        var onDays = {};
+        recent.forEach(function (t) { onDays[t.date] = 1; });
+        var recentDays = Object.keys(onDays).length;
         if (!s.count && !M.rules().length && !M.pots().length) {
-          if (recent.length) draw(recent[0], recent.length); else page.appendChild(firstVisit());
+          if (recent.length) draw(recent[0], recentDays); else page.appendChild(firstVisit());
           return;
         }
-        draw(null, recent.length);
+        draw(null, recentDays);
       });
-      function draw(last, recentCount) {
+      function draw(last, recentDays) {
         page.appendChild(hero(s, ins, now, last));
         if (ins.late.length) page.appendChild(lateCard(ins.late[0]));
-        var start = startCard(s, ins, recentCount);
+        var start = startCard(s, ins, recentDays);
         var nudge = !start && s.count ? budgetNudge() : null;
         if (nudge) page.appendChild(nudge);
-        var grid = el("div", { class: "k-mn-cols", "data-ui": "money.overview" });
+        /* an empty side column gives its room to the categories (.k-mn-cols--over) */
+        var grid = el("div", { class: "k-mn-cols k-mn-cols--over", "data-ui": "money.overview" });
         var mainStack = el("div", { class: "k-mn-stack" }, [categoriesCard(s, ins)]);
         grid.appendChild(mainStack);
         var side = el("div", { class: "k-mn-side" });
@@ -292,11 +296,11 @@
   /* short start list when the Overview has little data yet (issue 509):
      only for genuinely new/low-data accounts, never resurfacing at the start
      of a new month on an established manual-entry account */
-  function startCard(s, ins, recentCount) {
+  function startCard(s, ins, recentDays) {
     var hasOwnBudget = M.categories({ kind: "out" }).some(function (c) { return c.budgetFrom !== "wishlist" && M.budgetOf(c) != null; });
     if (ins.enough && ins.left != null) return null;
     if (ins.left != null && hasOwnBudget) return null;
-    if ((recentCount || 0) >= M.LOW_DATA_DAYS) return null;
+    if ((recentDays || 0) >= M.LOW_DATA_DAYS) return null;
     var items = [];
     if (ins.left == null) {
       items.push(el("div", { class: "k-card-row k-mn-startrow" }, [
@@ -423,6 +427,8 @@
     var payDay = null;
     Object.keys(marks).forEach(function (k) { if (marks[k] === "pay" && !payDay) payDay = k; });
     var nowIdx = days.indexOf(now), payIdx = payDay ? days.indexOf(payDay) : -1;
+    /* 506: too near Today for two words; the ＋ mark and the hero's chip still say it */
+    if (payIdx !== -1 && nowIdx !== -1 && Math.abs(payIdx - nowIdx) <= 2) payIdx = -1;
     days.forEach(function (day, idx) {
       var cell = el("span", { class: "k-mn-day", "data-ui": day <= now ? "money.day" : null, "data-state": day <= now ? "past" : null, "data-day": day });
       if (day < now || day === now) {
@@ -441,7 +447,7 @@
       var n = parse(day).getDate();
       var nearToday = nowIdx !== -1 && Math.abs(idx - nowIdx) <= 2;
       var nearPay = payIdx !== -1 && Math.abs(idx - payIdx) <= 1;
-      var lab = day === now ? "Today" : day === payDay ? "Pay" : (!nearToday && !nearPay && (n === 1 || n === 8 || n === 15 || day === s.to)) ? String(n) : "";
+      var lab = day === now ? "Today" : idx === payIdx ? "Pay" : (!nearToday && !nearPay && (n === 1 || n === 8 || n === 15 || day === s.to)) ? String(n) : "";
       labels.appendChild(el("span", { "data-state": day === now ? "today" : null, text: lab }));
     });
     var pastDays = days.filter(function (x) { return x <= now; });
@@ -646,10 +652,14 @@
     var modes = imps.length ? txModes("entries") : null;
     var debounced = U.debounce(function () { f.search = search.value; redrawList(); }, 400);
     search.addEventListener("input", debounced);
-    catSel.addEventListener("change", function () { f.cat = catSel.value; redrawList(); });
-    rangeSel.addEventListener("change", function () { var wasDay = f.range && f.range.indexOf("day:") === 0; f.range = rangeSel.value; if (wasDay) redraw(); else redrawList(); });
-    var activeFilters = (f.cat ? 1 : 0) + (f.range && f.range !== "month" ? 1 : 0) + (f.kind ? 1 : 0) + (f.source ? 1 : 0);
-    var filtBtn = btn(activeFilters ? "Filters (" + activeFilters + ")" : "Filters", "k-mn-filtbtn", function () {
+    catSel.addEventListener("change", function () { f.cat = catSel.value; paintFilt(); redrawList(); });
+    rangeSel.addEventListener("change", function () { var wasDay = f.range && f.range.indexOf("day:") === 0; f.range = rangeSel.value; paintFilt(); if (wasDay) redraw(); else redrawList(); });
+    function filtText() {
+      var n = (f.cat ? 1 : 0) + (f.range && f.range !== "month" ? 1 : 0) + (f.kind ? 1 : 0) + (f.source ? 1 : 0);
+      return n ? "Filters (" + n + ")" : "Filters";
+    }
+    function paintFilt() { filtBtn.textContent = filtText(); }
+    var filtBtn = btn(filtText(), "k-mn-filtbtn", function () {
       visit.txFiltersOpen = !visit.txFiltersOpen;
       U.state(toolbar, "open", !!visit.txFiltersOpen);
       filtBtn.setAttribute("aria-expanded", visit.txFiltersOpen ? "true" : "false");

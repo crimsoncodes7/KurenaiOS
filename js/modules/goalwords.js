@@ -13,7 +13,11 @@
     studies: ["study", "studies"], gold: ["gold", "gold"], kana: ["kana", "kana"],
     overdue: ["overdue", "overdue"], carried: ["carried", "carried"],
     enshrined: ["enshrined", "enshrined"], level: ["level", "level"],
-    capstone: ["capstone", "capstones"], title: ["title", "titles"]
+    capstone: ["capstone", "capstones"], title: ["title", "titles"],
+    /* units people type whose singular the rules below would get wrong */
+    series: ["series", "series"], movies: ["movie", "movies"], calories: ["calorie", "calories"], cookies: ["cookie", "cookies"],
+    quiz: ["quiz", "quizzes"], quizzes: ["quiz", "quizzes"], leaf: ["leaf", "leaves"], leaves: ["leaf", "leaves"],
+    analysis: ["analysis", "analyses"], analyses: ["analysis", "analyses"]
   };
   function unitForms(u) {
     var k = String(u || "").trim();
@@ -21,28 +25,35 @@
     var low = k.toLowerCase();
     if (UNIT_FORMS[low]) return UNIT_FORMS[low];
     if (k.length <= 2 || /[^a-zA-Z\- ]/.test(k)) return [k, k];
-    if (/ies$/i.test(k) && k.length > 3) return [k.slice(0, -3) + "y", k];
-    if (/(ch|sh|x|z|ss)es$/i.test(k)) return [k.slice(0, -2), k];
+    if (/ies$/i.test(k) && k.length > 4) return [k.slice(0, -3) + "y", k];
+    if (/(ch|sh|x|zz|ss)es$/i.test(k)) return [k.slice(0, -2), k];
     if (/s$/i.test(k) && !/(ss|us|is)$/i.test(k)) return [k.slice(0, -1), k];
     if (/[^aeiou]y$/i.test(k)) return [k, k.slice(0, -1) + "ies"];
     if (/(s|x|z|ch|sh)$/i.test(k)) return [k, k + "es"];
     return [k, k + "s"];
+  }
+  /* the unit after "x of <target>", singular for a target of one (KOS.goals.amount) */
+  function unitFor(g) {
+    var u = unitOf(g);
+    return !u || u === "%" ? u : unitForms(u)[Number(g._target) === 1 ? 0 : 1];
   }
   /* a figure in its own unit: hours as "7 h 40 m", money as an amount */
   function hm(hours) {
     var m = Math.round((hours || 0) * 60);
     return Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " m" : "");
   }
+  /* one decimal at any size: a target of 42.2 is never said as 42 */
+  function dec(n) { return n.toLocaleString(undefined, { maximumFractionDigits: 1 }); }
   function word(g, v) {
     if (v == null) return "–";
     var u = unitOf(g);
     if (isMoney(g)) return KOS.money ? KOS.money.formatShown(Math.round(v * 100)) : "";
     if (u === "hours") return hm(v);
     var n = Math.round(v * 10) / 10;
-    if (!u) return KOS.ui && KOS.ui.num ? KOS.ui.num(n) : String(n);
+    if (!u) return dec(n);
     if (u === "%") return String(n) + "%";
     var f = unitForms(u);
-    return KOS.ui && KOS.ui.plural ? KOS.ui.plural(n, f[0], f[1]) : String(n) + " " + (n === 1 ? f[0] : f[1]);
+    return dec(n) + " " + (n === 1 ? f[0] : f[1]);
   }
   /* the chip a goal shows: its pace, or why it has none */
   function paceKind(g) {
@@ -56,5 +67,5 @@
     if (g.type === "code-capstone" && !g._current) return "notyet";
     return g._pace || (g._period || g.deadline ? null : "none");
   }
-  KOS.goalsUI = { isMoney: isMoney, hm: hm, word: word, paceKind: paceKind, unitOf: unitOf, unitForms: unitForms };
+  KOS.goalsUI = { isMoney: isMoney, hm: hm, word: word, paceKind: paceKind, unitOf: unitOf, unitForms: unitForms, unitFor: unitFor };
 })();
