@@ -220,6 +220,8 @@ button.k-rt-cell { cursor: pointer; }
 .k-rt-slot { display: grid; grid-template-columns: var(--rv-tile) minmax(0, 1fr) var(--rt-slot-time) var(--rt-slot-time) auto; gap: var(--sp-14); align-items: center; padding-block: var(--sp-8); border-block-start: var(--hairline) solid var(--line); }
 .k-rt-slot--h { border-block-start: 0; padding-block: 0 var(--sp-4); }
 .k-rt-time { inline-size: 100%; }
+.k-rt-slot-f { display: flex; flex-direction: column; gap: var(--sp-4); min-inline-size: 0; }
+.k-rt-slot-cap { display: none; font-size: var(--fs-12-5); }
 .k-rt-kit-n { inline-size: var(--sp-64); flex: 0 0 auto; font-size: var(--fs-13); }
 .k-rt-kit { flex: 1 1 auto; min-inline-size: 0; }
 .k-rt-pre { max-block-size: 50vh; overflow: auto; margin: 0; padding: var(--sp-12); border-radius: var(--r-12); background: var(--s3); font: var(--fs-11-5) / var(--lh-body) var(--font-mono); color: var(--text-2); white-space: pre-wrap; }
@@ -539,16 +541,29 @@ button.k-rt-cell { cursor: pointer; }
 .k-dr-tri-c .k-rt-pill, .k-dr-scale-b { min-block-size: var(--hit-coarse); }
 .k-rt-grid-row { grid-template-columns: minmax(0, 1fr) repeat(7, var(--rt-grid-cell)) var(--sp-48); gap: var(--sp-2); }
 .k-rt-tpls { grid-template-columns: minmax(0, 1fr); }
-.k-rt-slot { grid-template-columns: var(--rv-tile) minmax(0, 1fr) var(--sp-64) var(--sp-64) auto; gap: var(--sp-6); }
+/* each review on two rows, so a time is never cut (449) */
+.k-rt-slot { grid-template-columns: var(--rv-tile) minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--sp-8) var(--sp-12); padding-block: var(--sp-12); }
+.k-rt-slot--h { display: none; }
+.k-rt-slot-cap { display: block; }
+.k-rt-slot > :nth-child(2) { grid-column: 2 / 4; }
+.k-rt-slot > :nth-child(3) { grid-area: 2 / 1 / 3 / 3; }
+.k-rt-slot > :nth-child(4) { grid-area: 2 / 3 / 3 / 5; }
+.k-rt-slot > :nth-child(5) { grid-area: 1 / 4; justify-self: end; }
+/* the add field has its own row; its hint and Run a routine sit under it (433) */
+.k-rt-add { flex-wrap: wrap; row-gap: var(--sp-8); }
+.k-rt-add-in { flex: 1 1 calc(100% - var(--sp-40)); min-block-size: var(--hit-coarse); }
+/* Start Focus on its own row, above the two smaller answers (378) */
+.k-rpl-pre .k-dialog-foot > .k-btn--primary { order: -1; flex: 1 0 100%; }
 .k-rt-estep { grid-template-columns: auto minmax(0, 1fr) var(--sp-48) auto; }
 .k-rt-estep > label { display: none; }
 .k-rt-pday { grid-template-columns: var(--rv-tap) minmax(0, 1fr) auto minmax(0, 1fr); row-gap: var(--sp-4); }
 .k-rt-pday-meta { grid-column: 2 / -1; text-align: start; }
 .k-rt-pday-btn { min-block-size: var(--hit-coarse); }
 .k-rt-rv-toggles { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-.k-rt-rv-row { grid-template-columns: var(--sp-32) repeat(3, minmax(0, 1fr)); gap: var(--sp-4); padding: var(--sp-4) var(--sp-2); }
-.k-rt-rv-colh { padding-inline-start: var(--sp-2); }
-.k-rt-rv-in { padding: var(--sp-4) var(--sp-2); font-size: var(--fs-11-5); }
+.k-rt-rv-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); padding: var(--sp-8) var(--sp-6); }
+.k-rt-rv-row > :first-child { grid-column: 1 / -1; }
+.k-rt-rv-row--h > :first-child { display: none; }
+.k-rt-rv-colh { font-size: var(--fs-12-5); }
 .k-pl { inline-size: 100%; block-size: 100%; border-radius: 0; }
 .k-rpl-name { font-size: var(--fs-40); }
 .k-rpl-clock { inline-size: var(--rv-clock-sm); block-size: var(--rv-clock-sm); }
@@ -572,6 +587,8 @@ button.k-rt-cell { cursor: pointer; }
 .k-rt-settings .k-input, .k-rt-settings .k-rt-time, .k-rt-settings .k-rt-kit, .k-rt-settings .k-rt-pill { min-block-size: var(--hit-coarse); }
 .k-rt-settings .k-switch::before { content: ""; position: absolute; inset-block: calc((var(--fx-switch-h) - var(--hit-coarse)) / 2); inset-inline: calc((var(--fx-switch-w) - var(--hit-coarse)) / 2); }
 .k-dr-chip { min-block-size: var(--hit-coarse); }
+.k-rt-days { gap: var(--sp-2); }
+.k-rt-day { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
 }
 @media (prefers-reduced-motion: reduce) {
 .k-rpl-ring-fill { transition: none; }

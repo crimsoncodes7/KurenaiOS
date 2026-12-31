@@ -111,6 +111,9 @@ Read this file before editing or testing anything in its domain.
     or skipped stays on the chip (`KOS.dayReview.recent`, pure) until the
     next review starts or 8 hours pass, and opened again it is the whole
     review — steps tick, the three can be picked — with only Skip gone.
+    Today's three is never ticked while nothing is picked: suggestions are
+    only offered, "Use these three" is the step's one primary button (it
+    saves them and moves on), and leaving without it marks the step skipped.
 146. TEMPLATE FIRST. A review's template words render at once; Kurenai's
     (the default) replace them when they arrive, from one request with
     `KOS.dayReview.payload` (titles, times and counts; never a note, card

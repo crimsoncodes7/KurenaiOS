@@ -12,6 +12,8 @@
   /* ================================================================
      the day sheet — the answer to day overflow
      ================================================================ */
+  /* minutes: longer than this is asked about before it is saved (416) */
+  var LONG_EVENT = 12 * 60;
   function daySheet(dateISO, onChanged) {
     var body = el("div", { class: "k-dialog-body k-cal-day-body" });
     var overlay;
@@ -26,7 +28,8 @@
       return hueAttrs(row, hue);
     }
     var d0 = dayItems(dateISO);
-    if (!d0.events.length && !d0.assignments.length && !d0.reminders.length) {
+    var more = K.listedDerived(d0);
+    if (!d0.events.length && !d0.assignments.length && !d0.reminders.length && !more.length) {
       body.appendChild(el("p", { class: "k-muted", text: "Nothing on this day yet." }));
     }
     d0.events.forEach(function (ev) {
@@ -45,9 +48,8 @@
         function () { overlay.close(); KOS.show("reminders"); }));
     });
     /* opened from the month grid, it lists what the cell's "+N more" counted */
-    d0.derived.filter(function (d) { return d.kind !== "routine" && d.kind !== "review"; }).forEach(function (d) {
-      body.appendChild(dayRow({ type: "reminder" }, d.time || "All day", d.title + (d.sub ? " · " + d.sub : ""),
-        d.kind === "routine" || d.kind === "review" ? "From Routines" : d.kind === "startby" ? "From Exams" : d.kind === "money" ? "From Money" : "From Goals",
+    more.forEach(function (d) {
+      body.appendChild(dayRow({ type: "derived" }, d.time || "All day", d.title + (d.sub ? " · " + d.sub : ""), K.derivedFrom(d),
         function () { overlay.close(); openDerived(d); }));
     });
     var d = parseISO(dateISO);
@@ -290,7 +292,8 @@
   /* ================================================================
      the event editor — one modal, progressive disclosure, add and edit
      ================================================================ */
-  function eventModal(existing, presetDate, onSaved) {
+  /* `at` ("HH:MM"): a new event's start; it lasts an hour until changed */
+  function eventModal(existing, presetDate, onSaved, at) {
     if (existing && existing.assessmentId) { KOS.show("exams", existing.assessmentId); return null; }
     var overlay;
     function field(label, input, wide) {
@@ -446,14 +449,44 @@
       return wrap;
     }
 
+    /* the length beside the times, so an End before its Start (the next day,
+       PR-33) is never saved unseen (416) */
+    var lengthLine = el("p", { class: "k-field-hint k-cal-span", "data-ui": "cal.length", "aria-live": "polite", hidden: "" });
     var timeFields = el("div", { class: "k-cal-fgrid k-cal-fgrid--3" }, [
-      field("Date", date), field("Start", start), field("End", end)
+      field("Date", date), field("Start", start), field("End", end), lengthLine
     ]);
+    function lengthMins() {
+      if (allDay.checked || !start.value || !end.value) return 0;
+      return (mins(end.value) - mins(start.value) + 1440) % 1440;
+    }
+    function endDay() {
+      var next = mins(end.value) < mins(start.value), x = isDate(date.value) ? parseISO(date.value) : null;
+      if (next && x) x.setDate(x.getDate() + 1);
+      return next ? (x ? "ends " + DOW_LONG[(x.getDay() + 6) % 7] + ", the next day" : "ends the next day") : "";
+    }
+    function syncLength() {
+      var n = lengthMins(), dayText = n ? endDay() : "";
+      lengthLine.hidden = !n;
+      lengthLine.textContent = n ? "Lasts " + durationLabel(n) + (dayText ? " · " + dayText : "") : "";
+      KOS.ui.state(lengthLine, "long", n > LONG_EVENT);
+    }
+    /* the length is what a new start keeps (417): an hour until one is set */
+    var lastStart = start.value, endTouched = !!existing;
+    start.addEventListener("input", function () {
+      if (!start.value) { syncLength(); return; }
+      if (end.value && lastStart) end.value = hm((mins(end.value) + mins(start.value) - mins(lastStart) + 1440) % 1440);
+      else if (!end.value && !endTouched) end.value = hm((mins(start.value) + 60) % 1440);
+      lastStart = start.value;
+      syncLength();
+    });
+    end.addEventListener("input", function () { endTouched = true; syncLength(); });
+    date.addEventListener("input", syncLength);
     function syncAllDay() {
       var on = allDay.checked;
       start.disabled = on; end.disabled = on;
       KOS.ui.state(timeFields, "allday", on);
-      if (on) { start.value = ""; end.value = ""; }
+      if (on) { start.value = ""; end.value = ""; lastStart = ""; }
+      syncLength();
     }
     allDay.onchange = syncAllDay;
 
@@ -591,9 +624,15 @@
       return patch;
     }
 
-    function save(then) {
+    function save(then, sure) {
       if (!validate()) {
         if (errBox.scrollIntoView) errBox.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      var long = lengthMins();
+      if (!sure && long > LONG_EVENT && !(existing && existing.time === start.value && existing.endTime === end.value)) {
+        KOS.ui.confirm({ title: "Is it " + durationLabel(long) + " long?", body: "It starts at " + start.value + " and " + (endDay() || "ends the same day") + ", at " + end.value + ".",
+          confirm: "Save it", cancel: "Change the times" }, function () { save(then, true); });
         return;
       }
       var patch = collect(), rec;
@@ -627,6 +666,7 @@
     KOS.ui.state(overlay.box, "wide", true);
     condSection();
     syncAllDay();
+    if (at && !existing) { start.value = at; start.dispatchEvent(new Event("input")); }
     syncTypeHue();
     KOS.ui.openDialog(overlay);
     title.focus();
@@ -827,7 +867,7 @@
     return items.events.map(function (ev) { return { type: ev.type, colour: ev.colour }; })
       .concat(items.assignments.map(function () { return { type: "assignment" }; }))
       .concat(items.reminders.map(function () { return { type: "reminder" }; }))
-      .concat(items.derived.filter(function (d) { return d.kind !== "routine" && d.kind !== "review"; }).map(function () { return { type: "reminder" }; }));
+      .concat(K.listedDerived(items).map(function () { return { type: "derived" }; }));
   }
   function dotOf(h) { return hueAttrs(el("i", { class: "k-cal-dot" }), h); }
 
@@ -876,9 +916,8 @@
     });
     items.derived.forEach(function (d) {
       var when = d.time || "All day";
-      push(when, !d.time, row("cal.event cal.derived", { type: "reminder" }, when, d.glyph + " " + d.title + (d.sub ? " · " + d.sub : ""),
-        d.kind === "routine" || d.kind === "review" ? "From Routines" : d.kind === "startby" ? "From Exams" : d.kind === "money" ? "From Money" : "From Goals",
-        d.title, function () { openDerived(d); }));
+      push(when, !d.time, row("cal.event cal.derived", { type: "derived" }, when, d.glyph + " " + d.title + (d.sub ? " · " + d.sub : ""),
+        K.derivedFrom(d), d.title, function () { openDerived(d); }));
     });
     function bucket(x) { return x.allDay ? 0 : /^\d{1,2}:\d{2}$/.test(x.when) ? 1 : 2; }
     out.sort(function (a, b) {
@@ -933,7 +972,7 @@
       items.reminders.forEach(function (r) { chips.push(reminderChip(r)); });
       /* routines and review marks belong to the week and the day, not the
          month grid, where they would push every real event under "+N more" */
-      items.derived.filter(function (d) { return d.kind !== "routine" && d.kind !== "review"; }).forEach(function (d) { chips.push(derivedChip(d)); });
+      K.listedDerived(items).forEach(function (d) { chips.push(derivedChip(d)); });
 
       /* a "+1 more" costs exactly as much room as the chip it hides, so the
          cap only bites from the second hidden item onwards */
@@ -1032,9 +1071,7 @@
           var rect = col.getBoundingClientRect();
           var hourPx = rect.height / hours.length || 1;
           var at = lo + Math.floor((e.clientY - rect.top) / hourPx) * 60;
-          var pre = eventModal(null, d.iso, onChanged);
-          var input = pre.querySelector('input[type="time"]');
-          if (input) input.value = hm(Math.max(lo, Math.min(hi - 60, at)));
+          eventModal(null, d.iso, onChanged, hm(Math.max(lo, Math.min(hi - 60, at))));
         }
       });
       if (d.iso === t) KOS.ui.state(col, "today", true);
@@ -1132,6 +1169,7 @@
     });
     wrap.appendChild(el("span", { class: "k-cal-key", "data-type": "assignment", text: "Assignment" }));
     wrap.appendChild(el("span", { class: "k-cal-key", "data-type": "reminder", text: "Reminder" }));
+    wrap.appendChild(el("span", { class: "k-cal-key", "data-type": "derived", text: "From Exams, Money and Goals" }));
     return wrap;
   }
 

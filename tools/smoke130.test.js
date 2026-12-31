@@ -205,6 +205,8 @@ step("G · PR-23: every step optional is refused", async () => {
   click($("[data-ui~='routine.save']")); await app.settle();
   assert(/At least one step must be required/.test($("#toast").textContent), "the toast: " + $("#toast").textContent);
   assert(K.routines.get(ok.id).steps.some((x) => !x.optional), "the routine keeps a required step");
+  /* 432: the refused draft is unsaved work, so the page is left by Cancel */
+  click($$("[data-ui~='routine.editor'] button").find((b) => b.textContent === "Cancel")); await app.settle();
   K.routines.remove(ok.id);
 });
 

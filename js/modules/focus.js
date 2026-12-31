@@ -14,10 +14,8 @@
   var DISTRACT_HP = 2;          // HP per distraction beyond the allowance
   var NOTE_CAP = 60;            // quick notes kept per session
   var NOTE_LEN = 400;           // characters kept per note
-  /* roadmap 1.6 — the idle watch: a running study session nobody has
-     touched for IDLE_WARN is warned about; IDLE_GRACE later, still
-     untouched, it ends itself and credits only the focus that came before
-     the last interaction */
+  /* the idle watch (invariant 4d): warned after IDLE_WARN untouched, ended
+     IDLE_GRACE later, credited only to the last interaction */
   var IDLE_WARN = 30 * 60 * 1000;
   var IDLE_GRACE = 5 * 60 * 1000;
   var MODES = ["pomodoro", "custom", "stopwatch", "until"];
@@ -26,10 +24,7 @@
   var IMMERSION_KINDS = ["watch", "read", "listen"];
   var IMMERSION_LABEL = { watch: "Watching", read: "Reading", listen: "Listening" };
 
-  /* Build 6.5 — set while the page is genuinely going away (refresh, close,
-     an external navigation). The unload fires its own visibilitychange, and
-     charging 2 HP for pressing F5 is exactly the kind of unfair loss the
-     deterrent design is meant to avoid. */
+  /* the page is going away (refresh, close): its visibilitychange is no distraction */
   var unloading = false;
 
   function F() { return store.state.focus; }
@@ -61,10 +56,8 @@
     return Math.floor(S.workAccum + cur);
   }
   function canComplete() {
-    /* a Pomodoro (or custom-with-break) session may end ✓ at any point after
-       the first completed work interval; custom no-break auto-completes.
-       A stopwatch or a study-until session ends ✓ whenever you stop it —
-       what it pays is the full 10-minute blocks it holds (invariant 4a). */
+    /* ends ✓ after one full work interval; a stopwatch or study-until ends ✓ at
+       any Stop, paying its full 10-minute blocks (invariant 4a) */
     if (!!S && openEnded()) return true;
     return !!S && S.cycles >= 1;
   }
@@ -87,6 +80,7 @@
     if (typeof s.activeWork !== "number") s.activeWork = 0;
     if (typeof s.activeCycles !== "number") s.activeCycles = s.cycles || 0;
     if (s.idleWarnedAt === undefined) s.idleWarnedAt = null;
+    if (!s.held || typeof s.held !== "object") s.held = null;
     /* roadmap 1.1: a snapshot from before topic links were a list */
     if (!Array.isArray(s.refs)) s.refs = s.subject && s.ref ? [s.subject + ":" + s.ref] : [];
     /* a snapshot from before the mid-session switch: one stretch */
@@ -113,9 +107,7 @@
     });
   }
 
-  /* roadmap 1.1: the topics a session is for. One subject per session
-     (invariant 4a) — links outside it are dropped — and `ref` stays the
-     first leaf they cover, which is what the ledger and the stage read. */
+  /* a session's topics: one subject (invariant 4a), `ref` the first leaf they cover */
   function sessionLinks(cfg) {
     var raw = cfg.refs != null ? cfg.refs : (cfg.ref ? [cfg.ref] : []);
     var subject = cfg.subject || null;
@@ -126,11 +118,9 @@
     return { subject: subject, refs: refs, ref: first ? first.ref : null };
   }
 
-  /* SWITCHING MID-SESSION. The clock runs on and the session is paid once
-     for its whole time; each stretch remembers what it was for from the
-     focus second it began (`w`), so breaks and pauses belong to no stretch.
-     A stretch under SWITCH_FOLD of focus was a correction: the new pick
-     replaces it. The entry splits the time by stretch (sessions.js parts). */
+  /* SWITCHING MID-SESSION: one session, paid once for its whole time; each
+     stretch keeps the focus second it began (`w`). A stretch under SWITCH_FOLD
+     was a correction: the new pick replaces it. */
   var SWITCH_FOLD = 60;
   var SEG_CAP = 24;
   function segOf(x, w) {
@@ -177,9 +167,8 @@
     return out;
   }
 
-  /* "HH:MM" → the next moment the clock reads it, at least a minute away
-     (so 21:30 asked at 22:00 means tomorrow's 21:30 is NOT assumed — it is
-     refused; asked at 23:00 for 01:00 it is the coming night). Pure. */
+  /* "HH:MM" → the next moment the clock reads it, at least a minute away and
+     never tomorrow evening's: asked at 23:00 for 01:00 it is the coming night. Pure. */
   function untilTarget(hhmm, fromTs) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
     if (!m || +m[1] > 23 || +m[2] > 59) return null;
@@ -196,12 +185,11 @@
     return t - from >= 60000 && t - from <= 12 * 3600000 ? t : null;
   }
 
-  /* ---- ONE TAB OWNS A RUNNING SESSION (the RC5 review) ----
-     Two tabs once both restored and paid one session. Now the tab that
-     started or restored it holds the Web Lock `kos-focus<data namespace>`
-     (freed when it closes or reloads) and stamps the session. Another tab
-     leaves it alone; its Start picks up an ORPHAN (lock free) or says where
-     it runs. Without Web Locks a heartbeat in the last 20 s means alive. */
+  /* ---- ONE TAB OWNS A RUNNING SESSION (invariant 33b) ----
+     The tab that started or restored it holds the Web Lock `kos-focus<data
+     namespace>` and stamps the session. Another tab leaves it alone; its
+     Start picks up an ORPHAN (lock free) or says where it runs. Without Web
+     Locks a heartbeat in the last 20 s means alive. */
   var FOCUS_LOCK = "kos-focus" + ((KOS.dataMode && KOS.dataMode.suffix) || "");
   var releaseOwn = null;
   function locksApi() {
@@ -253,9 +241,8 @@
       if (!untilTs) { KOS.ui.toast("Pick a time between a minute and 12 hours from now.", true); return null; }
     }
     if (mode === "stopwatch" || mode === "until") { cfg.workMin = null; cfg.breakMin = 0; }
-    /* frame 16a — the open-ended modes' two settings: a break NUDGE (a
-       prompt every so often that never stops the clock) and, for the
-       stopwatch, an optional limit so a forgotten one does not run all night */
+    /* the open-ended modes: a break nudge that never stops the clock and, for
+       the stopwatch, an optional limit */
     var nudgeMin = openEnded({ mode: mode }) && NUDGES.indexOf(+cfg.nudgeMin) !== -1 ? +cfg.nudgeMin : 0;
     var limitMin = mode === "stopwatch" && LIMITS.indexOf(+cfg.limitMin) !== -1 ? +cfg.limitMin : 0;
     S = f.active = {
@@ -273,9 +260,7 @@
       ref: links.ref,
       refs: links.refs,
       immersion: !reading0 && links.subject === "ja" && IMMERSION_KINDS.indexOf(cfg.immersion) !== -1 ? cfg.immersion : null,
-      /* Build 6.4 — the assignment this session is being spent on. Stored as
-         an id only: the assignment record stays canonical, and a deleted
-         assignment simply stops resolving rather than leaving a stale copy. */
+      /* an id only: a deleted assignment simply stops resolving */
       assignmentId: cfg.assignmentId != null ? cfg.assignmentId : null,
       /* HR-29 */
       eventId: cfg.eventId != null ? cfg.eventId : null,
@@ -303,7 +288,11 @@
       lastActiveTs: now(),
       activeWork: 0,
       activeCycles: 0,
-      idleWarnedAt: null
+      idleWarnedAt: null,
+      /* said at the start: working on paper, so the idle watch asks on the
+         return instead of ending the session (invariant 4d) */
+      paper: !reading0 && !!cfg.paper,
+      held: null
     };
     S.segs = [segOf(S, 0)];
     if (S.kind === "reading") {
@@ -314,6 +303,7 @@
       f.lastConfig = { mode: mode, workMin: cfg.workMin != null ? cfg.workMin : prev.workMin, breakMin: cfg.workMin != null ? cfg.breakMin : prev.breakMin,
         subject: links.subject || "", ref: links.ref || "", refs: links.refs };
       if (S.immersion) f.lastConfig.immersion = S.immersion;
+      if (S.paper) f.lastConfig.paper = true;
       if (openEnded({ mode: mode })) f.lastConfig.nudgeMin = nudgeMin;
       else if (prev.nudgeMin != null) f.lastConfig.nudgeMin = prev.nudgeMin;
       if (mode === "stopwatch") f.lastConfig.limitMin = limitMin;
@@ -355,7 +345,7 @@
     render();
   }
   function resume() {
-    if (!S || S.state !== "paused") return;
+    if (!S || S.state !== "paused" || askHeld()) return;
     S.phaseStartTs = now();
     S.lastBeat = now();
     S.state = "running";
@@ -364,10 +354,9 @@
     render();
   }
 
-  /* ---------------- the session's working record (Build 6.5) ----------------
-     Three small mutations on the live snapshot. None of them touches the
-     governor: a note is a note, and owning up to a distraction must never
-     cost more than staying quiet about it would. */
+  /* ---------------- the session's working record ----------------
+     None of these touches the governor: owning up to a distraction never
+     costs more than staying quiet about it. */
   function addNote(text) {
     if (!S) return null;
     var t = String(text || "").trim().slice(0, NOTE_LEN);
@@ -383,9 +372,7 @@
     S.notes.splice(i, 1);
     store.save();
   }
-  /* an honestly self-reported distraction. It is RECORDED but never charged:
-     the HP nick exists to price an unannounced tab-switch, and pricing
-     honesty as well would simply buy silence. */
+  /* recorded, never charged: pricing honesty would only buy silence */
   function markDistraction() {
     if (!S || S.kind === "reading") return;
     S.marks = S.marks || [];
@@ -409,7 +396,8 @@
   }
   var lastNoted = 0;
   function noteActivity(force) {
-    if (!S || S.kind === "reading") return;
+    /* held: only the answer decides what the untouched time is worth */
+    if (!S || S.kind === "reading" || S.held) return;
     var t = now();
     /* a pointer sweep is one interaction — but nothing is throttled while a
        warning stands: the first sign of life must clear it */
@@ -462,6 +450,7 @@
       return false;
     }
     if (v === "end") {
+      if (S.paper && workSeconds() - S.activeWork >= 60) { hold(); return true; }
       var sid = S.id, credit = S.activeWork;
       if (KOS.notify) {
         /* the warning above it is settled: marked read as the end lands */
@@ -476,6 +465,47 @@
     }
     return false;
   }
+
+  /* WORKING ON PAPER (invariant 4d): the watch puts the clock down and asks on
+     the return. Nothing is logged or paid until the answer; the untouched
+     time held is never more than the watch allows (35 minutes). */
+  function hold() {
+    var over = Math.max(0, workSeconds() - S.activeWork - (IDLE_WARN + IDLE_GRACE) / 1000);
+    S.phaseAccum = Math.min(phaseTarget(), phaseElapsed());
+    var here = S.phase === "work" ? Math.min(over, S.phaseAccum) : 0;
+    S.phaseAccum -= here;
+    /* a cycle that only finished while the machine slept is not one */
+    if (over > here) { S.workAccum = Math.max(0, S.workAccum - (over - here)); S.cycles = Math.min(S.cycles, S.activeCycles); }
+    S.state = "paused";
+    if (KOS.notify && S.idleWarnedAt != null) KOS.notify.markRead("focus:idle:" + S.id + ":" + S.idleWarnedAt);
+    S.idleWarnedAt = null;
+    S.held = { work: S.activeWork, cycles: S.activeCycles };
+    store.save();
+    if (KOS.notify) KOS.notify.push({ id: "focus:held:" + S.id + ":" + S.lastActiveTs, kind: "focus",
+      title: "Were you working on paper? Your focus session is waiting",
+      body: MODE_LABEL[S.mode] + " · " + heldMins() + " min to count or leave out" });
+    if (KOS.a11y) KOS.a11y.announce("Focus session paused. Were you working on paper?", "assertive");
+    setMinimised(false);
+  }
+  function heldMins() { return S && S.held ? Math.round((workSeconds() - S.held.work) / 60) : 0; }
+  /* anything that would move a held session on asks the question first */
+  function askHeld() {
+    if (!S || !S.held) return false;
+    setMinimised(false);
+    var b = stageEl && stageEl.querySelector("[data-ui~='focus.held-count']");
+    if (b) b.focus();
+    return true;
+  }
+  function countHeld() {
+    if (!S || !S.held) return;
+    var m = heldMins();
+    S.held = null;
+    noteActivity(true);
+    store.save();
+    render();
+    KOS.ui.toast(m + " min counted — paused. ▶ to resume.");
+  }
+  function dropHeld() { if (S && S.held) finish(true, { ended: "idle" }); }
 
   function tick() {
     if (!S || S.state !== "running") return;
@@ -509,9 +539,11 @@
         if (S.breakMin > 0) {
           S.phase = "break";
           S.phaseAccum = 0; S.phaseStartTs = now();
-          var bMsg = "Cycle " + S.cycles + " complete — " + S.breakMin + " min break. End here to bank it, or keep going.";
+          /* it counts from the next touch on (invariant 4d), so it says so */
+          var bMsg = "Cycle " + S.cycles + " complete — " + S.breakMin + " min break. " +
+            (S.paper ? "End here to bank it, or keep going." : "Your next touch banks it.");
           chime();
-          bgNotify("Cycle " + S.cycles + " complete", S.breakMin + " min break.", "focus:cycle:" + S.id + ":" + S.cycles);
+          bgNotify("Cycle " + S.cycles + " complete", S.breakMin + " min break." + (S.paper ? "" : " Come back within half an hour to bank it."), "focus:cycle:" + S.id + ":" + S.cycles);
           KOS.ui.toast(bMsg);
           store.save();
           render();
@@ -539,10 +571,9 @@
 
   function endEarly(opts) {
     if (!S) return;
-    /* Category 6: a caller that has ALREADY gathered the user's deliberate
-       early-end decision (the assistant's explicit early:true) skips the
-       modal — same finish path, no second ask. The UI keeps the modal. */
+    /* confirmed: the assistant already asked, so no second ask */
     if (opts && opts.confirmed) { finish(false, opts); return; }
+    if (askHeld()) return;
     askEarly(S, function () { finish(false, opts); });
   }
   function askEarly(sess, yes) {
@@ -572,15 +603,16 @@
   }
   function endComplete(opts) {
     if (!S || !canComplete()) return;
+    if (!opts && askHeld()) return;
     finish(true, opts);
   }
 
-  /* opts.review === false suppresses the completion review — for callers that
-     are not the user at the stage (the assistant's tools report the outcome
-     in the conversation instead). The session is logged and paid either way:
-     the review is never the thing that makes a session count. */
+  /* opts.review === false: no review (the assistant's tools report in the
+     conversation). Logged and paid either way. */
   function finish(complete, opts) {
     opts = opts || {};
+    /* still held: nobody said the untouched time was work, so it isn't paid */
+    if (S.held && opts.creditSecs == null) opts = Object.assign({}, opts, { creditSecs: S.held.work, creditCycles: S.held.cycles, ended: "idle" });
     /* capture everything BEFORE clearing the session, so the log entry the
        focus session writes doesn't attribute to itself */
     var sess = S;
@@ -651,10 +683,7 @@
     if (counts.todos) bits.push(counts.todos + " to-do item" + (counts.todos === 1 ? "" : "s"));
     var summary = bits.length ? bits.join(", ") : "timer only";
 
-    /* Build 6.4 — a completed session linked to an assignment banks its
-       minutes as actual effort. Only COMPLETE sessions count: an abandoned
-       session forfeits its award, and it should not quietly inflate effort
-       either. */
+    /* only COMPLETE sessions bank minutes on the assignment */
     var parts = segmentsOf(sess, dur);
     var main = parts.reduce(function (m, p) { return !m || p.secs > m.secs ? p : m; }, null) || segOf(sess, 0);
     if (complete && KOS.assignments) {
@@ -662,10 +691,7 @@
         if (p.assignmentId != null) KOS.assignments.addEffort(p.assignmentId, Math.round(p.secs / 60));
       });
     }
-    /* The record is written HERE, before any review is offered, and the
-       governor pays off this one entry. Everything the review collects is a
-       later annotation on it — never a second reward, and never a
-       precondition for the session having happened. */
+    /* logged and paid HERE, before any review: the review only annotates */
     var logMetrics = {
       complete: complete,
       mode: sess.mode,
@@ -682,6 +708,7 @@
          tracker entries, and the Governor chronicle reads it generically */
       selfMarks: (sess.marks || []).length,
       restores: sess.restores || 0,
+      paper: sess.paper || undefined,
       notes: (sess.notes || []).length,
       objective: sess.objective || undefined,
       activities: counts,
@@ -707,10 +734,8 @@
     KOS.refreshHUD();
     if (KOS.refreshRailCounters) KOS.refreshRailCounters();
 
-    /* calendar hook: a completed linked session can tick today's matching
-       study block in the daily to-do. When the review is on screen it is one
-       of its checkboxes rather than a second stacked modal; when the review
-       is suppressed the original confirm still asks. */
+    /* a linked session can tick today's study block: a checkbox in the review,
+       or its own confirm when the review is suppressed */
     var block = complete && main.subject ? openStudyBlock(main) : null;
 
     if (opts.review !== false && !window.__kosAutoConfirm) {
@@ -750,11 +775,8 @@
   }
 
   /* ---------------- deterrents ---------------- */
-  /* Build 6.5 — bank the live phase clock and write it SYNCHRONOUSLY. The
-     ordinary save is debounced by 120 ms and the page may not live that
-     long, so without this a refresh could quietly shave the last seconds
-     off a session. Deliberately NOT pause(): a reload is not a pause and
-     must not be charged as one. */
+  /* bank the live clock SYNCHRONOUSLY (invariant 4c): the debounced save may
+     not get to run. NOT pause(): a reload is not charged as one. */
   function bankForUnload() {
     unloading = true;
     if (!S) return;
@@ -781,15 +803,10 @@
   window.addEventListener("pagehide", bankForUnload);
   window.addEventListener("pageshow", function () { unloading = false; });
 
-  /* an unannounced tab switch in a running WORK phase is a distraction.
-     Reading is exempt wholesale (3i): no log, no HP nick (rest never
-     touches HP). The nick is opt-out (penalizeDistractions, in setup): the
-     browser cannot tell a lookup from a distraction, so the user says
-     whether it applies; the switch is counted either way. */
-  /* UR-5 (the iPhone with its screen off): a running session going out of
-     sight banks its heartbeat at once and says when (`hiddenAt`) — never a
-     pause — so if the OS then discards the page, the restore knows exactly
-     how long the screen was off and can offer to count it. */
+  /* an unannounced tab switch in a running WORK phase is a distraction, always
+     counted; the HP nick is opt-out. Reading is exempt. */
+  /* UR-5: out of sight, a running session banks its heartbeat and says when
+     (`hiddenAt`), so a restore can offer to count the time the screen was off. */
   document.addEventListener("visibilitychange", function () {
     if (!S || S.state !== "running") return;
     if (document.visibilityState === "hidden") {
@@ -810,9 +827,7 @@
     catch (e) { return false; }
   }
   document.addEventListener("visibilitychange", function () {
-    /* Build 6.5 — the page going away fires this too. Charging HP for a
-       refresh, a closed tab or an OS-level navigation is a penalty for
-       something that isn't a distraction, so the unload is exempt. */
+    /* leaving the page fires this too, and is no distraction */
     if (unloading) return;
     if (touchFirst()) { pendingDistractToast = false; return; }
     if (!S || S.kind === "reading" || S.state !== "running" || S.phase !== "work") {
@@ -895,10 +910,7 @@
     } catch (e) {}
   }
 
-  /* ---------------- Focus Mode UI (FR-5.3) ----------------
-     Graphite (frame 10b): the stage is three columns around one ring —
-     what this hour is for on the left, the clock in the middle, the notes
-     you keep on the right — with the cycles as a segmented bar beneath. */
+  /* ---------------- Focus Mode UI (frame 10b) ---------------- */
   function subjectName(sid) { return KOS_DATA[sid] ? KOS_DATA[sid].name : sid; }
   function shortName(sid) { return KOS.subjects.meta(sid) ? KOS.subjects.short(sid) : subjectName(sid); }
   function hue(sid) { return KOS.subjects.hue(sid); }
@@ -996,7 +1008,7 @@
       bar.appendChild(seg);
     }
     var banked = S.cycles
-      ? S.cycles + " cycle" + (S.cycles === 1 ? "" : "s") + " banked"
+      ? S.cycles + " cycle" + (S.cycles === 1 ? "" : "s") + " complete"
       : (single ? "single interval" : "first cycle in progress");
     return el("div", { class: "k-fx-progress", "data-ui": "focus.progress", role: "status" }, [
       bar, el("span", { class: "sr-only", text: banked + (S.cycles > 12 ? " (+" + (S.cycles - 12) + ")" : "") })
@@ -1026,7 +1038,7 @@
       el("b", { text: "Ending now pays +" + e.xp + " XP · +" + e.gold + " gold · +" + e.hp + " HP" }),
       el("span", { text: e.extraPauses
         ? e.extraPauses + " extra pause" + (e.extraPauses > 1 ? "s" : "") + " already cost " + e.penaltyPct + "%"
-        : "one pause is still free" })
+        : S.pauses ? "Your free pause is used; the next one costs 15%." : "One pause is still free." })
     ]);
   }
 
@@ -1093,60 +1105,34 @@
     input.focus();
   }
 
-  /* switching what the session is for, without stopping it: the start
-     form's own three links (subject, the shared topic picker, an open
-     assignment). The new stretch starts at the focus second of Switch. */
-  function promptSwitch() {
-    if (!S || S.kind === "reading") return;
-    var subjSel = el("select", { class: "k-input", "aria-label": "Subject", onchange: function () { topicPick.refresh(); fillAsg(); } },
-      [el("option", { value: "", text: "General study — no link" })]
-        .concat(KOS.subjects.ids().map(function (sid) { return el("option", { value: sid, text: KOS.subjects.name(sid) }); })));
-    subjSel.value = S.subject || "";
-    var topicPick = KOS.topicPicker({ label: "Topic (optional)", multi: false, placeholder: "Whole subject",
-      subject: function () { return subjSel.value || null; },
-      value: (S.refs || []).slice(),
-      onChange: function (refs) {
-        var s0 = refs.length ? KOS.spec.subjectsOf(refs)[0] : null;
-        if (s0 && subjSel.value !== s0) { subjSel.value = s0; fillAsg(); }
-      } });
-    var asgSel = el("select", { class: "k-input", "aria-label": "Assignment" });
-    function fillAsg() {
-      var keep = asgSel.value || (S.assignmentId != null ? String(S.assignmentId) : "");
-      asgSel.innerHTML = "";
-      asgSel.appendChild(el("option", { value: "", text: "No assignment" }));
-      var rows = KOS.assignments ? KOS.assignments.linkable(subjSel.value || null) : [];
-      rows.forEach(function (a) { asgSel.appendChild(el("option", { value: String(a.id), text: a.title + (a.due ? " · due " + a.due : "") })); });
-      asgSel.disabled = !rows.length;
-      asgSel.value = rows.some(function (a) { return String(a.id) === keep; }) ? keep : "";
+  /* the assignment brings its topics (745): one fills the picker; several are
+     named in it and all go with the session while no other is picked */
+  function assignmentTopics(pickOpts, pick, asgSel, subjSel) {
+    function own() {
+      var id = store.idOf(asgSel.value), a = id != null && KOS.assignments ? KOS.assignments.get(id) : null;
+      return a ? KOS.assignments.refsOf(a).filter(function (k) { return k.indexOf((subjSel.value || a.subject) + ":") === 0; }) : [];
     }
-    topicPick.refresh();
-    fillAsg();
-    var overlay = dialogShell("Switch what you are studying", [el("div", { class: "k-stack" }, [
-      el("p", { class: "k-muted", text: "The clock keeps running. The time so far stays with " +
-        (S.subject ? shortName(S.subject) + (S.ref ? " " + S.ref : "") : "General study") + "." }),
-      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Subject" }), subjSel]),
-      topicPick.el,
-      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Assignment (optional)" }), asgSel])
-    ])], [
-      el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { overlay.close(); } }),
-      el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "focus.switch-save", text: "Switch", onclick: save })
-    ]);
-    function save() {
-      var refs = topicPick.value ? topicPick.value() : [];
-      var moved = switchTo({ subject: subjSel.value || null, refs: refs, assignmentId: asgSel.value ? +asgSel.value : null });
-      overlay.close();
-      if (moved) {
-        KOS.a11y.announce("Now studying " + (S.subject ? subjectName(S.subject) + (S.ref ? " " + S.ref : "") : "General study") + ". The clock kept running.");
-        render();
-      }
+    function hint() {
+      var n = own().length;
+      pickOpts.placeholder = n > 1 ? n + " topics from the assignment" : "Whole subject";
+      if (!pick.value().length) pick.set([]);
     }
-    KOS.ui.openDialog(overlay);
-    subjSel.focus();
+    return {
+      hint: hint,
+      /* another assignment chosen: its own topics replace the pick */
+      fill: function () { var r = own(); if (r.length) pick.set(r.length === 1 ? r : []); hint(); },
+      refs: function () { var v = pick.value(), r = own(); return v.length || r.length < 2 ? v : r; }
+    };
   }
 
-  /* the phone composes the running session differently (frames 15f, 16i):
-     the stage stacks, and minimised it is a two-row dock over the tab bar
-     rather than the floating player */
+  /* Switch…: its dialog is with the other sheets (routineplayer.js, lazy) */
+  function promptSwitch() {
+    if (!S || S.kind === "reading") return;
+    KOS.lazy.need(["page-player"]).then(function () { if (S) KOS.routinePlayer.switchFocus(dialogShell, assignmentTopics, render); },
+      function () { KOS.ui.toast("Switch could not load. Check the connection and try again.", true); });
+  }
+
+  /* on the phone the stage stacks and, minimised, is a two-row dock (15f, 16i) */
   var phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 700px)") : null;
   function isPhone() { return !!(phoneMQ && phoneMQ.matches); }
   if (phoneMQ && phoneMQ.addEventListener) phoneMQ.addEventListener("change", function () { if (S) render(); });
@@ -1181,9 +1167,7 @@
     if (v && store.state.ui.view === "focus") KOS.rerender();
   }
 
-  /* the clock, whatever the mode: a countdown to the interval's end, the
-     time so far on a stopwatch (the ring fills towards the next 10-minute
-     award), or the time left until a study-until session's clock time */
+  /* time left in the interval, time so far, or time left until the clock time */
   function clockRead() {
     var el0 = phaseElapsed();
     var blk = KOS.governor.FOCUS_BLOCK.secs, w = workSeconds();
@@ -1234,7 +1218,7 @@
     finish(true, { creditSecs: S.activeWork, creditCycles: S.activeCycles, ended: "idle" });
   }
   function stopNow() {
-    if (!S) return;
+    if (!S || askHeld()) return;
     /* the time-paid modes: Stop keeps every full 10 minutes, as ending
        early always did under the blocks rule */
     finish(true);
@@ -1301,7 +1285,7 @@
     stageEl.setAttribute("data-phase", phase);
     stageEl.setAttribute("data-kind", reading ? "reading" : "study");
     stageEl.setAttribute("data-rule", paid ? "blocks" : "cycle");
-    if (warned) stageEl.setAttribute("data-idle", "warn"); else stageEl.removeAttribute("data-idle");
+    if (warned || S.held) stageEl.setAttribute("data-idle", warned ? "warn" : "held"); else stageEl.removeAttribute("data-idle");
 
     var cr = clockRead();
     var endEarlyBtn = open || canComplete() ? null : el("button", { type: "button", class: "k-btn k-btn--sm k-fx-end", "data-ui": "focus.end-early", text: "End early",
@@ -1410,6 +1394,22 @@
             el("span", { class: "k-muted", text: "or press any key" }),
             el("span", { class: "k-spacer" }),
             el("button", { type: "button", class: "k-btn k-btn--quiet", "data-ui": "focus.idle-end", text: "End now", onclick: idleEndNow })
+          ])
+        ])
+      ]));
+    }
+
+    if (S.held) {
+      var hm0 = heldMins(), upTo = hmOf(S.lastActiveTs);
+      stageEl.appendChild(el("div", { class: "k-fx-idle", "data-ui": "focus.held", role: "alertdialog", "aria-labelledby": "fx-held-t", "aria-describedby": "fx-held-d" }, [
+        el("div", { class: "k-fx-idle-txt" }, [
+          el("h2", { id: "fx-held-t", class: "k-fx-idle-title", text: "Were you working on paper?" }),
+          el("p", { id: "fx-held-d", class: "k-fx-idle-line" }, [
+            "Nothing was touched after ", el("b", { text: upTo }), ". The clock ran for " + hm0 + " more min, then stopped to ask. Leaving it out ends the session and pays for the time up to " + upTo + "."
+          ]),
+          el("div", { class: "k-fx-idle-act" }, [
+            el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "focus.held-count", text: "Count the " + hm0 + " min", onclick: countHeld }),
+            el("button", { type: "button", class: "k-btn", "data-ui": "focus.held-drop", text: "Leave it out", onclick: dropHeld })
           ])
         ])
       ]));
@@ -1751,10 +1751,8 @@
     });
   }
 
-  /* ================= the completion review (Build 6.5) =================
-     Opened AFTER the session has been logged and paid. Everything it
-     collects is an annotation on a record that already exists, so closing
-     it, dismissing it, or never seeing it costs nothing. */
+  /* ================= the completion review =================
+     Opened AFTER the session is logged and paid: closing it costs nothing. */
 
   var OBJ_RESULTS = [
     { v: "met", label: "Met it" },
@@ -1833,7 +1831,8 @@
       card.appendChild(el("p", { class: "k-fx-rev-why", "data-ui": "focus.rev-why" }, [
         el("span", { class: "k-fx-dot", "aria-hidden": "true" }),
         el("span", { text: "Ended by the idle watch: no activity after " + hmOf(sess.lastActiveTs) + ". The " + after +
-          " minutes after that aren't paid; everything before them is." })
+          " minutes after that aren't paid" + (complete || paidRule0 ? "; everything before them is." : ".") +
+          (sess.paper ? "" : " Working on paper? Turn on “I'm working on paper” before you start, and it asks instead.") })
       ]));
       /* the rule, drawn: paid to the last activity, hatched after it */
       var span = Math.max(1, endTs - sess.startedAt);
@@ -1874,7 +1873,9 @@
       ]);
     }
     figs.appendChild(fig(fmtLong(dur), idle ? "Paid focus" : "Focused"));
-    figs.appendChild(paidRule0 ? fig(String(blocks), blocks === 1 ? "Award" : "Awards") : fig(String(sess.cycles || 0), sess.cycles === 1 ? "Cycle" : "Cycles"));
+    /* the cycles the record counts, not the ones the clock ran (399) */
+    var cyc = m.cycles != null ? m.cycles : sess.cycles || 0, lost = Math.max(0, (sess.cycles || 0) - cyc);
+    figs.appendChild(paidRule0 ? fig(String(blocks), blocks === 1 ? "Award" : "Awards") : fig(String(cyc), cyc === 1 ? "Cycle" : "Cycles"));
     var awardBox = el("div", { class: "k-fx-rev-award", "data-ui": "focus.rev-award", "data-state": paid ? null : "muted" });
     if (paid) {
       awardBox.appendChild(fig("+" + award.xp + " XP", "Earned", "teal"));
@@ -1882,6 +1883,7 @@
     } else {
       awardBox.appendChild(el("p", { class: "k-fx-rev-none", text: complete
         ? (paidRule0 ? "Under 10 minutes — no award was due" : "No award was due")
+        : lost ? "No award: " + (lost === 1 ? "the cycle" : "the " + lost + " cycles") + " finished after your last touch"
         : "Award forfeited — ended before a full cycle" }));
     }
     figs.appendChild(awardBox);
@@ -2057,9 +2059,7 @@
     return overlay;
   }
 
-  /* ---------------- start view (rail: Focus) ----------------
-     Graphite (frame 10a): the dial and the form share one hero card; the
-     record and the deal stand beside it, the last sessions beneath. */
+  /* ---------------- start view (rail: Focus, frame 10a) ---------------- */
   function sessionWhen(s) {
     var today = KOS.srs.todayISO();
     var t = s.ts ? new Date(s.ts) : null;
@@ -2254,7 +2254,7 @@
     var cfg = Object.assign({}, held || F().lastConfig);
     /* invariant 4e: Focus owns session set-up; arg only pre-fills links. */
     var pre = arg && typeof arg === "object" ? arg : null;
-    if (!held && pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null)) {
+    if (!held && pre && (pre.subject || (pre.refs && pre.refs.length) || pre.assignmentId != null || pre.ask)) {
       var preRefs = Array.isArray(pre.refs) ? pre.refs.filter(Boolean) : [];
       if (!preRefs.length && pre.subject && pre.ref) preRefs = [pre.subject + ":" + pre.ref];
       var preSubj = pre.subject || (preRefs.length && KOS.spec && KOS.spec.subjectsOf ? KOS.spec.subjectsOf(preRefs)[0] : null) || null;
@@ -2430,16 +2430,15 @@
       el("option", { value: "", text: "General study — no link" })
     ].concat(KOS.subjects.ids().map(function (sid) { return el("option", { value: sid, text: KOS.subjects.name(sid) }); }))
       .concat([el("option", { value: "reading", text: "Reading — rest, no penalties" })]));
-    /* frame 17: the topic is the shared picker, single-select, locked to
-       the subject (one subject per session, invariant 4a); picking a topic
-       under General study takes its subject */
-    var topicPick = KOS.topicPicker({ label: "Topic (optional)", multi: false, placeholder: "Whole subject",
+    /* the shared topic picker, single; a topic under General study takes its subject */
+    var pickOpts = { label: "Topic (optional)", multi: false, placeholder: "Whole subject",
       subject: function () { return subjSel.value && subjSel.value !== "reading" ? subjSel.value : null; },
       value: cfg.refs && cfg.refs.length ? cfg.refs : cfg.subject && cfg.ref ? [cfg.subject + ":" + cfg.ref] : [],
       onChange: function (refs) {
         var s0 = refs.length ? KOS.spec.subjectsOf(refs)[0] : null;
         if (s0 && subjSel.value !== s0) { subjSel.value = s0; fillAssignments(); sync(); }
-      } });
+      } };
+    var topicPick = KOS.topicPicker(pickOpts);
     /* Build 6.4 — the open assignments a session can be spent on. Read from
        the canonical store; the option list narrows with the subject. */
     var asgSel = el("select", { class: "k-input", "aria-label": "Link to an assignment" });
@@ -2447,7 +2446,7 @@
       var keep = asgSel.value;
       asgSel.innerHTML = "";
       asgSel.appendChild(el("option", { value: "", text: "No assignment" }));
-      if (!KOS.assignments || reading()) { asgSel.disabled = true; return; }
+      if (!KOS.assignments || reading()) { asgSel.disabled = true; links.hint(); return; }
       var rows = KOS.assignments.linkable(subjSel.value || null);
       rows.forEach(function (a) {
         asgSel.appendChild(el("option", { value: String(a.id),
@@ -2455,19 +2454,26 @@
       });
       asgSel.disabled = !rows.length;
       if (keep && rows.some(function (a) { return String(a.id) === keep; })) asgSel.value = keep;
+      links.hint();
     }
+    var links = assignmentTopics(pickOpts, topicPick, asgSel, subjSel);
+    asgSel.addEventListener("change", links.fill);
     subjSel.value = cfg.subject || "";
     topicPick.refresh();
     fillAssignments();
-    /* deep link from an assignment's "Focus on this" — preselect its subject
-       and the assignment itself so the session is linked before it starts */
+    /* an assignment's "Focus on this": linked before it starts */
     if (!held && pre && pre.assignmentId != null && KOS.assignments) {
       var linked = KOS.assignments.get(pre.assignmentId);
       if (linked) {
         if (linked.subject) { subjSel.value = linked.subject; topicPick.refresh(); }
         fillAssignments();
         asgSel.value = String(linked.id);
+        if (!cfg.refs.length) links.fill();
       }
+    } else if (held && held.assignmentId != null) {
+      asgSel.value = String(held.assignmentId);
+      if (!asgSel.value) asgSel.value = "";
+      links.hint();
     }
     var asgField = field("Assignment (optional)", asgSel, true);
     var linkRow = el("div", { class: "k-fx-pair", "data-ui": "focus.link-row" }, [
@@ -2492,9 +2498,7 @@
     var objField = el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Objective (optional)" }), objIn]);
     form.appendChild(objField);
 
-    /* Build 6.6 — the distraction penalty is opt-out, not fixed. A persisted
-       preference (not part of this one session's cfg), so it carries into
-       the next setup screen the same way lastConfig does. */
+    /* opt-out, kept like lastConfig */
     var penIn = el("input", { type: "checkbox", role: "switch", class: "k-switch", id: "fxpen", "data-ui": "focus.penalty" });
     penIn.checked = F().penalizeDistractions !== false;
     penIn.addEventListener("change", function () {
@@ -2504,6 +2508,13 @@
     });
     var penField = el("label", { class: "k-fx-check", for: "fxpen" }, [
       penIn, el("span", { text: "Penalise tab-switches away from the app" })
+    ]);
+    /* the idle watch can't see paper (invariant 4d): said here, it asks
+       before leaving untouched time out */
+    var paperIn = el("input", { type: "checkbox", role: "switch", class: "k-switch", id: "fxpaper", "data-ui": "focus.paper" });
+    paperIn.checked = !!cfg.paper;
+    var paperField = el("label", { class: "k-fx-check", for: "fxpaper", title: "After 30 minutes untouched the session waits and asks, instead of ending itself" }, [
+      paperIn, el("span", { text: "I'm working on paper" })
     ]);
 
     /* "From today's plan": today's first unticked study block fills the
@@ -2536,7 +2547,10 @@
       el("label", { class: "k-fx-check", for: "fxsound" }, [soundIn, el("span", { text: "Sound at cycle end" })]),
       volIn, volOut
     ]);
-    var startBtn = el("button", { type: "button", class: "k-btn k-btn--primary k-fx-start", "data-ui": "focus.start", text: "▶ Start focus", onclick: function () {
+    soundRow.insertBefore(paperField, soundRow.firstChild);
+    var startBtn = el("button", { type: "button", class: "k-btn k-btn--primary k-fx-start", "data-ui": "focus.start", text: "▶ Start focus", onclick: function () { go(); } });
+    /* `ask`: About to Study opens even with the first action filled in */
+    function go(ask) {
       unlockAudio();
       var w = Math.max(1, Math.min(240, parseInt(work.value || "25", 10)));
       var b = Math.max(0, Math.min(60, parseInt(brk.value || "0", 10)));
@@ -2553,25 +2567,26 @@
         nudgeMin: parseInt(nudgeSel.value, 10) || 0,
         limitMin: parseInt(limitSel.value, 10) || 0,
         subject: subjSel.value || null,
-        refs: subjSel.value ? topicPick.value() : [],
+        refs: subjSel.value ? links.refs() : [],
+        paper: paperIn.checked,
         assignmentId: KOS.store.idOf(asgSel.value),
         immersion: subjSel.value === "ja" && immSel.value ? immSel.value : null,
         objective: objIn.value
       };
       /* HR-29: the exam's id, while the objective is the one it opened with */
       if (pre && pre.eventId != null && String(objIn.value).trim() === String(pre.objective || "").trim()) cfg.eventId = pre.eventId;
-      /* roadmap 5.10 (frame 33q): About to Study first, unless turned off on
-         this device — or unless this form already holds the first action,
-         since the form is then the pre-flight; it hands back the same cfg */
-      if (KOS.routinePlayer && (store.state.ui || {}).focusPreflight !== false && !String(cfg.objective || "").trim()) {
+      /* About to Study first, unless turned off here or this form already holds the
+         first action */
+      if (KOS.routinePlayer && (store.state.ui || {}).focusPreflight !== false && (ask || !String(cfg.objective || "").trim())) {
         /* explicit: the form's choice stands, "General study — no link"
            included (PR-03) */
         KOS.routinePlayer.preflight({ subject: cfg.subject, refs: cfg.refs, assignmentId: cfg.assignmentId, objective: cfg.objective, cfg: cfg, explicit: true,
+          title: typeof ask === "string" ? ask : undefined,
           onStart: function (c) { start(c); } });
         return;
       }
       start(cfg);
-    } });
+    }
     form.appendChild(el("div", { class: "k-cluster k-fx-go" }, [
       startBtn,
       todayBlock ? el("button", { type: "button", class: "k-btn", "data-ui": "focus.from-plan", text: "From today's plan",
@@ -2581,7 +2596,10 @@
           var blockRefs = Array.isArray(todayBlock.refs) && todayBlock.refs.length ? todayBlock.refs
             : todayBlock.subject && todayBlock.ref ? [todayBlock.subject + ":" + todayBlock.ref] : [];
           if (blockRefs.length) topicPick.set(blockRefs.slice(0, 1));
-          if (todayBlock.assignmentId != null) asgSel.value = String(todayBlock.assignmentId);
+          if (todayBlock.assignmentId != null) {
+            asgSel.value = String(todayBlock.assignmentId);
+            if (blockRefs.length) links.hint(); else links.fill();
+          }
           if (!objIn.value) objIn.value = todayBlock.title || "";
           sync();
           objIn.focus();
@@ -2597,9 +2615,7 @@
     var focusSessions = KOS.sessions.all().filter(function (s) { return s.type === "focus"; });
     var recordCard = recordSection(null);
     var kv = fxKv;
-    /* frame 16a — the modes that pay by time show the award instead: one
-       block, the six-tick hour and what an hour earns. The figures are
-       the governor's own (FOCUS_BLOCK), never a copy. */
+    /* the modes that pay by time show the award: the governor's own FOCUS_BLOCK */
     var hour = KOS.governor.focusAward({ rule: "blocks", secs: 3600, pauses: 0 });
     var rewardMode = el("span", { class: "k-muted" });
     var rewardsCard = el("section", { class: "k-card k-fx-rewards", "data-ui": "focus.rewards" }, [
@@ -2614,10 +2630,8 @@
     side.appendChild(recordCard);
     side.appendChild(rewardsCard);
 
-    /* the deal, stated plainly — friction only works when it's understood.
-       Build 6.5: the top line is QUOTED from governor.focusAward for the
-       duration actually selected, so the number on screen is the number
-       paid. It re-reads whenever the mode or the custom minutes change. */
+    /* the deal: its top line is QUOTED from governor.focusAward for the length
+       selected, so the number on screen is the number paid. */
     var dealList = el("ul", { class: "k-fx-kvs", "data-ui": "focus.deal-list" });
     var dealFoot = el("p", { class: "k-fx-caption", "data-ui": "focus.deal-foot" });
     function tabRow() {
@@ -2714,6 +2728,7 @@
       if (!isJa) immSel.value = "";
       objField.hidden = rd;
       penField.hidden = rd;
+      paperField.hidden = rd;
       /* study until: the summary, or the one error that stops a start */
       var err = false;
       if (!rd && mode === "until") {
@@ -2735,13 +2750,19 @@
     }
     setMode(mode);
     sync();
+    /* the Daily Review's Start (379): the page is filled and About to Study
+       opens over it, once — a redraw or a return never asks again */
+    if (!held && pre && pre.ask) {
+      delete pre.ask;
+      setTimeout(function () { if (startBtn.isConnected && !S) go(pre.title || true); }, 0);
+    }
     work.addEventListener("input", sync);
     brk.addEventListener("input", sync);
     KOS.view.onDispose(function (o) {
       if (o.leaving || S) return;
       KOS.view.setMemo("focus.setup", { mode: mode, workMin: parseInt(work.value, 10) || 25, breakMin: parseInt(brk.value, 10) || 0,
         until: untilText(), nudgeMin: +nudgeSel.value, limitMin: +limitSel.value, subject: subjSel.value || null, refs: topicPick.value(),
-        assignmentId: KOS.store.idOf(asgSel.value), immersion: immSel.value || null });
+        assignmentId: KOS.store.idOf(asgSel.value), immersion: immSel.value || null, paper: paperIn.checked });
     });
   };
 
@@ -2804,9 +2825,8 @@
       /* credit time up to the last heartbeat, then hold the clock */
       S.phaseAccum = Math.min(phaseTarget(),
         S.phaseAccum + Math.max(0, ((S.lastBeat || S.phaseStartTs) - S.phaseStartTs) / 1000));
-      /* UR-5: the page was put out of sight while the clock ran and the OS
-         discarded it — the minutes the screen was off are offered, never
-         taken for granted */
+      /* UR-5: the minutes the screen was off are offered, never taken for
+         granted */
       if (S.hiddenAt) offSecs = Math.max(0, (now() - S.hiddenAt) / 1000);
       S.state = "paused";
       S.restores = (S.restores || 0) + 1;

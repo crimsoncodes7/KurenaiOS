@@ -658,6 +658,68 @@ step("the old callers still get the shapes they have always read", () => {
   if (dl[0].ev.title !== "near") throw new Error("deadlines() is not nearest-first");
 });
 
+/* ============ Phase 1: times, colours, Today ============ */
+const inputEv = n => n.dispatchEvent(new window.Event("input", { bubbles: true }));
+step("416: an end before its start says how long it is, and asks before it is saved", async () => {
+  reset(); closeModals();
+  C().eventModal(null, T(), null); await tick(40);
+  const m = $("[data-ui~='cal.ev-modal']"), t = m.querySelectorAll('input[type="time"]');
+  m.querySelector('input[type="text"]').value = "slip";
+  t[0].value = "09:00"; inputEv(t[0]);
+  t[1].value = "08:00"; inputEv(t[1]);
+  const line = m.querySelector("[data-ui~='cal.length']");
+  if (line.hidden || !/23h/.test(line.textContent) || !/the next day/.test(line.textContent)) throw new Error("the length: " + line.textContent);
+  const save = [...m.querySelectorAll("[data-ui~='cal.modal-foot'] button")].find(b => /Add event/.test(b.textContent));
+  window.__kosAutoConfirm = false;
+  click(save); await tick(40);
+  if (KOS.store.state.calendar.events.length) throw new Error("23 hours saved unasked");
+  const ask = $("[data-ui~='ui.confirm-overlay']");
+  if (!ask || !/Is it 23h long/.test(ask.textContent)) throw new Error("it does not ask");
+  click([...ask.querySelectorAll("button")].find(b => /Save it/.test(b.textContent))); await tick(40);
+  window.__kosAutoConfirm = true;
+  const ev = KOS.store.state.calendar.events[0];
+  if (!ev || ev.time !== "09:00" || ev.endTime !== "08:00") throw new Error("a yes saves it as typed");
+  closeModals();
+});
+step("417: a start brings an hour's end, and moving the start keeps the length", async () => {
+  reset(); closeModals();
+  C().eventModal(null, T(), null, "14:00"); await tick(40);
+  const m = $("[data-ui~='cal.ev-modal']"), t = m.querySelectorAll('input[type="time"]');
+  if (t[0].value !== "14:00" || t[1].value !== "15:00") throw new Error("the slot fills both: " + t[0].value + "-" + t[1].value);
+  t[1].value = "15:30"; inputEv(t[1]);
+  t[0].value = "16:00"; inputEv(t[0]);
+  if (t[1].value !== "17:30") throw new Error("the end follows: " + t[1].value);
+  closeModals();
+  C().eventModal(null, T(), null); await tick(40);
+  const u = $("[data-ui~='cal.ev-modal']").querySelectorAll('input[type="time"]');
+  u[0].value = "10:00"; inputEv(u[0]);
+  if (u[1].value !== "11:00") throw new Error("an empty end gets an hour: " + u[1].value);
+  u[1].value = ""; inputEv(u[1]);
+  u[0].value = "12:00"; inputEv(u[0]);
+  if (u[1].value) throw new Error("an end cleared by hand stays clear");
+  closeModals();
+});
+step("425, 426: Today lists the derived rows, and each kind keeps its own colour", async () => {
+  reset(); closeModals();
+  KOS.assignments.add({ title: "Hand in", due: T(), subject: "maths" });
+  KOS.reminders.add({ title: "Bring calculator", due: T() });
+  const real = KOS.calendar._k.listedDerived;
+  if (KOS.exams) KOS.store.state.exams.assessments = [];
+  const ex = KOS.exams.add({ title: "Unit test", kind: "test", subject: "maths", date: KOS.srs.addDays(T(), 2) });
+  const items = C().dayItems(T()), start = real(items).filter(d => d.kind === "startby");
+  C().daySheet(T(), null); await tick(40);
+  const types = $$("[data-ui~='cal.day-row']").map(r => r.getAttribute("data-type"));
+  if (types.indexOf("assignment") < 0 || types.indexOf("reminder") < 0) throw new Error("day sheet hues: " + types);
+  if (types.indexOf("personal") >= 0) throw new Error("something fell back to Personal's hue: " + types);
+  closeModals();
+  const card = KOS.calendar._k.todayCard(() => {});
+  if (!start.length) throw new Error("the fixture has no start-by today");
+  if (card.textContent.indexOf(start[0].title) < 0) throw new Error("Today leaves out what the day sheet lists: " + card.textContent);
+  if (!card.querySelector("[data-type='derived']")) throw new Error("a derived row has its own hue");
+  if (real(items).some(d => d.kind === "routine" || d.kind === "review")) throw new Error("routines and reviews stay on the hours");
+  KOS.exams.remove && KOS.exams.remove(ex.id);
+});
+
 /* ============ runner ============ */
 (async () => {
   for (const [name, fn] of steps) {

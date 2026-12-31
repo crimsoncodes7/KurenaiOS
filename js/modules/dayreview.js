@@ -165,7 +165,7 @@
   function strip(st) {
     var list = el("div", { class: "k-dr-strip", role: "tablist", "aria-label": "Steps", "data-ui": "review.steps" });
     st.steps.forEach(function (s, i) {
-      var state = st.skipped[i] ? "skip" : i < st.cur ? "done" : i === st.cur ? "now" : s.folded ? "fold" : "next";
+      var state = threeUnset(s) ? (i < st.cur || (st.skipped[i] && i !== st.cur) ? "skip" : i === st.cur ? "now" : s.folded ? "fold" : "next") : s.id !== "three" && st.skipped[i] ? "skip" : i < st.cur ? "done" : i === st.cur ? "now" : s.folded ? "fold" : "next";
       var b = el("button", { type: "button", class: "k-dr-step", role: "tab", "aria-selected": String(i === st.cur), "data-state": state, "data-ui": "review.step-tab",
         onclick: function () { go(i); } }, [
         el("span", { class: "k-dr-dot", "aria-hidden": "true", text: state === "done" ? "✓" : state === "skip" ? "–" : String(i + 1) }),
@@ -181,6 +181,10 @@
     });
     return list;
   }
+  /* Three with nothing picked is never ticked: its suggestions are only
+     offered, so leaving it leaves it skipped (382) */
+  function pickedThree() { return (V().day(R().routineDay()).morning || {}).three || []; }
+  function threeUnset(s) { return s.id === "three" && !pickedThree().length; }
   function go(i) {
     var st = open;
     if (!st) return;
@@ -198,7 +202,16 @@
     /* on a phone, Skip review sits here, in the thumb zone (the header keeps Later and ✕) */
     if (!st.again) f.appendChild(el("button", { type: "button", class: "k-btn k-btn--quiet k-dr-skipfoot", "data-ui": "review.skip-foot", text: "Skip review", onclick: function () { finish("skipped"); KOS.ui.toast(V().LABEL[st.slot] + " skipped"); } }));
     f.appendChild(el("span", { class: "k-dr-note", text: st.cur === 0 ? "Esc closes · Later keeps your place" : last ? "This is the last step." : "" }));
-    if (!last) {
+    if (!last && threeUnset(s) && s.suggestions.length) {
+      /* one primary: it saves the three on show and moves on */
+      var offered = s.suggestions.slice(0, 3);
+      f.appendChild(el("button", { type: "button", class: "k-btn k-btn--quiet", "data-ui": "review.skip-step", text: "Skip this step", onclick: function () { st.skipped[st.cur] = true; go(st.cur + 1); } }));
+      f.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.three-use review.next", text: offered.length === 3 ? "Use these three" : "Use these", onclick: function () {
+        V().setThree(offered.map(function (x) { return x.ref; }));
+        KOS.a11y && KOS.a11y.announce("Today's three set.");
+        go(st.cur + 1);
+      } }));
+    } else if (!last) {
       f.appendChild(el("button", { type: "button", class: "k-btn k-btn--quiet", "data-ui": "review.skip-step", text: "Skip this step", onclick: function () { st.skipped[st.cur] = true; go(st.cur + 1); } }));
       f.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.next", text: next.id === "next" ? "Next" : "Next: " + stepName(next), onclick: function () { go(st.cur + 1); } }));
     } else if (s.id === "winddown") {
@@ -242,6 +255,11 @@
     ], "k-dr-card--first");
   }
 
+  /* the chosen task's own facts, never the recommendation's reason (380) */
+  function firstWhy(f) {
+    return [f.ref && f.ref.kind === "space" ? "daily" : null, f.due ? "due " + U().dayLabel(f.due, { weekday: "short", day: "numeric", month: "short" }) : null].filter(Boolean).join(" · ");
+  }
+
   var STEPS = {
     /* ---- the morning ---- */
     lastNight: function (st, s, body) {
@@ -271,7 +289,7 @@
       body.appendChild(cols(tl, dueCard(s.due, s.warnings, s.goals, s.retrieval)));
     },
     three: function (st, s, body) {
-      var picked = (V().day(R().routineDay()).morning || {}).three || [];
+      var picked = pickedThree();
       var list = el("div", { class: "k-dr-three", "data-ui": "review.three" });
       var resolved = picked.map(function (r) { var x = V().resolve(r); return x ? Object.assign({ ref: r }, x) : null; }).filter(Boolean);
       resolved.forEach(function (p, i) {
@@ -288,7 +306,7 @@
       offer.forEach(function (x, i) {
         list.appendChild(el("div", { class: "k-dr-three-row k-dr-three-row--offer", "data-ui": "review.three-offer" }, [
           el("span", { class: "k-dr-num k-mono", text: String(i + 1) }), U().bar(hue(x.subject)),
-          el("div", { class: "k-rt-grow" }, [el("div", { class: "k-dr-row-t k-ellipsis", text: x.title }), muted("suggested · " + x.why)])
+          el("div", { class: "k-rt-grow" }, [el("div", { class: "k-dr-row-t k-ellipsis", text: x.title }), muted(["suggested", x.why].filter(Boolean).join(" · "))])
         ]));
       });
       for (var k = Math.max(resolved.length, offer.length); k < 3; k++) list.appendChild(el("div", { class: "k-dr-three-empty", text: (k + 1) + " · optional" }));
@@ -308,10 +326,7 @@
       body.appendChild(cols(el("div", { class: "k-dr-stack" }, [
         el("div", { class: "k-rt-hd" }, [el("h3", { class: "k-rt-hd-t", text: s.folded ? "Pick up to three for the rest of today" : "Today's three" }), muted("up to three · fewer is fine · drag to reorder")]),
         list,
-        offer.length ? el("div", { class: "k-cluster" }, [
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.three-use", text: offer.length === 3 ? "Use these three" : "Use these", onclick: function () { setThree(offer.map(function (x) { return x.ref; })); KOS.a11y && KOS.a11y.announce("Today's three set."); } }),
-          muted("or pick your own from the suggestions")
-        ]) : null,
+        offer.length ? el("p", { class: "k-dr-soft", text: "These are suggestions. " + (offer.length === 3 ? "Use these three" : "Use these") + " saves them" + (s.suggestions.length > offer.length ? ", or pick your own." : ".") }) : null,
         el("p", { class: "k-dr-soft", text: "Home shows these all day. Skipping this step leaves Home's own next step in charge." })
       ]), s.suggestions.length > offer.length ? sugg : null));
     },
@@ -321,7 +336,7 @@
       body.appendChild(el("div", { class: "k-dr-start" }, [
         el("span", { class: "k-kicker", text: f ? "Your first task" : "A good first task" }),
         el("div", { class: "k-dr-start-t", text: title || "Nothing pressing" }),
-        f && f.action ? el("div", { class: "k-dr-action" }, [el("span", { class: "k-kicker", text: "First concrete action" }), el("div", { text: f.action })]) : n && n.why ? muted(n.kicker + (n.why ? " · " + n.why : "")) : null,
+        f && f.action ? el("div", { class: "k-dr-action" }, [el("span", { class: "k-kicker", text: "First concrete action" }), el("div", { text: f.action })]) : f ? (firstWhy(f) ? muted(firstWhy(f)) : null) : n && n.why ? muted(n.kicker + " · " + n.why) : null,
         el("div", { class: "k-cluster k-dr-start-go" }, [
           title ? el("button", { type: "button", class: "k-btn k-btn--primary k-dr-big k-fit-btn", "data-ui": "review.start", title: "Start: " + title, onclick: function () {
             finish("done");
@@ -664,6 +679,7 @@
     } else if (n) {
       ctx.title = n.title; ctx.subject = n.subject; ctx.refs = n.refs; ctx.assignmentId = n.assignmentId;
     }
+    ctx.ask = true;
     if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus");
   }
 

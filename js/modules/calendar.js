@@ -101,10 +101,8 @@
     var v = ev && ev.examLevel;
     return EXAM_LEVELS.filter(function (l) { return l.v === v; })[0] || EXAM_LEVELS[0];
   }
-  /* the lead time a NEWLY created exam or deadline gets when the caller does
-     not say otherwise — the same three days the retired global threshold
-     defaulted to. It is applied at creation only: clearing every alert in
-     the editor has to stick, so normalise() must never re-seed one. */
+  /* a new exam or deadline's default lead time, applied at creation only:
+     clearing every alert has to stick (invariant 42) */
   var DEFAULT_LEAD = 4320;
 
   var DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -470,9 +468,8 @@
   }
 
   /* ---------------- deadlines + the unified countdown ----------------
-     deadlines() stays what it has always been: upcoming exam/deadline
-     EVENTS. Assignments are NOT folded in here — they are canonical records
-     of their own, and countdowns() is where the two meet. */
+     deadlines() is upcoming exam/deadline EVENTS only; countdowns() is where
+     they meet the assignments. */
   function deadlines(limit) {
     var t = today();
     var out = liveEvents()
@@ -700,12 +697,8 @@
   }
 
   /* ---------------- in-app alerts ----------------
-     Per-record, per-occurrence, once a day. A lead time of a day or more is
-     day-grained (a "3 days before" alert on a two-day-out exam still fires,
-     because you are inside the window you asked to be warned in); a shorter
-     lead time is minute-grained against the event's actual moment. Nothing
-     is scheduled and nothing is pushed — this fires when the app is open,
-     which is the honest limit of a local-first app.                        */
+     Per record, per occurrence, once a day. A lead of a day or more is
+     day-grained; a shorter one is minute-grained. Fires while the app is open. */
   function occurrenceMoment(ev, dateISO) {
     var p = dateISO.split("-");
     var t = ev.time || "09:00";
@@ -838,15 +831,18 @@
     assignmentCard(a);
   }
 
-  /* ================================================================
-     the event chip — Graphite (frame 10e): a dot and a title on a wash
-     of the event's hue. Every hue flows through --ev-hue (invariant 46):
-     the chip carries its type and, when chosen, its colour, and the
-     stylesheet turns those into the hue.
-     ================================================================ */
+  /* the event chip (frame 10e): every hue flows through --ev-hue (invariant 46) */
+  var ROW_HUES = { assignment: 1, reminder: 1, derived: 1 };
+  /* derived rows, as the month grid, the day sheet and Today all list them
+     (425): routine windows and review marks belong to the week's hours */
+  function derivedFrom(d) {
+    return d.kind === "routine" || d.kind === "review" ? "From Routines" : d.kind === "startby" ? "From Exams" : d.kind === "money" ? "From Money" : d.kind === "google" ? "From Google Calendar" : "From Goals";
+  }
+  function listedDerived(items) { return items.derived.filter(function (d) { return d.kind !== "routine" && d.kind !== "review"; }); }
   function hueAttrs(node, ev) {
-    /* a type or colour the gate does not know draws as Personal's, never as no hue (productivity#6) */
-    node.setAttribute("data-type", TYPE_LABEL[ev.type] ? ev.type : "personal");
+    /* an unknown type draws as Personal's, never as no hue (productivity#6);
+       ROW_HUES are rows that aren't events but have hues of their own (426) */
+    node.setAttribute("data-type", TYPE_LABEL[ev.type] || ROW_HUES[ev.type] ? ev.type : "personal");
     if (ev.colour && COLOURS.some(function (x) { return x.v === ev.colour; })) node.setAttribute("data-colour", ev.colour);
     return node;
   }
@@ -946,10 +942,7 @@
   }
   var daySheet = lazyCall("daySheet"), eventDetail = lazyCall("eventDetail"), assignmentCard = lazyCall("assignmentCard"), eventModal = lazyCall("eventModal");
 
-  /* ================================================================
-     the countdown widget — Graphite (frame 10e): a mono day count
-     beside the title and its date, the nearest first
-     ================================================================ */
+  /* the countdown widget (frame 10e), the nearest first */
   /* what pressing a countdown row does, wherever the row is drawn: an
      assignment opens its dialog, a plan milestone its week, an event its
      detail — the one routing for the widget, Home and the subject desk */
@@ -1014,7 +1007,11 @@
       var ln = KOS.reminders.listName && r.listId != null ? KOS.reminders.listName(r.listId) : "";
       card.appendChild(row({ type: "reminder" }, r.title, [r.dueTime || "Any time", ln].filter(Boolean).join(" · "), function () { KOS.show("reminders"); }));
     });
-    if (!items.events.length && !items.assignments.length && !items.reminders.length) {
+    var more = listedDerived(items);
+    more.forEach(function (d) {
+      card.appendChild(row({ type: "derived" }, d.title, [d.time || "All day", derivedFrom(d)].join(" · "), function () { openDerived(d); }));
+    });
+    if (!items.events.length && !items.assignments.length && !items.reminders.length && !more.length) {
       card.appendChild(el("p", { class: "k-muted k-cal-cd-empty", text: "Nothing scheduled today." }));
     }
     return card;
@@ -1053,6 +1050,6 @@
     EXAM_LEVELS: EXAM_LEVELS, examLevel: examLevel
   };
   /* what calpage.js reads, and where it puts what it defines */
-  KOS.calendar._k = { TYPES: TYPES, TYPE_LABEL: TYPE_LABEL, COLOURS: COLOURS, RECUR: RECUR, ALERTS: ALERTS, PRIORITIES: PRIORITIES, statuses: statuses, statusLabel: statusLabel, COUNTDOWN_TYPES: COUNTDOWN_TYPES, EXAM_LEVELS: EXAM_LEVELS, examLevel: examLevel, DOW: DOW, DOW_LONG: DOW_LONG, MONTHS: MONTHS, MONTH_CHIPS: MONTH_CHIPS, iso: iso, isoOf: isoOf, parseISO: parseISO, isDate: isDate, mins: mins, hm: hm, today: today, nowMinutes: nowMinutes, daysInMonth: daysInMonth, cal: cal, refsOf: refsOf, normalise: normalise, addEvent: addEvent, updateEvent: updateEvent, deleteEvent: deleteEvent, getEvent: getEvent, occursOn: occursOn, nextOccurrence: nextOccurrence, describeRecur: describeRecur, deadlines: deadlines, countdowns: countdowns, dayItems: dayItems, openDerived: openDerived, derivedChip: derivedChip, derivedToggles: derivedToggles, prettyDate: prettyDate, timeRange: timeRange, focusArg: focusArg, durationLabel: durationLabel, topicLabel: topicLabel, subjectName: subjectName, shortSubj: shortSubj, alertLabel: alertLabel, openAssignment: openAssignment, hueAttrs: hueAttrs, eventChip: eventChip, assignmentChip: assignmentChip, reminderChip: reminderChip, dialog: dialog, foot: foot, countdownWidget: countdownWidget, todayCard: todayCard };
+  KOS.calendar._k = { TYPES: TYPES, TYPE_LABEL: TYPE_LABEL, COLOURS: COLOURS, RECUR: RECUR, ALERTS: ALERTS, PRIORITIES: PRIORITIES, statuses: statuses, statusLabel: statusLabel, COUNTDOWN_TYPES: COUNTDOWN_TYPES, EXAM_LEVELS: EXAM_LEVELS, examLevel: examLevel, DOW: DOW, DOW_LONG: DOW_LONG, MONTHS: MONTHS, MONTH_CHIPS: MONTH_CHIPS, iso: iso, isoOf: isoOf, parseISO: parseISO, isDate: isDate, mins: mins, hm: hm, today: today, nowMinutes: nowMinutes, daysInMonth: daysInMonth, cal: cal, refsOf: refsOf, normalise: normalise, addEvent: addEvent, updateEvent: updateEvent, deleteEvent: deleteEvent, getEvent: getEvent, occursOn: occursOn, nextOccurrence: nextOccurrence, describeRecur: describeRecur, deadlines: deadlines, countdowns: countdowns, dayItems: dayItems, openDerived: openDerived, derivedChip: derivedChip, derivedToggles: derivedToggles, prettyDate: prettyDate, timeRange: timeRange, focusArg: focusArg, durationLabel: durationLabel, topicLabel: topicLabel, subjectName: subjectName, shortSubj: shortSubj, alertLabel: alertLabel, openAssignment: openAssignment, hueAttrs: hueAttrs, listedDerived: listedDerived, derivedFrom: derivedFrom, eventChip: eventChip, assignmentChip: assignmentChip, reminderChip: reminderChip, dialog: dialog, foot: foot, countdownWidget: countdownWidget, todayCard: todayCard };
   KOS.calendar._later = later;
 })();

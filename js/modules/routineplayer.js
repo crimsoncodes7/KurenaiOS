@@ -251,7 +251,8 @@
      0 minutes, a session of one second). Its task is the page's link; "General
      study — no link" stays unlinked unless Change picks one.
      ctx: {subject, refs, assignmentId, objective, cfg, onStart}. Called
-     from anywhere else (no `onStart`), it opens the Focus page filled in. */
+     from anywhere else (no `onStart`), it opens the Focus page filled in —
+     and, with `ask` (the Daily Review's Start), the page opens it at once. */
   function preflight(ctx) {
     ctx = ctx || {};
     if (KOS.focus && KOS.focus.state && KOS.focus.state() !== "idle") { KOS.show("focus"); return; }
@@ -274,13 +275,15 @@
     var mats = el("div", { class: "k-cluster" });
     function paintMaterials() {
       mats.innerHTML = "";
-      materials(task).forEach(function (m) { mats.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: "↗ " + m.label, onclick: function () { overlay.remove(); m.go(); } })); });
+      materials(task).forEach(function (m) { mats.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: "↗ " + m.label, onclick: function () { go(false, true); m.go(); } })); });
       if (!mats.children.length) mats.appendChild(el("span", { class: "k-muted k-rt-small", text: "Nothing linked to open." }));
     }
     paintTask(); paintMaterials();
     var clearBtn = U().check(false, "Clear distractions", function () { clear.on = !clear.on; clearBtn.setAttribute("aria-checked", String(clear.on)); clearBtn.textContent = clear.on ? "✓" : ""; });
     var dontAsk = el("input", { type: "checkbox", role: "switch", class: "k-switch", "aria-label": "Don't ask before Focus", "data-ui": "preflight.dont-ask" });
-    function go(skip) {
+    /* `behind`: the session starts on the mini-player, so what it is for can
+       be read while the clock runs (Open materials) */
+    function go(skip, behind) {
       if (dontAsk.checked) { store.state.ui.focusPreflight = false; store.save(); }
       overlay.remove();
       /* the About to Study routine day, when it exists and every step was met */
@@ -290,21 +293,22 @@
       }
       /* the page's set-up, untouched; the task only when Change picked one */
       var link = !skip && picked ? { subject: task.subject || null, refs: task.refs || [], assignmentId: task.assignmentId != null ? task.assignmentId : null } : {};
-      startFocus(Object.assign({}, ctx, link, { relink: !!link.subject || link.assignmentId != null }), skip ? (ctx.objective || "") : action.value || "");
+      /* a task named with no first action is still the objective */
+      startFocus(Object.assign({}, ctx, link, { relink: !!link.subject || link.assignmentId != null, behind: !!behind }),
+        (skip ? ctx.objective : action.value) || (picked ? "" : ctx.title) || "");
     }
     var box = el("div", { class: "k-dialog k-rpl-pre", "data-ui": "preflight.sheet" }, [
       el("div", { class: "k-dialog-head" }, [el("span", { class: "k-dialog-mark", lang: "ja", "aria-hidden": "true", text: "始" }), el("div", {}, [title, el("span", { class: "k-muted k-rt-small", text: "three quick things before the clock starts" })])]),
       el("div", { class: "k-dialog-body k-rpl-pre-b" }, [
         taskBox,
         el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "First concrete action · two minutes" }), action, el("span", { class: "k-field-hint", text: "becomes the session's objective" })]),
-        el("div", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Open materials" }), mats]),
+        el("div", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Open materials · starts the clock" }), mats]),
         el("div", { class: "k-rt-set" }, [clearBtn, el("div", { class: "k-rt-grow" }, [el("div", { text: "Clear distractions" }), el("span", { class: "k-muted k-rt-small", text: "phone face down, tabs closed, Opal on" })])]),
-        el("p", { class: "k-muted k-rt-small", "data-ui": "preflight.timer", text: "Timer: " + timerText(ctx.cfg) + " · set on the Focus page" })
+        el("p", { class: "k-muted k-rt-small", "data-ui": "preflight.timer", text: "Timer: " + timerText(ctx.cfg) + " · set on the Focus page" }),
+        el("label", { class: "k-rt-set" }, [el("div", { class: "k-rt-grow" }, [el("div", { text: "Don't ask before Focus" }), el("span", { class: "k-muted k-rt-small", text: "on this device · turn it back on in Routines › Settings" })]), dontAsk])
       ]),
       el("div", { class: "k-dialog-foot" }, [
         el("button", { type: "button", class: "k-btn k-btn--quiet", "data-ui": "preflight.just-start", text: "Just start", onclick: function () { go(true); } }),
-        el("span", { class: "k-rt-fill" }),
-        el("label", { class: "k-cluster k-rt-small k-muted" }, ["Don't ask before Focus", dontAsk]),
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "preflight.start", text: "▶ Start Focus", onclick: function () { go(false); } })
       ])
     ]);
@@ -331,6 +335,8 @@
     }
     if (ctx.objective) arg.objective = ctx.objective;
     if (ctx.mins > 0) arg.mins = ctx.mins;
+    /* the Daily Review's Start: the page opens About to Study itself, once */
+    if (ctx.ask) { arg.ask = true; if (ctx.title) { arg.title = ctx.title; if (!arg.objective && (store.state.ui || {}).focusPreflight === false) arg.objective = ctx.title; } }
     KOS.show("focus", Object.keys(arg).length ? arg : undefined);
   }
   function taskOf(ctx) {
@@ -394,9 +400,69 @@
       cfg.assignmentId = ctx.assignmentId != null ? ctx.assignmentId : null;
     }
     cfg.objective = objective || cfg.objective || "";
+    if (ctx.behind) cfg.minimised = true;
     if (ctx.onStart) { ctx.onStart(cfg); return; }
     openFocus(ctx);
   }
 
-  KOS.routinePlayer = { open: open, preflight: preflight, daySheet: daySheet, taskChoices: taskChoices };
+  /* switching what the session is for, without stopping it: the start
+     form's own three links (subject, the shared topic picker, an open
+     assignment). The new stretch starts at the focus second of Switch. */
+  function switchFocus(dialogShell, assignmentTopics, repaint) {
+    var S = KOS.focus.session(), name = KOS.subjects.name;
+    if (!S || S.kind === "reading") return;
+    var subjSel = el("select", { class: "k-input", "aria-label": "Subject", onchange: function () { topicPick.refresh(); fillAsg(); } },
+      [el("option", { value: "", text: "General study — no link" })]
+        .concat(KOS.subjects.ids().map(function (sid) { return el("option", { value: sid, text: name(sid) }); })));
+    subjSel.value = S.subject || "";
+    var pickOpts = { label: "Topic (optional)", multi: false, placeholder: "Whole subject",
+      subject: function () { return subjSel.value || null; },
+      value: (S.refs || []).slice(),
+      onChange: function (refs) {
+        var s0 = refs.length ? KOS.spec.subjectsOf(refs)[0] : null;
+        if (s0 && subjSel.value !== s0) { subjSel.value = s0; fillAsg(); }
+      } };
+    var topicPick = KOS.topicPicker(pickOpts);
+    var asgSel = el("select", { class: "k-input", "aria-label": "Assignment" });
+    function fillAsg() {
+      var keep = asgSel.value || (S.assignmentId != null ? String(S.assignmentId) : "");
+      asgSel.innerHTML = "";
+      asgSel.appendChild(el("option", { value: "", text: "No assignment" }));
+      var rows = KOS.assignments ? KOS.assignments.linkable(subjSel.value || null) : [];
+      rows.forEach(function (a) { asgSel.appendChild(el("option", { value: String(a.id), text: a.title + (a.due ? " · due " + a.due : "") })); });
+      asgSel.disabled = !rows.length;
+      asgSel.value = rows.some(function (a) { return String(a.id) === keep; }) ? keep : "";
+      links.hint();
+    }
+    var links = assignmentTopics(pickOpts, topicPick, asgSel, subjSel);
+    topicPick.refresh();
+    fillAsg();
+    asgSel.addEventListener("change", links.fill);
+    var overlay = dialogShell("Switch what you are studying", [el("div", { class: "k-stack" }, [
+      el("p", { class: "k-muted", text: "The clock keeps running. The time so far stays with " +
+        (S.subject ? KOS.subjects.short(S.subject) + (S.ref ? " " + S.ref : "") : "General study") + "." }),
+      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Subject" }), subjSel]),
+      topicPick.el,
+      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Assignment (optional)" }), asgSel])
+    ])], [
+      el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { overlay.close(); } }),
+      el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "focus.switch-save", text: "Switch", onclick: save })
+    ]);
+    function save() {
+      if (KOS.focus.session() !== S) { overlay.close(); return; }
+      var refs = links.refs();
+      /* a pick left alone keeps every topic the stretch already had */
+      if (S.refs && S.refs.length > 1 && refs.length === 1 && refs[0] === S.refs[0]) refs = S.refs.slice();
+      var moved = KOS.focus.switchTo({ subject: subjSel.value || null, refs: refs, assignmentId: store.idOf(asgSel.value) });
+      overlay.close();
+      if (moved) {
+        KOS.a11y.announce("Now studying " + (S.subject ? name(S.subject) + (S.ref ? " " + S.ref : "") : "General study") + ". The clock kept running.");
+        repaint();
+      }
+    }
+    KOS.ui.openDialog(overlay);
+    subjSel.focus();
+  }
+
+  KOS.routinePlayer = { open: open, preflight: preflight, daySheet: daySheet, taskChoices: taskChoices, switchFocus: switchFocus };
 })();

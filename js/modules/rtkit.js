@@ -147,7 +147,8 @@
       opts.head === false ? null : el("div", { class: "k-rt-list-h" }, [
         tile(markOf(r), toneOf(r)),
         el("div", { class: "k-rt-list-ht" }, [el("b", { text: r.name }), muted([schedText(r, day), total ? "about " + total + " min" : null].filter(Boolean).join(" · "))]),
-        w && opts.leave !== false && r.anchor === "review:morning" ? el("div", { class: "k-rt-leave" }, [el("b", { class: "k-mono", text: "Leave by " + w.to }), muted(leaveText(w.to))]) : null,
+        w && opts.leave !== false && r.anchor === "review:morning" ? el("div", { class: "k-rt-leave" }, R().pastWindow(r, day, Date.now()) ? [el("b", { text: "Late · still counts" }), muted("its time was until " + w.to)]
+          : [el("b", { class: "k-mono", text: "Leave by " + w.to }), muted(leaveText(w.to))]) : null,
         opts.start === false ? null : el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm", "data-ui": "routine.start", text: "▶ Start", onclick: function () { if (KOS.routinePlayer) KOS.routinePlayer.open(r.id, { day: day }); } })
       ]),
       el("div", { class: "k-rt-progress", role: "img", "aria-label": n + " of " + req.length + " required steps" },
