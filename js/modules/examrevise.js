@@ -35,6 +35,14 @@
   function html(tag, cls, str, extra) { var n = el(tag, Object.assign({ class: cls }, extra || {})); n.innerHTML = str; return n; }
   function blocks(list) { return KOS.content && KOS.content.renderBlocks ? KOS.content.renderBlocks(list || []) : ""; }
   function typeset(node) { if (KOS.content && KOS.content.typeset) { try { KOS.content.typeset(node); } catch (e) { /* KaTeX not loaded */ } } return node; }
+  /* a formula that cannot be broken and still runs on says so (data-more fades
+     its edge) until it is scrolled to its end (#658) */
+  function markWide(art) {
+    if (!window.ResizeObserver) return;
+    function mark(n) { n.toggleAttribute("data-more", n.scrollWidth - n.clientWidth - n.scrollLeft > 2); }
+    new ResizeObserver(function () { art.querySelectorAll(".katex-display").forEach(mark); }).observe(art);
+    art.addEventListener("scroll", function (e) { if (e.target.classList && e.target.classList.contains("katex-display")) mark(e.target); }, true);
+  }
   function announce(t) { U().announce(t); }
   function btn(t, k, f, x) { return U().btn(t, k, f, x); }
   var RAG = { r: ["▲", "Red", "danger"], a: ["◐", "Amber", "amber"], g: ["●", "Green", "green"] };
@@ -106,6 +114,7 @@
     }
     if (!cur.noRead && !cur.read) watchEnd(a, cur, end, chs);
     typeset(art);
+    markWide(art);
   }
   function chName(c) { return c.kind === "topic" ? (c.topic.short || c.ref) + " " + c.title : c.title; }
   /* a chapter's foot on screen for three seconds marks it read — the

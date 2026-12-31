@@ -290,6 +290,9 @@ step("P1 · #657, #658: formulas are cut only between whole ones", async () => {
   const R = K.examRevise;
   eq(R.formulas("a = b \\qquad \\text{if } c \\qquad d"), ["a = b", "\\text{if } c", "d"], "one formula a line");
   eq(R.formulas("\\begin{cases} a \\qquad b \\end{cases}"), ["\\begin{cases} a \\qquad b \\end{cases}"], "never inside an environment");
+  const css = require("fs").readFileSync(require("path").join(__dirname, "../css/views/exams.css"), "utf8");
+  assert(/\.k-xr-chapter \.katex-display \.katex > \[aria-hidden\] \{ white-space: normal/.test(css), "a long formula goes on to a second line in a chapter");
+  assert(/\.k-xr-chapter \.katex-display\[data-more\] \{ mask-image/.test(css), "one that cannot be broken shows there is more");
   const l = R.cheatLine({ h: "**Laws**", body: ["$$a^m \\times a^n = a^{m+n} \\qquad (a^m)^n = a^{mn}$$", "Learn **both ways**. " + "A long sentence that will not fit on the line at all. ".repeat(6)] }, 80);
   assert(l.h === "Laws" && l.text.indexOf("$a^m \\times a^n = a^{m+n}$ · $(a^m)^n = a^{mn}$") === 0, "whole formulas: " + l.text);
   eq((l.text.match(/\$/g) || []).length % 2, 0, "no formula is cut");

@@ -1433,11 +1433,13 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xr-h4 { margin: var(--sp-8) 0 0; font-size: var(--fs-14); color: var(--text-2); }
 .k-xr-p { margin: 0; color: var(--text-2); }
 .k-xr-notes { min-inline-size: 0; }
+.k-xr-notes > * + * { margin-block-start: var(--sp-12); }
+.k-xr-notes > * + :is(h2, h3, h4, h5) { margin-block-start: var(--sp-28); }
 /* a long formula goes on to a second line at an = or a +, as in a book; one
-   that cannot be broken scrolls, with a shadow on the side that has more */
+   that cannot be broken scrolls, fading on the side that has more */
 .k-xr-chapter .katex-display .katex > [aria-hidden] { white-space: normal; }
 .k-xr-chapter .katex-display .katex > [aria-hidden] > span { margin-block: var(--sp-2); }
-.k-xr-chapter .katex-display { background: linear-gradient(to right, var(--s1) 40%, transparent) 0 0 / var(--sp-40) 100% no-repeat local, linear-gradient(to left, var(--s1) 40%, transparent) 100% 0 / var(--sp-40) 100% no-repeat local, linear-gradient(to right, color-mix(in oklch, var(--text) 30%, transparent), transparent) 0 0 / var(--sp-14) 100% no-repeat scroll, linear-gradient(to left, color-mix(in oklch, var(--text) 30%, transparent), transparent) 100% 0 / var(--sp-14) 100% no-repeat scroll; }
+.k-xr-chapter .katex-display[data-more] { mask-image: linear-gradient(to left, transparent, var(--text) calc(1.5 * var(--sp-40))); }
 .k-xr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ex-q-topic), 1fr)); gap: var(--sp-12); }
 .k-xr-tile { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-14) var(--sp-16); border-radius: var(--r-16); background: var(--s2); }
 .k-xr-tile b { font-size: var(--fs-26); font-weight: var(--weight-semibold); }
