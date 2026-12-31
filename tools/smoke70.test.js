@@ -361,6 +361,122 @@ step("Code: a week's proofs from the ledger, a card and a tile; none without cod
   assert([...main(app).querySelectorAll("[data-ui~='ui.stat']")].some(t => /Code/.test(t.textContent)), "…and a Code tile");
 });
 
+/* ============ K · Batch 5 regressions (#523, #524, #522, #527, #528, #530, #765) ============ */
+step("K · regressions: grammar (#523), genre bars (#524), rebuilt note (#522), overviews (#527), topic cols (#528), story (#530), Monday empty (#765)", async (app) => {
+  const fs = require("fs"), path = require("path");
+  const KOS = app.KOS, doc = app.document, Wd = KOS.reportWords;
+
+  /* #523: grammatical whole sentences, singular/plural, month 'continues' */
+  const moH = Wd.template({ period: "month", start: "2026-11-01", end: "2026-11-30",
+    study: { mins: 295, days: 10, of: 30, sessions: 7, reviews: 100, recall: 88, bySubject: { compsci: 295 }, topics: [] },
+    focus: { blocks: 7 }, gov: { streak: 1 }, prev: { mins: 345, recall: 85 } }).headline;
+  assert(moH === "You studied for 4h 55m and recall rose 3 points.", "#523 month headline: " + moH);
+  const moH1 = Wd.template({ period: "month", start: "2026-11-01", end: "2026-11-30",
+    study: { mins: 60, days: 2, of: 30, sessions: 1, reviews: 60, recall: 86, bySubject: { compsci: 60 }, topics: [] },
+    focus: { blocks: 1 }, gov: { streak: 1 }, prev: { mins: 60, recall: 85 } }).headline;
+  assert(moH1 === "You studied for 1h and recall rose 1 point.", "#523 singular point: " + moH1);
+  const wkH = Wd.template({ period: "week", start: "2026-12-07", end: "2026-12-13",
+    study: { mins: 100, days: 5, of: 7, sessions: 3, bySubject: { compsci: 100 }, topics: [] },
+    focus: { blocks: 3 }, gov: { streak: 2 } }).headline;
+  assert(wkH === "You studied for 1h 40m and kept a 2-day streak.", "#523 week headline: " + wkH);
+
+  /* #522 + #523 + #524: rebuilt month with 1-day streak & genre bars */
+  const MO = { period: "month", id: "month:2026-11", start: "2026-11-01", end: "2026-11-30" };
+  const moRep = {
+    id: MO.id, period: "month", start: MO.start, end: MO.end, savedAt: at("2026-12-01", 7), rebuilt: true,
+    facts: {
+      period: "month", start: MO.start, end: MO.end, rebuilt: true, stories: ["intro", "study", "recap"],
+      study: { mins: 295, sessions: 7, days: 10, of: 30, reviews: 113, recall: 88, chartDays: true,
+        dayMins: Array(30).fill(0).map((_, i) => i < 10 ? 30 : 0), daySubj: Array(30).fill({}),
+        bySubject: { compsci: 295 }, topics: [
+          { key: "compsci:4.1.1.1", sid: "compsci", ref: "4.1.1.1", title: "Kinds of abstraction", mins: 50, reviews: 0 },
+          { key: "compsci:4.1.1.2", sid: "compsci", ref: "4.1.1.2", title: "Ternary operator", mins: 0, reviews: 27 }
+        ], touched: 2 },
+      focus: { blocks: 7, mins: 295, longest: 50, typical: 35, lengths: [30, 35, 50], byDay: Array(30).fill(10), heatFrom: 7, heat: Array.from({ length: 7 }, () => Array(17).fill(0)) },
+      gov: { streak: 1, rest: 1 },
+      prev: { mins: 345, recall: 85 },
+      collection: {
+        count: 25, byModule: { anime: 14, books: 11 }, units: { ep: 1 }, status: { started: 25 },
+        genres: [{ name: "Drama", n: 14, pct: 56 }, { name: "Fantasy", n: 9, pct: 36 }, { name: "Action", n: 5, pct: 20 }],
+        tags: [], countries: [{ name: "JP", n: 14 }], formats: [{ name: "TV", n: 14 }],
+        titles: [{ syncId: "t1", module: "anime", title: "Frieren", genres: ["Drama", "Fantasy"], score: 9, mins: 48 }],
+        scores: { n: 1, avg: 9, median: 9, range: 0, hist: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0] },
+        hi: { title: "Frieren", score: 9, module: "anime" }, lo: { title: "Frieren", score: 9, module: "anime" }
+      }
+    },
+    words: { mode: "template", headline: null, narrative: null, writtenAt: null, status: "idle" }
+  };
+  await p2(app, moRep);
+  await show(app, { period: "month" });
+  const mIdx = main(app);
+  assert(/Every section of the month continues in the full report/.test(mIdx.textContent), "#523 month continue -> continues");
+  assert(!/\b1\s*days\b/.test(mIdx.textContent), "#523 no '1 days' on Reports index: " + mIdx.textContent);
+  assert(!mIdx.querySelector(".k-rp-row-note") && !/\brebuilt\b/i.test(mIdx.querySelector("[data-ui~='reports.list']").textContent), "#522 no rebuilt chip on Earlier reports rows");
+  const reb = mIdx.querySelector("[data-ui~='reports.rebuilt']");
+  assert(reb && !reb.classList.contains("k-chip") && /Made later from your history, so some figures may be missing/.test(reb.textContent), "#522 one quiet explanatory note");
+
+  /* #524: true percentage widths in both genreBars() and Collection overview */
+  const WK_GEN = { period: "week", id: "week:2026-11-02", start: "2026-11-02", end: "2026-11-08" };
+  await p2(app, Object.assign({}, moRep, { id: WK_GEN.id, period: "week", start: WK_GEN.start, end: WK_GEN.end,
+    facts: Object.assign({}, moRep.facts, { period: "week", start: WK_GEN.start, end: WK_GEN.end,
+      plan: { planned: 2, ticked: 1, carried: 1, rows: [{ id: "p1", subject: "compsci", title: "Row 1", done: true }, { id: "p2", subject: "compsci", title: "Row 2", done: false, carriedTo: "2026-11-09" }] },
+      tasks: { reminders: 1, done: [{ title: "Revise", at: at("2026-11-04", 10) }], habits: [{ text: "Read", days: [true, false, true, false, false, false, false], kept: 2 }] },
+      focus: Object.assign({}, moRep.facts.focus, { list: [{ ts: at("2026-11-02", 18), end: at("2026-11-02", 19), mins: 60, sid: "compsci", mode: "pomodoro" }] }) }) }));
+  await show(app, { period: "week", start: WK_GEN.start });
+  const wkBarW = [...main(app).querySelectorAll(".k-rp-genres .k-rp-bar")].map(b => b.style.getPropertyValue("--w").trim());
+  assert(wkBarW.join(",") === "56%,36%,20%", "#524 week genre bars match percentages: " + wkBarW);
+  assert(!/\b1\s*days\b/.test(main(app).textContent), "#523 no '1 days' on week report");
+
+  /* #528: topic rows keep fixed number columns with placeholders and collapse unused status */
+  const topicList = main(app).querySelector(".k-rp-topics");
+  assert(topicList && topicList.classList.contains("k-rp-topics--nostat"), "#528 empty status column collapsed");
+  const mCells = [...topicList.querySelectorAll(".k-rp-topic-m")].map(x => x.textContent);
+  const rCells = [...topicList.querySelectorAll(".k-rp-topic-r")].map(x => x.textContent);
+  assert(mCells.join(",") === "50m,—" && rCells.join(",") === "—,27×", "#528 every row occupies fixed time and review columns: " + mCells + " / " + rCells);
+  const rpCss = fs.readFileSync(path.join(__dirname, "../css/views/reports.css"), "utf8");
+  const cq = (rpCss.match(/@container\s*\(max-width:\s*24rem\)\s*\{([\s\S]*?)\n\}/) || [])[1] || "";
+  assert(/var\(--rp-topic-time\)/.test(cq) && /var\(--rp-topic-rev\)/.test(cq) && !/\.k-rp-topic-m:empty/.test(cq), "#528 container query keeps fixed number columns beside title");
+
+  /* #524 + #527: overviews drop fixed empty side columns and match genre percentages */
+  await show(app, { period: "month", start: MO.start, section: "collection" });
+  const ovBarW = [...main(app).querySelectorAll(".k-rp-dna .k-rp-bar")].map(b => b.style.getPropertyValue("--w").trim());
+  assert(ovBarW.join(",") === "56%,36%,20%", "#524 Collection overview genre bars match percentages: " + ovBarW);
+  assert(!main(app).querySelector(".k-rp-two") && main(app).querySelector("[data-ui~='reports.grid']"), "#527 Collection overview uses full-width grid + balanced masonry, no empty side column");
+  await show(app, { period: "week", start: WK_GEN.start, section: "study" });
+  assert(!main(app).querySelector(".k-rp-two") && main(app).querySelector("[data-ui~='reports.grid']"), "#527 Study overview uses full-width table + balanced masonry");
+  await show(app, { period: "week", start: WK_GEN.start, section: "focus" });
+  assert(!main(app).querySelector(".k-rp-two") && main(app).querySelector("[data-ui~='reports.grid']"), "#527 Focus overview uses full-width timeline + balanced masonry");
+
+  /* #530: opaque story backdrop + last slide timer stopped */
+  assert(/\.k-dialog-overlay\.k-rp-st-overlay\s*\{\s*background:\s*var\(--rp-stage-bg\)/.test(rpCss), "#530 opaque story backdrop prevents bleed behind hint");
+  const stRep = await p(cb => KOS.reportStore.getReport(WK_GEN.id, cb));
+  const h = KOS.reportStory.open(stRep, 0);
+  const chips = doc.querySelectorAll("[data-ui~='reports.story-chip']");
+  chips[chips.length - 1].click();
+  const segVals = [...doc.querySelectorAll(".k-rp-st-segs i")].map(i => i.style.getPropertyValue("--p"));
+  assert(segVals.every(v => v === "1.000"), "#530 last slide timer bar is stopped at 1.000: " + segVals);
+  h.close(); await app.settle();
+
+  /* #765: empty reports on a Monday gives next Monday's date and shows this week's hours so far */
+  const origList = KOS.reportStore.list, origToday = KOS.srs.todayISO, origSess = KOS.store.state.sessions.slice();
+  KOS.reportStore.list = (pd, cb) => cb(null, []);
+  KOS.srs.todayISO = () => "2026-12-14";
+  KOS.store.state.sessions.push({ id: 999999, ts: at("2026-12-14", 11), date: "2026-12-14", type: "focus", subject: "compsci", dur: 5400, metrics: { complete: true } });
+  try {
+    const beforeEmp = snap(app);
+    await show(app, { period: "week" });
+    assert(snap(app) === beforeEmp, "#765 empty weekly view writes nothing");
+    const txt = main(app).textContent;
+    assert(/Your first weekly report arrives on Monday 21 December/.test(txt), "#765 names next Monday's date on a Monday: " + txt.slice(0, 200));
+    const soFar = main(app).querySelector("[data-ui~='reports.week-so-far']");
+    assert(soFar && /1h 30m/.test(soFar.textContent) && /1 Focus session/.test(soFar.textContent), "#765 shows this week's hours so far: " + (soFar && soFar.textContent));
+  } finally {
+    KOS.reportStore.list = origList;
+    KOS.srs.todayISO = origToday;
+    KOS.store.state.sessions = origSess;
+  }
+});
+
 (async () => {
   const app = await boot();
   let fails = 0;
