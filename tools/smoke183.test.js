@@ -177,6 +177,21 @@ step("P1 · #69: a second paper never destroys the one being sat", async () => {
   K.exams.remove(a.id);
 });
 
+step("P1 · #70: Papers leads back to a paper that is open", async () => {
+  const D = app.window.document, sel = '[data-ui~="exams.paper-row"][data-n="1"]';
+  const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Come back", date: day(30) }, { quiet: true });
+  K.show("exams", { id: a.id, tab: "papers" }); await app.settle();
+  assert(D.querySelector(sel + ' [data-ui~="exams.paper-sit"]') && !D.querySelector(sel + ' [data-ui~="exams.paper-resume"]'), "not sat: Sit");
+  K.show("exams", { id: a.id, tab: "paper", sub: "1" }); await app.settle();
+  await tap("exams.timed-start"); await type(0, "Half way");
+  K.show("exams", { id: a.id, tab: "papers" }); await app.settle();
+  const row = D.querySelector(sel);
+  assert(row.querySelector('[data-ui~="exams.paper-state"]') && !row.querySelector('[data-ui~="exams.paper-sit"]'), "open: the row says so: " + row.textContent);
+  row.querySelector('[data-ui~="exams.paper-resume"]').click(); await app.settle();
+  assert(D.querySelector('[data-ui~="exams.tend"]'), "Resume goes back into the paper");
+  delete K.store.state.ui.examSits; K.show("home"); await app.settle(); K.exams.remove(a.id);
+});
+
 step("P1 · #69: Discard takes the answers, the recording and the pages of that paper only, then starts the new one", async () => {
   const a = K.exams.add({ preset: "ocr-f201", tier: "mock", title: "Discard", date: day(30) }, { quiet: true });
   const open = async (n) => { K.show("exams", { id: a.id, tab: "paper", sub: String(n) }); await app.settle(); };

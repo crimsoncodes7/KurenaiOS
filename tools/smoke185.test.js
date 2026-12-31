@@ -183,6 +183,10 @@ step("G · Papers, the attempt, Review, feedback and targets", async () => {
   assert(seen.length < e1.questions.length, "this attempt is part-marked");
   assert(q("[data-ui~='exams.review-partial']") && !q("[data-ui~='exams.review-grade']"), "part-marked: no grade");
   assert(text("[data-ui~='exams.review-score']").includes("of the " + seen.reduce((t, x) => t + x.max, 0) + " marks marked so far"), "out of the marks marked");
+  /* #71: until then it is no result anywhere: no percentage, no average, no "is this the result?" */
+  assert(K.tracker.pct(e1) === null && K.tracker.partial(e1), "a part-marked paper has no percentage");
+  assert(/^\d+\/\d+ so far$/.test(K.tracker.scoreText(e1)), "it says so far: " + K.tracker.scoreText(e1));
+  assert(!K.report.compute || K.exams.loggedFor(Object.assign({}, F, { date: "2026-01-01", result: null })) !== e1, "it is not offered as the result");
   /* every part marked: the grade */
   K.tracker.update(e1.id, { marks: 41, questions: e1.questions.map((x, i, l) => { const left = 41 - l.slice(0, i).reduce((t, y) => t + y.max, 0); return Object.assign({}, x, { got: Math.max(0, Math.min(x.max, left)) }); }) });
   K.show("exams", { id: F.id, tab: "review" }); await app.settle(); await new Promise((r) => setTimeout(r, 200)); await app.settle();

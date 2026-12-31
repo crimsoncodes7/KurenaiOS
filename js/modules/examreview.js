@@ -224,7 +224,7 @@
     var rows = (e.questions || []).filter(function (q) { return q.max != null; }), done = rows.filter(function (q) { return q.got != null; });
     function sum(l, k) { return l.reduce(function (t, q) { return t + (q[k] || 0); }, 0); }
     var gs = sum(done, "got"), ms = sum(done, "max");
-    var partial = done.length > 0 && done.length < rows.length && (e.marks == null || e.marks === gs);
+    var partial = !!KOS.tracker.partial(e);
     var got = e.marks != null ? e.marks : gs, max = partial ? ms : e.max || sum(rows, "max") || a.marks || 0;
     var lost = Math.max(0, max - got), rowsLost = done.reduce(function (t, q) { return t + Math.max(0, q.max - q.got); }, 0);
     return { got: got, max: max, lost: lost, rest: Math.max(0, lost - rowsLost), rowsLost: rowsLost, partial: partial, marked: done.length, of: rows.length, done: done };

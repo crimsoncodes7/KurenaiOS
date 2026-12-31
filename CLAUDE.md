@@ -310,7 +310,7 @@ domain file AND its line here, in the same commit.
 - **4e** Session set-up (mode, length, break, nudge, limit) is chosen only on the Focus page; every other entry point just opens it pre-filled.
 - **5** One deliberate bulk or sync action produces at most one session; autonomous multi-provider sync batches rewards and XML import gives none.
 - **5a** Money and the Budget Planner have zero Governor and network traffic; amounts are integer minor units and imports are undoable.
-- **5b** Goals are a registry of types measured by reading the owning domain's data; repeating goals judge each ended period once and pay nothing extra; a goal's page lists the records behind its figure, read by the same code.
+- **5b** Goals are a registry of types measured by reading the owning domain's data; repeating goals judge each ended period once and pay nothing extra; naming a goal's unit is wording and reopens nothing.
 *Achievements, the Badge Wall*
 - **161** Badges read their owner's record and never pay or track anything new; progress is never stored, only the earned tier.
 - **162** An earned badge tier is never taken back, and the cloud merge treats earned and monthly rollup values monotonically.
@@ -509,16 +509,16 @@ domain file AND its line here, in the same commit.
 - **120** `state.exams.assessments` is the one canonical record for every exam, mock, test and deadline; the calendar only derives events from it.
 - **121** An assessment's scope is stored as picked and resolved on read via `KOS.exams.leaves(a)`, freezing once its date passes or a result is logged.
 - **122** Only a real exam, or a mock with `cap` on, whose resolved scope holds a card's leaf can cap that card's FSRS schedule.
-- **123** Readiness is four separate signals, never blended; the band is derived from them and a predicted grade is always a range.
-- **124** Attempts are the tracker record, widened with optional fields; a `result` attempt fills its assessment, and a `redo` question becomes an FSRS item.
+- **123** Readiness is four separate signals, never blended; the band is derived from them, is Not started until something in the scope is practised, and a predicted grade is always a range.
+- **124** Attempts are the tracker record, widened with optional fields; a `result` attempt fills its assessment, a form opened from a sat exam is its result, and a `redo` question becomes an FSRS item answered and marked in its own step.
 - **125** Exam evidence data is generated from the user's own index; no past-paper text or images are bundled or deployed.
-- **126** The exam planner writes only on confirm, and only personal Pacing rows tagged `exam:<assessment>`, never the Calendar.
-- **127** A practice paper is derived from its assessment and seed, never stored, laid out on A4 sheets the same on screen and in print, and every page labels it as not a board paper; an authored paper is paper n in its board's own format and time, and a predicted one keeps the shape its board's essentials state (F201: one 6 and one 9; Maths Paper 3: 50 marks of Statistics, then 50 of Mechanics).
+- **126** The exam planner writes only on confirm, and only personal Pacing rows tagged `exam:<assessment>`, never the Calendar; ticks go both ways, after a click, and a ticked session is never sent twice.
+- **127** A practice paper is derived from its assessment and seed, never stored, laid out on A4 sheets the same on screen and in print, and every page labels it as not a board paper; it adds up to the board's total exactly; each paper has its own sitting per device, never overwritten; an authored paper is paper n in its board's own format and time.
 - **128** Exam goals read their sources through `links.examId`; deleting an exam unlinks its goals and never deletes them.
 - **129** Assessments, scopes, planning and analytics generate zero Governor traffic; redo items pay nothing and pages only read.
 - **130** The full Companion content is authored and original, meeting a per-leaf contract; real questions appear only as references; a school's mock reads every paper it overlaps; a partial Companion never makes a predicted paper.
 - **130a** An attempt is recorded as events per part (never ink or text) and measured on the device; no in-app model reviews it — the XML pack goes out, a validated JSON reply comes back.
-- **130b** An exam is eight sections read from `KOS.examSession`; Today is computed, never stored; the plan writes Pacing only on Send; targets close by two attempts or by hand; grades are labelled estimates from typical boundaries.
+- **130b** An exam is eight sections read from `KOS.examSession`, and How it went once it is sat; Today is computed, never stored, and follows the sent plan; the plan places papers first, says when it is out of date and writes Pacing only on Send; targets close by two attempts or by hand; marks lost are one sum (`KOS.examReview.losses`) and a part-marked paper shows no grade; imported feedback changes a mark only on Accept; the cheat sheet covers every topic in whole pieces; grades are labelled estimates from typical boundaries.
 - **130c** Question-type mastery is read from logged marks and never stored; a question is placed on proof or counted as unplaced, and a mixed set rebuilds from its seed alone.
 
 

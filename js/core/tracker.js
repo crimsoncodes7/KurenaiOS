@@ -289,8 +289,21 @@
   function forAssessment(aid) {
     return T().entries.filter(function (e) { return e.assessmentId === aid; });
   }
+  /* some parts marked, some still to mark: { got, max } of what is marked so
+     far, else null. Not a result yet, so it has no percentage, and nothing
+     averages, colours or predicts from it (invariant 124, #71) */
+  function partial(e) {
+    var got = 0, max = 0, n = 0, rows = (e.questions || []).filter(function (q) { return q.max != null; });
+    rows.forEach(function (q) { if (q.got != null) { n++; got += q.got; max += q.max; } });
+    return n && n < rows.length && (e.marks == null || e.marks === got) ? { got: got, max: max } : null;
+  }
+  /* "41/60", or "5/13 so far" while it is part-marked */
+  function scoreText(e) {
+    var p = partial(e);
+    return p ? p.got + "/" + p.max + " so far" : e.marks != null && e.max ? e.marks + "/" + e.max : null;
+  }
   function pct(e) {
-    return e.marks != null && e.max ? Math.round(100 * e.marks / e.max) : null;
+    return e.marks != null && e.max && !partial(e) ? Math.round(100 * e.marks / e.max) : null;
   }
 
   /* topic-linked results for the RAG auto-score: a result linked to a unit
@@ -325,6 +338,7 @@
   }
 
   KOS.tracker = {
+    partial: partial, scoreText: scoreText,
     restore: restore, indexOf: indexOf,
     KINDS: KINDS.slice(),
     ROLES: ROLES.slice(),

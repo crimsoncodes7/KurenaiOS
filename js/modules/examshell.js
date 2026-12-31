@@ -489,6 +489,7 @@
     ]);
     if (a.tier === "retrieval_test" && KOS.examParts) content.appendChild(KOS.examParts.quizCard(a));
     else content.appendChild(stripEl(a, td.strip));
+    if (KOS.examReview && KOS.examReview.openSits) KOS.examReview.openSits(content, a);
     if (a.tier === "topic_test") content.appendChild(el("p", { class: "k-ex-muted k-ex-small", "data-ui": "exams.topic-note", text: "No timed-practice signal and no grade range at this tier: a topic test is marked by your teacher's own scheme. Log the result and it feeds your topic colours." }));
     if (!E().leaves(a).length) {
       content.appendChild(el("div", { class: "k-card k-xs-quietcard" }, [el("span", { text: "Set the scope to plan today." }),
@@ -782,7 +783,9 @@
 
   /* ---------------- Papers (47a) ---------------- */
   function paperRow(a, p, glyph, chip, last) {
-    var lt = last ? (last.marks != null && last.max ? last.marks + "/" + last.max : "Sat") : null;
+    var lt = last ? KOS.tracker.scoreText(last) || "Sat" : null;
+    /* one being sat, or waiting to be marked (#70) */
+    var sit = KOS.examPaperView && KOS.examPaperView.sitting ? KOS.examPaperView.sitting(a.id, p.n) : null;
     return el("div", { class: "k-xs-paper", "data-ui": "exams.paper-row", "data-n": String(p.n) }, [
       el("span", { class: "k-xs-paperg", lang: "ja", "aria-hidden": "true", text: glyph }),
       el("div", { class: "k-xs-papermain" }, [el("b", { text: p.title }),
@@ -790,8 +793,9 @@
         p.blurb ? U().muted(p.blurb) : null].filter(Boolean)),
       el("span", { class: "k-mono", text: p.marks ? String(p.marks) : "" }),
       el("span", { class: "k-mono", text: p.mins ? hm(p.mins).replace(" 00", "") : "" }),
-      el("span", { class: "k-xs-paperlast" }, lt ? [el("b", { class: "k-mono", text: lt }), U().muted(U().pretty(last.date) + (last.timed ? " · timed" : " · untimed"))] : [U().muted("Not sat")]),
+      el("span", { class: "k-xs-paperlast", "data-ui": sit ? "exams.paper-state" : null, "data-state": sit ? sit.state : null }, sit ? [el("b", { text: sit.text })] : lt ? [el("b", { class: "k-mono", text: lt }), U().muted(U().pretty(last.date) + (last.timed ? " · timed" : " · untimed"))] : [U().muted("Not sat")]),
       el("span", { class: "k-ex-inline" }, [
+        sit ? btn(sit.action, "primary sm", sit.open, { "data-ui": "exams.paper-resume", "aria-label": sit.action + ": " + p.title }) :
         btn("Sit", "sm", function () { KOS.show("exams", { id: a.id, tab: "paper", sub: String(p.n) }); }, { "data-ui": "exams.paper-sit", "aria-label": "Sit " + p.title }),
         printBtn(a, p.n),
         btn("Log marks", "quiet sm", function () {
@@ -906,7 +910,7 @@
           if (narrow && !sits.length) return;
           sits.forEach(function (sit) {
             var o = by[pp.pid + ":" + sit] || {}, att = attemptFor(pp.pid, sit);
-            var res = att ? (att.marks != null && att.max ? att.marks + "/" + att.max : "Done") : null;
+            var res = att ? KOS.tracker.scoreText(att) || "Done" : null;
             body.appendChild(el("div", { class: "k-xs-paper k-xs-pastrow", "data-ui": "exams.past-row", "data-held": o.qp ? "" : null }, [
               el("span", { class: "k-xs-paperg", lang: "ja", "aria-hidden": "true", text: "過" }),
               el("div", { class: "k-xs-papermain" }, [el("b", { text: KOS.examIndex.sittingLabel(sit) }),

@@ -130,7 +130,7 @@
   function subjectPapers(sid) {
     if (!KOS.tracker || !KOS.tracker.all) return [];
     return KOS.tracker.all().filter(function (e) {
-      return e.subject === sid && e.timed && e.max && e.marks != null && (!e.ref || inReview(sid, e.ref));
+      return e.subject === sid && e.timed && KOS.tracker.pct(e) != null && (!e.ref || inReview(sid, e.ref));
     }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   }
 

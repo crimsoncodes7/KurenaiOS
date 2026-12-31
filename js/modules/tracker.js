@@ -614,7 +614,7 @@
             e.role === "result" ? el("span", { class: "k-trk-tag", "data-ui": "tracker.result", text: "Result" }) : null,
             e.timed ? el("span", { class: "k-trk-tag", "data-ui": "tracker.timed", text: "Timed" + (e.mins ? " · " + mins(e.mins) : "") }) : null,
             /* the marks ride the sub-line where the phone hides their column */
-            e.marks != null && e.max || gr ? el("span", { class: "k-mono k-trk-subm", text: [e.marks != null && e.max ? e.marks + " / " + e.max : null, gr ? (gr.est ? "≈" : "") + gr.g : null].filter(Boolean).join(" · ") }) : null
+            e.marks != null && e.max || gr ? el("span", { class: "k-mono k-trk-subm", text: [KOS.tracker.scoreText(e), gr ? (gr.est ? "≈" : "") + gr.g : null].filter(Boolean).join(" · ") }) : null
           ].filter(Boolean))
         ]);
         var row = el("div", { class: "k-trk-row", "data-ui": "tracker.row", "data-state": [e.reviewed ? "reviewed" : null, isOpen ? "open" : null].filter(Boolean).join(" ") || null,
@@ -627,7 +627,7 @@
               el("span", { class: "k-trk-scorebar", "aria-hidden": "true" }, [el("i")]),
               el("b", { class: "k-mono", text: p + "%" })
             ]),
-            el("span", { class: "k-mono", role: "cell", text: e.marks != null && e.max ? e.marks + " / " + e.max : "—" }),
+            el("span", { class: "k-mono", role: "cell", text: KOS.tracker.scoreText(e) || "—" }),
             el("span", { role: "cell" }, [gr ? el("span", { class: "k-trk-grade", "data-ui": "tracker.grade", "data-tier": gradeTier(gr.g, p, e.subject), "data-state": gr.est ? "estimate" : null,
               title: gr.est ? "About " + gr.g + " on the " + gr.series + " boundaries" : "Grade " + gr.g, text: (gr.est ? "≈" : "") + gr.g }) : null].filter(Boolean)),
             el("span", { role: "cell" }, [revLab]),

@@ -346,12 +346,12 @@
     var rc = sig.recall;
     out.recall = rc && !rc.thin ? { v: rc.value, target: rd.targetPct ? rd.targetPct / 100 : 0.9 }
       : { action: rc && rc.cards ? "Do " + Math.max(1, 20 - (rc.rated || 0)) + " cards to see this" : "Make cards to see this" };
-    var att = X.attemptsFor(a).filter(function (e) { return e.timed && e.marks != null && e.max; });
+    var att = X.attemptsFor(a).filter(function (e) { return e.timed && KOS.tracker.pct(e) != null; });
     if (att.length) {
       var l = att[att.length - 1];
       out.practice = { got: l.marks, max: l.max, sub: (l.paper || "paper") + " · timed" };
     } else out.practice = { action: "Do a timed paper to see this" };
-    var cal = X.attemptsFor(a).filter(function (e) { return e.predicted != null && e.marks != null; });
+    var cal = X.attemptsFor(a).filter(function (e) { return e.predicted != null && KOS.tracker.pct(e) != null; });
     if (cal.length) {
       var c = cal[cal.length - 1];
       out.calibration = { v: c.predicted - c.marks, sub: "predicted " + c.predicted + " · got " + c.marks };

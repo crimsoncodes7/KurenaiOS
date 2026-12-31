@@ -776,7 +776,7 @@
     var list = (input.tracker || []).filter(function (e) { return e && e.date >= p.start && e.date <= p.end; });
     if (!list.length) return null;
     var out = {}, by = {};
-    var withPct = list.filter(function (e) { return e.marks != null && e.max > 0; });
+    var withPct = list.filter(function (e) { return e.marks != null && e.max > 0 && !KOS.tracker.partial(e); });
     var timed = withPct.filter(function (e) { return e.timed; });
     if (withPct.length) out.marked = withPct.length;
     if (timed.length) {
@@ -835,7 +835,7 @@
   }
   /* results: graded papers dated in the period, and IT units still to sit */
   function results(input, p) {
-    var out = (input.tracker || []).filter(function (e) { return e.date && e.date >= p.start && e.date <= p.end && e.max; })
+    var out = (input.tracker || []).filter(function (e) { return e.date && e.date >= p.start && e.date <= p.end && e.max && !KOS.tracker.partial(e); })
       .map(function (e) {
         return { title: e.paper || e.topic || e.kind || "Result", kind: e.kind || null, date: e.date, subject: e.subject || null,
           marks: e.marks, max: e.max, pct: e.max ? round(100 * e.marks / e.max) : null, grade: e.grade || null };

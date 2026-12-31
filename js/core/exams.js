@@ -209,7 +209,7 @@
      likely its result, so they are offered before a blank form (11) */
   function loggedFor(a) {
     if (!a || a.result || !KOS.tracker) return null;
-    return KOS.tracker.all().filter(function (e) { return e.assessmentId === a.id && e.role !== "result" && e.marks != null && e.max && e.date >= a.date; })
+    return KOS.tracker.all().filter(function (e) { return e.assessmentId === a.id && e.role !== "result" && KOS.tracker.pct(e) != null && e.date >= a.date; })
       .sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }).slice(-1)[0] || null;
   }
 
