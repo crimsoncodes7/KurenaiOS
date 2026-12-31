@@ -306,6 +306,9 @@ step("B · AX-06 / SH-17 / SH-38 / SH-44: collapsed rail tooltip/badge, iPad lab
   assert(land.ovY === "auto" || land.ovY === "scroll", "SH-44: rail scrolls vertically at 874×402: " + JSON.stringify(land));
   assert(land.profileBottom <= land.vh + 2, "SH-44: profile chip reachable inside 402px viewport after scroll: " + JSON.stringify(land));
 
+  const labsCss = fs.readFileSync(path.join(ROOT, "css/views/labs.css"), "utf8");
+  assert((labsCss.match(/--lab-tp-end:\s*calc\(var\(--tabbar-h\) \+ env\(safe-area-inset-bottom\)/g) || []).length === 2 &&
+    /\.k-lab-tp \{ position: fixed; inset-block-end: var\(--lab-tp-end\)/.test(labsCss), "the Trace Lab's Step bar stands above the tab bar's safe area");
   const layoutCss = fs.readFileSync(path.join(ROOT, "css/layout.css"), "utf8");
   assert(layoutCss.includes("env(safe-area-inset-left)") && layoutCss.includes("env(safe-area-inset-right)"),
     "SH-44: layout.css includes left and right safe-area insets");
@@ -356,6 +359,39 @@ step("C · AX-05 / AX-15 / AX-42 / SH-14 / SY-13: shared coarse hits, Assignment
     })()`);
     assert(helpNav.display === "grid" && helpNav.cols === 2 && !helpNav.ov,
       `SH-14 (${w}×${h}): Help nav should be a 2-col grid with no overflow: ${JSON.stringify(helpNav)}`);
+
+    /* Trace Lab's fixed Step bar: above the tab bar, and above the Focus dock while that is up;
+       a node being prepended stands clear of the list (its own row, #680) */
+    await CH_SAMPLE.evaluate("(() => { (KOS.store.state.trace = KOS.store.state.trace || {}).tab = 'list'; return true; })()");
+    await showView(CH_SAMPLE, "trace");
+    const trace = await CH_SAMPLE.evaluate(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const R = (s) => { const n = document.querySelector(s); if (!n || !n.getClientRects().length) return null; const r = n.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+      const out = { fixed: getComputedStyle(document.querySelector(".k-lab-tp")).position, bar: R(".k-lab-tp"), tabbar: R("#tabbar") || R(".k-tabbar") };
+      const press = (t) => { const b = [...document.querySelectorAll(".k-lab-bar button")].find((x) => x.textContent.trim() === t); if (b) b.click(); return !!b; };
+      const val = document.querySelector(".k-lab-bar input[type=text], .k-lab-bar input[type=number]");
+      const clash = [];
+      for (const v of ["1", "2", "3"]) {
+        val.value = v; if (!press("Prepend (head)")) clash.push("no Prepend");
+        for (let i = 0; i < 8; i++) {
+          await wait(30);
+          const boxes = [...document.querySelectorAll(".k-lab-stage svg rect")].map((n) => n.getBoundingClientRect()).filter((r) => r.width > 40 && r.width < 120);
+          boxes.forEach((a, x) => boxes.forEach((b, y) => { if (y > x && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) clash.push(v + ":" + i); }));
+          const step = document.querySelector("[data-ui~='lab.step']"); if (!step || step.disabled) break; step.click();
+        }
+      }
+      out.clash = clash;
+      KOS.focus.start({ kind: "study", mode: "custom", workMin: 25, breakMin: 5 }); await wait(250);
+      document.querySelector("[data-ui~='focus.minimise']").click(); await wait(200);
+      KOS.show("trace"); await wait(300);
+      out.dock = R(".k-fx-dock"); out.barUp = R(".k-lab-tp"); out.min = document.documentElement.getAttribute("data-focus");
+      KOS.focus.endEarly({ confirmed: true }); await wait(200);
+      if (KOS.ui.closeDialogs) KOS.ui.closeDialogs();
+      out.after = document.documentElement.getAttribute("data-focus");
+      return out;
+    })()`);
+    assert(trace.fixed === "fixed" && trace.clash.length === 0, `Trace Lab (${w}×${h}): the new node overlaps the list: ${JSON.stringify(trace)}`);
+    assert(trace.dock && trace.barUp && trace.barUp.bottom <= trace.dock.top, `Trace Lab (${w}×${h}): the Focus dock covers the Step bar: ${JSON.stringify(trace)}`);
 
     /* SY-13: Toast lifts above flashcard rating row on phones and uses fit-content centering */
     await showView(CH_SAMPLE, "ref", { subject: "compsci", ref: "4.2.3.1" });
