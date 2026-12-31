@@ -74,7 +74,7 @@
     o = o || {};
     KOS.shell.actions([
       el("button", { type: "button", class: "k-btn", "data-ui": "ja.focus", text: "Start focus", onclick: function () { KOS.show("focus", { subject: SID }); } }),
-      el("button", { type: "button", class: "k-iconbtn", "data-ui": "ja.settings-open", "aria-label": "Japanese settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
+      el("button", { type: "button", class: "k-iconbtn k-ja-setbtn", "data-ui": "ja.settings-open", "aria-label": "Japanese settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
         onclick: function () { KOS.show("japanese", { page: "settings" }); } })
     ]);
     main.appendChild(KOS.ui.pageHeader({ kicker: "Japanese", title: o.title, sub: o.sub }));
@@ -89,7 +89,7 @@
     KOS.shell.actions([
       el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Start focus",
         onclick: function () { KOS.show("focus", { subject: SID }); } }),
-      el("button", { type: "button", class: "k-iconbtn", "data-ui": "ja.settings-open", "aria-label": "Japanese settings", text: "⚙",
+      el("button", { type: "button", class: "k-iconbtn k-ja-setbtn", "data-ui": "ja.settings-open", "aria-label": "Japanese settings", text: "⚙",
         onclick: function () { KOS.show("japanese", { page: "settings" }); } })
     ]);
     var next = J().nextLesson();
@@ -121,7 +121,7 @@
     main.appendChild(el("div", { class: "k-subj-row", "data-ui": "study.desk-top" }, [hero, side]));
 
     var fl = J().fluency(), wi = weekInput();
-    var analytics = el("section", { class: "k-card k-sa", "data-ui": "study.analytics ja.analytics", "aria-label": "Subject analytics" }, [
+    var analytics = el("section", { class: "k-card k-sa k-ja-analytics", "data-ui": "study.analytics ja.analytics", "aria-label": "Subject analytics" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Subject analytics" }),
         el("span", { class: "k-card-meta", text: "this subject only" }),
@@ -144,7 +144,7 @@
         statTile({ k: "Input this week", v: hmText(wi.total), empty: !wi.total, pct: Math.min(100, Math.round(100 * wi.total / 300)), c: "var(--green)" })
       ])
     ]);
-    main.appendChild(el("div", { class: "k-subj-row" }, [analytics, reworkCard()]));
+    main.appendChild(el("div", { class: "k-subj-row k-subj-row--even" }, [analytics, reworkCard()]));
 
     var units = el("div", { class: "k-units k-ja-units", "data-ui": "study.units ja.units" });
     (window.KOS_JA.STAGES || []).forEach(function (stg) {
@@ -252,7 +252,6 @@
       .filter(function (r) { return r.item; })
       .sort(function (a, b) { return b.lapses - a.lapses; });
   }
-  var showAllRework = false;
   function leechRows(list, limit, compact) {
     return list.slice(0, limit || list.length).map(function (r) {
       return el("div", { class: "k-day-row k-ja-leech-row", "data-ui": "ja.leech-row" }, [
@@ -305,26 +304,24 @@
     var setAside = leeches(), asideKeys = {};
     setAside.forEach(function (r) { asideKeys[r.key] = true; });
     var slip = J().rework().filter(function (r) { return !asideKeys[r.key]; });
-    var meta = [setAside.length ? setAside.length + " set aside" : null, slip.length ? slip.length + " slipping" : null].filter(Boolean).join(" · ");
-    var box = el("section", { class: "k-card k-ja-rework", "data-ui": "ja.rework", "aria-label": "Rework" }, [
+    var total = setAside.length + slip.length;
+    var meta = [setAside.length ? setAside.length + " aside" : null, slip.length ? slip.length + " slipping" : null].filter(Boolean).join(" · ");
+    var goSkills = function () { KOS.show("japanese", { page: "skills" }); };
+    var box = el("section", { class: "k-card k-ja-rework k-ja-rework--desk", "data-ui": "ja.rework", "aria-label": "Rework" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Rework" }),
-        meta ? el("span", { class: "k-card-meta", "data-tone": "ja", text: meta }) : null,
-        el("button", { type: "button", class: "k-link", text: "Skill map →", onclick: function () { KOS.show("japanese", { page: "skills" }); } })
+        meta ? el("span", { class: "k-card-meta", "data-tone": "ja", title: meta, text: meta }) : null,
+        total > 2
+          ? el("button", { type: "button", class: "k-link", "data-ui": "ja.rework-toggle", text: "Show all " + total + " →", onclick: goSkills })
+          : el("button", { type: "button", class: "k-link", text: "Skill map →", onclick: goSkills })
       ].filter(Boolean))
     ]);
-    if (!setAside.length && !slip.length) { box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." })); return box; }
-    var total = setAside.length + slip.length;
-    var cap = showAllRework ? total : 2;
+    if (!total) { box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." })); return box; }
+    var cap = 2;
     var shownAside = Math.min(setAside.length, cap);
     leechRows(setAside, shownAside, true).forEach(function (r) { box.appendChild(r); });
     var left = Math.max(0, cap - shownAside);
     if (left) reworkRows(slip, left).forEach(function (r) { box.appendChild(r); });
-    if (total > 2) {
-      box.appendChild(el("button", { type: "button", class: "k-link k-ja-rework-more", "data-ui": "ja.rework-toggle", "aria-expanded": String(showAllRework),
-        text: showAllRework ? "Show fewer" : "Show all " + total + " →",
-        onclick: function () { showAllRework = !showAllRework; KOS.rerender(); } }));
-    }
     return box;
   }
   function nextStoneCard() {
@@ -397,7 +394,7 @@
         : { kind: "reviews" });
       return;
     }
-    if (page === "reviews") { spaceHead(main, "reviews", { title: "Reviews", sub: "Facets interleaved; each card names the skill it trains" }); reviewsPage(main); return; }
+    if (page === "reviews") { spaceHead(main, "reviews", { title: "Reviews", sub: "Reading, listening and writing mixed together; each card shows its skill" }); reviewsPage(main); return; }
     if (page === "kana") { spaceHead(main, "kana", { title: "Kana", sub: "The day's set first: write it and read it, the chart below" }); kanaPage(main); return; }
     if (page === "skills") { spaceHead(main, "skills", { title: "Skill map", sub: "Reading, Listening, Writing and Speaking, tracked apart" }); skillsPage(main); return; }
     if (page === "checkpoints") {
@@ -427,25 +424,35 @@
   function reviewsPage(main) {
     var due = J().due();
     if (!due.length) {
-      main.appendChild(KOS.ui.emptyState({ mark: "語", title: "Nothing due right now", body: "Reviews come back on their own schedule. Learn the next lesson, or drill kana." ,
-        action: el("button", { type: "button", class: "k-btn", text: "Kana drill", onclick: function () { KOS.show("japanese", { page: "kana" }); } }) }));
+      var next = J().nextLesson();
+      main.appendChild(KOS.ui.emptyState({
+        mark: "語",
+        title: "Nothing due right now",
+        body: next ? "Reviews come back on their own schedule. Start the next lesson, or drill kana." : "Reviews come back on their own schedule. Drill kana to sharpen your speed.",
+        action: next
+          ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.reviews-next",
+              text: "Start " + next.id + " · " + next.title, onclick: function () { KOS.show("ref", { subject: SID, ref: next.id }); } })
+          : el("button", { type: "button", class: "k-btn", "data-ui": "ja.reviews-kana", text: "Kana drill",
+              onclick: function () { KOS.show("japanese", { page: "kana" }); } })
+      }));
       return;
     }
     var by = { R: 0, L: 0, W: 0, S: 0 };
     due.forEach(function (k) { var s = KOS.jaSrs.split(k).skill; if (by[s] != null) by[s]++; });
+    var mins = Math.max(1, Math.round(J().planDay().reviews.min));
     main.appendChild(el("section", { class: "k-card k-ja-revstart", "data-ui": "ja.reviews-start" }, [
-      el("div", { class: "k-ja-revstart-n" }, [el("strong", { text: String(due.length) }), el("span", { text: " due · ≈ " + Math.max(1, Math.round(J().planDay().reviews.min)) + " min" })]),
+      el("h2", { class: "k-ja-revstart-n", text: due.length + " due, about " + plural(mins, "minute") }),
       el("div", { class: "k-ja-revstart-sk" }, Object.keys(by).filter(function (s) { return by[s]; }).map(function (s) { return el("span", {}, [UI().skill(s), " " + by[s]]); })),
-      el("p", { class: "k-muted", text: "Two facets of one word never fall on the same day; the grade comes from your answer and the time taken." }),
+      el("p", { class: "k-muted", text: "Cards for the same word are spaced onto different days; grades follow your answer and speed." }),
       el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.reviews-go", text: "▶ Start reviews",
         onclick: function () { KOS.show("japanese", { page: "session", id: "reviews" }); } })
     ]));
     main.appendChild(el("section", { class: "k-card k-ja-rules", "data-ui": "ja.grade-rules" }, [
-      cardHead("How grades are derived", null, null),
-      el("dl", { class: "k-ja-rules-dl" }, [["Correct, quick", "Easy"], ["Correct or Accepted", "Good"], ["Near, or a hint", "Hard"], ["Wrong", "Again · back tomorrow"]].map(function (r) {
+      cardHead("How answers are graded", null, null),
+      el("dl", { class: "k-ja-rules-dl" }, [["Correct and quick", "Easy"], ["Correct or accepted", "Good"], ["Nearly right, or used a hint", "Hard"], ["Wrong", "Again · back tomorrow"]].map(function (r) {
         return el("div", {}, [el("dt", { text: r[0] }), el("dd", { text: r[1] })]);
       })),
-      el("p", { class: "k-muted", text: "There are no grade buttons. Quick means inside the time for that kind of card." })
+      el("p", { class: "k-muted", text: "There are no grade buttons: your answer and speed set the next review." })
     ]));
   }
 
@@ -489,39 +496,118 @@
       if (done) RR.drop(KRUN); else RR.put(KRUN, { kind: "kana", sid: ksid, results: results.slice() });
       return fin;
     }
+    var jFacets = J().peek().facets;
+    var pendingWrite = Object.keys(jFacets).filter(function (k) {
+      return /^k:.*\|W$/.test(k) && jFacets[k] && !jFacets[k].reps && writeKeys.indexOf(k) < 0 && !answeredK[k];
+    }).length;
+    function countWord(n) {
+      var w = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+      return n <= 12 ? w[n] : String(n);
+    }
+    var writeTomorrowMsg = pendingWrite ? "Writing for these " + countWord(pendingWrite) + " opens tomorrow." : "";
+    var endBtn = el("button", { type: "button", class: "k-btn", "data-ui": "ja.kana-end", text: "End set", onclick: endSet });
     var bar = el("section", { class: "k-card k-ja-setbar", "data-ui": "ja.kana-set" });
     var prog = el("span", { class: "k-mono" });
-    function paintBar() { prog.textContent = results.length + " of " + setTotal; }
+    function paintBar() {
+      prog.textContent = results.length + " of " + setTotal;
+      endBtn.disabled = !results.length;
+    }
     bar.appendChild(el("div", { class: "k-ja-setbar-t" }, [el("span", { class: "k-kicker", text: "Kana set · today" }), el("b", { text: "Weak and slow kana, mixed" }), prog]));
     bar.appendChild(el("div", { class: "k-seg", role: "group", "aria-label": "Drill" }, [["mixed", "Mixed"], ["read", "Read"], ["write", "Write"]].map(function (m) {
       return el("button", { type: "button", class: "k-seg-item", "aria-pressed": String(mode === m[0]), text: m[1], onclick: function () { ui.kanaMode = m[0]; KOS.store.save(); KOS.rerender(); } });
     })));
-    bar.appendChild(el("button", { type: "button", class: "k-btn", "data-ui": "ja.kana-end", text: "End set", onclick: endSet }));
+    bar.appendChild(endBtn);
     main.appendChild(bar);
     paintBar();
+    var deferWrite = mode === "mixed" && !writeKeys.length && pendingWrite > 0 && readKeys.length > 0;
+    if (deferWrite) {
+      main.appendChild(el("p", { class: "k-muted k-ja-write-wait", "data-ui": "ja.kana-write-wait", text: writeTomorrowMsg }));
+    }
+    function runMisses(missKeys) {
+      var mi = 0;
+      grid.innerHTML = "";
+      var mHost = el("div", { class: "k-ja-drill-host" });
+      var mCard = el("section", { class: "k-card k-ja-drill", "data-ui": "ja.kana-misses-run", "aria-label": "Again with the misses" }, [
+        el("div", { class: "k-card-head" }, [
+          el("span", { class: "k-card-title", text: "Again with the misses" }),
+          el("span", { class: "k-card-meta", text: "practice only" })
+        ]),
+        mHost
+      ]);
+      grid.appendChild(mCard);
+      function stepMiss() {
+        mHost.innerHTML = "";
+        if (mi >= missKeys.length) {
+          mHost.appendChild(KOS.ui.emptyState({
+            compact: true,
+            title: "Misses practised",
+            body: "All " + missKeys.length + " reviewed again.",
+            action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.kana-done", text: "Done", onclick: function () { KOS.rerender(); } })
+          }));
+          return;
+        }
+        var ex = KOS.jaRun.exercise(missKeys[mi]);
+        if (!ex) { mi++; stepMiss(); return; }
+        KOS.jaRun.mount(mHost, ex, function () {
+          mHost.appendChild(el("div", { class: "k-ja-drill-foot" }, [
+            el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: mi + 1 < missKeys.length ? "Next ›" : "Finish", onclick: function () { mi++; stepMiss(); } })
+          ]));
+        });
+      }
+      stepMiss();
+    }
     function endSet() {
-      if (!results.length) { KOS.rerender(); return; }
+      if (!results.length) return;
+      var snap = results.slice();
       var fin = kanaSync(true);
-      announce("Set done. " + results.length + " answered." + (fin.paid ? " +" + fin.paid + " XP." : ""));
-      results = []; KOS.rerender();
+      results = [];
+      endBtn.disabled = true;
+      prog.textContent = "Set finished";
+      var right = 0, wrong = 0, missKeys = [], slowest = null;
+      snap.forEach(function (r) {
+        var ok = r.verdict ? (r.verdict === "correct" || r.verdict === "accepted") : r.grade >= 3;
+        if (ok) right++;
+        else { wrong++; if (missKeys.indexOf(r.key) < 0) missKeys.push(r.key); }
+        if (r.ms > 0 && (!slowest || r.ms > slowest.ms)) slowest = r;
+      });
+      var slowItem = slowest ? J().item(KOS.jaSrs.split(slowest.key).item) : null;
+      announce("Set done. " + right + " right" + (wrong ? ", " + wrong + " wrong" : "") + (fin.paid ? ". +" + fin.paid + " XP." : "."));
+      grid.innerHTML = "";
+      grid.appendChild(el("section", { class: "k-card k-ja-kana-summary", "data-ui": "ja.kana-summary", "aria-label": "Set result" }, [
+        el("h2", { text: snap.length + " answered" }),
+        el("p", { text: right + " right" + (wrong ? " · " + wrong + " wrong" : "") }),
+        slowItem ? el("p", { class: "k-muted", text: "Slowest: " + slowItem.w + " (" + slowItem.r + ") · " + (slowest.ms / 1000).toFixed(1) + " s" }) : null,
+        fin.paid
+          ? el("p", { class: "k-ja-pay", "data-ui": "ja.pay", text: "◆ +" + fin.paid + " XP" })
+          : el("p", { class: "k-muted", text: "No reward · " + (fin.capped ? "today's review cap reached" : "nothing passed") }),
+        el("div", { class: "k-ja-ex-act" }, [
+          missKeys.length ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "ja.kana-misses", text: "Again with the misses", onclick: function () { runMisses(missKeys); } }) : null,
+          el("button", { type: "button", class: missKeys.length ? "k-btn" : "k-btn k-btn--primary", "data-intent": missKeys.length ? null : "primary", "data-ui": "ja.kana-done", text: "Done", onclick: function () { KOS.rerender(); } })
+        ].filter(Boolean))
+      ].filter(Boolean)));
     }
     var grid = el("div", { class: "k-ja-drills" });
-    var wHost = el("div"), rHost = el("div");
+    var wHost = el("div", { class: "k-ja-drill-host" }), rHost = el("div", { class: "k-ja-drill-host" });
     var wCard = el("section", { class: "k-card k-ja-drill", "data-ui": "ja.kana-write", "aria-label": "Write it" }, [el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Write it" }), UI().skill("W")]), wHost]);
     var rCard = el("section", { class: "k-card k-ja-drill", "data-ui": "ja.kana-read", "aria-label": "Read it" }, [el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Read it" }), UI().skill("R")]), rHost]);
-    if (mode !== "read") grid.appendChild(wCard);
+    if (mode !== "read" && !deferWrite) grid.appendChild(wCard);
     if (mode !== "write") grid.appendChild(rCard);
     main.appendChild(grid);
     var wi = 0, ri = 0;
     function nextWrite() {
       wHost.innerHTML = "";
-      if (wi >= writeKeys.length) { wHost.appendChild(KOS.ui.emptyState({ compact: true, body: writeKeys.length ? "Writing done for this set." : "No kana to write yet: learn a kana lesson first." })); return; }
+      if (wi >= writeKeys.length) {
+        wHost.appendChild(KOS.ui.emptyState({ compact: true, body: writeKeys.length ? "Writing done for this set." : writeTomorrowMsg || "No kana to write yet: learn a kana lesson first." }));
+        return;
+      }
       var ex = KOS.jaRun.exercise(writeKeys[wi]);
       var once = false;   /* JM-41: one answer, one review (the mount locks too) */
       KOS.jaRun.mount(wHost, ex, function (res) {
         if (once) return; once = true;
-        var rec = J().record(ex.key, res); results.push({ key: ex.key, grade: rec.grade, verdict: res.selfMarked ? null : res.verdict }); paintBar(); kanaSync(false);
-        wHost.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: function () { wi++; nextWrite(); } }));
+        var rec = J().record(ex.key, res); results.push({ key: ex.key, grade: rec.grade, verdict: res.selfMarked ? null : res.verdict, ms: res.ms || 0 }); paintBar(); kanaSync(false);
+        wHost.appendChild(el("div", { class: "k-ja-drill-foot" }, [
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: function () { wi++; nextWrite(); } })
+        ]));
       });
     }
     function lastSix() {
@@ -536,16 +622,18 @@
       var once = false;   /* JM-41 */
       KOS.jaRun.mount(rHost, ex, function (res) {
         if (once) return; once = true;
-        var rec = J().record(ex.key, res); results.push({ key: ex.key, grade: rec.grade, verdict: res.selfMarked ? null : res.verdict }); paintBar(); kanaSync(false);
+        var rec = J().record(ex.key, res); results.push({ key: ex.key, grade: rec.grade, verdict: res.selfMarked ? null : res.verdict, ms: res.ms || 0 }); paintBar(); kanaSync(false);
         var ok = res.verdict === "correct";
         if (ok) J().noteSpeed("kana", res.ms);
         last.push({ ch: ex.item.w, r: ex.item.r, ok: ok, ms: res.ms });
         announce(ex.item.w + ". " + (ok ? "Correct, " + (res.ms / 1000).toFixed(1) + " seconds." : "It reads " + ex.item.r + "."));
         rHost.appendChild(lastSix());
-        rHost.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: function () { ri++; nextRead(); } }));
+        rHost.appendChild(el("div", { class: "k-ja-drill-foot" }, [
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Next ›", onclick: function () { ri++; nextRead(); } })
+        ]));
       });
     }
-    if (mode !== "read") nextWrite();
+    if (mode !== "read" && !deferWrite) nextWrite();
     if (mode !== "write") nextRead();
     main.appendChild(kanaChart());
   }
@@ -622,7 +710,8 @@
           el("span", { role: "cell", class: "k-ja-skilltab-u" }, [el("b", { class: "k-mono", text: u.id }), " " + u.name, el("small", { text: J().lock(u.id) ? KOS.studyLock.words(J().lock(u.id)) : stg.name === "Kana" ? "Stage 0" : us.done + " of " + us.total + " lessons" })])
         ].concat(["R", "L", "W", "S"].map(function (s) {
           var v = pct(s);
-          return el("span", { role: "cell", class: "k-ja-skilltab-c" }, v == null ? [el("span", { class: "k-muted", text: "—" })]
+          return el("span", { role: "cell", class: "k-ja-skilltab-c", "data-state": v == null ? "empty" : null }, v == null
+            ? [UI().skill(s, { label: false }), el("span", { class: "k-muted", text: "—" })]
             : [UI().skill(s, { label: false }), el("span", { class: "k-bar", role: "img", "aria-label": UI().SKILL[s] + " " + v + "%", style: "--p: " + v + "%; --bar-c: var(--subj-c)" }, [el("i")]), el("span", { class: "k-mono", text: String(v) })]);
         }))));
       });
@@ -630,12 +719,12 @@
     var fl = J().fluency(), tl = J().timeline();
     var left = el("div", { class: "k-ja-col" }, [
       el("section", { class: "k-card", "data-ui": "ja.skill-units" }, [cardHead("By unit", "% of the unit's items stable in that skill; 80 is the checkpoint line", null), table,
-        el("p", { class: "k-muted", text: "Kana have no Listening or Speaking facet of their own." })]),
+        el("p", { class: "k-muted", text: "Hiragana Listening tracks sound contrasts (voicing, long vowels, small っ); kana have no Speaking facet." })]),
       (function () {
         var setAside = leeches(), asideKeys = {};
         setAside.forEach(function (r) { asideKeys[r.key] = true; });
         var slip = J().rework().filter(function (r) { return !asideKeys[r.key]; });
-        var meta = [setAside.length ? setAside.length + " set aside" : null, slip.length ? slip.length + " slipping" : null].filter(Boolean).join(" · ");
+        var meta = [setAside.length ? setAside.length + " aside" : null, slip.length ? slip.length + " slipping" : null].filter(Boolean).join(" · ");
         var box = el("section", { class: "k-card k-ja-rework", "data-ui": "ja.rework" }, [cardHead("Rework", meta || null, null)]);
         if (!setAside.length && !slip.length) box.appendChild(KOS.ui.emptyState({ compact: true, body: "Nothing keeps slipping right now." }));
         else {
@@ -654,8 +743,12 @@
         el("dl", { class: "k-ja-dl" }, [
           el("div", {}, [
             el("dt", { text: "Recognition" }),
-            el("dd", { class: fl.kanaMs ? "k-mono" : "k-ja-dl-note",
-              text: fl.kanaMs ? (fl.kanaMs / 1000).toFixed(1) + " s / kana · kana drill, median" : "Drill kana to time it" })
+            fl.kanaMs
+              ? el("dd", { class: "k-mono", text: (fl.kanaMs / 1000).toFixed(1) + " s / kana · kana drill, median" })
+              : el("dd", { class: "k-ja-dl-note" }, [
+                  el("button", { type: "button", class: "k-link", "data-ui": "ja.fluency-kana", text: "Drill kana to time it →",
+                    onclick: function () { KOS.show("japanese", { page: "kana" }); } })
+                ])
           ])
         ])])
 
@@ -827,18 +920,15 @@
     var minOut = el("b", { class: "k-mono", text: st.dailyMin + " min" });
     minutes.addEventListener("input", function () { minOut.textContent = minutes.value + " min"; });
     minutes.addEventListener("change", function () { J().setSettings({ dailyMin: +minutes.value }); savedNote(); });
-    var speech = el("button", { type: "button", class: "k-switch", role: "switch", "aria-checked": "false", "aria-disabled": "true", disabled: "", "data-ui": "ja.speech-switch", "aria-label": "Speaking practice" }, [el("span")]);
     function row(label, sub, ctl) { return el("div", { class: "k-ja-set-row" }, [el("div", {}, [el("b", { text: label }), sub ? el("small", { text: sub }) : null].filter(Boolean)), ctl]); }
     var left = el("section", { class: "k-card k-ja-settings", "data-ui": "ja.settings" }, [
-      cardHead("Japanese settings", null, null), saved,
+      saved,
       row("Furigana", "by Reading mastery", furi),
-      row("Daily minutes", "the session is computed to this, 20–90", el("span", { class: "k-ja-range" }, [minutes, minOut])),
+      row("Daily minutes", "the session is computed to this, 20–90", el("span", { class: "k-ja-slider" }, [minutes, minOut])),
       row("Voices", "one voice per character", el("ul", { class: "k-ja-voices" }, ["akari", "yota", "makoto", "narrator"].map(function (w) {
         var c = UI().CAST[w], baked = Object.keys(window.KOS_JA_AUDIO || {}).some(function (k) { return k.indexOf(w + "|") === 0; });
         return el("li", {}, [el("span", { class: "k-ja-who-i", lang: "ja", "aria-hidden": "true", text: c.initial }), c.name + " · " + (baked ? "pre-rendered" : "browser voice until its audio arrives")]);
-      }))),
-      row("Speech", "Arrives with the Speech release · Chrome's recogniser sends each take to Google", el("span", { class: "k-ja-speech" }, [speech,
-        el("button", { type: "button", class: "k-link", text: "What is sent", onclick: function () { speechOptIn(null, true); } })]))
+      })))
     ]);
     var right = el("section", { class: "k-card k-ja-licences-card", "data-ui": "ja.licences-card" }, [cardHead("Licences & credits", null, "Open →", function () { KOS.show("japanese", { page: "licences" }); }),
       el("p", { class: "k-muted", text: "Stroke order data, voices and art: who made them and under what licence." })]);
