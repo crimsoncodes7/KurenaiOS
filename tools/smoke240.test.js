@@ -870,6 +870,7 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
   await setVP(ch, 402, 874, true);
   for (const [id, zooms] of [["turing-machine", true], ["fsm-lab", true], ["dijkstra", false]]) {
     await showView(ch, "sims", id);
+    for (let i = 0; i < 60 && !(await ch.evaluate("!!document.querySelector(\"[data-ui~='lab.stage'] svg text\")")); i++) await sleep(100);
     const sim = await ch.evaluate(`(() => {
       const stage = document.querySelector("[data-ui~='lab.stage']"), svg = stage.querySelector("svg");
       const small = () => Math.min(...[...svg.querySelectorAll("text")].filter((n) => n.textContent.trim() && n.getClientRects().length).map((n) => parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().a));

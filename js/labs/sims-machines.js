@@ -39,10 +39,10 @@
   /* a state diagram: nodes on a line (≤ 4) or an ellipse; edges merged
      per pair, self-loops above; `hot` names the edge about to fire */
   function diagram(d, states, edges, o) {
-    var pos = {}, n = states.length, cy = o.cy || 300, sz = o.sz || 14, big = sz > 14, R = o.r || (big ? 38 : 30);
+    var pos = {}, n = states.length, cy = o.cy || 300, sz = o.sz || 14, big = sz > 14, R = big ? 44 : o.r || 30;
     /* a phone stacks an edge's labels, one to a line, away from the edge */
     function labels(x, y, list, dir, op) {
-      if (big && n > 4) return;   /* a crowded machine: the head names the live rule and the table has them all */
+      if (big && n > 4 && !o.brief) return;   /* a crowded machine: the head names the live rule and the table has them all */
       op.size = sz;
       if (!big) { d.text(x, y, list.join(" · "), op); return; }
       list.forEach(function (t, i) { d.text(x, y + dir * i * sz * 1.05 + (dir > 0 ? sz * 0.7 : 0), t, op); });
@@ -63,20 +63,23 @@
         return;
       }
       var back = pairs[e.to + ">" + e.from], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-      var bend = back ? 42 : 0, mx = (a.x + b.x) / 2 - uy * bend, my = (a.y + b.y) / 2 + ux * bend;
+      /* an edge past a state in a row goes round it, its label at the curve */
+      var skip = n <= 4 && Math.abs(states.indexOf(e.from) - states.indexOf(e.to)) > 1 ? (dx > 0 ? 2 * R + 40 : 2 * R + 190) : 0;   /* backwards: over the loops too */
+      var bend = skip || (back ? 42 : 0), mx = (a.x + b.x) / 2 - uy * bend, my = (a.y + b.y) / 2 + ux * bend;
       var sx = a.x + ux * R, sy = a.y + uy * R, ex = b.x - ux * (R + 2), ey = b.y - uy * (R + 2);
       if (bend) { sx = a.x + (mx - a.x) / Math.hypot(mx - a.x, my - a.y) * R; sy = a.y + (my - a.y) / Math.hypot(mx - a.x, my - a.y) * R; ex = b.x + (mx - b.x) / Math.hypot(mx - b.x, my - b.y) * (R + 2); ey = b.y + (my - b.y) / Math.hypot(mx - b.x, my - b.y) * (R + 2); }
       d.path("M" + sx.toFixed(1) + " " + sy.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1), { tone: tone, arrow: true });
-      labels(mx - uy * 14, my + ux * 14 + (big ? 0 : 5), e.labels, ux < 0 ? -1 : 1, { tone: e.hot ? "hot" : "sub" });
+      var lb = skip ? skip / 2 : 0;
+      labels(mx - uy * (14 - lb), my + ux * (14 - lb) + (big ? 0 : 5), e.labels, ux < 0 ? -1 : 1, { tone: e.hot ? "hot" : "sub" });
     });
     states.forEach(function (s) {
       var p = pos[s], cur = s === o.cur, acc = (o.accept || []).indexOf(s) >= 0;
       d.circle(p.x, p.y, R, { tone: cur ? "hot" : acc ? "done-ring" : null });
       if (acc) d.circle(p.x, p.y, R - 6, { tone: cur ? "hot" : "ghost" });
-      d.text(p.x, p.y + (big ? sz * 0.34 : 6), s, { size: big ? (s.length > 3 ? sz * 0.8 : sz) : s.length > 4 ? 14 : 16, weight: "bold", tone: cur ? "on" : null });
+      d.text(p.x, p.y + (big ? sz * 0.34 : 6), s, { size: big ? (s.length > 4 ? sz * 0.8 : sz) : s.length > 4 ? 14 : 16, weight: "bold", tone: cur ? "on" : null });
       if (s === o.start) {
         d.line(p.x - R - 52, p.y, p.x - R - 3, p.y, { tone: "sub", arrow: true });
-        if (big) d.text(p.x - R - 28, p.y - 12, "start", { size: sz, tone: "mute" });
+        if (big) d.text(Math.max(50, p.x - R - 20), p.y + R + sz * 0.7, "start", { size: sz, tone: "mute" });
         else d.text(p.x - R - 54, p.y + 5, "start", { size: 14, tone: "mute", anchor: "end" });
       }
     });
@@ -202,7 +205,7 @@
         var m = FSM[key];
         lab.draw(function (d) {
           tape(d, 30, f.pos < f.s.length ? f.pos : -1, function (k) { return k < f.s.length ? { v: f.s[k], tone: k < f.pos ? "well" : null, textTone: k < f.pos ? "mute" : null } : null; }, { fixed: true, sz: lab.size(14), n: f.s.length, w: Math.min(46, 700 / Math.max(1, f.s.length) - 6) });
-          diagram(d, m.states, Object.keys(m.d).map(function (k) { var p = k.split(","); return { from: p[0], to: m.d[k], label: p[1], hot: p[0] === f.cur && f.pos < f.s.length && p[1] === f.s[f.pos] }; }), { cur: f.cur, start: m.start, accept: m.accept, cy: 290, r: 36 });
+          diagram(d, m.states, Object.keys(m.d).map(function (k) { var p = k.split(","); return { from: p[0], to: m.d[k], label: p[1], hot: p[0] === f.cur && f.pos < f.s.length && p[1] === f.s[f.pos] }; }), { sz: lab.size(14), brief: true, cur: f.cur, start: m.start, accept: m.accept, cy: 290, r: 36 });
           return { w: 800, h: 450 };
         });
         lab.now(f.say, stepMeta("Symbol", i, n));
