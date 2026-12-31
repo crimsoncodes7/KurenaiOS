@@ -332,9 +332,9 @@
       !one && fo.blocks && fo.peakHour != null ? k.tile("Peak hour", (fo.peakHour < 10 ? "0" : "") + fo.peakHour + ":00", fo.peakShare + "% of Focus time",
         prev && prev.peakHour != null ? (prev.peakHour === fo.peakHour ? { dir: "same", text: "same as " + prevName(rep) } : null) : null) : null,
       s.recall != null ? k.tile("Recall", s.recall + "%", W.plural(s.reviews, "review"), prev && prev.recall != null ? cmp(s.recall, prev.recall, rep, "pct") : null) : null,
-      fo.blocks ? k.tile("Focus", fo.blocks, "longest " + fo.longest + " min", prev ? cmp(fo.blocks, prev.blocks, rep) : null, "blocks") : null,
+      fo.blocks ? k.tile("Focus", fo.blocks, "longest " + fo.longest + " min", prev ? cmp(fo.blocks, prev.blocks, rep) : null, fo.blocks === 1 ? "block" : "blocks") : null,
       f.gov.xp ? k.tile("Earned", "+" + W.num(f.gov.xp), "XP" + (f.gov.gold ? " · +" + W.num(f.gov.gold) + " ◆" : "")) : null,
-      f.gov.rest && one ? k.tile("Rest streak", f.gov.rest, null, null, "days") : null
+      f.gov.rest && one ? k.tile("Rest streak", f.gov.rest, null, null, f.gov.rest === 1 ? "day" : "days") : null
     ]);
   }
   function monthPage(holder, rep) {
@@ -364,7 +364,7 @@
       k.tile("Study days", s.days, gap ? "longest gap " + W.plural(gap, "day") : null, null, "/ " + s.of),
       s.recall != null ? k.tile("Recall", s.recall + "%", W.plural(s.reviews, "review")) : null,
       s.touched ? k.tile("Topics", s.touched, "touched" + (s.toGreen ? " · " + s.toGreen + " to Green" : "")) : null,
-      fo.blocks ? k.tile("Focus", fo.blocks, "longest " + W.hm(fo.longest), null, "blocks") : null,
+      fo.blocks ? k.tile("Focus", fo.blocks, "longest " + W.hm(fo.longest), null, fo.blocks === 1 ? "block" : "blocks") : null,
       f.gov.xp ? k.tile("Earned", "+" + W.num(f.gov.xp), "XP" + (f.gov.gold ? " · +" + W.num(f.gov.gold) + " ◆" : "")) : null
     ]));
     var rolled = rolledNote(f, "weeks");

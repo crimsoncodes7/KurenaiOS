@@ -274,12 +274,12 @@
     var sub = "Met " + dayLabel(metIso) + (elapsed ? " · " + elapsed : "") + ". Calmly noted; nothing is paid for a goal.";
     var acts = [];
     if (g && g.kind === "manual") {
-      acts.push(btn("Undo", "k-btn--quiet", function () {
+      /* only the press that has just met it: an older goal's count before is not known (−1 is on the page) */
+      if (info.prevCurrent != null) acts.push(btn("Undo", "k-btn--quiet", function () {
         var lid = liveId(g);
         if (lid == null) return;
-        var prev = info.prevCurrent != null ? info.prevCurrent : Math.max(0, (g.target || 1) - 1);
         if (visit.justMet && visit.justMet.id === lid) visit.justMet = null;
-        G.update(lid, { current: prev });
+        G.update(lid, { current: info.prevCurrent });
         U.toast("Reopened · " + g.title);
         redraw();
       }, "goal.undo"));
@@ -1440,7 +1440,8 @@
       if (def.direction === "under") { hint.textContent = "A stay-under goal has no line: it is Under while under and Over once over."; return; }
       if (!t) return;
       var span = repeat === "week" ? 7 : repeat === "month" ? 30 : end ? between(s, end) + 1 : null;
-      if (span && t) {
+      if (span && u === "%") hint.textContent = "Judged over the whole period, so there is no daily pace.";
+      else if (span && t) {
         var rateText;
         if (money && KOS.money && KOS.money.formatShown) {
           rateText = "About " + KOS.money.formatShown(Math.round(t / span * 100)) + " a day";

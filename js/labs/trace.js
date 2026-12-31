@@ -207,7 +207,7 @@
       ],
       draw: function (d, m, f, phone) {
         /* four nodes to a row; the pointer from a row's end drops to the next */
-        var NW = 70, NH = 44, STEP = phone ? 96 : 104, PER = 4, X0 = phone ? 20 : 34, Y0 = phone ? 62 : 130, ROW = phone ? 104 : 150;
+        var NW = 70, NH = 44, STEP = phone ? 96 : 104, PER = 4, X0 = phone ? 20 : 34, Y0 = phone ? 80 : 130, ROW = phone ? 104 : 150;
         function pos(i) { return { x: X0 + (i % PER) * STEP, y: Y0 + Math.floor(i / PER) * ROW }; }
         if (!m.nodes.length && f.fresh == null) {
           d.text(phone ? 210 : 240, phone ? 96 : 300, "head = null · the list is empty", { tone: "mute" });
@@ -229,7 +229,7 @@
         });
         if (m.nodes.length) { var h = pos(0); d.text(h.x + 22, h.y - 36, "head", { size: 14, weight: "bold", tone: "done" }); d.line(h.x + 22, h.y - 28, h.x + 22, h.y - 3, { tone: "done", arrow: true }); }
         if (f.fresh != null) {
-          var fp = f.freshHead ? { x: pos(0).x + 120, y: Math.max(24, pos(0).y - (phone ? 40 : 104)) } : pos(m.nodes.length);
+          var fp = f.freshHead ? { x: pos(0).x + 120, y: pos(0).y - (phone ? 54 : 104) } : pos(m.nodes.length);
           if (f.freshHead && m.nodes.length) d.path("M" + (fp.x + 57) + " " + (fp.y + 22) + " C" + (fp.x + 90) + " " + (fp.y + 60) + " " + (pos(0).x + 60) + " " + (pos(0).y - 40) + " " + (pos(0).x + 46) + " " + (pos(0).y - 3), { tone: "done", arrow: true, dash: true });
           d.text(fp.x + NW / 2, fp.y - 12, "new", { size: 14, weight: "bold", tone: "done" });
           d.rect(fp.x, fp.y, NW, NH, { rx: 10, tone: "new" });

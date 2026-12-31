@@ -878,6 +878,9 @@
       svg.setAttribute("width", "1"); svg.setAttribute("height", "1");
       world.appendChild(svg);
       var cards = {}, layoutPos = null;
+      /* the press under way: its pointers, and whether it pans, pinches or moves a card;
+         `gestured` once it has moved, so letting go is not a click on a card */
+      var ptrs = {}, pinch = null, drag = null, pan = null, gestured = false;
       function posOf(c) { return (layoutPos && layoutPos[c.id]) || { x: c.x, y: c.y }; }
       function applyPositions() {
         m.classes.forEach(function (c) {
@@ -930,28 +933,8 @@
         if (errorsFor(c.id).length) KOS.ui.state(card, "error", true);
         cards[c.id] = card;
         world.appendChild(card);
-        card.addEventListener("click", function () { if (!card.dataset.moved) select(c.id, "diagram"); });
+        card.addEventListener("click", function () { if (!gestured) select(c.id, "diagram"); });
         card.addEventListener("dblclick", function () { select(c.id, "code"); });
-        card.addEventListener("pointerdown", function (e) {
-          if (e.button !== 0) return;
-          e.stopPropagation();
-          var p0 = posOf(c), sx = e.clientX, sy = e.clientY, x0 = p0.x, y0 = p0.y, z = cur.zoom;
-          delete card.dataset.moved;
-          function move(ev) {
-            var dx = (ev.clientX - sx) / z, dy = (ev.clientY - sy) / z;
-            if (Math.abs(dx) + Math.abs(dy) > 3) card.dataset.moved = "1";
-            var nx = Math.round(x0 + dx), ny = Math.round(y0 + dy);
-            if (layoutPos && layoutPos[c.id]) { layoutPos[c.id].x = nx; layoutPos[c.id].y = ny; }
-            else { c.x = nx; c.y = ny; }
-            card.style.setProperty("--x", nx + "px"); card.style.setProperty("--y", ny + "px");
-            drawLinks(); paintMini();
-          }
-          function up() {
-            document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up);
-            if (card.dataset.moved) { if (!layoutPos) save(); setTimeout(function () { delete card.dataset.moved; }, 0); }
-          }
-          document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
-        });
       });
       canvas.appendChild(world);
       var cur = { x: v.x, y: v.y, zoom: v.zoom };
@@ -1059,7 +1042,7 @@
         });
         rect("k-ide-mini-v", (b.vx0 - b.x0) * s, (b.vy0 - b.y0) * s, b.vw / cur.zoom * s, b.vh / cur.zoom * s);
       }
-      function fitCanvas(pad) {
+      function fitCanvas(pad, floor) {
         var vw = canvas.clientWidth || 800, vh = canvas.clientHeight || 500;
         var noteH = notes.offsetHeight ? notes.offsetHeight + 16 : 44;
         var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -1071,8 +1054,8 @@
         var bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
         var availH = Math.max(120, vh - noteH - pad * 2);
         var z = clampZoom(Math.min((vw - 2 * pad) / bw, availH / bh, 1));
-        /* never auto-fit below a readable 70% floor */
-        if (z < 0.7) z = 0.7;
+        /* a stack on a narrow canvas opens at a readable 70% at least; Fit itself shows it all */
+        if (floor && z < floor) z = floor;
         var fx = (vw - bw * z) / 2 - x0 * z;
         var fy = bh * z <= availH ? noteH + pad + (availH - bh * z) / 2 - y0 * z : noteH + pad - y0 * z;
         return { x: Math.round(fx), y: Math.round(fy), zoom: Math.round(z * 100) / 100 };
@@ -1090,42 +1073,67 @@
         function up() { document.removeEventListener("pointermove", go); document.removeEventListener("pointerup", up); }
         document.addEventListener("pointermove", go); document.addEventListener("pointerup", up);
       });
-      /* pan the background; pinch to zoom on touch; ⌘/Ctrl + wheel zooms about the pointer */
-      var ptrs = {}, pinch = null;
-      canvas.addEventListener("pointerdown", function (e) {
-        if (e.button !== 0 || e.target.closest(".k-ide-card, .k-ide-zoom, .k-ide-mini")) return;
-        ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
-        var ids = Object.keys(ptrs);
-        if (ids.length === 2) {
-          var a = ptrs[ids[0]], b = ptrs[ids[1]];
-          pinch = { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, zoom: cur.zoom, x: cur.x, y: cur.y };
+      /* one pointer on a card moves it, on the canvas pans; two pinch to zoom wherever they land
+         (a card half dragged goes back). A narrow canvas stacks its cards itself, so there a
+         card is part of the canvas and one finger always pans. */
+      function pointers() { return Object.keys(ptrs); }
+      function startPan(id) { pan = { id: id, sx: ptrs[id].x, sy: ptrs[id].y, x: cur.x, y: cur.y }; KOS.ui.state(canvas, "panning", true); }
+      function startPinch() {
+        var ids = pointers(), a = ptrs[ids[0]], b = ptrs[ids[1]];
+        if (drag) { moveCard(drag, drag.x, drag.y); drag = null; }
+        pan = null; gestured = true;
+        pinch = { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, zoom: cur.zoom, x: cur.x, y: cur.y };
+      }
+      function moveCard(d, x, y) {
+        d.c.x = Math.round(x); d.c.y = Math.round(y);
+        d.card.style.setProperty("--x", d.c.x + "px"); d.card.style.setProperty("--y", d.c.y + "px");
+        drawLinks(); paintMini();
+      }
+      function gMove(ev) {
+        var id = String(ev.pointerId), ids = pointers();
+        if (!ptrs[id]) return;
+        ptrs[id] = { x: ev.clientX, y: ev.clientY };
+        if (pinch) {
+          if (ids.length !== 2) return;
+          var p1 = ptrs[ids[0]], p2 = ptrs[ids[1]], r = canvas.getBoundingClientRect();
+          var z = zoomAt({ x: pinch.x, y: pinch.y, zoom: pinch.zoom }, (Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1) / pinch.dist,
+            (p1.x + p2.x) / 2 - r.left, (p1.y + p2.y) / 2 - r.top);
+          cur.x = z.x; cur.y = z.y; cur.zoom = z.zoom; apply();
           return;
         }
-        var sx = e.clientX, sy = e.clientY, x0 = cur.x, y0 = cur.y, pid = e.pointerId;
-        KOS.ui.state(canvas, "panning", true);
-        function move(ev) {
-          if (ptrs[ev.pointerId]) ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-          var curIds = Object.keys(ptrs);
-          if (curIds.length === 2 && pinch) {
-            var p1 = ptrs[curIds[0]], p2 = ptrs[curIds[1]];
-            var d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
-            var r = canvas.getBoundingClientRect();
-            var mx = (p1.x + p2.x) / 2 - r.left, my = (p1.y + p2.y) / 2 - r.top;
-            var z = zoomAt({ x: pinch.x, y: pinch.y, zoom: pinch.zoom }, d2 / pinch.dist, mx, my);
-            cur.x = z.x; cur.y = z.y; cur.zoom = z.zoom; apply();
-            return;
-          }
-          if (ev.pointerId === pid && !pinch) { cur.x = x0 + ev.clientX - sx; cur.y = y0 + ev.clientY - sy; apply(); }
-        }
-        function up(ev) {
-          delete ptrs[ev.pointerId];
-          if (Object.keys(ptrs).length < 2) pinch = null;
-          if (!Object.keys(ptrs).length) {
-            document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
-            KOS.ui.state(canvas, "panning", false); keep();
-          }
-        }
-        document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+        var g = drag || pan;
+        if (!g || g.id !== id) return;
+        var dx = ev.clientX - g.sx, dy = ev.clientY - g.sy;
+        if (Math.abs(dx) + Math.abs(dy) > 3) gestured = true;
+        if (drag) moveCard(drag, drag.x + dx / cur.zoom, drag.y + dy / cur.zoom);
+        else { cur.x = pan.x + dx; cur.y = pan.y + dy; apply(); }
+      }
+      function gUp(ev) {
+        var id = String(ev.pointerId);
+        if (!ptrs[id]) return;
+        delete ptrs[id];
+        var ids = pointers();
+        /* a finger lifted out of a pinch: the rest carry on from where the drawing is now */
+        if (ids.length === 2) { startPinch(); return; }
+        if (ids.length === 1) { pinch = null; drag = null; startPan(ids[0]); return; }
+        if (ids.length) return;
+        document.removeEventListener("pointermove", gMove); document.removeEventListener("pointerup", gUp); document.removeEventListener("pointercancel", gUp);
+        KOS.ui.state(canvas, "panning", false);
+        if (gestured) { if (drag) save(); else keep(); }
+        drag = pan = pinch = null;
+        setTimeout(function () { gestured = false; }, 0);   // after the click this press may end in
+      }
+      canvas.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0 || e.target.closest(".k-ide-zoom, .k-ide-mini")) return;
+        var id = String(e.pointerId), first = !pointers().length;
+        ptrs[id] = { x: e.clientX, y: e.clientY };
+        if (first) {
+          gestured = false;
+          document.addEventListener("pointermove", gMove); document.addEventListener("pointerup", gUp); document.addEventListener("pointercancel", gUp);
+          var card = layoutPos ? null : e.target.closest(".k-ide-card"), c = card && byId(+card.getAttribute("data-cid"));
+          if (c) { drag = { id: id, c: c, card: card, sx: e.clientX, sy: e.clientY, x: c.x, y: c.y }; return; }
+          startPan(id);
+        } else if (pointers().length === 2) startPinch();
       });
       canvas.addEventListener("wheel", function (e) {
         if (!(e.ctrlKey || e.metaKey)) return;
@@ -1148,8 +1156,9 @@
       apply();
       setTimeout(function () {
         computeNarrowLayout();
-        /* never framed here: open on the whole model (a read — nothing is saved until you move it) */
-        if (!framed && canvas.clientWidth) { var f = fitCanvas(24); cur.x = f.x; cur.y = f.y; cur.zoom = f.zoom; apply(); }
+        /* never framed here: open on the whole model, or the top of a narrow stack (a read —
+           nothing is saved until you move it) */
+        if (!framed && canvas.clientWidth) { var f = fitCanvas(24, layoutPos ? 0.7 : 0); cur.x = f.x; cur.y = f.y; cur.zoom = f.zoom; apply(); }
         drawLinks(); paintMini();
       }, 0);
       drawLinks();

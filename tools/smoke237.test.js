@@ -486,14 +486,17 @@ step("C · CR-14 / CR-16 / CR-18 / CR-24 / CR-27 / CR-28 / CR-29 / CR-38 / CR-39
       const choices = [...document.querySelectorAll("[data-ui~='cr.choice']")];
       const form = document.querySelector("[data-ui~='cr.check-form']");
       const work = document.querySelector(".k-cr-checkcard");
+      const good = document.querySelector("[data-ui~='cr.calibration']");
       return {
         hit: await hit4(choices),
+        goodFirst: !!(good && form) && good.getBoundingClientRect().top < form.getBoundingClientRect().top,
         formAboveWork: form && work ? form.getBoundingClientRect().top < work.getBoundingClientRect().top : false,
         overflow: checkOverflow([".k-cr-checkpage", ".k-card-head"])
       };
     })()`);
     assert(chk.hit.count >= 2 && chk.hit.fails.length === 0 && chk.hit.overlaps.length === 0, `CR-27 Check choices hit4 ${w}×${h}: ${JSON.stringify(chk.hit)}`);
     assert(chk.formAboveWork, `CR-29 Check form not ordered above piece on phone ${w}×${h}`);
+    assert(chk.goodFirst, `CR-29 what good is (the standard) must come before the questions on phone ${w}×${h}`);
     assert(chk.overflow.length === 0, `CR-29 Check page overflow ${w}×${h}: ${JSON.stringify(chk.overflow)}`);
   }
 
@@ -831,18 +834,40 @@ step("D2 · Goals batch 4 regressions (743, 490, 493, 486, 487, 489, 492, 494, 7
     KOS.show("goals");
     await new Promise((r) => setTimeout(r, 200));
     const metAfter = Number((document.querySelector("[data-ui~='goal.run'] [data-k='met'] b")?.textContent || "0").trim());
-    /* verify Undo reopens the goal */
+    /* come back later: the count before is not known, so no Undo guesses it (12 of a target lowered to 10 lost 3) */
     KOS.show("goals", { id: g.id });
+    await new Promise((r) => setTimeout(r, 200));
+    const noGuess = !!document.querySelector("[data-ui~='goal.finished']") && !document.querySelector("[data-ui~='goal.undo']");
+    /* verify Undo reopens the goal, straight after the press that met it */
+    KOS.goals.update(g.id, { current: 0 });
+    KOS.show("goals", { id: g.id });
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector("[data-ui~='goal.plus']").click();
     await new Promise((r) => setTimeout(r, 200));
     document.querySelector("[data-ui~='goal.undo']").click();
     await new Promise((r) => setTimeout(r, 200));
-    const reopened = KOS.goals.get(g.id).status === "active" && KOS.goals.get(g.id).current === 0;
+    const reopened = noGuess && KOS.goals.get(g.id).status === "active" && KOS.goals.get(g.id).current === 0;
     KOS.goals.remove(g.id);
     return { hasFin, toastOk: /Goal met/.test(toast) && /Undo/.test(toast), pluralsOk, metBefore, metAfter, reopened };
   })()`);
   assert(r486_489.hasFin && r486_489.toastOk && r486_489.reopened, `486 finished state / toast / Undo failed: ${JSON.stringify(r486_489)}`);
   assert(r486_489.metAfter === r486_489.metBefore + 1, `487 met now did not increment: ${JSON.stringify(r486_489)}`);
   assert(r486_489.pluralsOk, `489 plurals/unit failed: ${JSON.stringify(r486_489)}`);
+
+  /* review: figures keep one decimal, typed units have a real singular, a percentage has no daily rate */
+  const rWords = await chSample.evaluate(`(async () => {
+    const W = KOS.goalsUI, g = (unit) => ({ type: "custom-manual", params: { unit }, _unit: "steps" });
+    const out = { dec: W.word(g("km"), 42.2), mi: W.word(g("miles"), 26.2), big: W.word(g("cards"), 1200), none: W.word({}, 12.5),
+      ones: ["movies", "series", "quizzes", "calories", "pies", "prizes", "studies", "boxes"].map((u) => W.word(g(u), 1)) };
+    KOS.goalsUI.goalDialog(null, { type: "recall-rate", repeat: "week", target: 90 });
+    await new Promise((r) => setTimeout(r, 120));
+    out.pct = document.querySelector("[data-ui~='goal.editor'] .k-gl-hint").textContent;
+    KOS.ui.closeDialogs();
+    return out;
+  })()`);
+  assert(rWords.dec === "42.2 km" && rWords.mi === "26.2 miles" && rWords.big === "1,200 cards" && rWords.none === "12.5", "decimals are kept: " + JSON.stringify(rWords));
+  assert(rWords.ones.join("|") === "1 movie|1 series|1 quiz|1 calorie|1 pie|1 prize|1 study|1 box", "singulars: " + rWords.ones);
+  assert(/no daily pace/.test(rWords.pct) && !/a day/.test(rWords.pct.replace("no daily", "")), "494: no daily rate for a percentage: " + rWords.pct);
 
   /* 760: deleted goal explains itself inside the empty card on phone */
   await setVP(chSample, 402, 874, true);

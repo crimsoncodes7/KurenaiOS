@@ -470,6 +470,17 @@ step("K · regressions: grammar (#523), genre bars (#524), rebuilt note (#522), 
     assert(/Your first weekly report arrives on Monday 21 December/.test(txt), "#765 names next Monday's date on a Monday: " + txt.slice(0, 200));
     const soFar = main(app).querySelector("[data-ui~='reports.week-so-far']");
     assert(soFar && /1h 30m/.test(soFar.textContent) && /1 Focus session/.test(soFar.textContent), "#765 shows this week's hours so far: " + (soFar && soFar.textContent));
+    /* Monday before 07:00 with last week studied: that report comes today, not in a week */
+    const realReady = KOS.report.isReady;
+    KOS.report.isReady = () => false;
+    KOS.store.state.sessions.push({ id: 999998, ts: at("2026-12-09", 11), date: "2026-12-09", type: "focus", subject: "compsci", dur: 3000, metrics: { complete: true } });
+    try {
+      await show(app, { period: "month" }); await show(app, { period: "week" });
+      assert(/Your first weekly report arrives today at 07:00/.test(main(app).textContent), "#765 last week's report due this morning is named: " + main(app).textContent.slice(0, 200));
+      KOS.report.isReady = () => true;
+      await show(app, { period: "month" }); await show(app, { period: "week" });
+      assert(/arrives on Monday 21 December/.test(main(app).textContent), "#765 once written, the coming Monday");
+    } finally { KOS.report.isReady = realReady; }
   } finally {
     KOS.reportStore.list = origList;
     KOS.srs.todayISO = origToday;

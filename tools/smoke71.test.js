@@ -183,6 +183,8 @@ step("E · the period switch, the month, one study day, the term, the year", asy
   await put(app, AUG, R.compute(input({ ledger: [focus("2026-08-15", 11, 80)] }), AUG));
   await show(app, { period: "month", start: "2026-08-01" });
   assert(main(app).querySelector("[data-ui~='reports.one-day']") && /One day isn't a pattern/.test(main(app).textContent), "one study day: the day marked, no chart");
+  const augTiles = [...main(app).querySelectorAll("[data-ui~='reports.tiles']")].map(n => n.textContent).join(" ");
+  assert(/1\s*block(?!s)/.test(augTiles) && !/blocks/.test(augTiles), "#523 one Focus block is 1 block on the month page: " + augTiles);
   assert(![...main(app).querySelectorAll("[data-ui~='part.label']")].some(n => /Busiest day|Peak hour/.test(n.textContent)), "no busiest day or peak hour from one day");
   /* the year */
   await put(app, YEAR, yearFacts);

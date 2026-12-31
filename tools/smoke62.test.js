@@ -186,6 +186,59 @@ step("F · new/re-based class lands below base, orthogonal links, hidden minimap
   assert(mini && !String(mini.getAttribute("data-state") || "").includes("on"), "minimap shown when everything fits");
 });
 
+/* ============ G · the diagram under one finger and two ============ */
+step("G · a pinch starts on cards too and lets go without a jump; a stacked card pans; Fit shows it all", async () => {
+  const doc = app.document, W = app.window;
+  const fire = (node, type, id, x, y) => {
+    const e = new W.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+    Object.defineProperty(e, "pointerId", { value: id }); node.dispatchEvent(e);
+  };
+  const size = { w: 0, h: 0 }, proto = W.HTMLElement.prototype;
+  const real = ["clientWidth", "clientHeight"].map((k) => [k, Object.getOwnPropertyDescriptor(proto, k)]);
+  [["clientWidth", "w"], ["clientHeight", "h"]].forEach(([k, d]) => Object.defineProperty(proto, k, { configurable: true,
+    get() { return this.classList.contains("k-ide-canvas") ? size[d] : 0; } }));
+  try {
+    const chain = () => ({ classes: [1, 2, 3, 4, 5].map((i) => Object.assign(cls(i, "Level" + i), { x: 100, y: (i - 1) * 260 })), links: [2, 3, 4, 5].map((i) => ({ child: i, parent: i - 1 })), nextId: 6 });
+    const open = async (w, h) => {
+      size.w = w; size.h = h;
+      KOS.store.state.oop = chain();
+      O().setView({ x: 0, y: 0, zoom: 1, mode: "diagram", framed: true });
+      KOS.show("home"); KOS.show("oop"); await app.settle(); await new Promise((r) => setTimeout(r, 30));
+    };
+    const world = () => doc.querySelector(".k-ide-world"), px = (n, p) => parseFloat(n.style.getPropertyValue(p));
+    const card = (i) => [...doc.querySelectorAll("[data-ui~='oop.card']")].find((n) => n.getAttribute("data-cid") === String(i));
+    const model = (i) => KOS.store.state.oop.classes.find((c) => c.id === i);
+    await open(1000, 474);
+    /* one pointer on a card moves it */
+    fire(card(2), "pointerdown", 1, 200, 300); fire(doc, "pointermove", 1, 240, 320); fire(doc, "pointerup", 1, 240, 320);
+    eq([model(2).x, model(2).y], [140, 280], "a card is dragged");
+    /* two on cards pinch, and the card half dragged goes back */
+    fire(card(2), "pointerdown", 1, 200, 200); fire(doc, "pointermove", 1, 220, 200);
+    fire(card(3), "pointerdown", 2, 320, 200);
+    eq([model(2).x, model(2).y], [140, 280], "the card under the first finger goes back");
+    fire(doc, "pointermove", 2, 370, 200);
+    eq(px(world(), "--wz"), 1.5, "fingers half as far apart again: 150%");
+    const at = px(world(), "--wx");
+    fire(doc, "pointerup", 2, 370, 200); fire(doc, "pointermove", 1, 230, 200);
+    eq(px(world(), "--wx"), at + 10, "the finger left moves the drawing by its own travel, no jump");
+    eq([model(2).x, model(3).x], [140, 100], "and no card");
+    fire(doc, "pointerup", 1, 230, 200);
+    /* Fit really fits a tall model */
+    doc.querySelector("[data-ui~='oop.fit']").click();
+    const z = px(world(), "--wz"), tall = 4 * 260 + O().CARD.h;
+    assert(z < 0.7 && tall * z <= 474, "Fit shows the whole hierarchy: " + z);
+    /* a narrow canvas stacks the cards itself: one finger on a card pans */
+    await open(343, 474);
+    const cx = px(card(2), "--x"), cy = px(card(2), "--y"), was = JSON.stringify(KOS.store.state.oop), wy = px(world(), "--wy");
+    fire(card(2), "pointerdown", 1, 100, 300); fire(doc, "pointermove", 1, 100, 260); fire(doc, "pointerup", 1, 100, 260);
+    eq([px(card(2), "--x"), px(card(2), "--y"), px(world(), "--wy")], [cx, cy, wy - 40], "the stack pans as one");
+    eq(JSON.stringify(KOS.store.state.oop), was, "the desktop layout is untouched");
+    /* first visit on a narrow canvas opens readable */
+    KOS.store.state.ui.oopView.framed = false; KOS.show("home"); KOS.show("oop"); await app.settle(); await new Promise((r) => setTimeout(r, 30));
+    eq(px(world(), "--wz"), 0.7, "a narrow stack opens at 70% at least (#691)");
+  } finally { real.forEach(([k, d]) => { if (d) Object.defineProperty(proto, k, d); else delete proto[k]; }); }
+});
+
 (async () => {
   app = await boot();
   KOS = app.KOS;

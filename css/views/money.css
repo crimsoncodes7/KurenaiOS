@@ -25,6 +25,8 @@
 .k-mn-priv { background: var(--s2); }
 .k-mn-cols { display: grid; grid-template-columns: minmax(0, 1fr) var(--mn-side-w); gap: var(--sp-20); align-items: start; }
 .k-mn-cols--sm { grid-template-columns: minmax(0, 1fr) var(--mn-side-sm); }
+.k-mn-cols--over:has(> .k-mn-side:empty) { grid-template-columns: minmax(0, 1fr); }
+.k-mn-cols--over > .k-mn-side:empty { display: none; }
 .k-mn-side, .k-mn-stack { display: flex; flex-direction: column; gap: var(--sp-20); min-inline-size: 0; }
 .k-mn-grow { flex: 1 1 0; min-inline-size: 0; }
 .k-mn-spacer { flex: 1 1 auto; }

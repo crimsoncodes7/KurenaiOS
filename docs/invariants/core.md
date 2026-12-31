@@ -303,7 +303,8 @@ Read this file before editing or testing anything in its domain.
    reached (CARBON-4-pre-7). An edit of
    what a goal reads or is judged against (type, links, params, target,
    dates, a manual count) is a new judgement: a reached goal is reopened
-   and its one receipt kept (GO-05), and a baseline taken at creation is
+   and its one receipt kept (GO-05; naming its unit, `params.unit`, is
+   wording and reopens nothing), and a baseline taken at creation is
    taken again when what it reads changes (GO-24; a fromBase goal whose
    figure cannot be read yet has no baseline, no line and no pace until
    the first figure, GO-27). A stay-under goal on LIVE state (`live`:

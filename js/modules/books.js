@@ -1053,7 +1053,10 @@
     } else {
       e.physical.volumes.forEach(appendOwned);
     }
+    /* the shelf stays a list of its volumes (keepRole), still a tab stop the arrow keys scroll */
+    shelf.setAttribute("tabindex", "0");
     row.appendChild(KOS.ui.scroller ? KOS.ui.scroller(shelf, {
+      keepRole: true,
       className: "k-bk-shelf-scroll",
       label: e.title + " shelf",
       prevLabel: "Earlier " + e.title + " volumes",
