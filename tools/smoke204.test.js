@@ -300,6 +300,10 @@ step("G · CARBON-4-1: Log self-mark on a Topic Exam questions tab stays put", a
     const exams0 = S.sessions.filter((e) => e.type === "exam").length;
     log.focus();
     log.click();
+    /* nothing ticked: a mark of 0 is asked first (195) */
+    const zero = [...doc.querySelectorAll("[data-ui~='ui.dialog'] button")].find((b) => /^Log 0 of/.test(b.textContent));
+    assert(zero && !log.disabled, "a mark of 0 is asked before it is logged");
+    zero.click();
     await new Promise((r) => setTimeout(r, 700));
     await app.settle();
     eq(redraws, 0, "logging does not redraw the topic page");
