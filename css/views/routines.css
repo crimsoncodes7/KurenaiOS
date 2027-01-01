@@ -478,10 +478,11 @@ button.k-rt-cell { cursor: pointer; }
 
 /* ================= the five tiers, widest first ================= */
 @media (max-width: 1240px) {
-.k-rt-today, .k-rt-today:has(> .k-rt-duenow > .k-empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
-.k-rt-today > .k-rt-duenow, .k-rt-today > .k-rt-reviews { grid-column: auto; grid-row: auto; }
-.k-rt-today > .k-rt-duenow { order: 0; }
-.k-rt-today > .k-rt-habitcard, .k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-habitcard { grid-column: 1 / -1; grid-row: auto; }
+/* a routine keeps its tall column, with the reviews and habits stacked
+   beside it; with none due the three short cards share two rows */
+.k-rt-today:has(> .k-rt-duenow > .k-empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-duenow { order: 0; }
+.k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-habitcard { grid-column: 1 / -1; }
 .k-rt-tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-rt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-rt-cards > :last-child { grid-column: auto; }
@@ -502,7 +503,8 @@ button.k-rt-cell { cursor: pointer; }
 }
 @media (max-width: 860px) {
 .k-rt-today, .k-rt-today:has(> .k-rt-duenow > .k-empty), .k-rt-settings, .k-rt-cards { grid-template-columns: minmax(0, 1fr); }
-.k-rt-today > .k-rt-habitcard, .k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-habitcard { grid-column: auto; }
+.k-rt-today { grid-template-rows: auto; }
+.k-rt-today > .k-card, .k-rt-today:has(> .k-rt-duenow > .k-empty) > .k-rt-habitcard { grid-column: auto; grid-row: auto; order: 0; }
 .k-rt-offercard.k-rt-offer { grid-template-columns: minmax(0, 1fr); }
 .k-rt-spot { block-size: var(--rt-cover-h); }
 .k-dr-overlay { padding: var(--sp-12); }
