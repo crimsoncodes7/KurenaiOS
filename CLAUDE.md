@@ -302,7 +302,7 @@ domain file AND its line here, in the same commit.
 - **1a** One-off repairs run through `KOS.repairs`: dry-run plan, hash-approved consent, and a verified checkpoint around the change.
 - **2** Gold gates only labs, simulations and uploading your own picture; HP gates nothing; A-level material never locks, and the self-study spaces lock a unit only behind finished prerequisites (never a review).
 - **3** Media and leisure never change HP and feed only the separate rest streak; reading sessions take no distraction penalties.
-- **4** Study streak, rest streak and the HP day-activity test are separate derivations of the session ledger; a `todo` tick is activity, never study, and an assignment pays its tick once, at its first finish.
+- **4** Study streak, rest streak and the HP day-activity test are separate derivations of the session ledger; a `todo` tick is activity, never study, an assignment pays its tick once, at its first finish, and an undone rating is no study.
 - **4a** `KOS.governor.focusAward` is the one pure definition of Focus pay; history is never re-priced and switching a subject keeps one entry.
 - **4b** A Focus session is logged and paid before its review opens; the review may annotate the record but never log or pay again.
 - **4c** Page hide banks the live clock with `KOS.store.flush()`; reload is not a pause or distraction, and recovery returns paused.

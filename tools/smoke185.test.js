@@ -144,6 +144,7 @@ step("E · Revise: chapters, read per device, the drill", async () => {
   assert(qa("[data-ui~='exams.night'] input[type=checkbox]").length >= 4, "the night-before checklist");
   K.show("exams", { id: F.id, tab: "revise", sub: "drill" }); await app.settle();
   assert(q("[data-ui~='exams.drill'] [data-ui~='fc.wrap'], [data-ui~='exams.drill']") && q("[data-ui~='exams.drill-clock']"), "the drill is the card run with a clock");
+  assert(!qa("[data-ui~='exams.drill'] button").some((b) => /Restart/.test(b.textContent)), "no Restart: it would rate the same cards twice (213)");
   K.show("exams", { id: F.id }); await app.settle();
 });
 

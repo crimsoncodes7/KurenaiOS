@@ -751,7 +751,7 @@
       announce("Card drill " + (secs < 300 ? "under 5 minutes" : "timed out") + ", done. " + (rated.length - missed.length) + " of " + rated.length + ".");
     }
     if (!cards.length) { holder.appendChild(KOS.ui.emptyState({ compact: true, mark: "札", title: "No cards in this scope yet", body: "Add flashcards to the topics in this scope to drill them here." })); ring.remove(); return; }
-    KOS.flashcards.session(holder, cards, { type: "due-review", runKey: "drill:" + a.id, showTopic: true, onFinish: finish });
+    KOS.flashcards.session(holder, cards, { type: "due-review", runKey: "drill:" + a.id, showTopic: true, noRestart: true, onFinish: finish });
     paint();
     timer = setInterval(function () { if (!ring.isConnected) { clearInterval(timer); return; } paint(); }, 1000);
   }
