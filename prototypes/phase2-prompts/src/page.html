@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Phase 2 design prompts</title>
+<meta name="claude:search" content="A dark page of ready-to-copy design prompts for redesigning KurenaiOS, in the order to run them. Each prompt has a Copy button, the current screenshots to attach, and its full text folded underneath. Also called Claude Design prompts or a prompt sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0e13;--card:#15181e;--line:#272b33;--ink:#eef0f4;--soft:#b6bbc6;--red:#f0717b;--on:#200a0d}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f2ef;--card:#fff;--line:#dcd8d2;--ink:#1a1c22;--soft:#555b68;--red:#b93345;--on:#fff}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f2ef;--card:#fff;--line:#dcd8d2;--ink:#1a1c22;--soft:#555b68;--red:#b93345;--on:#fff}}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}header{padding-top:clamp(28px,5vw,56px)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px}h2{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}h3{font-size:16px;margin:22px 0 10px}
+p{margin:0;color:var(--soft);max-width:70ch}ol{margin:16px 0 0;padding-left:22px;max-width:70ch}li{margin:6px 0}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);margin-top:22px;border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 16px;min-height:44px;border-radius:99px;background:var(--card)}
+section{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,30px);margin:22px 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between}.top>div{flex:1 1 320px}
+button{font:600 16px Onest,system-ui,sans-serif;border:0;border-radius:99px;background:var(--red);color:var(--on);padding:12px 22px;min-height:46px;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.pics{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}figure{flex:none;margin:0}img{height:230px;width:auto;border-radius:10px;border:1px solid var(--line);display:block}figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 Onest,system-ui,sans-serif;margin:0;max-width:86ch}
+</style></head><body>
+<header><h1>Phase 2 design prompts</h1><p>Run them in this order. Each one is complete by itself, including the shared rules.</p>
+<ol><li>Start a new conversation in your Claude Design project, with the GitHub repository linked.</li><li>Press Copy, paste the prompt, and attach its pictures. They are also in a folder on your Mac.</li><li>It draws two versions of the main screen and stops. Pick one, and say what you would change.</li><li>It draws the rest. Give me the handoff and I'll build that page while you run the next prompt.</li></ol></header>
+<nav aria-label="Prompts">{{NAV}}</nav><main>{{CARDS}}</main>
+<script>{for(const b of document.querySelectorAll('button[data-t]'))b.onclick=async()=>{const p=document.getElementById(b.dataset.t),o=b.textContent;try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}catch(e){p.closest('details').open=true;const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, now press copy'}setTimeout(()=>b.textContent=o,2200)}}</script>
+</body></html>
