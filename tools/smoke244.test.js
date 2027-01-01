@@ -192,20 +192,9 @@ step("B · AX-17: arrow keys move along a tab strip", async () => {
 });
 
 /* ---------------- C ---------------- */
-step("C · SH-33: the narrow rail closes on Escape and is not saved open", async () => {
-  await resize(1180);
-  const btn = D.getElementById("rail-toggle") || q("[data-ui~='shell.rail-toggle']");
-  const src = read("js/main.js");
-  assert(/railOpenNarrow = false/.test(src), "SH-33: boot starts the narrow rail closed");
-  assert(/key !== "Escape"/.test(src) && /swallow/.test(src), "SH-33: Escape and an outside tap close it");
-  if (btn) {
-    btn.click();
-    await app.settle();
-    D.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    await app.settle();
-    eq(K.store.state.ui.railOpenNarrow, false, "SH-33: Escape closed it");
-  }
-  await resize(402);
+step("C · SH-33: the nav is one pill in the bar: no drawer, nothing to remember", async () => {
+  assert(!D.getElementById("rail-toggle") && D.getElementById("topbar").contains(D.getElementById("rail")), "SH-33: the nav is in the bar and never opens over the page");
+  assert(!/railOpen/.test(read("js/main.js") + read("js/core/store.js")), "SH-33: no remembered rail width");
 });
 
 step("C · SH-24/SH-39/SH-15/SH-45/SH-26: the shell's small things", async () => {

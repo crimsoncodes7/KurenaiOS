@@ -171,11 +171,10 @@ step("compact subnav is one declared scroller without changing the nav landmark"
 
 console.log("== E4: one global search, reachable on phones ==");
 
-step("the profile leads the More sheet; the rail's user panel never leaves the rail", async () => {
-  /* 15a: the header is logo, search, bell and sync dot — the profile chip
-     from the rail foot is the first row of More */
-  const foot = $("#hud").closest("[data-ui~='shell.rail-foot']");
-  assert(foot && foot.parentNode === $("#rail"), "the ONE #hud node left the rail");
+step("the profile leads the More sheet; the account button stays in the bar", async () => {
+  /* 15a: the phone header is logo, search, bell and sync dot — the profile
+     is the first row of More */
+  assert($$("#hud").length === 1 && $("#hud").closest("[data-ui~='shell.header-actions']"), "the ONE #hud node left the bar");
   click($("#mobile-more"));
   const profile = $("[data-ui~='shell.mobile-nav-sheet'] [data-ui~='shell.more-profile']");
   assert(profile && /Level \d+/.test(profile.textContent), "More does not lead with the profile");

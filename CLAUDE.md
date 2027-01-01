@@ -400,7 +400,7 @@ domain file AND its line here, in the same commit.
 - **49a** Typing in a form is never thrown away silently: Escape, the backdrop and any navigation ask first; ✕, Cancel and the form's own buttons never do.
 - **50** Repeated UI uses the shared `KOS.ui` primitives (tabs, scroller, pageHeader and so on), and horizontal overflow must be declared.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
-- **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav.
+- **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav; once scrolled, the page's own tab row (the same node) moves into the top bar.
 - **50c** `statTile` is for a genuine metric strip; a few week or page facts go on the section header's sub-line instead.
 - **50d** Cards side by side in one row end on one line: the row stretches and the short card uses its room (smoke254).
 *Category 7 Study and Collection*
@@ -443,14 +443,14 @@ domain file AND its line here, in the same commit.
 *Help & Guide and What's new*
 - **169** Every view has a guide entry whose labels, links and picture marks are real; every release has a What's new row; the note after an update shows once a version on each device, only on a calm Home, and nothing of it is precached or at boot.
 *Responsive integration and visual release quality*
-- **72** `mobile-shell.js` moves canonical controls into dialogs only once every enhancement mounted (`data-shell="ready"`), so the fallback stays usable.
+- **72** `mobile-shell.js` moves canonical controls into dialogs only once every enhancement mounted (`data-shell="ready"`), so the fallback stays usable; `#rail` is the one primary nav, a pill in the top bar and the phone's bottom tabs.
 - **73** Search behaviour stays in the canonical controller; mobile presentation may call only `dismissSearch` and `onSearchChosen`.
 - **74** The Calendar changes composition, not data, at 700px, and a breakpoint redraw waits for an open dialog to close.
 - **75** `#app` uses `100vh` then `100dvh`, main content reserves one tab-bar height and safe area, and the phone Focus dock is two rows.
 - **76** A chart needs enough evidence to make a claim; Card Stats needs three tracked cards and three reviews, else a low-data state.
 - **77** Zero-only supporting facts are suppressed; zero is kept only when it is the primary, decision-relevant value.
 - **78** A spendable balance is formatted context, not a progress bar.
-- **79** Elevation is theme-derived via `--shadow-ink`/`--elev-*`, is for floating layers only, and never uses a hard-coded black shadow.
+- **79** Elevation is theme-derived via `--shadow-ink`/`--elev-*`, is for floating layers only, and never uses a hard-coded black shadow; glass is solid for reduced transparency and never on an element that holds fixed menus.
 
 
 ### `study.md`

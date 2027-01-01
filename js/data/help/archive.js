@@ -51,7 +51,7 @@
       points: [
         "Changes on one device reach the others in seconds. Two devices' work is merged, not overwritten.",
         "Files up to 25 MB go with it. Past papers stay where you added them unless you say otherwise.",
-        "The header shows how it stands: synced, waiting, offline or a problem you can retry.",
+        "Your account, at the end of the top bar, shows how it stands: synced, waiting, offline or a problem you can retry. A phone has a dot in its header.",
         "It is not a backup. Something deleted on one device is deleted on all."
       ],
       open: ["Open Data & Backup", "data"] },

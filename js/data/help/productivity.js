@@ -43,7 +43,7 @@
     { title: "The Daily Review", was: ["kurenai-s-words"],
       lead: "Three short check-ins: what matters this morning, what to do with the afternoon, and how the day went.",
       points: [
-        "One waits as a chip in the header. Skipping costs nothing, and they never pile up.",
+        "One waits as a round mark beside the bell. Skipping costs nothing, and they never pile up.",
         "Anything you change in a review is changed on its own page, with an undo.",
         "The words are written on your device first. Kurenai's replace them if you leave that on, from titles, times and counts only."
       ],

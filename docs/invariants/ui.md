@@ -263,7 +263,16 @@ Read this file before editing or testing anything in its domain.
     and Sync do. Never restate the SECTION nav in-page — Reminders, Habits and
     Calendar are already the Productivity strip, and offering the same three
     destinations twice 60px apart is the drift the tabs primitive exists to
-    stop. Week-scoped actions belong with the week, not in the page header.
+    stop. Week-scoped actions belong with the week, not in the page header. THE SAME TABS, MOVED (January 2027,
+    `js/modules/topbar.js`, smoke285): once the page's tab row has gone under
+    the bar, that row itself moves into it (one node, never a copy: its counts
+    have ids) and back, and the row keeps its height so the page never shifts.
+    The nav folds into one section menu beside it, and the page's Start focus
+    into a quiet icon. At 1080 and below the current tab is a menu of the
+    others. A page that shows no tab row (a topic) starts this way; a page with
+    no tabs (Home) and the phone never do.
+
+
 50c. Three figures do not need three card-sized boxes. `statTile` is for a
     genuine metric strip; a short set of week/page facts belongs on the owning
     section header's sub-line, still under the invariant 77 zero rule.
@@ -809,10 +818,22 @@ Read this file before editing or testing anything in its domain.
     `:root[data-shell="ready"]`, set only after every enhancement mounted, so
     the unenhanced fallback stays usable. Its sheets are the shared
     `k-dialog`, its section strip the shared `k-scroller`, and every node
-    carries its own hook.
+    carries its own hook. THE ONE PRIMARY NAV is `#rail`: the pill in the
+    60px top bar above 700px, the bottom tab bar at 700px and below. Every
+    other way in (the section menu, More) presses its buttons. The Assistant
+    and Settings are not in the pill: the emblem and the account button
+    (`#hud`) lead to them. At 1080 and below only the current section is
+    named; the rest are kanji with a name on hover and focus (this replaces
+    AX-06's labels, by the user's decision of 1 January 2027).
+
+
 73. Search behaviour remains in the canonical controller. Mobile presentation may
     call only `dismissSearch({preserveQuery:true})` and `onSearchChosen()`; it never
-    races result click/Enter or duplicates routing/ranking.
+    races result click/Enter or duplicates routing/ranking. Above 700px the field waits behind its round
+    button and opens over the end of the bar (`KOS.hub.showSearch`); Escape
+    gives focus back to the button.
+
+
 74. Calendar changes composition, not data, at 700px. Breakpoint redraw waits for
     an open dialog to close and restores equivalent focus or `#main`.
 75. `#app` uses `100vh` then `100dvh`; main content reserves one tab-bar height and
@@ -825,4 +846,10 @@ Read this file before editing or testing anything in its domain.
 79. Elevation is theme-derived through `--shadow-ink`/`--elev-*` and is for
     floating layers only. Dawn keeps the hierarchy with a warm, soft shadow
     of its own (on a light ground elevation reads from the shadow), never a
-    hard-coded black one.
+    hard-coded black one. GLASS (`--glass-bg`,
+    `--glass-read-bg` behind small words, `--glass-blur`, `--glass-edge`) is for
+    what lies over a painting or a moving page. Dawn has its own, more solid
+    values, and it is solid where the device asks for less transparency or
+    cannot blur. A blur never sits on an element that holds a fixed menu or
+    sheet: the bar's is its own `::before` layer.
+

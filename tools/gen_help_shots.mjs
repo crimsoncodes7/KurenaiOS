@@ -25,7 +25,7 @@ const { findChrome, launch } = createRequire(import.meta.url)("./lib/chrome.js")
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const OUT = path.join(ROOT, "assets/help"), DATA = path.join(ROOT, "js/data/help/shots.js");
 const args = process.argv.slice(2), check = args.includes("--check"), only = args.filter((a) => a[0] !== "-");
-const VIEW = { w: 1440, h: 900 }, TOP = 60;   /* the page beside the rail, under the header */
+const VIEW = { w: 1440, h: 900 }, TOP = 60;   /* the page under the bar */
 const FIXED = Date.UTC(2026, 11, 14, 10, 0, 0), BROWSERS = 3, QUALITY = 72;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -137,13 +137,12 @@ async function shoot(b, p) {
   await b.until(`${marks}.every((q) => { const e = document.querySelector("#main " + q); return e && e.getBoundingClientRect().width > 0; })`, 6000, `${p.id}: ` + p.marks.map((m) => m[0]).join(" "))
     .catch(async (e) => { throw new Error(e.message + " — missing " + JSON.stringify(await b.ev(`${marks}.filter((q) => !document.querySelector("#main " + q))`))); });
   /* pictures in, layout still, nothing passing over the page */
-  await b.ev(`(async () => { await document.fonts.ready; const s = document.createElement("style"); s.id = "shot-css"; s.textContent = "#toast, .k-toast, [data-ui~='ui.toast'], [data-ui~='ach.ping'], #rail-toggle { visibility: hidden !important }"; if (!document.getElementById("shot-css")) document.head.appendChild(s);
+  await b.ev(`(async () => { await document.fonts.ready; const s = document.createElement("style"); s.id = "shot-css"; s.textContent = "#toast, .k-toast, [data-ui~='ui.toast'], [data-ui~='ach.ping'] { visibility: hidden !important }"; if (!document.getElementById("shot-css")) document.head.appendChild(s);
     let last = "", still = 0; for (let i = 0; i < 60 && still < 5; i++) { await new Promise((r) => setTimeout(r, 100));
       const busy = [...document.querySelectorAll("#main img")].some((x) => { const r = x.getBoundingClientRect(); return r.top < 900 && r.bottom > 0 && !x.complete; });
       const now = document.getElementById("main").innerHTML.length + ":" + ${marks}.map((q) => { const e = document.querySelector("#main " + q); const r = e ? e.getBoundingClientRect() : { x: 0, y: 0 }; return r.x + "," + r.y; }).join();
       still = now === last && !busy ? still + 1 : 0; last = now; } return 1; })()`);
-  /* from the rail's edge: a topic page folds it to tiles and shows its spine */
-  const left = await b.ev("Math.round(document.getElementById('rail').getBoundingClientRect().right)");
+  const left = 0;
   const CLIP = { x: left, y: TOP, w: VIEW.w - left, h: VIEW.h - TOP };
   const at = await b.ev(`${marks}.map((q) => { const e = [...document.querySelectorAll("#main " + q)].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.right > ${CLIP.x} && r.bottom > ${CLIP.y}; }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })`);
   const placed = at.map((r, i) => {

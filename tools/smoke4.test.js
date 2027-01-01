@@ -540,21 +540,20 @@ step("no cover set → the placeholder path, with nothing to explain", async () 
   });
 });
 
-/* ============ the user panel (profile at the foot of the rail) ============ */
-console.log("== rail user panel ==");
-step("the HUD lives in the rail foot, not the topbar, and opens the profile", () => {
+/* ============ the user panel (the account button at the bar's end) ============ */
+console.log("== account button ==");
+step("the HUD is the bar's account button and opens the profile, Settings and the day", () => {
   const hud = document.getElementById("hud");
   if (!hud) throw new Error("#hud is missing");
   if (document.querySelectorAll("#hud").length !== 1) throw new Error("#hud must be unique");
-  if (!hud.closest("[data-ui~='shell.rail-foot']")) throw new Error("#hud is not in the rail foot");
-  if (hud.closest("[data-ui~='shell.header-actions']")) throw new Error("#hud is still in the topbar");
-  if (document.querySelector("[data-ui~='shell.rail-foot'] .rail-brand")) throw new Error("the old brand/spec-point footer is still there");
+  if (!hud.closest("[data-ui~='shell.header-actions']")) throw new Error("#hud is not in the bar");
   KOS.refreshHUD();
   const btn = document.querySelector("#hud [data-ui~='gov.hud']");
   if (!btn) throw new Error("the HUD chip did not render");
   if (btn.getAttribute("aria-haspopup") !== "dialog") throw new Error("the chip must advertise its popover");
   btn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   if (!document.querySelector("[data-ui~='gov.profile-pop'] [data-ui~='gov.profile-card']")) throw new Error("clicking the panel did not open the profile");
+  if (!document.querySelector("[data-ui~='gov.profile-pop'] [data-ui~='shell.account-settings']")) throw new Error("the account panel has no way to Settings");
   KOS.governor.closeProfilePopover();
 });
 

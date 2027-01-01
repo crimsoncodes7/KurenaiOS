@@ -30,10 +30,12 @@
       open: ["Open Home", "home"],
       pic: { id: "home", view: "home", alt: "The Home page of the Sample account: the greeting and daily goal, today's routines and reminders, the Focus card and what is coming up.",
         marks: [["[data-ui~='home.hero']", "Today at a glance, with your daily goal."], ["[data-ui~='home.next']", "The one thing to do next."], ["[data-ui~='home.today']", "What the day holds, read from its own pages."]] } },
-    { title: "The rail and the header", was: ["subjects-rail", "back-forward"],
-      lead: "The rail on the left holds every page in sections: Study, Productivity, Life (Money and Goals), Collection, Governor, Assistant, Archive (what you keep) and Settings (how the app behaves). The header holds search, sync, the bell and your seat.",
+    { title: "The top bar", was: ["the-rail-and-the-header", "subjects-rail", "back-forward"],
+      lead: "The bar holds every page in sections: Home, Study, Productivity, Life (Money and Goals), Collection, Governor and Archive (what you keep). At its end are search, the bell, Kurenai and your account.",
       points: [
-        "The rail's button folds it to icons. On a phone the main pages are along the bottom, and the rest are under “More”.",
+        "Scroll down and the page's own tabs move into the bar. The sections fold into one menu beside them.",
+        "Your portrait opens your account: level, HP, gold, sync and Settings. A dot on it means sync needs you.",
+        "On a phone the main pages are along the bottom, and the rest are under “More”.",
         "Your browser's back and forward go through the pages you have been to. The installed app has its own ‹ in the header.",
         "Every page has its own address, so you can bookmark one or send it to your other device."
       ],

@@ -152,7 +152,7 @@ Read this file before editing or testing anything in its domain.
    reload keeps the question; any other ending while it is held pays
    `held.work` only. The mini-player's place and size are per device
    (`state.ui.focusMini`); `KOS.focus.clampMini` is the one rule: two widths
-   (236/340), 20px in from the viewport, rail and header, and always docked
+   (236/340), 20px in from the viewport and the top bar, and always docked
    (a corner within 64px, else the nearest edge). The phone dock does not
    read it.
 4e. THE FOCUS PAGE OWNS A SESSION'S SET-UP (asked for 14 November 2026).

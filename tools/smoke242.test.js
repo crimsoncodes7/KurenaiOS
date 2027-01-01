@@ -15,12 +15,11 @@
                                      .k-shr-gold, .k-shr-bronze/scrim,
                                      .k-days-dot, .k-seg-count, Dawn Home
                                      hero scrim/XP/HP/track)
-     B · Shell, Rail & Landscape     AX-06, SH-17, SH-38, SH-44 (desktop
-                                     collapsed rail tooltip & due badge,
-                                     iPad portrait visible labels & badge,
-                                     4-edge coarse hit-testing on all shell
-                                     controls, 874×402 landscape rail scroll
-                                     & left/right safe-area insets)
+     B · Shell, Rail & Landscape     AX-06, SH-17, SH-38, SH-44 (the nav
+                                     pill on an upright iPad: the current
+                                     section named, a name on focus, the due
+                                     badge; 4-edge coarse hits on all shell
+                                     controls; 874×402; safe-area insets)
      C · Touch Primitives & Phone    AX-05, AX-15, AX-42, SH-14, SY-13
                                      (4-edge coarse hits across shared
                                      inputs/switches/checks/kickers/segs &
@@ -252,43 +251,28 @@ step("A · AX-04 / AX-11 / AX-37: WCAG AA contrast on chips, danger/gold/shrine 
 });
 
 /* ---------------- B · AX-06 / SH-17 / SH-38 / SH-44: Shell, Rail & Safe Area ---------------- */
-step("B · AX-06 / SH-17 / SH-38 / SH-44: collapsed rail tooltip/badge, iPad labels, 4-edge shell hits & 874×402 landscape", async () => {
+step("B · AX-06 / SH-17 / SH-38 / SH-44: the pill on an upright iPad, 4-edge shell hits & 874×402 landscape", async () => {
   if (SKIP_BROWSER) { console.log("  SKIP B (no Chrome or CI)"); return; }
 
-  /* Mac 1440×900 collapsed rail: due badge visible + hover/focus-visible tooltip */
-  await setVP(CH_SAMPLE, 1440, 900, false);
+  /* an upright iPad: kanji, the current section named, the rest named on focus
+     (the redesign, 1 January 2027), the due badge, 4-edge hits on every control */
+  await setVP(CH_SAMPLE, 820, 1180, true);
   await showView(CH_SAMPLE, "home");
-  await CH_SAMPLE.evaluate(`document.getElementById("cols").setAttribute("data-rail", "compact")`);
   await CH_SAMPLE.evaluate(`document.querySelector(".k-rail-item[data-section='home']").focus()`);
   await CH_SAMPLE.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   await CH_SAMPLE.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   await sleep(80);
-  const deskRail = await CH_SAMPLE.evaluate(`(() => {
-    const due = document.getElementById("pc-due");
-    const dueRect = due ? due.getBoundingClientRect() : null;
-    const active = document.activeElement;
-    const lbl = active && active.querySelector && active.querySelector(".k-rail-label");
-    const lblRect = lbl ? lbl.getBoundingClientRect() : null;
-    document.getElementById("cols").removeAttribute("data-rail");
-    return { activeSec: active && active.dataset && active.dataset.section, dueW: dueRect ? Math.round(dueRect.width) : 0, dueH: dueRect ? Math.round(dueRect.height) : 0, lblW: lblRect ? Math.round(lblRect.width) : 0, lblH: lblRect ? Math.round(lblRect.height) : 0 };
+  const pill = await CH_SAMPLE.evaluate(`(() => {
+    const box = (e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    const items = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item']")].filter((e) => e.getClientRects().length);
+    return { named: items.filter((e) => box(e.querySelector(".k-rail-label")).w > 20).map((e) => e.dataset.section), all: items.length,
+      spoken: items.every((e) => e.querySelector(".k-rail-label").textContent.trim()), focus: document.activeElement.dataset.section, due: box(document.getElementById("pc-due")) };
   })()`);
-  assert(deskRail.dueW > 8 && deskRail.dueH >= 12, "SH-17: collapsed desktop rail keeps visible due badge: " + JSON.stringify(deskRail));
-  assert(deskRail.lblW > 20 && deskRail.lblH >= 14, "SH-17: collapsed desktop rail shows label tooltip on keyboard focus-visible: " + JSON.stringify(deskRail));
+  assert(pill.all === 7 && pill.spoken && pill.focus === "study" && pill.named.join() === "home,study",
+    "AX-06/SH-17: the current section is named, and the one focused: " + JSON.stringify(pill));
+  assert(pill.due.w > 8 && pill.due.h >= 12, "AX-06: the Study due count stays visible: " + JSON.stringify(pill));
 
-  /* iPad portrait 820×1180 coarse: visible labels, due badge, 4-edge hits on every shell control */
-  await setVP(CH_SAMPLE, 820, 1180, true);
-  await showView(CH_SAMPLE, "home");
-  const ipadRail = await CH_SAMPLE.evaluate(`(() => {
-    const labels = [...document.querySelectorAll("#rail [data-ui~='shell.rail-item'] .k-rail-label")].map((e) => ({ t: e.textContent.trim(), cut: e.scrollWidth > e.clientWidth + 1, w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) }));
-    const due = document.getElementById("pc-due");
-    const dueRect = due ? due.getBoundingClientRect() : null;
-    return { labels, dueW: dueRect ? Math.round(dueRect.width) : 0, dueH: dueRect ? Math.round(dueRect.height) : 0 };
-  })()`);
-  assert(ipadRail.labels.length === 9 && ipadRail.labels.every((l) => l.w >= 16 && l.h >= 10 && !l.cut),
-    "AX-06: all 9 iPad portrait rail labels visible and whole: " + JSON.stringify(ipadRail.labels));
-  assert(ipadRail.dueW > 8 && ipadRail.dueH >= 12, "AX-06: iPad portrait rail keeps Study due count visible: " + JSON.stringify(ipadRail));
-
-  for (const sel of ["#brand-home", "#search", "#rail-toggle", "#rail .k-rail-item", "#hud .k-profile"]) {
+  for (const sel of ["#brand-home", "#mobile-search-trigger", "#rail .k-rail-item:not([data-section='assistant'], [data-section='settings'])", "#hud .k-profile"]) {
     const h = await CH_SAMPLE.evaluate(HIT4_EXPR(sel));
     assert(h.count > 0 && h.fails.length === 0, `SH-38 4-edge hit failed for ${sel}: ${JSON.stringify(h)}`);
   }
@@ -307,18 +291,14 @@ step("B · AX-06 / SH-17 / SH-38 / SH-44: collapsed rail tooltip/badge, iPad lab
     assert(on.text && on.under === false, `the selected section tab is clear of the arrows on ${v}: ${JSON.stringify(on)}`);
   }
 
-  /* iPhone landscape 874×402 coarse: rail scrolls vertically so profile chip stays reachable */
+  /* iPhone landscape 874×402: the whole bar fits, the account button too */
   await setVP(CH_SAMPLE, 874, 402, true);
   await showView(CH_SAMPLE, "home");
   const land = await CH_SAMPLE.evaluate(`(() => {
-    const rail = document.getElementById("rail");
-    const cs = getComputedStyle(rail);
-    rail.scrollTop = rail.scrollHeight;
-    const pr = document.querySelector("#hud .k-profile").getBoundingClientRect();
-    return { ovY: cs.overflowY, sh: rail.scrollHeight, ch: rail.clientHeight, profileBottom: Math.round(pr.bottom), vh: innerHeight };
+    const parts = ["#brand-home", "#rail", "#mobile-search-trigger", "#assistant-trigger", "#hud .k-profile"].map((q) => document.querySelector(q).getBoundingClientRect());
+    return parts.every((r, i) => r.width > 0 && r.right <= innerWidth && (!i || r.left >= parts[i - 1].right - 1));
   })()`);
-  assert(land.ovY === "auto" || land.ovY === "scroll", "SH-44: rail scrolls vertically at 874×402: " + JSON.stringify(land));
-  assert(land.profileBottom <= land.vh + 2, "SH-44: profile chip reachable inside 402px viewport after scroll: " + JSON.stringify(land));
+  assert(land, "SH-44: the bar's parts stand side by side at 874×402");
 
   const labsCss = fs.readFileSync(path.join(ROOT, "css/views/labs.css"), "utf8");
   assert((labsCss.match(/--lab-tp-end:\s*calc\(var\(--tabbar-h\) \+ env\(safe-area-inset-bottom\)/g) || []).length === 2 &&

@@ -36,7 +36,7 @@
     v: 1,
     created: Date.now(),
     progress: {},          // "subject:ref" -> {status, check:[c,s,q,u], note}
-    ui: { subject: "compsci", view: "dash", openSections: {}, lastRef: {}, railOpen: true,
+    ui: { subject: "compsci", view: "dash", openSections: {}, lastRef: {},
           /* Code (roadmap 5.3): per-device choices and unsaved drafts */
           code: { drafts: {} },
           /* Japanese (roadmap 5.5): per-device view choices */

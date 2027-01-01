@@ -107,7 +107,7 @@ Read this file before editing or testing anything in its domain.
     is never offered. It opens by itself only once a review has been
     opened at least once, only on the first open inside its slot, and
     never over Focus, a dialog, the Exam Room or a deep link — otherwise
-    it waits as the header chip. Skip, Later and Esc never penalise. A review FINISHED
+    it waits as the header chip (a round mark beside the bell). Skip, Later and Esc never penalise. A review FINISHED
     or skipped stays on the chip (`KOS.dayReview.recent`, pure) until the
     next review starts or 8 hours pass, and opened again it is the whole
     review — steps tick, the three can be picked — with only Skip gone.
