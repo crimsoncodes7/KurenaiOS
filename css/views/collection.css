@@ -631,7 +631,7 @@
 .k-mx-now-kind { position: absolute; inset-block-start: var(--sp-8); inset-inline-start: var(--sp-8); z-index: 1; }
 .k-mx-now-plus { position: absolute; inset-inline-end: var(--sp-8); inset-block-end: var(--sp-12); z-index: 1; padding: var(--sp-4) var(--sp-10); border: 0; border-radius: var(--r-pill); background: var(--text); font: var(--weight-semibold) var(--fs-11-5) var(--font-mono); color: var(--bg); cursor: pointer; }
 .k-mx-now-art > .k-mbar { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 1; --bar-h: var(--sp-4); --bar-c: var(--vh-accent, var(--crimson)); border-radius: 0; background: var(--mcard-track); }
-.k-mx-now-title { margin-block-start: var(--sp-8); padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-13-5); font-weight: var(--weight-semibold); color: var(--text); text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.k-mx-now-title { margin-block-start: var(--sp-8); padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-13-5); font-weight: var(--weight-semibold); letter-spacing: var(--track-head); color: var(--text); text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 /* the two cards share a height whatever either holds (review A: they
    fell out of line when one was empty) */
 .k-mx-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sp-20); align-items: stretch; }

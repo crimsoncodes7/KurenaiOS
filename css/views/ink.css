@@ -322,7 +322,7 @@ background-size: calc(var(--ink-square) * 2) calc(var(--ink-square) * 2), calc(v
 .k-drill-sum-t, .k-drill-result { margin: 0; }
 .k-drill-blurt { display: grid; gap: var(--sp-16); grid-template-columns: minmax(0, 1fr); }
 .k-drill-blurt[data-state~="compare"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
-.k-drill-clock { font-size: var(--fs-20); }
+.k-drill-clock { font-size: var(--fs-clock-20); }
 .k-drill-points { display: flex; flex-direction: column; gap: var(--sp-6); }
 .k-drill-point { display: flex; align-items: flex-start; gap: var(--sp-8); font-size: var(--fs-13-5); line-height: 1.4; }
 .k-drill-count { font-size: var(--fs-12); color: var(--muted); }

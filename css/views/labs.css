@@ -472,7 +472,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-lab-codepane { display: flex; flex-direction: column; min-inline-size: 0; border-radius: var(--r-16); background: var(--code-bg); overflow: hidden; }
 .k-lab-code-h { display: flex; align-items: baseline; gap: var(--sp-8); padding: var(--sp-12) var(--sp-14) var(--sp-8); }
 .k-lab-code-tag { margin-inline-start: auto; font-size: var(--fs-11-5); color: var(--muted); }
-.k-lab-code-l { margin: 0; padding: 0 0 var(--sp-12); list-style: none; overflow-x: auto; font: var(--fs-12-5) / 1.85 var(--font-mono); color: var(--text); }
+.k-lab-code-l { margin: 0; padding: 0 0 var(--sp-12); list-style: none; overflow-x: auto; font: var(--fs-code-sm) / 1.85 var(--font-mono); color: var(--text); }
 .k-lab-cl { display: flex; gap: var(--sp-10); padding-inline: var(--sp-10) var(--sp-14); white-space: pre; }
 .k-lab-cl > code { font: inherit; color: inherit; }
 .k-lab-cl-n { flex: 0 0 auto; min-inline-size: 2.5ch; text-align: end; color: var(--muted); }
@@ -570,7 +570,7 @@ h2.k-lab-title { font-size: var(--fs-17); }
 .k-ide-cs-meta { font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
 .k-ide-paused { margin: var(--sp-12) var(--sp-12) 0; padding: var(--sp-10) var(--sp-12); border-radius: var(--r-12); background: color-mix(in oklch, var(--red) 12%, transparent); font-size: var(--fs-12-5); color: var(--text-2); }
 .k-ide-paused > b { color: var(--red); }
-.k-ide-code { flex: 1 1 auto; min-block-size: 0; margin: 0; padding: var(--sp-12) 0; overflow: auto; counter-reset: ide-cs; font-size: var(--fs-12-5); line-height: 1.75; white-space: pre; color: var(--text); }
+.k-ide-code { flex: 1 1 auto; min-block-size: 0; margin: 0; padding: var(--sp-12) 0; overflow: auto; counter-reset: ide-cs; font-size: var(--fs-code-sm); line-height: 1.75; white-space: pre; color: var(--text); }
 .k-ide-cl { display: inline-block; min-inline-size: 100%; padding-inline: var(--sp-8) var(--sp-14); counter-increment: ide-cs; }
 .k-ide-cl::before { content: counter(ide-cs); display: inline-block; inline-size: var(--ide-ln-w); padding-inline-end: var(--sp-12); text-align: end; color: var(--syn-com); }
 .k-ide-cl[data-state~="lit"] { background: color-mix(in oklch, var(--teal) 8%, transparent); box-shadow: inset var(--bar-3) 0 0 var(--teal); }

@@ -143,19 +143,24 @@ color-scheme: dark;
 --ja-ruby: 0.5em;
 --font-read: "Newsreader", "Iowan Old Style", Georgia, serif;
 
-/* 11 is the floor (invariant 63); 13.5 is body */
---fs-11: 11px;
---fs-11-5: 11.5px;
+/* Interface text. Seven sizes are the target: 12 14 16 18 22 28 40, and 12 is
+   the floor. The names between them (11, 11-5, 12-5, 13-5, 14-5, 15-5, 16-5,
+   micro) are aliases, already at the nearest of the seven: write the real
+   size, and remove an alias as its pages are redrawn. 13, 15, 17, 20 and the
+   rest still have their own size until then. tools/smoke283.test.js counts
+   every extra size, and the counts only go down. */
+--fs-11: 12px;
+--fs-11-5: 12px;
 --fs-12: 12px;
---fs-12-5: 12.5px;
+--fs-12-5: 12px;
 --fs-13: 13px;
---fs-13-5: 13.5px;
+--fs-13-5: 14px;
 --fs-14: 14px;
---fs-14-5: 14.5px;
+--fs-14-5: 14px;
 --fs-15: 15px;
---fs-15-5: 15.5px;
+--fs-15-5: 16px;
 --fs-16: 16px;
---fs-16-5: 16.5px;
+--fs-16-5: 16px;
 --fs-17: 17px;
 --fs-18: 18px;
 --fs-20: 20px;
@@ -167,13 +172,48 @@ color-scheme: dark;
 --fs-38: 38px;
 --fs-40: 40px;
 --fs-52: 52px;
+/* surfaces with sizes of their own: they do not follow the seven.
+   An exam paper's A4 sheet (a size moved here moves its page breaks) */
+--fs-sheet-11: 11px;
+--fs-sheet-11-5: 11.5px;
+--fs-sheet-12: 12px;
+--fs-sheet-12-5: 12.5px;
+--fs-sheet-13: 13px;
+--fs-sheet-13-5: 13.5px;
+--fs-sheet-14: 14px;
+--fs-sheet-14-5: 14.5px;
+--fs-sheet-15: 15px;
+--fs-sheet-15-5: 15.5px;
+--fs-sheet-16: 16px;
+--fs-sheet-17: 17px;
+--fs-sheet-20: 20px;
+--fs-sheet-22: 22px;
+--fs-sheet-26: 26px;
+/* code: the editor's two layers, its gutter and every listing (with --cx-lh) */
+--fs-code: 13px;
+--fs-code-sm: 12.5px;
+--fs-code-ph: 16px;
+/* words inside an SVG figure or chart */
+--fs-fig: 11px;
+--fs-fig-lg: 11.5px;
+/* a running clock */
+--fs-clock-20: 20px;
+--fs-clock-24: 24px;
+--fs-clock-26: 26px;
+--fs-clock-38: 38px;
+/* Japanese to read */
+--fs-ja-15: 15px;
+--fs-ja-20: 20px;
+--fs-ja-24: 24px;
+--fs-ja-26: 26px;
 --lh-tight: 1.1;
 --lh-snug: 1.25;
 --lh-body: 1.5;
 --lh-read: 1.65;
 --track-h1: -0.025em;
 --track-head: -0.02em;
---track-kicker: 0.14em;
+--track-kicker: 0.1em;
+--track-sheet: 0.14em; /* the same headings on a printed sheet, which hold still */
 --weight-regular: 400;
 --weight-medium: 500;
 --weight-semibold: 600;
@@ -536,7 +576,7 @@ color-scheme: dark;
 --fs-ach-name: 44px;     /* the overlay's badge name */
 --fs-gv-level: 58px;     /* the Stage's level */
 --fs-plaque: 22px;
---fs-micro: 11px;
+--fs-micro: 12px;
 --ach-hit: 44px;         /* the dialog's round ‹ ›, a plaque's glyph */
 --ach-row-col: 60px;     /* the list's medal column */
 --ach-row-h: 74px;
@@ -655,7 +695,7 @@ color-scheme: dark;
 --cx-refcol: 720px;         /* Reference mode's reading column (26d) */
 --cx-res-max-h: 420px;
 --cx-map-side-w: 360px;
---cx-mapcol-n: 64px;
+--cx-mapcol-n: 72px;
 --cx-mapcol-s: 190px;
 --cx-mapcol-w: 150px;
 --cx-mapcol-st: 130px;
@@ -784,7 +824,7 @@ color-scheme: dark;
 --cal-cd-days-w: 44px;
 --cal-row-bar-w: 4px;
 --cal-kv-w: 110px;
---cal-when-w: 48px;         /* the phone agenda's time column (15g) */
+--cal-when-w: 52px;         /* the phone agenda's time column (15g) */
 --cal-sday-h: 60px;         /* a week-strip day */
 --cal-mday-h: 48px;         /* a phone month cell: the number over its dots */
 --cal-mday-num: 30px;       /* the circle that marks today / the pick */

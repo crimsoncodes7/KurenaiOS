@@ -735,7 +735,7 @@ async function main() {
         });
       })()`);
       spine.forEach(x => {
-        assert(x.ws === "normal" && x.clamp === "2", `ST-41: ${x.sel} should allow 2 lines on Mac: ${JSON.stringify(x)}`);
+        assert(x.ws === "normal" && Number(x.clamp) >= 2, `ST-41: ${x.sel} should allow 2 lines on Mac: ${JSON.stringify(x)}`);
       });
     });
 

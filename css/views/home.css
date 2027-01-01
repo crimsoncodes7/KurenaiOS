@@ -54,7 +54,7 @@
 .k-goal-item[data-state~="done"] { color: var(--text-2); }
 .k-goal-item[data-state~="done"] .k-goal-mark { background: var(--teal); box-shadow: none; }
 .k-goal-item[data-state~="done"] .k-goal-text { text-decoration: line-through; text-decoration-color: var(--line); }
-.k-goal-item .k-goal-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-goal-item .k-goal-text { min-inline-size: 0; letter-spacing: var(--track-figure); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-home-goal > .k-btn { align-self: flex-start; margin-block-start: var(--sp-4); }
 .k-home-goal-extra { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-home-goal-extra[hidden] { display: none; }

@@ -171,7 +171,7 @@
 .k-gl-chart { min-inline-size: 0; }
 .k-gl-svg { display: block; inline-size: 100%; block-size: auto; max-block-size: var(--gl-chart-h); font-family: var(--font-mono); }
 .k-gl-gridline { stroke: var(--line); }
-.k-gl-axis { fill: var(--muted); font-size: var(--fs-11); }
+.k-gl-axis { fill: var(--muted); font-size: var(--fs-fig); }
 .k-gl-axis--now { fill: var(--text); }
 .k-gl-line { stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .k-gl-progress { fill: none; stroke: var(--crimson); stroke-width: 2.5; stroke-linejoin: round; }
