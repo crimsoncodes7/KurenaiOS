@@ -702,7 +702,7 @@
     tasks.forEach(function (t) {
       var s = KOS.code.taskState(t.id);
       var status = s.passAt ? "✓ Passed " + new Date(s.passAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-        : s.seen ? "Answer opened" : s.tries ? "Tried " + plural(s.tries, "time") : "Not started";
+        : s.seenPass ? "◐ Done · answer opened" : s.seen ? "Answer opened" : s.tries ? "Tried " + plural(s.tries, "time") : "Not started";
       list.appendChild(el("li", { class: "k-cx-task", "data-state": s.passAt ? "pass" : s.tries ? "tried" : null }, [
         el("div", { class: "k-cx-task-txt" }, [
           el("b", { text: t.title }),
@@ -712,8 +712,8 @@
           ])
         ]),
         el("span", { class: "k-cx-task-st", text: status }),
-        el("button", { type: "button", class: "k-btn k-btn--sm" + (s.passAt ? "" : " k-btn--primary"), "data-ui": "code.task-open",
-          text: s.passAt ? "Open" : s.tries ? "Continue" : "Start",
+        el("button", { type: "button", class: "k-btn k-btn--sm" + (s.doneAt ? "" : " k-btn--primary"), "data-ui": "code.task-open",
+          text: s.doneAt ? "Open" : s.tries ? "Continue" : "Start",
           onclick: function () { KOS.show("code", { page: "task", id: t.id }); } })
       ]));
     });

@@ -469,7 +469,8 @@
     }
     /* a pass with the answer opened is practice: logged once a day as
        activity, the skills read "studied, not proven" (frame 26f2 ⑨) */
-    if (r.seen && !r.passAt) { out.seen = true; if (!r.seenPass) r.seenPass = Date.now(); }
+    if (r.seen && !r.passAt) { out.seen = true; /* an older record keeps its own day */
+      if (!r.seenPass) r.seenPass = r.practisedAt || Date.now(); }
     if (out.seen && (!r.practisedAt || isoOf(r.practisedAt) !== today())) {
       r.practisedAt = Date.now();
       KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: "task", id: id, seen: true } });

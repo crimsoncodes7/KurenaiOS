@@ -226,6 +226,12 @@ step("E2 · a pass goes back to the desk; passed with the answer open it is done
   /* an older record (practisedAt only, before seenPass) reads the same */
   const rec = K.store.state.code.tasks[t.id]; delete rec.seenPass;
   assert(C.planDay().done && C.taskState(t.id).seenPass, "an older record still reads done");
+  /* …and passing it again keeps the day it was finished, so it never takes another day's place */
+  rec.practisedAt -= 3 * 86400000;
+  const was = C.taskState(t.id).doneAt;
+  C.recordCheck(t.id, { passed: true, total: 3, pass: 3 });
+  eq(C.taskState(t.id).doneAt, was, "finished on its own day still");
+  assert(C.planDay().task.id !== t.id, "and not today's Daily 20");
   eq(app.errors, [], "errors");
 });
 
