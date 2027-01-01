@@ -1566,6 +1566,14 @@
     slot.hidden = !slot.children.length;
     return slot;
   };
+  /* Start focus: the one button every desk puts in that row, at the right
+     end of the tabs; on a phone it is the icon in the title bar.
+     o: {arg: what Focus opens with, quiet: not the page's primary, ui: hook} */
+  KOS.shell.focusButton = function (o) {
+    return KOS.ui.el("button", { type: "button", class: o.quiet ? "k-btn" : "k-btn k-btn--primary", "data-intent": o.quiet ? null : "primary", "data-ui": o.ui, "data-phone-action": "", "aria-label": "Start focus",
+      onclick: function () { KOS.show("focus", typeof o.arg === "function" ? o.arg() : o.arg); } }, [
+      KOS.ui.el("span", { class: "k-focus-ic", "aria-hidden": "true", text: "◉" }), KOS.ui.el("span", { class: "k-btn-label", text: "Start focus" })]);
+  };
   /* a view that lays out its own full-height columns (the topic page) asks
      for the stage without padding and without the sub-navigation row
      (frame 8b); every navigation hands the stage back */

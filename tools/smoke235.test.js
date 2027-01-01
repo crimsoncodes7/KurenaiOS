@@ -195,11 +195,11 @@ step("A · CO-05 / CO-11 / CO-12 / CO-34: Code desk analytics, hero focus, stage
         slack: Math.round(sa.getBoundingClientRect().height - sa.querySelector(".k-sa-grid").getBoundingClientRect().height - sa.querySelector(".k-card-head").getBoundingClientRect().height),
         tileRows: rows.length,
         shH: Math.round(sh.getBoundingClientRect().height),
-        focusInHero: !!(foc && hero && hero.contains(foc))
+        focusInRow: !!(foc && foc.closest("#page-actions") && !hero.contains(foc))
       };
     })()`);
     assert(mac.tileRows === 2 && mac.ragged <= 2 && mac.slack < 170, `CO-05 Mac ${label} analytics stretched: ${JSON.stringify(mac)}`);
-    assert(mac.shH <= 64 && mac.focusInHero, `CO-11 Mac ${label} stage-head/focus: ${JSON.stringify(mac)}`);
+    assert(mac.shH <= 64 && mac.focusInRow, `CO-11 Mac ${label} stage-head/focus: ${JSON.stringify(mac)}`);
 
     await setVP(ch, 820, 1180, true);
     await show(ch, "subject", "code", "[data-ui~='code.analytics']");
@@ -218,12 +218,12 @@ step("A · CO-05 / CO-11 / CO-12 / CO-34: Code desk analytics, hero focus, stage
         tileRows: rows.length,
         shH: Math.round(sh.getBoundingClientRect().height),
         hasScroller: !!sc,
-        focusInHero: !!(foc && hero && hero.contains(foc)),
+        focusInRow: !!(foc && foc.closest("#page-actions") && !hero.contains(foc)),
         hit: await hit4(links)
       };
     })()`);
     assert(ipad.tileRows === 2 && ipad.saH < 310, `CO-05 iPad ${label} analytics stacked 4 rows: ${JSON.stringify(ipad)}`);
-    assert(ipad.shH <= 64 && ipad.hasScroller && ipad.focusInHero, `CO-11 iPad ${label} stage head wrapped: ${JSON.stringify(ipad)}`);
+    assert(ipad.shH <= 64 && ipad.hasScroller && ipad.focusInRow, `CO-11 iPad ${label} stage head wrapped: ${JSON.stringify(ipad)}`);
     assert(ipad.hit.fails.length === 0 && ipad.hit.overlaps.length === 0, `CO-30/smoke230 iPad ${label} desk links hit4: ${JSON.stringify(ipad.hit)}`);
   }
 
@@ -731,10 +731,21 @@ step("E2 · 286 / 287 / 288 / 314 / U3: the task bar, the short brief, the conce
   const seg = await chSample.evaluate(`(() => { const on = document.querySelector(".k-cx-mapbar [aria-checked='true']"), off = document.querySelector(".k-cx-mapbar [aria-checked='false']");
     return { on: on.textContent, a: getComputedStyle(on).backgroundColor, b: getComputedStyle(off).backgroundColor }; })()`);
   assert(/All/.test(seg.on) && seg.a !== seg.b, `314 the chosen filter shows: ${JSON.stringify(seg)}`);
-  await show(chSample, "subject", "code", "[data-ui~='code.focus']");
-  const foc = await chSample.evaluate(`(() => { const h = document.querySelector(".k-cx-hero").getBoundingClientRect(), f = document.querySelector("[data-ui~='code.focus']").getBoundingClientRect();
-    return { top: Math.round(f.top - h.top), right: Math.round(h.right - f.right) }; })()`);
-  assert(foc.top < 40 && foc.right < 40, `U3 Start focus is at the hero's top right: ${JSON.stringify(foc)}`);
+  /* U3: Start focus is at the right end of the tabs' own row, the same on every desk and at every width over the phone's */
+  for (const [w, h] of [[1440, 900], [1180, 820], [820, 1180]]) {
+    await size(w, h);
+    for (const d of ["compsci", "maths", "it", "code", "ja", "mind", "creatives"]) {
+      await show(chSample, "subject", d, "#page-actions [aria-label='Start focus']");
+      await sleep(80);
+      const at = await chSample.evaluate(`(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const t = r("#subnav"), f = r("#page-actions [aria-label='Start focus']"), a = r("#page-actions"), m = r("#main"), on = r("#subnav [aria-current='page']");
+        return { n: document.querySelectorAll("#stage [aria-label='Start focus']").length, off: Math.round(Math.abs((t.top + t.bottom) / 2 - (f.top + f.bottom) / 2)),
+          right: Math.round(m.right - a.right), gap: Math.round(f.left - t.right), seen: on.left >= t.left - 1 && on.right <= t.right + 1 };
+      })()`);
+      assert(at.n === 1 && at.off <= 2 && Math.abs(at.right) <= 1 && at.gap >= 4 && at.seen, `U3 ${d} at ${w}: Start focus on the tabs' row: ${JSON.stringify(at)}`);
+    }
+  }
   await chSample.send("Emulation.clearDeviceMetricsOverride");
 });
 

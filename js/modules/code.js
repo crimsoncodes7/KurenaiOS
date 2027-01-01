@@ -120,7 +120,7 @@
     var st = C().stats(), d = KOS_DATA.code;
     var mastery = Math.round(C().coreLessons().reduce(function (a, l) { return a + KOS.hub.leafPercent(SID, l.ref); }, 0) / Math.max(1, st.lessons));
     var run = KOS.sessions.streak(SID);
-    KOS.shell.actions([]);
+    KOS.shell.actions([KOS.shell.focusButton({ ui: "code.focus", arg: { subject: SID } })]);
     var first = C().firstVisit();
     var cur = st.current;
 
@@ -136,12 +136,6 @@
           el("span", { text: d.board }),
           run ? el("span", { class: "k-chip", style: "--chip-c: var(--subj-c)", title: run + "-day study streak in Code", text: "炎 " + run + "-day streak" }) : null,
         ].filter(Boolean))
-      ]),
-      /* the hero's first row, top right (U3) */
-      el("button", { type: "button", class: "k-btn k-btn--primary k-cx-hero-focus", "data-intent": "primary", "data-ui": "code.focus", "data-phone-action": "", "aria-label": "Start focus",
-        onclick: function () { KOS.show("focus", { subject: SID }); } }, [
-        el("span", { class: "k-cx-focus-ic", "aria-hidden": "true", text: "◉" }),
-        el("span", { class: "k-btn-label", text: "Start focus" })
       ]),
       el("div", { class: "k-subj-papers", "data-ui": "code.strands" }, ["L", "E", "S"].map(function (k) {
         var pct = st.strands[k];

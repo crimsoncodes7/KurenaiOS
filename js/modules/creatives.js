@@ -72,10 +72,9 @@
       onclick: function () { go("settings"); } });
   }
   function focusBtn(primary) {
-    return el("button", { type: "button", class: primary ? "k-btn k-btn--primary" : "k-btn", "data-intent": primary ? "primary" : null, "data-ui": "cr.focus", "data-phone-action": "", "aria-label": "Start focus",
-      onclick: function () { var pl = CR().trackPlace(here().id); startFocus(pl && !pl.finished ? pl.lesson : CR().lessons(here().id)[0].id); } }, [el("span", { class: "k-cr-focus-ic", "aria-hidden": "true", text: "◉" }), el("span", { class: "k-btn-label", text: "Start focus" })]);
+    return KOS.shell.focusButton({ ui: "cr.focus", quiet: !primary,
+      arg: function () { var pl = CR().trackPlace(here().id); return { subject: SID, ref: pl && !pl.finished ? pl.lesson : CR().lessons(here().id)[0].id }; } });
   }
-  function startFocus(ref) { KOS.show("focus", { subject: SID, ref: ref || undefined }); }
   /* a lesson's or a track's mastery: the shared four-check percentage, as every subject's ring */
   function lessonPct(id) { return KOS.hub.leafPercent(SID, id); }
   function trackPct(tid) {

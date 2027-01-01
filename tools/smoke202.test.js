@@ -707,7 +707,7 @@ step("L · U1, U2, 120, 121, 124: a desk starts focus on its subject; every mark
   K.show("subject", "maths"); await app.settle();
   assert(!q("[data-ui~='study.compare']"), "Compare has left the desk");
   const f = q("[data-ui~='study.start-focus']");
-  assert(f && f.closest("[data-ui~='study.subject-hero']") && f.hasAttribute("data-phone-action"), "Start focus is the hero's, and the phone's header action (135)");
+  assert(f && f.closest("#page-actions") && f.hasAttribute("data-phone-action"), "Start focus is on the tabs' row, and the phone's header action (135)");
   const show = K.show; let to = null; K.show = (v, a) => { to = [v, a]; }; click(f); K.show = show;
   eq([to[0], to[1].subject, !!K.hub.BYREF.maths[to[1].ref]], ["focus", "maths", true], "with the subject and the topic");
   const fig = q("[data-ui~='study.review-papers']"), n = K.hub._.subjectPapers("maths").length;

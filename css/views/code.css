@@ -186,13 +186,6 @@
 /* ================= the desk (26a) ================= */
 /* ST-08: hero-grid and path-strip base live in study.css */
 .k-cx-hero .k-subj-board { flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
-/* Start focus at the top right of the hero's first row, the strands under it (U3) */
-/* gaps tight enough that the button's row keeps the height the other spaces' heroes have (ST-08) */
-.k-subj-hero.k-cx-hero:has(> .k-cx-hero-focus) { grid-template-rows: auto minmax(0, 1fr) auto; row-gap: var(--sp-8); }
-.k-cx-hero:has(> .k-cx-hero-focus) > :is(.k-subj-ring, .k-subj-id) { grid-row: 1 / 3; }
-.k-cx-hero-focus { grid-area: 1 / 3; justify-self: end; align-self: start; }
-.k-cx-hero:has(> .k-cx-hero-focus) > .k-subj-papers { grid-area: 2 / 3; gap: var(--sp-6); }
-.k-cx-focus-ic { font-size: var(--fs-13); line-height: 1; }
 /* the spread path: one column per stop, a line joining each to the next */
 .k-cx-path[data-state~="spread"] { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: var(--sp-8); scroll-padding-inline: var(--sp-8); }
 .k-cx-path[data-state~="spread"] .k-cx-stage { grid-column: span var(--span); display: grid; grid-template-columns: subgrid; row-gap: var(--sp-10); min-inline-size: 0; }
@@ -746,9 +739,6 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 /* ================= breakpoints, widest first ================= */
 @media (max-width: 1240px) {
 .k-cx-hero-path { grid-column: 1 / -1; }
-.k-subj-hero.k-cx-hero:has(> .k-cx-hero-focus) { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto; row-gap: var(--sp-14); }
-.k-cx-hero:has(> .k-cx-hero-focus) > :is(.k-subj-ring, .k-subj-id) { grid-row: 1; }
-.k-cx-hero:has(> .k-cx-hero-focus) > .k-subj-papers { grid-area: 2 / 1 / auto / -1; gap: var(--sp-12); }
 /* a narrower hero: the stage titles drop their "Stage n" prefix */
 .k-cx-path[data-state~="spread"] .k-cx-stage-h .k-mono { display: none; }
 /* …and Bridge B, one stop wide, is named by its square alone */

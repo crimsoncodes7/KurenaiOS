@@ -317,7 +317,9 @@
     });
     var run = KOS.sessions.streak(sid);
     var go = nextLeaf(sid);
-    var hero = el("section", { class: "k-subj-hero k-subj-hero--desk", "data-ui": "study.subject-hero", "aria-label": d.name }, [
+    /* U2, 120, 135: it carries the subject and the Continue topic */
+    KOS.shell.actions([KOS.shell.focusButton({ ui: "study.start-focus", arg: go.leaf ? { subject: sid, ref: go.leaf.ref } : { subject: sid } })]);
+    var hero = el("section", { class: "k-subj-hero", "data-ui": "study.subject-hero", "aria-label": d.name }, [
       el("span", { class: "k-subj-ring", role: "img", "aria-label": pctText(s.mastery) + " mastery", style: "--p: " + s.mastery + "%" }, [
         el("span", { class: "k-subj-ring-in" }, [
           el("b", { text: pctText(s.mastery) }),
@@ -333,12 +335,6 @@
             text: "炎 " + run + "-day streak" }) : null
         ].filter(Boolean))
       ]),
-      /* U2, 120, 135: the hero's first row at the right, as on the study
-         spaces' desks; it carries the subject and the Continue topic, and on
-         a phone it rides the title bar */
-      el("button", { type: "button", class: "k-btn k-btn--primary k-subj-focus", "data-intent": "primary", "data-ui": "study.start-focus", "data-phone-action": "", "aria-label": "Start focus",
-        onclick: function () { KOS.show("focus", go.leaf ? { subject: sid, ref: go.leaf.ref } : { subject: sid }); } }, [
-        el("span", { class: "k-cx-focus-ic", "aria-hidden": "true", text: "◉" }), el("span", { class: "k-btn-label", text: "Start focus" })]),
       el("div", { class: "k-subj-papers", "data-ui": "study.units-papers" }, papers.filter(function (p) { return p.leaves.length; }).map(function (p) {
         var note = (PAPER_NOTE[sid] || {})[p.lbl] || [p.lbl, ""];
         var m = Math.round(p.leaves.reduce(function (a, l) { return a + leafPercent(sid, l.ref); }, 0) / p.leaves.length);

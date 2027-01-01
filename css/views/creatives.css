@@ -156,7 +156,6 @@
 .k-cr-insp-studies > li[data-state="passed"] small { color: var(--green); }
 
 /* ================= "Good for this unit" (31e) ================= */
-.k-cr-focus-ic { display: none; }
 .k-cr-checkpage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-20); align-items: start; }
 .k-cr-checkpage .k-card-title { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
 .k-cr-checkcol { display: flex; flex-direction: column; gap: var(--sp-20); min-inline-size: 0; }
@@ -525,7 +524,6 @@
 .k-cr-sent-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
-.k-cr-focus-ic { display: inline; }
 .k-dialog.k-cv { inline-size: 100%; block-size: calc(100dvh - var(--sp-24)); padding: var(--sp-10) var(--sp-16) calc(var(--sp-14) + env(safe-area-inset-bottom)); }
 .k-cv-text { padding: var(--sp-18) var(--sp-16); }
 .k-cv-head > * { white-space: normal; }

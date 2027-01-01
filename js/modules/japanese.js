@@ -73,7 +73,7 @@
   function spaceHead(main, page, o) {
     o = o || {};
     KOS.shell.actions([
-      el("button", { type: "button", class: "k-btn", "data-ui": "ja.focus", text: "Start focus", onclick: function () { KOS.show("focus", { subject: SID }); } }),
+      KOS.shell.focusButton({ ui: "ja.focus", quiet: true, arg: { subject: SID } }),
       el("button", { type: "button", class: "k-iconbtn k-ja-setbtn", "data-ui": "ja.settings-open", "aria-label": "Japanese settings", "aria-current": page === "settings" ? "page" : null, text: "⚙",
         onclick: function () { KOS.show("japanese", { page: "settings" }); } })
     ]);
@@ -87,8 +87,7 @@
     var st = J().stats(), run = KOS.sessions.streak(SID), sp = skillPcts();
     var first = !J().started();
     KOS.shell.actions([
-      el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Start focus",
-        onclick: function () { KOS.show("focus", { subject: SID }); } }),
+      KOS.shell.focusButton({ ui: "ja.focus", arg: { subject: SID } }),
       el("button", { type: "button", class: "k-iconbtn k-ja-setbtn", "data-ui": "ja.settings-open", "aria-label": "Japanese settings", text: "⚙",
         onclick: function () { KOS.show("japanese", { page: "settings" }); } })
     ]);

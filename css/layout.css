@@ -402,8 +402,13 @@ overflow-y: auto;
 }
 .k-stage-head { display: flex; align-items: center; gap: var(--sp-10); flex-wrap: wrap; min-inline-size: 0; }
 .k-stage-head:has(> #subnav[hidden]):has(> #page-actions[hidden]) { display: none; }
+/* the page's actions keep the tabs' line at every width: the tabs scroll */
+.k-stage-head:has(> #page-actions:not([hidden])) { flex-wrap: nowrap; }
+.k-stage-head > .k-scroller { flex: 0 1 auto; }
 #subnav { max-inline-size: 100%; }
-.k-page-actions { display: flex; align-items: center; gap: var(--sp-10); margin-inline-start: auto; }
+.k-page-actions { display: flex; flex: none; align-items: center; gap: var(--sp-10); margin-inline-start: auto; }
+.k-page-actions .k-btn { white-space: nowrap; }
+.k-focus-ic { display: none; font-size: var(--fs-13); line-height: 1; }
 #main { display: flex; flex-direction: column; gap: var(--sp-20); min-inline-size: 0; }
 /* a view that lays out its own full-bleed columns (the topic page, the
    assistant) asks for the stage without padding */
@@ -516,6 +521,7 @@ padding-block-start: 0;
 .k-ptitle-tools { display: flex; align-items: center; gap: var(--sp-8); }
 .k-ptitle-tools > .k-btn { inline-size: var(--icon-btn); block-size: var(--icon-btn); padding: 0; justify-content: center; border-radius: 50%; }
 .k-ptitle-tools .k-btn-label { display: none; }
+.k-ptitle-tools .k-focus-ic { display: inline; }
 /* invariant 72: canonical search and the five low-frequency destinations
    hide only once mobile-shell.js has mounted their replacements */
 :root[data-shell="ready"] #searchbox { display: none; }

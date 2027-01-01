@@ -31,7 +31,7 @@
   function shellActions() {
     KOS.shell.actions([
       el("button", { type: "button", class: "k-btn", "data-ui": "mind.capture", text: "+ Capture", onclick: function () { capture(); } }),
-      el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Start focus", onclick: function () { KOS.show("focus", { subject: SID }); } })
+      KOS.shell.focusButton({ ui: "mind.focus", arg: { subject: SID } })
     ]);
   }
   function journalRow(o) {
