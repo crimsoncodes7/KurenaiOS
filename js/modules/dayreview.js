@@ -326,7 +326,7 @@
       body.appendChild(cols(el("div", { class: "k-dr-stack" }, [
         el("div", { class: "k-rt-hd" }, [el("h3", { class: "k-rt-hd-t", text: s.folded ? "Pick up to three for the rest of today" : "Today's three" }), muted("up to three · fewer is fine · drag to reorder")]),
         list,
-        offer.length ? el("p", { class: "k-dr-soft", text: "These are suggestions. " + (offer.length === 3 ? "Use these three" : "Use these") + " saves them" + (s.suggestions.length > offer.length ? ", or pick your own." : ".") }) : null,
+        offer.length ? el("p", { class: "k-dr-soft", text: "These are suggestions. “" + (offer.length === 3 ? "Use these three" : "Use these") + "” saves them" + (s.suggestions.length > offer.length ? ", or pick your own." : ".") }) : null,
         el("p", { class: "k-dr-soft", text: "Home shows these all day. Skipping this step leaves Home's own next step in charge." })
       ]), s.suggestions.length > offer.length ? sugg : null));
     },

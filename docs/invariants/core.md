@@ -141,7 +141,7 @@ Read this file before editing or testing anything in its domain.
    untouched says that the next touch banks it, and the review counts only
    the cycles the entry counts (`metrics.cycles`). WORKING ON PAPER (issue
    399): the page's "I'm working on paper" switch (`paper` on the session)
-   changes only what the same 30 + 5 minutes end in. The session is HELD
+   changes only what the same 30 + 5 minutes end in. The warning says "pauses and asks", never "ends". The session is HELD
    (`held` {work, cycles}: what the last touch had earned), paused with no
    pause charged and nothing logged or paid, and the stage asks. "Count the N
    min" keeps the untouched time (35 minutes at most, however long the

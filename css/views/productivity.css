@@ -424,7 +424,7 @@
 [data-type="personal"] { --ev-hue: var(--cal-plum); }
 [data-type="assignment"] { --ev-hue: var(--cal-brass); }
 [data-type="reminder"] { --ev-hue: var(--cal-sky); }
-[data-type="derived"] { --ev-hue: var(--cal-slate); }
+[data-type="derived"] { --ev-hue: var(--muted); }   /* neutral, as its outlined chip in the grid (426) */
 [data-colour="iris"] { --ev-hue: var(--cal-iris); }
 [data-colour="brass"] { --ev-hue: var(--cal-brass); }
 [data-colour="sage"] { --ev-hue: var(--cal-sage); }
@@ -968,7 +968,7 @@
    the counts, the controls, then the notes — and the tab note goes */
 .k-fx-top-t { flex: 1 1 auto; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-fx-top > .k-spacer { display: none; }
-.k-fx-top > .k-fx-end { box-shadow: none; background: none; color: var(--muted); }
+.k-fx-top > .k-fx-end { box-shadow: none; background: none; color: var(--text); }
 .k-fx-body { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-16); }
 .k-fx-body > .k-fx-left, .k-fx-body > .k-fx-centre { display: contents; }
 .k-fx-left > * { max-inline-size: none; }

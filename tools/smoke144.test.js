@@ -218,6 +218,23 @@ step("E · 745: an assignment brings its topics", async () => {
   await openPage({ subject: "maths" });
   val($("[aria-label='Link to an assignment']"), String(one.id)); await app.settle();
   eq(chips(), ["maths:P1"], "choosing it fills its topic");
+  /* one with no topic of its own: the last one's topic doesn't stay behind */
+  const none = K.assignments.add({ title: "No topic", subject: "maths", due: K.srs.addDays(TODAY, 2) });
+  val($("[aria-label='Link to an assignment']"), String(none.id)); await app.settle();
+  eq(chips(), [], "another assignment's topic is gone");
+  /* but a topic picked by hand stays */
+  await openPage({ subject: "maths", refs: ["maths:P2"] });
+  val($("[aria-label='Link to an assignment']"), String(none.id)); await app.settle();
+  eq(chips(), ["maths:P2"], "a topic of your own is kept");
+  /* under General study it brings its subject too, so the topic is saved */
+  await openPage();
+  val($("[aria-label='Link to subject']"), "");
+  val($("[aria-label='Link to an assignment']"), String(one.id)); await app.settle();
+  eq([$("[aria-label='Link to subject']").value, $("[aria-label='Link to an assignment']").value], ["maths", String(one.id)], "its subject is set");
+  val($("[data-ui~='focus.obj-in']"), "Question 2");
+  click($("[data-ui~='focus.start']")); await app.settle();
+  const g = K.focus.session();
+  eq([g.subject, g.refs, g.assignmentId], ["maths", ["maths:P1"], one.id], "and all three go with the session");
 });
 step("E · 734: Switch keeps the assignment, whatever its id is made of", async () => {
   const a = K.assignments.add({ title: "Switch to me", subject: "maths", refs: ["maths:P2"], due: K.srs.addDays(TODAY, 2) });
@@ -262,6 +279,7 @@ step("E · 399: on paper it is held and asks; counted, it is paid exactly once",
   eq([s.paper, K.store.state.focus.lastConfig.paper], [true, true], "kept on the session and for next time");
   K.focus._debugAdvance(20 * 60); K.focus.noteActivity(); const before = s.activeWork;
   s.lastActiveTs -= 36 * 60000; K.focus._debugAdvance(10 * 60); K.focus.tick(); K.focus.idleCheck();
+  assert(s.idleWarnedAt && /pauses and asks at/.test($("[data-ui~='focus.idle']").textContent) && !/ends at/.test($("[data-ui~='focus.idle']").textContent), "the warning says it asks, not ends: " + $("[data-ui~='focus.idle']").textContent);
   if (s.idleWarnedAt) { s.idleWarnedAt -= 5 * 60000 + 1; K.focus.idleCheck(); }
   await app.settle();
   eq([K.focus.session() === s, s.state, s.pauses], [true, "paused", 0], "held: not ended, and no pause charged");

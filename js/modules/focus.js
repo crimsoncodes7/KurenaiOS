@@ -266,8 +266,7 @@
       eventId: cfg.eventId != null ? cfg.eventId : null,
       segs: null,                                      // the stretches, set below
       book: cfg.book || null,                           // 3i: {id,title}|null — the linked vault entry
-      /* Build 6.5 — the session's own working record. It rides the persisted
-         snapshot, so a reload brings the notes back with the clock. */
+      /* kept in the snapshot, so a reload brings the notes back */
       objective: String(cfg.objective || "").trim().slice(0, 200),
       notes: [],                                        // [{ts,text}] jotted while the clock ran
       marks: [],                                        // self-reported distractions — free, by design
@@ -419,9 +418,7 @@
   }
   ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(function (type) {
     document.addEventListener(type, function (e) {
-      /* while the warning stands, only a deliberate act answers it: a
-         sweep of the mouse towards "End now" must not dismiss it, and
-         "End now" itself is not "I'm here" */
+      /* only a deliberate act answers the warning, and "End now" isn't one */
       if (S && S.idleWarnedAt != null) {
         if (type === "pointermove") return;
         var t = e.target;
@@ -441,11 +438,11 @@
       S.idleWarnedAt = now();
       store.save();
       var mins = Math.round(IDLE_WARN / 60000), grace = Math.round(IDLE_GRACE / 60000);
-      KOS.ui.toast("Still studying? Nothing has moved for " + mins + " minutes — the session ends in " + grace + " unless you touch the app.", true);
+      KOS.ui.toast("Still studying? Nothing has moved for " + mins + " minutes — the session " + idleEnds() + " in " + grace + " unless you touch the app.", true);
       render();
-      if (KOS.a11y) KOS.a11y.announce("Focus session: no activity for " + mins + " minutes. It ends in " + grace + " minutes.", "assertive");
+      if (KOS.a11y) KOS.a11y.announce("Focus session: no activity for " + mins + " minutes. It " + idleEnds() + " in " + grace + " minutes.", "assertive");
       if (KOS.notify) KOS.notify.push({ id: "focus:idle:" + S.id + ":" + S.idleWarnedAt, kind: "focus",
-        title: "Still studying? Your focus session ends at " + hmOf(S.idleWarnedAt + IDLE_GRACE),
+        title: "Still studying? Your focus session " + idleEnds() + " at " + hmOf(S.idleWarnedAt + IDLE_GRACE),
         body: MODE_LABEL[S.mode] + (S.subject ? " · " + shortName(S.subject) + (S.ref ? " " + S.ref : "") : "") + " · no activity since " + hmOf(S.lastActiveTs) });
       return false;
     }
@@ -609,8 +606,7 @@
     finish(true, opts);
   }
 
-  /* opts.review === false: no review (the assistant's tools report in the
-     conversation). Logged and paid either way. */
+  /* opts.review === false: no review. Logged and paid either way. */
   function finish(complete, opts) {
     opts = opts || {};
     /* still held: nobody said the untouched time was work, so it isn't paid */
@@ -1108,8 +1104,10 @@
   /* the assignment brings its topics (745): one fills the picker; several are
      named in it and all go with the session while no other is picked */
   function assignmentTopics(pickOpts, pick, asgSel, subjSel) {
+    var filled = "";
+    function asg() { var id = store.idOf(asgSel.value); return id != null && KOS.assignments ? KOS.assignments.get(id) : null; }
     function own() {
-      var id = store.idOf(asgSel.value), a = id != null && KOS.assignments ? KOS.assignments.get(id) : null;
+      var a = asg();
       return a ? KOS.assignments.refsOf(a).filter(function (k) { return k.indexOf((subjSel.value || a.subject) + ":") === 0; }) : [];
     }
     function hint() {
@@ -1119,8 +1117,16 @@
     }
     return {
       hint: hint,
-      /* another assignment chosen: its own topics replace the pick */
-      fill: function () { var r = own(); if (r.length) pick.set(r.length === 1 ? r : []); hint(); },
+      /* chosen: its subject, then its topics replace the pick; a topic only
+         the last assignment brought goes with it */
+      fill: function () {
+        var a = asg();
+        if (a && a.subject && !subjSel.value) { subjSel.value = a.subject; subjSel.dispatchEvent(new Event("change")); }
+        var r = own(), one = r.length === 1 ? r : [];
+        if (r.length || (filled && pick.value().join() === filled)) pick.set(one);
+        filled = one.join();
+        hint();
+      },
       refs: function () { var v = pick.value(), r = own(); return v.length || r.length < 2 ? v : r; }
     };
   }
@@ -1201,8 +1207,9 @@
      not yet answered */
   function idleWarned() { return !!S && S.kind !== "reading" && S.state === "running" && S.idleWarnedAt != null; }
   function idleLeft() { return Math.max(0, (S.idleWarnedAt + IDLE_GRACE - now()) / 1000); }
+  function idleEnds() { return S.paper ? "pauses and asks" : "ends"; }
   function idleLine() {
-    return "Ends at " + hmOf(S.idleWarnedAt + IDLE_GRACE) + " · pays up to " + hmOf(S.lastActiveTs);
+    return (S.paper ? "Asks at " : "Ends at ") + hmOf(S.idleWarnedAt + IDLE_GRACE) + (S.paper ? "" : " · pays up to " + hmOf(S.lastActiveTs));
   }
   function idleWarnId() { return S && S.idleWarnedAt != null ? "focus:idle:" + S.id + ":" + S.idleWarnedAt : null; }
   function imHere() {
@@ -1224,7 +1231,7 @@
     finish(true);
   }
   function countdownRing(hook) {
-    return el("div", { class: "k-fx-cd", "data-ui": hook, role: "timer", "aria-label": "Time before the session ends itself" }, [
+    return el("div", { class: "k-fx-cd", "data-ui": hook, role: "timer", "aria-label": "Time before the session " + idleEnds() }, [
       el("span", { class: "k-fx-cd-t k-mono", "data-ui": "focus.idle-left", text: fmt(idleLeft()) })
     ]);
   }
@@ -1387,7 +1394,7 @@
           el("h2", { id: "fx-idle-t", class: "k-fx-idle-title", text: "Still studying?" }),
           el("p", { id: "fx-idle-d", class: "k-fx-idle-line" }, [
             "No activity since ", el("b", { text: hmOf(S.lastActiveTs) }),
-            ". The session ends at " + hmOf(S.idleWarnedAt + IDLE_GRACE) + " unless you're here, and pays for the time up to " + hmOf(S.lastActiveTs) + "."
+            ". The session " + idleEnds() + " at " + hmOf(S.idleWarnedAt + IDLE_GRACE) + " unless you're here" + (S.paper ? "." : ", and pays for the time up to " + hmOf(S.lastActiveTs) + ".")
           ]),
           el("div", { class: "k-fx-idle-act" }, [
             el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "focus.im-here", text: "I'm here", onclick: imHere }),
@@ -2107,8 +2114,7 @@
     var weekSecs = focusSessions.filter(function (s) { return s.date >= weekStart; })
       .reduce(function (a, s) { return a + (s.dur || 0); }, 0);
     var lastS = focusSessions[focusSessions.length - 1];
-    /* under a running session the line counts it too, kept live by the
-       clock (updateClock reads data-base) */
+    /* counts the running session too (updateClock reads data-base) */
     var live = liveSecs != null, todayLive = null;
     if (live) {
       todayLive = kv("Focused today", liveTodayText(todaySecs, liveSecs));
@@ -2402,8 +2408,7 @@
       el("div", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Study until" }), hmPicker]),
       el("div", { class: "k-fx-until-side" }, [untilChips])
     ]);
-    /* the summary sits beside the break nudge, in the slot the stopwatch's
-       limit takes (16 October 2026) */
+    /* in the slot the stopwatch's limit takes */
     var untilSumField = el("div", { class: "k-fx-until-sumfield" }, [untilSum]);
     openFields.appendChild(untilSumField);
     function paintUntilChips() {
@@ -2439,8 +2444,7 @@
         if (s0 && subjSel.value !== s0) { subjSel.value = s0; fillAssignments(); sync(); }
       } };
     var topicPick = KOS.topicPicker(pickOpts);
-    /* Build 6.4 — the open assignments a session can be spent on. Read from
-       the canonical store; the option list narrows with the subject. */
+    /* the open assignments; the list narrows with the subject */
     var asgSel = el("select", { class: "k-input", "aria-label": "Link to an assignment" });
     function fillAssignments() {
       var keep = asgSel.value;
@@ -2490,8 +2494,7 @@
     var immField = field("Japanese immersion (optional)", immSel);
     form.appendChild(immField);
 
-    /* Build 6.5 — the objective. One line, optional, and the last thing asked
-       before starting: it is what the completion review reports back. */
+    /* optional: what the completion review reports back */
     var objIn = el("input", { type: "text", class: "k-input", "data-ui": "focus.obj-in", maxlength: "200",
       placeholder: "e.g. finish the tree-traversal exam questions", "aria-label": "Session objective" });
     if (pre && pre.objective) objIn.value = String(pre.objective).slice(0, 200);
@@ -2513,8 +2516,8 @@
        before leaving untouched time out */
     var paperIn = el("input", { type: "checkbox", role: "switch", class: "k-switch", id: "fxpaper", "data-ui": "focus.paper" });
     paperIn.checked = !!cfg.paper;
-    var paperField = el("label", { class: "k-fx-check", for: "fxpaper", title: "After 30 minutes untouched the session waits and asks, instead of ending itself" }, [
-      paperIn, el("span", { text: "I'm working on paper" })
+    var paperField = el("label", { class: "k-fx-check", for: "fxpaper" }, [
+      paperIn, el("span", { text: "I'm working on paper: after 30 quiet minutes, ask me instead of ending" })
     ]);
 
     /* "From today's plan": today's first unticked study block fills the

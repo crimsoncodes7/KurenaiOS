@@ -146,7 +146,9 @@ Read this file before editing or testing anything in its domain.
     calendar day (invariant 4).
 149. TODAY IS A READ. `KOS.today.build` is pure: it calls the owners'
     reads, writes nothing, and is the one source for the reviews, Home's
-    three and the Assistant's day; its `next` is Home's Focus ladder
+    three and the Assistant's day; its free time leaves out timed items
+    and a routine's window until the routine is done (a habit's window is
+    only when to do it); its `next` is Home's Focus ladder
     (invariant 53a), never re-derived. `KOS.today.spaces(day)` (design
     turn 40) is the study spaces' dailies read from each space's own
     `planDay`/`due` — started spaces only, each with its mark (碼 語 心 創),
