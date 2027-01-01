@@ -109,6 +109,16 @@ step("C · free time", () => {
   K.store.state.dayReview = { v: 1, days: {}, school: { from: "09:00", to: "15:00" } };
   eq(K.today.build(TODAY, { now: at(TODAY, "10:00") }).free[0].from, "15:00", "school hours from the settings");
   delete K.store.state.dayReview;
+  /* 386: a routine's window is busy until it is done; a habit's is not */
+  const free = () => K.today.build(TODAY, { now: at(TODAY, "20:10") }).free;
+  const r = K.routines.add({ name: "Evening Prep", kind: "custom", days: [], window: { from: "21:30", to: "23:00" }, steps: [{ text: "Bag" }] });
+  eq(free(), [{ from: "20:10", to: "21:30", mins: 80 }], "free until the routine starts");
+  K.routines.update(r.id, { window: { from: "21:00", to: "00:30" } });
+  eq(free(), [{ from: "20:10", to: "21:00", mins: 50 }], "a window past midnight is busy to the day's end");
+  K.routines.remove(r.id);
+  const h = K.routines.add({ name: "Read", kind: "habit", days: [], window: { from: "20:30", to: "22:00" }, steps: [{ text: "Read" }] });
+  eq(free(), [{ from: "20:10", to: "22:00", mins: 110 }], "a habit's window is only when to do it");
+  K.routines.remove(h.id);
 });
 
 step("D · next is Home's ladder", () => {

@@ -147,14 +147,34 @@
       h.remind && h.times ? "reminds at each" : h.remind && h.window ? "reminds at " + h.window.from : null].filter(Boolean).join(" · ");
   }
 
+  /* both editors keep their draft for the visit and ask before it is lost
+     (432, invariant 166). M.left: a button that decided the draft's fate. */
+  function keepDraft(M, dirty) {
+    function unsaved() { return !M.left && dirty(); }
+    KOS.view.hold(unsaved);
+    KOS.view.guard(function () { return unsaved() ? { title: "Leave without saving?", body: "Your changes to this routine have not been saved." } : null; });
+    return function () { M.left = true; KOS.show("routines", "routines"); };
+  }
+
   /* the Daily habits routine's editor (#/routines/edit/habits): fixed name
      and mark, a row per habit like a routine's steps, each opening its own
      options in place; nothing is written until Save */
   function habitsEditor(main) {
-    var draft = R().all({ kind: "habit" }).map(function (h) {
-      var d = JSON.parse(JSON.stringify(h)); d._key = h.id; return d;
-    });
-    var gone = [], openKey = null, fields = {};
+    var M = KOS.view.memo("habits.draft", function () { return {}; });
+    if (!M.draft) {
+      M.draft = R().all({ kind: "habit" }).map(function (h) { var d = JSON.parse(JSON.stringify(h)); d._key = h.id; return d; });
+      M.gone = []; M.open = null; M.add = "";
+      M.saved = shape();
+    }
+    var draft = M.draft, gone = M.gone, fields = {}, openBase = null;
+    /* what Save would write, so opening and closing the options is no change */
+    function shape() {
+      return JSON.stringify([M.gone, M.draft.map(function (d) {
+        return [d.id || d._key, d.name || "", d.days || [], d.every || null, d.every ? d.from || null : null, d.window || null, !!d.remind, d.auto || null, d.times || null];
+      })]);
+    }
+    function openNow() { return M.open && fields[M.open] ? JSON.stringify(fields[M.open].read()) : null; }
+    var leave = keepDraft(M, function () { return shape() !== M.saved || !!M.add.trim() || openNow() !== openBase; });
     main.appendChild(el("div", { class: "k-rt-crumb" }, [
       el("button", { type: "button", class: "k-link", text: "Routines ›", onclick: function () { KOS.show("routines", "routines"); } }),
       el("span", { text: "Daily habits" }),
@@ -170,7 +190,7 @@
       draft.forEach(function (d, i) {
         var t = el("input", { type: "text", class: "k-rt-step-in", value: d.name || "", placeholder: "Habit " + (i + 1), "aria-label": "Habit " + (i + 1), "data-ui": "habit.name" });
         t.addEventListener("input", function () { d.name = t.value; });
-        var open = openKey === d._key;
+        var open = M.open === d._key;
         var f = open ? habitFields(d) : null;
         if (f) fields[d._key] = f;
         var more = KOS.ui.menu({ label: "⋯", className: "k-btn--quiet k-btn--sm", hint: "More for this habit", items: [
@@ -185,7 +205,7 @@
           el("button", { type: "button", class: "k-grip", "data-reorder": "", "aria-label": "Move " + (d.name || "habit " + (i + 1)), title: "Drag to move · Space lifts it", text: "⠿" }),
           el("div", { class: "k-rt-estep-t" }, [t, el("div", { class: "k-cluster k-rt-estep-tags" }, [muted(habitSummary(d))])]),
           el("button", { type: "button", class: "k-btn k-btn--sm" + (open ? "" : " k-btn--quiet"), "aria-expanded": String(open), "data-ui": "habit.options", text: open ? "Done" : "Options",
-            onclick: function () { if (open) { var p0 = f.read(); if (p0.error) { KOS.ui.toast(p0.error, true); return; } Object.assign(d, p0); } openKey = open ? null : d._key; paint(); } }),
+            onclick: function () { if (open) { var p0 = f.read(); if (p0.error) { KOS.ui.toast(p0.error, true); return; } Object.assign(d, p0); } M.open = open ? null : d._key; paint(); } }),
           more,
           f ? el("div", { class: "k-rt-ehabit-opts" }, [f.el]) : null
         ]);
@@ -193,6 +213,7 @@
         list.appendChild(row);
         if (focusKey === d._key) setTimeout(function () { t.focus(); }, 0);
       });
+      openBase = openNow();
     }
     KOS.ui.reorder(list, { rows: "[data-rid]", label: function (row) { var d = draft.filter(function (x) { return x._key === row.getAttribute("data-rid"); })[0]; return d ? d.name || "habit" : "habit"; },
       onDrop: function (row, l, index) {
@@ -205,14 +226,16 @@
       onkeydown: function (e) {
         if (e.key !== "Enter" || !addIn.value.trim()) return;
         var d = { _key: "n" + Date.now().toString(36), name: addIn.value.trim(), days: [], window: null, remind: false, auto: null };
-        draft.push(d); addIn.value = ""; openKey = d._key; paint();
+        draft.push(d); addIn.value = M.add = ""; M.open = d._key; paint();
       } });
+    addIn.value = M.add;
+    addIn.addEventListener("input", function () { M.add = addIn.value; });
     paint();
     function save() {
-      if (openKey && fields[openKey]) {
-        var p0 = fields[openKey].read();
+      if (M.open && fields[M.open]) {
+        var p0 = fields[M.open].read();
         if (p0.error) { KOS.ui.toast(p0.error, true); return; }
-        Object.assign(draft.filter(function (x) { return x._key === openKey; })[0] || {}, p0);
+        Object.assign(draft.filter(function (x) { return x._key === M.open; })[0] || {}, p0);
       }
       gone.forEach(function (g) { if (g.archive) R().archive(g.id, true); else R().remove(g.id); });
       draft.forEach(function (d, i) {
@@ -225,7 +248,7 @@
       });
       R().autoSync();
       KOS.ui.toast("Saved. Applies from the next day.");
-      KOS.show("routines", "routines");
+      leave();
     }
     var day = R().routineDay(), hs = R().all({ kind: "habit" });
     var keptToday = hs.filter(function (h) { var st = R().stateOn(h, day); return st === "done" || st === "min"; }).length;
@@ -238,7 +261,7 @@
       el("div", { class: "k-rt-add" }, [el("span", { "aria-hidden": "true", text: "＋" }), addIn, muted("Enter adds it, then set its options")]),
       el("div", { class: "k-rt-efoot" }, [
         el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "routine.save", text: "Save", onclick: save }),
-        el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Cancel", onclick: function () { KOS.show("routines", "routines"); } })
+        el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Cancel", onclick: leave })
       ])
     ], "k-rt-ecard"));
     wrap.appendChild(el("div", { class: "k-rt-col" }, [
@@ -725,14 +748,16 @@
       return b;
     }));
     var slotsEl;
+    /* the caption shows on a phone, where the column heads don't fit (449) */
+    function slotTime(cap, input) { return el("div", { class: "k-rt-slot-f" }, [el("span", { class: "k-rt-slot-cap k-muted", "aria-hidden": "true", text: cap }), input]); }
     if (!hasPerDay) {
       slotsEl = el("div", { class: "k-rt-slots" }, [el("div", { class: "k-rt-slot k-rt-slot--h" }, [el("span"), el("span"), muted("Weekdays"), muted("Weekends"), muted("On")])]
         .concat(V().SLOTS.map(function (s) {
           var o = c.slots[s];
           function set(patch) { var sl = {}; sl[s] = Object.assign({}, o, patch); V().setConfig({ slots: sl }); KOS.rerender(); }
           return el("div", { class: "k-rt-slot", "data-ui": "review.slot-setting" }, [tile(mk[s], s), el("span", { text: s.charAt(0).toUpperCase() + s.slice(1) }),
-            timeIn(o.weekday, function (v) { set({ weekday: v }); }, s + " review, weekdays"),
-            timeIn(o.weekend, function (v) { set({ weekend: v }); }, s + " review, weekends"),
+            slotTime("Weekdays", timeIn(o.weekday, function (v) { set({ weekday: v }); }, s + " review, weekdays")),
+            slotTime("Weekends", timeIn(o.weekend, function (v) { set({ weekend: v }); }, s + " review, weekends")),
             sw(o.on, function (v) { set({ on: v }); }, s + " review on")]);
         })));
     } else {
@@ -845,7 +870,8 @@
     var cur = isNew ? null : R().get(id);
     if (!isNew && !cur) { main.appendChild(KOS.ui.emptyState({ title: "That routine has gone", body: "It may have been deleted on another device." })); return; }
     /* a draft per visit; saving writes through KOS.routines */
-    var d = cur ? JSON.parse(JSON.stringify(cur)) : { name: "", kind: "custom", mark: "", steps: [{ text: "", mins: 0 }], days: [1, 2, 3, 4, 5], window: null, weekend: null, anchor: null, remind: false };
+    var M = KOS.view.memo("routine.draft", function () { return {}; }), first = !M.d;
+    var d = M.d || (M.d = cur ? JSON.parse(JSON.stringify(cur)) : { name: "", kind: "custom", mark: "", steps: [{ text: "", mins: 0 }], days: [1, 2, 3, 4, 5], window: null, weekend: null, anchor: null, remind: false });
     d.steps.forEach(function (s, i) { if (!s.id) s.id = "n" + i + Math.random().toString(36).slice(2, 6); });
     main.appendChild(el("div", { class: "k-rt-crumb" }, [
       el("button", { type: "button", class: "k-link", text: "Routines ›", onclick: function () { KOS.show("routines", "routines"); } }),
@@ -857,6 +883,10 @@
     main.appendChild(wrap);
     var nameIn = el("input", { type: "text", class: "k-input k-rt-name", value: d.name, placeholder: "Name this routine", "aria-label": "Routine name", "data-ui": "routine.name" });
     var markIn = el("input", { type: "text", class: "k-input k-rt-markin", value: d.mark || "", maxlength: 2, "aria-label": "Mark (one character)", placeholder: "習" });
+    nameIn.addEventListener("input", function () { d.name = nameIn.value; });
+    markIn.addEventListener("input", function () { d.mark = markIn.value; });
+    if (first) M.add = "";
+    var leave = keepDraft(M, function () { return JSON.stringify(d) !== M.saved || !!M.add.trim(); });
     var stepsBox = el("div", { class: "k-rt-esteps", "data-ui": "routine.editor-steps" });
     var totalBox = el("div", { class: "k-rt-total", "data-ui": "routine.total" });
     var DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -1006,8 +1036,10 @@
         var parts = addIn.value.split(","), last = parts.length > 1 && /^\s*\d+\s*$/.test(parts[parts.length - 1]);
         var s = { id: "n" + Date.now().toString(36), text: (last ? parts.slice(0, -1).join(",") : addIn.value).trim(), mins: last ? +parts[parts.length - 1] : 0 };
         if (d.steps.length === 1 && !d.steps[0].text) d.steps = [];
-        d.steps.push(s); addIn.value = ""; paintSteps(); paintTotal();
+        d.steps.push(s); addIn.value = M.add = ""; paintSteps(); paintTotal();
       } });
+    addIn.value = M.add;
+    addIn.addEventListener("input", function () { M.add = addIn.value; });
     paintSteps(isNew ? d.steps[0].id : null);
     paintTotal();
 
@@ -1185,6 +1217,7 @@
       paintTotal();
     }
     paintSchedule();
+    if (first) M.saved = JSON.stringify(d);
     var anchorSel = el("select", { class: "k-input", "aria-label": "Review" }, [["", "None"], ["review:morning", "Morning review · shows inline"], ["review:evening", "Evening review · shows inline"], ["focus", "Before Focus (the pre-flight)"]].map(function (o) {
       var op = el("option", { value: o[0], text: o[1] }); if ((d.anchor || "") === o[0]) op.selected = true; return op;
     }));
@@ -1205,13 +1238,13 @@
         dayWindows: schedMode === "perday" && d.days !== null ? (d.dayWindows || null) : null, anchor: d.anchor, remind: d.remind };
       var r = isNew ? R().add(Object.assign({ kind: d.kind }, patch)) : R().update(cur.id, patch);
       KOS.ui.toast("Saved. Applies from the next day you start it.");
-      KOS.show("routines", "routines");
+      leave();
     }
     wrap.appendChild(card([
       el("div", { class: "k-rt-ehead" }, [markIn, nameIn]),
       el("div", { class: "k-rt-hd" }, [el("h3", { class: "k-rt-hd-t", text: "Steps" }), muted("drag ⠿ or Space then ↑↓ to reorder")]),
       stepsBox,
-      el("div", { class: "k-rt-add" }, [el("span", { "aria-hidden": "true", text: "＋" }), addIn, muted("estimate after a comma: “Pack lunch, 4”"), runBtnBox])
+      el("div", { class: "k-rt-add" }, [el("span", { "aria-hidden": "true", text: "＋" }), addIn, muted("Enter adds it · “Pack lunch, 4” is 4 minutes"), runBtnBox])
     ], "k-rt-ecard"));
     wrap.appendChild(el("div", { class: "k-rt-col" }, [
       card([
@@ -1226,16 +1259,16 @@
         el("div", { class: "k-rt-set" }, [el("div", { class: "k-rt-grow" }, [el("div", { text: "Remind me at the window's start" }), muted("held when its review opens within 15 min")]), remind]),
         el("div", { class: "k-cluster" }, [
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "routine.save", text: "Save", onclick: save }),
-          el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Cancel", onclick: function () { KOS.show("routines", "routines"); } })
+          el("button", { type: "button", class: "k-btn k-btn--quiet", text: "Cancel", onclick: leave })
         ])
       ]),
       /* Delete never shares a control group with Save (invariant 84's rule) */
       isNew ? null : card([head("Put it away"),
         el("div", { class: "k-cluster" }, [
-          el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "routine.archive", text: "Archive", onclick: function () { R().archive(cur.id, true); KOS.show("routines", "routines"); } }),
+          el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "routine.archive", text: "Archive", onclick: function () { R().archive(cur.id, true); leave(); } }),
           el("span", { class: "k-rt-fill" }),
           el("button", { type: "button", class: "k-btn k-btn--danger k-btn--sm", "data-ui": "routine.delete", text: "Delete…", onclick: function () {
-            KOS.ui.confirm({ title: "Delete " + cur.name + "?", body: "Its past days stay in History; the routine itself goes.", danger: true, confirm: "Delete" }, function () { R().remove(cur.id); KOS.show("routines", "routines"); });
+            KOS.ui.confirm({ title: "Delete " + cur.name + "?", body: "Its past days stay in History; the routine itself goes.", danger: true, confirm: "Delete" }, function () { R().remove(cur.id); leave(); });
           } })
         ]),
         muted("Archive keeps it out of the way and can be undone; its history stays either way.")

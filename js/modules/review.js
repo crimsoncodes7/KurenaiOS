@@ -35,10 +35,12 @@
     main.appendChild(body);
     /* Card stats (cardstats.js) loads on first use: page-cardstats */
     if (panel === "stats") {
-      if (KOS.review.renderStats) KOS.review.renderStats(body, arg && arg.stats, { embedded: true });
+      if (KOS.review && KOS.review.renderStats) KOS.review.renderStats(body, arg && arg.stats, { embedded: true });
       else KOS.lazy.placeholder(body, ["page-cardstats"], function () { body.textContent = ""; KOS.review.renderStats(body, arg && arg.stats, { embedded: true }); }, "page:cardstats");
     }
-    else KOS.review.renderDue(body, { embedded: true, run: arg && arg.run });
+    /* the queue (due.js) too: page-due */
+    else if (KOS.review && KOS.review.renderDue) KOS.review.renderDue(body, { embedded: true, run: arg && arg.run });
+    else KOS.lazy.placeholder(body, ["page-due"], function () { body.textContent = ""; KOS.review.renderDue(body, { embedded: true, run: arg && arg.run }); }, "page:due");
   }
 
   KOS.views.review = function (main, arg) { renderReview(main, arg, "due"); };

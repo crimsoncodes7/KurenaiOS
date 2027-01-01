@@ -682,7 +682,7 @@ Read this file before editing or testing anything in its domain.
     too; the medal, the earned toasts and the Wall card stay), plus the
     remaining page and feature splits: the subject desk (`page-subject`,
     CARBON-SWEEP2-4; `subject.js` off boot), IT's desk (`page-it`), the routine
-    player (`page-player`), Card stats (`page-cardstats`), Storage
+    player (`page-player`), the Review queue (`page-due`), Card stats (`page-cardstats`), Storage
     (`page-storage`), Connections (`page-connections`), the Error Log
     (`page-errorlog`; `js/core/errorlog.js` stays at boot), the Matrix
     (`page-matrix`), the Notifications feed (`page-notifications`; the header

@@ -442,8 +442,8 @@
     },
     tracker: function () { return ["exam-index", "exams-pages", "ink-ui"]; },
     /* a card's Write mode and a written answer are the answer pad (ink-ui, 1F) */
-    review: function (arg) { return reviewBundles(arg).concat(arg && arg.run === "questions" ? ["ink-ui", "quiz-extra"] : ["ink-ui"]); },
-    due: function (arg) { return reviewBundles(arg).concat(arg && arg.run === "questions" ? ["ink-ui", "quiz-extra"] : ["ink-ui"]); },
+    review: function (arg) { return reviewBundles(arg).concat(["page-due", "ink-ui"], arg && arg.run === "questions" ? ["quiz-extra"] : []); },
+    due: function (arg) { return reviewBundles(arg).concat(["page-due", "ink-ui"], arg && arg.run === "questions" ? ["quiz-extra"] : []); },
     cardstats: function (arg) { return reviewBundles(arg).concat(["page-cardstats"]); },
     /* CARBON-SWEEP2-5: the personal deck's Write mode is the answer pad */
     personaldeck: function () { return ["ink-ui"]; }
@@ -488,6 +488,8 @@
     /* the full notification feed; the header bell stays at boot in
        notifybell.js (CARBON-SWEEP2-4) */
     notifications: ["page-notifications"],
+    /* the personal deck (due.js, with the Review queue) */
+    personaldeck: ["page-due"],
     /* a subject's desk (Wave 1, the boot headroom); a study space's desk
        adds its own bundle (SPACE_DESK, below) */
     subject: ["page-subject"],

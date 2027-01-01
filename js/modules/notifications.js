@@ -251,6 +251,8 @@
     var off = KOS.notify.onChange(function () {
       if (!document.body.contains(list)) { off(); return; }
       paintTabs(); paintList(); paintDevice(); paintLands();
+      /* the section tab's own count, which only a navigation redrew (451) */
+      if (KOS.refreshRailCounters) KOS.refreshRailCounters();
     });
   };
 

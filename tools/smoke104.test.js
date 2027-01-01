@@ -317,6 +317,85 @@ step("J · the afternoon's Still today: the plan as ONE line, one Now, no false 
   eq(f.errors, [], "no errors");
 });
 
+step("K · Phase 1: Three is never done with nothing picked, and has one primary button (382)", async () => {
+  const f = await boot({ clock: TODAY + "T07:05:00" }), FK = f.KOS;
+  const q = (s) => f.document.querySelector(s), qa = (s) => [...f.document.querySelectorAll(s)];
+  const go = (n) => n.dispatchEvent(new f.window.MouseEvent("click", { bubbles: true }));
+  ["One", "Two", "Three things"].forEach((t) => FK.reminders.add({ title: t, due: TODAY }));
+  const step = FK.dayReview.content("morning", { goals: [] }).steps.findIndex((s) => s.id === "three");
+  assert(step >= 0, "a Three step");
+  FK.reviewSheet.open("morning", { step }); await f.settle();
+  eq(qa("[data-ui~='review.sheet'] .k-btn--primary").length, 1, "one primary button");
+  const tab = () => qa("[data-ui~='review.step-tab']")[step];
+  go(q("[data-ui~='review.skip-step']")); await f.settle();
+  assert(!/✓/.test(tab().textContent), "skipped is not ticked: " + tab().textContent);
+  go(tab()); await f.settle();
+  go(qa("[data-ui~='review.step-tab']")[step + 1]); await f.settle();
+  assert(!/✓/.test(tab().textContent), "passing by does not tick it either: " + tab().textContent);
+  go(tab()); await f.settle();
+  go(q("[data-ui~='review.three-use']")); await f.settle();
+  eq(FK.dayReview.day(FK.routines.routineDay()).morning.three.length > 0, true, "Use these saves them");
+  assert(q("[data-ui~='review.body']").getAttribute("data-step") !== "three", "and moves on");
+  assert(/✓/.test(tab().textContent), "now it is done");
+  /* 380: the chosen task never borrows the recommendation's reason */
+  const st = FK.dayReview.content("morning", { goals: [] }).steps.find((s) => s.id === "start");
+  assert(st.first, "a first task");
+  if (st.next && st.next.why) assert(q("[data-ui~='review.body']").textContent.indexOf(st.next.why) < 0, "another item's reason under this task: " + st.next.why);
+  const body = q("[data-ui~='review.body']").textContent;
+  assert(!st.first.due || /due /.test(body), "its own due day: " + body);
+  FK.reviewSheet.close(true);
+  eq(f.errors, [], "no errors");
+});
+step("L · Phase 1: both routine editors ask before unsaved changes are lost (432)", async () => {
+  const f = await boot({ clock: TODAY + "T16:40:00" }), FK = f.KOS, w = f.window;
+  w.__kosAutoConfirm = false;
+  const q = (s) => f.document.querySelector(s), qa = (s) => [...f.document.querySelectorAll(s)];
+  const go = (n) => n.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  const type = (n, v) => { n.value = v; n.dispatchEvent(new w.Event("input", { bubbles: true })); };
+  const asks = async () => { FK.show("home"); await f.settle(); const o = q("[data-ui~='ui.confirm-overlay']"); return o ? o : null; };
+  const rt = FK.routines.add({ name: "Pack", kind: "custom", days: [], steps: [{ text: "Bag" }] });
+  /* untouched: nothing to ask */
+  FK.show("routines", { edit: rt.id }); await f.settle();
+  assert(!(await asks()), "an untouched editor is left freely");
+  FK.show("routines", { edit: rt.id }); await f.settle();
+  type(q("[data-ui~='routine.name']"), "Pack the bag");
+  /* a redraw keeps the draft */
+  FK.rerender(); await f.settle();
+  eq(q("[data-ui~='routine.name']").value, "Pack the bag", "a redraw keeps it");
+  let o = await asks();
+  assert(o && /not been saved/.test(o.textContent), "it asks");
+  go([...o.querySelectorAll("button")].find((b) => /Stay/.test(b.textContent))); await f.settle();
+  assert(q("[data-ui~='routine.name']") && q("[data-ui~='routine.name']").value === "Pack the bag", "Stay stays");
+  go(q("[data-ui~='routine.save']")); await f.settle();
+  assert(!q("[data-ui~='ui.confirm-overlay']"), "Save does not ask");
+  eq(FK.routines.get(rt.id).name, "Pack the bag", "saved");
+  /* habits */
+  FK.show("routines", { edit: "habits" }); await f.settle();
+  assert(!(await asks()), "the habits editor untouched is left freely");
+  FK.show("routines", { edit: "habits" }); await f.settle();
+  const add = q("[data-ui~='routine.habit-add']"); type(add, "Drink water");
+  add.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await f.settle();
+  o = await asks();
+  assert(o, "a new habit asks");
+  go([...o.querySelectorAll("button")].find((b) => /Leave/.test(b.textContent))); await f.settle();
+  assert(!FK.routines.all({ kind: "habit" }).some((h) => h.name === "Drink water"), "Leave drops it");
+  eq(FK.currentNav().viewId, "home", "and goes");
+  eq(f.errors, [], "no errors");
+});
+step("M · Phase 1: a routine past its time says it still counts (439), and the tab count follows the bell (451)", async () => {
+  const f = await boot({ clock: TODAY + "T09:10:00" }), FK = f.KOS;
+  const mk = (to) => FK.rtUI.checklist(FK.routines.add({ name: "Out " + to, kind: "custom", days: [], anchor: "review:morning", window: { from: "06:30", to }, steps: [{ text: "Shoes" }] }), FK.routines.routineDay(), {}).textContent;
+  const late = mk("08:00"), early = mk("09:45");
+  assert(/Late · still counts/.test(late) && !/Leave by/.test(late), "after its time: " + late);
+  assert(/Leave by 09:45/.test(early) && !/Late/.test(early), "before it: " + early);
+  FK.notify.push({ id: "t:1", kind: "system", title: "One" });
+  FK.show("notifications"); await f.settle(); FK.refreshRailCounters();
+  const c = f.document.getElementById("pc-notify");
+  assert(c && /[1-9]/.test(c.textContent), "the tab counts it: " + (c && c.textContent));
+  FK.notify.markAllRead(); await f.settle();
+  assert(!/[1-9]/.test(c.textContent) || c.hidden, "marked read, the tab's count goes too: " + c.textContent);
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {

@@ -139,7 +139,18 @@ Read this file before editing or testing anything in its domain.
    screen for the return. While the warning stands a pointer sweep is not
    an answer (a key, click, scroll or "I'm here" is), and answering marks
    the warning read in the bell. Reading and paused sessions are never
-   watched. The mini-player's place and size are per device
+   watched. The app can't see paper, so it never guesses: a cycle that ends
+   untouched says that the next touch banks it, and the review counts only
+   the cycles the entry counts (`metrics.cycles`). WORKING ON PAPER (issue
+   399): the page's "I'm working on paper" switch (`paper` on the session)
+   changes only what the same 30 + 5 minutes end in. The warning says "pauses and asks", never "ends". The session is HELD
+   (`held` {work, cycles}: what the last touch had earned), paused with no
+   pause charged and nothing logged or paid, and the stage asks. "Count the N
+   min" keeps the untouched time (35 minutes at most, however long the
+   machine slept) in the same session, still one entry paid once; "Leave it
+   out" ends it exactly as the watch would have. Resume and End ask first; a
+   reload keeps the question; any other ending while it is held pays
+   `held.work` only. The mini-player's place and size are per device
    (`state.ui.focusMini`); `KOS.focus.clampMini` is the one rule: two widths
    (236/340), 20px in from the viewport, rail and header, and always docked
    (a corner within 64px, else the nearest edge). The phone dock does not
@@ -151,13 +162,18 @@ Read this file before editing or testing anything in its domain.
    topic, an assignment, a Calendar study block, Compare Topics — opens the
    page with what to link (`KOS.show("focus", {subject, refs,
    assignmentId, objective, mins})`: the form is filled, nothing starts and
-   nothing is saved until Start; several topics are the whole subject;
+   nothing is saved until Start; several topics are the whole subject,
+   except an assignment's own, which fill the picker (one) or are named in
+   it and all go with the session (several) until another topic is picked;
    `mins` is a calendar study block's own length). About to Study
    (`KOS.routinePlayer.preflight`) is that page's pre-flight: it has no mode
    or length, says the page's timer in words and hands back exactly the
    page's set-up — only the objective, and the link when its Change picks a
    task, are its own; "General study — no link" stays unlinked. Called
-   without the page's `onStart` it opens the page instead. Purpose-built
+   without the page's `onStart` it opens the page instead; from the Daily
+   Review's Start (`ask`) the filled page then opens About to Study at once,
+   one time, unless it is turned off. "Open materials" starts the session on
+   the mini-player and then opens the material. Purpose-built
    sessions keep their own start: the Assistant's `focus_start`, the
    Writing Desk's sprint, Mind's Daily 15 and a book's reading session.
    UNDER A RUNNING SESSION (design turn 40f) the page is the LIVE card in

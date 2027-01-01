@@ -87,7 +87,7 @@
       safe(function () { return KOS.routines.today(now); }, []).forEach(function (r) {
         if (!r.window) return;
         out.push({ kind: "routine", start: r.window.from, end: r.window.to, title: r.name, ref: { kind: "routine", id: r.id },
-          done: r.state === "done" || r.state === "min", left: r.left });
+          done: r.state === "done" || r.state === "min", left: r.left, habit: r.kind === "habit" || undefined });
       });
     }
     if (KOS.dayReview && KOS.dayReview.enabled && KOS.dayReview.enabled()) {
@@ -211,7 +211,8 @@
 
   /* ---------------- free time ---------------- */
   /* the gaps from `from` (now on today) to the evening review, between the
-     day's timed items and, on a school day, school hours */
+     day's timed items (a routine's window until it is done, 386; a habit's
+     window is only when to do it) and, on a school day, school hours */
   function free(day, tl, isSchool, now) {
     var start = mins("08:00");
     if (day === today(now)) { var d = new Date(now); start = Math.max(start, d.getHours() * 60 + d.getMinutes()); }
@@ -220,8 +221,9 @@
     var busy = [];
     if (isSchool) { var sh = schoolHours(); busy.push([mins(sh.from), mins(sh.to)]); }
     tl.forEach(function (t) {
-      if (!t.start || t.kind === "review" || t.kind === "routine" || t.kind === "deadline") return;
-      busy.push([mins(t.start), t.end ? mins(t.end) : mins(t.start) + 60]);
+      if (!t.start || t.kind === "review" || t.kind === "deadline" || (t.kind === "routine" && (t.habit || t.done || !t.end))) return;
+      var a = mins(t.start), z = t.end ? mins(t.end) : a + 60;
+      busy.push([a, z < a ? 24 * 60 : z]);      // past midnight: busy to the day's end
     });
     busy.sort(function (a, b) { return a[0] - b[0]; });
     var out = [], cur = start;

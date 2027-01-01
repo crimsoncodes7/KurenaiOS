@@ -130,9 +130,11 @@
 .k-fx-ctx > .k-cluster { justify-content: flex-end; }
 /* SC-14: a long assignment title ends in … inside its column */
 .k-fx-ctx .k-chip { display: block; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* SC-14: a bright scene (First snow) gets a stronger scrim and glass behind the side text */
-.k-fx-stage[data-scene="snow"] > .k-art { --art-scrim: var(--art-scrim-stage-bright); }
-.k-fx-stage[data-scene="snow"] .k-fx-left > :is(.k-fx-what, .k-fx-elig, .k-fx-earned), .k-fx-stage[data-scene="snow"] .k-fx-foot { padding: var(--sp-10) var(--sp-14); border-radius: var(--r-16); background: var(--art-glass); box-shadow: inset 0 0 0 var(--hairline) var(--art-glass-edge); }
+/* SC-14, 400: over any scene the bars and the lower half are dimmed, and the
+   words stand on glass in the full text colours */
+.k-fx-stage[data-scene] > .k-art { --art-scrim: linear-gradient(180deg, color-mix(in oklch, var(--bg) 82%, transparent), transparent 22%), linear-gradient(0deg, color-mix(in oklch, var(--bg) 82%, transparent), color-mix(in oklch, var(--bg) 42%, transparent) 45%, transparent 70%), var(--art-scrim-stage-bright); }
+.k-fx-stage[data-scene] :is(.k-fx-top-t, .k-fx-at, .k-fx-foot, .k-fx-elig, .k-fx-earned-foot, .k-fx-stat dt, .k-muted, .k-link, .k-kicker, .k-btn--quiet:not(.k-fx-end), .k-fx-objective[data-state~="empty"], .k-fx-ring-in > .k-kicker) { color: var(--text); }
+.k-fx-stage[data-scene] :is(.k-fx-left, .k-fx-body) > :is(.k-fx-what, .k-fx-elig, .k-fx-earned, .k-fx-notes), .k-fx-stage[data-scene] .k-fx-foot { padding: var(--sp-10) var(--sp-14); border-radius: var(--r-16); background: var(--art-glass); box-shadow: inset 0 0 0 var(--hairline) var(--art-glass-edge); }
 .k-fx-stats { display: flex; gap: var(--sp-22); margin: var(--sp-16) 0 0; text-align: center; }
 .k-fx-stat { display: flex; flex-direction: column-reverse; }
 .k-fx-stat dd { margin: 0; font-size: var(--fs-22); font-weight: var(--weight-medium); }
@@ -428,6 +430,7 @@
 [data-type="personal"] { --ev-hue: var(--cal-plum); }
 [data-type="assignment"] { --ev-hue: var(--cal-brass); }
 [data-type="reminder"] { --ev-hue: var(--cal-sky); }
+[data-type="derived"] { --ev-hue: var(--muted); }   /* neutral, as its outlined chip in the grid (426) */
 [data-colour="iris"] { --ev-hue: var(--cal-iris); }
 [data-colour="brass"] { --ev-hue: var(--cal-brass); }
 [data-colour="sage"] { --ev-hue: var(--cal-sage); }
@@ -976,7 +979,7 @@
    the counts, the controls, then the notes — and the tab note goes */
 .k-fx-top-t { flex: 1 1 auto; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-fx-top > .k-spacer { display: none; }
-.k-fx-top > .k-fx-end { box-shadow: none; background: none; color: var(--muted); }
+.k-fx-top > .k-fx-end { box-shadow: none; background: none; color: var(--text); }
 .k-fx-body { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-16); }
 .k-fx-body > .k-fx-left, .k-fx-body > .k-fx-centre { display: contents; }
 .k-fx-left > * { max-inline-size: none; }
@@ -1038,6 +1041,7 @@
 .k-rem .k-pill-select { min-block-size: var(--hit-coarse); }
 .k-cal-add { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }
 .k-cal-plan-row { min-block-size: var(--hit-coarse); }
+.k-cal-swatch { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
 .k-pace-tick, .k-pace-lesson-row .k-pace-tick { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-pace-lesson-day { min-block-size: var(--hit-coarse); }
 .k-pace-move { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); display: inline-flex; align-items: center; justify-content: center; }

@@ -306,8 +306,8 @@ domain file AND its line here, in the same commit.
 - **4a** `KOS.governor.focusAward` is the one pure definition of Focus pay; history is never re-priced and switching a subject keeps one entry.
 - **4b** A Focus session is logged and paid before its review opens; the review may annotate the record but never log or pay again.
 - **4c** Page hide banks the live clock with `KOS.store.flush()`; reload is not a pause or distraction, and recovery returns paused.
-- **4d** A running study session untouched for 30 minutes is warned, then ends itself after 5 more, paid only for work before the last interaction.
-- **4e** Session set-up (mode, length, break, nudge, limit) is chosen only on the Focus page; every other entry point just opens it pre-filled.
+- **4d** A running study session untouched for 30 minutes is warned, then 5 more end it, paid only for work before the last interaction; one started as "working on paper" is held and asks instead, still one entry paid once.
+- **4e** Session set-up (mode, length, break, nudge, limit, paper) is chosen only on the Focus page; every other entry point just opens it pre-filled, an assignment with its topics, and the Daily Review's Start opens About to Study over it once.
 - **5** One deliberate bulk or sync action produces at most one session; autonomous multi-provider sync batches rewards and XML import gives none.
 - **5a** Money and the Budget Planner have zero Governor and network traffic; amounts are integer minor units and imports are undoable.
 - **5b** Goals are a registry of types measured by reading the owning domain's data; repeating goals judge each ended period once and pay nothing extra; naming a goal's unit is wording and reopens nothing.

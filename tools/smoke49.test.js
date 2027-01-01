@@ -856,6 +856,9 @@ step("754 · an exam plan's session shows in Today, Home and the reviews by read
   const n = KOS.store.state.calendar.events.length + KOS.store.state.reminders.items.length;
   assert(KOS.pacing.sessionsOn(t).some(x => x.entry.id === row.id && x.exam.id === ex.id), "sessionsOn does not find it");
   assert(!KOS.pacing.sessionsOn(KOS.srs.addDays(t, 1)).some(x => x.entry.id === row.id && x.date), "it stands on another day too");
+  const on = KOS.calendar.dayItems(t).derived.filter(x => x.kind === "session");
+  assert(on.length === 1 && /Sent session/.test(on[0].title) && /Session exam/.test(on[0].sub), "the Calendar does not show it that day");
+  assert(!KOS.calendar.derivedOn || !KOS.calendar.derivedOn(t, { all: true }).some(x => x.kind === "session"), "it would be sent to Google Calendar");
   KOS.show("home");
   const home = $("#main [data-ui~='home.exam-session']");
   assert(home && /Sent session/.test(home.textContent), "Home's Today does not lead with it");

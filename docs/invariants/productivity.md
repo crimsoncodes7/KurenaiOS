@@ -111,6 +111,9 @@ Read this file before editing or testing anything in its domain.
     or skipped stays on the chip (`KOS.dayReview.recent`, pure) until the
     next review starts or 8 hours pass, and opened again it is the whole
     review — steps tick, the three can be picked — with only Skip gone.
+    Today's three is never ticked while nothing is picked: suggestions are
+    only offered, "Use these three" is the step's one primary button (it
+    saves them and moves on), and leaving without it marks the step skipped.
 146. TEMPLATE FIRST. A review's template words render at once; Kurenai's
     (the default) replace them when they arrive, from one request with
     `KOS.dayReview.payload` (titles, times and counts; never a note, card
@@ -143,7 +146,9 @@ Read this file before editing or testing anything in its domain.
     calendar day (invariant 4).
 149. TODAY IS A READ. `KOS.today.build` is pure: it calls the owners'
     reads, writes nothing, and is the one source for the reviews, Home's
-    three and the Assistant's day; its `next` is Home's Focus ladder
+    three and the Assistant's day; its free time leaves out timed items
+    and a routine's window until the routine is done (a habit's window is
+    only when to do it); its `next` is Home's Focus ladder
     (invariant 53a), never re-derived. The day's exam sessions are rows of
     kind `session` read from the plan (82b, issue 754). `KOS.today.spaces(day)` (design
     turn 40) is the study spaces' dailies read from each space's own
@@ -552,7 +557,9 @@ Read this file before editing or testing anything in its domain.
     `KOS.pacing.sessionsOn(day)` gives the personal rows tagged
     `exam:<id>` for that day (the row's `day`, else the date its detail
     opens with, else any day of its week), and Today, Home and the reviews
-    show them from there; a tick is `setDone`.
+    show them from there; a tick is `setDone`. The Calendar draws the dated
+    ones as chips (kind `session`, hidden with the Exams switch), never
+    exported to Google.
     While the first steps stand (`KOS.welcome.firstSteps`) Home shows none
     of the shipped plan (741). A milestone counts down to its milestone lesson's FIRST
     day and leaves the countdowns once that day has passed.
