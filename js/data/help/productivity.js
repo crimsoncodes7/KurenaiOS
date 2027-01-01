@@ -12,7 +12,7 @@
         "“The deal” shows what a session pays before you start. Ending a Pomodoro before its first full cycle pays nothing; the others pay for every full 10 minutes.",
         "The first pause is free. Leaving the tab on a computer is noted, and after the first time it costs HP.",
         "Switch to another topic without stopping the clock, and each part is counted where it belongs.",
-        "Leave it alone for 30 minutes and it warns you, then ends, counting only the time you were there."
+        "Leave it alone for 30 minutes and it warns you, then ends, counting only the time you were there. Turn on “I'm working on paper” and it asks you instead."
       ],
       open: ["Open Focus", "focus"],
       pic: { id: "focus", view: "focus", alt: "The Focus page: the dial, the four modes, what to link, the start button and what the session pays.",

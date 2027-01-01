@@ -114,6 +114,8 @@
       badge.textContent = n > 9 ? "9+" : String(n);
       KOS.ui.state(badge, "is-on", n > 0);
       bell.setAttribute("aria-label", n ? "Notifications, " + n + " unread" : "Notifications");
+      var tab = document.getElementById("pc-notify");      /* Settings' tab, whatever page is open (451) */
+      if (tab) tab.textContent = n ? String(n) : "";
     }
     KOS.notify.onChange(paint);
     paint();

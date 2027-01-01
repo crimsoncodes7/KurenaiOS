@@ -388,12 +388,19 @@ step("M · Phase 1: a routine past its time says it still counts (439), and the 
   const late = mk("08:00"), early = mk("09:45");
   assert(/Late · still counts/.test(late) && !/Leave by/.test(late), "after its time: " + late);
   assert(/Leave by 09:45/.test(early) && !/Late/.test(early), "before it: " + early);
-  FK.notify.push({ id: "t:1", kind: "system", title: "One" });
+  FK.notify.push({ id: "t:1", kind: "calendar", title: "One" });
   FK.show("notifications"); await f.settle(); FK.refreshRailCounters();
   const c = f.document.getElementById("pc-notify");
   assert(c && /[1-9]/.test(c.textContent), "the tab counts it: " + (c && c.textContent));
   FK.notify.markAllRead(); await f.settle();
   assert(!/[1-9]/.test(c.textContent) || c.hidden, "marked read, the tab's count goes too: " + c.textContent);
+  /* on another Settings page, read from the bell */
+  FK.notify.push({ id: "t:2", kind: "calendar", title: "Two" });
+  FK.show("help"); await f.settle(); FK.refreshRailCounters();
+  const d = f.document.getElementById("pc-notify");
+  assert(d && /[1-9]/.test(d.textContent), "Help's tabs count it: " + (d && d.textContent));
+  FK.notify.markAllRead(); await f.settle();
+  assert(!/[1-9]/.test(d.textContent), "read from the bell, it goes there too: " + d.textContent);
 });
 
 (async () => {
