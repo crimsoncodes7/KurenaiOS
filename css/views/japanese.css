@@ -99,7 +99,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-radar-axis { stroke: var(--line); stroke-width: 0.6; }
 .k-ja-radar-prev { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
 .k-ja-radar-now { fill: color-mix(in oklch, var(--ja) 26%, transparent); stroke: var(--ja); stroke-width: 1.4; }
-.k-ja-radar-l { fill: var(--text-2); font: var(--weight-bold) 0.44em var(--font-mono); }
+.k-ja-radar-l { fill: var(--text-2); font: var(--weight-bold) 0.424em var(--font-mono); }
 .k-ja-meter { display: flex; flex-direction: column; gap: var(--sp-6); }
 .k-ja-meter-top { display: flex; justify-content: space-between; gap: var(--sp-8); font-size: var(--fs-12-5); color: var(--text-2); }
 .k-ja-range { font: var(--weight-semibold) var(--fs-15) var(--font-mono); color: var(--ja); }
@@ -121,7 +121,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 .k-ja-pad-ink path[data-state="ok"] { stroke: var(--green); }
 .k-ja-pad-ink path[data-state="attn"] { stroke: var(--amber); }
 .k-ja-pad-marks circle { fill: var(--ja); }
-.k-ja-pad-marks text { fill: var(--ja-ink); font: var(--weight-bold) 0.38em var(--font-mono); text-anchor: middle; }
+.k-ja-pad-marks text { fill: var(--ja-ink); font: var(--weight-bold) 0.366em var(--font-mono); text-anchor: middle; }
 @keyframes k-ja-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .k-ja-pad[data-state~="animating"] .k-ja-pad-anim path { animation: none; stroke-dashoffset: 0; } }
 .k-ja-write { display: flex; align-items: center; justify-content: center; gap: var(--sp-24); flex-wrap: wrap; }

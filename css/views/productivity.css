@@ -511,7 +511,7 @@
 .k-cal-row-body { display: flex; flex-direction: column; gap: var(--sp-2); min-inline-size: 0; }
 .k-cal-row-t { font-size: var(--fs-13-5); font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-cal-row-m { font-size: var(--fs-11-5); color: var(--muted); }
-.k-cal-cd-row { display: flex; align-items: center; gap: var(--sp-12); inline-size: 100%; padding: var(--sp-8) 0; border: 0; border-block-start: var(--hairline) solid var(--line); background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.k-cal-cd-row { display: flex; align-items: center; gap: var(--sp-6); inline-size: 100%; padding: var(--sp-8) 0; border: 0; border-block-start: var(--hairline) solid var(--line); background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
 .k-cal-cd-row:hover .k-cal-row-t { color: var(--crimson-soft); }
 .k-cal-cd-days { inline-size: var(--cal-cd-days-w); flex: 0 0 auto; font-size: var(--fs-20); font-weight: var(--weight-semibold); }
 .k-cal-cd-days > span { font-size: var(--fs-11); color: var(--muted); }
