@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="css/views/routines.css">
 <link rel="stylesheet" href="css/views/achievements.css">
 <link rel="stylesheet" href="css/views/outside.css">
+<link rel="stylesheet" href="css/views/finish.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/floors.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -700,6 +701,11 @@
      only IT's subject page draws it, so it loads with that page -->
 <template data-lazy="page-it">
 <script src="js/modules/itdesk.js"></script>
+</template>
+<!-- the painted card and the finished dialog: with the pages whose sessions end in it -->
+<template data-lazy="ui-finish">
+<script src="js/core/paintedcard.js"></script>
+<script src="js/core/finished.js"></script>
 </template>
 <!-- the Review queue and its runs (Phase 1): review.js, at boot, waits for it -->
 <template data-lazy="page-due">
