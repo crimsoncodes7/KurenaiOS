@@ -144,12 +144,14 @@ step("B · a one-subject run carries no split", async () => {
 
 step("C · Today so far and Card stats read the review log (bk:study-core#1)", async () => {
   const today = K.srs.todayISO();
+  /* leaving the run writes its last rating, which waited for an Undo (182):
+     the page opened next has it already */
+  K.show("review", { tab: "due" }, { _nav: true }); await app.settle();
+  await new Promise((r) => setTimeout(r, 50)); await app.settle();
   const rows = await new Promise((res) => K.reviewLog.range(today, today, (e, r) => res(e ? [] : r)));
   const mine = rows.filter(K.reviewLog.isCard);
   assert(mine.length >= 6, "the ratings above are in the log (" + mine.length + ")");
   const keys = new Set(mine.map((r) => r.key)).size, ok = mine.filter((r) => r.g >= 3).length;
-  K.show("review", { tab: "due" }, { _nav: true }); await app.settle();
-  await new Promise((r) => setTimeout(r, 50)); await app.settle();
   eq(q("[data-ui~='review.today-n']").textContent, String(keys), "Reviewed is the cards rated today, from the log");
   eq(q("[data-ui~='review.today-acc']").textContent, Math.round(100 * ok / mine.length) + "%", "Accuracy is the log's");
   K.show("cardstats", { subject: "maths" }, { _nav: true }); await app.settle();
