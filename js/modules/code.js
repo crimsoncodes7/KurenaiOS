@@ -519,7 +519,7 @@
           style: "--p: " + Math.round(100 * wn.passed / Math.max(1, wn.total)) + "%; --bar-c: var(--subj-c)" }, [el("i")]),
         el("span", { class: "k-cx-wkfeat-f", "data-ui": held ? "code.weekend-held" : null }, [el("span", { text: held ? "✓ Finished today" : wkSub(wn) }), el("span", { class: "k-muted", text: KOS.codeUI.payText(held && paidToday("weekend", wn.id) || w.reward || {}) })]),
         held ? el("div", { class: "k-cx-d20-go" }, [
-          el("button", { type: "button", class: "k-btn", "data-ui": "code.weekend-open-done", text: hasFeedback(wn.id) ? "See its feedback" : "Get feedback", onclick: go }),
+          el("button", { type: "button", class: "k-btn", "data-ui": "code.weekend-open-done", text: hasFeedback(wn.id) ? "See feedback" : "Get feedback", onclick: go }),
           after && after.open && !after.done ? el("button", { type: "button", class: "k-btn k-btn--quiet", "data-ui": "code.weekend-another", text: "Do another?", title: after.title,
             onclick: function () { KOS.show("code", { page: "weekend", id: after.id }); } }) : null
         ].filter(Boolean)) : wn.done ? null : el("div", { class: "k-cx-d20-go" }, [
@@ -1071,7 +1071,7 @@
       el("button", { type: "button", class: "k-link", text: L.ref + " " + L.title, onclick: toLesson })]) : null;
     var showTask = el("button", { type: "button", class: "k-btn k-cx-showtask", "data-ui": "code.task-show", text: "Show task ⇤", onclick: function () { setCollapsed(false); } });
     page.appendChild(el("header", { class: "k-cx-taskhead" }, [
-      el("div", { class: "k-cx-taskhead-txt" }, [crumb, el("h1", { class: "k-cx-task-title" }, [t.title, " ", el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })]), practises,
+      el("div", { class: "k-cx-taskhead-txt" }, [crumb, el("h1", { class: "k-cx-task-title" }, [el("span", { class: "k-cx-task-name", "data-phone-title-text": "", text: t.title }), " ", el("span", { class: "k-cx-tier", text: TIER[t.tier] || "Core" })]), practises,
         WP ? el("span", { class: "k-cx-note", "data-ui": "code.weekend-stepline", text: "Step " + (wpAt + 1) + " of " + WP.steps.length + " · " + WP.title }) : null,
         phone ? el("span", { class: "k-cx-phonebadge", "data-ui": "code.phone-task", text: "Phone task · reduced reward" }) : null,
         isKata ? el("span", { class: "k-cx-phonebadge", "data-ui": "code.kata-note", text: "Kata · a first pass proves its skills and pays nothing" }) : null].filter(Boolean)),
@@ -1081,9 +1081,10 @@
 
     /* ---- the editor and its results panel ---- */
     var initial = C().draft(t.id);
+    var keepDraft = KOS.ui.debounce(function (v) { C().setDraft(t.id, v === (t.starter || "") ? null : v); }, 400);
     var ed = KOS.codeUI.editor({ value: initial != null ? initial : t.starter || "", file: t.file || C().fileFor(t.lesson), label: "Your code", minLines: 14, lesson: t.lesson,
       onRun: doRun, onToggle: function () { setCollapsed(!KOS.ui.hasState(page, "collapsed")); },
-      onChange: KOS.ui.debounce(function (v) { C().setDraft(t.id, v === (t.starter || "") ? null : v); }, 400) });
+      onChange: function (v) { if (bar) KOS.ui.state(bar, "edited", true); keepDraft(v); } });
     /* THE BAR (286, 287), at the foot of the window: a check's verdict and
        the next thing to press, which used to land below the fold; on a
        portrait or phone screen Run and Check live in it too. One Run and
@@ -1103,7 +1104,7 @@
     function verdict(state, text, kids) {
       barSay.innerHTML = ""; barGo.innerHTML = "";
       barSay.hidden = !text; barGo.hidden = !(kids && kids.length);
-      KOS.ui.state(bar, "pass", state === "pass"); KOS.ui.state(bar, "fail", state === "fail");
+      KOS.ui.state(bar, "pass", state === "pass"); KOS.ui.state(bar, "fail", state === "fail"); KOS.ui.state(bar, "edited", false);
       if (text) barSay.appendChild(typeof text === "string" ? el("span", { text: text }) : text);
       (kids || []).forEach(function (k) { barGo.appendChild(k); });
     }
@@ -1551,7 +1552,7 @@
         var itemId = "k-cx-due-" + i;
         var item = el("li", { class: "k-cx-ritem", id: itemId, role: "option", "aria-selected": String(on), "data-id": r.id, "data-state": done[r.id] ? "done" : on ? "current" : null,
           onclick: function () { pickId = r.id; drawList(); drawCard(); } }, [
-          el("span", { class: "k-mono k-cx-ritem-n", text: done[r.id] ? "✓" : String(i + 1) }),
+          el("span", { class: "k-mono k-cx-ritem-n", text: done[r.id] === "missed" ? "✗" : done[r.id] ? "✓" : String(i + 1) }),
           el("span", { class: "k-cx-ritem-t" }, [el("b", { text: r.title }), el("small", { text: (r.unit || "") + " · " + (r.overdue > 3 ? "rusty" : "due") + (r.grade ? " · was " + r.grade.charAt(0).toUpperCase() + r.grade.slice(1) : "") })]),
           el("span", { class: "k-cx-ritem-d" }, [KOS.codeUI.dot(C().band(r.days)), " " + (r.days == null ? "—" : r.days + " d")])
         ]);
@@ -1668,7 +1669,7 @@
       function finish(passed, last) {
         var res = C().recordCard(pickId, { passed: passed, tries: tries, hint: hinted, secs: Math.round((Date.now() - started) / 1000) });
         RR.drop(RK);
-        done[pickId] = true;
+        done[pickId] = passed ? true : "missed";
         go.disabled = true; hintBtn.disabled = true;
         if (ed) ed.readOnly(true);
         var g = res.grade.charAt(0).toUpperCase() + res.grade.slice(1);
@@ -1754,6 +1755,7 @@
             announce(c.runner.msg || "The runner did not start.");
             return;
           }
+          if (ed) ed.state(c.passed ? "pass" : c.compile ? "compile" : "fail", c.passed ? "All tests pass" : "Not yet");
           if (c.passed) return finish(true);
           if (c.compile) {
             if (c.compile.kind === "runtime") {

@@ -159,6 +159,22 @@ step("D · every step draws without writing; the path and map open it", async ()
   app.window.close();
 });
 
+step("D2 · the write-up is saved before the step changes, and the result counts it (291)", async () => {
+  const app = await boot(), KOS = app.KOS, doc = app.document;
+  KOS.store.state.ui.code.capStep = { C1: "writeup" };
+  KOS.show("code", { page: "capstone", id: "C1" }); await app.settle();
+  const type = (s) => { const ta = doc.querySelector("[data-ui~='code.cap-writeup']"); ta.value = s; ta.dispatchEvent(new app.window.Event("input", { bubbles: true })); };
+  type(Array(60).fill("word").join(" "));
+  doc.querySelector('[data-ui~="code.cap-steps"] [data-step="result"]').click();
+  assert(KOS.code.capView("C1").writeup.words === 60, "saved the moment the step changed");
+  assert(!/write-up/i.test((doc.querySelector("[data-ui~='code.cap-missing']") || {}).textContent || ""), "the result does not ask for it");
+  doc.querySelector('[data-ui~="code.cap-steps"] [data-step="writeup"]').click();
+  type("left at once");
+  KOS.show("home");
+  assert(KOS.code.capView("C1").writeup.text === "left at once", "leaving the page saves it too");
+  app.window.close();
+});
+
 step("E · capstone 4 is built in Rider: validator milestones, the capstone pays once", async () => {
   assert(riderCaps.join() === "C4,CT1,CT2,CT3", "capstone 4 and Tracks T1, T2 and T3's are the Rider capstones: " + riderCaps.join());
   const c = K.CAPSTONES.C4, p = K.PROJECTS[c.project];

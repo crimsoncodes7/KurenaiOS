@@ -688,6 +688,41 @@ step("E · CO-14 / CO-18 / CO-31 / CO-35 / CO-37: Rider numeric sort, Settings g
   assert(lb.id1 && lb.id2 && lb.id1 !== lb.id2 && lb.opt2Selected && lb.focusKept && lb.stageChanged, `CO-35 listbox: ${JSON.stringify(lb)}`);
 });
 
+step("E2 · 286 / 287 / 288 / 314 / U3: the task bar, the short brief, the concept under its row, the chosen filter, Start focus", async () => {
+  if (SKIP_CHROME) return "SKIP";
+  const size = async (w, h) => { await chSample.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(250); };
+  const taskId = await chSample.evaluate(`KOS.code.tasksOf("1.1")[0].id`);
+  await size(820, 1180);
+  await show(chSample, "code", { page: "task", id: taskId }, "[data-ui~='code.task-bar']");
+  const nar = await chSample.evaluate(`(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    const bar = r("[data-ui~='code.task-bar']"), chk = r("[data-ui~='code.check']");
+    return { inBar: !!document.querySelector("[data-ui~='code.task-bar'] [data-ui~='code.check']"), seen: bar.bottom <= innerHeight && bar.top > innerHeight / 2, h: chk.height,
+      ex: [...document.querySelectorAll(".k-cx-tp-body > :not(.k-cx-stmt)")].filter((n) => n.getClientRects().length && !n.matches("[data-ui~='code.task-brief']")).length,
+      more: document.querySelector("[data-ui~='code.task-brief']").getClientRects().length };
+  })()`);
+  assert(nar.inBar && nar.seen && nar.h >= 32 && nar.more && nar.ex === 0, `287 portrait: ${JSON.stringify(nar)}`);
+  await show(chSample, "code", { page: "skills" }, ".k-cx-skrow");
+  const sk = await chSample.evaluate(`(async () => {
+    const row = [...document.querySelectorAll(".k-cx-skrow")].filter((n) => n.getClientRects().length)[1]; row.click();
+    await new Promise((r) => setTimeout(r, 200));
+    const now = [...document.querySelectorAll(".k-cx-skrow")].filter((n) => n.getClientRects().length)[1], li = now.closest("li"), c = document.querySelector(".k-cx-concept");
+    const top = document.querySelector(".k-cx-sktop").getBoundingClientRect();
+    return { inside: li.contains(c), gap: Math.round(c.getBoundingClientRect().top - now.getBoundingClientRect().bottom), legend: top.height > 0 && top.bottom <= li.getBoundingClientRect().top };
+  })()`);
+  assert(sk.inside && sk.gap >= 0 && sk.gap < 24 && sk.legend, `288 concept under its row, legend above: ${JSON.stringify(sk)}`);
+  await size(1470, 832);
+  await show(chSample, "code", { page: "map" }, ".k-cx-mapbar");
+  const seg = await chSample.evaluate(`(() => { const on = document.querySelector(".k-cx-mapbar [aria-checked='true']"), off = document.querySelector(".k-cx-mapbar [aria-checked='false']");
+    return { on: on.textContent, a: getComputedStyle(on).backgroundColor, b: getComputedStyle(off).backgroundColor }; })()`);
+  assert(/All/.test(seg.on) && seg.a !== seg.b, `314 the chosen filter shows: ${JSON.stringify(seg)}`);
+  await show(chSample, "subject", "code", "[data-ui~='code.focus']");
+  const foc = await chSample.evaluate(`(() => { const h = document.querySelector(".k-cx-hero").getBoundingClientRect(), f = document.querySelector("[data-ui~='code.focus']").getBoundingClientRect();
+    return { top: Math.round(f.top - h.top), right: Math.round(h.right - f.right) }; })()`);
+  assert(foc.top < 40 && foc.right < 40, `U3 Start focus is at the hero's top right: ${JSON.stringify(foc)}`);
+  await chSample.send("Emulation.clearDeviceMetricsOverride");
+});
+
 step("F · CO-33: Unknown Code IDs and pages replace location.hash cleanly with zero history.back() loop", async () => {
   if (SKIP_CHROME) return "SKIP";
   await setVP(chSample, 1440, 900, false);

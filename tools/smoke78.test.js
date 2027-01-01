@@ -139,6 +139,14 @@ step("D · the hub, a Bridge lesson and a command card draw without writing", as
   }
   K.show("code", { page: "project", id: ID }); await app.settle();
   assert(app.document.querySelectorAll("[data-ui~='code.project-badge']").length === 5, "five milestone cards");
+  /* finished (297): the result, what it proved, what next, feedback, the brief folded */
+  const q = (s) => app.document.querySelector("[data-ui~='" + s + "']");
+  assert(/Project complete/.test(q("code.project-done").textContent) && /\+120 XP · \+30 gold/.test(q("code.project-paid").textContent), "the result and what it paid");
+  assert(q("code.project-proved").querySelectorAll(".k-cx-cchip").length > 3, "what it proved");
+  assert(q("code.project-feedback") && q("code.project-next"), "feedback and the next project");
+  const folds = [...app.document.querySelectorAll("[data-ui~='code.project-fold']")];
+  assert(folds.length === 2 && folds.every((f) => f.tagName === "DETAILS" && !f.open), "the milestones and the brief are folded");
+  assert(!q("code.project-bring").className.includes("primary"), "a finished project does not lead with Bring in a report");
   K.show("code", { page: "project", id: ID, tab: "history" }); await app.settle();
   assert(app.document.querySelectorAll("[data-ui~='code.project-history'] tbody tr").length === 3, "three reports in the history");
   const cd = K.code.card("ub-git");

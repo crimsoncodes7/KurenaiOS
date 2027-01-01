@@ -516,7 +516,7 @@
 .k-cx-map { display: flex; flex-direction: column; gap: var(--sp-24); }
 .k-cx-mapcore { padding: var(--sp-16) var(--sp-18); }
 .k-cx-maptbl { display: flex; flex-direction: column; }
-.k-cx-maprow { display: grid; grid-template-columns: minmax(0, 1fr) var(--cx-mapcol-n) var(--cx-mapcol-s) var(--cx-mapcol-w) var(--cx-mapcol-st); align-items: center; gap: var(--sp-10); inline-size: 100%; padding: var(--sp-8) var(--sp-6); border-radius: var(--r-10); text-align: start; font-size: var(--fs-13); }
+.k-cx-maprow { display: grid; grid-template-columns: minmax(0, 1fr) var(--cx-mapcol-n) var(--cx-mapcol-w) var(--cx-mapcol-st) var(--cx-mapcol-s); align-items: center; gap: var(--sp-10); inline-size: 100%; padding: var(--sp-8) var(--sp-6); border-radius: var(--r-10); text-align: start; font-size: var(--fs-13); }
 button.k-cx-maprow:hover { background: var(--s2); }
 .k-cx-maprow--h { padding-block: var(--sp-4); font-size: var(--fs-11); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--muted); }
 .k-cx-mapstage { padding: var(--sp-14) var(--sp-6) var(--sp-4); font-size: var(--fs-12); color: var(--muted); }
@@ -773,7 +773,6 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-close > :last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
-.k-cx-rp-two { grid-template-columns: minmax(0, 1fr); }
 .k-cx-skl .k-cx-concept { margin: var(--sp-4) 0 var(--sp-10); background: var(--s2); }
 .k-cx-sa .k-sa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-14); }
 .k-cx-gh-form { grid-template-columns: minmax(0, 1fr); }
@@ -797,9 +796,13 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-taskpage[data-state~="collapsed"] .k-cx-strip { display: none; }
 .k-cx-tp-more:not([hidden]) { display: inline-flex; }
 .k-cx-taskpanel[data-state~="short"] .k-cx-tp-body > :not(.k-cx-stmt) { display: none; }
-.k-cx-taskpanel[data-state~="short"] .k-cx-stmt { max-block-size: 7.5rem; overflow: hidden; mask-image: linear-gradient(to bottom, var(--text) 65%, transparent); }
+.k-cx-taskpanel[data-state~="short"] .k-cx-stmt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.k-cx-taskpanel[data-state~="short"] .k-cx-stmt > :not(p, ol, ul) { display: none; }
+.k-cx-taskpanel[data-state~="short"] .k-cx-stmt > :not(:first-child) { margin-block-start: var(--sp-6); }
+/* after a pass what comes next has the bar; an edit brings Run and Check back */
+.k-cx-taskbar[data-state~="pass"]:not([data-state~="edited"]) .k-cx-taskbar-run { display: none; }
 .k-cx-taskbar-run { flex: 1 1 auto; }
-.k-cx-maprow { grid-template-columns: minmax(0, 1fr) var(--cx-mapcol-s) var(--cx-mapcol-st); }
+.k-cx-maprow { grid-template-columns: minmax(0, 1fr) var(--cx-mapcol-w) var(--cx-mapcol-s); }
 .k-cx-maprow > :nth-child(2), .k-cx-maprow > :nth-child(4) { display: none; }
 .k-cx-settings { grid-template-columns: minmax(0, 1fr); }
 .k-cx-track { grid-template-columns: minmax(0, 1fr); }
@@ -839,6 +842,11 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-taskbar { padding: var(--sp-8); }
 .k-cx-taskbar-v { flex-basis: 100%; padding-inline: var(--sp-4); }
 .k-cx-taskbar-go, .k-cx-taskbar-run { flex: 1 1 100%; flex-wrap: nowrap; }
+.k-cx-taskbar[data-state~="fail"] .k-cx-taskbar-v { flex: 1 1 0; }
+.k-cx-taskbar[data-state~="fail"] .k-cx-taskbar-go { flex: 0 1 auto; }
+/* the title bar names the task; the page keeps its chips */
+#main[data-phone-title] .k-cx-task-name { display: none; }
+#main:has(> .k-cx-taskpage) > .k-ptitle { padding-inline: var(--sp-12); }
 .k-cx-taskbar-go > .k-btn, .k-cx-taskbar-run > .k-btn { flex: 1 1 0; min-inline-size: 0; justify-content: center; }
 .k-cx-taskbar-go > .k-btn--primary { flex-grow: 2; }
 .k-cx-taskdock:has(> [data-state~="pass"]) > .k-cx-keys { display: none; }
@@ -898,6 +906,7 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-rp > [data-part~="lessons"] > .k-btn { align-self: flex-start; }
 /* a finished Rider project (297) */
 .k-cx-rp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-14); }
+@media (max-width: 700px) { .k-cx-rp-two { grid-template-columns: minmax(0, 1fr); } }
 .k-cx-rp-fold > summary { display: flex; align-items: center; gap: var(--sp-10); min-block-size: var(--hit-coarse); cursor: pointer; list-style: none; }
 .k-cx-rp-fold > summary::-webkit-details-marker { display: none; }
 .k-cx-rp-fold > summary > :last-child { margin-inline-start: auto; }
