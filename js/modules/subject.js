@@ -35,7 +35,9 @@
     return gate.view ? KOS.governor.viewAccess(gate.view) : KOS.governor.simAccess(gate.sim);
   }
 
-  function compareModal(sid) {
+  /* U1: Compare opens from a topic page, with that topic already chosen as A
+     and its neighbour as B */
+  function compareModal(sid, ref) {
     var deepLeaves = SUBJECTS.reduce(function (all, subject) {
       return all.concat(LEAVES[subject].filter(function (l) { return KOS.content.has(subject, l.ref); }).map(function (l) {
         return { sid: subject, ref: l.ref, title: l.title };
@@ -54,9 +56,9 @@
         return o;
       }));
     }
-    var first = deepLeaves.findIndex(function (l) { return l.sid === sid; });
-    var selA = picker(first < 0 ? 0 : first), selB = picker((first < 0 ? 0 : first) + 1);
-    if (selB.selectedIndex < 0) selB.selectedIndex = 1;
+    var first = Math.max(0, deepLeaves.findIndex(function (l) { return l.sid === sid && (!ref || l.ref === ref); }));
+    var after = deepLeaves[first + 1], next = after && after.sid === deepLeaves[first].sid ? first + 1 : first ? first - 1 : 1;
+    var selA = picker(first), selB = picker(next);
     selA.setAttribute("aria-label", "Topic A"); selB.setAttribute("aria-label", "Topic B");
     var mode = "overview", head = el("div", { class: "k-cmp-head", "data-ui": "study.compare-sticky-head" }), body = el("div", { class: "k-cmp-body", "data-ui": "study.compare-body" });
 
@@ -67,6 +69,7 @@
     function cleanText(value) { return String(value || "").replace(/[*`]/g, "").replace(/\s+/g, " ").trim(); }
     function textOf(value) {
       if (typeof value === "string") return cleanText(value);
+      if (value && value.p != null) return cleanText(value.p);
       if (Array.isArray(value)) return value.map(textOf).filter(Boolean).join(" ");
       if (!value || typeof value !== "object") return "";
       if (value.kv) return value.kv.map(function (p) { return cleanText(p[0]) + ": " + cleanText(p[1]); }).join(" ");
@@ -87,30 +90,44 @@
       }
       visit(c.notes); return out;
     }
+    /* 144, 645: every part is drawn by the notes' own renderer, so code keeps
+       its asterisks, a table its rows and a formula its shape; cleanText()
+       only measures and matches */
+    function prose(blocks) { return el("div", { class: "k-prose k-cmp-prose", html: KOS.content.renderBlocks(blocks) }); }
+    function rich(tag, s) {
+      var blockish = KOS.content.isBlockText(s);
+      return el(blockish ? "div" : tag, { class: blockish ? "k-prose k-cmp-prose" : null, html: KOS.content.rich(s) });
+    }
+    function bodyBlocks(b) { return b == null ? [] : Array.isArray(b) ? b : [b]; }
     function overview(c) {
-      var out = [];
+      var seen = [], out = [];
       (c.notes || []).forEach(function (block) {
-        var value = block && block.callout ? textOf(block.callout.body) : textOf(block);
-        if (value.length > 45 && out.indexOf(value) === -1) out.push(value);
+        var inner = block && block.callout ? bodyBlocks(block.callout.body) : [block], value = textOf(inner);
+        if (value.length <= 45 || seen.indexOf(value) !== -1 || out.length > 3) return;
+        seen.push(value); out.push(prose(inner));
       });
-      return out.slice(0, 4);
+      return out;
     }
     function terms(c) {
       var out = [];
       function visit(blocks) {
         (blocks || []).forEach(function (block) {
           if (!block || typeof block !== "object") return;
-          if (block.kv) block.kv.forEach(function (p) { out.push([cleanText(p[0]), cleanText(p[1])]); });
+          if (block.kv) block.kv.forEach(function (p) { out.push([p[0], [String(p[1])]]); });
           if (block.callout) {
             if (block.callout.h && (block.callout.t === "def" || block.callout.t === "memorise")) {
-              out.push([cleanText(block.callout.h), textOf(block.callout.body)]);
+              out.push([block.callout.h, bodyBlocks(block.callout.body)]);
             }
             if (Array.isArray(block.callout.body)) visit(block.callout.body);
           }
         });
       }
       visit(c.notes);
-      return out.filter(function (p, i) { return p[0] && out.findIndex(function (other) { return other[0].toLowerCase() === p[0].toLowerCase(); }) === i; });
+      return out.filter(function (p, i) { return p[0] && out.findIndex(function (other) { return termKey(other) === termKey(p); }) === i; });
+    }
+    function termKey(p) { return cleanText(p[0]).toLowerCase(); }
+    function termRow(p, common) {
+      return el("div", { class: "k-cmp-term", "data-shared": common.indexOf(termKey(p)) !== -1 ? "" : null }, [rich("b", p[0]), prose(p[1])]);
     }
     function sectionFor(tsid, ref) {
       var found = "";
@@ -145,46 +162,47 @@
     function details(title, a, b, render, open) {
       var attrs = { class: "k-cmp-row", "data-ui": "study.compare-row" };
       if (open !== false) attrs.open = true;
-      var d = el("details", attrs, [el("summary", { text: title })]);
+      var d = el("details", attrs, [el("summary", { html: KOS.content.inline(title) })]);
       var cells = el("div", { class: "k-cmp-cells", "data-ui": "study.compare-row-cells" }, [render(a, "Topic A"), render(b, "Topic B")]);
       d.appendChild(cells); return d;
     }
     function renderRows(a, b) {
       body.innerHTML = "";
-      var common = terms(a.content).map(function (p) { return p[0].toLowerCase(); }).filter(function (x) { return terms(b.content).some(function (p) { return p[0].toLowerCase() === x; }); });
+      var common = terms(a.content).map(termKey).filter(function (x) { return terms(b.content).some(function (p) { return termKey(p) === x; }); });
       body.appendChild(el("div", { class: "k-cmp-signals" }, [
         el("span", { class: "k-chip", "data-tone": common.length ? "teal" : "muted", text: common.length ? common.length + " shared key term" + (common.length === 1 ? "" : "s") : "No identical key terms" }),
         el("span", { class: "k-chip", "data-tone": "muted", text: a.sid === b.sid ? "Same subject" : "Cross-subject comparison" }),
         el("span", { class: "k-chip", "data-tone": Math.abs(info(a).questions - info(b).questions) ? "amber" : "muted", text: Math.abs(info(a).questions - info(b).questions) ? "Uneven question coverage" : "Comparable question coverage" })
       ]));
       if (mode === "overview") {
-        body.appendChild(details("What each topic is about", a, b, function (t, label) { return column(label, overview(t.content).map(function (x) { return el("p", { text: x }); }), "No overview note."); }));
+        body.appendChild(details("What each topic is about", a, b, function (t, label) { return column(label, overview(t.content), "No overview note."); }));
         body.appendChild(details("Where they overlap or diverge", a, b, function (t, label) {
-          var own = terms(t.content).slice(0, 8).map(function (p) { return el("div", { class: "k-cmp-term", "data-shared": common.indexOf(p[0].toLowerCase()) !== -1 ? "" : null }, [el("b", { text: p[0] }), el("span", { text: p[1] })]); });
+          var own = terms(t.content).slice(0, 8).map(function (p) { return termRow(p, common); });
           return column(label, own, "No named terms yet.");
         }));
       } else if (mode === "specification") {
         body.appendChild(details("Specification requirements", a, b, function (t, label) { return column(label, (t.leaf.content || []).map(function (x) { return el("p", { text: x }); }), "No specification bullets."); }));
         body.appendChild(details("Exam-board emphasis", a, b, function (t, label) { return column(label, (t.leaf.info || []).slice(0, 12).map(function (x) { return el("p", { text: x }); }), "No supplementary specification detail."); }));
-        KOS.content.typeset(body);   // the Maths spec's $…$ (CM-01)
       } else if (mode === "notes") {
         var pagesA = KOS.content.splitPages(a.content.notes), pagesB = KOS.content.splitPages(b.content.notes);
         for (var page = 0; page < Math.max(pagesA.length, pagesB.length); page++) (function (pa, pb, index) {
-          var title = "Notes · " + (pa ? pa.title : "No matching section") + " / " + (pb ? pb.title : "No matching section");
+          var title = (pa ? pa.title : "No matching section") + " / " + (pb ? pb.title : "No matching section");
           body.appendChild(details(title, pa, pb, function (p, label) {
             if (!p) return column(label, [], "This topic has no matching note section.");
             var art = el("article", { class: "k-prose k-notes k-cmp-notes", "data-ui": "study.compare-notes", html: KOS.content.renderBlocks(p.blocks) });
-            KOS.content.typeset(art); return column(label + " · " + p.title, [art], "No notes.");
+            return column(label, [art], "No notes.");
           }, index === 0));
         })(pagesA[page], pagesB[page], page);
       } else if (mode === "terms") {
-        body.appendChild(details("Key terms", a, b, function (t, label) { return column(label, terms(t.content).map(function (p) { return el("div", { class: "k-cmp-term", "data-shared": common.indexOf(p[0].toLowerCase()) !== -1 ? "" : null }, [el("b", { text: p[0] }), el("span", { text: p[1] })]); }), "No key terms."); }));
+        body.appendChild(details("Key terms", a, b, function (t, label) { return column(label, terms(t.content).map(function (p) { return termRow(p, common); }), "No key terms."); }));
       } else if (mode === "exam") {
-        body.appendChild(details("Exam focus", a, b, function (t, label) { return column(label, (t.content.exam || []).map(function (q) { return el("div", { class: "k-cmp-q" }, [el("b", { text: q.marks + " marks" }), el("span", { text: q.q })]); }), "No exam questions available."); }));
-        body.appendChild(details("Common confusions", a, b, function (t, label) { return column(label, callouts(t.content, "miscon").map(function (c) { return el("div", { class: "k-cmp-q" }, [el("b", { text: c.h || "Misconception" }), el("span", { text: textOf(c.body) })]); }), "No explicit misconception note."); }));
+        body.appendChild(details("Exam focus", a, b, function (t, label) { return column(label, (t.content.exam || []).map(function (q) { return el("div", { class: "k-cmp-q" }, [el("b", { text: q.marks + (q.marks === 1 ? " mark" : " marks") }), q.ctx ? prose(bodyBlocks(q.ctx)) : null, rich("span", q.q)].filter(Boolean)); }), "No exam questions available."); }));
+        body.appendChild(details("Common confusions", a, b, function (t, label) { return column(label, callouts(t.content, "miscon").map(function (c) { return el("div", { class: "k-cmp-q" }, [rich("b", c.h || "Misconception"), prose(bodyBlocks(c.body))]); }), "No explicit misconception note."); }));
       } else {
         body.appendChild(details("Progress and confidence", a, b, function (t, label) { var d = info(t); return column(label, [el("div", { class: "k-cmp-progress" }, [el("b", { text: d.pct + "% complete" }), el("span", { text: d.status }), el("span", { text: d.confidence + " confidence · " + d.mastery + " mastery" }), el("span", { text: d.cards + " cards · " + d.questions + " questions" })])]); }));
       }
+      /* one typeset over the whole comparison, whatever the tab (645) */
+      KOS.content.typeset(body);
     }
     function update(changed) {
       if (selA.value === selB.value) {
@@ -263,6 +281,8 @@
     return LEAVES[sid].filter(function (l) { return l.section === sec; });
   }
 
+  KOS.compareTopics = compareModal;
+
   KOS.views.subject = function (main, sid) {
     hideTree();
     /* Code's desk is built like this one, with its own content (frame 26a) */
@@ -287,14 +307,6 @@
     main.style.setProperty("--subj-c", SUBJ_HUE[sid]);
     var today = KOS.srs.todayISO();
 
-    KOS.shell.actions([
-      /* on a phone it rides the title bar as an icon (15c) */
-      el("button", { type: "button", class: "k-btn", "data-ui": "study.compare", "data-phone-action": "", "aria-label": "Compare topics",
-        onclick: function () { compareModal(sid); } }, [el("span", { "aria-hidden": "true", text: "⇆" }), el("span", { class: "k-btn-label", text: " Compare" })]),
-      el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Start focus",
-        onclick: function () { KOS.show("focus"); } })
-    ]);
-
     /* ================= the hero, and where to go next ================= */
     var papers = [];
     d.sections.forEach(function (sec) {
@@ -304,7 +316,8 @@
       p.leaves = p.leaves.concat(leavesOf(sid, sec));
     });
     var run = KOS.sessions.streak(sid);
-    var hero = el("section", { class: "k-subj-hero", "data-ui": "study.subject-hero", "aria-label": d.name }, [
+    var go = nextLeaf(sid);
+    var hero = el("section", { class: "k-subj-hero k-subj-hero--desk", "data-ui": "study.subject-hero", "aria-label": d.name }, [
       el("span", { class: "k-subj-ring", role: "img", "aria-label": pctText(s.mastery) + " mastery", style: "--p: " + s.mastery + "%" }, [
         el("span", { class: "k-subj-ring-in" }, [
           el("b", { text: pctText(s.mastery) }),
@@ -320,6 +333,12 @@
             text: "炎 " + run + "-day streak" }) : null
         ].filter(Boolean))
       ]),
+      /* U2, 120, 135: the hero's first row at the right, as on the study
+         spaces' desks; it carries the subject and the Continue topic, and on
+         a phone it rides the title bar */
+      el("button", { type: "button", class: "k-btn k-btn--primary k-subj-focus", "data-intent": "primary", "data-ui": "study.start-focus", "data-phone-action": "", "aria-label": "Start focus",
+        onclick: function () { KOS.show("focus", go.leaf ? { subject: sid, ref: go.leaf.ref } : { subject: sid }); } }, [
+        el("span", { class: "k-cx-focus-ic", "aria-hidden": "true", text: "◉" }), el("span", { class: "k-btn-label", text: "Start focus" })]),
       el("div", { class: "k-subj-papers", "data-ui": "study.units-papers" }, papers.filter(function (p) { return p.leaves.length; }).map(function (p) {
         var note = (PAPER_NOTE[sid] || {})[p.lbl] || [p.lbl, ""];
         var m = Math.round(p.leaves.reduce(function (a, l) { return a + leafPercent(sid, l.ref); }, 0) / p.leaves.length);
@@ -523,11 +542,12 @@
   function reviewStrip(sid, cards, reviewedPct) {
     var Q = KOS.questions ? KOS.questions.subjectStats(sid) : { back: 0, avg: null, attempts: 0 };
     var papers = subjectPapers(sid), last = papers[papers.length - 1], prev = papers[papers.length - 2];
+    var timed = papers.filter(function (e) { return e.timed; }).length;
     var lastPct = last ? Math.round(100 * last.marks / last.max) : null, prevPct = prev ? Math.round(100 * prev.marks / prev.max) : null;
     var delta = lastPct != null && prevPct != null ? lastPct - prevPct : null;
-    function fig(v, k, hook) {
+    function fig(v, k, hook, tip) {
       var none = v == null || v === "";
-      return el("span", { class: "k-sa-fig", "data-ui": "study.review-fig" + (hook ? " " + hook : ""), "data-state": none ? "empty" : null }, [
+      return el("span", { class: "k-sa-fig", "data-ui": "study.review-fig" + (hook ? " " + hook : ""), "data-state": none ? "empty" : null, title: tip || null }, [
         el("b", { class: "k-sa-fig-v", text: none ? "—" : String(v) }), el("span", { class: "k-sa-fig-k", text: k })]);
     }
     function part(name, hook, figs, empty) {
@@ -538,8 +558,10 @@
       "data-due": String(cards.due), "data-avg": Q.avg == null ? "" : String(Q.avg) }, [
       el("div", { class: "k-sa-review-head" }, [
         el("span", { class: "k-card-title", text: "Review" }),
-        el("button", { type: "button", class: "k-link k-spacer", "data-ui": "study.review-due", text: "Due today →",
-          onclick: function () { KOS.show("review", { tab: "due" }); } })
+        /* 121: this subject's own cards; nothing due is said, not linked */
+        cards.due ? el("button", { type: "button", class: "k-link k-spacer", "data-ui": "study.review-due", text: "Due today →",
+          onclick: function () { KOS.show("review", { tab: "due", run: sid + ":*" }); } })
+          : el("span", { class: "k-muted k-spacer", "data-ui": "study.review-none", text: "No cards due in " + KOS.subjects.short(sid) })
       ]),
       el("div", { class: "k-sa-parts" }, [
         part("Cards", "study.review-cards", [
@@ -553,9 +575,9 @@
           fig(Q.attempts ? String(Q.attempts) : null, Q.attempts === 1 ? "attempt" : "attempts", "study.review-attempts")
         ], !Q.attempts),
         part("Papers", "study.review-papers", [
-          fig(papers.length ? String(papers.length) : null, "timed"),
-          fig(last ? (last.grade || lastPct + "%") : null, last ? "last · " + (last.paper || last.topic || "paper") : "last"),
-          fig(delta != null ? (delta > 0 ? "▲ " : delta < 0 ? "▼ " : "") + Math.abs(delta) + "%" : null, "on the one before")
+          fig(papers.length ? String(papers.length) : null, timed && timed === papers.length ? "timed" : "marked" + (timed ? " · " + timed + " timed" : "")),
+          fig(last ? (last.grade || lastPct + "%") : null, "last paper", null, last ? last.paper || last.topic : null),
+          fig(delta != null ? (delta > 0 ? "▲ " : delta < 0 ? "▼ " : "") + Math.abs(delta) + "%" : null, "on last time")
         ], !papers.length)
       ])
     ]);
@@ -563,7 +585,7 @@
 
   /* where to go next — one card, one action, and an honest kicker for a
      subject you have never opened (pointed at the first unfinished topic) */
-  function continueCard(sid) {
+  function nextLeaf(sid) {
     var last = store.state.ui.lastRef[sid];
     /* IT: never into a unit done at school; the current unit first (5.19 item 2) */
     var IU = sid === "it" && KOS.itUnits ? KOS.itUnits : null;
@@ -580,6 +602,10 @@
       })[0] || pool[0] || LEAVES[sid][0];
       kicker = "Start here";
     }
+    return { leaf: leaf, kicker: kicker };
+  }
+  function continueCard(sid) {
+    var n = nextLeaf(sid), leaf = n.leaf, kicker = n.kicker;
     if (!leaf) return null;
     var pct = leafPercent(sid, leaf.ref);
     return el("button", { type: "button", class: "k-subj-next", "data-ui": "study.continue",

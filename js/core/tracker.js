@@ -207,6 +207,10 @@
     if (!e) return null;
     var next = normalise(patch || {}, e);
     next.id = e.id;
+    /* the words a part-marked paper was logged with go once every part is marked, wherever it was marked (71) */
+    if (next.notes && next.questions && next.questions.length && next.questions.every(function (q) { return q.got != null; })) {
+      next.notes = String(next.notes).replace(/(?: · )?(?:Partially marked|Not yet marked) \([^)]*\)/, "").replace(/^ · /, "");
+    }
     t.entries[t.entries.indexOf(e)] = next;
     store.save();
     syncRedo(next, e);

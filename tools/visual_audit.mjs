@@ -865,8 +865,8 @@ await waitFor("document.querySelector('[data-ui~=\"profile.head\"]')", "forward 
 
 /* Study comparison: cross-subject data, aligned modes and pair notes use the
    actual modal rather than treating two reference articles as a layout test. */
-await evaluate("KOS.show('subject', 'compsci')");
-await waitFor("document.querySelector('[data-ui~=\"study.compare\"]')", "Study dashboard for comparison");
+await evaluate("KOS.show('ref', { subject: 'compsci', ref: '4.1.1.1' })");
+await waitFor("document.querySelector('[data-ui~=\"study.compare\"]')", "topic page for comparison");
 await evaluate("document.querySelector('[data-ui~=\"study.compare\"]').click()");
 await waitFor("document.querySelector('[data-ui~=\"study.compare-dialog\"] [data-ui~=\"study.compare-sticky-head\"]')", "Compare Topics workspace");
 let comparison = await evaluate(`(() => ({
@@ -915,8 +915,8 @@ await screenshot("/tmp/kos-compare-topics-1440.png");
 await clickText("[data-ui~='study.compare-actions']", "Open Topic A");
 await waitFor("document.querySelector('#main [data-ui~=\"topic.head\"]')", "open Topic A");
 assert(await evaluate("document.querySelector('#main [data-ui~=\"topic.head\"] h1')?.textContent.includes('Data types')"), "Open Topic A did not open the selected reference");
-await evaluate("KOS.show('subject', 'compsci')");
-await waitFor("document.querySelector('[data-ui~=\"study.compare\"]')", "return to Study dashboard");
+await evaluate("KOS.show('ref', { subject: 'compsci', ref: '4.1.1.1' })");
+await waitFor("document.querySelector('[data-ui~=\"study.compare\"]')", "return to topic page");
 await evaluate("document.querySelector('[data-ui~=\"study.compare\"]').click()");
 await waitFor("document.querySelector('[data-ui~=\"study.compare-dialog\"]')", "comparison workspace for focus action");
 await clickText("[data-ui~='study.compare-actions']", "Focus Topic A");
@@ -1012,8 +1012,8 @@ const helpNarrow = await evaluate(`(() => ({ aside: getComputedStyle(document.qu
   scroll: document.documentElement.scrollWidth, viewport: innerWidth }))()`);
 assert(helpNarrow.aside === 'none' && helpNarrow.nav !== 'none' && helpNarrow.scroll <= helpNarrow.viewport + 1,
   `Compact Help workspace does not adapt cleanly: ${JSON.stringify(helpNarrow)}`);
-await evaluate("KOS.show('subject', 'compsci')");
-await waitFor("document.querySelector('[data-ui~=\"study.compare\"]')", "narrow Study dashboard");
+await evaluate("KOS.show('ref', { subject: 'compsci', ref: '4.1.1.1' })");
+await waitFor("document.querySelector('[data-ui~=\"study.compare\"]')", "narrow topic page");
 await evaluate("document.querySelector('[data-ui~=\"study.compare\"]').click()");
 await waitFor("document.querySelector('[data-ui~=\"study.compare-dialog\"]')", "narrow Compare Topics workspace");
 const narrowCompare = await evaluate(`(() => {

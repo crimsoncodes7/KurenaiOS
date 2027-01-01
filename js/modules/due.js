@@ -23,7 +23,7 @@
     var cut = run.indexOf(":"), sid = run.slice(0, cut), ref = run.slice(cut + 1);
     /* "creatives:@art": one of Creatives' spaces (invariant 156a) */
     if (ref.charAt(0) === "@") return due.filter(function (c) { return c.sid === sid && KOS.creatives.trackOf(c.ref) === ref.slice(1); });
-    return due.filter(function (c) { return c.sid === sid && (ref === "*" || c.ref === ref); });
+    return due.filter(function (c) { return c.sid === sid && (ref === "*" || c.ref === ref || (sid === KOS.srs.PERSONAL_SID && deckOf(c.ref) === ref)); });
   }
   /* Cram a scope (due first, then weakest, fresh, rest) up to CRAM_MIN */
   var CRAM_MIN = 40;
@@ -44,8 +44,8 @@
         if (m && m.leech) return;                        /* set aside: Rework, not a cram */
         c.meta = m; c.overdue = 0;
         if (!mem) { fresh.push(c); return; }
-        c.r = mem.r;
-        (mem.r < 0.75 ? weak : strong).push(c);
+        c.r = mem.now;
+        (mem.now < 0.75 ? weak : strong).push(c);
       });
     });
     weak.sort(function (x, y) { return x.r - y.r; });
@@ -67,13 +67,25 @@
     if (leaf) return leaf.title;
     if (ref === "*") return (KOS.subjects.meta(sid) || {}).name || sid;   /* a space's whole queue */
     if (String(ref).charAt(0) === "@") return (KOS.creatives.space(ref.slice(1)) || {}).name || sid;
-    return sid === KOS.srs.PERSONAL_SID ? (ref === "vn" ? "Visual novel quotes" : "Personal cards") : ref;
+    return sid === KOS.srs.PERSONAL_SID ? "Personal deck · " + deckName(deckOf(ref)) : ref;
+  }
+  /* 254: a personal card's `ref` is where it came from ("vn", "general",
+     "code:L07"); its deck is the part before the colon, and has a name */
+  function deckOf(ref) { return String(ref).split(":")[0]; }
+  function deckName(d) {
+    if (d === "vn") return "Visual novel quotes";
+    var m = KOS.errorLog && KOS.errorLog.SUBJ_MAP[d];
+    return m ? m.label : (KOS.subjects.meta(d) || {}).name || d;
   }
 
   function nextStep() {
-    var p = KOS.homeFocusPlan ? KOS.homeFocusPlan() : null;
-    if (p && p.kicker !== "Clear" && p.go) return el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.next-step", text: p.cta || ("Continue: " + p.label + " →"), onclick: p.go });
-    return el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.next-step", text: "Study a topic →", onclick: function () { KOS.show("subject", "compsci"); } });
+    /* 204: the button keeps a short label; the task's name is a line of text */
+    var p = KOS.homeFocusPlan ? KOS.homeFocusPlan() : null, on = p && p.kicker !== "Clear" && p.go;
+    return el("div", { class: "k-rv-next" }, [
+      on && p.label ? el("p", { class: "k-rv-next-t", "data-ui": "review.next-label" }, [el("span", { class: "k-kicker", text: "Next" }), el("span", { text: p.label })]) : null,
+      el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "review.next-step", text: on ? p.cta || "Continue →" : "Study a topic →",
+        onclick: on ? p.go : function () { KOS.show("subject", "compsci"); } })
+    ].filter(Boolean));
   }
   KOS.review.renderDue = function (main, opts) {
     opts = opts || {};
@@ -86,38 +98,41 @@
     var bySubject = {};
     KOS.subjects.ids().concat(["personal"]).forEach(function (s) { bySubject[s] = 0; });
     due.forEach(function (c) { if (bySubject[c.sid] !== undefined) bySubject[c.sid]++; });
+    /* 226: one total for what is due today, cards, redo items and questions
+       back: the hero, today's bar and the Study badge; the strip splits it */
+    var QB = KOS.questions ? KOS.questions.dueToday() : null, nQ = QB ? QB.total : 0, all = due.length + nQ;
+    if (nQ) QB.list.forEach(function (q) { if (bySubject[q.sid] !== undefined) bySubject[q.sid]++; });
     var subjects = Object.keys(bySubject).filter(function (s) { return bySubject[s]; });
 
     /* ---- the queue ---- */
     var CU = KOS.catchup.status(null, due);
-    var hero = el("section", { class: "k-rv-hero", "data-ui": "review.queue", "data-state": overdue ? "overdue" : null, "aria-label": "Cards due" }, [
+    var hero = el("section", { class: "k-rv-hero", "data-ui": "review.queue", "data-state": overdue ? "overdue" : null, "aria-label": "Due today" }, [
       el("div", { class: "k-rv-hero-main" }, [
         el("div", { class: "k-rv-count" }, [
-          el("span", { class: "k-rv-n", "data-ui": "review.due-count", text: KOS.ui.num(due.length) }),
-          el("span", { class: "k-rv-u", text: due.length === 1 ? "card due" : "cards due" }),
+          el("span", { class: "k-rv-n", "data-ui": "review.due-count", text: KOS.ui.num(all) }),
+          el("span", { class: "k-rv-u", text: nQ ? "due today" : due.length === 1 ? "card due" : "cards due" }),
           overdue ? el("span", { class: "k-rv-late", "data-ui": "review.overdue-count", text: overdue + " overdue" }) : null
         ].filter(Boolean)),
-        due.length ? el("div", { class: "k-rv-split", "aria-hidden": "true" }, subjects.map(function (s) {
+        all ? el("div", { class: "k-rv-split", "aria-hidden": "true" }, subjects.map(function (s) {
           return el("span", { style: "--f: " + bySubject[s] + "; --c: " + HUE[s] });
         })) : null,
-        due.length ? el("div", { class: "k-rv-legend", "data-ui": "review.split" }, subjects.map(function (s) {
+        all ? el("div", { class: "k-rv-legend", "data-ui": "review.split" }, subjects.map(function (s) {
           return el("span", { style: "--c: " + HUE[s] }, [el("b", { text: SHORT[s] }), " " + bySubject[s]]);
-        }).concat([el("span", { class: "k-muted", text: "about " + Math.max(1, Math.round(due.length * 0.5)) + " min" })])) : null,
-        due.length ? null : el("div", { class: "k-rv-clear", "data-ui": "review.due-clear" }, [
+        }).concat([el("span", { class: "k-muted", text: "about " + Math.max(1, Math.round(due.length * 0.5 + nQ * 2)) + " min" })])) : null,
+        all ? null : el("div", { class: "k-rv-clear", "data-ui": "review.due-clear" }, [
           el("span", { class: "k-kanji", lang: "ja", "aria-hidden": "true", text: "澄" }),
-          el("span", { text: KOS.questions && KOS.questions.dueToday().total
-            ? "No cards due. Your questions back today are below."
-            : "Queue clear. Rate cards on any topic's Flashcards tab and they are scheduled back here." })
+          el("span", { text: "Queue clear. Rate cards on any topic's Flashcards tab and they are scheduled back here." })
         ])
       ].filter(Boolean)),
       due.length ? el("div", { class: "k-rv-go" }, [
         CU && CU.left ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "review.catchup-start",
           text: "Start today's share · " + CU.left, onclick: function () { KOS.show("review", { tab: "due", run: "catchup" }); } }) : null,
         el("button", { type: "button", class: "k-btn" + (CU ? "" : " k-btn--primary"), "data-intent": CU ? null : "primary", "data-ui": "review.start",
-          text: (CU ? "All " : "Start review · all ") + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }),
+          text: nQ ? "Start the " + due.length + (due.length === 1 ? " card" : " cards") : (CU ? "All " : "Start review · all ") + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }),
         overdue && !CU ? el("button", { type: "button", class: "k-btn", "data-ui": "review.overdue-first", text: "Overdue first",
           onclick: function () { KOS.show("review", { tab: "due", run: "overdue" }); } }) : null
-      ].filter(Boolean)) : !(KOS.questions && KOS.questions.dueToday().total) ? el("div", { class: "k-rv-go" }, [nextStep()]) : null
+      ].filter(Boolean)) : el("div", { class: "k-rv-go" }, [nQ ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "review.start-questions",
+        text: "Start the " + nQ + (nQ === 1 ? " question" : " questions"), onclick: function () { KOS.show("review", { tab: "due", run: "questions" }); } }) : nextStep()])
     ].filter(Boolean));
 
     /* ---- the next seven days ---- */
@@ -135,7 +150,7 @@
       var at = KOS.srs.daysBetween(today, q.meta.due);
       if (at < 7) { days[at].n++; scheduled++; }
     });
-    if (KOS.questions) { var qt = KOS.questions.dueToday(today).total; days[0].n += qt; scheduled += qt; }
+    days[0].n += nQ; scheduled += nQ;
     var peak = Math.max(1, days.reduce(function (a, d) { return Math.max(a, d.n); }, 0));
     var week = el("section", { class: "k-card k-rv-week", "data-ui": "review.week", "data-state": scheduled ? null : "empty", "aria-label": "Next 7 days" }, [
       el("div", { class: "k-card-head" }, [
@@ -145,8 +160,10 @@
       scheduled ? el("div", { class: "k-rv-chart", role: "img", "aria-label": days.map(function (d, j) {
         return (j ? DOW[new Date(d.iso + "T12:00:00").getDay()] : "Today") + " " + d.n; }).join(", ") }, days.map(function (d, j) {
         return el("div", { class: "k-rv-day", "data-state": j === 0 ? "today" : null }, [
-          el("span", { class: "k-rv-day-n", text: d.n ? String(d.n) : "" }),
-          el("span", { class: "k-rv-day-bar", style: "--h: " + Math.round(100 * d.n / peak) + "%" }),
+          el("span", { class: "k-rv-day-track", style: "--h: " + Math.round(100 * d.n / peak) + "%" }, [
+            el("span", { class: "k-rv-day-n", text: d.n ? String(d.n) : "" }),
+            el("span", { class: "k-rv-day-bar" })
+          ]),
           el("span", { class: "k-rv-day-l", text: DOW[new Date(d.iso + "T12:00:00").getDay()] })
         ]);
       })) : null
@@ -154,14 +171,13 @@
     main.appendChild(el("div", { class: "k-rv-row" }, [hero, week]));
     if (CU) main.appendChild(planCard(CU));
     else if (KOS.catchup.offer(due.length)) main.appendChild(offerCard(due));
-    var QB = KOS.questions ? KOS.questions.dueToday(today) : null;
     if (QB) main.appendChild(kindsStrip(due, QB));
 
     /* ---- by topic ---- */
     var groups = {};
     due.forEach(function (c) {
-      var k = c.sid + ":" + c.ref;
-      var g = groups[k] = groups[k] || { sid: c.sid, ref: c.ref, n: 0, late: 0, oldest: 0 };
+      var ref = c.sid === KOS.srs.PERSONAL_SID ? deckOf(c.ref) : c.ref, k = c.sid + ":" + ref;
+      var g = groups[k] = groups[k] || { sid: c.sid, ref: ref, n: 0, late: 0, oldest: 0 };
       g.n++;
       if (c.overdue > 0) g.late++;
       g.oldest = Math.max(g.oldest, c.overdue);
@@ -187,14 +203,14 @@
     list.forEach(function (g) {
       topics.appendChild(el("div", { class: "k-rv-topic", "data-ui": "review.topic", style: "--c: " + (HUE[g.sid] || "var(--muted)") }, [
         el("span", { class: "k-rv-topic-bar", "aria-hidden": "true" }),
-        el("span", { class: "k-rv-topic-ref k-mono", text: g.ref }),
+        g.sid === KOS.srs.PERSONAL_SID ? null : el("span", { class: "k-rv-topic-ref k-mono", text: g.ref }),
         el("span", { class: "k-rv-topic-t", text: topicTitle(g.sid, g.ref) }),
         g.late ? el("span", { class: "k-chip", "data-tone": "danger", text: g.late + " overdue" }) : null,
         g.recall != null ? el("span", { class: "k-chip", "data-tone": "muted", "data-ui": "review.topic-recall",
           title: "How much of this topic's deck you would recall today", text: "recall " + Math.round(g.recall * 100) + "%" }) : null,
         el("span", { class: "k-rv-topic-n k-mono" }, [String(g.n), el("span", { class: "k-muted", text: " due" })]),
         el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm k-rv-topic-go", "data-ui": "review.topic-go",
-          "aria-label": "Review " + g.n + " due in " + g.ref + " " + topicTitle(g.sid, g.ref), text: "▶",
+          "aria-label": "Review " + g.n + " due in " + (g.sid === KOS.srs.PERSONAL_SID ? "" : g.ref + " ") + topicTitle(g.sid, g.ref), text: "▶",
           onclick: function () { KOS.show("review", { tab: "due", run: g.sid + ":" + g.ref }); } })
       ].filter(Boolean)));
     });
@@ -236,6 +252,7 @@
         ]));
       });
       if (leeches.length > 5) rw.appendChild(el("p", { class: "k-muted k-rv-side-p", text: "and " + (leeches.length - 5) + " more" }));
+      KOS.content.typeset(rw);
       side.appendChild(rw);
     }
     if (QB) side.appendChild(capCard(QB));
@@ -522,6 +539,9 @@
       split: !oneSid,
       runKey: "due:" + run,
       showTopic: true,
+      /* 213: Restart asked rated cards again and moved their dates a second
+         time; the misses come back as practice instead */
+      noRestart: true, practiseMissed: true,
       onFinish: function () {
         setTimeout(function () { if (KOS.refreshHUD) KOS.refreshHUD(); }, 50);
       }
@@ -533,8 +553,7 @@
      "vn") or by hand — with no curriculum subject forced onto them. The
      standard flashcards mount does everything (study + manage + metrics);
      this view just picks the sub-deck. */
-  var REF_LABEL = { vn: "Visual novel quotes" };
-  KOS.views.personaldeck = function (main) {
+  KOS.views.personaldeck = function (main, arg) {
     KOS.shell.tree("none");
     main.appendChild(KOS.ui.pageHeader({ kicker: "句 · The commonplace book", title: "Personal Deck",
       sub: "Cards without a curriculum home — kept quotes and anything you add here.",
@@ -543,29 +562,41 @@
         el("button", { type: "button", class: "k-btn", text: "選 Visual Novels", onclick: function () { KOS.show("vn"); } })
       ] }));
 
-    var refs = KOS.srs.personalRefs();
-    if (!refs.length) refs = [{ ref: "vn", count: 0 }];   // the manage tab can still create the first card
+    /* 254: one deck a subject, by name; the cards inside keep their own refs */
+    var decksBy = {};
+    KOS.srs.personalRefs().forEach(function (r) {
+      var k = deckOf(r.ref), d = decksBy[k] = decksBy[k] || { ref: k, refs: [], count: 0 };
+      d.refs.push(r.ref); d.count += r.count;
+    });
+    var refs = Object.keys(decksBy).map(function (k) { return decksBy[k]; });
+    if (!refs.length) refs = [{ ref: "vn", refs: ["vn"], count: 0 }];   // the manage tab can still create the first card
 
+    /* { deck } opens that deck first (the Error Log's link to its card) */
+    var at = Math.max(0, refs.findIndex(function (r) { return arg && r.ref === arg.deck; }));
     var body = el("div", {});
     if (refs.length > 1) {
       var decks = KOS.ui.tabs(refs.map(function (r, i) {
-        return { label: (REF_LABEL[r.ref] || r.ref) + " (" + r.count + ")", active: i === 0, onSelect: function (ev) {
+        return { label: deckName(r.ref) + " (" + r.count + ")", active: i === at, onSelect: function (ev) {
           decks.querySelectorAll("[data-ui~='ui.tab']").forEach(function (b) {
             var on = b === ev.currentTarget;
             KOS.ui.state(b, "active", on); b.setAttribute("aria-selected", String(on));
           });
-          mountRef(r.ref);
+          mountRef(r);
         } };
       }), { variant: "workspace", label: "Personal decks" });
       main.appendChild(decks);
     }
     main.appendChild(body);
-    function mountRef(ref) {
+    function mountRef(d) {
       body.innerHTML = "";
       var inner = el("div", { "data-ui": "fc.wrap" });
       body.appendChild(inner);
-      KOS.flashcards.mount(inner, KOS.srs.PERSONAL_SID, ref);
+      KOS.flashcards.mount(inner, KOS.srs.PERSONAL_SID, d.ref, d.refs.length === 1 && d.refs[0] === d.ref ? undefined : {
+        cards: function () {
+          return KOS.srs.personalRefs().filter(function (r) { return deckOf(r.ref) === d.ref; })
+            .reduce(function (a, r) { return a.concat(KOS.srs.cardsFor(KOS.srs.PERSONAL_SID, r.ref)); }, []);
+        } });
     }
-    mountRef(refs[0].ref);
+    mountRef(refs[at]);
   };
 })();

@@ -70,6 +70,10 @@ Read this file before editing or testing anything in its domain.
     paper and its scheme one press away, and the marks this time, which set
     its return through `KOS.questions.gradeOf`; the attempt it came from
     never changes and redo pays nothing.
+    PART-MARKED IS NO RESULT: while any question has no mark
+    (`KOS.tracker.partial`), the attempt has no percentage and no grade and
+    counts in no average; every page prints `KOS.tracker.scoreText` ("5/13
+    so far"), and the note it was logged with goes when the last is marked.
     A form opened from an exam that has been SAT (`KOS.exams.isSat`: its day
     has passed, or its time has run out today) is that exam's result: its
     date, its marks out of, its name. An exam sat and unmarked is

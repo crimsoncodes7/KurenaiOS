@@ -24,6 +24,19 @@
      -wording matches outranking flashcard-only matches, capped at 30.
      The snippet is display text, NOT canonical content — resolve the ref
      for the real thing. */
+  /* 648: a word also stands for what the specification calls it: sin, cos and
+     tan are trigonometry, and to solve is to have an equation */
+  var ALSO = { sin: ["trig"], cos: ["trig"], tan: ["trig"], sine: ["trig", "sin"], cosine: ["trig", "cos"], tangent: ["tan"], trigonometry: ["trig"], solve: ["equation"], solving: ["equation", "solve"] };
+  function inText(t, text) {
+    return text.indexOf(t) !== -1 || (ALSO[t] || []).some(function (x) { return text.indexOf(x) !== -1; });
+  }
+  /* at the start of a word: "sin" in "sin x", never in "using" */
+  function startsWord(t, text) {
+    return [t].concat(ALSO[t] || []).some(function (x) {
+      for (var i = text.indexOf(x); i !== -1; i = text.indexOf(x, i + 1)) if (!i || !/[a-z0-9]/.test(text.charAt(i - 1))) return true;
+      return false;
+    });
+  }
   function searchSpec(q) {
     q = String(q || "").trim().toLowerCase();
     if (q.length < 2) return [];
@@ -32,14 +45,19 @@
     var found = [], M = KOS.search && KOS.search.more;   /* ranking and notes: the lazy search bundle */
     SEARCH_INDEX.forEach(function (it, order) {
       var kind;      /* 0 spec wording, 1 flashcard, 2 notes */
-      if (terms.every(function (t) { return it.text.indexOf(t) !== -1; })) kind = 0;
-      else if (it.fctext && terms.every(function (t) { return (it.text + " " + it.fctext).indexOf(t) !== -1; })) kind = 1;
+      if (terms.every(function (t) { return inText(t, it.text); })) kind = 0;
+      else if (it.fctext && terms.every(function (t) { return inText(t, it.text + " " + it.fctext); })) kind = 1;
       else {
         var nt = M ? M.noteText(it) : "";
-        if (nt && terms.every(function (t) { return (it.text + " " + it.fctext + " " + nt).indexOf(t) !== -1; })) kind = 2;
+        if (nt && terms.every(function (t) { return inText(t, it.text + " " + it.fctext + " " + nt); })) kind = 2;
         else return;
       }
-      found.push({ it: it, kind: kind, order: order, tier: M ? M.tier(it, q, terms, kind) : 0 });
+      /* topic titles first, then by how many of the words a title starts one
+         of its own with, then by whether the wording has them as words */
+      var title = it.title.toLowerCase(), tier = M ? M.tier(it, q, terms, kind) : 0;
+      var inTitle = terms.filter(function (t) { return startsWord(t, title); }).length;
+      var whole = terms.every(function (t) { return startsWord(t, it.text + " " + (it.fctext || "")); });
+      found.push({ it: it, kind: kind, order: order, tier: tier < 4 ? tier : 4 + 10 * (terms.length - inTitle) + (whole ? 0 : 5) + kind });
     });
     found.sort(function (a, b) { return a.tier - b.tier || a.order - b.order; });
     return found.slice(0, 30).map(function (f) {

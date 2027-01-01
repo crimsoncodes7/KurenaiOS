@@ -17,8 +17,8 @@ Read this file before editing or testing anything in its domain.
    one route that reverses what an entry paid — ONE correction (XP, gold less
    the streak bonus `award.ms`, and the HP the entry actually restored,
    `award.hp`), marking the entry `metrics.undone`; it runs once, the entry
-   stays in the ledger, and an undone entry is neither the day's activity
-   nor counted against a daily cap. Streak milestones: when several are new
+   stays in the ledger, and an undone entry is neither the day's activity,
+   nor study for a streak, nor counted against a daily cap. Streak milestones: when several are new
    at once only the highest pays (the rest are recorded unpaid), named once.
 1a. ONE-OFF REPAIRS AND MIGRATIONS go through `KOS.repairs`
    (`js/core/repairs.js`): a `plan()` that is a dry run (computed from the
@@ -326,7 +326,8 @@ Read this file before editing or testing anything in its domain.
    repeat. A topic's colour (`KOS.rag.auto`, GO-23) is evidence-weighted:
    recall, quiz and papers each scored and weighed, the band following the
    score, and Green only with recall from three rated cards AND a quiz or
-   paper, each at 70 or more (else Amber, `thin`). A goal speaks through the `goal` notification kind
+   paper, each at 70 or more (else Amber, `thin`); under three rated cards and
+   no quiz or paper it has no colour (`auto` is null, 150). A goal speaks through the `goal` notification kind
    (`KOS.goals.notices`, pure; `tick` every 30 minutes): a period ending
    tomorrow, a deadline tomorrow, reached, missed — one notice each by id,
    none for a display-only or archived goal, reached/missed only within two

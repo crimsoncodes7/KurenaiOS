@@ -464,10 +464,10 @@ domain file AND its line here, in the same commit.
 - **89b** Figures and fill-in parts are practice beside the notes: nothing stored, paid or rated, and each must pass `tools/fill_check.mjs`.
 - **89c** A question that points at a figure, table or code carries it, a drawing's scheme shows the drawing (`msFig`), and every surface draws both; `tools/fig_lint.mjs` is clean.
 *Spaced repetition*
-- **111** Every scheduled card schedules through the one pure `KOS.fsrs` (FSRS-6) with `KOS.srs.weights()`; renders never write and scheduling pays nothing.
+- **111** Every scheduled card schedules through the one pure `KOS.fsrs` (FSRS-6) with `KOS.srs.weights()`; renders never write, scheduling pays nothing, the last rating can be undone exactly, and a card missed today shows 0% recall.
 - **111a** Only a real exam, or a mock with its cap on, whose resolved scope holds a card's leaf can bring a review forward, and it only ever shortens; within 60 days no interval exceeds a third of the days left (3–21).
 - **111b** A flashcard's 8th lapse sets it aside into Rework; `KOS.srs.topicMemory` is a pure read that feeds RAG and the topic views.
-- **111c** Quiz and exam items are questions with keyed histories and FSRS schedules rated from marks, capped per subject a day and paying nothing.
+- **111c** Quiz and exam items are questions with keyed histories and FSRS schedules rated from marks, capped per subject a day and paying nothing; an exam question is never a quiz attempt, and Review, its chart and the Study badge share one total.
 - **111d** A catch-up plan is one `{start, end}` record that spreads a backlog, nearest exam first, moves no card's schedule, and pauses only the daily backlog HP drain, only while the queue is being reviewed from it.
 
 

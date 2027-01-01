@@ -245,9 +245,9 @@
      complete) is activity for the day-drain too, but it is not study: a
      day whose only entry was ticking a habit used to keep the STUDY streak
      alive (invariant 4 — the streak is a derivation of study, not of
-     the ledger as a whole). */
+     the ledger as a whole). Nor is an entry an Undo reversed. */
   function studyEntry(e, sid) {
-    return (!sid || hasSubject(e, sid)) && e.type !== "media" && e.type !== "todo" && e.type !== "correction" &&
+    return !undone(e) && (!sid || hasSubject(e, sid)) && e.type !== "media" && e.type !== "todo" && e.type !== "correction" &&
       !(e.type === "focus" && e.metrics && e.metrics.complete === false);
   }
   function hasStreakActivity(dateISO, sid) {

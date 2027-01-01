@@ -703,7 +703,7 @@
         if (m && m.leech) return;
         seen[c.key] = true;
         var mem = KOS.srs.memory(c.key);
-        c.meta = m; c.overdue = 0; c.r = mem ? mem.r : -1;
+        c.meta = m; c.overdue = 0; c.r = mem ? mem.now : -1;
         out.push(c);
       });
     });

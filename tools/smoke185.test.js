@@ -688,6 +688,31 @@ step("R · the scope is ticked, and a redo item is done (4, 208)", async () => {
   K.tracker.remove(e.id);
 });
 
+step("P1 · #208: on Review a redo item opens its own step; its marks count it done once, Later keeps it", async () => {
+  const e = K.tracker.add({ kind: "paper", subject: "compsci", paper: "Review paper", date: day(-3), marks: 2, max: 8, questions: [{ q: "1", max: 4, got: 1, refs: ["compsci:4.5.1.1"], redo: true }, { q: "2", max: 4, got: 1, refs: ["compsci:4.5.1.1"], redo: true }] });
+  const cards = K.tracker.redoCards().filter((x) => x.entryId === e.id);
+  const host = D.createElement("div"); D.getElementById("main").appendChild(host);
+  const pay = JSON.stringify(K.store.state.sessions || []);
+  K.flashcards.session(host, cards, {}); await app.settle();
+  const press = async () => { host.querySelector("[data-ui~='fc.card']").click(); await wait(60); await app.settle(); };
+  assert(/open the question/.test(host.textContent) && !host.querySelector("[data-ui~='fc.typed']"), "it says it opens the question");
+  await press();
+  assert(/Redo question 1/.test(text("[data-ui~='exams.redo']")), "its own step opens");
+  qa("[data-ui~='exams.redo'] button").filter((b) => b.textContent === "Later")[0].click(); await app.settle();
+  assert(/2 left of 2/.test(host.textContent) && !K.srs.peek(cards[0].key).last, "Later: still in the run, no date moved");
+  await press();
+  assert(/Redo question 2/.test(text("[data-ui~='exams.redo']")), "and the next one is offered");
+  q("[data-ui~='exams.redo-got']").value = "4"; q("[data-ui~='exams.redo-save']").click(); await app.settle();
+  assert(/1 left of 2/.test(host.textContent), "marked: done in the run");
+  const m = K.srs.peek(cards[1].key);
+  eq([m.last, m.views], [day(0), 1], "rated once, by its marks");
+  await press();
+  q("[data-ui~='exams.redo-got']").value = "0"; q("[data-ui~='exams.redo-save']").click(); await app.settle();
+  assert(!/left of 2/.test(host.textContent) || /Done|complete|finished|clear/i.test(host.textContent), "the run ends: " + host.textContent.slice(0, 120));
+  eq(JSON.stringify(K.store.state.sessions || []), pay, "redo pays nothing and logs no session");
+  host.remove(); K.tracker.remove(e.id);
+});
+
 step("H · no errors, no request", async () => {
   eq(app.errors, [], "no error");
   assert(!app.fetches.length, "no request: " + JSON.stringify(app.fetches.slice(0, 3)));

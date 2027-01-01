@@ -17,7 +17,7 @@ Which file owns which contract. Moved out of `CLAUDE.md` on 17 November
 | Figures (invariants 89b, 89c) | `js/core/figures.js` (`KOS.figures`: curves, regions, geometry, at boot), `js/core/figdiagram.js` (the diagram kinds, auto-size and `toPNG`, in the ink-ui bundle; the whole figure language is listed at its top), `js/core/fillins.js` (parts to fill in); `tools/fill_check.mjs`, `tools/fig_lint.mjs`, `tools/fig_shot.mjs`; smoke153, smoke208 |
 | Specification tree queries and stored topic links (`refs`) | `js/core/spec.js` (`KOS.spec`) |
 | The topic picker (every form that names topics) | `js/core/topicpicker.js` (`KOS.topicPicker`) |
-| Exams & Papers record and its normaliser (the attempt, decision B) | `js/core/tracker.js` (`KOS.tracker`); page `js/modules/tracker.js` (Practice, `KOS.trackerLog`) |
+| Exams & Papers record and its normaliser (the attempt, decision B) | `js/core/tracker.js` (`KOS.tracker`); page `js/modules/tracker.js` (Practice, `KOS.trackerLog`, the redo step `KOS.examRedo`) |
 | Picture picks that follow you (invariant 30a): vault heroes, season scenery, art-slot pictures, between devices | `js/core/visualpicks.js` (`KOS.visualPicks`); `state.visuals`, files with origin `profile:visual:<key>`; smoke273 |
 | Moving a Focus session to another device (invariants 33b, 4c, 4e) | `js/modules/focushand.js` (`KOS.focusHand`), the merge's rules in `js/core/cloudmerge.js`; smoke274 |
 | A Creatives piece at full size, and sharing one (invariant 156) | `js/modules/crview.js`; smoke277 |

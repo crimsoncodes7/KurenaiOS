@@ -150,11 +150,18 @@
       var meta = el("span", { class: "k-qz-meta" });
       var histBtn = !own && QS ? pill("History", function () { history(histBtn.getAttribute("aria-pressed") !== "true"); },
         { "aria-pressed": "false", "data-ui": "quiz.chip quiz.history-btn", title: "Each question's record, weakest first" }) : null;
+      var retryBtn = pill("Retry", again, { hidden: "" });      /* once every question is answered (192) */
       var head = el("div", { class: "k-qz-head", "data-ui": "quiz.head" }, [title, meta,
         el("span", { class: "k-qz-tools" }, [
           histBtn,
-          pill("Shuffle", function () { shuffle(order); restart(); }),
-          pill("Retry", again)
+          pill("Shuffle", function () {
+            /* 192: part way through, a shuffle starts again: say so first */
+            var n = Object.keys(answered).length;
+            function go() { shuffle(order); restart(); }
+            if (!n || n === items.length) { go(); return; }
+            KOS.ui.confirm({ title: "Shuffle and start again?", body: (n === 1 ? "Your answer" : "Your " + n + " answers") + " in this quiz will be cleared.", confirm: "Start again" }, go);
+          }),
+          retryBtn
         ].filter(Boolean))
       ]);
       /* a single question asked by another page (Due's questions back) has
@@ -168,6 +175,7 @@
 
       function paintHead() {
         var done = Object.keys(answered).length;
+        retryBtn.hidden = done < items.length;
         title.textContent = done === items.length ? "All " + items.length + " answered" : "Question " + (at + 1) + " of " + items.length;
         /* content-cs-it#8 (invariant 77): no "score 0" before anything is answered */
         var sc = done ? "score " + correct : "";

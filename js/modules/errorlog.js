@@ -13,6 +13,15 @@
     var L = KOS.errorLog, K = L._k, store = KOS.store;
     var E = K.E, rawItems = K.rawItems, bumpCounters = K.bumpCounters, TYPE_MAP = K.TYPE_MAP, STATUSES = K.STATUSES, SUBJ_MAP = K.SUBJ_MAP;
     var get = L.get, normalise = L.normalise;
+    /* what a quiz or exam capture wrote into its context: "Picked: … · Correct: …" */
+    var CORRECT = /(?:^|\s·\s)Correct:\s*([\s\S]+)$/;
+    function rightOf(x) {
+      if (!x) return "";
+      if (x.rightAnswer) return x.rightAnswer;
+      var m = CORRECT.exec(x.context || "");
+      return m ? m[1].trim() : "";
+    }
+    function contextOf(x) { return String((x && x.context) || "").replace(CORRECT, "").trim(); }
 
     function all(filter) {
       filter = filter || {};
@@ -25,7 +34,7 @@
         if (filter.source && x.source !== filter.source) return false;
         if (filter.mistakeType && (!x.mistakeTypes || x.mistakeTypes.indexOf(filter.mistakeType) === -1)) return false;
         if (q) {
-          var hay = (x.title + " " + x.context + " " + x.wrongNote + " " + x.ruleNote + " " + x.topicTitle + " " + (x.topicRef || "")).toLowerCase();
+          var hay = (x.title + " " + x.context + " " + x.wrongNote + " " + x.ruleNote + " " + (x.rightAnswer || "") + " " + x.topicTitle + " " + (x.topicRef || "")).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -100,19 +109,24 @@
       var cards = (store.state.custom && store.state.custom.cards) || [];
       return cards.some(function (c) { return c.id === entry.cardId; });
     }
-    function toFlashcard(id) {
+    /* 206: the card a mistake makes, for its editor: the question as it was
+       asked, and the right answer, the rule and the slip as far as known */
+    function cardDraft(x) {
+      return { q: x.title, a: [rightOf(x), x.ruleNote ? "Rule: " + x.ruleNote : "", x.wrongNote ? "Avoid: " + x.wrongNote : ""].filter(Boolean).join("\n") };
+    }
+    function toFlashcard(id, text) {
       var cur = get(id);
       if (!cur || !KOS.srs || !KOS.srs.addCustom) return { ok: false, why: "Flashcard store unavailable." };
       if (hasLinkedCard(cur)) return { ok: true, already: true, cardId: cur.cardId };
       var meta = SUBJ_MAP[cur.subject] || SUBJ_MAP.general;
       var sid = meta.exam && cur.topicRef ? cur.subject : (KOS.srs.PERSONAL_SID || "personal");
       var ref = meta.exam && cur.topicRef ? cur.topicRef : (cur.topicRef ? cur.subject + ":" + cur.topicRef : cur.subject);
-      var q = cur.title + (cur.context ? "\n" + cur.context : "");
-      var aParts = [];
-      if (cur.ruleNote) aParts.push("Rule: " + cur.ruleNote);
-      if (cur.wrongNote) aParts.push("Avoid: " + cur.wrongNote);
-      var a = aParts.length ? aParts.join("\n") : (cur.context || "Review this mistake carefully.");
-      var card = KOS.srs.addCustom(sid, ref, q, a, { src: { module: "errorlog", entryId: cur.id, title: cur.title } });
+      var d = text || cardDraft(cur);
+      if (!d.q || !d.a) return { ok: false, why: "Write the answer first. A card needs one to check against." };
+      var card = KOS.srs.addCustom(sid, ref, d.q, d.a, { src: { module: "errorlog", entryId: cur.id, title: cur.title } });
+      /* 205: on the schedule at once, due tomorrow: it never waited to be
+         found on its topic's Flashcards tab */
+      KOS.srs.seedRedo("u" + card.id);
       update(cur.id, { cardId: card.id });
       /* CARBON-1-4: every write here has an Undo */
       return { ok: true, already: false, card: card, cardId: card.id,
@@ -120,7 +134,7 @@
     }
 
     Object.assign(L, { all: all, insights: insights, setSetting: setSetting, update: update, restore: restore,
-      setStatus: setStatus, markRevisited: markRevisited, hasLinkedCard: hasLinkedCard, toFlashcard: toFlashcard });
+      setStatus: setStatus, markRevisited: markRevisited, rightOf: rightOf, contextOf: contextOf, cardDraft: cardDraft, hasLinkedCard: hasLinkedCard, toFlashcard: toFlashcard });
   })();
   var el = KOS.ui.el;
   var E = function () { return KOS.errorLog; };
@@ -139,6 +153,29 @@
     var n = el(tag, { class: cls, html: KOS.content.inline(s) });
     KOS.content.typeset(n);
     return n;
+  }
+
+  /* Mistake to flashcard, from the list and the drill: the card's editor
+     first (206), then where to find it. A linked one opens its deck. */
+  function pushCard(id, after) {
+    var x = E().get(id);
+    if (!x) return;
+    if (E().hasLinkedCard(x)) {
+      var meta = subjMeta(x.subject);
+      if (meta.exam && x.topicRef) KOS.show("ref", { subject: x.subject, ref: x.topicRef, tab: "cards" });
+      else KOS.show("personaldeck", { deck: x.subject });
+      return;
+    }
+    var d = E().cardDraft(x);
+    KOS.flashcards.cardDialog({ title: "New flashcard", q: d.q, a: d.a, save: "Save flashcard",
+      note: d.a ? "Check the wording. It comes back in Review tomorrow." : "Write the answer. The card comes back in Review tomorrow.",
+      onSave: function (q, a) {
+        var r = E().toFlashcard(id, { q: q, a: a });
+        if (!r.ok) { KOS.ui.toast(r.why, true); return; }
+        KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Flashcard saved. It comes back in Review tomorrow.", false,
+          r.undo ? { label: "Undo", run: function () { r.undo(); after(); } } : undefined);
+        after();
+      } });
   }
 
   function relTime(ts) {
@@ -224,6 +261,11 @@
       placeholder: "One short rule to avoid it next time… (optional)", "aria-label": "Rule for next time" });
     ruleIn.value = seed.ruleNote || "";
 
+    var rightIn = el("textarea", { class: "k-input", rows: 2, "data-ui": "errorlog.dlg-right",
+      placeholder: "What the answer should have been (optional)", "aria-label": "Right answer" });
+    var knownRight = E().rightOf(seed);
+    rightIn.value = knownRight;
+
     var chipsWrap = el("div", { class: "k-el-chips", role: "group", "aria-label": "Mistake types" },
       E().MISTAKE_TYPES.map(function (t) {
         var on = pickedTypes.indexOf(t.id) !== -1;
@@ -249,6 +291,8 @@
         ruleNote: ruleIn.value.trim(),
         mistakeTypes: pickedTypes.slice()
       };
+      /* only what was typed: one read out of the context stays there */
+      if (rightIn.value.trim() !== knownRight.trim()) data.rightAnswer = rightIn.value.trim();
       if (creating && !prefilled) {
         data.subject = subjSel.value;
         if (topicPick && isSpecSubj(subjSel.value)) {
@@ -295,12 +339,13 @@
         topicWrap
       ]));
     }
-    if (seed.context) {
-      bodyKids.push(rt("p", "k-el-dlg-ctx", seed.context));
+    if (E().contextOf(seed)) {
+      bodyKids.push(rt("p", "k-el-dlg-ctx", E().contextOf(seed)));
     }
     bodyKids.push(
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Question or task" }), titleIn]),
       el("div", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Mistake type (optional, 1-tap)" }), chipsWrap]),
+      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Right answer" }), rightIn]),
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "What went wrong" }), wrongIn]),
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Rule for next time" }), ruleIn])
     );
@@ -406,29 +451,31 @@
       card.appendChild(headRow);
       card.appendChild(heldLine);
       card.appendChild(rt("h2", "k-el-drill-q", cur.title));
-      if (cur.context) card.appendChild(rt("p", "k-el-ctx", cur.context));
+      /* 272: the question as it was asked; its answer waits for the reveal */
+      var ctx = E().contextOf(cur), right = E().rightOf(cur);
+      if (ctx) card.appendChild(rt("p", "k-el-ctx", ctx));
 
       if (!d.revealed) {
         card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
-          el("p", { class: "k-muted", text: "Think first: why did this happen, and what rule stops it next time?" }),
+          el("p", { class: "k-muted", text: "Answer it again. Why did it go wrong, and what rule stops it next time?" }),
           el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
-            "aria-keyshortcuts": "Space", text: "Reveal fix & rule",
+            "aria-keyshortcuts": "Space", text: right ? "Show the answer and rule" : "Show the rule",
             onclick: function () { d.revealed = true; paint(); } })
         ]));
       } else {
         var notes = [];
+        if (right) notes.push(el("div", { class: "k-el-note", "data-ui": "errorlog.drill-right" }, [
+          el("span", { class: "k-el-notek", text: "Right answer" }), rt("div", "k-el-notet", right)
+        ]));
         if (cur.wrongNote) notes.push(el("div", { class: "k-el-note" }, [
           el("span", { class: "k-el-notek", text: "What went wrong" }),
-          el("span", { class: "k-el-notet", text: cur.wrongNote })
+          rt("span", "k-el-notet", cur.wrongNote)
         ]));
         if (cur.ruleNote) notes.push(el("div", { class: "k-el-note k-el-note--rule" }, [
           el("span", { class: "k-el-notek", text: "Rule for next time" }),
           rt("span", "k-el-notet", cur.ruleNote)
         ]));
-        if (!notes.length) notes.push(el("div", { class: "k-el-note" }, [
-          el("span", { class: "k-el-notek", text: "No reflection note yet" }),
-          el("span", { class: "k-el-notet", text: "Edit this mistake to write a rule for next time." })
-        ]));
+        else notes.push(ruleForm(cur));
         card.appendChild(el("div", { class: "k-el-notes k-el-notes--stack" }, notes));
 
         if (cur.mistakeTypes && cur.mistakeTypes.length) {
@@ -462,17 +509,31 @@
               paint();
             } }),
           el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet k-spacer", "data-ui": "errorlog.drill-card-push",
-            text: linked ? "✓ In flashcard deck" : "→ Flashcard",
-            onclick: function () {
-              var r = E().toFlashcard(cur.id);
-              KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Added to flashcard deck.", false,
-                r.undo ? { label: "Undo", run: function () { r.undo(); paint(); } } : undefined);
-              paint();
-            } })
-        ]));
+            text: linked ? "✓ Open its flashcard ↗" : "→ Flashcard",
+            onclick: function () { pushCard(cur.id, paint); } }),
+          cur.deepLink ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "errorlog.goto drill.goto", text: "Go to source ↗",
+            onclick: function () { KOS.show(cur.deepLink.view, cur.deepLink.arg); } }) : null
+        ].filter(Boolean)));
       }
       card.appendChild(el("p", { class: "k-el-drill-keys", text: "Shortcuts: Space reveal · 1 still shaky · 2 resolved" }));
       stage.appendChild(card);
+    }
+
+    /* 273: no rule yet: write it here, in the drill */
+    function ruleForm(cur) {
+      var area = el("textarea", { class: "k-input", rows: 2, "data-ui": "errorlog.drill-rule", "aria-label": "Write your rule now", placeholder: "One short rule to avoid it next time" });
+      return el("div", { class: "k-el-note k-el-note--rule" }, [
+        el("span", { class: "k-el-notek", text: "Write your rule now" }), area,
+        el("button", { type: "button", class: "k-btn k-btn--sm k-el-rulesave", "data-ui": "errorlog.drill-rule-save", text: "Save the rule", onclick: function () {
+          var v = area.value.trim();
+          if (!v) { area.focus(); return; }
+          E().update(cur.id, { ruleNote: v });
+          KOS.a11y.announce("Rule saved.");
+          paint();
+          var on = stage.querySelector("[data-ui~='errorlog.drill-card'] .k-btn--primary");
+          if (on) on.focus();
+        } })
+      ]);
     }
 
     function onKey(ev) {
@@ -763,13 +824,18 @@
           ]).filter(Boolean)));
 
           card.appendChild(rt("h3", "k-el-title", it.title));
-          if (it.context) card.appendChild(rt("p", "k-el-ctx", it.context));
+          /* an answer of your own replaces the captured one (269) */
+          var ctx = it.rightAnswer ? E().contextOf(it) : it.context;
+          if (ctx) card.appendChild(rt("p", "k-el-ctx", ctx));
 
-          if (it.wrongNote || it.ruleNote) {
-            card.appendChild(el("div", { class: "k-el-notes" + (!(it.wrongNote && it.ruleNote) ? " k-el-notes--one" : "") }, [
+          if (it.wrongNote || it.ruleNote || it.rightAnswer) {
+            card.appendChild(el("div", { class: "k-el-notes" }, [
+              it.rightAnswer ? el("div", { class: "k-el-note", "data-ui": "errorlog.right" }, [
+                el("span", { class: "k-el-notek", text: "Right answer" }), rt("span", "k-el-notet", it.rightAnswer)
+              ]) : null,
               it.wrongNote ? el("div", { class: "k-el-note" }, [
                 el("span", { class: "k-el-notek", text: "What went wrong" }),
-                el("span", { class: "k-el-notet", text: it.wrongNote })
+                rt("span", "k-el-notet", it.wrongNote)
               ]) : null,
               it.ruleNote ? el("div", { class: "k-el-note k-el-note--rule" }, [
                 el("span", { class: "k-el-notek", text: "Rule for next time" }),
@@ -784,13 +850,8 @@
               text: "Go to source ↗",
               onclick: function () { KOS.show(it.deepLink.view, it.deepLink.arg); } }) : null,
             el("button", { type: "button", class: "k-btn k-btn--sm" + (linked ? " k-btn--quiet" : ""), "data-ui": "errorlog.to-card",
-              text: linked ? "✓ In flashcard deck" : "→ Turn into flashcard",
-              onclick: function () {
-                var r = E().toFlashcard(it.id);
-                KOS.ui.toast(r.already ? "Already in your flashcard deck." : "Added to flashcard deck.", false,
-                  r.undo ? { label: "Undo", run: function () { r.undo(); paintList(); } } : undefined);
-                paintList();
-              } }),
+              text: linked ? "✓ Open its flashcard ↗" : "→ Turn into flashcard",
+              onclick: function () { pushCard(it.id, paintList); } }),
             el("span", { class: "k-spacer" }),
             el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "errorlog.edit",
               text: "Edit",

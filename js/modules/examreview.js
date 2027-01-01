@@ -620,8 +620,6 @@
     });
     var patch = { questions: qs };
     if (e.marks != null) patch.marks = Math.max(0, e.marks + diff);
-    /* the note a part-marked paper was logged with goes once every part is marked */
-    if (e.notes && qs.every(function (q) { return q.got != null; })) patch.notes = String(e.notes).replace(/(?: · )?(?:Partially marked|Not yet marked) \([^)]*\)/, "");
     KOS.tracker.update(e.id, patch);
     if (!f.rec || !KOS.attempts) { done(); return; }
     var m = Object.assign({}, f.rec.marks);

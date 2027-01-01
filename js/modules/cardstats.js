@@ -184,7 +184,7 @@
     var due = 0, overdue = 0, lapses = 0, views = 0, rSum = 0, rN = 0;
     tracked.forEach(function (c) {
       views += c.meta.views; lapses += c.meta.lapses;
-      if (c.mem) { rSum += c.mem.r; rN++; }
+      if (c.mem) { rSum += c.mem.now; rN++; }
       if (c.meta.due && c.meta.due <= today) { due++; if (c.meta.due < today) overdue++; }
     });
 
@@ -313,7 +313,7 @@
       ["7–9", 7, 9, "var(--amber)"], ["9–10", 9, 11, "var(--red-soft)"]];
     main.appendChild(el("div", { class: "k-cs-row k-cs-row--even" }, [
       chart("Due forecast", "next 14 days", bars(forecast, { color: color })),
-      chart("Recall today", "the predicted chance you remember each card now", bars(binned(RECALL, function (m) { return m.r; }), {}), "review.recall")
+      chart("Recall today", "the predicted chance you remember each card now", bars(binned(RECALL, function (m) { return m.now; }), {}), "review.recall")
     ]));
 
     /* difficulty, and the recall the schedule aims for (decision A). A new
@@ -380,7 +380,7 @@
           if (!t.length) return;
           var l = 0, rs = 0, rn = 0, dnow = 0;
           t.forEach(function (m) { l += m.lapses; if (m.due && m.due <= today) dnow++; });
-          cs.forEach(function (c) { var mm = KOS.srs.memory(c.key, today); if (mm) { rs += mm.r; rn++; } });
+          cs.forEach(function (c) { var mm = KOS.srs.memory(c.key, today); if (mm) { rs += mm.now; rn++; } });
           rows.push({ sid: s, ref: leaf.ref, title: leaf.title, cards: cs.length, tracked: t.length, due: dnow, lapses: l, recall: rn ? rs / rn : null });
         });
       });

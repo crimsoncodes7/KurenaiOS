@@ -120,17 +120,19 @@
         if (m.due <= today) out.due++;
         /* recall today, the mean over rated cards (the review strip, 44e) */
         var mem = !c.redo && KOS.srs.memory(c.key, today);
-        if (mem) { rs += mem.r; rn++; }
+        if (mem) { rs += mem.now; rn++; }
       });
     });
     if (rn) out.recall = Math.round(100 * rs / rn);
     return out;
   }
-  /* the subject's timed papers, oldest first (the review strip's Papers) */
+  /* the subject's marked papers, oldest first (the review strip's Papers).
+     124: every one with a mark counts, timed or not; the strip says how
+     many were timed */
   function subjectPapers(sid) {
     if (!KOS.tracker || !KOS.tracker.all) return [];
     return KOS.tracker.all().filter(function (e) {
-      return e.subject === sid && e.timed && KOS.tracker.pct(e) != null && (!e.ref || inReview(sid, e.ref));
+      return e.subject === sid && KOS.tracker.pct(e) != null && (!e.ref || inReview(sid, e.ref));
     }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   }
 
@@ -174,7 +176,7 @@
     t.minutes = Math.round(sess.reduce(function (a, e) {
       return a + KOS.sessions.parts(e).reduce(function (n, p) { return onTopic(p) ? n + p.secs : n; }, 0);
     }, 0) / 60);
-    t.examLogged = sess.filter(function (e) { return e.type === "exam"; }).length;
+    t.examLogged = sess.filter(function (e) { return e.type === "exam" && !KOS.sessions.undone(e); }).length;
     /* topic memory (FSRS phase 2): recall today, Rework, held for an exam */
     t.memory = KOS.srs.topicMemory(sid, ref, today);
     return t;
@@ -319,7 +321,9 @@
     var total = SUBJECTS.reduce(function (a, s) { return a + LEAVES[s].length; }, 0);
     var nc = document.getElementById("node-count");
     if (nc) nc.textContent = total;
-    var n2 = KOS.catchup ? KOS.catchup.todayCards().length : KOS.srs ? KOS.srs.dueCount() : 0;
+    /* 226: everything Review asks for today: cards, redo items and the
+       questions back (the day's share under a catch-up plan, 111d) */
+    var n2 = (KOS.catchup ? KOS.catchup.todayCards().length : KOS.srs ? KOS.srs.dueCount() : 0) + (KOS.questions ? KOS.questions.dueToday().total : 0);
     var due = document.getElementById("pc-due");
     if (due) {
       due.textContent = n2 ? String(n2) : "";
@@ -338,6 +342,54 @@
   }
   KOS.refreshRailCounters = refreshRailCounters;
   window.addEventListener("kos-state-replaced", refreshRailCounters);
+
+  /* ---------- 149: exam questions that were counted as quiz attempts ----------
+     Until December 2026 logging an exam question added an attempt to the
+     topic's quiz record, so a topic with no quiz read "Quiz best 0%" and
+     Red. The ledger says what each attempt was, so only a record it explains
+     in full is corrected: every attempt an exam entry (no quiz at all: the
+     record goes) or quizzes and exam entries that add up to it exactly (the
+     quizzes stay). Automatic, data-driven and idempotent (invariant 1a);
+     nothing in the ledger, the pay or the schedule changes. */
+  function phantomAttempts(ledger) {
+    var recs = (store.state.study || {}).quiz || {}, by = {};
+    ledger.forEach(function (e) {
+      /* an exam entry that names its question (`qk`) was logged since the
+         fix and never touched a quiz record */
+      if ((e.type !== "exam" && e.type !== "quiz") || !e.subject || !e.ref || (e.type === "exam" && e.metrics && e.metrics.qk)) return;
+      var k = e.subject + ":" + e.ref, c = by[k] = by[k] || { exam: 0, quiz: 0 };
+      c[e.type]++;
+    });
+    return Object.keys(recs).map(function (k) {
+      var r = recs[k], c = by[k], n = +(r && r.attempts) || 0;
+      if (!c || !c.exam || !n) return null;
+      if (!c.quiz && n <= c.exam && !r.best && !r.lastPct && r.bestPct == null) return { key: k, from: n, to: 0 };
+      return c.quiz && n === c.quiz + c.exam ? { key: k, from: n, to: c.quiz } : null;
+    }).filter(Boolean);
+  }
+  function phantomPlan() {
+    return (KOS.ledgerArchive ? KOS.ledgerArchive.all().catch(function () { return null; }) : Promise.resolve([])).then(function (old) {
+      /* the archive cannot be read: the ledger is not whole, so nothing is judged */
+      if (!old) return { needed: false, summary: { topics: 0 }, items: [], apply: function () {} };
+      var items = phantomAttempts(old.concat(store.state.sessions || []));
+      return { needed: !!items.length, summary: { topics: items.length }, items: items, apply: function () {
+        var q = (store.state.study || {}).quiz || {};
+        items = phantomAttempts(old.concat(store.state.sessions || []));      /* a pull may have landed since */
+        items.forEach(function (x) { if (x.to) q[x.key].attempts = x.to; else delete q[x.key]; });
+        store.save();
+        return { topics: items.length };
+      } };
+    });
+  }
+  function phantomReady() {
+    return phantomAttempts(store.state.sessions || []).length > 0;
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!KOS.repairs) return;                /* repairs.js loads after this file */
+    KOS.repairs.register("quiz-attempts-from-exam-questions", {
+      title: "Take exam questions back out of the quiz attempts (149)", consent: false, repeat: true, plan: phantomPlan, ready: phantomReady });
+    if (!(KOS.dataMode && KOS.dataMode.mode) && KOS.mediadb && KOS.mediadb.available() && phantomReady()) KOS.repairs.runAuto();
+  });
 
   /* ---------- tree ---------- */
   var TREE_OVERLAY_Q = "(max-width: 860px)";

@@ -208,6 +208,7 @@
       "retire": true,
       "why": "Graphite step 3 (Study desk, frame 8a): the dates card links to Assignments as drawn; Calendar stays one press away under Productivity."
     },
+    {"surface": "subject:.*", "hooks": "study.compare", "from": "^Compare topics$", "retire": true, "why": "Phase 1, U1: Compare left the subject desks; it opens from every topic page with that topic as A (study.compare topic.compare). It stands before the desk's reachable rule, which would claim it."},
     {
       "surface": "subject:.*",
       "retire": true,
@@ -1130,6 +1131,7 @@
   {"navTo": "^#/(money|goals)", "dropEffects": {"ui": "^lastLife$"}, "why": "Life and Settings (Phase 1, approved 28 December 2026): the Life tab opens the page of the two last used (ui.lastLife, per device)."},
   {"surface": "^shell$", "hooks": "shell.rail-item", "navTo": "^#/data$", "expect": {"nav": "#/files", "ui": ["files"]}, "why": "Life and Settings (Phase 1, approved 28 December 2026): the Archive opens on its first page, Files."},
   {"surface": "^goals$", "hooks": "shell.subnav-item", "from": "^Money$", "dropEffects": {"state": "^goals\\.items\\[\\]$"}, "why": "The seed's fourth goal is marked completed at 3 of 13; Goals puts it right in the background (GO-01), before or after this press as the clock falls."},
-  {"surface": "^data$", "hooks": "shell.subnav-item", "from": "^Files$", "dropEffects": {"ui": "^achSeen\\.library$"}, "why": "A badge is measured quietly in the background (invariant 163); whether its first reading lands during this press depends on the clock."}
+  {"surface": "^data$", "hooks": "shell.subnav-item", "from": "^Files$", "dropEffects": {"ui": "^achSeen\\.library$"}, "why": "A badge is measured quietly in the background (invariant 163); whether its first reading lands during this press depends on the clock."},
+  {"surface": "due", "from": "^↺ Restart$", "retire": true, "why": "Phase 1, 213: a restart in Review asked rated cards again and moved their dates a second time; the end of a run offers Practise missed cards, unrated."}
 ]
 }

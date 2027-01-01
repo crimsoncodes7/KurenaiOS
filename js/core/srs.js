@@ -301,8 +301,8 @@
       if (!mem) return;
       out.rated++;
       var w = weightOf(c);
-      sum += mem.r * w; wsum += w;
-      if (!out.weakest || mem.r < out.weakest.r) out.weakest = { key: c.key, r: mem.r };
+      sum += mem.now * w; wsum += w;
+      if (!out.weakest || mem.now < out.weakest.now) out.weakest = { key: c.key, r: mem.r, now: mem.now };
     });
     if (wsum) out.recall = sum / wsum;
     return out;
@@ -315,11 +315,52 @@
     var mem = F.recordMemory(m, weights());
     if (!mem) return null;
     var t = today || todayISO();
-    return { s: mem.s, d: mem.d, r: F.retrievability(elapsedOf(m, t), mem.s, weights()), due: m.due };
+    /* 755: FSRS puts recall (`r`) at 100% on the day of any review, so a card
+       just missed read as known. `now` is the figure to show: a card missed
+       today and not yet recalled is 0. `r` stays the model's, which orders
+       the catch-up plan (a card missed today is asked again today). */
+    var r = F.retrievability(elapsedOf(m, t), mem.s, weights());
+    return { s: mem.s, d: mem.d, r: r, now: m.lastRating === 0 && m.last === t ? 0 : r, due: m.due };
+  }
+
+  /* ---- the last rating can be taken back (182) ----
+     A rating made inside holding() moves the card's record at once, and its
+     one review-log row waits here instead of being written. The next
+     rating, leaving the page or hiding the app writes it (settle); until
+     then undoRate puts back the exact record from before, and the row is
+     never written, so the log needs no removal. A record something else
+     changed since (another tab or device) is left alone. */
+  var held = null, holdFor = null;
+  function holding(fn, gone) {
+    holdFor = { gone: gone };
+    try { return fn(); } finally { holdFor = null; }
+  }
+  function settle() {
+    if (!held) return;
+    var h = held; held = null;
+    if (h.row) KOS.reviewLog.add(h.row);
+    if (typeof h.gone === "function") h.gone();
+  }
+  /* what a rating moved: another rating of the card since shows here (a
+     question's due day is set after its rating, so the day is not in it) */
+  function mark(m) { return m ? [m.views, m.last, m.lastRating, m.s, m.d].join("|") : ""; }
+  function undoRate(key) {
+    if (!held || held.key !== key || mark(peek(key)) !== held.after) return false;
+    var h = held; held = null;
+    if (h.before) store.state.srs[key] = JSON.parse(h.before); else delete store.state.srs[key];
+    if (h.plan && !store.state.catchup) store.state.catchup = JSON.parse(h.plan);
+    store.save();
+    return true;
+  }
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") settle(); });
+    window.addEventListener("pagehide", settle);
   }
 
   /* ---- the update. rating: 0..3. Returns the updated record. ---- */
   function rate(key, rating) {
+    settle();
+    var was = peek(key), before = was ? JSON.stringify(was) : null, cu0 = store.state.catchup ? JSON.stringify(store.state.catchup) : null;
     var m = meta(key);
     var today = todayISO();
     var p = plan(key, m, rating, today);
@@ -345,11 +386,14 @@
     else { m.reps++; m.due = addDays(today, m.ivl); }
     if (m.cu === today) KOS.catchup.settle(today);      /* was that the last of the backlog? */
     store.save();
+    var row = null;
     if (KOS.reviewLog && KOS.reviewLog.available()) {
-      KOS.reviewLog.add({ key: key, ts: Date.now(), day: today, g: rating + 1, el: p.el,
+      row = { key: key, ts: Date.now(), day: today, g: rating + 1, el: p.el,
         s0: p.before ? p.before.s : null, d0: p.before ? p.before.d : null,
-        s1: m.s, d1: m.d, ivl: m.ivl, src: key.indexOf("x:") === 0 ? "redo" : /^[qe]:/.test(key) ? "question" : "flashcards" });
+        s1: m.s, d1: m.d, ivl: m.ivl, src: key.indexOf("x:") === 0 ? "redo" : /^[qe]:/.test(key) ? "question" : "flashcards" };
     }
+    if (holdFor) held = { key: key, before: before, plan: cu0, after: mark(m), row: row, gone: holdFor.gone };
+    else if (row) KOS.reviewLog.add(row);
     /* CR-25: a Creatives theory card ("creatives:<lesson>:<i>") is its
        lesson's fourth check, so rating one — here, in Review or Due —
        ticks it (nothing called the lesson's sync after a rating) */
@@ -634,6 +678,9 @@
     dropRedo: dropRedo,
     examIndex: examIndex,
     rate: rate,
+    holding: holding,
+    settle: settle,
+    undoRate: undoRate,
     preview: preview,
     cardsFor: cardsFor,
     allCards: allCards,
