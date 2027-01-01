@@ -512,15 +512,14 @@
     var m = KOS.srs.peek(c.key) || {}, today = KOS.srs.todayISO();
     return m.leech ? "To reword" : !m.due ? "" : m.due <= today ? "Today" : m.due === KOS.srs.addDays(today, 1) ? "Tomorrow" : dayWord(m.due);
   }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function openEnding(end, kicker) {
     if (!KOS.ui.finished || !end.reviews) return null;      /* every card was reviewed elsewhere: nothing ended here */
     var miss = end.missed, a = end.entry && end.entry.award;
     var left = KOS.srs.dueCards().length + (KOS.questions ? KOS.questions.dueToday().total : 0);
-    var result = end.cards ? [miss.length ? miss.length + " missed" : "None missed", end.redos ? plural(end.redos, "question redone", "questions redone") : null].filter(Boolean).join(" · ")
+    var result = end.cards ? [miss.length ? miss.length + " missed" : "None missed", end.redos ? KOS.ui.plural(end.redos, "question redone", "questions redone") : null].filter(Boolean).join(" · ")
       : "Marked and back on the schedule";
     return KOS.ui.finished({
-      kicker: kicker, title: end.cards ? plural(end.cards, "card reviewed", "cards reviewed") : plural(end.redos, "question redone", "questions redone"),
+      kicker: kicker, title: end.cards ? KOS.ui.plural(end.cards, "card reviewed", "cards reviewed") : KOS.ui.plural(end.redos, "question redone", "questions redone"),
       result: result, award: a, why: end.cards ? null : "Redo items are practice, so nothing was paid.",
       facts: [end.secs ? { k: "Time", v: end.secs < 60 ? end.secs + " sec" : Math.round(end.secs / 60) + " min" } : null,
         left ? { k: "Still to review", v: KOS.ui.num(left) } : null].filter(Boolean),

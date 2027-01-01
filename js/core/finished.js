@@ -27,8 +27,6 @@
   var KOS = window.KOS, el = KOS.ui.el;
   var DEAF = 400, SHOWN = 3;
 
-  function num(n) { return "+" + KOS.ui.num(n); }
-
   function missedList(rows) {
     var list = el("ul", { class: "k-fin-list", "data-ui": "finish.missed-list" }, rows.map(function (m, i) {
       return el("li", { class: "k-fin-miss-i", "data-ui": "finish.missed", hidden: i >= SHOWN ? "" : null }, [
@@ -56,8 +54,8 @@
     var a = o.award || {}, paid = (a.xp || 0) > 0 || (a.gold || 0) > 0;
     var facts = [], missed = o.missed || [], deaf = true;
     if (paid) {
-      facts.push({ k: "Earned", v: num(a.xp || 0) + " XP", hook: "finish.xp" });
-      if (a.gold > 0) facts.push({ k: "Gold", v: num(a.gold), hook: "finish.gold", tone: "gold" });
+      facts.push({ k: "Earned", v: "+" + KOS.ui.num(a.xp || 0) + " XP", hook: "finish.xp" });
+      if (a.gold > 0) facts.push({ k: "Gold", v: "+" + KOS.ui.num(a.gold), hook: "finish.gold", tone: "gold" });
     }
     facts = facts.concat((o.facts || []).slice(0, 3));
     var title = el("h2", { class: "k-fin-title", "data-ui": "ui.dialog-title finish.title", tabindex: "-1", text: o.title });
