@@ -62,7 +62,7 @@
 .k-ced-live { color: var(--text-2); }
 .k-ced-probs:hover { background: var(--s2); }
 .k-ced-probs:focus-visible { outline: var(--focus-width) solid var(--focus-ring); }
-.k-ced-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-14); padding: var(--sp-6) var(--sp-12); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-11-5); color: var(--muted); }
+.k-ced-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); padding: var(--sp-6) var(--sp-12); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-11-5); letter-spacing: var(--track-figure); color: var(--muted); }
 .k-ced-state { color: var(--text-2); }
 .k-ced[data-state~="pass"] .k-ced-state { color: var(--green); }
 .k-ced[data-state~="fail"] .k-ced-state, .k-ced[data-state~="compile"] .k-ced-state, .k-ced[data-state~="exception"] .k-ced-state, .k-ced[data-state~="timeout"] .k-ced-state { color: var(--alarm); }

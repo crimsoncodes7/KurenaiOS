@@ -103,7 +103,7 @@ button.k-gv-ring:hover { filter: brightness(1.08); }
 .k-gv-wallg-n small { font-size: var(--fs-13); font-style: normal; color: var(--muted); }
 .k-gv-wallg .k-link { font-size: var(--fs-13); color: var(--text-2); }
 .k-gv-recs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.k-gv-rec { display: flex; flex-direction: column; gap: var(--sp-6); padding-inline: var(--sp-12); min-inline-size: 0; }
+.k-gv-rec { display: flex; flex-direction: column; gap: var(--sp-6); padding-inline: var(--sp-8); min-inline-size: 0; }
 .k-gv-rec:first-child { padding-inline-start: 0; }
 .k-gv-rec + .k-gv-rec { border-inline-start: var(--hairline) solid color-mix(in oklch, var(--text) 14%, transparent); }
 .k-gv-rec-k { font-size: var(--fs-11-5); color: var(--muted); white-space: nowrap; }

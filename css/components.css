@@ -43,7 +43,7 @@
 @media (max-width: 700px) { .k-pagehead > .k-art[data-slot="page"] { display: none; } .k-pagehead[data-state~="has-art"] > .k-pagehead-actions { margin-inline-end: 0; margin-block-end: 0; } }
 .k-pagehead-txt { flex: 1 1 var(--pagehead-txt-min); min-inline-size: 0; }
 .k-pagehead h1 { margin-block: var(--sp-6) var(--sp-4); }
-.k-pagehead-sub { font-size: var(--fs-13-5); color: var(--text-2); }
+.k-pagehead-sub { font-size: var(--fs-13-5); color: var(--text-2); text-wrap: pretty; }
 .k-pagehead-actions { display: flex; align-items: center; gap: var(--sp-8); flex-wrap: wrap; justify-content: flex-end; min-inline-size: 0; max-inline-size: 100%; }
 
 /* ---------- section header (inside a page, above a group of cards) ---------- */
