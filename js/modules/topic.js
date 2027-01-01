@@ -180,7 +180,7 @@
         /* U1: line this topic up with another; it opens as Topic A */
         !cx && content ? el("button", { type: "button", class: "k-btn k-btn--sm k-topic-compare", "data-ui": "study.compare topic.compare", "aria-haspopup": "dialog", "aria-label": "Compare this topic with another",
           onclick: function () { KOS.lazy.need(["page-subject"]).then(function () { KOS.compareTopics(sid, ref); }, function () { KOS.ui.toast("Compare could not load. Try again.", true); }); } },
-          [el("span", { "aria-hidden": "true", text: "⇆" }), el("span", { text: "Compare" })]) : null,
+          [el("span", { "aria-hidden": "true", text: "⇆" }), el("span", { class: "k-btn-label", text: "Compare" })]) : null,
         stepBtn(prevLeaf, "prev"), stepBtn(nextLeaf, "next")].filter(Boolean))
     ]);
 

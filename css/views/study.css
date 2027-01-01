@@ -880,7 +880,7 @@ body:has(.k-topic-workpane[data-state~="peek"]) .k-ink-pal { display: none; }
    is a plain share of the peak */
 .k-rv-day-track { position: relative; flex: 1 1 0; inline-size: 100%; margin-block-start: var(--sp-20); }
 .k-rv-day-n { position: absolute; inset-inline: 0; inset-block-end: calc(max(var(--sp-4), var(--h)) + var(--sp-4)); text-align: center; font: var(--fs-12-5) var(--font-mono); line-height: 1; color: var(--muted); }
-.k-rv-day-bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: max(var(--sp-4), var(--h)); border-radius: var(--r-8) var(--r-8) var(--r-6) var(--r-6); background: var(--s2); }
+.k-rv-day-bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: max(var(--sp-4), var(--h)); border-radius: var(--r-8) var(--r-8) var(--r-6) var(--r-6); background: color-mix(in oklch, var(--text) 20%, var(--s1)); }
 .k-rv-day-l { font-size: var(--fs-11); color: var(--muted); }
 .k-rv-day[data-state~="today"] .k-rv-day-bar { background: var(--crimson); }
 .k-rv-day[data-state~="today"] .k-rv-day-n, .k-rv-day[data-state~="today"] .k-rv-day-l { color: var(--text); }
@@ -1297,7 +1297,11 @@ body:has(.k-topic-workpane[data-state~="peek"]) .k-ink-pal { display: none; }
 .k-topic-prow .k-spine-open { display: grid; flex: 0 0 auto; }
 .k-topic-pparent { flex: 1 1 0; min-inline-size: 0; font-size: var(--fs-13); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-topic-pchip { flex: 0 0 auto; gap: var(--sp-6); min-block-size: var(--hit-coarse); padding-inline: var(--sp-12); font: var(--weight-semibold) var(--fs-13) var(--font-ui); }
-.k-topic-compare { margin-block-start: var(--sp-8); }
+/* U1: Compare is an icon beside the status chip, so it takes no row of its own */
+.k-topic-head:has(> .k-topic-steps > .k-topic-compare) { grid-template-columns: minmax(0, 1fr) auto; }
+.k-topic-head:has(> .k-topic-steps > .k-topic-compare) > .k-topic-titles { grid-column: 1 / -1; grid-row: 2; }
+.k-topic-compare { inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); margin-inline-start: var(--sp-8); padding: 0; justify-content: center; }
+.k-topic-compare .k-btn-label { display: none; }
 .k-topic-steps > .k-iconbtn, .k-topic-path, .k-topic-ref { display: none; }
 .k-topic-pmeta { display: block; margin-block-start: var(--sp-4); font: var(--fs-12) var(--font-mono); color: var(--muted); }
 .k-topic > .k-insp { display: none; }

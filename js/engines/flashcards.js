@@ -457,7 +457,7 @@
     var last = null;
     function paintUndo() {
       undoBtn.hidden = !last;
-      if (last) undoBtn.textContent = "↶ Undo " + last.name;
+      if (last) undoBtn.textContent = "Undo " + last.name;
     }
     function dropUndo() { last = null; paintUndo(); }
     function undo() {
