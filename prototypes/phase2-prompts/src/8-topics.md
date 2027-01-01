@@ -3,12 +3,12 @@ PAGES: THE TOPIC PAGE, COMPARE, WORKING AND THE EDITOR (frames 67a to 67m)
 WHAT IT IS FOR. Take one topic from read to exam-ready, in order, without leaving the page.
 
 WHAT IS WRONG TODAY
-- Up to nine equal tabs with Specification first, although Notes opens. Nothing shows which are done or which is next. Three are hidden behind "+3".
-- Every step ends nowhere. The last page of the notes has only "Previous page". Finishing the cards leaves one grey sentence. After marking a question, the way on is a small arrow back at the top.
-- On the iPhone the notes start 420 px down, a card 490 px and a question 520 px.
-- The side panel is called "Inspector". It shows "marked completed · 100%" beside an unticked "Fully understood" and an open error.
-- The CS · Maths · IT switch is bunched at the left of a wide empty track. In portrait the topic list floats over the page with only a small arrow to close it.
-- The editor shows rows cut to "W." and "Ho…", raw text such as {"fig":{"w":640…, and all 15 cards open at once. The preview repeats the whole page header.
+- Up to nine equal tabs with Specification first, although Notes opens when there are notes. Nothing shows which are done or which is next. On the Mac and iPad the last two or three are hidden behind "+2" or "+3"; on the iPhone the row scrolls sideways.
+- No step leads to the next one. The quiz ends with a full result and what I missed, but nothing says what to do next. The last page of the notes has only "Previous page". Finishing the cards says only "Session complete · 15 reviewed · 1 needed a retest" and to check again tomorrow; the buttons under it are Undo, Restart and Card stats. After marking a question, the way on is a small arrow back at the top.
+- On the iPhone the notes start about 410 px down, a card 490 px and a question 510 px, and lower under a long title.
+- The side panel is called "Inspector". It shows "marked completed · 100%" beside an unticked "Fully understood", while the page's header says "1 open error".
+- The CS · Maths · IT switch is bunched at the left of a wide empty track. In portrait and on the iPhone the topic list floats over the page with no title, and the only close control you can see is a small arrow (a tap outside also closes it).
+- On the iPhone and the iPad in landscape the editor's rows are cut to "W…" and "Ho…". At every size it shows raw text such as {"fig":{"w":640… and opens all 15 cards at once. Where there is a preview beside it (Mac, landscape), it repeats the whole page header.
 
 67a · A TOPIC, ON ITS NOTES (main frame, all sizes; versions A and B)
 Header: ONE line with the title, its number, "1 open error" when there is one, previous and next topic, and one menu (Compare, Working, Edit). Long titles take two lines.
@@ -20,7 +20,7 @@ On the iPhone: title line, the four steps fixed to the top while I scroll, then 
 67b · THE PANEL (Mac, and as a sheet on the iPhone and portrait): the four checks I tick (Covered in class · Studied it · Done exam questions · Fully understood) as "3 of 4", my red, amber or green rating, and one line of evidence: "Your results say amber · 11 cards, 1 quiz". Then the next review. Then, folded: my record, My note (adds to the one "My notes" list in 67g), Ask Kurenai, and the status (Not started · Started · Paused · Completed). When all four are ticked it offers "Mark completed". Show it for a new topic, one part way, and one where my rating and the results disagree.
 67c · THE TOPIC LIST (Mac, and a proper drawer with its own title and ✕ in portrait and on the iPhone): three equal subject buttons across the full width and a search field, both fixed while the list scrolls. Full names in normal letters, done counts, my rating as a dot with a shape, and a clear empty ring when unrated. Also folded to a strip, and a search with no match.
 67d · THE END OF THE NOTES (all sizes; draw it first after I choose): the last page closes with a small card: tick "Studied it", then the crimson "Practise 5 cards", and a quiet "Take the quiz". Cards, Quiz and Questions end with the finished screen instead (67e).
-67e · CARDS, QUIZ AND QUESTIONS inside this page. Use the card frame from 61a, 61c and 61d and the finished screen from 61h unchanged; draw only how they sit between the two side panels and under the path. Cards start with "Due and new · 5", with "All · 15" beside it. Include cards finished, a quiz at 3 of 11, and a question just marked, each leading to the next step.
+67e · CARDS, QUIZ AND QUESTIONS inside this page. Use the card frame from 61a, 61c, 61d and 61m and the finished screen from 61h unchanged; draw only how they sit between the two side panels and under the path. Cards start with "Due and new · 5", with "All · 15" beside it. Include cards finished, a quiz at 3 of 11, and a question just marked, each leading to the next step.
 67f · THE DECK: one list, the question across the full width, the answer under it, "due in 7 days" small. "Custom" only on my own cards. "+ New card" at the top opens a small form with Question, Answer, "Save and add another" and "Save".
 67g · SPECIFICATION: the board's wording (content, additional information) on the left and the definition box, how marks are won and pitfalls on the right, ending together, with "My notes" as one dated list under both. This replaces today's two places for a note.
 67h · THE OTHER TABS, lightly: a worked example with one neutral step showing (Maths), a simulation, Handwritten with its page first and Undo always visible, and Files empty as one drop area with two buttons.

@@ -3,10 +3,10 @@ PAGE: HOME (frames 60a to 60j)
 WHAT IT IS FOR. I open Home to find out what to do now, and start it. I am a sixth-form student with three A-level subjects, and starting is the hard part.
 
 WHAT IS WRONG TODAY
-- Six lists compete: Daily goal, Routines, Reminders, Today, Upcoming and Week's plan, plus the Up next card. They rank things differently, so at the same moment the hero says "Start: Integration exercise 11C", a card says "Start reviewing" and the top bar says "Morning review · ready".
-- The same homework appears in up to three places. "Nothing overdue" sits near "1 overdue".
-- The hero's tasks lie on the picture and are cut off while the middle of the hero is empty. Its circles look like ticks but only open the item.
-- The page is about 1,600 px tall on the Mac and 3,400 px on the iPhone, yet "Due today" has a large hole in it.
+- Six lists compete: Daily goal, Routines, Reminders, Today, Upcoming and Week's plan, plus the Up next card. They rank things differently, so at the same moment the hero says "Start: Vectors exercise 12B", a card says "Start reviewing" and the top bar says "Morning review · ready".
+- The same homework is in the hero's list, on the hero's button and again in Upcoming. Reminders and Upcoming each say "1 overdue" and mean different things.
+- The hero's tasks lie on the picture and are cut off while the middle of the hero is empty. Its circles look like ticks, but on the Daily goal they only open the item. When I have made my three picks, the same circles do tick.
+- The page is about 1,700 px tall on the Mac and 4,000 px on the iPhone, yet "Due today" has a large hole in it.
 - When everything is done, the page still shows crimson start buttons.
 
 THE IDEA. Home becomes ONE ordered Today list, and everything else is clearly secondary. This order is new and replaces the order in docs/invariants/ui.md 53 and 53a on purpose. Two parts stay: homework overdue or due within two days is never hidden, and the next real exam is always in Coming up.
@@ -33,7 +33,7 @@ Version A: the list takes the full width and the rest sits below it. Version B: 
 
 MUST SURVIVE: all of the facts above · ticking with Undo · starting homework or revision in Focus · "Start reviewing" · "▶ Start" on a routine · the running and moved session · "Edit" for my three picks · the picture menu ("Winter · by season") · links to All routines, All reminders, Calendar, Exams & deadlines, Goals, Pacing and Weekly reports · the Morning, Afternoon and Evening review · the "Catch up on earlier weeks" link · the Recovery list and its link, with its three wins (a 25-minute focus session · review cards or take a quiz · clear an overdue task) · money left this month, hidden when amounts are hidden · each habit's count this week · "Exam topic" and "In class" on the plan · progress and weakest topic on each Continue card, and a Collection card.
 
-USE THIS DATA. Monday 4 January 2027, 16:10. Good afternoon. 3-day streak. Level 15 · Sage · 667 XP to 16. Health 88 of 100. I made no picks today. Now = Graphs: Dijkstra past-paper questions, "Starts at 16:30". Then Vectors, Integration, F201 revision, NEA, and the rest in the order above.
+USE THIS DATA. Monday 4 January 2027, 16:10. Good afternoon. 3-day streak. Level 15 · Sage · 636 XP to 16. Health 88 of 100. I made no picks today. Now = Graphs: Dijkstra past-paper questions, "Starts at 16:30". Then Vectors, Integration, F201 revision, NEA, and the rest in the order above.
 - Integration exercise 11C (Q1–18) · Maths · due tomorrow, 08:40 · 35% done
 - Vectors exercise 12B · Maths · 1 day overdue
 - NEA — Analysis: stakeholder interviews and success criteria · CS · due Thu 7 Jan, 16:00 · next step: Success criteria table
@@ -47,4 +47,4 @@ USE THIS DATA. Monday 4 January 2027, 16:10. Good afternoon. 3-day streak. Level
 - Habits: Read 10 pages · Stretch · No phone after 22:00
 - Earlier today, done: Maths: integration by parts 09:00 · CS: graph traversal 11:10 · Morning Routine
 - Coming up: F201 Big data and machine learning, Fri 15 Jan, 13:30, in 11 days · CS topic test: data structures, in 4 days
-- This week's plan: Arrays, records & fields · Abstract data types: static vs dynamic & memory allocation · Trees & binary trees
+- This week's plan, 0 of 10: Vectors as an abstract data type · Linear & binary search · The instruction set, addressing modes & interrupts · Assembly language operations & the AQA instruction set · Input & output devices · 5 more

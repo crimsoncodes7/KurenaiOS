@@ -47,7 +47,11 @@
    ],
    [
     "review/a/cardflip.mac.jpg",
-    "Card, Mac"
+    "Card in a long run, Mac"
+   ],
+   [
+    "review/a/cardfew.mac.jpg",
+    "Card in a short run, Mac"
    ],
    [
     "review/a/cardflip.port.jpg",
@@ -68,6 +72,14 @@
    [
     "review/e/focusrev.mac.jpg",
     "Focus finished"
+   ],
+   [
+    "review/q/truth.mac.jpg",
+    "Truth table question"
+   ],
+   [
+    "review/q/trace.mac.jpg",
+    "The one trace table that can be filled in"
    ]
   ]
  },

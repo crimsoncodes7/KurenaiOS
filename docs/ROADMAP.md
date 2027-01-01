@@ -1707,6 +1707,17 @@ needs a Claude Design prompt when it is scheduled.
    examples and their variations (and the Companion's), not only in the
    revision tools' items. Design turn 43 draws them on items; build them
    wherever a worked example is drawn.
+   **Exam questions are still to do (the user, 1 January 2027).** A question
+   that says "complete the table" or "draw the circuit" must be answered IN
+   that table or ON that diagram, with the headers, first row or inputs the
+   real paper prints. Counted by wording on `kos-qol-22`: about 40 CS bank
+   questions ask for a table or trace and one (4.1.1.2) can be filled in;
+   about 10 ask for a drawing and none gives a start; a paper's `fill` table
+   prints but takes no typing. Build with Review and Sitting a paper (frames
+   61m and 63j): `grid`, `trace` and `gates` already exist in
+   `KOS.fillIns`, but an exam answer is SAVED with its attempt and shown
+   beside the right one at marking, so invariant 89b ("nothing is stored")
+   changes for exam items. Marks stay the user's own.
 4. **Revision tools fitted to each subject.** BUILT 16 November 2026 on
    `feat/519-review` (invariant 111c, smoke155; not yet released): questions
    on the schedule with the defaults agreed (grades from marks, 10 a

@@ -1,13 +1,13 @@
-PAGES: PAPERS — CHOOSING ONE AND SITTING IT (frames 63a to 63i)
+PAGES: PAPERS — CHOOSING ONE AND SITTING IT (frames 63a to 63j)
 
 WHAT IT IS FOR. Pick the next practice paper and sit it under exam conditions: on the iPad with the Pencil, by typing on the Mac, or on real paper. I will use this every few days until F201 on 15 January.
 
 WHAT IS WRONG TODAY
 - The list has no lead. The paper to sit next looks the same as the two I have finished, and my scores cannot be tapped.
 - "Sit" opens the whole paper, with every question readable, before the clock starts.
-- While sitting, the case study closes again on each new question. The answer mode switch and the whole pen bar repeat under every part, so on the iPad in portrait one short question fills the screen. In landscape the answer box is narrow with empty margins on both sides.
-- "Flag" at the top and "Come back" at the bottom do the same thing. The foot is two or three rows, and on the iPhone it covers question 7.
-- Pausing hides the paper but the clock keeps running, which is easy to miss.
+- While sitting, the case study closes again on each new question. The answer mode switch repeats under every part. When I write on the iPad the whole pen bar repeats too, so in portrait two or three short parts fill the screen. In landscape the answer box is narrow with empty margins on both sides.
+- "Flag" at the top and "Come back" at the bottom do the same thing. The foot is three rows on the iPad in portrait and on the iPhone, where its arrow covers question 7 and the floating pen bar covers "Come back".
+- Pausing hides the paper but the clock keeps running, unless "Rest breaks" is on in the exam settings. Only a small grey line says so, which is easy to miss.
 
 63a · SITTING A PAPER (main frame, all sizes; versions A and B). Show question 2, with its 1-mark and 6-mark parts, and question 1(c), a 3-mark part with a table of five rows.
 Full screen. Mac and iPad landscape: the case study is pinned on the left; the question and my answer fill the rest. iPad portrait: the case study is a strip that stays open or closed as I left it. iPhone: Type is chosen first, Write and On paper stay, and the case study is one tap away.
@@ -22,6 +22,7 @@ Version A: case study pinned beside the question. Version B: the question across
 63f · FINISH: unanswered and flagged questions as numbers to jump to, then "Finish and mark" or "Keep going". If I skipped the guess on the cover, ask for it here, before any mark scheme is seen.
 63g · ANOTHER PAPER IS OPEN: Continue it · Finish and mark it · Discard it.
 63h · A SUBJECT WITH NO PAPERS OF OURS (CS Paper 2): the built paper leads, and nine past papers, none added yet. Also an exam with everything sat.
+63j · A PART ANSWERED IN ITS TABLE OR ON ITS DIAGRAM (all sizes). Our papers print the blank table, but on screen it cannot be filled in. Use frame 61m unchanged, inside the paper: a CS trace table with its headers and first row given, and a logic circuit with its inputs and output given. It saves as I go, counts as answered once a cell is filled, and prints blank. When I choose On paper, it is only shown.
 63i · Sitting in Dawn, on the iPad in landscape, with handwriting.
 
 MUST SURVIVE: everything named above · Print (the paper, with its scheme, the scheme alone) · Log marks for a paper done on paper · Mark scheme · add a paper and add its scheme · a question's marks and its time budget · the "Parts left blank" list · topic packs for topic tests · attaching a file to the exam · "Manage your paper files", a page that stays as it is, as a link · on a past paper I have added: Sit, Print, Scheme or Add scheme, Log marks · All sittings.

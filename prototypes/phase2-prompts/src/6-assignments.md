@@ -3,9 +3,9 @@ PAGES: ASSIGNMENTS, AND ONE FORM FOR ADDING ANYTHING (frames 65a to 65k)
 WHAT IT IS FOR. See which piece of work is next, get on with it, and hand it in. In class, write down new homework in ten seconds.
 
 WHAT IS WRONG TODAY
-- Adding homework shows 15 equal boxes. On the iPhone the due date is the sixth. It asks for Status, Progress % and Actual effort, which can only be "Not started", 0 and 0 for new work, yet it has nowhere for steps or a photo of the sheet.
-- The list has four menus above five rows. Done rows say "Complete" twice. Later work is one endless list. On the iPhone the first task starts 380 px down.
-- An open assignment shows five chips, a countdown line and three figures before the work itself. "Focus on this" is below the fold. "Hand in" is the smallest button. There is no way to plan a time for it.
+- Adding homework shows 15 equal boxes. On the iPhone the due date is the sixth. It asks for Status, Progress % and Actual effort, which are nearly always "Not started", 0 and 0 for new work, yet it has nowhere for steps or a photo of the sheet.
+- The list has four menus above six rows. Done rows say "Complete" or "Submitted" twice. Later work is one endless list. On the iPhone the first task starts about 360 px down.
+- An open assignment shows up to five chips, a countdown line and three figures before the work itself. "Focus on this" is below the fold on the Mac, the iPhone and the iPad in landscape. "Hand in" is one of three small buttons at the very bottom until every step is ticked; only then is it the main button. There is no way to plan a time for it from here.
 - Assignments, reminders and events have three different forms, with different button words, alert lists and error styles.
 - "New assignment" can only be reached from this page.
 
@@ -14,7 +14,7 @@ The next piece of work leads as one larger row: title, when it is due, next step
 Version A: the list with the open assignment in a side panel. Version B: a seven-day strip with work sitting on its due day above the list. Improve on both.
 65b · AN OPEN ASSIGNMENT (all sizes): the title, then one plain line ("CS · Coursework · due Thu 7 Jan, 16:00"). Then the steps, the brief, files, related topics, and notes. Time is one line: "4 h 50 of about 8 h". The foot is always in sight: a three-step line (Not started → In progress → Handed in), "Plan a time", and ONE main button that is "Focus on this" and becomes "Hand in" when every step is ticked. Tapping Handed in on the three-step line also hands it in at any time, for work with no steps or with one left. Blocked, priority, pin, "Ask Claude or Gemini" and Edit are in a menu.
 65c · PLAN A TIME: a small sheet with the free blocks in the next few days. Tapping one makes a study block.
-65d · READY TO HAND IN, and JUST HANDED IN: the title, what it paid, Undo, and the next piece of work. Then "Got it back" and "Reopen". Use the same words and order as the shared finished screen (frame 61h), but as a small message, not a full page.
+65d · READY TO HAND IN, and JUST HANDED IN: the title, what it paid, Undo, and the next piece of work. Then "Got it back" and "Reopen". The app has these since 1 January; restyle them. Use the same words and order as the shared finished screen (frame 61h), but as a small message, not a full page.
 65e · BUSY: 43 open. EMPTY: one sentence and one button. NOTHING MATCHES the filter.
 65f · QUICK ADD (all sizes; draw it first after I choose; and the iPhone with its keyboard open): one sheet with a switch at the top, Assignment · Reminder · Event. For an assignment, just: Title, Due as chips (Today · Tomorrow · Next week · Pick a date) with a time, Subject as chips (CS, Maths, IT, then "Other" for Code, Japanese, Mind, Creatives or no subject), a first step, and "Add photo or file". Everything else is under "More": type, brief, topics, effort in hours, priority, alerts. The add button stays above the keyboard.
 65g · THE SAME SHEET AS A REMINDER (title, when, list; More: repeat, alerts, priority, tags, notes, steps) AND AS AN EVENT (title, date, start and end, kind; More: subject, topic, place, repeat, alerts, colour). An Exam event adds kind, paper, length and room. The same field order in all three: what, when, where it belongs, more.

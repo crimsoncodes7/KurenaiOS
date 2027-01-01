@@ -32,6 +32,7 @@ prompts in [`prototypes/phase2-prompts/src/`](../prototypes/phase2-prompts/src/)
 frames 60a–67m: Home, Review, Exam pages, Sitting a paper, Marking and results,
 Assignments and quick add, Subject desks, Topic page. `0-rules.md` goes in front of each
 one. `build.py` makes the page they are copied from.
+Every claim and picture was tested again on `kos-qol-22` with the clock at 4 January 2027.
 
 ---
 
