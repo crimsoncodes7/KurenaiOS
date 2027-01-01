@@ -12,7 +12,8 @@
 window.KOS_CHANGELOG = [
   { v: ["kos-qol-22"], d: "2027-01-01", t: "Work is kept, and results can be trusted", p: [
     "Settings is a new tab with Connections, Notifications, Pen and ink, and Help & Guide. Money and Goals moved to a new Life tab. On a phone both are under More.",
-    "Exams: starting a second paper no longer loses the one you are sitting, and a part-marked paper is never graded as finished. Finish warns about blank and flagged questions, and the whole question, with its table or figure, shows while you mark.",
+    "Exams: starting a second paper no longer loses the one you are sitting, and a part-marked paper is never graded as finished.",
+    "Finish warns about blank and flagged questions, and the whole question shows while you mark it.",
     "Exam plans: changing an exam's details keeps its length and marks. The plan includes practice papers, says when it is out of date, and its sessions appear on Home, the Calendar and in the Morning review.",
     "Cards: Undo takes back a rating. A mistake turned into a card joins Review at once, and a redo item shows its question and answer. Maths reads properly in every list.",
     "Logging an exam question used to count as a failed quiz. It no longer does, and the false attempts it left behind are removed when the app opens. Your XP, gold and review dates do not change.",

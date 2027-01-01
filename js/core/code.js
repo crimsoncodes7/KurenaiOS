@@ -1037,7 +1037,7 @@
       var next = cl && hasLesson(cl.ref) && !studied(cl.ref) ? cl : lessons().filter(function (l) { return !studied(l.ref) && hasLesson(l.ref); })[0] || null;
       return { task: null, lesson: next, done: false, review: false, caughtUp: caught,
         why: caught ? "You've passed every task for what you've covered." + (next ? " Cover " + next.ref + " next for more." : "")
-          : next ? "The Daily 20 practises lessons you've covered. Read every page of " + next.ref + " and run its listings to unlock it." : "" };
+          : next ? "Read every page of " + next.ref + " and run its listings to unlock the Daily 20." : "" };
     }
     var seed = hash(day);
     var best = pool.map(function (t) {
