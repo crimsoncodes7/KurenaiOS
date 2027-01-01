@@ -581,11 +581,38 @@ step("D · AX-12 / PR-10 / PR-18 / PR-41: Alert copy, collapsed empty inspector 
     const b = [...document.querySelectorAll(".k-rem-box")].filter((x) => x.offsetParent).pop(), r = b.getBoundingClientRect(), m = b.firstElementChild.getBoundingClientRect();
     out.box = [Math.round(r.width), Math.round(r.height), Math.round(m.width), Math.round(m.height)];
     KOS.ui.closeDialogs(); KOS.reminders.remove(item.id);
+    /* Show it: a section that hides the new row gives way to All */
+    KOS.show("reminders", { section: "overdue" });
+    await new Promise((r) => setTimeout(r, 300));
+    await enter(document.querySelector(".k-rem-quick-in"), "Zz hidden row");
+    const hid = KOS.reminders.all().find((x) => x.title === "Zz hidden row");
+    const row = () => document.querySelector("[data-ui~='rem.row'][data-id='" + hid.id + "']");
+    out.hidden = !row();
+    press("Show it").click();
+    await new Promise((r) => setTimeout(r, 300));
+    out.shown = !!row() && row().contains(document.activeElement);
+    KOS.reminders.remove(hid.id); KOS.show("reminders", { section: "all" });
     return out;
   })()`);
+  assert(quick.hidden && quick.shown, `354: Show it did not reach a reminder the section hides: ${JSON.stringify(quick)}`);
   assert(/k-rem-quick-in/.test(quick.focus) && quick.subFocus, `339: the cursor left the box after Enter: ${JSON.stringify(quick)}`);
   assert(/Zz lab book/.test(quick.strip) && quick.targets && quick.due && quick.gone, `354: a new undated reminder offers no date: ${JSON.stringify(quick)}`);
   assert(quick.box[0] >= 44 && quick.box[1] >= 44 && quick.box[2] === quick.box[3] && quick.box[2] < 30, `352: the sub-task box is not square in a 44px target: ${quick.box}`);
+  /* 333: after Hand in, focus is on the next step and that button is in view */
+  await show(chSample, "assignments");
+  const handed = await chSample.evaluate(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const a = KOS.assignments.add({ title: "Zz hand in", subject: "cs", due: KOS.srs.addDays(KOS.srs.todayISO(), 2), subtasks: [1, 2, 3, 4, 5, 6].map((n) => ({ id: "z" + n, text: "Part " + n, done: true })) });
+    KOS.assignmentDetail(a.id); await wait(700);
+    const b = [...document.querySelectorAll(".k-asg-foot button")].filter((x) => x.offsetParent && /Hand in/.test(x.textContent)).pop();
+    if (!b) return { none: true };
+    b.focus(); b.click(); await wait(700);
+    const f = document.activeElement, r = f.getBoundingClientRect();
+    const out = { foot: !!f.closest(".k-asg-foot"), text: f.textContent, top: r.top, bottom: r.bottom, h: innerHeight };
+    KOS.ui.closeDialogs(); KOS.assignments.remove(a.id);
+    return out;
+  })()`);
+  assert(handed.foot && handed.top >= 0 && handed.bottom <= handed.h, `333: focus or the next step was lost after Hand in: ${JSON.stringify(handed)}`);
   await show(chEmpty, "reminders", undefined, "[data-ui~='rem.layout']");
   const empRemOv = await chEmpty.evaluate(`(() => { ${OVERFLOW_HELPER} return checkOverflow([".k-rem", ".k-rem-main"]); })()`);
   assert(empRemOv.length === 0, `Empty Reminders overflow at 375×812: ${JSON.stringify(empRemOv)}`);

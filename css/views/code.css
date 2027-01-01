@@ -215,6 +215,9 @@
    (two lines at most) so Start is never pushed out of the card */
 .k-cx-d20 > .k-cx-d20-why { min-block-size: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .k-cx-d20 > .k-cx-d20-go, .k-cx-d20 > .k-cx-d20-top { flex: none; }
+/* with no task there is only the why and one button: all of it reads, and the button sits at the foot */
+.k-cx-d20:is([data-state="locked"], [data-state="caught-up"]) > .k-cx-d20-why { display: block; flex: none; }
+.k-cx-d20:is([data-state="locked"], [data-state="caught-up"]) > .k-cx-d20-go { margin-block-start: auto; }
 .k-cx-d20-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); font-size: var(--fs-12-5); min-inline-size: 0; }
 .k-cx-d20-go > .k-btn { max-inline-size: 100%; white-space: normal; text-align: start; }
 .k-cx-d20-done { margin: 0; font-size: var(--fs-13); }
@@ -981,6 +984,7 @@ button.k-cx-dia[data-state~="later"]::after { box-shadow: none; outline: var(--h
 .k-cx-wkcard[data-state~="later"] { color: var(--text-2); }
 .k-cx-wkcard[data-state~="done"] .k-cx-branch-h small { color: var(--green); }
 .k-cx-wkcard .k-bar { inline-size: 100%; }
+.k-cx-wkcard .k-bar, .k-cx-capcard .k-bar { --bar-c: var(--code); }
 .k-cx-wkcard-p { font-size: var(--fs-13); color: var(--text-2); }
 .k-cx-wk-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cx-set-min), 1fr)); column-gap: var(--sp-20); }
 .k-cx-wk-rows[hidden] { display: none; }

@@ -150,7 +150,8 @@ Read this file before editing or testing anything in its domain.
     and a routine's window until the routine is done (a habit's window is
     only when to do it); its `next` is Home's Focus ladder
     (invariant 53a), never re-derived. The day's exam sessions are rows of
-    kind `session` read from the plan (82b, issue 754). `KOS.today.spaces(day)` (design
+    kind `session` read from the plan (82b, issue 754), and lead its
+    timeline, above the all-day events. `KOS.today.spaces(day)` (design
     turn 40) is the study spaces' dailies read from each space's own
     `planDay`/`due` — started spaces only, each with its mark (碼 語 心 創),
     whether today's is done, what opens it and its review queue — and a

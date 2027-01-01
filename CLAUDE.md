@@ -312,7 +312,7 @@ domain file AND its line here, in the same commit.
 - **5a** Money and the Budget Planner have zero Governor and network traffic; amounts are integer minor units and imports are undoable.
 - **5b** Goals are a registry of types measured by reading the owning domain's data; repeating goals judge each ended period once and pay nothing extra; naming a goal's unit is wording and reopens nothing.
 *Achievements, the Badge Wall*
-- **161** Badges read their owner's record and never pay or track anything new; progress is never stored, only the earned tier.
+- **161** Badges read their owner's record and never pay or track anything new; progress is never stored, only the earned tier; an assignment badge counts one handed in or complete, by the day it was handed in.
 - **162** An earned badge tier is never taken back, and the cloud merge treats earned and monthly rollup values monotonically.
 - **163** Badge evaluation is quiet and once: owner events re-measure only their badges, first sweeps are silent, and each tier earned is one notification; a badge that cannot be read is named in the console once.
 
@@ -552,7 +552,7 @@ domain file AND its line here, in the same commit.
 - **146** Review words render from the template at once and Kurenai's replace them on success; the payload holds titles, times and counts only.
 - **147** Where a record shows (Calendar, Countdowns, Today, reviews, Home) is derived from its own fields, never chosen by a form.
 - **148** Routines and reviews use the routine day (`dayStart`, default 04:00) while the ledger, streaks and the Governor keep the calendar day.
-- **149** `KOS.today.build` is a pure read that writes nothing and is the one source for the reviews, Home's three and the Assistant's day, the day's exam sessions included.
+- **149** `KOS.today.build` is a pure read that writes nothing and is the one source for the reviews, Home's three and the Assistant's day, the day's exam sessions leading its timeline.
 *Google Calendar, Google Tasks and Todoist*
 - **157** Google and Todoist connect through `ext-token`; refresh tokens stay server-side, access tokens in memory only, one device and tab syncs at a time.
 - **158** Synced events and reminders carry `uid` and `ext` with a three-way merge; pulled writes run inside `KOS.ext.inbound` so they are never echoed back.
