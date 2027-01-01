@@ -286,6 +286,8 @@ step("E · 399: on paper it is held and asks; counted, it is paid exactly once",
   eq([focusRows().length, K.store.state.governor.xp], [n, xp], "nothing logged or paid yet");
   assert($("[data-ui~='focus.held']"), "it asks");
   K.focus.resume(); assert(K.focus.state() === "paused" && s.held, "resuming asks first");
+  const said = await new Promise((r) => K.ai.tools.execute("focus_pause_resume", { action: "resume" }, (err) => r(err)));
+  assert(said && /waiting for an answer/.test(said.message), "the Assistant says why it has not resumed: " + JSON.stringify(said));
   /* a reload keeps the question */
   const snap = JSON.parse(JSON.stringify(K.store.state.focus.active));
   eq(snap.held.work, before, "saved with what the last touch had earned");

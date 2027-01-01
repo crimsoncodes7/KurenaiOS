@@ -187,6 +187,10 @@
       if (args.action === "pause" && st !== "running") { cb(fail("The session isn't running (state: " + st + ").")); return; }
       if (args.action === "resume" && st !== "paused") { cb(fail("The session isn't paused (state: " + st + ").")); return; }
       if (args.action === "pause") KOS.focus.pause(); else KOS.focus.resume();
+      /* a held "working on paper" session asks its question first (399) */
+      if (args.action === "resume" && KOS.focus.state() === "paused") {
+        cb(fail("The session is waiting for an answer: the Focus screen asks whether the untouched time was work. It goes on once the user answers there.")); return;
+      }
       cb(null, { state: KOS.focus.state() });
     }
   });
