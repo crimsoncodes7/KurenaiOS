@@ -772,7 +772,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-ppage-f, .k-ex-ppage-k { display: flex; justify-content: space-between; font: var(--fs-sheet-11) Arial, Helvetica, sans-serif; color: var(--ex-paper-soft); }
 .k-ex-ppage-f { margin-block-start: auto; padding-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--ex-paper-rule); }
 /* shared parts (notes, tables, cards) on a sheet keep the sheet's sizes */
-.k-ex-ppage, .k-ex-print { --fs-11: var(--fs-sheet-11); --fs-11-5: var(--fs-sheet-11-5); --fs-12-5: var(--fs-sheet-12-5); --fs-13: var(--fs-sheet-13); --fs-13-5: var(--fs-sheet-13-5); --fs-14-5: var(--fs-sheet-14-5); --fs-15: var(--fs-sheet-15); --fs-15-5: var(--fs-sheet-15-5); --fs-17: var(--fs-sheet-17); --fs-20: var(--fs-sheet-20); }
+.k-ex-ppage, .k-ex-print { --track-kicker: var(--track-sheet); --fs-11: var(--fs-sheet-11); --fs-11-5: var(--fs-sheet-11-5); --fs-12-5: var(--fs-sheet-12-5); --fs-13: var(--fs-sheet-13); --fs-13-5: var(--fs-sheet-13-5); --fs-14-5: var(--fs-sheet-14-5); --fs-15: var(--fs-sheet-15); --fs-15-5: var(--fs-sheet-15-5); --fs-17: var(--fs-sheet-17); --fs-20: var(--fs-sheet-20); }
 .k-ex-print { font-size: var(--fs-sheet-13-5); }
 /* a figure on the paper paints in paper ink, black on white with darker
    hues, in every theme (invariants 89c, 127): its tokens re-pointed here */

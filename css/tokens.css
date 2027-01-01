@@ -213,6 +213,7 @@ color-scheme: dark;
 --track-h1: -0.025em;
 --track-head: -0.02em;
 --track-kicker: 0.1em;
+--track-sheet: 0.14em; /* the same headings on a printed sheet, which hold still */
 --weight-regular: 400;
 --weight-medium: 500;
 --weight-semibold: 600;

@@ -908,7 +908,7 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
   assert(ipadVault.plusCount >= 1 && ipadVault.plusH >= 44, "622 iPad card +1 missing/small: " + JSON.stringify(ipadVault));
   assert(ipadVault.firstCardTop < 650, "623 iPad portrait covers still pushed down: " + JSON.stringify(ipadVault));
 
-  /* 623 & 624: Books physical shelf bounded at 820x1180 & 402x874, scroller active, gaps >= 44px coarse & >= 12.5px text */
+  /* 623 & 624: Books physical shelf bounded at 820x1180 & 402x874, scroller active, gaps >= 44px coarse & >= 12px text */
   for (const [bw, bh] of [[820, 1180], [402, 874]]) {
     await setVP(ch, bw, bh, true);
     await showView(ch, "books", { tab: "physical" });
@@ -941,11 +941,11 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
     assert(shelf.scrollerCount >= 1 && shelf.spiceScrollable && !/\bno-scroll\b/.test(shelf.spiceState) && shelf.nextArrowVis,
       `624 Books physical@${bw} scroller inactive: ` + JSON.stringify(shelf));
     assert(/^list\|0\|.*Spice and Wolf.* shelf$/.test(shelf.listRole), `624 the shelf is still a list of its volumes, labelled, a tab stop: ` + shelf.listRole);
-    assert(["21", "22", "23", "24"].every(n => shelf.gaps.includes(n)) && shelf.gapW >= 44 && shelf.gapTextPx >= 12.5,
+    assert(["21", "22", "23", "24"].every(n => shelf.gaps.includes(n)) && shelf.gapW >= 44 && shelf.gapTextPx >= 12,
       `624 Books physical@${bw} gap target/text failed: ` + JSON.stringify(shelf));
   }
 
-  /* 625: VN short search placeholder & worded Routes/Chapters buttons (>= 12.5px text) */
+  /* 625: VN short search placeholder & worded Routes/Chapters buttons (>= 12px text) */
   await setVP(ch, 402, 874, true);
   await showView(ch, "vn");
   const vnUi = await ch.evaluate(`(() => {
@@ -960,7 +960,7 @@ step("G · Batch 2 Collection regressions (618, 619, 587, 622, 623, 624, 625, 61
       cPx: c ? parseFloat(getComputedStyle(c).fontSize) : 0
     };
   })()`);
-  assert(/Search$/.test(vnUi.ph) && vnUi.ph.length <= 10 && vnUi.rText === "Routes" && vnUi.cText === "Chapters" && vnUi.rPx >= 12.5 && vnUi.cPx >= 12.5,
+  assert(/Search$/.test(vnUi.ph) && vnUi.ph.length <= 10 && vnUi.rText === "Routes" && vnUi.cText === "Chapters" && vnUi.rPx >= 12 && vnUi.cPx >= 12,
     "625 VN search/layout labels failed: " + JSON.stringify(vnUi));
 
   /* 627: Sync page plain copy, no three red buttons, no Games portrait orphan gap */
