@@ -186,7 +186,7 @@
 .k-fx-idle-act { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-12); margin-block-start: var(--sp-4); font-size: var(--fs-12-5); }
 /* the countdown: an amber ring that empties over the five minutes */
 .k-fx-cd { --cd: var(--fx-cd); inline-size: var(--cd); block-size: var(--cd); flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--amber) 0 var(--pct, 100%), var(--line) var(--pct, 100%) 100%); }
-.k-fx-cd-t { inline-size: calc(var(--cd) - 2 * var(--fx-cd-w)); block-size: calc(var(--cd) - 2 * var(--fx-cd-w)); border-radius: 50%; display: grid; place-items: center; background: var(--s1); font-size: var(--fs-20); font-weight: var(--weight-semibold); }
+.k-fx-cd-t { inline-size: calc(var(--cd) - 2 * var(--fx-cd-w)); block-size: calc(var(--cd) - 2 * var(--fx-cd-w)); border-radius: 50%; display: grid; place-items: center; background: var(--s1); font-size: var(--fs-clock-20); font-weight: var(--weight-semibold); }
 .k-fx-dock .k-fx-cd { --cd: var(--fx-cd-sm); }
 .k-fx-dock .k-fx-cd-t { font-size: var(--fs-11-5); background: var(--s2); }
 
@@ -209,7 +209,7 @@
 .k-fx-mini-ring { flex: 0 0 auto; inline-size: var(--fx-mini-ring); block-size: var(--fx-mini-ring); border-radius: 50%; background: radial-gradient(closest-side, var(--s2) calc(100% - var(--fx-mini-ring-w)), transparent calc(100% - var(--fx-mini-ring-w) + var(--hairline))), conic-gradient(var(--crimson) 0 var(--pct, 0%), var(--line) var(--pct, 0%) 100%); }
 .k-fx-dock[data-rule="blocks"] .k-fx-mini-ring { background: radial-gradient(closest-side, var(--s2) calc(100% - var(--fx-mini-ring-w)), transparent calc(100% - var(--fx-mini-ring-w) + var(--hairline))), conic-gradient(var(--teal) 0 var(--pct, 0%), var(--line) var(--pct, 0%) 100%); }
 .k-fx-dock[data-phase="paused"] .k-fx-mini-ring { background: radial-gradient(closest-side, var(--s2) calc(100% - var(--fx-mini-ring-w)), transparent calc(100% - var(--fx-mini-ring-w) + var(--hairline))), conic-gradient(var(--amber) 0 var(--pct, 0%), var(--line) var(--pct, 0%) 100%); }
-.k-fx-dock-clock { font-size: var(--fs-20); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.k-fx-dock-clock { font-size: var(--fs-clock-20); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 .k-fx-dock .k-iconbtn.k-fx-mini-primary { background: var(--crimson); color: var(--bg); }
 .k-fx-mini-head { display: flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-12); min-inline-size: 0; }
 .k-fx-mini-head .k-iconbtn { inline-size: var(--sp-28); block-size: var(--sp-28); }
@@ -217,7 +217,7 @@
 .k-fx-dock[data-rule="blocks"] .k-fx-mini-mode { color: var(--teal); }
 .k-fx-dock[data-idle] .k-fx-mini-mode { color: var(--amber); }
 .k-fx-mini-time { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-10); }
-.k-fx-mini-time > .k-fx-dock-clock { font-size: var(--fs-38); letter-spacing: var(--track-clock); }
+.k-fx-mini-time > .k-fx-dock-clock { font-size: var(--fs-clock-38); letter-spacing: var(--track-clock); }
 .k-fx-mini-earned { font-size: var(--fs-13); color: var(--teal); }
 .k-fx-mini-topic { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-fx-mini-next { display: flex; justify-content: space-between; gap: var(--sp-10); font-size: var(--fs-12); color: var(--muted); }
@@ -838,21 +838,21 @@
 .k-pace-braid-wrap > .k-scroller-arrow { align-self: center; }
 .k-braid-hit { fill: transparent; cursor: pointer; }
 .k-braid-hit:hover { fill: var(--s2); }
-.k-braid-wk { font-size: var(--fs-11); font-weight: var(--weight-medium); fill: var(--text-2); }
+.k-braid-wk { font-size: var(--fs-fig); font-weight: var(--weight-medium); fill: var(--text-2); }
 .k-braid-wk--now { font-weight: var(--weight-bold); fill: var(--crimson); }
-.k-braid-date { font-size: var(--fs-11); fill: var(--muted); }
+.k-braid-date { font-size: var(--fs-fig); fill: var(--muted); }
 .k-braid-now { stroke: var(--crimson); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.5; }
 .k-braid-band { fill: var(--s2); opacity: 0.35; }
 .k-braid-band--alt { opacity: 0.6; }
-.k-braid-name { font-size: var(--fs-11); font-weight: var(--weight-bold); fill: var(--text); }
+.k-braid-name { font-size: var(--fs-fig); font-weight: var(--weight-bold); fill: var(--text); }
 .k-braid-rule { fill: var(--lane-hue); }
-.k-braid-lab { font-size: var(--fs-11); fill: var(--muted); }
+.k-braid-lab { font-size: var(--fs-fig); fill: var(--muted); }
 .k-braid-spine { stroke: var(--lane-hue); stroke-width: 2; opacity: 0.55; }
 .k-braid-mine { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; }
 .k-braid-link { fill: none; stroke: var(--tone); stroke-width: var(--w, 1.5); stroke-linecap: round; opacity: 0.85; }
 .k-braid-link:hover { opacity: 1; }
 .k-braid-tip { fill: var(--tone); opacity: 0.85; }
-.k-braid-open { font-size: var(--fs-11); font-weight: var(--weight-semibold); fill: var(--crimson); }
+.k-braid-open { font-size: var(--fs-fig); font-weight: var(--weight-semibold); fill: var(--crimson); }
 .k-braid-node { fill: var(--lane-hue); stroke: var(--s1); stroke-width: 2; }
 .k-braid-node--mine { fill: var(--s1); stroke: var(--lane-hue); }
 

@@ -167,6 +167,40 @@ color-scheme: dark;
 --fs-38: 38px;
 --fs-40: 40px;
 --fs-52: 52px;
+/* surfaces with sizes of their own: they do not follow the seven.
+   An exam paper's A4 sheet (a size moved here moves its page breaks) */
+--fs-sheet-11: 11px;
+--fs-sheet-11-5: 11.5px;
+--fs-sheet-12: 12px;
+--fs-sheet-12-5: 12.5px;
+--fs-sheet-13: 13px;
+--fs-sheet-13-5: 13.5px;
+--fs-sheet-14: 14px;
+--fs-sheet-14-5: 14.5px;
+--fs-sheet-15: 15px;
+--fs-sheet-15-5: 15.5px;
+--fs-sheet-16: 16px;
+--fs-sheet-17: 17px;
+--fs-sheet-20: 20px;
+--fs-sheet-22: 22px;
+--fs-sheet-26: 26px;
+/* code: the editor's two layers, its gutter and every listing (with --cx-lh) */
+--fs-code: 13px;
+--fs-code-sm: 12.5px;
+--fs-code-ph: 16px;
+/* words inside an SVG figure or chart */
+--fs-fig: 11px;
+--fs-fig-lg: 11.5px;
+/* a running clock */
+--fs-clock-20: 20px;
+--fs-clock-24: 24px;
+--fs-clock-26: 26px;
+--fs-clock-38: 38px;
+/* Japanese to read */
+--fs-ja-15: 15px;
+--fs-ja-20: 20px;
+--fs-ja-24: 24px;
+--fs-ja-26: 26px;
 --lh-tight: 1.1;
 --lh-snug: 1.25;
 --lh-body: 1.5;

@@ -376,7 +376,7 @@ button.k-gv-ring:hover { filter: brightness(1.08); }
 .k-gv-pv-label { font-size: var(--fs-11); color: var(--muted); }
 /* the labs' own miniatures (review B) */
 .k-gv-sc { display: block; max-inline-size: 100%; block-size: auto; overflow: visible; }
-.k-gv-sc-t { font: var(--weight-semibold) var(--fs-11) var(--font-mono); fill: var(--text-2); text-anchor: middle; }
+.k-gv-sc-t { font: var(--weight-semibold) var(--fs-fig) var(--font-mono); fill: var(--text-2); text-anchor: middle; }
 .k-gv-sc-box { fill: var(--s2); stroke: color-mix(in oklch, var(--teal) 50%, transparent); stroke-width: 1.2; }
 .k-gv-sc-box[data-hot], .k-gv-sc-node[data-hot] { stroke: var(--crimson); fill: color-mix(in oklch, var(--crimson) 18%, var(--s2)); }
 .k-gv-sc-node { fill: var(--s2); stroke: color-mix(in oklch, var(--teal) 60%, transparent); stroke-width: 1.4; }

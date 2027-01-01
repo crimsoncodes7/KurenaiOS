@@ -386,10 +386,10 @@ b[data-tone="danger"] { color: var(--alarm); }
 .k-ex-trend-band { fill: color-mix(in oklch, var(--teal) 14%, transparent); }
 .k-ex-trend-off { fill: transparent; }
 .k-ex-trend-grid { stroke: var(--line); stroke-dasharray: 3 3; }
-.k-ex-trend-lab { fill: var(--muted); font: var(--fs-11) var(--font-mono); }
+.k-ex-trend-lab { fill: var(--muted); font: var(--fs-fig) var(--font-mono); }
 .k-ex-trend-line { fill: none; stroke: var(--text); stroke-width: 2; }
 .k-ex-trend-pt { fill: var(--text); }
-.k-ex-trend-val { fill: var(--text); font: var(--fs-11-5) var(--font-mono); }
+.k-ex-trend-val { fill: var(--text); font: var(--fs-fig-lg) var(--font-mono); }
 .k-ex-trend-day { stroke: var(--text-2); stroke-dasharray: 2 4; }
 .k-ex-trow { display: grid; grid-template-columns: var(--ex-ref-w) minmax(0, 1fr) var(--sp-64) var(--ex-num-w); gap: var(--sp-10); align-items: center; padding-block: var(--sp-7); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-13); }
 .k-ex-trow > b { text-align: end; }
@@ -475,7 +475,7 @@ b[data-tone="danger"] { color: var(--alarm); }
 .k-ex-ramp-av { fill: var(--s2); }
 .k-ex-ramp-got { fill: var(--text-2); }
 .k-ex-ramp-out { fill: var(--alarm); font-size: var(--fs-12); }
-.k-ex-ramp-lab { fill: var(--muted); font: var(--fs-11) var(--font-mono); }
+.k-ex-ramp-lab { fill: var(--muted); font: var(--fs-fig) var(--font-mono); }
 .k-ex-ramplegend { display: flex; flex-wrap: wrap; gap: var(--sp-16); font-size: var(--fs-12); color: var(--muted); }
 .k-ex-sw { inline-size: var(--sp-10); block-size: var(--sp-10); border-radius: var(--r-2); background: var(--s2); }
 .k-ex-sw[data-k="got"] { background: var(--text-2); }
@@ -765,24 +765,27 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-side[data-sticky] > .k-ex-fill { flex: 0 0 auto; }
 .k-ex-viewbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8); padding: var(--sp-12) var(--sp-16); border-radius: var(--r-18); background: var(--s1); }
 .k-ex-pages { display: flex; flex-direction: column; align-items: center; gap: var(--sp-20); padding: var(--sp-28) var(--sp-16); border-radius: var(--r-20); background: var(--s1); }
-.k-ex-ppage { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-14); inline-size: min(var(--ex-paper-w), 100%); min-block-size: var(--ex-paper-h); padding: var(--sp-48) var(--sp-48) var(--sp-40); background: var(--ex-paper); color: var(--ex-paper-ink); font-family: "Times New Roman", Times, serif; font-size: var(--fs-13-5); line-height: 1.5; box-shadow: var(--elev-3); }
+.k-ex-ppage { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-14); inline-size: min(var(--ex-paper-w), 100%); min-block-size: var(--ex-paper-h); padding: var(--sp-48) var(--sp-48) var(--sp-40); background: var(--ex-paper); color: var(--ex-paper-ink); font-family: "Times New Roman", Times, serif; font-size: var(--fs-sheet-13-5); line-height: 1.5; box-shadow: var(--elev-3); }
 .k-ex-ppage h1, .k-ex-ppage h2 { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ex-paper-ink); }
-.k-ex-ppage h1 { font-size: var(--fs-22); }
-.k-ex-ppage h2 { font-size: var(--fs-14); }
-.k-ex-ppage-f, .k-ex-ppage-k { display: flex; justify-content: space-between; font: var(--fs-11) Arial, Helvetica, sans-serif; color: var(--ex-paper-soft); }
+.k-ex-ppage h1 { font-size: var(--fs-sheet-22); }
+.k-ex-ppage h2 { font-size: var(--fs-sheet-14); }
+.k-ex-ppage-f, .k-ex-ppage-k { display: flex; justify-content: space-between; font: var(--fs-sheet-11) Arial, Helvetica, sans-serif; color: var(--ex-paper-soft); }
 .k-ex-ppage-f { margin-block-start: auto; padding-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--ex-paper-rule); }
+/* shared parts (notes, tables, cards) on a sheet keep the sheet's sizes */
+.k-ex-ppage, .k-ex-print { --fs-11: var(--fs-sheet-11); --fs-11-5: var(--fs-sheet-11-5); --fs-12-5: var(--fs-sheet-12-5); --fs-13: var(--fs-sheet-13); --fs-13-5: var(--fs-sheet-13-5); --fs-14-5: var(--fs-sheet-14-5); --fs-15: var(--fs-sheet-15); --fs-15-5: var(--fs-sheet-15-5); --fs-17: var(--fs-sheet-17); --fs-20: var(--fs-sheet-20); }
+.k-ex-print { font-size: var(--fs-sheet-13-5); }
 /* a figure on the paper paints in paper ink, black on white with darker
    hues, in every theme (invariants 89c, 127): its tokens re-pointed here */
 :is(.k-ex-ppage :is(.k-ex-pfig, .k-ex-pq-ctx, .k-ex-pnote, .k-prose), .k-ex-print > :is(h1, .k-xr-chapter)) { --s1: var(--ex-paper); --s2: var(--ex-paper-head); --line: var(--ex-paper-edge); --text: var(--ex-paper-ink); --text-2: var(--ex-paper-ink); --muted: var(--ex-paper-soft); --accent: var(--ex-paper-accent); --crimson: var(--ex-paper-accent); --amber: var(--ex-paper-amber); --green: var(--ex-paper-green); --red: var(--ex-paper-red); --cs: var(--ex-paper-cs); --maths: var(--ex-paper-maths); --it: var(--ex-paper-it); --bg: var(--ex-paper); --s3: var(--ex-paper-head); }
 .k-ex-ms-figrow td { padding: var(--sp-8); }
-.k-ex-cover-top { display: flex; justify-content: space-between; gap: var(--sp-12); font: var(--fs-11) Arial, Helvetica, sans-serif; letter-spacing: 0.04em; }
-.k-ex-cover-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10); font: var(--fs-11) Arial, Helvetica, sans-serif; }
+.k-ex-cover-top { display: flex; justify-content: space-between; gap: var(--sp-12); font: var(--fs-sheet-11) Arial, Helvetica, sans-serif; letter-spacing: 0.04em; }
+.k-ex-cover-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10); font: var(--fs-sheet-11) Arial, Helvetica, sans-serif; }
 .k-ex-cover-boxes i { display: block; block-size: var(--sp-26); margin-block-start: var(--sp-3); border: var(--hairline) solid var(--ex-paper-ink); }
-.k-ex-cover-title { display: flex; flex-direction: column; gap: var(--sp-6); padding-block: var(--sp-16); border-block: var(--sp-3) solid var(--ex-paper-ink); font: var(--fs-12) Arial, Helvetica, sans-serif; }
-.k-ex-cover-title h1 { font-size: var(--fs-26); line-height: 1.15; font-family: "Times New Roman", Times, serif; }
+.k-ex-cover-title { display: flex; flex-direction: column; gap: var(--sp-6); padding-block: var(--sp-16); border-block: var(--sp-3) solid var(--ex-paper-ink); font: var(--fs-sheet-12) Arial, Helvetica, sans-serif; }
+.k-ex-cover-title h1 { font-size: var(--fs-sheet-26); line-height: 1.15; font-family: "Times New Roman", Times, serif; }
 .k-ex-cover-meta { display: flex; gap: var(--sp-28); }
-.k-ex-cover-sec { display: flex; flex-direction: column; gap: var(--sp-4); font: var(--fs-12) / 1.45 Arial, Helvetica, sans-serif; }
-.k-ex-cover-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-11) Arial, Helvetica, sans-serif; text-align: center; }
+.k-ex-cover-sec { display: flex; flex-direction: column; gap: var(--sp-4); font: var(--fs-sheet-12) / 1.45 Arial, Helvetica, sans-serif; }
+.k-ex-cover-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-sheet-11) Arial, Helvetica, sans-serif; text-align: center; }
 .k-ex-cover-grid > span { padding: var(--sp-5) 0 var(--sp-18); border-inline-start: var(--hairline) solid var(--ex-paper-ink); border-block-end: var(--hairline) solid var(--ex-paper-ink); }
 .k-ex-pq { min-block-size: 0; }
 /* audit U2: past papers in the exam's Papers section */
@@ -805,7 +808,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-sheet > .k-ex-ppage-f { flex: none; }
 .k-ex-sheet > .k-ex-ppage-f > :empty::before { content: "\200b"; }
 .k-ex-measure { position: absolute; inset-block-start: 0; inset-inline-start: -10000px; visibility: hidden; pointer-events: none; }
-.k-ex-measure[data-size="large"] .k-ex-sheet, .k-ex-print[data-size="large"] .k-ex-sheet { font-size: var(--fs-16); }
+.k-ex-measure[data-size="large"] .k-ex-sheet, .k-ex-print[data-size="large"] .k-ex-sheet { font-size: var(--fs-sheet-16); }
 .k-ex-pages { --sheet-zoom: 1; }
 .k-ex-pages > .k-ex-sheet { zoom: var(--sheet-zoom); }
 .k-ex-su { display: grid; grid-template-columns: var(--sp-26) minmax(0, 1fr); gap: var(--sp-8); }
@@ -823,7 +826,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-pq-part > b { text-align: end; font-family: Arial, Helvetica, sans-serif; }
 .k-ex-lines { display: grid; grid-column: 1 / -1; grid-auto-rows: var(--ex-line-h); block-size: calc(var(--n, 4) * var(--ex-line-h)); opacity: 0.8; }
 .k-ex-lines > i { border-block-end: var(--hairline) solid var(--ex-paper-rule); }
-.k-ex-pq-total { align-self: flex-end; font: var(--weight-bold) var(--fs-11) Arial, Helvetica, sans-serif; }
+.k-ex-pq-total { align-self: flex-end; font: var(--weight-bold) var(--fs-sheet-11) Arial, Helvetica, sans-serif; }
 .k-ex-ms-key { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-12); padding: var(--sp-8) var(--sp-10); border: var(--hairline) solid var(--ex-paper-ink); font: var(--fs-11) / 1.4 Arial, Helvetica, sans-serif; }
 .k-ex-ms-table { inline-size: 100%; border-collapse: collapse; font: var(--fs-11-5) / 1.45 Arial, Helvetica, sans-serif; }
 .k-ex-ms-table th { background: var(--ex-paper-head); text-align: start; }
@@ -853,7 +856,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 .k-ex-tcount { white-space: nowrap; }
 .k-ex-endrow { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--sp-10); align-items: center; }
 .k-ex-tclockbox { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
-.k-ex-tclock { font-size: var(--fs-26); font-weight: var(--weight-semibold); }
+.k-ex-tclock { font-size: var(--fs-clock-26); font-weight: var(--weight-semibold); }
 .k-ex-tfig { font-size: var(--fs-22); font-weight: var(--weight-semibold); }
 .k-ex-tq-n { font-size: var(--fs-22); }
 .k-ex-tq-ctx { margin: 0; max-inline-size: 72ch; font-size: var(--fs-16); line-height: 1.65; }
@@ -916,7 +919,7 @@ button.k-ex-ptr { inline-size: 100%; border-inline: 0; border-block-end: 0; back
 :root[data-printing="exams"] .k-ex-print { display: block; }
 :root[data-printing="exams"] .k-ex-ppage { inline-size: auto; min-block-size: 0; padding: 0; box-shadow: none; break-after: page; }
 :root[data-printing="exams"] .k-ex-pq-part, :root[data-printing="exams"] .k-ex-pnote, :root[data-printing="exams"] .k-ex-pcard, :root[data-printing="exams"] .k-ex-ms-table tr { break-inside: avoid; }
-:root[data-printing="exams"] .k-ex-print[data-size="large"] .k-ex-ppage { font-size: var(--fs-16) ; }
+:root[data-printing="exams"] .k-ex-print[data-size="large"] .k-ex-ppage { font-size: var(--fs-sheet-16) ; }
 /* audit U1: white paper, and each sheet exactly one A4 page (595 × 842 px
    scaled by 210 mm / 595 px; a hair under, so no sheet spills a blank page).
    The @page rule is set per print (examguide.printNow). */
@@ -1724,7 +1727,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-xv-bar-over { fill: var(--alarm); }
 .k-xv-budget, .k-xv-ideal { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 4 3; }
 .k-xv-you { fill: none; stroke: var(--text); stroke-width: 2; }
-.k-xv-axis { fill: var(--muted); font-size: var(--fs-11); font-family: var(--font-mono); }
+.k-xv-axis { fill: var(--muted); font-size: var(--fs-fig); font-family: var(--font-mono); }
 .k-xv-key { display: inline-block; inline-size: var(--sp-12); block-size: var(--sp-4); border-radius: var(--r-2); background: var(--text); }
 .k-xv-key[data-tone="alarm"] { block-size: var(--sp-10); background: var(--alarm); }
 .k-xv-key[data-tone="budget"] { background: none; border-block-start: var(--ring-1-5) dashed var(--text-2); }
@@ -1836,7 +1839,7 @@ button.k-ex-tag { min-block-size: var(--hit-coarse); padding-inline: var(--sp-12
 .k-ex-sittitle { display: flex; flex-direction: column; gap: var(--sp-2); min-inline-size: 0; }
 .k-ex-sittitle b { font-size: var(--fs-16); }
 .k-ex-sit .k-ex-tclockbox { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--lh-tight); }
-.k-ex-sit .k-ex-tclock { font-size: var(--fs-24); font-weight: var(--weight-semibold); }
+.k-ex-sit .k-ex-tclock { font-size: var(--fs-clock-24); font-weight: var(--weight-semibold); }
 .k-ex-sitbody { overflow-y: auto; padding: var(--sp-20) var(--sp-24) var(--sp-32); }
 .k-ex-sitcol { display: flex; flex-direction: column; gap: var(--sp-14); max-inline-size: var(--ex-dialog-w); margin-inline: auto; }
 /* a paper's tables on the stage: the theme's colours, ruled rows, a size to
