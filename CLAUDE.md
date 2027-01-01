@@ -398,6 +398,7 @@ domain file AND its line here, in the same commit.
 - **48** Within a component, media query tiers are written widest-first.
 - **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter; focus goes back to what opened it, in Safari too.
 - **49a** Typing in a form is never thrown away silently: Escape, the backdrop and any navigation ask first; ✕, Cancel and the form's own buttons never do.
+- **49b** A session ends in one dialog, `KOS.ui.finished`, opened by the caller and never an engine; it pays nothing, offers one next step, and ignores keys for its first 400 ms.
 - **50** Repeated UI uses the shared `KOS.ui` primitives (tabs, scroller, pageHeader and so on), and horizontal overflow must be declared.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
 - **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav.

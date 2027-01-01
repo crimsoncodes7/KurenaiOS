@@ -247,6 +247,23 @@ Read this file before editing or testing anything in its domain.
     search box and a field that saves itself (`data-autosave`) are not
     watched; `opts.unsaved` answers for a dialog that knows better. No dialog
     adds its own check (smoke249).
+49b. A session ends in one dialog, `KOS.ui.finished` (`js/core/finished.js`),
+    and it PAYS NOTHING: it shows the `award` its ledger entry already holds
+    (invariants 1 and 4b) and never works a reward out. The CALLER opens it,
+    never an engine: `flashcards.js` only tells `onFinish` how the run ended,
+    so a run inside a larger one, a topic's own deck, a practice run and a
+    replay open nothing and keep their own ending. Due today's run is the
+    first caller. In order: what finished and one plain result; what it
+    earned, or one line on why not (never an invented zero); ONE crimson
+    button for what comes next, one quiet way back; what was missed with the
+    day each comes back, folded after three; up to three facts; Undo, from its
+    button and from Z. Every choice, and any navigation, closes it first.
+    Focus starts on the title, and for the first 400 ms no key and no press
+    does anything, so the key that rated the last card cannot choose. A held
+    background change waits until it closes (165). What it offers as practice
+    says so and logs nothing. `KOS.ui.paintedCard` (`js/core/paintedcard.js`)
+    is looks only, dark in every theme: whoever shows it owns its content, its
+    keys and its queue; its hidden face is out of the reading order (smoke284).
 50. Repeated UI uses `KOS.ui.tabs`, `emptyState`, `statTile`, `scroller`,
     `pageHeader`, `sectionHeader` and `num`. Horizontal overflow must be declared.
     The compact section `<nav>` is the sole scroller exception: preserve its nav
@@ -682,7 +699,8 @@ Read this file before editing or testing anything in its domain.
     too; the medal, the earned toasts and the Wall card stay), plus the
     remaining page and feature splits: the subject desk (`page-subject`,
     CARBON-SWEEP2-4; `subject.js` off boot), IT's desk (`page-it`), the routine
-    player (`page-player`), the Review queue (`page-due`), Card stats (`page-cardstats`), Storage
+    player (`page-player`), the Review queue (`page-due`, with the finished dialog
+    and the painted card, `ui-finish`), Card stats (`page-cardstats`), Storage
     (`page-storage`), Connections (`page-connections`), the Error Log
     (`page-errorlog`; `js/core/errorlog.js` stays at boot), the Matrix
     (`page-matrix`), the Notifications feed (`page-notifications`; the header
