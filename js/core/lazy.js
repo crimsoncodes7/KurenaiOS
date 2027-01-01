@@ -442,8 +442,8 @@
     },
     tracker: function () { return ["exam-index", "exams-pages", "ink-ui"]; },
     /* a card's Write mode and a written answer are the answer pad (ink-ui, 1F) */
-    review: function (arg) { return reviewBundles(arg).concat(["page-due", "ink-ui"], arg && arg.run === "questions" ? ["quiz-extra"] : []); },
-    due: function (arg) { return reviewBundles(arg).concat(["page-due", "ink-ui"], arg && arg.run === "questions" ? ["quiz-extra"] : []); },
+    review: function (arg) { return reviewBundles(arg).concat(["page-due", "ink-ui", "ui-finish"], arg && arg.run === "questions" ? ["quiz-extra"] : []); },
+    due: function (arg) { return reviewBundles(arg).concat(["page-due", "ink-ui", "ui-finish"], arg && arg.run === "questions" ? ["quiz-extra"] : []); },
     cardstats: function (arg) { return reviewBundles(arg).concat(["page-cardstats"]); },
     /* CARBON-SWEEP2-5: the personal deck's Write mode is the answer pad */
     personaldeck: function () { return ["ink-ui"]; }

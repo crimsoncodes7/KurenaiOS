@@ -52,6 +52,7 @@ const LAYERS = {
   "views/routines": "css/views/routines.css",
   "views/achievements": "css/views/achievements.css",
   "views/outside": "css/views/outside.css",
+  "views/finish": "css/views/finish.css",
   themes: "css/themes.css",
   floors: "css/floors.css"
 };

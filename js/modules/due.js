@@ -493,8 +493,49 @@
     ]);
   }
 
+  /* ---------------- the end of a run (the finished dialog, invariant 49b) ----------------
+     Next is what today still asks for, in Due's own order (cards, questions,
+     redo items), then Home's first open goal, then Home itself. */
+  function nextUp() {
+    function to(run) { return function () { KOS.show("review", { tab: "due", run: run }); }; }
+    var due = KOS.srs.dueCards(), cu = KOS.catchup.status(null, due);
+    var n = cu ? cu.left : due.filter(function (c) { return !c.redo; }).length;
+    if (n) return { label: n + (n === 1 ? " card left" : " cards left"), go: to(cu ? "catchup" : "cards") };
+    var q = KOS.questions ? KOS.questions.dueToday().total : 0;
+    if (q) return { label: q + (q === 1 ? " question left" : " questions left"), go: to("questions") };
+    var redo = cu ? 0 : due.filter(function (c) { return c.redo; }).length;
+    if (redo) return { label: redo + " to redo", go: to("redo") };
+    var goal = KOS.homeNextGoal && KOS.homeNextGoal();
+    return goal ? { label: goal.title, go: goal.go } : { label: "Done for today", done: true, go: function () { KOS.show("home"); } };
+  }
+  function backOn(c) {
+    var m = KOS.srs.peek(c.key) || {}, today = KOS.srs.todayISO();
+    return m.leech ? "To reword" : !m.due ? "" : m.due <= today ? "Today" : m.due === KOS.srs.addDays(today, 1) ? "Tomorrow" : dayWord(m.due);
+  }
+  function openEnding(end, kicker) {
+    if (!KOS.ui.finished || !end.reviews) return null;      /* every card was reviewed elsewhere: nothing ended here */
+    var miss = end.missed, a = end.entry && end.entry.award;
+    var left = KOS.srs.dueCards().length + (KOS.questions ? KOS.questions.dueToday().total : 0);
+    var result = end.cards ? [miss.length ? miss.length + " missed" : "None missed", end.redos ? KOS.ui.plural(end.redos, "question redone", "questions redone") : null].filter(Boolean).join(" · ")
+      : "Marked and back on the schedule";
+    return KOS.ui.finished({
+      kicker: kicker, title: end.cards ? KOS.ui.plural(end.cards, "card reviewed", "cards reviewed") : KOS.ui.plural(end.redos, "question redone", "questions redone"),
+      result: result, award: a, why: end.cards ? null : "Redo items are practice, so nothing was paid.",
+      facts: [end.secs ? { k: "Time", v: end.secs < 60 ? end.secs + " sec" : Math.round(end.secs / 60) + " min" } : null,
+        left ? { k: "Still to review", v: KOS.ui.num(left) } : null].filter(Boolean),
+      missed: miss.map(function (c) {
+        var rich = KOS.content.isBlockText(c.q);
+        return { html: KOS.content.inline(rich ? String(c.q).split(/\n+/)[0].replace(/```.*$/, "").trim() || "Question" : c.q), sub: topicTitle(c.sid, c.ref), when: backOn(c) };
+      }),
+      practise: miss.length ? { label: miss.length === 1 ? "Practise the one missed" : "Practise the " + miss.length + " missed", run: end.practise } : null,
+      next: nextUp(), back: { label: "Back to the queue", go: function () { KOS.show("review", { tab: "due" }); } },
+      undo: end.undo, returnFocus: end.card, onClose: end.hold()
+    });
+  }
+
   /* one review run over the queue (or part of it) */
   function runSession(main, run, due) {
+    var plan = run === "catchup" ? KOS.catchup.status(null, due) : null, ending = null;
     var cards = cardsFor(run, due);
     var sa = run.indexOf("scope:") === 0 && KOS.exams ? KOS.exams.get(run.slice(6)) : null;
     var what = run === "all" ? "the whole queue" : run === "catchup" ? "today's share of the catch-up" : run === "overdue" ? "overdue cards first" : sa ? "cram: " + sa.title + ", weakest first" : run.indexOf("cards:") === 0 ? "the drill's misses" : topicTitle(run.split(":")[0], run.slice(run.indexOf(":") + 1));
@@ -542,9 +583,12 @@
       /* 213: Restart asked rated cards again and moved their dates a second
          time; the misses come back as practice instead */
       noRestart: true, practiseMissed: true,
-      onFinish: function () {
+      onFinish: function (end) {
         setTimeout(function () { if (KOS.refreshHUD) KOS.refreshHUD(); }, 50);
-      }
+        ending = openEnding(end, plan ? "Day " + plan.day + " of " + plan.days : sa || run.indexOf(":") !== -1 ? what.charAt(0).toUpperCase() + what.slice(1) : null);
+      },
+      onUndo: function () { if (ending) ending.remove(); },
+      onUndoGone: function () { if (ending) ending.undoGone(); }
     });
   }
 

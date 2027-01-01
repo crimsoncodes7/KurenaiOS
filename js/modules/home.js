@@ -367,6 +367,41 @@
     KOS.ui.toast(p.title + (p.done ? " · reopened" : " · done"), false, { label: "Undo", run: function () { undo(); KOS.rerender(); } });
     KOS.rerender();
   }
+  /* Start on one of the three, and on a daily goal */
+  function startThree(p) {
+    if (!p) { KOS.show("focus"); return; }
+    /* a space's daily runs its own session: Start opens it */
+    if (p.ref.kind === "space") { tickThree(p); return; }
+    var ctx = { title: p.title, subject: p.subject, objective: p.action || "" };
+    if (p.ref.kind === "assignment") ctx.assignmentId = p.ref.id;
+    if (p.ref.kind === "topic") ctx.refs = [p.ref.id];
+    if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus");
+  }
+  function startAuto(a) {
+    if (!a) { KOS.show("focus"); return; }
+    if (a.kind === "due") { a.go(); return; }
+    var hwk = a.asg;
+    if (hwk) {
+      var hc = { title: hwk.title, subject: hwk.subject || null, objective: hwk.title, assignmentId: hwk.id }, hr = KOS.assignments.refsOf(hwk);
+      if (hr.length) hc.refs = hr;
+      if (KOS.routinePlayer) KOS.routinePlayer.preflight(hc); else KOS.show("focus", hc);
+      return;
+    }
+    var ev = a.ev || {}, ctx = { title: a.label, subject: ev.subject || null, objective: a.label };
+    if (ev.assignmentId != null) ctx.assignmentId = ev.assignmentId;
+    if (KOS.calendar && KOS.calendar.refsOf) { var rs = KOS.calendar.refsOf(ev); if (rs.length) ctx.refs = rs; }
+    if (ev.type === "exam" && ev.id != null) ctx.eventId = ev.id;
+    if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus", ctx);
+  }
+  /* the first goal on Home not done yet, {title, go}, or null: what a
+     finished session offers next (invariant 49b) */
+  KOS.homeNextGoal = function () {
+    function open(x) { return !x.done; }
+    var three = homeThree(), p = three.filter(open)[0];
+    if (three.length) return p ? { title: p.title, go: function () { startThree(p); } } : null;
+    var a = (KOS.todo.autoItems() || []).filter(open)[0];
+    return a ? { title: a.asg ? a.asg.title : a.label, go: function () { startAuto(a); } } : null;
+  };
   function homeRoutines(today) {
     var card = el("section", { class: "k-card", "data-ui": "home.routines", "aria-label": "Routines" });
     var Rt = KOS.routines;
@@ -562,13 +597,7 @@
            edge on the iPad); the whole title is its tooltip */
         el("button", { type: "button", class: "k-btn k-btn--primary k-fit-btn", "data-intent": "primary", "data-ui": "home.three-start",
           title: firstOpen ? "Start: " + firstOpen.title : null, onclick: function () {
-            if (!firstOpen) { KOS.show("focus"); return; }
-            /* a space's daily runs its own session: Start opens it */
-            if (firstOpen.ref.kind === "space") { tickThree(firstOpen); return; }
-            var ctx = { title: firstOpen.title, subject: firstOpen.subject, objective: firstOpen.action || "" };
-            if (firstOpen.ref.kind === "assignment") ctx.assignmentId = firstOpen.ref.id;
-            if (firstOpen.ref.kind === "topic") ctx.refs = [firstOpen.ref.id];
-            if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus");
+            startThree(firstOpen);
           } }, [el("span", { class: "k-ellipsis", text: firstOpen ? "▶ Start: " + firstOpen.title : "Start focus →" })]),
         el("button", { type: "button", class: "k-btn k-btn--quiet k-btn--sm", "data-ui": "home.three-edit", text: "Edit", onclick: function () { if (KOS.reviewSheet) KOS.reviewSheet.open("morning", { step: 3 }); } })
       ]));
@@ -609,20 +638,7 @@
       var firstAuto = autos.filter(function (a) { return !a.done; })[0];
       goal.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary k-fit-btn", "data-intent": "primary", "data-ui": "home.directive-start",
         title: firstAuto ? "Start: " + firstAuto.label : null, onclick: function () {
-          if (!firstAuto) { KOS.show("focus"); return; }
-          if (firstAuto.kind === "due") { firstAuto.go(); return; }
-          var hwk = firstAuto.asg;
-          if (hwk) {
-            var hc = { title: hwk.title, subject: hwk.subject || null, objective: hwk.title, assignmentId: hwk.id }, hr = KOS.assignments.refsOf(hwk);
-            if (hr.length) hc.refs = hr;
-            if (KOS.routinePlayer) KOS.routinePlayer.preflight(hc); else KOS.show("focus", hc);
-            return;
-          }
-          var ev = firstAuto.ev || {}, ctx = { title: firstAuto.label, subject: ev.subject || null, objective: firstAuto.label };
-          if (ev.assignmentId != null) ctx.assignmentId = ev.assignmentId;
-          if (KOS.calendar && KOS.calendar.refsOf) { var rs = KOS.calendar.refsOf(ev); if (rs.length) ctx.refs = rs; }
-          if (ev.type === "exam" && ev.id != null) ctx.eventId = ev.id;
-          if (KOS.routinePlayer) KOS.routinePlayer.preflight(ctx); else KOS.show("focus", ctx);
+          startAuto(firstAuto);
         } }, [el("span", { class: "k-ellipsis", text: firstAuto ? "▶ Start: " + (firstAuto.asg ? firstAuto.asg.title : firstAuto.label) : "Start focus →" })]));
     }
     band.appendChild(el("div", { class: "k-home-hero-body" }, [ring, heroTxt, goal]));

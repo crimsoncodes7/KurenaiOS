@@ -1538,6 +1538,34 @@ color-scheme: dark;
 --art-spot: 160px;
 --art-spot-ph: 128px;
 --art-drawer-w: 560px;
+
+/* the painted card (KOS.ui.paintedCard) and the finished dialog. The card is
+   a printed thing: dark in every theme, so none of these is ever restated.
+   Its subject colour keeps its hue and takes --pc-l, Dawn's deep ones too. */
+--pc-ink: oklch(0.97 0.004 265);
+--pc-ink-2: oklch(0.83 0.01 265);
+--pc-gold: oklch(0.84 0.11 85);
+--pc-l: 0.74;
+--pc-ground: oklch(0.185 0.014 255);
+--pc-done: oklch(0.215 0.036 352);
+--pc-done-glow: oklch(0.415 0.1 8);
+--pc-scrim: linear-gradient(90deg, oklch(0.15 0.016 280 / 0.92) 28%, oklch(0.15 0.016 280 / 0.72) 52%, oklch(0.15 0.016 280 / 0.2) 72%, transparent 82%);
+--pc-rule: oklch(0.97 0.004 265 / 0.16);
+--pc-turn: 0.62s;
+--pc-leave: 0.24s;
+--pc-persp: 2000px;
+--pc-kanji: 210px;
+--pc-kanji-sm: 130px;
+--pc-kanji-ph: 96px;
+--pc-wave: 56px 28px;
+--pc-frame: 10px;
+--pc-frame-2: 4px;
+--fin-w: 640px;
+--fin-w-list: 1020px;
+--fin-card-h: 264px;
+--fin-card-h-ph: 232px;
+--fin-act-h: 56px;
+--fin-list-h: min(300px, 32dvh);
 --gold-ink: var(--shr-gold-ink);
 /* notebook papers (34p), from the theme's own line */
 --paper-kraft: oklch(from var(--s1) l calc(c + 0.035) 70);

@@ -40,7 +40,7 @@
     }
     /* the queue (due.js) too: page-due */
     else if (KOS.review && KOS.review.renderDue) KOS.review.renderDue(body, { embedded: true, run: arg && arg.run });
-    else KOS.lazy.placeholder(body, ["page-due"], function () { body.textContent = ""; KOS.review.renderDue(body, { embedded: true, run: arg && arg.run }); }, "page:due");
+    else KOS.lazy.placeholder(body, ["page-due", "ui-finish"], function () { body.textContent = ""; KOS.review.renderDue(body, { embedded: true, run: arg && arg.run }); }, "page:due");
   }
 
   KOS.views.review = function (main, arg) { renderReview(main, arg, "due"); };

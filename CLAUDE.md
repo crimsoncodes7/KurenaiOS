@@ -28,7 +28,7 @@ chronological diary here.
 - Budgets the gate holds: boot JS 5,308,449 B (cap 5,370,002 B, and smoke242
   holds it at 5,346,528 B); smoke119 0 CSS collisions; smoke230 9 touch
   keys / 64 controls. They only go down.
-- Required smoke gate: 263 / 263 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–283) — `npm test`;
+- Required smoke gate: 265 / 265 suites (`""`, 2–156, 160–164, 180–238, 240–242, 244–285) — `npm test`;
   what each suite holds: [`docs/SMOKE.md`](docs/SMOKE.md). New suites on this
   account are numbered from 180 (see `docs/HANDOFF.md`).
 - Backend as deployed (20 November 2026, the server-function clean-ups
@@ -84,7 +84,7 @@ from `file://`. Use HTTP for PWA, cloud and browser-audit work.
 python3 tools/dev_server.py 8765       # http.server with no-store, so edits show on one reload
 npm install jsdom fake-indexeddb katex@0.16.11   # test-only dependencies, once
 npm test                               # the whole smoke gate in parallel (tools/run_smoke.mjs; --skip, --repeat)
-for i in "" {2..156} {160..164} {180..238} {240..242} {244..283}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
+for i in "" {2..156} {160..164} {180..238} {240..242} {244..285}; do node "tools/smoke${i}.test.js"; done   # the same, one at a time
 node tools/fill_check.mjs              # every figure and part to fill in (5.19): figures compile, SQL runs, predicts run
 node tools/fig_lint.mjs                # every question shows what it points at; drawings have a drawn scheme (89c; --suggest, --json)
 node tools/fig_shot.mjs OUT.png KEY…   # screenshot a topic's figures and scheme figures (--paper ID, --deep ID, --spec FILE)
@@ -398,6 +398,7 @@ domain file AND its line here, in the same commit.
 - **48** Within a component, media query tiers are written widest-first.
 - **49** `KOS.ui.openDialog()` is the only modal insertion route; danger dialogs focus Cancel and never confirm on Enter; focus goes back to what opened it, in Safari too.
 - **49a** Typing in a form is never thrown away silently: Escape, the backdrop and any navigation ask first; ✕, Cancel and the form's own buttons never do.
+- **49b** A session ends in one dialog, `KOS.ui.finished`, opened by the caller and never an engine; it pays nothing, offers one next step, and ignores keys for its first 400 ms.
 - **50** Repeated UI uses the shared `KOS.ui` primitives (tabs, scroller, pageHeader and so on), and horizontal overflow must be declared.
 - **50a** A page description is the page header's one-line sub-line via `KOS.ui.pageHeader({sub})`, never a paragraph.
 - **50b** An in-page workspace switcher rides the page header's action slot and never restates the section nav; once scrolled, the page's own tab row (the same node) moves into the top bar.

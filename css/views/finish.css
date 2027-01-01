@@ -1,0 +1,96 @@
+/* KurenaiOS — css/views/finish.css · the painted card and the finished dialog
+   (js/core/paintedcard.js, js/core/finished.js; design 61a–61k).
+
+   The card is dark in every theme: its colours are the --pc-* tokens, which
+   no theme restates. Each face turns by itself and rests with no transform,
+   so its words stay sharp. */
+@layer views {
+.k-pcard { --pc-hue: var(--pc-done-glow); --art-filter: none; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); color: var(--pc-ink); transition: transform var(--pc-leave) ease-in, opacity var(--pc-leave); }
+.k-pcard[data-subject] { --pc-hue: oklch(from var(--pc-c) var(--pc-l) c h); }
+.k-pcard[data-state~="gone"] { transform: translate(60%, -6%) rotate(9deg); opacity: 0; }
+.k-pcard[data-state~="left"] { transform: translate(-60%, 6%) rotate(-9deg); opacity: 0; }
+.k-pcard-face { --pc-wv: color-mix(in oklab, var(--pc-hue) 30%, transparent); position: relative; grid-area: 1 / 1; isolation: isolate; min-inline-size: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: var(--sp-40) var(--sp-48); border-radius: var(--r-24); background: color-mix(in oklab, var(--pc-hue) 14%, var(--pc-ground)); -webkit-backface-visibility: hidden; backface-visibility: hidden; transition: transform var(--pc-turn) cubic-bezier(0.3, 0.1, 0.2, 1); }
+.k-pcard-face[data-side="answer"] { background: radial-gradient(90% 130% at 100% 0%, color-mix(in oklab, var(--pc-hue) 34%, var(--pc-ground)), transparent 70%), color-mix(in oklab, var(--pc-hue) 11%, var(--pc-ground)); }
+.k-pcard-face[data-side="done"] { --pc-wv: color-mix(in oklab, var(--pc-gold) 24%, transparent); padding: var(--sp-32) var(--sp-40); background: radial-gradient(90% 130% at 100% 0%, var(--pc-done-glow), transparent 76%), var(--pc-done); }
+.k-pcard[data-subject] > .k-pcard-face[data-side="done"] { background: radial-gradient(90% 130% at 100% 0%, color-mix(in oklab, var(--pc-hue) 34%, var(--pc-ground)), transparent 76%), color-mix(in oklab, var(--pc-hue) 11%, var(--pc-ground)); }
+.k-pcard-face[data-state~="away"] { transform: perspective(var(--pc-persp)) rotateY(-180deg); pointer-events: none; }
+.k-pcard-face[data-side="question"][data-state~="away"] { transform: perspective(var(--pc-persp)) rotateY(180deg); }
+/* the wave, from the right; the question has its painting instead */
+.k-pcard-face:not([data-side="question"])::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: 0.5; background: radial-gradient(circle at 50% 100%, transparent 30%, var(--pc-wv) 31% 33%, transparent 34% 47%, var(--pc-wv) 48% 50%, transparent 51% 64%, var(--pc-wv) 65% 67%, transparent 68%) 0 0 / var(--pc-wave); -webkit-mask: linear-gradient(100deg, transparent 42%, var(--pc-ink)); mask: linear-gradient(100deg, transparent 42%, var(--pc-ink)); }
+.k-pcard-face > .k-art { --art-op: 1; --art-scrim: var(--pc-scrim); --art-pos: 100% 40%; }
+.k-pcard-face[data-state~="tint"] > .k-art { --art-scrim: var(--pc-scrim), color-mix(in oklch, var(--pc-hue) 24%, transparent); }
+/* the printed frame: two gold lines */
+.k-pcard-frame, .k-pcard-frame::after { position: absolute; pointer-events: none; border: var(--hairline) solid var(--pc-gold); }
+.k-pcard-frame { inset: var(--pc-frame); border-color: color-mix(in oklch, var(--pc-gold) 70%, transparent); border-radius: var(--r-16); }
+.k-pcard-frame::after { content: ""; inset: var(--pc-frame-2); border-color: color-mix(in oklch, var(--pc-gold) 32%, transparent); border-radius: var(--r-12); }
+.k-pcard-mark { position: absolute; z-index: -1; inset-block-start: 50%; inset-inline-end: var(--sp-40); transform: translateY(-50%); font-family: var(--font-kanji); font-weight: var(--weight-semibold); font-size: var(--pc-kanji); line-height: 1; color: var(--pc-gold); opacity: 0.16; }
+.k-pcard-face[data-side="question"] > .k-pcard-mark { z-index: auto; inset-block-start: var(--sp-32); inset-inline: var(--sp-40) auto; transform: none; font-size: var(--fs-22); opacity: 1; }
+.k-pcard-face[data-side="done"] > .k-pcard-mark { inset-block-start: 40%; inset-inline-end: var(--sp-32); font-size: var(--pc-kanji-sm); opacity: 0.24; }
+.k-pcard-body { min-inline-size: 0; }
+
+/* ---------- the finished dialog ---------- */
+.k-dialog.k-fin { inline-size: min(var(--fin-w), 100%); gap: var(--sp-16); padding: var(--sp-16) var(--sp-16) var(--sp-18); border-radius: var(--r-28); background: var(--bg); }
+.k-fin > * { flex: 0 0 auto; }
+.k-fin-main { display: flex; flex-direction: column; gap: var(--sp-16); min-inline-size: 0; }
+.k-fin .k-pcard-face { min-block-size: var(--fin-card-h); }
+.k-fin .k-pcard-body { flex: 1 1 auto; display: flex; flex-direction: column; }
+.k-fin-kicker { margin: 0 0 var(--sp-6); font-size: var(--fs-14); color: var(--pc-ink-2); max-inline-size: 75%; }
+.k-fin-title { margin: 0; font-size: var(--fs-40); font-weight: var(--weight-semibold); line-height: 1.12; letter-spacing: var(--track-head); outline: none; text-wrap: balance; }
+.k-fin-result { margin: var(--sp-8) 0 0; font-size: var(--fs-18); }
+.k-fin-why { margin: auto 0 0; padding-block-start: var(--sp-16); font-size: var(--fs-16); color: var(--pc-ink-2); }
+.k-fin-facts { display: flex; flex-wrap: wrap; gap: var(--sp-12) var(--sp-32); margin: auto 0 0; padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--pc-rule); }
+.k-fin-why + .k-fin-facts { margin-block-start: var(--sp-16); }
+.k-fin-fact { display: flex; flex-direction: column-reverse; }
+.k-fin-fact dt { font-size: var(--fs-14); color: var(--pc-ink-2); }
+.k-fin-fact dd { margin: 0; font: var(--weight-medium) var(--fs-22) / 1.3 var(--font-mono); letter-spacing: var(--track-huge); white-space: nowrap; }
+.k-fin-fact[data-tone="gold"] dd { color: var(--pc-gold); }
+.k-fin-acts { display: flex; gap: var(--sp-12); }
+.k-fin-acts > .k-btn { min-block-size: var(--fin-act-h); font-size: var(--fs-16); justify-content: center; padding-inline: var(--sp-24); }
+.k-fin-next { flex: 1 1 0; min-inline-size: 0; }
+.k-fin-back { flex: 0 0 auto; }
+.k-fin-miss { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; padding-inline: var(--sp-12); }
+.k-fin-h { margin: 0 0 var(--sp-8); font-size: var(--fs-18); font-weight: var(--weight-semibold); }
+.k-fin-list { inline-size: 100%; margin: 0; padding: 0; list-style: none; }
+.k-fin-list { overscroll-behavior: contain; }
+.k-fin-miss-i { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-16); padding-block: var(--sp-9); border-block-start: var(--hairline) solid var(--line); }
+.k-fin-miss-i[hidden] { display: none; }
+.k-fin-q { min-inline-size: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--fs-16); font-weight: var(--weight-medium); line-height: 1.35; color: var(--text); }
+.k-fin-when { font-size: var(--fs-14); line-height: 1.55; color: var(--gold); white-space: nowrap; }
+.k-fin-sub { grid-column: 1 / -1; font-size: var(--fs-14); color: var(--text-2); }
+.k-fin-more { flex: 0 0 auto; margin: var(--sp-6) 0 0 calc(-1 * var(--sp-12)); }
+.k-fin-more, .k-fin-undo { color: var(--text-2); font-size: var(--fs-14); }
+.k-fin-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); padding-inline: var(--sp-12); }
+.k-fin-undo { margin-inline-start: auto; }
+/* wide, three or more: what was missed stands beside the result, as tall
+   as it, and scrolls in its own place. One or two sit under it, as on
+   narrower screens: beside it they would leave a hole */
+.k-dialog.k-fin[data-state~="list"] { inline-size: min(var(--fin-w-list), 100%); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: var(--sp-16); }
+.k-fin[data-state~="list"] > .k-fin-miss { block-size: 0; min-block-size: 100%; }
+.k-fin[data-state~="list"] .k-fin-list { flex: 0 1 auto; min-block-size: 0; max-block-size: none; overflow-y: auto; }
+.k-fin[data-state~="list"] > .k-fin-foot { grid-column: 1 / -1; flex-direction: row-reverse; }
+.k-fin[data-state~="list"] .k-fin-undo { margin-inline: 0 auto; }
+@media (max-width: 1080px) {
+.k-dialog.k-fin[data-state~="list"] { inline-size: min(var(--fin-w), 100%); display: flex; }
+.k-fin[data-state~="list"] > .k-fin-miss { block-size: auto; min-block-size: 0; }
+.k-fin[data-state~="list"] > .k-fin-miss > .k-fin-list[data-state~="open"] { max-block-size: var(--fin-list-h); }
+.k-fin[data-state~="list"] .k-fin-list { overflow-y: visible; }
+.k-fin[data-state~="list"] .k-fin-list[data-state~="open"] { flex: 0 0 auto; overflow-y: auto; }
+.k-fin[data-state~="list"] > .k-fin-foot { flex-direction: row; }
+.k-fin[data-state~="list"] .k-fin-undo { margin-inline: auto 0; }
+}
+@media (max-width: 700px) {
+.k-dialog.k-fin, .k-dialog.k-fin[data-state~="list"] { inline-size: 100%; gap: var(--sp-12); padding: var(--sp-10) var(--sp-12) calc(var(--sp-16) + env(safe-area-inset-bottom)); border-radius: var(--r-28) var(--r-28) 0 0; background: var(--bg); }
+.k-fin-main { gap: var(--sp-12); }
+.k-fin .k-pcard-face { min-block-size: var(--fin-card-h-ph); padding: var(--sp-28); }
+.k-fin .k-pcard-face[data-side="done"] > .k-pcard-mark { inset-inline-end: var(--sp-22); font-size: var(--pc-kanji-ph); }
+.k-fin-title { font-size: var(--fs-28); }
+.k-fin-facts { gap: var(--sp-10) var(--sp-16); justify-content: space-between; }
+.k-fin-fact dd { font-size: var(--fs-18); }
+.k-fin-acts { flex-direction: column; gap: var(--sp-8); }
+.k-fin-next { flex: 0 0 auto; }
+.k-fin-miss, .k-fin-foot { padding-inline: var(--sp-8); }
+}
+@media (prefers-reduced-motion: reduce) {
+.k-pcard, .k-pcard-face { transition: none; }
+}
+}

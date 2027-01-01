@@ -486,7 +486,7 @@
       undoBtn.hidden = !last;
       if (last) undoBtn.textContent = "Undo " + last.name;
     }
-    function dropUndo() { last = null; paintUndo(); }
+    function dropUndo() { last = null; paintUndo(); if (finished && opts.onUndoGone) opts.onUndoGone(); }
     function undo() {
       var b = last;
       if (!b) return;
@@ -502,6 +502,7 @@
       total = Math.max(total, graduated + queue.length);
       if (finished) {
         finished = false; heldLine.setAttribute("data-run-line", "");
+        if (KOS.changes && KOS.changes.place) KOS.changes.place();      /* the run goes on: a held change is its line again */
         missBtn.hidden = true;
         var fin = sidNow && KOS.sessions.bySid(sidNow);
         if (fin && fin.metrics) delete fin.metrics.cleared;      /* the queue is not clear any more */
@@ -575,10 +576,23 @@
          is not counted, and a batch of redo items alone logs no session. */
       sync(true);
       resumedLine.hidden = true;
-      /* the run ended: a held change is offered by the page's chip again */
+      /* the run as it ended, for a caller with its own ending (49b): the engine
+         opens nothing. hold() keeps a held change waiting until what it
+         returns is called, when that ending closes */
+      var held = false;
+      if (opts.onFinish) opts.onFinish({
+        entry: runSid ? KOS.sessions.bySid(runSid) : null, cards: gradN, redos: redoG, reviews: reviews, secs: secs,
+        missed: cards.filter(function (c) { return missed[c.key]; }), card: stage,
+        undo: last ? { label: "Undo " + last.name, run: undo } : null, practise: practise,
+        hold: function () { held = true; return release; }
+      });
+      if (!held) release();
+    }
+    /* the run ended: a held change is offered by the page's chip again */
+    function release() {
+      if (!finished) return;
       heldLine.removeAttribute("data-run-line"); heldLine.hidden = true;
       if (KOS.changes && KOS.changes.place) KOS.changes.place();
-      if (opts.onFinish) opts.onFinish();
     }
     /* ↺ Restart and Start fresh begin a NEW session (its own ledger entry);
        the one left behind stays as it was logged */
