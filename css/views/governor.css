@@ -496,7 +496,9 @@ button.k-gv-row[aria-expanded="true"] { background: var(--s2); border-radius: va
 
 @media (max-width: 860px) {
 .k-gv-stage-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "arc" "wall" "right" "rules"; }
-.k-gv-arc { max-inline-size: var(--gv-stage-left); }
+/* one column runs the width of the painting, so its shade is even */
+.k-gv-stage::before { background: linear-gradient(0deg, color-mix(in oklch, var(--bg) 84%, transparent), color-mix(in oklch, var(--bg) 72%, transparent)); }
+.k-gv-arc { inline-size: 100%; max-inline-size: var(--gv-stage-left); justify-self: center; }
 /* the open entry opens inline, under its own day (governor-ui.js moves it) */
 .k-gv-log-page[data-state~="has-entry"] { grid-template-columns: minmax(0, 1fr); }
 .k-gv-entry { position: static; border-inline-start: 0; border-radius: var(--r-24); background: var(--s1); }
