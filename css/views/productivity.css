@@ -430,7 +430,7 @@
 [data-type="personal"] { --ev-hue: var(--cal-plum); }
 [data-type="assignment"] { --ev-hue: var(--cal-brass); }
 [data-type="reminder"] { --ev-hue: var(--cal-sky); }
-[data-type="derived"] { --ev-hue: var(--muted); }   /* neutral, as its outlined chip in the grid (426) */
+[data-type="derived"] { --ev-hue: var(--cal-slate); --cal-c: 0.012; }   /* neutral, as its outlined chip in the grid (426) */
 [data-colour="iris"] { --ev-hue: var(--cal-iris); }
 [data-colour="brass"] { --ev-hue: var(--cal-brass); }
 [data-colour="sage"] { --ev-hue: var(--cal-sage); }
