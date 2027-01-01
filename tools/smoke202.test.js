@@ -488,10 +488,13 @@ step("K · 182: Undo puts back the exact record, writes no log row, and the ledg
   assert(JSON.stringify(st.srs[a]) !== a0, "the rating moved the card");
   eq(st.sessions.length, n0 + 1, "one entry");
   eq((await rowsOf(a)).length, 0, "its log row waits");
-  click(undo);
+  undo.focus(); click(undo);
+  assert(doc.activeElement === q("[data-ui~='fc.card']", h), "the keyboard goes back to the card");
   eq(JSON.stringify(st.srs[a]), a0, "the exact earlier record is back");
   eq((await rowsOf(a)).length, 0, "and no row was written");
   eq([g.xp, g.gold], [xp0, gold0], "a lone rating undone leaves no pay");
+  eq(K.sessions.hasActivity(st.sessions[n0].date, "compsci"), st.sessions.slice(0, n0).some((e) => e.date === st.sessions[n0].date && e.subject === "compsci" && !K.sessions.undone(e) && e.type !== "correction"), "an undone run is no activity");
+  { const all = st.sessions; st.sessions = [all[n0]]; eq(K.sessions.streak("compsci"), 0, "and no study day"); st.sessions = all; }
   assert(st.sessions[n0].metrics.undone && st.sessions.filter((e) => e.type === "correction" && e.metrics.reverses === st.sessions[n0].id).length === 1, "one correction reverses the entry");
   assert(q("[data-ui~='fc.card']", h).getAttribute("data-state").includes("flipped"), "the answer stays up, ready to rate");
   /* rated again: a new entry, one row; the second card new, undone with Z */
@@ -564,6 +567,20 @@ step("K · 178: + New card is a small dialog; an empty answer is refused; add an
   K.ui.closeDialogs();
   K.store.state.custom.cards.pop(); h.remove();
 });
+step("K · 150: three rated cards name a colour and what it is from; the line follows a pick after a rating", async () => {
+  const st = K.store.state, sid = "compsci", ref = "4.2.1.3";
+  K.srs.cardsFor(sid, ref).forEach((c) => delete st.srs[c.key]);
+  K.srs.cardsFor(sid, ref).slice(1, 3).forEach((c) => K.srs.rate(c.key, 2));
+  K.show("ref", { subject: sid, ref, tab: "cards" }); await app.settle();
+  const line = () => q("[data-ui~='rag.auto']").textContent;
+  assert(/Only 2 cards rated/.test(line()), line());
+  rateCard(q("[data-ui~='fc.wrap']"), 2); await app.settle();
+  assert(/Data says Amber · from 3 cards/.test(line()), line());
+  click(q("[data-ui~='rag.pick'][data-band='r']")); await app.settle();
+  assert(/your red/.test(line()), "the pick is compared on the page: " + line());
+  click(q("[data-ui~='rag.pick'][data-band='r']"));
+  K.srs.cardsFor(sid, ref).forEach((c) => delete st.srs[c.key]);
+});
 step("K · 755: a card failed today is not recalled; 205: a new card with a date says when it is due", () => {
   const st = K.store.state, sid = "compsci", ref = "4.1.2.2", t = K.srs.todayISO();
   const cs = K.srs.cardsFor(sid, ref).slice(0, 2);
@@ -609,13 +626,17 @@ step("L · 149: old records: only attempts the ledger explains are taken out, on
   qz["maths:2.1"] = { attempts: 2, best: 0, lastPct: 0 };
   qz["maths:2.2"] = { attempts: 2, best: 5, bestPct: 80, lastPct: 80 };
   qz["maths:2.3"] = { attempts: 4, best: 7, bestPct: 90, lastPct: 60 };
+  /* logged since the fix (it names its question): never taken for an attempt */
+  add("quiz", "2.4", 6); add("exam", "2.4", 7); st.sessions[st.sessions.length - 1].metrics.qk = "e:maths:2.4:0";
+  qz["maths:2.4"] = { attempts: 2, best: 4, bestPct: 60, lastPct: 60 };
   const sess = JSON.stringify(st.sessions);
   const runs = await K.repairs.runAuto(); assert(runs !== null, "ran");
   assert(!qz["maths:2.1"], "a record of exam questions only goes");
   eq(qz["maths:2.2"], { attempts: 1, best: 5, bestPct: 80, lastPct: 80 }, "a mixed one keeps its quiz");
   eq(qz["maths:2.3"].attempts, 4, "one the ledger cannot explain stays");
+  eq(qz["maths:2.4"].attempts, 2, "an exam question logged since is no attempt to take out");
   eq(JSON.stringify(st.sessions), sess, "the ledger is not touched");
-  st.sessions = st.sessions.filter((e) => e.id < 9e6); ["2.2", "2.3"].forEach((r) => delete qz["maths:" + r]);
+  st.sessions = st.sessions.filter((e) => e.id < 9e6); ["2.2", "2.3", "2.4"].forEach((r) => delete qz["maths:" + r]);
 });
 step("L · 192: Retry waits for the end; Shuffle part way asks first", async () => {
   const items = [0, 1, 2].map((i) => ({ q: "Q" + i, opts: ["a", "b"], a: 0, why: "w" })), h = fcHost();
@@ -653,6 +674,8 @@ step("L · 205, 206, 269, 272, 273: a mistake's card has an answer and a date; t
   q("[data-ui~='fc.dlg-a']", d).value = ""; await tap(q("[data-ui~='fc.dlg-save']", d));
   assert(!E.hasLinkedCard(E.get(e.id)), "an empty answer is refused");
   q("[data-ui~='fc.dlg-a']", d).value = "90 degrees"; await tap(q("[data-ui~='fc.dlg-save']", d));
+  const direct = E.add({ subject: "general", title: "Straight in", rightAnswer: "42" });
+  eq([direct.rightAnswer, E.update(direct.id, { status: "revisited" }).rightAnswer, "rightAnswer" in E.add({ subject: "general", title: "None" })], ["42", "42", false], "a capture keeps its right answer; one without keeps no field");
   const id = E.get(e.id).cardId, m = st.srs["u" + id];
   eq([!!m, m && m.due, m && m.views], [true, K.srs.addDays(K.srs.todayISO(), 1), 0], "due tomorrow, unrated");
   K.srs.deleteCustom(id); st.errorLog.items = [];
@@ -713,7 +736,7 @@ step("L · 153, 179, 644: the inspector follows a rating; the deck's buttons com
   assert(!/Card views/.test(insp()), "nothing rated yet");
   rateCard(q("[data-ui~='fc.wrap']"), 2); await app.settle();
   assert(/Card views1/.test(insp()), "one view, at once: " + insp());
-  assert(/Only 1 card rated/.test(q("[data-ui~='rag.auto']").textContent), "one card is no colour (150)");
+  assert(/Only 1 card rated/.test(q("[data-ui~='rag.auto']").textContent) && !K.rag.auto("compsci", "4.2.1.2"), "one card is no colour, here or on the tree (150)");
   click(q("[data-ui~='fc.undo']")); await app.settle();
   assert(!/Card views/.test(insp()), "and gone with its undo");
   const news = () => qa("#main button").filter((b) => /New card|Edit deck/.test(b.textContent)).length, n = news();

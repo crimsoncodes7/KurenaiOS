@@ -28,7 +28,7 @@
   }
 
   /* the auto-computed rating: {score, band, reasons[], evidence, thin} or
-     null (no data).
+     null (no data, or too little: 150).
 
      GO-23 / UR-22: EVIDENCE-WEIGHTED. It used to start at 100 and take
      capped penalties off, so one quiz at 0% (at most −25) left a topic at
@@ -42,7 +42,9 @@
      follows it — so any evidence gives an honest band (a 0% quiz is Red).
      GREEN NEEDS BOTH: recall from at least GREEN_CARDS rated cards AND
      practice (a quiz or a paper), each at 70 or more. A topic that scores
-     Green on one kind alone reads Amber, `thin`, "not enough evidence". */
+     Green on one kind alone reads Amber, `thin`, "not enough evidence".
+     A COLOUR NEEDS EVIDENCE (150): under GREEN_CARDS rated cards and no quiz
+     or paper name none, so one slip never paints a topic Red. */
   var GREEN_CARDS = 3, BAR = 70;
   function auto(sid, ref) {
     var reasons = [], parts = [];
@@ -91,7 +93,7 @@
       if (papers < 75) reasons.push("exam/paper avg " + papers + "%");
     }
 
-    if (!parts.length) return null;
+    if (!parts.length || (tracked < GREEN_CARDS && quiz == null && papers == null)) return null;
     var w = parts.reduce(function (n, p) { return n + p[1]; }, 0);
     var score = Math.round(parts.reduce(function (n, p) { return n + p[0] * p[1]; }, 0) / w);
     var b = band(score), thin = false;
@@ -106,6 +108,11 @@
     }
     return { score: score, band: b, reasons: reasons, thin: thin,
       evidence: { cards: tracked, quiz: q && q.attempts ? q.attempts : 0, papers: recs.length } };
+  }
+
+  function some(n, one, many) { return n ? n + " " + (n === 1 ? one : many) : null; }
+  function ratedCards(sid, ref) {
+    return KOS.srs.cardsFor(sid, ref).filter(function (c) { return (KOS.srs.peek(c.key) || {}).views; }).length;
   }
 
   /* what to show/sort by: manual wins display, auto stays alongside */
@@ -189,7 +196,11 @@
     function renderAuto() {
       autoEl.innerHTML = "";
       var a = auto(sid, ref);
-      if (!a) { autoEl.textContent = "No performance data yet"; return; }
+      if (!a) {
+        var few = some(ratedCards(sid, ref), "card", "cards");
+        autoEl.textContent = few ? "Only " + few + " rated: too little to judge yet" : "No performance data yet";
+        return;
+      }
       autoEl.appendChild(document.createTextNode("Data says "));
       autoEl.appendChild(el("b", { "data-band": a.band, title: a.reasons.join(" · ") || "looking solid", text: BANDS[a.band].label }));
       var m = manual(sid, ref);
@@ -197,9 +208,12 @@
         autoEl.appendChild(el("span", { class: "k-rag-disagree", "data-ui": "rag.disagree",
           text: " ≠ your " + BANDS[m].label.toLowerCase(), title: a.reasons.join(" · ") }));
       }
+      /* 150: and what it is read from */
+      var v = a.evidence;
+      autoEl.appendChild(document.createTextNode(" · from " + [some(v.cards, "card", "cards"), some(v.quiz, "quiz", "quizzes"), some(v.papers, "paper", "papers")].filter(Boolean).join(", ")));
     }
     renderAuto();
-    return { node: wrap, auto: autoEl };
+    return { node: wrap, auto: autoEl, refresh: renderAuto };
   }
 
   KOS.rag = {

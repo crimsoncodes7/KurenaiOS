@@ -102,6 +102,9 @@
       createdAt: +pick("createdAt") || now,
       updatedAt: now
     };
+    /* the right answer, optional (269): an entry without one keeps no field */
+    var right = str(pick("rightAnswer"), 600);
+    if (right) out.rightAnswer = right;
     return out;
   }
 

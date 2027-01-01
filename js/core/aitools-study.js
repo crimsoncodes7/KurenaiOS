@@ -191,7 +191,7 @@
         var m = KOS.srs.peek(c.key), mem = KOS.srs.memory(c.key);
         return { key: c.key, id: c.id || null, q: clampText(c.q, 500), a: clampText(c.a, 500),
           custom: !!c.custom, ai: !!c.ai, due: m ? m.due : null,
-          recallToday: mem ? Math.round(mem.r * 100) : null };
+          recallToday: mem ? Math.round(mem.now * 100) : null };
       }) });
     }
   });

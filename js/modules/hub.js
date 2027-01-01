@@ -354,7 +354,9 @@
   function phantomAttempts(ledger) {
     var recs = (store.state.study || {}).quiz || {}, by = {};
     ledger.forEach(function (e) {
-      if ((e.type !== "exam" && e.type !== "quiz") || !e.subject || !e.ref) return;
+      /* an exam entry that names its question (`qk`) was logged since the
+         fix and never touched a quiz record */
+      if ((e.type !== "exam" && e.type !== "quiz") || !e.subject || !e.ref || (e.type === "exam" && e.metrics && e.metrics.qk)) return;
       var k = e.subject + ":" + e.ref, c = by[k] = by[k] || { exam: 0, quiz: 0 };
       c[e.type]++;
     });
@@ -366,7 +368,9 @@
     }).filter(Boolean);
   }
   function phantomPlan() {
-    return (KOS.ledgerArchive ? KOS.ledgerArchive.all().catch(function () { return []; }) : Promise.resolve([])).then(function (old) {
+    return (KOS.ledgerArchive ? KOS.ledgerArchive.all().catch(function () { return null; }) : Promise.resolve([])).then(function (old) {
+      /* the archive cannot be read: the ledger is not whole, so nothing is judged */
+      if (!old) return { needed: false, summary: { topics: 0 }, items: [], apply: function () {} };
       var items = phantomAttempts(old.concat(store.state.sessions || []));
       return { needed: !!items.length, summary: { topics: items.length }, items: items, apply: function () {
         var q = (store.state.study || {}).quiz || {};

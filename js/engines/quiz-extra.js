@@ -375,7 +375,12 @@
           /* 269: the scheme is the right answer: the model answer, else its points */
           var schemeText = (answers.length ? answers.map(function (m) { return String(m).replace(/^\s*\*\*Answer:\*\*\s*/, ""); })
             : points.filter(function (_, i) { return weights[i]; })).join("; ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-          if (schemeText.length > 300) schemeText = schemeText.slice(0, 300).replace(/\s+\S*$/, "") + "…";
+          if (schemeText.length > 560) {
+            schemeText = schemeText.slice(0, 560).replace(/\s+\S*$/, "");
+            /* never cut inside a formula */
+            if ((schemeText.match(/\$/g) || []).length % 2) schemeText = schemeText.slice(0, schemeText.lastIndexOf("$")).trim();
+            schemeText += "…";
+          }
           self.appendChild(el("div", { class: "k-el-inline-row" }, [
             KOS.errorLog.inlinePill(function () {
               var got = curAward();
@@ -386,7 +391,8 @@
                 topicTitle: (exNode && exNode.title) || "",
                 source: "exam-q",
                 title: KOS.quiz._.ask(part.q) || exPlain || (title || "Exam question"),
-                context: "Self-marked " + got + " / " + total + " marks" + (label ? " · Part " + label : "") + (schemeText ? " · Correct: " + schemeText : ""),
+                context: "Self-marked " + got + " / " + total + " marks" + (label ? " · Part " + label : ""),
+                rightAnswer: schemeText || undefined,
                 dedupeKey: "examq:" + (sid || "gen") + ":" + (ref || "") + ":" + (label || "") + ":" + exPlain.slice(0, 48),
                 deepLink: sid && ref ? { view: "ref", arg: { subject: sid, ref: ref } } : null
               };
@@ -544,9 +550,9 @@
         /* the question's history and schedule (5.19 item 4): the marks and
            each mark point ticked, part by part. Held (KOS.srs.holding), so
            the toast's Undo can take the rating back whole. */
-        var qk = qkeyOf(n), items0 = (store.state.questions || {}).items || {}, had = qk && items0[qk] ? JSON.stringify(items0[qk]) : null, ans = null, late = false;
+        var qk = qkeyOf(n), items0 = (store.state.questions || {}).items || {}, had = qk && items0[qk] ? JSON.stringify(items0[qk]) : null, ans = null, late = false, wrote = null;
         /* FR-3.2 — self-marked exam questions are sessions too */
-        var entry = KOS.sessions.log({ type: "exam", subject: sid, ref: ref, metrics: { marks: got, max: n.total } });
+        var entry = KOS.sessions.log({ type: "exam", subject: sid, ref: ref, metrics: { marks: got, max: n.total, qk: qkeyOf(n) || undefined } });
         /* the pads are kept with what they answered (30f) */
         pads.forEach(function (p) { p.logged({ marks: got, max: n.total }); });
         logged[n.i] = { got: got, max: n.total };
@@ -556,6 +562,7 @@
               pts: n.parts.map(function (p) { return (ticksBy && ticksBy.get(p)) || []; }) });
           }, function () { late = true; });
           paintHist();
+          wrote = JSON.stringify((store.state.questions.items || {})[qk]);
         }
         /* CARBON-4-1: kept and drawn as logged BEFORE the page hears of it,
            so a listener that redraws remounts the logged question */
@@ -566,12 +573,13 @@
         if (typeof opts.onLog === "function") opts.onLog({ got: got, max: n.total, key: qk });
         KOS.ui.toast("Logged " + got + "/" + n.total, false, { label: "Undo", run: function () {
           /* answered again or the app was hidden since: its rating is written */
-          if (KOS.sessions.undone(entry) || late || (ans && ans.rated && !KOS.srs.undoRate(qk))) { KOS.ui.toast("That mark is saved now, so it stays. Log the question again when it comes back.", true); return; }
+          if (KOS.sessions.undone(entry) || late || (qk && JSON.stringify(((store.state.questions || {}).items || {})[qk]) !== wrote) || (ans && ans.rated && !KOS.srs.undoRate(qk))) { KOS.ui.toast("That mark is saved now, so it stays. Log the question again when it comes back.", true); return; }
           if (qk) { var all = store.state.questions.items; if (had) all[qk] = JSON.parse(had); else delete all[qk]; }
           KOS.sessions.undo(entry.id, "Exam question", entry.ts);
           delete logged[n.i];
           store.save(); keepNow(); updateTally();
           done.textContent = ""; logBtn.disabled = false; paintHist();
+          if (logBtn.isConnected) logBtn.focus();
           if (typeof opts.onUndo === "function") opts.onUndo();
         } });
       }

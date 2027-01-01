@@ -463,7 +463,9 @@
     function undo() {
       var b = last;
       if (!b) return;
+      var pressed = document.activeElement === undoBtn;      /* it hides: the keyboard goes back to the card */
       last = null; paintUndo();
+      if (pressed) stage.focus({ preventScroll: true });
       if (!KOS.srs.undoRate(b.c.key)) { KOS.ui.toast("That rating has changed since, so it stays.", true); return; }
       var sidNow = runSid;
       queue = b.queue; graduated = b.graduated; gradN = b.gradN; redoG = b.redoG; ratedN = b.ratedN; reviews = b.reviews; secs = b.secs;

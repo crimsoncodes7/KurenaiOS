@@ -263,7 +263,8 @@ Read this file before editing or testing anything in its domain.
     writes its ledger entry and its own history, never the topic's quiz
     record. Older records it had raised are corrected by the automatic
     repair `quiz-attempts-from-exam-questions` (hub.js, invariant 1a), and
-    only where the ledger accounts for every attempt. A log of 0 with
+    only where the ledger accounts for every attempt (an exam entry logged
+    since names its question, `metrics.qk`, and is never one). A log of 0 with
     nothing ticked asks first, and the toast's Undo restores the question's
     schedule and history and reverses the entry by a correction. A CARD MADE
     FROM A LOGGED MISTAKE has an answer (its editor refuses an empty one)

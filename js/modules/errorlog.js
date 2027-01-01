@@ -12,14 +12,7 @@
   (function () {
     var L = KOS.errorLog, K = L._k, store = KOS.store;
     var E = K.E, rawItems = K.rawItems, bumpCounters = K.bumpCounters, TYPE_MAP = K.TYPE_MAP, STATUSES = K.STATUSES, SUBJ_MAP = K.SUBJ_MAP;
-    var get = L.get;
-    /* 269: the right answer, optional; an entry without one keeps no field.
-       Every edit of an entry goes through this module, so it is kept here. */
-    function normalise(rec, base) {
-      var out = L.normalise(rec, base), ra = (rec || {}).rightAnswer !== undefined ? rec.rightAnswer : (base || {}).rightAnswer;
-      if (typeof ra === "string" && ra.trim()) out.rightAnswer = ra.trim().slice(0, 600);
-      return out;
-    }
+    var get = L.get, normalise = L.normalise;
     /* what a quiz or exam capture wrote into its context: "Picked: … · Correct: …" */
     var CORRECT = /(?:^|\s·\s)Correct:\s*([\s\S]+)$/;
     function rightOf(x) {
@@ -325,8 +318,6 @@
         data.dedupeKey = seed.dedupeKey || null;
       }
       var saved = creating ? E().add(data) : E().update(existing.id, data);
-      /* add() is boot's and keeps the shared fields only */
-      if (creating && data.rightAnswer) saved = E().update(saved.id, { rightAnswer: data.rightAnswer }) || saved;
       KOS.ui.toast(creating ? "Saved to Error Log." : "Mistake updated.");
       closeAll();
       if (onSaved) onSaved(saved);
@@ -539,6 +530,8 @@
           E().update(cur.id, { ruleNote: v });
           KOS.a11y.announce("Rule saved.");
           paint();
+          var on = stage.querySelector("[data-ui~='errorlog.drill-card'] .k-btn--primary");
+          if (on) on.focus();
         } })
       ]);
     }
@@ -831,7 +824,9 @@
           ]).filter(Boolean)));
 
           card.appendChild(rt("h3", "k-el-title", it.title));
-          if (it.context) card.appendChild(rt("p", "k-el-ctx", it.context));
+          /* an answer of your own replaces the captured one (269) */
+          var ctx = it.rightAnswer ? E().contextOf(it) : it.context;
+          if (ctx) card.appendChild(rt("p", "k-el-ctx", ctx));
 
           if (it.wrongNote || it.ruleNote || it.rightAnswer) {
             card.appendChild(el("div", { class: "k-el-notes" }, [

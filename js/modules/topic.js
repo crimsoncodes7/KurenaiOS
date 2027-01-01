@@ -218,25 +218,13 @@
     ctl.appendChild(tsBar);
     var rag = KOS.rag.picker(sid, ref);
     if (rag && rag.node) rag.node.addEventListener("click", function (e) {
-      if (e.target && e.target.closest && e.target.closest("[data-ui~='rag.pick']")) { paintStatusChip(); paintEvidence(); }
+      if (e.target && e.target.closest && e.target.closest("[data-ui~='rag.pick']")) paintStatusChip();
     });
-    /* 150: what the data says, and what it is read from. One or two rated
-       cards alone are too few to name a colour. */
-    function paintEvidence() {
-      var a = KOS.rag.auto(sid, ref), v = a && a.evidence, line = rag.auto;
-      if (!a) return;
-      function some(n, one, many) { return n ? n + " " + (n === 1 ? one : many) : null; }
-      line.setAttribute("title", a.reasons.join(" · "));
-      if (v.cards < 3 && !v.quiz && !v.papers) { line.textContent = "Only " + some(v.cards, "card", "cards") + " rated: too little to judge yet"; return; }
-      line.appendChild(document.createTextNode(" · from " + [some(v.cards, "card", "cards"), some(v.quiz, "quiz", "quizzes"), some(v.papers, "paper", "papers")].filter(Boolean).join(", ")));
-    }
     /* 153: a rating, its undo or a finished run moves the inspector in place */
     function recordMoved() { Promise.resolve().then(paintRecord); }      /* once the tally and the ledger have it too */
     function paintRecord() {
       if (inspector && inspector.refreshRecall) inspector.refreshRecall();
-      var fresh = KOS.rag.picker(sid, ref).auto;
-      rag.auto.replaceWith(fresh); rag.auto = fresh;
-      paintEvidence();
+      rag.refresh();
       syncMastery();
     }
     ctl.appendChild(el("div", { class: "k-ts-row" }, [
@@ -252,7 +240,6 @@
       el("span", { class: "sr-only", "data-ui": "topic.status-lbl", text: "Progress checks" }), checkGrid
     ]));
     ctl.appendChild(rag.auto);
-    paintEvidence();
     paintStatus();
     syncStatusControls();
 
