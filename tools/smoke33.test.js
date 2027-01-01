@@ -312,7 +312,7 @@ step("735 · time given to one assignment seals no other's row", () => {
   if (!ok[0] || ok[1]) throw new Error("sealed the wrong row: " + JSON.stringify(ok));
 });
 
-step("332, 336 · a finished row wears no pin, and a hand-in offers the next deadline", async () => {
+step("335 · finished work wears no pin and no Focus, and offers the next deadline", async () => {
   reset();
   const a = A().add({ title: "First", subject: "maths", due: T(), dueTime: "23:59", showInCountdown: true });
   A().add({ title: "Next one", subject: "maths", due: KOS.srs.addDays(T(), 3) });
@@ -325,8 +325,70 @@ step("332, 336 · a finished row wears no pin, and a hand-in offers the next dea
   await tick(60);
   const d = [...document.querySelectorAll("[data-ui~='asg.detail']")].pop();
   if (!d.querySelector("[data-ui~='asg.next']") || !/Next one/.test(d.textContent)) throw new Error("no next deadline offered");
+  if (/Focus on this/.test(d.textContent)) throw new Error("finished work still asks for focus");
   if (/counts down/.test(d.textContent)) throw new Error("a finished assignment still counts down");
   KOS.ui.closeDialogs();
+});
+
+step("332 · a new assignment takes the filter's subject, and never hides behind a filter", async () => {
+  reset();
+  KOS.show("assignments", { subject: "maths" }, { _nav: true });
+  await tick(90);
+  click(byName($("#main"), /New assignment/));
+  await tick(60);
+  const dlg = [...document.querySelectorAll("[data-ui~='ui.dialog']")].pop();
+  const subj = [...dlg.querySelectorAll("select")].find(s => [...s.options].some(o => o.value === "compsci"));
+  if (subj.value !== "maths") throw new Error("the subject was not filled in: " + subj.value);
+  const title = dlg.querySelector("input[type=text], input:not([type])");
+  title.value = "Behind the filter"; subj.value = "compsci";
+  click(byName(dlg, /^Save$/));
+  await tick(90);
+  if (!$$("#main [data-ui~='asg.row']").some(r => /Behind the filter/.test(r.textContent))) throw new Error("the saved record is hidden by the Maths filter");
+  const det = $("[data-ui~='asg.detail']");
+  if (!det || !/Behind the filter/.test(det.textContent)) throw new Error("the panel shows another assignment");
+  KOS.show("assignments", { subject: "" }, { _nav: true });
+});
+
+step("334 · the last subtask turns the main button into Hand in", async () => {
+  reset();
+  const a = A().add({ title: "Ticked", subject: "it", due: KOS.srs.addDays(T(), 2) });
+  ["a", "b"].forEach(t => A().subAdd(a.id, t));
+  const ready = () => { KOS.ui.closeDialogs(); KOS.assignmentDetail(a.id); return [...document.querySelectorAll("[data-ui~='asg.detail-modal']")].pop().querySelector("[data-ui~='asg.ready']"); };
+  A().subToggle(a.id, A().get(a.id).subtasks[0].id, true);
+  if (ready()) throw new Error("ready with a subtask left");
+  A().subToggle(a.id, A().get(a.id).subtasks[1].id, true);
+  if (!ready()) throw new Error("nothing says it is ready to hand in");
+  const d = [...document.querySelectorAll("[data-ui~='asg.detail-modal']")].pop();
+  if (!/Hand in/.test(d.querySelector(".k-btn--primary").textContent)) throw new Error("the main button is not Hand in");
+  KOS.ui.closeDialogs();
+});
+
+step("336 · reopening through Edit does not leave the work at 100%", async () => {
+  reset();
+  const a = A().add({ title: "Reopen me", subject: "maths", due: KOS.srs.addDays(T(), -7) });
+  A().setStatus(a.id, "complete");
+  KOS.show("assignments", undefined, { _nav: true });
+  await tick(60);
+  KOS.assignmentDetail(a.id);
+  click(byName([...document.querySelectorAll("[data-ui~='asg.detail-modal']")].pop(), /Edit/));
+  await tick(60);
+  const dlg = [...document.querySelectorAll("[data-ui~='ui.dialog']")].filter(d => byName(d, /^Save$/)).pop();
+  const st = [...dlg.querySelectorAll("select")].find(s => [...s.options].some(o => o.value === "blocked"));
+  st.value = "inProgress";
+  click(byName(dlg, /^Save$/));
+  await tick(60);
+  const r = A().get(a.id);
+  if (r.status !== "inProgress" || r.progress === 100 || r.completedAt) throw new Error("still finished: " + JSON.stringify([r.status, r.progress, r.completedAt]));
+  KOS.ui.closeDialogs();
+});
+
+step("749 · homework hours late says so in the tracker's words, once", async () => {
+  reset();
+  A().add({ title: "Hours late", subject: "maths", due: T(), dueTime: "00:00" });
+  KOS.show("home", undefined, { _nav: true });
+  await tick(90);
+  const rows = $$("#main [data-ui~='asg.urgent']").filter(n => /Hours late/.test(n.textContent));
+  if (rows.length !== 1 || !/since 00:00/.test(rows[0].textContent) || /\b0 ?d/.test(rows[0].textContent)) throw new Error("reads " + rows.map(r => r.textContent));
 });
 
 step("326, 327 · the stat row keeps its height, and touch can see its ✕", () => {

@@ -875,7 +875,7 @@ step("741 · in the first steps Home shows no plan debt, no class lessons and no
   } finally { W.firstSteps = was; }
 });
 
-step("362, 364, 366 · the current break is legible; Due this week opens the thing; a preview is announced", () => {
+step("362, 366 · the current break is legible; Due this week opens the thing itself", () => {
   const css = fs.readFileSync(ROOT + "/css/views/productivity.css", "utf8");
   assert(/k-pace-wk\[aria-current="true"\]\[data-state~="is-break"\]/.test(css), "a break that is this week keeps the unreadable hatch");
   const a = KOS.assignments.add({ title: "Opens itself", subject: "it", due: "2026-11-05" });
@@ -886,6 +886,11 @@ step("362, 364, 366 · the current break is legible; Due this week opens the thi
   assert($("[data-ui~='asg.detail-modal']") && /Opens itself/.test($("[data-ui~='asg.detail-modal']").textContent) && KOS.store.state.ui.view === "pacing", "the row did not open the assignment itself");
   KOS.ui.closeDialogs();
   KOS.assignments.remove(a.id);
+  const ex = KOS.exams.add({ title: "Opens its exam", tier: "topic_test", subject: "it", date: "2026-11-06" });
+  KOS.show("pacing", { wb: "2026-11-02" });
+  $$("#main button").find(x => /Opens its exam/.test(x.textContent)).click();
+  assert(KOS.store.state.ui.view === "exams", "an exam under Due this week opened " + KOS.store.state.ui.view);
+  KOS.exams.remove(ex.id);
 });
 
 step("Home: the week's plan card leads with this week, offers the exam's topics, and ticks in place (471, 472)", () => {

@@ -91,6 +91,9 @@
   KOS.views.assignments = function (main, arg) {
     KOS.shell.tree("none");
     var p = prefs();
+    /* the address sets the filter once, on arrival: a redraw keeps the
+       reader's own (#332) */
+    if (KOS.ui.redrawing) arg = null;
     if (typeof arg === "string") p.subject = arg;
     else if (arg && arg.subject !== undefined) p.subject = arg.subject;
     if (arg && arg.id != null) selectedId = arg.id;
