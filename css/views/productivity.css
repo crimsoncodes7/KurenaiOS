@@ -939,7 +939,7 @@
 .k-rem-quick-list { display: none; }
 .k-rem-del { display: none; }
 .k-rem-row, .k-rem-plan .k-rem-row { padding-inline: var(--sp-8) var(--sp-4); }
-.k-rem-meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.k-rem-meta { row-gap: 0; }
 /* Habits — each habit shows its week as seven squares under its name;
    today's directives become one row that opens its sheet */
 /* frame 15i: Pacing — a full-width Week/Braid switch, the week's add and
