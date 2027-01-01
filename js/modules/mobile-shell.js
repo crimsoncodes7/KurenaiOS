@@ -68,16 +68,7 @@
     var later = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 0); };
     later(function () {
       if (!subnavWrap || !subnavWrap.isConnected) return;
-      var active = subnav.querySelector("[data-ui~='shell.subnav-item'][data-state~='active']");
-      if (active) {
-        var left = active.offsetLeft;
-        var right = left + active.offsetWidth;
-        var visibleLeft = subnav.scrollLeft + 8;
-        var visibleRight = subnav.scrollLeft + subnav.clientWidth - 8;
-        if (left < visibleLeft || right > visibleRight) {
-          subnav.scrollLeft = Math.max(0, left - (subnav.clientWidth - active.offsetWidth) / 2);
-        }
-      }
+      KOS.ui.revealSelected(subnav);   /* clear of the ‹ › as well */
       syncSubnavEdges();
     });
   }
@@ -112,7 +103,7 @@
       subnavNext.addEventListener("click", function () { page(1); });
       subnav.addEventListener("scroll", syncSubnavEdges, { passive: true });
       if (typeof window.ResizeObserver === "function") {
-        try { new window.ResizeObserver(syncSubnavEdges).observe(subnav); } catch (error) { /* jsdom */ }
+        try { new window.ResizeObserver(revealActiveSubnav).observe(subnav); } catch (error) { /* jsdom */ }
       }
     }
     if (subnav.parentNode !== subnavWrap) {

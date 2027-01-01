@@ -293,6 +293,20 @@ step("B · AX-06 / SH-17 / SH-38 / SH-44: collapsed rail tooltip/badge, iPad lab
     assert(h.count > 0 && h.fails.length === 0, `SH-38 4-edge hit failed for ${sel}: ${JSON.stringify(h)}`);
   }
 
+  /* the tab you are on is never half under the ‹ › that page the strip */
+  for (const v of ["exams", "pacing", "errorlog"]) {
+    await showView(CH_SAMPLE, v);
+    await sleep(350);
+    const on = await CH_SAMPLE.evaluate(`(() => {
+      const wrap = document.querySelector(".k-subnav-scroller"), sel = document.querySelector("#subnav [data-ui~='shell.subnav-item'][data-state~='active']");
+      const r = sel && sel.getBoundingClientRect();
+      const under = !wrap || !r ? null : [...wrap.querySelectorAll(".k-scroller-arrow")].filter((a) => getComputedStyle(a).visibility !== "hidden" && a.getClientRects().length)
+        .some((a) => { const q = a.getBoundingClientRect(); return q.left < r.right - 1 && q.right > r.left + 1; });
+      return { text: sel && sel.textContent, under };
+    })()`);
+    assert(on.text && on.under === false, `the selected section tab is clear of the arrows on ${v}: ${JSON.stringify(on)}`);
+  }
+
   /* iPhone landscape 874×402 coarse: rail scrolls vertically so profile chip stays reachable */
   await setVP(CH_SAMPLE, 874, 402, true);
   await showView(CH_SAMPLE, "home");

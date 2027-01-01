@@ -724,8 +724,10 @@
     var on = list && list.querySelector("[aria-selected='true'], [aria-current='page']");
     if (!on || on.hidden || list.scrollWidth <= list.clientWidth) return;
     var lr = list.getBoundingClientRect(), r = on.getBoundingClientRect();
-    if (r.right > lr.right) list.scrollLeft += r.right - lr.right + 8;
-    else if (r.left < lr.left) list.scrollLeft -= lr.left - r.left + 8;
+    /* clear of the ‹ › too, which stand over the strip's ends */
+    var arrow = list.parentNode && list.parentNode.querySelector(".k-scroller-arrow"), pad = 8 + (arrow ? arrow.offsetWidth : 0);
+    if (r.left < lr.left + pad) list.scrollLeft -= lr.left + pad - r.left;
+    else if (r.right > lr.right - pad) list.scrollLeft += Math.min(r.right - lr.right + pad, r.left - lr.left - pad);
   };
   /* the shared edge-marked tab scroller (design 15n): a strip that does not
      fit never wraps; the side with hidden tabs shows a fade in the track's
