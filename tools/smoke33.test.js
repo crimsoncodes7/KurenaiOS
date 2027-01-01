@@ -166,6 +166,24 @@ step("333 · Hand in: one press finishes, pays, and Undo takes back exactly that
   if (A().get(a.id).status !== "complete") throw new Error("Undo overwrote a later change");
 });
 
+step("333 · handed in counts everywhere Complete did: the badges, by the day it went in, and the review's Done is undone whole", () => {
+  reset();
+  const a = A().add({ title: "Early", subject: "it", due: KOS.srs.addDays(T(), 5) });
+  A().finish(a.id);
+  const n = id => { let v = null; KOS.achievements.measureOne(KOS.achievements.def(id), KOS.achievements.makeCtx(), x => { v = x; }); return v; };
+  if (n("handed-in") !== 1 || n("ahead-of-time") !== 1) throw new Error("the badges do not count it: " + [n("handed-in"), n("ahead-of-time")]);
+  /* marked after the deadline: it was still handed in early */
+  A().setStatus(a.id, "complete");
+  A().get(a.id).completedAt = Date.now() + 9 * 86400000;
+  if (n("handed-in") !== 1 || n("ahead-of-time") !== 1) throw new Error("the late mark took the badge's count away");
+  const g = KOS.store.state.governor, xp = g.xp;
+  const b = A().add({ title: "From the review", subject: "it", due: T(), dueTime: "23:59" });
+  const r = KOS.dayReview.triage({ kind: "assignment", id: b.id }, "done");
+  if (!r.ok || A().isOpen(A().get(b.id))) throw new Error("the review's Done did not finish it");
+  r.undo();
+  if (!A().isOpen(A().get(b.id)) || A().get(b.id).rewarded || g.xp !== xp) throw new Error("the review's Undo left the pay");
+});
+
 step("738 · new homework starts with alerts; an old record is never given any", () => {
   reset();
   const a = A().add({ title: "New", due: KOS.srs.addDays(T(), 3), dueTime: "08:40" });
@@ -295,6 +313,14 @@ step("736, 737 · every piece of homework overdue or due within 48 hours is on H
     if (cards.filter(t => t.includes(n)).length !== 1) throw new Error(n + " is on Home's cards " + cards.filter(t => t.includes(n)).length + " times");
     if (goal.textContent.indexOf(n) === -1) throw new Error(n + " is not in the Daily goal");
   });
+  /* one of them worked on today (sealed, not handed in) folds none of the others away */
+  const keep = KOS.store.state.sessions, first = A().all().find(a => a.title === "HW One");
+  KOS.store.state.sessions = [{ id: 1, ts: Date.now(), date: T(), type: "focus", subject: "maths", dur: 1800, metrics: { assignmentId: first.id } }];
+  KOS.show("home", undefined, { _nav: true });
+  await tick(90);
+  const shown = ($("[data-ui~='habit.panel']") || $("#main")).textContent;
+  KOS.store.state.sessions = keep;
+  if (!/HW Four/.test(shown)) throw new Error("a sealed row pushed open homework behind +N more");
   /* handed in: sealed, and gone from the cards */
   A().finish(A().all().find(a => a.title === "HW One").id);
   const it = KOS.todo.autoItems().find(x => /HW One/.test(x.label));

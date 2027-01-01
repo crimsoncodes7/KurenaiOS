@@ -575,7 +575,7 @@
     } else {
       var autos = (KOS.todo.autoItems() || []);
       /* open homework is never folded away (#737) */
-      var cut = Math.max(3, autos.filter(function (a) { return a.kind === "asg" && !a.done; }).length);
+      var cut = autos.reduce(function (n, a, i) { return a.kind === "asg" && !a.done ? Math.max(n, i + 1) : n; }, 3);
       var shown = autos.slice(0, cut), rest = autos.slice(cut);
       goal.appendChild(el("div", { class: "k-home-goal-head" }, [
         el("span", { class: "k-kicker", text: "Daily goal" }),

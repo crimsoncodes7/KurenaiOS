@@ -212,7 +212,13 @@
     function addedStrip() {
       var item = added != null && compactInsp.matches ? R().get(added) : null;
       if (!item || item.done) return null;
-      function due(d) { return function () { R().update(item.id, { due: d }); added = null; draw(); KOS.ui.toast(item.title + " · " + fmtDue(R().get(item.id))); }; }
+      function toRow() {
+        var r = listHolder.querySelector("[data-ui~='rem.row'][data-id='" + item.id + "']");
+        if (!r) return false;
+        r.scrollIntoView({ block: "center" }); r.querySelector("[data-ui~='rem.open']").focus({ preventScroll: true });
+        return true;
+      }
+      function due(d) { return function () { R().update(item.id, { due: d }); added = null; draw(); toRow(); KOS.ui.toast(item.title + " · " + fmtDue(R().get(item.id))); }; }
       function b(text, run) { return el("button", { type: "button", class: "k-btn k-btn--sm", text: text, onclick: run }); }
       var t = KOS.srs.todayISO();
       return el("div", { class: "k-rem-added", "data-ui": "rem.added" }, [
@@ -222,8 +228,9 @@
           item.due ? null : b("Tomorrow", due(KOS.srs.addDays(t, 1))),
           item.due ? null : b("Pick a date", function () { added = null; renderMid(); select(item.id); }),
           b("Show it", function () {
-            var r = listHolder.querySelector("[data-ui~='rem.row'][data-id='" + item.id + "']");
-            if (r) { r.scrollIntoView({ block: "center" }); r.querySelector("[data-ui~='rem.open']").focus({ preventScroll: true }); }
+            if (toRow()) return;
+            /* a section or a priority hides it: All has it */
+            p.section = "all"; p.priority = prioSel.value = ""; KOS.store.save(); draw(); toRow();
           })
         ].filter(Boolean))
       ]);
@@ -254,7 +261,7 @@
           var n = c.sections[id] || 0;
           return el("button", { type: "button", class: "k-seg-item", "data-ui": "rem.section", "data-section": id,
             "aria-pressed": String(p.section === id && p.listId == null && !p.tag),
-            onclick: function () { p.section = id; p.listId = null; p.tag = null; KOS.store.save(); draw(); } },
+            onclick: function () { p.section = id; p.listId = null; p.tag = null; added = null; KOS.store.save(); draw(); } },
             [R().section(id).label, n ? el("span", { class: "k-rem-n k-mono", "data-tone": id === "overdue" ? "crimson" : null, text: String(n) }) : null].filter(Boolean));
         })));
       filterBtn.innerHTML = "";
@@ -546,7 +553,7 @@
       });
       var subIn = el("input", { type: "text", class: "k-rem-sub-in", placeholder: "+ Add a sub-task…", "aria-label": "Add a sub-task",
         onkeydown: function (e) {
-          if (e.key === "Enter" && subIn.value.trim()) { 
+          if (e.key === "Enter" && subIn.value.trim()) {
             R().subAdd(item.id, subIn.value.trim()); renderList(); renderInsp();
             var again = insp.querySelector(".k-rem-sub-in");
             if (again) again.focus();

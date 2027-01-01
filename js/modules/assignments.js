@@ -294,7 +294,7 @@
       });
       var subIn = el("input", { type: "text", class: "k-asg-subin", "aria-label": "Add a subtask", placeholder: "+ Add a subtask…",
         onkeydown: function (e) {
-          if (e.key === "Enter" && subIn.value.trim()) { 
+          if (e.key === "Enter" && subIn.value.trim()) {
             A().subAdd(rid(), subIn.value.trim()); repaint(); o.onChange && o.onChange();
             /* the redraw replaced the box: keep typing (#339) */
             var again = host.querySelector(".k-asg-subin");
@@ -346,6 +346,9 @@
             ].filter(Boolean)));
           });
           attWrap.appendChild(el("button", { type: "button", class: "k-link", text: "⇪ Attach a file…", title: "Or drop files here", onclick: function () { fileIn.click(); } }));
+          /* the files land after the redraw and push the foot down: keep the focused button in view */
+          var at = document.activeElement;
+          if (at && at.scrollIntoView && host.contains(at) && at.closest(".k-asg-foot")) at.scrollIntoView({ block: "nearest" });
         });
         if (KOS.files) KOS.files.dropTarget(attWrap, { kind: "assignment", id: String(a.id) }, function () { repaint(); });
       } else {
@@ -353,7 +356,13 @@
       }
       if (a.notes) host.appendChild(block("Notes", el("p", { class: "k-asg-text", text: a.notes })));
       var actions = el("div", { class: "k-asg-actions", "data-ui": "asg.detail-actions" });
-      function moved() { if (host.isConnected) repaint(); o.onChange && o.onChange(); }
+      function moved() {
+        if (host.isConnected) repaint();
+        o.onChange && o.onChange();
+        /* the press was redrawn away: stay at the foot, not on the body */
+        var at = document.activeElement, next = host.isConnected && (!at || at === document.body) && host.querySelector(".k-asg-foot button");
+        if (next) { next.focus({ preventScroll: true }); if (next.scrollIntoView) next.scrollIntoView({ block: "nearest" }); }
+      }
       function act(label, run) { actions.appendChild(el("button", { type: "button", class: "k-btn k-btn--sm", text: label, onclick: run })); }
       var ready = A().readyToHandIn(a), next = fin ? A().nextDue(a.id) : null;
       /* #333: Hand in finishes and pays, once; "Got it back" is a later,
@@ -375,7 +384,7 @@
         ready ? el("p", { class: "k-asg-ready", "data-ui": "asg.ready", text: "Everything is ticked. Ready to hand in?" }) : null,
         ready ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "⇪ Hand in", onclick: function () { handIn(rid(), moved); } }) : null,
         focusBtn,
-        next ? el("p", { class: "k-asg-ready", text: "Next deadline: " + dueLine(next).text.replace(/^due /, "") }) : null,
+        next ? el("p", { class: "k-asg-ready", text: (dueLine(next).late ? "" : "Next deadline: ") + dueLine(next).text.replace(/^due /, "") }) : null,
         next ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "asg.next", title: "Next: " + next.title, onclick: function () {
           if (o.onPick) { o.onPick(next.id); return; }
           held = next; id = next.id; repaint(); host.scrollTop = 0;
@@ -489,7 +498,7 @@
         estimateMins: estimate.value, actualMins: actual.value,
         notes: notes.value, refs: topics.value(), alerts: chosenAlerts
       };
-      var rec, said = false;
+      var rec, said = false, saved = false;
       if (existing) {
         var wasStatus = existing.status;
         /* #336: a change of status goes through setStatus FROM the old one,
@@ -503,7 +512,8 @@
         rec = A().update(existing.id, patch);
         if (rec && to !== wasStatus) {
           var wasDone = finished(rec), nowDone = finished({ status: to });
-          if (nowDone && !wasDone) { said = true; handIn(rec.id, function () { done && done(A().get(rec.id)); }, to); }
+          /* `done` runs once below; here it is Undo's redraw alone */
+          if (nowDone && !wasDone) { said = true; handIn(rec.id, function () { if (saved && done) done(A().get(rec.id)); }, to); }
           else A().setStatus(rec.id, to);
           if (wasDone && !nowDone && typed != null && +typed < 100) A().update(rec.id, { progress: typed });
           rec = A().get(rec.id);
@@ -514,6 +524,7 @@
       }
       if (!rec) { KOS.ui.toast("Could not save that assignment.", true); return; }
       overlay.close();
+      saved = true;
       if (!said) KOS.ui.toast(existing ? "Assignment updated." : "Assignment added.");
       done && done(rec);
     }

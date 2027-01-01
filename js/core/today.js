@@ -69,15 +69,15 @@
   }
   function timeline(day, now) {
     var out = [];
-    safe(function () { return KOS.calendar.eventsOn(day); }, []).forEach(function (e) {
-      out.push({ kind: eventKind(e), start: e.time || null, end: endOf(e), title: e.title, subject: e.subject || null,
-        ref: e.assessmentId ? { kind: "assessment", id: e.assessmentId } : { kind: "event", id: e.id },
-        assignmentId: e.assignmentId != null ? e.assignmentId : undefined, room: e.room || e.location || undefined });
-    });
     /* #754: the exam plan's sessions lead the day */
     sessions(day).forEach(function (x) {
       out.push({ kind: "session", start: null, end: null, title: x.entry.title, sub: KOS.pacing.sessionLine(x), subject: x.entry.subject,
         ref: { kind: "plan", id: x.entry.id }, done: !!x.entry.done });
+    });
+    safe(function () { return KOS.calendar.eventsOn(day); }, []).forEach(function (e) {
+      out.push({ kind: eventKind(e), start: e.time || null, end: endOf(e), title: e.title, subject: e.subject || null,
+        ref: e.assessmentId ? { kind: "assessment", id: e.assessmentId } : { kind: "event", id: e.id },
+        assignmentId: e.assignmentId != null ? e.assignmentId : undefined, room: e.room || e.location || undefined });
     });
     lessonsOn(day).forEach(function (l) {
       out.push({ kind: "lesson", start: null, end: null, title: l.lesson.text, subject: l.entry.subject,

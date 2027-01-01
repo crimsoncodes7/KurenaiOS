@@ -1868,7 +1868,7 @@
       if (KOS.assignments && KOS.assignments.all) {
         KOS.assignments.all().forEach(function (x) {
           if (x.due && x.due >= selected.wb && x.due <= end) due.push({ title: x.title, date: x.due, subject: x.subject,
-            done: KOS.assignments.isOpen ? !KOS.assignments.isOpen(x) : x.status === "complete", 
+            done: KOS.assignments.isOpen ? !KOS.assignments.isOpen(x) : x.status === "complete",
             go: function () { if (KOS.assignmentDetail) KOS.assignmentDetail(x.id, redraw); else KOS.show("assignments", { id: x.id }); } });
         });
       }

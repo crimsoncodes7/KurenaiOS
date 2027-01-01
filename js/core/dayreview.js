@@ -338,7 +338,8 @@
         var a = KOS.assignments.get(ref.id);
         if (!a) return { ok: false, why: "That assignment has gone." };
         var wasWork = (a.workOn || []).slice();
-        if (choice === "done") { var fin = KOS.assignments.finish(ref.id, "complete"); undo = function () { fin.undo(); };   /* its tick's pay goes back too */ }
+        /* undone whole, its pay with it (issue 333) */
+        if (choice === "done") { var fin = KOS.assignments.finish(ref.id); undo = function () { fin.undo(); }; }
         else {
           /* its deadline is not yours to move: a work-on day is (plan §10.1) */
           var work = wasWork.filter(function (d) { return d > day; });
@@ -463,6 +464,8 @@
         .map(function (x) { return T.due.filter(function (d) { return d.ref.kind === x.ref.kind && String(d.ref.id) === String(x.ref.id); })[0] || { kind: x.ref.kind, ref: x.ref, title: x.title, subject: x.subject }; });
       var seenP = {};
       placeable.forEach(function (x) { seenP[x.ref.kind + ":" + x.ref.id] = 1; });
+      /* today's exam session can be given a time like any other (issue 754) */
+      T.due.filter(function (x) { return x.kind === "session" && !seenP["plan:" + x.ref.id]; }).forEach(function (x) { seenP["plan:" + x.ref.id] = 1; placeable.push(x); });
       T.due.filter(function (x) { return x.kind === "assignment" && !seenP["assignment:" + x.ref.id]; }).forEach(function (x) { placeable.push(x); });
       T.due.filter(function (x) { return x.kind === "plan" && !seenP["plan:" + x.ref.id]; }).slice(0, 2).forEach(function (x) { placeable.push(x); });
       if (T.free.length) steps.push({ id: "time", free: T.free, place: placeable.slice(0, 6) });
@@ -483,7 +486,7 @@
         /* tomorrow's own build has no Focus ladder and no plan rows (both
            are today's reads), so what slipped today and the ladder's next
            are candidates too (audit PR-20) */
-        suggestions: suggestions({ next: T.next, due: TT.due.concat(T.due.filter(function (x) { return x.overdue || x.kind === "plan"; })) }, []) });
+        suggestions: suggestions({ next: T.next, due: TT.due.concat(T.due.filter(function (x) { return x.overdue || x.kind === "plan" || x.kind === "session"; })) }, []) });
       var pr = routinesFor("review:evening");
       if (pr.length) steps.push({ id: "prep", routines: pr });
       steps.push({ id: "winddown", note: ev.note || "", mood: ev.mood || null, energy: ev.energy || null });

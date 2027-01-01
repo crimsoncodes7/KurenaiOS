@@ -1209,7 +1209,7 @@
     var cleared = ((store.state.reminders && store.state.reminders.items) || []).some(function (r) {
       return r.done && r.due && dayOf(r.completedAt) === today && r.due < today;
     }) || ((store.state.assignments && store.state.assignments.items) || []).some(function (a) {
-      var at = a.completedAt || a.submittedAt;
+      var at = a.submittedAt || a.completedAt;   /* the day it was handed in, which is the day it paid */
       return at && a.due && dayOf(at) === today && a.due < today;
     });
     return [
