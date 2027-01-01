@@ -37,7 +37,7 @@
     var body = el("div", { class: "k-cx-rp", "data-ui": "code.project" });
     main.appendChild(KOS.ui.pageHeader({ kicker: "Code · " + (p.capstone ? capName(p.capstone) : /^U\d+$/.test(p.unit) ? "Unit " + p.unit.slice(1) : KOS.code.branch(p.unit) ? KOS.code.branchName(p.unit) + " · " + p.unit : "Bridge " + p.unit) + " · Rider project", title: p.title, sub: p.summary,
       actions: [el("span", { class: "k-cx-chip", text: "⌘ Rider" }),
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-ui": "code.project-bring", text: "Bring in a report", onclick: function () { tab = "validation"; draw(); pick(); } })] }));
+        el("button", { type: "button", class: "k-btn" + (v.payAt ? "" : " k-btn--primary"), "data-ui": "code.project-bring", text: "Bring in a report", onclick: function () { tab = "validation"; draw(); pick(); } })] }));
     main.appendChild(body);
     /* on a phone the page header gives way to the subject's: name the project */
     var mini = el("p", { class: "k-cx-capmini", "aria-hidden": "true" }, [el("span", { class: "k-mono", text: "Rider project · " }), el("b", { text: p.title })]);
@@ -125,11 +125,76 @@
           }))
         ]);
       }));
+      if (v.payAt) { finished(ms); return; }
       /* full width, one under the other: a brief beside the side cards left
          whichever was shorter hollow (invariant 50d) */
       [facts(), card("Brief", null, [el("div", { class: "k-prose", html: KOS.content.renderBlocks(p.brief) })]),
         card("Milestones", v.done + " of " + v.total + " passed", [ms, el("p", { class: "k-cx-note", text: "Every check is Automated: the validation script decides. Each milestone keeps the evidence level of the report that passed it." })]),
         lessons()].forEach(function (c, i) { c.setAttribute("data-part", ["facts", "brief", "milestones", "lessons"][i]); body.appendChild(c); });
+    }
+
+    /* ── finished (297) ── the same order as a finished weekend project: the
+       result, what it proved and what next, feedback, then the milestones and
+       the brief folded away */
+    function finished(ms) {
+      var passes = v.milestones.map(function (m) { return m.passedAt; }).filter(Boolean).sort();
+      var refs = [], names = [];
+      p.milestones.forEach(function (m) { (m.lessons || []).forEach(function (r) { if (refs.indexOf(r) < 0) refs.push(r); }); });
+      refs.forEach(function (r) { C().conceptsOf(r).forEach(function (c) { if (C().state().proven[c.id] && names.indexOf(c.name) < 0) names.push(c.name); }); });
+      var checks = p.milestones.reduce(function (a, m) { return a + m.checks.length; }, 0);
+      var paid = p.capstone ? "its reward comes with " + capRef(p.capstone) : KOS.codeUI.payText(p.reward || {}) + " paid";
+      body.appendChild(el("section", { class: "k-card k-cx-done", "data-ui": "code.project-done", "data-part": "done" }, [
+        el("div", { class: "k-cx-done-msg" }, [el("span", { class: "k-cx-done-mark", "aria-hidden": "true", text: "✓" }), el("div", {}, [
+          el("p", { class: "k-cx-done-kicker", text: "Project complete" }),
+          el("h2", { class: "k-cx-done-title", tabindex: "-1", text: "Built in Rider, every milestone passed." }),
+          el("p", { class: "k-cx-done-body", text: p.title + " builds, and the validator's checks pass on your own code." }),
+          el("p", { class: "k-cx-note", "data-ui": "code.project-paid", text: "Finished " + day(v.payAt) + " · " + paid })])]),
+        el("div", { class: "k-cx-done-stats" }, [
+          KOS.ui.statTile({ label: "Milestones", value: v.done + " / " + v.total, sub: "all passed" }),
+          KOS.ui.statTile({ label: "Checks", value: checks, sub: "run by the validator" }),
+          KOS.ui.statTile({ label: "Reports", value: v.reports.length, sub: v.last ? "last " + day(v.last.importedAt) : "none kept" }),
+          KOS.ui.statTile({ label: "First pass", value: passes[0] ? new Date(passes[0]).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "—", sub: "of a milestone" })])
+      ]));
+      var left = C().projects().filter(function (x) { return x.id !== id && !x.capstone && !C().projectView(x.id).payAt; })[0];
+      var wk = C().weekendNext(); if (wk && (wk.done || !wk.open)) wk = null;
+      var nexts = [
+        p.capstone ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "code.project-capstone", text: "Open " + capRef(p.capstone) + " →", onclick: function () { KOS.show("code", { page: "capstone", id: p.capstone }); } }) : null,
+        left ? el("button", { type: "button", class: "k-btn" + (p.capstone ? "" : " k-btn--primary"), "data-intent": p.capstone ? null : "primary", "data-ui": "code.project-next", text: "Next in Rider · " + left.title + " →", onclick: function () { KOS.show("code", { page: "project", id: left.id }); } }) : null,
+        wk ? el("button", { type: "button", class: "k-btn", text: "In the app · " + wk.title + " →", onclick: function () { KOS.show("code", { page: "weekend", id: wk.id }); } }) : null,
+        el("button", { type: "button", class: "k-btn k-btn--quiet", text: "All projects", onclick: function () { KOS.show("code", { page: "weekend" }); } })
+      ].filter(Boolean);
+      var proved = card("What it proved", names.length ? names.length + (names.length === 1 ? " skill" : " skills") : null, [
+        names.length ? el("span", { class: "k-cx-cchips" }, names.map(function (n) { return el("span", { class: "k-cx-cchip k-mono", text: n }); }))
+          : el("p", { class: "k-cx-note", text: "A capstone's project proves the capstone, not single skills." }),
+        refs.length ? el("p", { class: "k-cx-note", text: "From lessons " + refs.join(", ") + ". Their retrievals come due as usual." }) : null], "code.project-proved");
+      body.appendChild(el("div", { class: "k-cx-rp-two" }, [proved, card("What next", null, [el("div", { class: "k-cx-done-next" }, nexts)], "code.project-whatnext")]));
+      body.appendChild(feedback());
+      body.appendChild(fold("Milestones", v.done + " of " + v.total + " passed", [ms], "milestones"));
+      body.appendChild(fold("The brief", "what it asked for", [el("div", { class: "k-prose", html: KOS.content.renderBlocks(p.brief) })], "brief"));
+      if (refs.length) { var ls = lessons(); ls.setAttribute("data-part", "lessons"); body.appendChild(ls); }
+    }
+    function fold(title, meta, kids, part) {
+      return el("details", { class: "k-card k-cx-capcard k-cx-rp-fold", "data-part": part, "data-ui": "code.project-fold" }, [
+        el("summary", {}, [el("h2", { class: "k-card-title", text: title }), el("span", { class: "k-card-meta", text: meta }), el("span", { class: "k-cx-acc-chev", "aria-hidden": "true", text: "⌄" })])].concat(kids));
+    }
+    /* the code is in Rider, so the copy holds what the app knows; the files
+       are added by hand. The app sends nothing */
+    function feedback() {
+      var b = el("button", { type: "button", class: "k-btn", "data-ui": "code.project-pack-copy", text: "Copy for Claude or Gemini", onclick: function () {
+        var done = function () { b.textContent = "✓ Copied"; announce("Copied: the brief, the milestones and the last report."); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(packText()).then(done, function () { b.textContent = "Could not copy"; announce("It could not be copied."); });
+        else { b.textContent = "Could not copy"; announce("It could not be copied."); }
+      } });
+      return card("Feedback", "from Claude or Gemini, by your copy and paste", [
+        el("p", { class: "k-cx-note", text: "Copy the brief, the milestones and your last report into a chat, then add the .cs files you want read. Ask what is clear, what is not, and what to practise next." }),
+        el("div", { class: "k-cx-capacts" }, [b, el("span", { class: "k-cx-note", text: "⊘ The app sends nothing." })])], "code.project-feedback");
+    }
+    function packText() {
+      var tmp = el("div", { html: KOS.content.renderBlocks(p.brief) });
+      return ["I finished a C# project in Rider. I am an A-level student. Read the files I add to this chat and give me feedback: what is clear, what could be clearer (with the smallest change that would help), and two skills to practise next. Do not rewrite it for me.", "",
+        "# " + p.title, tmp.textContent.trim(), "", "# Milestones"].concat(v.milestones.map(function (m, i) {
+        return "- " + m.title + ": " + p.milestones[i].about + (m.last ? " Last report: " + m.last.checks.map(function (c, j) { var k = p.milestones[i].checks[j]; return ((k && (CHECK[k.type] || k.type)) || "check") + " " + (c.ok ? "passed" : "failed") + (c.note ? " (" + c.note + ")" : ""); }).join("; ") + "." : "");
+      })).join("\n");
     }
 
     /* ── Setup ── */

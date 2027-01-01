@@ -53,9 +53,11 @@
     var rec = (KOS.store.state.code.weekend || {})[id] || {};
     var steps = w.steps.map(function (sid, i) {
       var t = C().task(sid) || { id: sid, title: sid }, s = C().taskState(sid);
+      /* an answer opened after the pass took nothing away from it */
+      var seen = !!s.seen && !(s.passAt && !s.seenPass && s.seen > s.passAt);
       return { n: i + 1, id: sid, title: t.title, tier: t.tier || "core", concepts: t.concepts || [],
-        tries: s.tries || 0, hints: s.hints || 0, hintsMax: (t.hints || []).length, seen: !!s.seen, passAt: s.passAt || null,
-        clean: !!s.passAt && (s.tries || 0) <= 1 && !s.hints && !s.seen, code: C().draft(sid) };
+        tries: s.tries || 0, hints: s.hints || 0, hintsMax: (t.hints || []).length, seen: seen, passAt: s.passAt || null,
+        clean: !!s.passAt && (s.tries || 0) <= 1 && !s.hints && !seen, code: C().draft(sid) };
     });
     var passAts = steps.map(function (s) { return s.passAt; }).filter(Boolean).sort();
     return { id: id, title: w.title, unit: w.unit, lesson: w.lesson, skills: w.skills || [], reward: w.reward || {},
@@ -281,6 +283,9 @@
     }
     /* 1 · copy the pack */
     var withNote = el("input", { type: "checkbox", "data-ui": "code.weekend-pack-note", disabled: f.note ? null : "disabled" });
+    var noteWords = el("span", {});
+    box.noteChanged = function () { withNote.disabled = !f.note; if (!f.note) withNote.checked = false; noteWords.textContent = f.note ? "Include my reflection" : "Include my reflection (none written yet)"; };
+    box.noteChanged();
     var copyB = el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm", "data-intent": "primary", "data-ui": "code.weekend-pack-copy", text: fb ? "Copy again" : "Copy for Claude or Gemini" });
     copyB.addEventListener("click", function () {
       var text = pack(f, { reflection: withNote.checked });
@@ -302,7 +307,7 @@
       el("div", { class: "k-cx-fb-step" }, [el("span", { class: "k-cx-fb-n", text: "1" }), el("div", {}, [
         el("b", { text: "Copy the project" }),
         el("p", { class: "k-cx-note", text: "The brief, every step's task and your code" + (missing ? " (" + plural(missing, "step") + " not kept on this device)" : "") + ", with what to send back. Paste it into a chat with Claude or Gemini." }),
-        el("label", { class: "k-check" }, [withNote, el("span", { text: f.note ? "Include my reflection" : "Include my reflection (none written yet)" })]),
+        el("label", { class: "k-check" }, [withNote, noteWords]),
         copyB])]),
       el("div", { class: "k-cx-fb-step" }, [el("span", { class: "k-cx-fb-n", text: "2" }), el("div", {}, [
         el("b", { text: "Paste the reply" }), reply, el("div", { class: "k-cx-capacts" }, [addB, msg])])])
@@ -333,7 +338,7 @@
         onclick: function () { KOS.show("code", { page: "weekend", id: nn.id }); } }) : null,
       el("button", { type: "button", class: "k-btn", "data-ui": "code.weekend-to-retrieval", text: "Retrieval · keep these skills",
         onclick: function () { KOS.show("code", { page: "retrieval" }); } }),
-      el("button", { type: "button", class: "k-btn k-btn--quiet", text: "All weekend projects", onclick: function () { KOS.show("code", { page: "weekend" }); } })
+      el("button", { type: "button", class: "k-btn k-btn--quiet", text: "All projects", onclick: function () { KOS.show("code", { page: "weekend" }); } })
     ].filter(Boolean);
     return el("section", { class: "k-card k-cx-capcard", "data-ui": "code.weekend-whatnext" }, [head("What next"), el("div", { class: "k-cx-done-next" }, rows)]);
   }

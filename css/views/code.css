@@ -186,7 +186,11 @@
 /* ================= the desk (26a) ================= */
 /* ST-08: hero-grid and path-strip base live in study.css */
 .k-cx-hero .k-subj-board { flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
-.k-cx-hero-focus { margin-inline-start: auto; flex: 0 0 auto; }
+/* Start focus at the top right of the hero's first row, the strands under it (U3) */
+.k-subj-hero.k-cx-hero:has(> .k-cx-hero-focus) { grid-template-rows: auto minmax(0, 1fr) auto; }
+.k-cx-hero:has(> .k-cx-hero-focus) > :is(.k-subj-ring, .k-subj-id) { grid-row: 1 / 3; }
+.k-cx-hero-focus { grid-area: 1 / 3; justify-self: end; align-self: start; }
+.k-cx-hero:has(> .k-cx-hero-focus) > .k-subj-papers { grid-area: 2 / 3; gap: var(--sp-10); }
 .k-cx-focus-ic { font-size: var(--fs-13); line-height: 1; }
 /* the spread path: one column per stop, a line joining each to the next */
 .k-cx-path[data-state~="spread"] { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: var(--sp-8); scroll-padding-inline: var(--sp-8); }
@@ -369,8 +373,23 @@
 .k-cx-see { color: var(--muted); font-size: var(--fs-13); }
 .k-cx-answer-pane { align-self: stretch; display: flex; flex-direction: column; gap: var(--sp-6); }
 
+/* the bar at the foot of the window (286, 287): the verdict of a check and
+   what to press next; Run and Check too on a narrow screen. It sticks to
+   the bottom with the phone's key bar above it */
+.k-cx-taskdock { position: sticky; inset-block-end: var(--sp-10); z-index: var(--z-sticky); display: flex; flex-direction: column; gap: var(--sp-6); }
+.k-cx-taskdock:not(:has(> .k-cx-keys)):not(:has(> [data-state])) { display: none; }
+.k-cx-taskbar { display: none; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); padding: var(--sp-10) var(--sp-14); border-radius: var(--r-16); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line), var(--elev-2); }
+.k-cx-taskbar:is([data-state~="holds"], [data-state~="pass"], [data-state~="fail"]) { display: flex; }
+.k-cx-taskbar-v { flex: 1 1 var(--cx-set-min); min-inline-size: 0; font-size: var(--fs-14); }
+.k-cx-taskbar[data-state~="pass"] .k-cx-taskbar-v b { color: var(--green); }
+.k-cx-taskbar[data-state~="fail"] .k-cx-taskbar-v { color: var(--alarm); }
+.k-cx-taskbar-go, .k-cx-taskbar-run { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-8); min-inline-size: 0; }
+.k-cx-taskbar [hidden], .k-cx-taskbar-run:empty { display: none; }
+.k-cx-taskbar .k-btn { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-cx-tp-more { display: none; align-self: flex-start; }
+
 /* the phone's symbol key bar (26v) */
-.k-cx-keys { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); display: flex; gap: var(--sp-4); padding: var(--sp-6); border-radius: var(--r-12); background: var(--s2); overflow-x: auto; }
+.k-cx-keys { display: flex; gap: var(--sp-4); padding: var(--sp-6); border-radius: var(--r-12); background: var(--s2); overflow-x: auto; }
 .k-cx-key { flex: 0 0 auto; min-inline-size: var(--cx-key-w); block-size: var(--cx-key-h); border-radius: var(--r-8); background: var(--s1); font: var(--fs-16) var(--font-mono); color: var(--text); }
 .k-cx-phonelater { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-12); padding: var(--sp-18); }
 .k-cx-phonelater > .k-cx-files, .k-cx-phonelater > .k-cx-ex { align-self: stretch; }
@@ -405,7 +424,24 @@
 .k-cx-rnext-l li { display: grid; grid-template-columns: var(--cx-when-w) var(--cx-mapcol-w) minmax(0, 1fr); gap: var(--sp-10); padding: var(--sp-8) 0; border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-13); }
 .k-cx-rnext-l .k-mono { color: var(--muted); font-size: var(--fs-12); }
 
+/* a miss: your answer beside the right one; the session's end (284, 285) */
+.k-cx-compare { align-self: stretch; background: var(--s1); }
+.k-cx-compare > :last-child { box-shadow: inset 0 calc(var(--hairline) * 2) 0 var(--green); }
+.k-cx-compare > :first-child { box-shadow: inset 0 calc(var(--hairline) * 2) 0 var(--alarm); }
+.k-cx-compare .k-cx-ex-k { font-size: var(--fs-12-5); letter-spacing: 0; text-transform: none; }
+.k-cx-compare pre { overflow-wrap: anywhere; }
+.k-cx-rend { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-14); padding: var(--sp-24); }
+.k-cx-rend > * { margin: 0; }
+.k-cx-rend-t { display: flex; align-items: center; gap: var(--sp-12); font-size: var(--fs-22); }
+.k-cx-rend-t:focus { outline: none; }
+.k-cx-rend-s { color: var(--text-2); font-size: var(--fs-14); }
+.k-cx-reread { list-style: none; align-self: stretch; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: var(--fs-13); }
+.k-cx-reread li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); min-block-size: var(--insp-row); }
+.k-cx-reread li + li { border-block-start: var(--hairline) solid var(--line); }
+
 /* ================= the skill map (26i) ================= */
+.k-cx-sktop { grid-column: 1 / -1; }
+.k-cx-sktop[hidden] { display: none; }
 .k-cx-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-12); }
 .k-cx-tile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); padding: var(--sp-12) var(--sp-16); border-radius: var(--r-16); background: var(--s1); text-align: start; }
 .k-cx-tile:hover { background: var(--s2); }
@@ -470,6 +506,9 @@
 .k-cx-concept-days b { font-size: var(--fs-32); font-weight: var(--weight-semibold); color: var(--text); margin-inline-end: var(--sp-6); }
 .k-cx-rusty-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .k-cx-rusty-l li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--sp-10); padding-block: var(--sp-6); font-size: var(--fs-13); }
+
+/* the strand filters are radios: the chosen one is the lifted pill (314) */
+:is(.k-cx-mapbar, .k-pagehead-actions) > .k-seg--quiet .k-seg-item[aria-checked="true"] { background: var(--s2); color: var(--text); box-shadow: inset 0 0 0 var(--hairline) var(--line); }
 
 /* ================= the curriculum map (26b) and a track (26t) ================= */
 .k-cx-mapbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10); margin-block-end: var(--sp-16); }
@@ -685,6 +724,8 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-kata-row { min-block-size: 2.75rem; padding-block: var(--sp-8); break-inside: avoid; }
 .k-cx-kata-mark { flex: 0 0 auto; inline-size: 1.25em; text-align: center; color: var(--muted); }
 .k-cx-kata-row[data-state~="passed"] .k-cx-kata-mark { color: var(--green); }
+.k-cx-kata-row[data-state~="seen"] .k-cx-kata-mark { color: var(--amber); }
+.k-cx-kata-start > .k-cx-d20-done { font-size: var(--fs-13-5); }
 .k-cx-kata-rt { display: flex; flex-direction: column; min-inline-size: 0; }
 .k-cx-kata-unit[data-state~="locked"] .k-cx-kata-uh { color: var(--muted); }
 .k-cx-kata-shut { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--sp-12) var(--sp-24); padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--line); }
@@ -701,6 +742,9 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 /* ================= breakpoints, widest first ================= */
 @media (max-width: 1240px) {
 .k-cx-hero-path { grid-column: 1 / -1; }
+.k-subj-hero.k-cx-hero:has(> .k-cx-hero-focus) { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto; }
+.k-cx-hero:has(> .k-cx-hero-focus) > :is(.k-subj-ring, .k-subj-id) { grid-row: 1; }
+.k-cx-hero:has(> .k-cx-hero-focus) > .k-subj-papers { grid-area: 2 / 1 / auto / -1; gap: var(--sp-12); }
 /* a narrower hero: the stage titles drop their "Stage n" prefix */
 .k-cx-path[data-state~="spread"] .k-cx-stage-h .k-mono { display: none; }
 /* …and Bridge B, one stop wide, is named by its square alone */
@@ -729,6 +773,8 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-close > :last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
+.k-cx-rp-two { grid-template-columns: minmax(0, 1fr); }
+.k-cx-skl .k-cx-concept { margin: var(--sp-4) 0 var(--sp-10); background: var(--s2); }
 .k-cx-sa .k-sa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-14); }
 .k-cx-gh-form { grid-template-columns: minmax(0, 1fr); }
 .k-cx-kata-grid { grid-template-columns: minmax(0, 1fr); }
@@ -745,7 +791,14 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-caprun { grid-template-columns: minmax(0, 1fr); }
 .k-cx-taskgrid, .k-cx-taskpage[data-state~="collapsed"] .k-cx-taskgrid { grid-template-columns: minmax(0, 1fr); }
 .k-cx-taskpanel { position: static; order: -1; }
-.k-cx-showtask { display: none; }
+.k-cx-showtask, .k-cx-taskpage[data-state~="collapsed"] .k-cx-showtask, .k-cx-taskpage .k-cx-tp-head > .k-iconbtn { display: none; }
+/* folding beside the code is for a wide screen; here the brief is short until opened */
+.k-cx-taskpage[data-state~="collapsed"] .k-cx-tp { display: flex; }
+.k-cx-taskpage[data-state~="collapsed"] .k-cx-strip { display: none; }
+.k-cx-tp-more:not([hidden]) { display: inline-flex; }
+.k-cx-taskpanel[data-state~="short"] .k-cx-tp-body > :not(.k-cx-stmt) { display: none; }
+.k-cx-taskpanel[data-state~="short"] .k-cx-stmt { max-block-size: 7.5rem; overflow: hidden; mask-image: linear-gradient(to bottom, var(--text) 65%, transparent); }
+.k-cx-taskbar-run { flex: 1 1 auto; }
 .k-cx-maprow { grid-template-columns: minmax(0, 1fr) var(--cx-mapcol-s) var(--cx-mapcol-st); }
 .k-cx-maprow > :nth-child(2), .k-cx-maprow > :nth-child(4) { display: none; }
 .k-cx-settings { grid-template-columns: minmax(0, 1fr); }
@@ -781,8 +834,14 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-acc-ring, .k-cx-acc-bar { display: none; }
 .k-cx-bandlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-cx-path .k-cx-stage:not([data-current]) { flex: 0 0 auto; }
-.k-cx-taskhead-act { inline-size: 100%; flex-wrap: wrap; }
-.k-cx-taskhead-act .k-btn { flex: 1 1 0; }
+/* clear of the tab bar, which covers the foot of the page on a phone */
+.k-cx-taskdock { inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-6)); }
+.k-cx-taskbar { padding: var(--sp-8); }
+.k-cx-taskbar-v { flex-basis: 100%; padding-inline: var(--sp-4); }
+.k-cx-taskbar-go, .k-cx-taskbar-run { flex: 1 1 100%; flex-wrap: nowrap; }
+.k-cx-taskbar-go > .k-btn, .k-cx-taskbar-run > .k-btn { flex: 1 1 0; min-inline-size: 0; justify-content: center; }
+.k-cx-taskbar-go > .k-btn--primary { flex-grow: 2; }
+.k-cx-taskdock:has(> [data-state~="pass"]) > .k-cx-keys { display: none; }
 .k-cx-task { grid-template-columns: minmax(0, 1fr) auto; }
 .k-cx-task-st { grid-column: 1 / -1; grid-row: 2; }
 .k-cx-runstates { grid-template-columns: minmax(0, 1fr); }
@@ -837,6 +896,13 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-rp > [data-part~="facts"] .k-insp-list strong { margin-inline-start: 0; }
 .k-cx-rp > [data-part~="lessons"] .k-cx-rp-lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cx-cap-side-w)), 1fr)); gap: var(--sp-6) var(--sp-18); }
 .k-cx-rp > [data-part~="lessons"] > .k-btn { align-self: flex-start; }
+/* a finished Rider project (297) */
+.k-cx-rp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-14); }
+.k-cx-rp-fold > summary { display: flex; align-items: center; gap: var(--sp-10); min-block-size: var(--hit-coarse); cursor: pointer; list-style: none; }
+.k-cx-rp-fold > summary::-webkit-details-marker { display: none; }
+.k-cx-rp-fold > summary > :last-child { margin-inline-start: auto; }
+.k-cx-rp-fold[open] > summary .k-cx-acc-chev { transform: none; }
+.k-cx-rp-fold > summary:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--r-8); }
 .k-cx-rp-m { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-12) var(--sp-14); border-radius: var(--r-12); background: var(--s2); box-shadow: inset var(--rail-mark) 0 0 var(--line); }
 .k-cx-rp-m[data-state~="pass"] { box-shadow: inset var(--rail-mark) 0 0 var(--green); }
 .k-cx-rp-m[data-state~="fail"] { box-shadow: inset var(--rail-mark) 0 0 var(--alarm); }

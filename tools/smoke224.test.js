@@ -166,11 +166,43 @@ step("E · the reflection saves", async () => {
   const box = q("[data-ui~='code.weekend-reflect']");
   assert(box, "a reflection box on a project under way or done");
   assert(qa("li", box).length >= 2, "its prompts");
-  q("[data-ui~='code.weekend-note']").value = "Pence, not pounds.";
-  q("[data-ui~='code.weekend-note-save']").click(); await app.settle();
+  /* as it is typed (290): no button */
+  const inc = q("[data-ui~='code.weekend-pack-note']");
+  assert(inc && inc.disabled, "nothing to include yet");
+  const ta = q("[data-ui~='code.weekend-note']");
+  ta.value = "Pence, not";
+  ta.dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  await app.settle();
+  eq(K.code.weekendView("wp-u1-cafe-till").note, "Pence, not", "saved after the last key, with no button");
+  eq(q("[data-ui~='code.weekend-note-status']").textContent, "Saved", "and says so");
+  assert(!inc.disabled, "the feedback pack can take it at once");
+  /* leaving straight after typing loses nothing */
+  ta.value = "Pence, not pounds.";
+  ta.dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  K.show("code", { page: "weekend" }); await app.settle();
   eq(K.code.weekendView("wp-u1-cafe-till").note, "Pence, not pounds.", "saved");
   K.show("code", { page: "weekend", id: "wp-u1-cafe-till" }); await app.settle();
   eq(q("[data-ui~='code.weekend-note']").value, "Pence, not pounds.", "shown again");
+});
+
+step("E2 · a project finished today stays on the desk as Finished today, with Do another (308)", async () => {
+  await fresh();
+  covered(["U1", "U2"]);
+  const C = K.code, w = C.weekend("wp-u1-cafe-till");
+  w.steps.forEach((s) => C.recordCheck(s, { passed: true, total: 3, pass: 3 }));
+  const next = C.weekendNext();
+  assert(next && next.id !== w.id, "another project is ready");
+  K.show("subject", "code"); await app.settle();
+  const card = q("[data-ui~='code.weekend']");
+  assert(card.textContent.includes(w.title) && /✓ Finished today/.test(q("[data-ui~='code.weekend-held']", card).textContent), "the finished one holds its place");
+  assert(/Get feedback/.test(q("[data-ui~='code.weekend-open-done']", card).textContent), "Get feedback");
+  q("[data-ui~='code.weekend-another']", card).click(); await app.settle();
+  eq(K.currentNav().arg.id, next.id, "Do another opens the next");
+  /* the day after, the next one has the place */
+  K.store.state.code.weekend[w.id].done -= 86400000;
+  K.show("subject", "code"); await app.settle();
+  assert(!q("[data-ui~='code.weekend-held']") && q("[data-ui~='code.weekend']").textContent.includes(next.title), "the next day it moves on");
+  eq(app.errors, [], "errors");
 });
 
 step("F · a learner in unit 2 sees the later Rider projects folded; the toggle shows them", async () => {
@@ -195,7 +227,11 @@ step("F · a learner in unit 2 sees the later Rider projects folded; the toggle 
   K.show("code", { page: "weekend" }); await app.settle();
   const b2 = q("[data-ui~='code.rider-list'] [data-ui~='code.projects-later']");
   assert(b2 && b2.getAttribute("aria-expanded") === "true", "the page keeps the choice");
-  eq(qa("[data-ui~='code.rider-list'] [data-ui~='code.project-row']").length, K.code.projects().length, "every Rider project and capstone is there");
+  eq(q("[data-ui~='ui.page-header'] h1, .k-pagehead h1, .k-pagehead h2").textContent, "Projects", "the page is Projects (305)");
+  eq(qa("[data-ui~='code.rider-list'] [data-ui~='code.project-row']").length, K.code.projects().filter((p) => !p.capstone).length, "every Rider project is there");
+  const caps = Object.keys(app.window.KOS_CODE.CAPSTONES).filter((c) => K.code.capstone(c));
+  eq(qa("[data-ui~='code.capstone-list'] [data-ui~='code.capstone-row']").map((r) => r.getAttribute("data-id")), caps, "every capstone is there too");
+  assert(K.code.projects().filter((p) => p.capstone).every((p) => caps.includes(p.capstone)), "a capstone's Rider project is reached from its capstone");
   b2.click(); await app.settle();
   eq(K.code.ui().projectsLater, false, "closed again");
   /* a direct route still opens */

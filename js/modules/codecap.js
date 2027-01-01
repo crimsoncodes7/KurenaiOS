@@ -95,7 +95,13 @@
       e.preventDefault(); go(ids[i]);
       var b = stepper.querySelector('[data-step="' + ids[i] + '"]'); if (b) b.focus();
     });
+    /* the write-up and the pasted review save half a second after the last
+       key: changing step or leaving the page saves them at once (291) */
+    var flush = null;
+    function saveNow() { if (flush) { var fn = flush; flush = null; fn(); } }
+    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(saveNow);
     function go(step) {
+      saveNow();
       stepNow = step;
       ui.capStep = ui.capStep && typeof ui.capStep === "object" ? ui.capStep : {};
       ui.capStep[id] = step;
@@ -460,8 +466,9 @@
         var paste = el("textarea", { class: "k-input k-mono k-cx-capwrite", "data-ui": "code.cap-paste", rows: "10", spellcheck: "false", autocapitalize: "off",
           "aria-label": "The file to review", placeholder: "Paste the file you most want reviewed — StudyPlanner.cs, say." });
         paste.value = C().draft("cap:" + id) || "";
-        var keep = KOS.ui.debounce(function () { C().setDraft("cap:" + id, paste.value.trim() ? paste.value : null); }, 400);
-        paste.addEventListener("input", keep);
+        var putPaste = function () { flush = null; C().setDraft("cap:" + id, paste.value.trim() ? paste.value : null); };
+        var keep = KOS.ui.debounce(function () { if (flush === putPaste) putPaste(); }, 400);
+        paste.addEventListener("input", function () { flush = putPaste; keep(); });
         mainCol.push(el("section", { class: "k-card k-cx-capcard" }, [el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "The file to review" }), el("span", { class: "k-card-meta", text: "kept on this device" })]), paste]));
       }
       if (body.getAttribute("data-err")) mainCol.push(el("p", { class: "k-cx-capfail", role: "status" }, [el("span", { text: body.getAttribute("data-err") })]));
@@ -549,8 +556,15 @@
       ta.value = v.writeup.text;
       var count = el("p", { class: "k-cx-capwords", "data-ui": "code.cap-words", "aria-live": "polite" });
       function paint() { var n = C().words(ta.value); count.textContent = plural(n, "word") + (n < min ? " · " + (min - n) + " more to go" : " · enough"); KOS.ui.state(count, "enough", n >= min); }
-      var save = KOS.ui.debounce(function () { C().setWriteup(id, ta.value); v = C().capView(id); drawSteps(); }, 500);
-      ta.addEventListener("input", function () { paint(); save(); });
+      function write() {
+        flush = null;
+        if (ta.value === v.writeup.text) return;
+        C().setWriteup(id, ta.value); v = C().capView(id);
+        /* the result, if it was reached first, is drawn again */
+        if (stepNow === "result") draw(); else drawSteps();
+      }
+      var save = KOS.ui.debounce(function () { if (flush === write) write(); }, 500);
+      ta.addEventListener("input", function () { flush = write; paint(); save(); });
       paint();
       body.appendChild(grid([ta, el("div", { class: "k-cx-capacts" }, [count, nextBtn("result", "Result →")])], [
         sideCard("Prompts", "at least " + min + " words", [el("ul", { class: "k-cx-capprompts" }, (spec.writeupPrompts || []).map(function (p) { return el("li", { text: p }); }))]),
