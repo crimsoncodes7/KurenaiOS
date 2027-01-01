@@ -113,13 +113,21 @@ step("submit stamps the record and forces progress to 100", () => {
   if (s.completedAt) throw new Error("submitting is not completing");
 });
 
-step("complete stamps, pays the governor ONCE, and never pays again", () => {
-  const a = A().all()[0];
+step("handing in pays the governor ONCE; complete stamps, and never pays again (issue 333)", () => {
+  reset();
   const before = todoSessions();
+  const a = A().add({ title: "Lab report", subject: "compsci" });
+  if (todoSessions() !== before) throw new Error("adding one paid");
+  A().setStatus(a.id, "submitted");
+  if (todoSessions() - before !== 1) throw new Error("handing in should log exactly one governor session");
   A().setStatus(a.id, "complete");
   const c = A().get(a.id);
   if (c.status !== "complete" || !c.completedAt) throw new Error("complete did not stamp");
-  if (todoSessions() - before !== 1) throw new Error("completion should log exactly one governor session");
+  if (todoSessions() - before !== 1) throw new Error("the later mark paid a second time");
+  /* straight to complete pays once too */
+  const b = A().add({ title: "Straight there" });
+  A().setStatus(b.id, "complete");
+  if (todoSessions() - before !== 2) throw new Error("completion should log exactly one governor session");
   const paid = KOS.sessions.all().filter(s => s.type === "todo").pop();
   if (paid.metrics.source !== "assignment") throw new Error("the log does not identify its source");
 
@@ -141,6 +149,33 @@ step("reopening clears the terminal stamps and stops claiming 100%", () => {
   if (r.completedAt || r.submittedAt) throw new Error("reopening left a terminal stamp behind");
   if (r.progress === 100) throw new Error("a reopened assignment must stop claiming to be finished");
   if (r.progress !== 0) throw new Error("progress should fall back to what the subtasks say: " + r.progress);
+});
+
+step("333 · Hand in: one press finishes, pays, and Undo takes back exactly that", () => {
+  reset();
+  const g = KOS.store.state.governor, was = { xp: g.xp, gold: g.gold };
+  const a = A().add({ title: "Undo me", subject: "it", progress: 40 });
+  const r = A().finish(a.id);
+  if (A().get(a.id).status !== "submitted" || !r.entry) throw new Error("not handed in, or not paid");
+  r.undo(); r.undo();
+  const back = A().get(a.id);
+  if (back.status !== "notStarted" || back.progress !== 40 || back.submittedAt || back.rewarded) throw new Error("not put back: " + JSON.stringify(back));
+  if (g.xp !== was.xp || g.gold !== was.gold) throw new Error("the pay stayed: " + JSON.stringify([was, g.xp, g.gold]));
+  /* the edited record keeps a change made since */
+  const r2 = A().finish(a.id); A().setStatus(a.id, "complete"); r2.undo();
+  if (A().get(a.id).status !== "complete") throw new Error("Undo overwrote a later change");
+});
+
+step("738 · new homework starts with alerts; an old record is never given any", () => {
+  reset();
+  const a = A().add({ title: "New", due: KOS.srs.addDays(T(), 3), dueTime: "08:40" });
+  if (a.alerts.join() !== "0,1440") throw new Error("no default alerts: " + a.alerts);
+  if (A().add({ title: "None, by choice", due: T(), alerts: [] }).alerts.length) throw new Error("a chosen empty list was overridden");
+  KOS.store.state.assignments.items.push({ id: 9001, title: "Old", due: KOS.srs.addDays(T(), 3), alerts: [], status: "notStarted", subtasks: [] });
+  if (A().update(9001, { title: "Old, renamed" }).alerts.length) throw new Error("an old record was given alerts");
+  /* made after its alert's moment: that alert is not news */
+  A().add({ title: "Late start", due: T(), dueTime: "00:00" });
+  if (A().checkAlerts().some(f => f.assignment.title === "Late start")) throw new Error("an alert from before the record existed fired");
 });
 
 step("overdue is judged by the clock, not just the date", () => {
@@ -242,6 +277,125 @@ step("urgent assignments surface on Home, overdue first", async () => {
   const card = $("[data-ui~='asg.urgent']");
   if (!card) throw new Error("no urgent card on Home");
   if (!/Was due/.test(card.textContent)) throw new Error("Home card does not show the overdue item");
+});
+
+step("736, 737 · every piece of homework overdue or due within 48 hours is on Home and leads the Daily goal", async () => {
+  reset();
+  const names = ["One", "Two", "Three", "Four"].map((n, i) => A().add({ title: "HW " + n, subject: "maths", due: KOS.srs.addDays(T(), i - 1), dueTime: "23:59" }).title);
+  A().add({ title: "HW far", subject: "maths", due: KOS.srs.addDays(T(), 9) });
+  const auto = KOS.todo.autoItems();
+  if (auto.slice(0, 4).map(x => x.kind).join() !== "asg,asg,asg,asg") throw new Error("homework does not lead: " + auto.map(x => x.key));
+  if (auto.some(x => /HW far/.test(x.label))) throw new Error("homework nine days off is in today's goal");
+  KOS.show("home", undefined, { _nav: true });
+  await tick(90);
+  const main = $("#main");
+  const goal = $("[data-ui~='habit.panel']") || main;
+  const cards = [...main.querySelectorAll("[data-ui~='asg.urgent']")].map(n => n.textContent);
+  names.forEach(n => {
+    if (cards.filter(t => t.includes(n)).length !== 1) throw new Error(n + " is on Home's cards " + cards.filter(t => t.includes(n)).length + " times");
+    if (goal.textContent.indexOf(n) === -1) throw new Error(n + " is not in the Daily goal");
+  });
+  /* handed in: sealed, and gone from the cards */
+  A().finish(A().all().find(a => a.title === "HW One").id);
+  const it = KOS.todo.autoItems().find(x => /HW One/.test(x.label));
+  if (!it || !it.done) throw new Error("handing in did not seal the row");
+});
+
+step("735 · time given to one assignment seals no other's row", () => {
+  reset();
+  const a = A().add({ title: "Mine", subject: "maths", due: T(), dueTime: "23:59" }), b = A().add({ title: "Other", subject: "maths", due: T(), dueTime: "23:59" });
+  const keep = KOS.store.state.sessions;
+  KOS.store.state.sessions = [{ id: 1, ts: Date.now(), date: T(), type: "focus", subject: "maths", dur: 1800, metrics: { assignmentId: a.id } }];
+  const items = KOS.todo.autoItems(), by = id => items.find(x => x.key === "as" + id);
+  const ok = [by(a.id).done, by(b.id).done, KOS.todo.minsFor("maths")];
+  KOS.store.state.sessions = keep;
+  if (!ok[0] || ok[1]) throw new Error("sealed the wrong row: " + JSON.stringify(ok));
+});
+
+step("335 · finished work wears no pin and no Focus, and offers the next deadline", async () => {
+  reset();
+  const a = A().add({ title: "First", subject: "maths", due: T(), dueTime: "23:59", showInCountdown: true });
+  A().add({ title: "Next one", subject: "maths", due: KOS.srs.addDays(T(), 3) });
+  KOS.show("assignments", { id: a.id }, { _nav: true });
+  await tick(90);
+  KOS.assignmentHandIn(a.id);
+  KOS.show("assignments", undefined, { _nav: true });
+  await tick(60);
+  KOS.assignmentDetail(a.id);
+  await tick(60);
+  const d = [...document.querySelectorAll("[data-ui~='asg.detail']")].pop();
+  if (!d.querySelector("[data-ui~='asg.next']") || !/Next one/.test(d.textContent)) throw new Error("no next deadline offered");
+  if (/Focus on this/.test(d.textContent)) throw new Error("finished work still asks for focus");
+  if (/counts down/.test(d.textContent)) throw new Error("a finished assignment still counts down");
+  KOS.ui.closeDialogs();
+});
+
+step("332 · a new assignment takes the filter's subject, and never hides behind a filter", async () => {
+  reset();
+  KOS.show("assignments", { subject: "maths" }, { _nav: true });
+  await tick(90);
+  click(byName($("#main"), /New assignment/));
+  await tick(60);
+  const dlg = [...document.querySelectorAll("[data-ui~='ui.dialog']")].pop();
+  const subj = [...dlg.querySelectorAll("select")].find(s => [...s.options].some(o => o.value === "compsci"));
+  if (subj.value !== "maths") throw new Error("the subject was not filled in: " + subj.value);
+  const title = dlg.querySelector("input[type=text], input:not([type])");
+  title.value = "Behind the filter"; subj.value = "compsci";
+  click(byName(dlg, /^Save$/));
+  await tick(90);
+  if (!$$("#main [data-ui~='asg.row']").some(r => /Behind the filter/.test(r.textContent))) throw new Error("the saved record is hidden by the Maths filter");
+  const det = $("[data-ui~='asg.detail']");
+  if (!det || !/Behind the filter/.test(det.textContent)) throw new Error("the panel shows another assignment");
+  KOS.show("assignments", { subject: "" }, { _nav: true });
+});
+
+step("334 · the last subtask turns the main button into Hand in", async () => {
+  reset();
+  const a = A().add({ title: "Ticked", subject: "it", due: KOS.srs.addDays(T(), 2) });
+  ["a", "b"].forEach(t => A().subAdd(a.id, t));
+  const ready = () => { KOS.ui.closeDialogs(); KOS.assignmentDetail(a.id); return [...document.querySelectorAll("[data-ui~='asg.detail-modal']")].pop().querySelector("[data-ui~='asg.ready']"); };
+  A().subToggle(a.id, A().get(a.id).subtasks[0].id, true);
+  if (ready()) throw new Error("ready with a subtask left");
+  A().subToggle(a.id, A().get(a.id).subtasks[1].id, true);
+  if (!ready()) throw new Error("nothing says it is ready to hand in");
+  const d = [...document.querySelectorAll("[data-ui~='asg.detail-modal']")].pop();
+  if (!/Hand in/.test(d.querySelector(".k-btn--primary").textContent)) throw new Error("the main button is not Hand in");
+  KOS.ui.closeDialogs();
+});
+
+step("336 · reopening through Edit does not leave the work at 100%", async () => {
+  reset();
+  const a = A().add({ title: "Reopen me", subject: "maths", due: KOS.srs.addDays(T(), -7) });
+  A().setStatus(a.id, "complete");
+  KOS.show("assignments", undefined, { _nav: true });
+  await tick(60);
+  KOS.assignmentDetail(a.id);
+  click(byName([...document.querySelectorAll("[data-ui~='asg.detail-modal']")].pop(), /Edit/));
+  await tick(60);
+  const dlg = [...document.querySelectorAll("[data-ui~='ui.dialog']")].filter(d => byName(d, /^Save$/)).pop();
+  const st = [...dlg.querySelectorAll("select")].find(s => [...s.options].some(o => o.value === "blocked"));
+  st.value = "inProgress";
+  click(byName(dlg, /^Save$/));
+  await tick(60);
+  const r = A().get(a.id);
+  if (r.status !== "inProgress" || r.progress === 100 || r.completedAt) throw new Error("still finished: " + JSON.stringify([r.status, r.progress, r.completedAt]));
+  KOS.ui.closeDialogs();
+});
+
+step("749 · homework hours late says so in the tracker's words, once", async () => {
+  reset();
+  A().add({ title: "Hours late", subject: "maths", due: T(), dueTime: "00:00" });
+  KOS.show("home", undefined, { _nav: true });
+  await tick(90);
+  const rows = $$("#main [data-ui~='asg.urgent']").filter(n => /Hours late/.test(n.textContent));
+  if (rows.length !== 1 || !/since 00:00/.test(rows[0].textContent) || /\b0 ?d/.test(rows[0].textContent)) throw new Error("reads " + rows.map(r => r.textContent));
+});
+
+step("326, 327 · the stat row keeps its height, and touch can see its ✕", () => {
+  const css = fs.readFileSync(ROOT + "/css/views/study.css", "utf8");
+  if (!/\.k-asg-panel > \*, \.k-asg-dialog > \* \{ flex: 0 0 auto; \}/.test(css)) throw new Error("the panel's parts can be squashed");
+  const x = css.lastIndexOf("\n.k-asg-x {"), h = css.indexOf("@media (hover: none)", x);
+  if (x === -1 || h === -1 || !/k-asg-x[^}]*opacity: 1/.test(css.slice(h, h + 400))) throw new Error("the touch rule is overridden");
 });
 
 step("Home stays quiet when nothing is urgent", async () => {

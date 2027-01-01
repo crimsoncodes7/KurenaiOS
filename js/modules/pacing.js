@@ -947,7 +947,12 @@
         renderStep2(pv);
         goBtn.textContent = "Confirm shift (" + plural(pv.moves.length, "row") + ")";
         goBtn.disabled = !pv.moves.length;
-        backBtn.focus();
+        /* #364: open the preview at its top. Focus went to Back, at the
+           foot, and the dialog scrolled past the heading and what it says */
+        var title = overlay.querySelector("[data-ui~='ui.dialog-title']");
+        if (title) { title.setAttribute("tabindex", "-1"); title.focus({ preventScroll: true }); }
+        KOS.a11y.announce(stepLabel.textContent);
+        for (var sc = step2Pane; sc && sc !== overlay.parentNode; sc = sc.parentNode) sc.scrollTop = 0;
       } else {
         step2Pane.innerHTML = "";
         nextBtn.focus();
@@ -1678,6 +1683,8 @@
           + (lessons.length > 1 ? ", " + lessons.length + " lessons" : ""),
         onclick: function () { entryDialog(e, null, redraw); } }, [
         el("b", { class: "k-pace-row-title", text: e.title }),
+        /* #328: what the study record already says, on the row */
+        !e.done && (tone === "done" || tone === "part") ? el("span", { class: "k-pace-row-state", "data-ui": "pace.row-state", "data-state": tone, text: tone === "done" ? "Studied" : "Started" }) : null,
         sub ? el("span", { class: "k-pace-row-m k-mono", "data-ui": "part.sub", text: sub }) : null
       ].filter(Boolean));
       var dayCtl = null;
@@ -1837,6 +1844,19 @@
         ])
       ]);
       if (ws.carried) KOS.ui.state(hero, "behind", true);
+      /* #328: rows whose topics are all marked complete are not behind;
+         one press ticks them off the plan */
+      var studied = KOS.pacing.studiedOpen(selected.wb);
+      if (studied.length) hero.querySelector(".k-pace-hero-main").appendChild(el("p", { class: "k-pace-studied", "data-ui": "pace.studied" }, [
+        el("span", { text: studied.length + (studied.length === 1 ? " unticked row is already studied." : " unticked rows are already studied.") }),
+        el("button", { type: "button", class: "k-link", "data-ui": "pace.tick-studied", text: studied.length === 1 ? "Tick it" : "Tick them all",
+          onclick: function () {
+            var ids = studied.map(function (e) { return e.id; });
+            KOS.pacing.setDoneAll(ids, true);
+            KOS.ui.toast(plural(ids.length, "row") + " ticked in your plan.", false, { label: "Undo", run: function () { KOS.pacing.setDoneAll(ids, false); redraw(); } });
+            redraw();
+          } })
+      ]));
       body.appendChild(hero);
 
       body.appendChild(el("div", { class: "k-pace-grid" }, SUBJ.map(function (s) { return subjectColumn(s.id); })));
@@ -1848,13 +1868,15 @@
       if (KOS.assignments && KOS.assignments.all) {
         KOS.assignments.all().forEach(function (x) {
           if (x.due && x.due >= selected.wb && x.due <= end) due.push({ title: x.title, date: x.due, subject: x.subject,
-            done: KOS.assignments.isOpen ? !KOS.assignments.isOpen(x) : x.status === "complete", go: function () { KOS.show("assignments"); } });
+            done: KOS.assignments.isOpen ? !KOS.assignments.isOpen(x) : x.status === "complete", 
+            go: function () { if (KOS.assignmentDetail) KOS.assignmentDetail(x.id, redraw); else KOS.show("assignments", { id: x.id }); } });
         });
       }
       if (KOS.calendar && KOS.calendar.eventsOn) {
         for (var d = selected.wb; d <= end; d = KOS.srs.addDays(d, 1)) {
           KOS.calendar.eventsOn(d).forEach(function (ev) {
-            if (ev.type === "exam" || ev.type === "deadline") due.push({ title: ev.title, date: d, subject: ev.subject, done: false, go: function () { KOS.show("calendar"); } });
+            if (ev.type === "exam" || ev.type === "deadline") due.push({ title: ev.title, date: d, subject: ev.subject, done: ev.status === "complete" || ev.status === "submitted",
+              go: (function (date) { return function () { if (ev.assessmentId) KOS.show("exams", ev.assessmentId); else KOS.calendar.eventDetail(ev, date, redraw); }; })(d) });
           });
         }
       }

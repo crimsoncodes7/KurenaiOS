@@ -217,6 +217,9 @@ step("D · Pacing shifts In class / Both with preview, Undo, and per-row customi
   click(q("[data-ui~='pace.shift-next']")); await app.settle();
   assert(q("[data-ui~='pace.shift-visual']"), "Step 2 shows real Pacing card shift preview");
   assert(q("[data-ui~='pace.shift-back']"), "Step 2 offers Back button");
+  /* 364: the step starts at its heading, not at the focused button's foot */
+  const shiftDlg = q("[data-ui~='pace.shift-dlg']");
+  assert(shiftDlg.contains(app.window.document.activeElement) && app.window.document.activeElement.tagName !== "BUTTON", "the preview opens at its heading, not at a button below it");
   assert(q("[data-ui~='pace.shift-go']"), "Step 2 offers Confirm shift button");
   click(q("[data-ui~='pace.shift-back']")); await app.settle();
   assert(q("[data-ui~='pace.shift-source']"), "Back returns to Step 1 preserving state");

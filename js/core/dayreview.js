@@ -337,8 +337,8 @@
       } else if (ref.kind === "assignment") {
         var a = KOS.assignments.get(ref.id);
         if (!a) return { ok: false, why: "That assignment has gone." };
-        var wasStatus = a.status, wasWork = (a.workOn || []).slice();
-        if (choice === "done") { KOS.assignments.setStatus(ref.id, "complete"); undo = function () { KOS.assignments.setStatus(ref.id, wasStatus); }; }
+        var wasWork = (a.workOn || []).slice();
+        if (choice === "done") { var fin = KOS.assignments.finish(ref.id, "complete"); undo = function () { fin.undo(); };   /* its tick's pay goes back too */ }
         else {
           /* its deadline is not yours to move: a work-on day is (plan §10.1) */
           var work = wasWork.filter(function (d) { return d > day; });

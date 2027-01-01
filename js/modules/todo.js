@@ -1,7 +1,7 @@
 /* Kurenai OS — modules/todo.js
    Auto-generated daily to-do (FR-4.1), rule-based, regenerated every day:
-     1. cards due today from the review queue
-     2. exams/deadlines/study blocks from the calendar in the next few days
+     1. homework overdue or due within two days (#737)
+     2. cards due today from the review queue, exams/deadlines/study blocks from the calendar in the next few days
      3. the user's own manual tasks (persist independently)
    The generated items are sealed by EVIDENCE only and pay nothing (HR-18);
    a hand tick (manual tasks, sub-tasks, the old habits) pays once a day per
@@ -50,7 +50,9 @@
       /* by stretch: a switched session counts only its time on this */
       return sum + KOS.sessions.parts(x).reduce(function (n, p) {
         if (asg != null && p.assignmentId === asg) return n + p.secs;
-        if (bySubject) return p.subject === bySubject ? n + p.secs : n;
+        /* #735: time given to a named assignment or exam is that one's, not
+           every deadline's in the subject */
+        if (bySubject) return p.subject === bySubject && p.assignmentId == null && eid == null ? n + p.secs : n;
         if (!leaves.length) return n;
         var mine = KOS.spec.resolve(p.refs || []);
         return mine.some(function (k) { return leaves.indexOf(k) !== -1; }) ? n + p.secs : n;
@@ -72,6 +74,7 @@
   function evidence(it) {
     var today = KOS.srs.todayISO();
     if (it.kind === "due") return it.cleared;
+    if (it.kind === "asg") return !KOS.assignments.isOpen(it.asg) || asgMins(it.asg.id, today) >= PREP_MINS;
     if (it.kind === "ev") {
       var ev = it.ev;
       if (ev.type === "deadline" && (ev.status === "complete" || ev.status === "submitted")) return true;
@@ -95,11 +98,45 @@
       return (store.state.sessions || []).some(function (x) {
         return x.date === today && x.type === "focus" && KOS.sessions.parts(x).some(function (p) {
           if (e.assignmentId != null && p.assignmentId === e.assignmentId) return true;
+          if (p.assignmentId != null || (x.metrics && x.metrics.eventId != null && String(x.metrics.eventId) !== String(e.id))) return false;
           return (!e.subject || p.subject === e.subject) && (!e.ref || !p.ref || p.ref === e.ref);
         });
       });
     }
     return false;
+  }
+
+  /* Focus minutes on one assignment on a day */
+  function asgMins(id, day) {
+    return Math.round((store.state.sessions || []).reduce(function (sum, x) {
+      if (x.date !== day || x.type !== "focus" || !x.dur) return sum;
+      return sum + KOS.sessions.parts(x).reduce(function (n, p) { return p.assignmentId === id ? n + p.secs : n; }, 0);
+    }, 0) / 60);
+  }
+  /* #737: the homework Home must never miss — open and overdue, or due
+     within two days — and what of it was finished today, sealed */
+  var SOON_DAYS = 2;
+  function homework() {
+    var A = KOS.assignments;
+    if (!A) return [];
+    var t = KOS.srs.todayISO();
+    return A.query({ sort: "due" }).filter(function (a) {
+      if (!a.due || A.daysLeft(a) > SOON_DAYS) return false;
+      var at = a.submittedAt || a.completedAt;
+      return A.isOpen(a) || (!!at && isoOf(at) === t);
+    }).sort(function (a, b) { return A.isOpen(b) - A.isOpen(a); });   /* a stable sort: still by due date */
+  }
+  function isoOf(ms) { var d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function openAsg(id) {
+    if (KOS.assignmentDetail) KOS.assignmentDetail(id, function () { KOS.rerender(); });
+    else KOS.show("assignments", { id: id });
+  }
+  /* #467: the item itself — its assignment, its exam, or the event */
+  function openEvent(ev, date) {
+    if (ev.assignmentId != null && KOS.assignments && KOS.assignments.get(ev.assignmentId)) openAsg(ev.assignmentId);
+    else if (ev.assessmentId) KOS.show("exams", ev.assessmentId);
+    else if (KOS.calendar.eventDetail) KOS.calendar.eventDetail(ev, date, function () { KOS.rerender(); });
+    else KOS.show("calendar");
   }
 
   /* the generated list for today — pure derivation, no storage; each item
@@ -108,7 +145,16 @@
     var out = [];
     var today = KOS.srs.todayISO();
 
-    /* 1 — the review due queue; once cleared today it stays, sealed */
+    /* 1 — homework, before the cards */
+    var hw = {};
+    homework().forEach(function (a) {
+      hw[a.id] = true;
+      out.push({ key: "as" + a.id, kind: "asg", asg: a, title: a.title,
+        label: a.title + " — " + (KOS.assignments.isOpen(a) ? KOS.relDue ? KOS.relDue(a.due, { time: a.dueTime, late: KOS.assignments.isOverdue(a) }).replace(/^Overdue/, "overdue").split(" · ")[0] : "due " + a.due : "handed in"),
+        go: function () { openAsg(a.id); } });
+    });
+
+    /* 2 — the review due queue; once cleared today it stays, sealed */
     var due = KOS.catchup.todayCards();
     if (due.length) {
       var overdue = due.filter(function (c) { return c.overdue > 0; }).length;
@@ -121,13 +167,13 @@
       out.push({ key: "due", kind: "due", cleared: true, label: "Clear the due flashcards", go: function () { KOS.show("due"); } });
     }
 
-    /* 2 — upcoming exams/deadlines (priority: nearest first), today's study blocks */
-    KOS.calendar.deadlines().filter(function (d) { return d.days <= 5 && !examSat(d); }).slice(0, 4).forEach(function (d) {
+    /* 3 — upcoming exams/deadlines (priority: nearest first), today's study blocks */
+    KOS.calendar.deadlines().filter(function (d) { return d.days <= 5 && !examSat(d) && !(d.ev.assignmentId != null && hw[d.ev.assignmentId]); }).slice(0, 4).forEach(function (d) {
       out.push({
         key: "ev" + d.ev.id, kind: "ev", ev: d.ev,
         label: (d.ev.type === "exam" ? "Revise for: " : "Prepare: ") + d.ev.title +
           " — " + (d.days === 0 ? "today" : d.days + "d away"),
-        go: function () { KOS.show("calendar"); }
+        go: function () { openEvent(d.ev, d.date); }
       });
     });
     KOS.calendar.eventsOn(today).filter(function (e) { return e.type === "study" || e.type === "lesson"; })
@@ -136,7 +182,7 @@
           key: "blk" + e.id, kind: "blk", ev: e,
           label: (e.time ? e.time + " · " : "") + e.title,
           go: e.subject && e.ref ? function () { KOS.show("ref", { subject: e.subject, ref: e.ref }); }
-            : function () { KOS.show("calendar"); }
+            : function () { openEvent(e, today); }
         });
       });
     out.forEach(function (it) { it.done = !!evidence(it); it.text = it.label; });
@@ -292,7 +338,7 @@
     isChecked: isChecked,
     /* the time today that was FOR an exam or deadline (Home's Focus card
        reads the same figure) */
-    minsFor: minsFor, examSat: examSat,
+    minsFor: minsFor, examSat: examSat, homework: homework, openAsg: openAsg, openEvent: openEvent,
     goalMinsFor: goalMinsFor,
     pruneAuto: pruneAuto,
     addManual: addManual,

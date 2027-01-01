@@ -495,6 +495,16 @@
     return e;
   }
 
+  /* several plan rows in one save (#328's "Tick them all" and its Undo) */
+  function setDoneAll(ids, val) {
+    if (KOS.achievements) KOS.achievements.touch("organise");
+    ids.forEach(function (id) {
+      var e = entryById(id);
+      if (e && e.source === "personal") { e.done = !!val; e.doneAt = e.done ? Date.now() : null; }
+    });
+    KOS.store.save();
+  }
+
   /* one lesson of a class row: "I sat that lesson". A row with one lesson
      (or none listed) is its own lesson. The row's `done` follows — every
      lesson sat — so the row-level reads keep working unchanged. */
@@ -820,17 +830,49 @@
      against today's plan week, so a row from the week we are in is still
      just this week's work, and a future week never carries anything. */
   function weekEnd(wb) { return KOS.srs ? KOS.srs.addDays(wb, 6) : wb; }
-  function carriedInto(wb, subject) {
+  /* #328: a row whose every linked topic is marked complete in the study
+     record is finished work: it is not behind and carries nowhere, ticked
+     or not. An exam session is a sitting, never finished by its topics. */
+  function studied(e) {
+    if (!e || e.tag || !e.refs.length) return false;
+    var c = coverage(e);
+    return c.done === c.refs;
+  }
+  /* #741, AA-29: a SHIPPED row from a week that ended before the record
+     began was never this account's work. The start is derived
+     (KOS.sessions.since, today with no evidence), never stored. It is kept
+     for the visit and read again when a copy arrives from elsewhere, so a
+     page that draws the plan does not depend on the whole session ledger. */
+  var began = null;
+  function readBegan() { return (began = KOS.sessions && KOS.sessions.since ? KOS.sessions.since() : null); }
+  readBegan();
+  if (KOS.changes && KOS.changes.on) KOS.changes.on(function (keys, source) { if (source !== "local") readBegan(); });
+  function beforeBegan() {
+    var d = began ? new Date(began) : new Date(), seed = {};
+    var iso = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    ((window.KOS_PACING && window.KOS_PACING.entries) || []).forEach(function (e) { if (e && e.id) seed[e.id] = true; });
+    return function (e) { return !!seed[e.id] && weekEnd(e.wb) < iso; };
+  }
+  /* the unticked rows of my plan from weeks that ended before `wb` */
+  function unticked(wb, subject) {
     var now = currentWeek();
     var here = indexOfWb(wb);
     if (!now || here === -1) return [];
-    var nowIdx = indexOfWb(now.wb);
+    var nowIdx = indexOfWb(now.wb), early = beforeBegan();
     return P().entries.filter(function (e) {
       if (e.hidden || e.source !== "personal" || e.done) return false;
       if (subject && e.subject !== subject) return false;
       var from = indexOfWb(e.wb);
-      return from !== -1 && from < here && from < nowIdx;
-    }).map(function (e) {
+      return from !== -1 && from < here && from < nowIdx && !early(e);
+    });
+  }
+  /* those already studied: left out of the count, offered as one tick */
+  function studiedOpen(wb) {
+    return unticked(wb).concat(entriesFor(wb, null, "personal").filter(function (e) { return !e.done; })).filter(studied);
+  }
+  function carriedInto(wb, subject) {
+    var here = indexOfWb(wb);
+    return unticked(wb, subject).filter(function (e) { return !studied(e); }).map(function (e) {
       var from = indexOfWb(e.wb);
       return { entry: e, fromWb: e.wb, weeksLate: here - from };
     }).sort(function (a, b) { return a.fromWb < b.fromWb ? -1 : a.fromWb > b.fromWb ? 1 : 0; });
@@ -854,6 +896,34 @@
       rows: rows.filter(function (e) { return !e.done; }),
       done: rows.filter(function (e) { return e.done; }),
       carried: carriedInto(now.wb) };
+  }
+
+  /* #754: the exam sessions the Exams planner sent (rows tagged
+     exam:<assessment>), read onto their day; nothing is copied (147, 149).
+     A session's day is its own `day`, else the date its detail opens with
+     ("Mon 14 Dec · 45 min · F201"); one with neither belongs to its week.
+     sessionsOn(day) → that day's sessions, then the week's undated ones:
+     [{entry, date, mins, exam}] */
+  function sessionDate(e) {
+    var i, d;
+    if (e.day) return KOS.srs.addDays(e.wb, e.day - 1);
+    var m = /^[A-Z][a-z]{2} (\d{1,2}) [A-Z][a-z]{2}/.exec(e.detail || "");
+    if (m) for (i = 0; i < 7; i++) { d = KOS.srs.addDays(e.wb, i); if (+d.slice(8) === +m[1]) return d; }
+    return null;
+  }
+  function sessionsOn(day) {
+    var w = weekFor(day);
+    if (!w || day < w.wb || day > weekEnd(w.wb)) return [];
+    return entriesFor(w.wb, null, "personal").filter(function (e) { return e.tag; }).map(function (e) {
+      var m = /(\d+) min\b/.exec(e.detail || "");
+      var a = KOS.exams && KOS.exams.get ? KOS.exams.get(e.tag.slice(5)) : null;
+      return { entry: e, date: sessionDate(e), mins: m ? +m[1] : null, exam: a, id: e.tag.slice(5) };
+    }).filter(function (x) { return x.date ? x.date === day : !x.entry.done; })
+      .sort(function (a, b) { return (a.date ? 0 : 1) - (b.date ? 0 : 1); });
+  }
+  /* "F201 · 45 min": what stands under a session's title */
+  function sessionLine(x) {
+    return [x.exam ? x.exam.title : null, x.mins ? x.mins + " min" : null, x.date ? null : "any day this week"].filter(Boolean).join(" · ");
   }
 
   /* A class row's `detail` is the scheme of work's own list of the week's
@@ -922,13 +992,8 @@
     if (KOS.welcome && KOS.welcome.pending()) return false;
     var now = currentWeek();
     if (!now) return false;
-    /* AA-29: a seed row from a week before the record began is no backlog */
-    var began = KOS.sessions && KOS.sessions.since ? KOS.sessions.since() : null;
-    var bd = began ? new Date(began) : null;
-    var beganIso = bd ? bd.getFullYear() + "-" + ("0" + (bd.getMonth() + 1)).slice(-2) + "-" + ("0" + bd.getDate()).slice(-2) : null;
-    var seedIds = {};
-    ((window.KOS_PACING && window.KOS_PACING.entries) || []).forEach(function (e) { if (e && e.id) seedIds[e.id] = true; });
-    var carried = carriedInto(now.wb).filter(function (c) { return !beganIso || !seedIds[c.entry.id] || weekEnd(c.entry.wb) >= beganIso; });
+    readBegan();
+    var carried = carriedInto(now.wb);
     if (!carried.length) return false;
     var p = now.wb.split("-");
     return KOS.notify.push({ id: "pace:carry:" + now.wb, kind: "pacing",
@@ -1014,8 +1079,13 @@
     setWeekNote: setWeekNote,
     setEntryNote: setEntryNote,
     setDone: setDone,
+    setDoneAll: setDoneAll,
     weekEnd: weekEnd,
     carriedInto: carriedInto,
+    studied: studied,
+    studiedOpen: studiedOpen,
+    sessionsOn: sessionsOn,
+    sessionLine: sessionLine,
     weekStatus: weekStatus,
     dueThisWeek: dueThisWeek,
     classMilestones: classMilestones,

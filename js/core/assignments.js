@@ -19,11 +19,12 @@
    topic ref ("assignment:<id>"), so backup, restore and cloud sync already
    cover them and there is no second binary store to keep in step.
 
-   GOVERNOR BOUNDARY. Completing an assignment pays the same sanctioned
+   GOVERNOR BOUNDARY. Handing an assignment in pays the same sanctioned
    trickle every tick pays, through KOS.sessions.log({type:"todo"}) — never
    by touching HP/XP/gold directly (invariant #1). It pays ONCE per
-   assignment: reopening and re-completing earns nothing further, so the
-   status field cannot be farmed.                                           */
+   assignment, the first time it is finished ("submitted" or "complete",
+   #333): marking it complete later, or reopening and finishing again,
+   earns nothing further, so the status field cannot be farmed.             */
 (function () {
   "use strict";
   window.KOS = window.KOS || {};
@@ -59,6 +60,10 @@
     { v: 4320, label: "3 days before" },
     { v: 10080, label: "1 week before" }
   ];
+  /* what a NEW assignment starts with (#738): a day before, and at the
+     deadline. Applied in add() and the form only, like a new exam's
+     (invariant 42); a stored record is never given alerts it did not have. */
+  var NEW_ALERTS = [0, 1440];
   /* an assignment is "urgent" for Home at or inside this many days */
   var URGENT_DAYS = 3;
 
@@ -182,11 +187,19 @@
   /* ---------------- CRUD ---------------- */
   function all() { return A().items; }
   function get(id) { return A().items.find(function (x) { return x.id === id; }) || null; }
-  function add(patch) {
+  function add(patch, opts) {
     var s = A();
-    var rec = normalise(patch || {});
+    patch = patch || {};
+    var fresh = patch.alerts == null;
+    var rec = normalise(fresh ? Object.assign({}, patch, { alerts: NEW_ALERTS }) : patch);
     if (!rec.title) return null;
     rec.id = store.newId("a");
+    /* an alert whose moment passed before the record existed is not news */
+    if (rec.due && (fresh || (opts && opts.quietPast))) {
+      var moment = dueMoment(rec);
+      rec.alerted = {};
+      rec.alerts.forEach(function (m) { if (moment - m * 60000 <= Date.now()) rec.alerted[alertKey(rec, m)] = true; });
+    }
     if (!rec.assigned) rec.assigned = today();
     s.items.push(rec);
     store.save();
@@ -294,15 +307,50 @@
     rec.updatedAt = Date.now();
 
     /* the ONE governor path, and only ever once per assignment */
-    if (status === "complete" && !rec.rewarded && !(opts && opts.silent)) {
+    if ((status === "complete" || status === "submitted") && !rec.rewarded && !(opts && opts.silent)) {
       rec.rewarded = true;
       store.save();
-      KOS.sessions.log({ type: "todo", subject: rec.subject || null,
+      var paid = KOS.sessions.log({ type: "todo", subject: rec.subject || null,
         metrics: { item: "Assignment complete: " + rec.title, source: "assignment", assignmentId: rec.id } });
+      if (opts && opts.onPaid) opts.onPaid(paid);
     } else {
       store.save();
     }
     return rec;
+  }
+  /* Hand in (#333): finishes it, and hands back the entry it paid (or null)
+     and an Undo that puts back exactly what this press changed — while the
+     record still shows it — and takes the pay back through one correction,
+     as a reminder's tick does (HR-21). */
+  function finish(id, status) {
+    var rec = get(id);
+    if (!rec) return null;
+    status = status || "submitted";
+    var was = { status: rec.status, progress: rec.progress, submittedAt: rec.submittedAt || null, completedAt: rec.completedAt || null, rewarded: !!rec.rewarded };
+    var entry = null, used = false;
+    setStatus(id, status, { onPaid: function (e) { entry = e; } });
+    return { rec: get(id), entry: entry, undo: function () {
+      var cur = get(id);
+      if (!cur || used) return null;
+      used = true;
+      if (cur.status === status) {
+        ["status", "progress", "submittedAt", "completedAt"].forEach(function (k) { cur[k] = was[k]; });
+        cur.updatedAt = Date.now();
+      }
+      if (entry) {
+        cur.rewarded = was.rewarded;
+        KOS.sessions.undo(entry.id, cur.title + " · undone", entry.ts);
+      }
+      store.save();
+      return cur;
+    } };
+  }
+  /* what to turn to next: the open one due soonest */
+  function nextDue(notId) { return query({ openOnly: true }).filter(function (a) { return a.id !== notId && a.due; })[0] || null; }
+  /* every subtask ticked and still open (#334) */
+  function readyToHandIn(rec) {
+    var subs = (rec && rec.subtasks) || [];
+    return !!rec && isOpen(rec) && subs.length > 0 && subs.every(function (s) { return s.done; });
   }
   function subtaskProgress(rec) {
     var subs = rec.subtasks || [];
@@ -531,6 +579,7 @@
     var p = rec.due.split("-"), hm = (rec.dueTime || "09:00").split(":");
     return new Date(+p[0], +p[1] - 1, +p[2], +hm[0], +hm[1], 0, 0).getTime();
   }
+  function alertKey(rec, mins) { return rec.due + "|" + (rec.dueTime || "") + "|" + mins; }
   function checkAlerts() {
     var fired = [], now = Date.now();
     all().forEach(function (rec) {
@@ -542,7 +591,7 @@
         var at = moment - mins * 60000;
         if (now < at) return;
         if (now - at > 12 * 3600000) return;          // stale — don't shout on reopen
-        var key = rec.due + "|" + (rec.dueTime || "") + "|" + mins;
+        var key = alertKey(rec, mins);
         if (rec.alerted[key]) return;
         rec.alerted[key] = true;
         fired.push({ assignment: rec, minutes: mins });
@@ -570,7 +619,7 @@
       rec.alerts.forEach(function (mins) {
         var at = moment - mins * 60000;
         if (at < from || at >= to) return;
-        if (rec.alerted && rec.alerted[rec.due + "|" + (rec.dueTime || "") + "|" + mins]) return;
+        if (rec.alerted && rec.alerted[alertKey(rec, mins)]) return;
         out.push(Object.assign(notice(rec, mins), { at: at }));
       });
     });
@@ -594,6 +643,7 @@
   KOS.assignments = {
     refsOf: refsOf, topicsOf: topicsOf, migrate: migrate,
     all: all, get: get, add: add, update: update, remove: remove,
+    finish: finish, nextDue: nextDue, readyToHandIn: readyToHandIn, NEW_ALERTS: NEW_ALERTS,
     setStatus: setStatus, addEffort: addEffort, notice: notice, forecast: forecast,
     subAdd: subAdd, subToggle: subToggle, subRemove: subRemove, nextSubtask: nextSubtask,
     query: query, counts: counts,

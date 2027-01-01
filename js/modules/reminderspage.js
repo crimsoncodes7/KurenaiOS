@@ -200,7 +200,33 @@
       if (p.section === "upcoming") patch.due = KOS.srs.addDays(KOS.srs.todayISO(), 1);
       var made = R().add(patch);
       quickIn.value = "";
-      if (made) { selectedId = made.id; draw(); }
+      if (made) {
+        selectedId = added = made.id; draw();
+        quickIn.focus();             /* the redraw took the cursor out (#339) */
+      }
+    }
+    /* #354: below 1240px the detail is a sheet and a new, undated row lands
+       at the foot of a long list, so the box says what it just did and
+       offers the next step */
+    var added = null;
+    function addedStrip() {
+      var item = added != null && compactInsp.matches ? R().get(added) : null;
+      if (!item || item.done) return null;
+      function due(d) { return function () { R().update(item.id, { due: d }); added = null; draw(); KOS.ui.toast(item.title + " · " + fmtDue(R().get(item.id))); }; }
+      function b(text, run) { return el("button", { type: "button", class: "k-btn k-btn--sm", text: text, onclick: run }); }
+      var t = KOS.srs.todayISO();
+      return el("div", { class: "k-rem-added", "data-ui": "rem.added" }, [
+        el("span", { class: "k-rem-added-t", text: "Added “" + item.title + "”." + (item.due ? "" : " Set a date?") }),
+        el("span", { class: "k-rem-added-acts" }, [
+          item.due ? null : b("Today", due(t)),
+          item.due ? null : b("Tomorrow", due(KOS.srs.addDays(t, 1))),
+          item.due ? null : b("Pick a date", function () { added = null; renderMid(); select(item.id); }),
+          b("Show it", function () {
+            var r = listHolder.querySelector("[data-ui~='rem.row'][data-id='" + item.id + "']");
+            if (r) { r.scrollIntoView({ block: "center" }); r.querySelector("[data-ui~='rem.open']").focus({ preventScroll: true }); }
+          })
+        ].filter(Boolean))
+      ]);
     }
 
     var listHolder = el("div", { class: "k-rem-items", "data-ui": "rem.items" });
@@ -220,6 +246,8 @@
         el("button", { type: "button", class: "k-rem-quick-add", "data-ui": "rem.quick-add", "aria-label": "Add the reminder", text: "+", onclick: quickAdd }),
         quickIn, quickList
       ]));
+      var strip = addedStrip();
+      if (strip) mid.appendChild(strip);
       var c = R().counts();
       mid.appendChild(el("div", { class: "k-seg k-seg--grid k-rem-secs", "data-ui": "rem.sections", role: "group", "aria-label": "Smart sections" },
         ["today", "scheduled", "all", "overdue"].map(function (id) {
@@ -505,9 +533,10 @@
       var subWrap = el("div", { class: "k-rem-subs" });
       (item.subs || []).forEach(function (s) {
         var sub = el("div", { class: "k-rem-sub" }, [
-          el("button", { type: "button", class: "k-rem-box", "aria-pressed": String(!!s.done), text: s.done ? "✓" : "",
+          el("button", { type: "button", class: "k-rem-box", "aria-pressed": String(!!s.done),
             "aria-label": (s.done ? "Untick " : "Tick ") + s.text,
-            onclick: function () { R().subToggle(item.id, s.id, !s.done); renderList(); renderInsp(); } }),
+            onclick: function () { R().subToggle(item.id, s.id, !s.done); renderList(); renderInsp(); } },
+            [el("span", { class: "k-rem-box-mark", "aria-hidden": "true", text: s.done ? "✓" : "" })]),
           el("span", { class: "k-rem-sub-t", text: s.text }),
           el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", text: "✕", "aria-label": "Delete sub-task",
             onclick: function () { R().subRemove(item.id, s.id); renderList(); renderInsp(); } })
@@ -517,7 +546,11 @@
       });
       var subIn = el("input", { type: "text", class: "k-rem-sub-in", placeholder: "+ Add a sub-task…", "aria-label": "Add a sub-task",
         onkeydown: function (e) {
-          if (e.key === "Enter" && subIn.value.trim()) { R().subAdd(item.id, subIn.value.trim()); renderList(); renderInsp(); }
+          if (e.key === "Enter" && subIn.value.trim()) { 
+            R().subAdd(item.id, subIn.value.trim()); renderList(); renderInsp();
+            var again = insp.querySelector(".k-rem-sub-in");
+            if (again) again.focus();
+          }
         } });
       subWrap.appendChild(subIn);
 

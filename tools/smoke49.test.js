@@ -826,33 +826,111 @@ step("class milestones stand in the Countdown rail and open the week; the dialog
   KOS.pacing.removeEntry(mock.id); KOS.pacing.removeEntry(mine.id);
 });
 
-step("Home: the week's plan card ticks in place, leads with what is behind, and the next action says so", () => {
+step("328 · a studied topic is not behind and is not carried; the record keeps its week; one press ticks it", () => {
+  const leaf = KOS.spec.leaves("it")[1], ref = leaf.ref || String(leaf).split(":").pop();
+  const row = KOS.pacing.addEntry({ source: "personal", subject: "it", wb: "2026-10-12", title: "Studied row", refs: [ref] });
+  const has = () => KOS.pacing.dueThisWeek().carried.some(c => c.entry.id === row.id);
+  assert(has(), "fixture: an unstudied row does not carry");
+  const was = KOS.store.getProgress("it", ref).status;
+  KOS.store.setStatus("it", ref, "done");
+  assert(!has(), "a studied row is still carried");
+  const e = KOS.pacing.entryById(row.id);
+  assert(e.wb === "2026-10-12" && !e.done, "the record moved or was ticked by a read");
+  KOS.show("pacing", { wb: "2026-10-12" });
+  assert(/Studied/.test($$("#main [data-ui~='pace.row']").find(b => b.textContent.includes("Studied row")).parentNode.textContent), "the row does not say Studied");
+  KOS.show("pacing", { wb: "2026-11-02" });
+  const all = $("#main [data-ui~='pace.tick-studied']");
+  assert(all, "no way to tick the studied rows at once");
+  all.click();
+  assert(KOS.pacing.entryById(row.id).done, "the press did not tick it");
+  [...document.querySelectorAll("#toast button")].find(b => /Undo/.test(b.textContent)).click();
+  assert(!KOS.pacing.entryById(row.id).done, "Undo left it ticked");
+  KOS.store.setStatus("it", ref, was || "todo");
+  KOS.pacing.removeEntry(row.id);
+});
+
+step("754 · an exam plan's session shows in Today, Home and the reviews by reading the row", () => {
+  const t = KOS.srs.todayISO();
+  const ex = KOS.exams.add({ title: "Session exam", tier: "real_exam", subject: "it", date: KOS.srs.addDays(t, 40) });
+  const row = KOS.pacing.addEntry({ source: "personal", subject: "it", wb: "2026-11-02", kind: "Exam", title: "Sent session", refs: [], tag: "exam:" + ex.id, day: new Date(t + "T12:00:00").getDay() || 7 });
+  const n = KOS.store.state.calendar.events.length + KOS.store.state.reminders.items.length;
+  assert(KOS.pacing.sessionsOn(t).some(x => x.entry.id === row.id && x.exam.id === ex.id), "sessionsOn does not find it");
+  assert(!KOS.pacing.sessionsOn(KOS.srs.addDays(t, 1)).some(x => x.entry.id === row.id && x.date), "it stands on another day too");
+  KOS.show("home");
+  const home = $("#main [data-ui~='home.exam-session']");
+  assert(home && /Sent session/.test(home.textContent), "Home's Today does not lead with it");
+  assert(/Sent session/.test(JSON.stringify(KOS.today.build(t))), "the day model does not hold it");
+  assert(KOS.store.state.calendar.events.length + KOS.store.state.reminders.items.length === n, "the session was copied");
+  KOS.pacing.removeEntry(row.id); KOS.exams.remove(ex.id);
+});
+
+step("741 · in the first steps Home shows no plan debt, no class lessons and no Up next", () => {
+  const W = KOS.welcome, was = W.firstSteps;
+  W.firstSteps = () => true;
+  try {
+    KOS.show("home");
+    assert(!$("#main [data-ui~='pace.home']") && !$("#main [data-ui~='home.lesson']") && !$("#main [data-ui~='home.next']"), "a new account is given the shipped plan");
+    assert(!/behind|carried/i.test($("#main").textContent), "a new account is told it is behind");
+    assert(!/plan/i.test(KOS.homeNextAction().kicker), "the next action is the shipped plan");
+  } finally { W.firstSteps = was; }
+});
+
+step("362, 366 · the current break is legible; Due this week opens the thing itself", () => {
+  const css = fs.readFileSync(ROOT + "/css/views/productivity.css", "utf8");
+  assert(/k-pace-wk\[aria-current="true"\]\[data-state~="is-break"\]/.test(css), "a break that is this week keeps the unreadable hatch");
+  const a = KOS.assignments.add({ title: "Opens itself", subject: "it", due: "2026-11-05" });
+  KOS.show("pacing", { wb: "2026-11-02" });
+  const b = $$("#main button").find(x => /Opens itself/.test(x.textContent));
+  assert(b, "the assignment is not under Due this week");
+  b.click();
+  assert($("[data-ui~='asg.detail-modal']") && /Opens itself/.test($("[data-ui~='asg.detail-modal']").textContent) && KOS.store.state.ui.view === "pacing", "the row did not open the assignment itself");
+  KOS.ui.closeDialogs();
+  KOS.assignments.remove(a.id);
+  const ex = KOS.exams.add({ title: "Opens its exam", tier: "topic_test", subject: "it", date: "2026-11-06" });
+  KOS.show("pacing", { wb: "2026-11-02" });
+  $$("#main button").find(x => /Opens its exam/.test(x.textContent)).click();
+  assert(KOS.store.state.ui.view === "exams", "an exam under Due this week opened " + KOS.store.state.ui.view);
+  KOS.exams.remove(ex.id);
+});
+
+step("Home: the week's plan card leads with this week, offers the exam's topics, and ticks in place (471, 472)", () => {
+  const E = KOS.exams, D = d => KOS.srs.addDays(KOS.srs.todayISO(), d);
+  const leaf = KOS.spec.leaves("it")[0], ref = leaf.ref || String(leaf).split(":").pop();
   const older = KOS.pacing.addEntry({ source: "personal", subject: "it", wb: "2026-10-12", title: "Home carry", refs: [] });
+  const topic = KOS.pacing.addEntry({ source: "personal", subject: "it", wb: "2026-10-12", title: "Exam carry", refs: [ref] });
   const now = KOS.pacing.addEntry({ source: "personal", subject: "it", wb: "2026-11-02", title: "Home now", refs: [] });
-  /* Graphite (frame 7a): the card is a front page — five rows at most,
-     everything behind first, and the rest counted in its footer */
   const full = KOS.pacingHomeCard();
-  const fullRows = full.querySelectorAll("[data-ui~='pace.home-row']");
   const d0 = KOS.pacing.dueThisWeek();
-  assert(fullRows.length === Math.min(5, d0.carried.length + d0.rows.length), "the card is not capped at five rows");
-  if (d0.carried.length + d0.rows.length > 5) assert(/\d+ more this week/.test(full.textContent), "the rows past the cap are not counted");
-  /* the rest of this step reads the two rows it made, so the seed's own
+  assert(full.querySelectorAll("[data-ui~='pace.home-row']").length <= 5, "the card is not capped at five rows");
+  if (d0.rows.length > 5) assert(/\d+ more this week/.test(full.textContent), "the rows past the cap are not counted");
+  /* the rest of this step reads the rows it made, so the seed's own
      personal rows step aside (restored below) */
-  const keepSeed = KOS.store.state.pacing.entries;
-  KOS.store.state.pacing.entries = keepSeed.filter(e => e.source === "school" || e.id === older.id || e.id === now.id);
-  const card = KOS.pacingHomeCard();
+  const keepSeed = KOS.store.state.pacing.entries, keepX = KOS.store.state.exams;
+  KOS.store.state.pacing.entries = keepSeed.filter(e => e.source === "school" || [older.id, topic.id, now.id].includes(e.id));
+  KOS.store.state.exams = { v: 1, assessments: {}, prefs: {} };
+  const titles = c => [...c.querySelectorAll("[data-ui~='pace.home-row'] .k-plan-title")].map(b => b.textContent);
+  let card = KOS.pacingHomeCard();
   assert(card && card.matches('[data-ui~="pace.home"]'), "no Home card");
-  const rows = [...card.querySelectorAll("[data-ui~='pace.home-row']")];
-  const mine = rows.find(r => /Home carry/.test(r.textContent));
-  assert(mine && mine.matches('[data-state~="is-carried"]'), "the carried row is not on the card, marked behind");
-  const firstOpen = rows.findIndex(r => !r.matches('[data-state~="is-carried"]'));
-  assert(firstOpen === -1 || rows.slice(0, firstOpen).every(r => r.matches('[data-state~="is-carried"]')), "carried rows must lead the card");
-  assert(/behind/.test(card.querySelector("[data-ui~='cal.countdown-head']").textContent), "the card header does not say behind");
-  const tick = mine.querySelector("input[type=checkbox]");
+  assert(titles(card).join("|") === "Home now", "with no exam, only this week's rows stand on the card: " + titles(card));
+  assert(card.querySelector("[data-ui~='pace.catch-up']"), "earlier rows have no Catch up link");
+  assert(!/behind|carried/i.test(card.textContent), "the card counts a debt: " + card.textContent);
+  const ex = E.add({ title: "IT test", tier: "topic_test", subject: "it", date: D(6), scope: { include: ["it:" + ref], exclude: [] } });
+  assert(E.leaves(ex).includes("it:" + ref), "fixture: the test's topics do not hold the row's leaf");
+  card = KOS.pacingHomeCard();
+  assert(titles(card).join("|") === "Home now|Exam carry", "this week first, then the row the nearest exam is on: " + titles(card));
+  assert([...card.querySelectorAll("[data-ui~='pace.home-row']")][1].matches('[data-state~="is-exam"]'), "the exam's row is not marked");
+  document.body.appendChild(card);
+  const tick = card.querySelector("input[type=checkbox]");
   tick.checked = true; tick.dispatchEvent(new window.Event("change", { bubbles: true }));
-  assert(KOS.pacing.entryById(older.id).done === true, "the Home tick did not go through setDone");
-  KOS.pacing.setDone(older.id, false);
+  assert(KOS.pacing.entryById(now.id).done === true, "the Home tick did not go through setDone");
+  const toast = document.getElementById("toast"), undo = [...document.querySelectorAll("#toast button, [data-ui~='ui.toast-action']")].find(b => /Undo/.test(b.textContent));
+  assert(/Home now/.test(toast.textContent) && undo, "the tick says nothing, or cannot be undone");
+  undo.click();
+  assert(KOS.pacing.entryById(now.id).done === false, "Undo left the row ticked");
+  card.remove();
+  KOS.store.state.exams = keepX;
   KOS.store.state.pacing.entries = keepSeed;
+  KOS.pacing.removeEntry(topic.id);
   /* the next action — with no session, no due cards and nothing dated within a week */
   const keepEv = KOS.store.state.calendar.events; KOS.store.state.calendar.events = [];
   const keepEx = KOS.store.state.exams; KOS.store.state.exams = { v: 1, assessments: {}, prefs: {} };

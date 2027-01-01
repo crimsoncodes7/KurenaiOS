@@ -61,6 +61,12 @@
     if (e.type === "deadline") return "deadline";
     return "event";
   }
+  function sessions(day) { return safe(function () { return KOS.pacing.sessionsOn(day); }, []); }
+  /* #741: the shipped class timetable is not a fresh account's day yet */
+  function lessonsOn(day) {
+    if (KOS.welcome && safe(function () { return KOS.welcome.firstSteps(); }, false)) return [];
+    return safe(function () { return KOS.pacing.lessonsOn(day); }, []);
+  }
   function timeline(day, now) {
     var out = [];
     safe(function () { return KOS.calendar.eventsOn(day); }, []).forEach(function (e) {
@@ -68,7 +74,12 @@
         ref: e.assessmentId ? { kind: "assessment", id: e.assessmentId } : { kind: "event", id: e.id },
         assignmentId: e.assignmentId != null ? e.assignmentId : undefined, room: e.room || e.location || undefined });
     });
-    safe(function () { return KOS.pacing.lessonsOn(day); }, []).forEach(function (l) {
+    /* #754: the exam plan's sessions lead the day */
+    sessions(day).forEach(function (x) {
+      out.push({ kind: "session", start: null, end: null, title: x.entry.title, sub: KOS.pacing.sessionLine(x), subject: x.entry.subject,
+        ref: { kind: "plan", id: x.entry.id }, done: !!x.entry.done });
+    });
+    lessonsOn(day).forEach(function (l) {
       out.push({ kind: "lesson", start: null, end: null, title: l.lesson.text, subject: l.entry.subject,
         ref: { kind: "plan", id: l.entry.id, lesson: l.lesson.text }, done: !!l.sat, tone: l.lesson.tone });
     });
@@ -140,7 +151,16 @@
           out.push({ kind: "plan", ref: { kind: "plan", id: c.entry.id }, title: c.entry.title, subject: c.entry.subject,
             overdue: true, weeksLate: c.weeksLate, why: "carried" });
         });
+        var sat = {};
+        sessions(day).forEach(function (x) {
+          var e = x.entry;
+          if (e.done) return;
+          sat[e.id] = true;
+          out.push({ kind: "session", ref: { kind: "plan", id: e.id }, title: e.title, subject: e.subject, due: x.date || day, overdue: false,
+            priority: 3, estimateMins: x.mins, why: "exam session · " + KOS.pacing.sessionLine(x) });
+        });
         wk.rows.forEach(function (e) {
+          if (sat[e.id]) return;
           out.push({ kind: "plan", ref: { kind: "plan", id: e.id }, title: e.title, subject: e.subject, overdue: false, why: "week" });
         });
       }

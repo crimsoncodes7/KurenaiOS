@@ -213,7 +213,11 @@ Read this file before editing or testing anything in its domain.
     (`migrateRefs`, a migration, so `updatedAt` stays), and a chip draws
     such an event as Personal's hue, never as none (productivity#6).
 42. Event alerts are per-record. New exam/deadline defaults are applied only in
-    `addEvent()`, never by normalisation.
+    `addEvent()`, never by normalisation. A new assignment likewise starts
+    with alerts (`KOS.assignments.NEW_ALERTS`: a day before, and at the
+    deadline) only in `KOS.assignments.add()` and only when none were
+    chosen (issue 738); a record made before that is never given any, and
+    an alert whose moment had passed when the record was made never fires.
 43. Recurrence is computed from one record, never materialised into copies.
     A monthly or yearly repeat keeps the day of the month it was set on
     (a reminder's `recurDay`; an event's own date): 31 Jan → 28 Feb → 31 Mar,
@@ -280,7 +284,13 @@ Read this file before editing or testing anything in its domain.
     sticky and covered the text it introduced) and one inspector as the sole
     state surface. Do not duplicate counts/mastery.
 53. Home asks “what next?” from canonical recommendations and keeps empty states
-    compact; do not restore decorative fold-filling panels.
+    compact; do not restore decorative fold-filling panels. HOMEWORK IS
+    NEVER MISSED (issues 736, 737): every open assignment that is overdue or
+    due within two days (`KOS.todo.homework`) leads the Daily goal, unfolded,
+    and stands once on the cards: due today in Today, the rest at the head
+    of Upcoming (on Today when that card shows Goals). Upcoming then keeps a
+    row for the nearest exam and one for the next real exam. Time given to a
+    NAMED assignment or exam seals that one's row only (735).
 53a. Home's Focus card has its own ladder (`KOS.homeFocusPlan`), never the
     review queue and never an in-class item: a calendar study block from 30
     minutes before it starts until it ends (goal = its length), an exam

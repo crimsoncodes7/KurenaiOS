@@ -106,6 +106,10 @@ button.k-check-row:hover .k-check-row-text { color: var(--text); text-decoration
    with the report and the plan below. */
 .k-home-mid { display: grid; grid-template-columns: var(--home-next-w) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-20); }
 .k-home-mid > .k-home-pair { grid-column: span 2; }
+/* the first steps' day: no Up next and no plan (issue 741), so two columns */
+.k-home-mid[data-state~="fresh"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-home-mid[data-state~="fresh"]:has(> .k-rp-home[hidden]) > .k-hours { grid-column: 1 / -1; }
+.k-home-mid[data-state~="fresh"]:has(> .k-rp-home[hidden]):has(> .k-home-pair[data-state~="one-up"]) > * { grid-column: auto; }
 .k-home-mid:has(> .k-rp-home[hidden]) > .k-plan, .k-home-mid > .k-rp-home:last-child { grid-column: span 2; }
 .k-upnext { display: flex; flex-direction: column; padding: var(--sp-22) var(--sp-24); }
 .k-upnext-head { display: flex; align-items: center; gap: var(--sp-8); }
@@ -192,7 +196,6 @@ button.k-hours-fact:hover .k-hours-fact-v { color: var(--crimson); }
 .k-plan-head-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); min-inline-size: 0; }
 .k-plan-head .k-card-title { white-space: nowrap; }
 .k-plan-status { font-size: var(--fs-12); color: var(--teal); white-space: nowrap; }
-.k-plan-status[data-state~="behind"] { color: var(--amber); }
 .k-plan-count { font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
 .k-plan-segs { flex: 1 1 var(--sp-48); display: flex; gap: var(--rail-mark); min-inline-size: var(--sp-40); }
 .k-plan-segs > span { flex: 1 1 0; block-size: var(--bar-6); border-radius: var(--rail-mark); background: var(--s2); }
@@ -202,12 +205,14 @@ button.k-hours-fact:hover .k-hours-fact-v { color: var(--crimson); }
 .k-plan-tick { inline-size: var(--sp-18); block-size: var(--sp-18); flex: 0 0 auto; position: relative; display: inline-grid; place-items: center; cursor: pointer; }
 .k-plan-tick input { appearance: none; margin: 0; inline-size: var(--sp-18); block-size: var(--sp-18); border-radius: 50%; box-shadow: inset 0 0 0 var(--ring-1-5) var(--muted); cursor: pointer; }
 .k-plan-tick input:checked { background: var(--teal); box-shadow: none; }
-.k-plan-title { flex: 1 1 0; min-inline-size: 0; padding: 0; background: none; box-shadow: none; font-size: var(--fs-14); line-height: var(--lh-snug); text-align: start; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; border-radius: var(--r-6); }
+.k-plan-title { flex: 1 1 0; min-inline-size: 0; padding: 0; background: none; box-shadow: none; font-size: var(--fs-14); line-height: var(--lh-snug); text-align: start; border-radius: var(--r-6); }
+/* clamped inside the button: a 44px touch height would show a third line */
+.k-plan-title-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .k-plan-title:hover { background: none; text-decoration: underline; text-decoration-color: var(--line); }
 .k-plan-row[data-state~="is-done"] .k-plan-title { color: var(--muted); text-decoration: line-through; }
 .k-plan-subj { flex: 0 0 auto; font-size: var(--fs-11-5); font-weight: var(--weight-semibold); color: var(--row-c, var(--muted)); white-space: nowrap; }
 .k-plan-row .k-chip { flex: 0 0 auto; --chip-c: var(--text-2); background: var(--s2); white-space: nowrap; }
-.k-plan-row[data-state~="is-carried"] .k-chip { --chip-c: var(--amber); background: var(--wash-amber); }
+.k-plan-row[data-state~="is-exam"] .k-chip { --chip-c: var(--amber); background: var(--wash-amber); }
 .k-plan-day { inline-size: var(--tile); text-align: end; font-size: var(--fs-12); color: var(--muted); }
 .k-plan-foot { margin-block-start: auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--muted); padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
 .k-plan-foot .k-soft { color: var(--text-2); }
@@ -266,7 +271,7 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 
 @media (max-width: 860px) {
 .k-home-pair-top, .k-home-pair, .k-home-steps { grid-template-columns: minmax(0, 1fr); }
-.k-home-mid { grid-template-columns: minmax(0, 1fr); }
+.k-home-mid, .k-home-mid[data-state~="fresh"] { grid-template-columns: minmax(0, 1fr); }
 .k-home-mid > *, .k-home-mid > .k-home-pair { grid-column: 1 / -1; }
 .k-home-hero-body { flex-wrap: wrap; }
 }

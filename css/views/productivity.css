@@ -332,6 +332,9 @@
 .k-rem-quick-in { flex: 1 1 auto; min-inline-size: 0; border: 0; background: none; box-shadow: none; font: inherit; font-size: var(--fs-14); color: var(--text); padding: var(--sp-6) 0; }
 .k-rem-quick-in:focus { outline: none; }
 .k-rem-quick-in::placeholder { color: var(--muted); }
+.k-rem-added { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-12); padding: var(--sp-10) var(--sp-16); border-radius: var(--r-18); background: var(--s2); font-size: var(--fs-13); }
+.k-rem-added-t { flex: 1 1 calc(var(--sp-64) * 3); min-inline-size: 0; overflow-wrap: anywhere; }
+.k-rem-added-acts { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
 .k-rem-quick-list { border: 0; background: none; font-size: var(--fs-11); color: var(--muted); cursor: pointer; }
 .k-rem-quick-list[hidden] { display: none; }
 .k-rem-tools { padding: var(--sp-4) var(--sp-4) 0; --cluster-gap: var(--sp-8); }
@@ -395,8 +398,11 @@
 .k-rem-sub { display: flex; align-items: center; gap: var(--sp-10); padding-block: var(--sp-4); border-block-start: var(--hairline) solid var(--line); font-size: var(--fs-13-5); }
 .k-rem-sub[data-state~="done"] .k-rem-sub-t { color: var(--muted); text-decoration: line-through; }
 .k-rem-sub-t { flex: 1 1 auto; min-inline-size: 0; }
-.k-rem-box { inline-size: var(--box); block-size: var(--box); flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-6); background: none; box-shadow: inset 0 0 0 var(--ring-1-5) var(--muted); font-size: var(--fs-11); font-weight: var(--weight-bold); color: var(--bg); cursor: pointer; }
-.k-rem-box[aria-pressed="true"] { background: var(--teal); box-shadow: none; }
+/* the button is the target, the mark is the box: on touch the target grows
+   to 44px and the box stays square (issue 352) */
+.k-rem-box { flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-6); background: none; box-shadow: none; cursor: pointer; }
+.k-rem-box-mark { inline-size: var(--box); block-size: var(--box); display: grid; place-items: center; border-radius: var(--r-6); box-shadow: inset 0 0 0 var(--ring-1-5) var(--muted); font-size: var(--fs-11); font-weight: var(--weight-bold); color: var(--bg); }
+.k-rem-box[aria-pressed="true"] > .k-rem-box-mark { background: var(--teal); box-shadow: none; }
 .k-rem-sub-in { padding: var(--sp-8) 0; border: 0; border-block-start: var(--hairline) solid var(--line); background: none; font: inherit; font-size: var(--fs-13); color: var(--text); }
 .k-rem-sub-in::placeholder { color: var(--muted); }
 .k-rem-sub-in:focus:not(:focus-visible) { outline: none; }
@@ -629,6 +635,7 @@
 .k-pace-wk[aria-current="true"] { background: var(--text); color: var(--bg); }
 .k-pace-wk[data-state~="is-now"]:not([aria-current]) { box-shadow: inset 0 0 0 var(--hairline) var(--crimson); }
 .k-pace-wk[data-state~="is-break"] { flex-grow: 0.6; background: repeating-linear-gradient(135deg, var(--s1) 0 var(--sp-6), var(--bg) var(--sp-6) var(--sp-12)); }
+.k-pace-wk[aria-current="true"][data-state~="is-break"] { background: var(--text); color: var(--bg); }
 .k-pace-wk--add { flex: 0 0 auto; justify-content: center; color: var(--text-2); box-shadow: inset 0 0 0 var(--hairline) var(--line); background: none; }
 .k-pace-wk-d { font-size: var(--fs-11); white-space: nowrap; }
 .k-pace-wk-n { font-size: var(--fs-11); opacity: 0.8; }
@@ -645,6 +652,7 @@
 .k-pace-hero[data-state~="behind"] { background: linear-gradient(120deg, var(--pace-wash), var(--s1) 55%); }
 .k-pace-hero-main { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--sp-6); }
 .k-pace-hero-main > .k-kicker { margin: 0; }
+.k-pace-studied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-10); margin: 0; font-size: var(--fs-13); color: var(--text-2); }
 .k-pace-hero .k-sectionhead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); margin: 0; }
 .k-pace-hero .k-sectionhead h2 { margin: 0; font-size: var(--fs-22); }
 .k-pace-hero-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-12); }
@@ -680,6 +688,9 @@
 .k-pace-row-t { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1 1 auto; min-inline-size: 0; }
 .k-pace-row-t > b { font-size: var(--fs-13-5); font-weight: var(--weight-medium); line-height: var(--lh-snug); }
 .k-pace-row-m { font-family: var(--font-mono); font-size: var(--fs-11-5); color: var(--muted); }
+.k-pace-row-state { display: inline-flex; align-items: center; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--amber); }
+.k-pace-row-state::before { content: ""; inline-size: var(--sp-6); block-size: var(--sp-6); border-radius: 50%; background: currentColor; }
+.k-pace-row-state[data-state="done"] { color: var(--teal); }
 .k-pace-plan[data-state~="is-done"] .k-pace-row-title { color: var(--muted); text-decoration: line-through; }
 .k-pace-plan[data-state~="is-hidden"], .k-pace-cls[data-state~="is-hidden"] { opacity: 0.56; }
 .k-pace-plan[data-state~="is-hidden"] .k-pace-row-title,
@@ -1021,6 +1032,8 @@
 @media (pointer: coarse) {
 .k-fx-form .k-input, .k-fx-form .k-select, .k-fx-form input[type="range"], .k-fx-check { min-block-size: var(--hit-coarse); }
 .k-rem-quick-add { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
+.k-rem-box { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); margin-inline-start: calc((var(--box) - var(--hit-coarse)) / 2); }
+.k-rem-sub { gap: 0; }
 .k-rem-check { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-rem .k-pill-select { min-block-size: var(--hit-coarse); }
 .k-cal-add { min-inline-size: var(--hit-dense); min-block-size: var(--hit-dense); }

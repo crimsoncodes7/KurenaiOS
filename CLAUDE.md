@@ -302,7 +302,7 @@ domain file AND its line here, in the same commit.
 - **1a** One-off repairs run through `KOS.repairs`: dry-run plan, hash-approved consent, and a verified checkpoint around the change.
 - **2** Gold gates only labs, simulations and uploading your own picture; HP gates nothing; A-level material never locks, and the self-study spaces lock a unit only behind finished prerequisites (never a review).
 - **3** Media and leisure never change HP and feed only the separate rest streak; reading sessions take no distraction penalties.
-- **4** Study streak, rest streak and the HP day-activity test are separate derivations of the session ledger; a `todo` tick is activity, never study.
+- **4** Study streak, rest streak and the HP day-activity test are separate derivations of the session ledger; a `todo` tick is activity, never study, and an assignment pays its tick once, at its first finish.
 - **4a** `KOS.governor.focusAward` is the one pure definition of Focus pay; history is never re-priced and switching a subject keeps one entry.
 - **4b** A Focus session is logged and paid before its review opens; the review may annotate the record but never log or pay again.
 - **4c** Page hide banks the live clock with `KOS.store.flush()`; reload is not a pause or distraction, and recovery returns paused.
@@ -389,7 +389,7 @@ domain file AND its line here, in the same commit.
 - **39** Persistent storage is requested sparingly and never promised; Background Sync is an enhancement, not the correctness path.
 - **40** Phone layout begins at 700px, and the 16px field rule lives in the last cascade layer, `floors`, so nothing reintroduces iOS zoom.
 - **41** `KOS.calendar.normalise()` is the event schema gate; `state.calendar.v` is not in store defaults and `time` stays the start time.
-- **42** Event alerts are per-record, and new exam/deadline alert defaults are applied only in `addEvent()`, never by normalisation.
+- **42** Event alerts are per-record, and new exam/deadline alert defaults are applied only in `addEvent()`, new assignment ones only in `assignments.add()`, never by normalisation.
 - **43** Recurrence is computed from one record, never materialised into copies, and monthly repeats keep their original day of month.
 - **44** Countdowns and chips for assignments, reminders and start-by dates are derived reads and never written as calendar events.
 - **45** Add and edit use one event modal; a study block links by assignment id without copying, and Delete stays apart from Save.
@@ -406,7 +406,7 @@ domain file AND its line here, in the same commit.
 *Category 7 Study and Collection*
 - **51** The specification spine is Study's only section list and owns expansion, current-location marking and the compact drawer.
 - **52** Topic pages are content-first with one header, one static study-nav row and one inspector as the sole state surface.
-- **53** Home answers "what next?" from canonical recommendations with compact empty states and no fold-filling decorative panels.
+- **53** Home answers "what next?" from canonical recommendations with compact empty states and no fold-filling decorative panels; homework overdue or due within two days always shows, on the cards and first in the Daily goal.
 - **53a** Home's Focus card follows its own ladder `KOS.homeFocusPlan`, never the review queue or an in-class item.
 - **54** Study and Home use shared derivations and preserve navigation and focus on redraw.
 - **55** Mangaka keeps its compact discovery grammar; the old permanent filter wall is not restored.
@@ -552,7 +552,7 @@ domain file AND its line here, in the same commit.
 - **146** Review words render from the template at once and Kurenai's replace them on success; the payload holds titles, times and counts only.
 - **147** Where a record shows (Calendar, Countdowns, Today, reviews, Home) is derived from its own fields, never chosen by a form.
 - **148** Routines and reviews use the routine day (`dayStart`, default 04:00) while the ledger, streaks and the Governor keep the calendar day.
-- **149** `KOS.today.build` is a pure read that writes nothing and is the one source for the reviews, Home's three and the Assistant's day.
+- **149** `KOS.today.build` is a pure read that writes nothing and is the one source for the reviews, Home's three and the Assistant's day, the day's exam sessions included.
 *Google Calendar, Google Tasks and Todoist*
 - **157** Google and Todoist connect through `ext-token`; refresh tokens stay server-side, access tokens in memory only, one device and tab syncs at a time.
 - **158** Synced events and reminders carry `uid` and `ext` with a three-way merge; pulled writes run inside `KOS.ext.inbound` so they are never echoed back.
@@ -574,8 +574,8 @@ domain file AND its line here, in the same commit.
 - **80** `js/data/pacing.js` is a one-time seed copied by `KOS.pacing.ensureSeeded()`; editing it never changes an existing install.
 - **81** `KOS.pacing.normalise()` is the schema gate: row refs must be real spec leaves, and an empty `refs` is deliberate and never back-filled.
 - **82** Pacing stores no progress or mastery; coverage is read from `state.progress`, and pacing has zero Governor traffic.
-- **82a** An unticked personal row from an ended week carries over by a derived read (`carriedInto`); the record itself never changes weeks.
-- **82b** The plan lends itself to other surfaces by reads only (countdowns, Home card, Today lessons, a Calendar block's week plan, ticked through `KOS.pacing`); milestones are never written as events.
+- **82a** An unticked personal row from an ended week carries over by a derived read (`carriedInto`); a studied row, or a shipped one from before the record began, is not behind, and the record itself never changes weeks.
+- **82b** The plan lends itself to other surfaces by reads only (countdowns, Home card, Today lessons, exam sessions via `sessionsOn`); Home's card leads with this week and counts no debt, and milestones are never written as events.
 - **83** Ahead, aligned, behind or unplanned is set arithmetic over linked refs, and a week whose class rows have no refs makes no claim.
 - **84** The plan is edited only through `KOS.pacing`: a row's `wk` is derived on every write, a week begins on a Monday and deletes ask first.
 - **85** The braid is a one-subject picture of alignment evidence, not a second dataset, with a keyboard route of real buttons beneath it.
