@@ -46,5 +46,5 @@ USE THIS DATA. Monday 4 January 2027, 16:10. Good afternoon. 3-day streak. Level
 - Afternoon review · 16:30. Evening Prep · 21:30–23:00 · 0 of 7. (Evening review · 22:00 is for 60d and 60e.)
 - Habits: Read 10 pages · Stretch · No phone after 22:00
 - Earlier today, done: Maths: integration by parts 09:00 · CS: graph traversal 11:10 · Morning Routine
-- Coming up: F201 Fundamentals of data analytics, Fri 15 Jan, 13:30, in 11 days · CS topic test: data structures, in 4 days
+- Coming up: F201 Big data and machine learning, Fri 15 Jan, 13:30, in 11 days · CS topic test: data structures, in 4 days
 - This week's plan: Arrays, records & fields · Abstract data types: static vs dynamic & memory allocation · Trees & binary trees

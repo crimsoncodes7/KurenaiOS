@@ -32,7 +32,7 @@ MUST SURVIVE: everything named above · the steps by kind (due cards, redo a que
 DECIDED, SO DO NOT DRAW OTHERWISE: the plan is a suggestion until I send it; it goes into Pacing, never onto the Calendar. Today is worked out fresh, so it is not editable. Nothing here pays XP or gold.
 
 USE THIS DATA. Monday 4 January 2027.
-- F201 Fundamentals of data analytics · Real exam · OCR H119 · Big data and machine learning · in 11 days · 12 of 15 topics rated · behind
+- F201 Big data and machine learning · Real exam · OCR H119 · in 11 days · 12 of 15 topics rated · behind
 - Today: 1 Weakest topic: Data preparation and cleaning techniques · read the chapter, then 5 questions · you rated it red · 45 min. 2 Ethical issues · read the chapter, then 5 questions · 45 min. 3 14 cards due · 7 min
 - Facts: 12 of 15 topics rated · last paper 50 of 60 (Practice paper 2, Calderford City Council) · you guessed 46 and got 50
 - Plan: Mon 4 2.2 Data preparation and cleaning techniques 45 min, 4.2 Ethical issues 45 min · Tue 5 1.3 How big data is captured, 2.1 Types of big data · Wed 6 2.4 Big data infrastructure · Thu 7 2.5 Data science and data analytics, 3.1 Artificial Intelligence and machine learning · Fri 8 Practice paper 3 · Freshway 1 h 30 · Sat 9 2.6 Data analytic techniques · Sun 10 Cards 15 min · Mon 11 Questions to redo 30 min · Tue 12 5.1 Environment, 5.2 Society, 1.4 The purpose, importance and use of big data · Wed 13 Cheat sheet 30 min · Thu 14 The night before 20 min · Fri 15 the exam, 13:30

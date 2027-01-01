@@ -27,6 +27,12 @@ handoff maps back to the roadmap.
 | 17 | Daily Review and Routines | 5.10 | next |
 | 18 | Art slots, empty pages and the new shop (eight passes) | 5.13 | approved: 18.4, 18.6, 18.3, 18.7, 18.5, 18.8, then 18.1/18.2 |
 
+**The core redesigns (Phase 2 of the plan of 28 December 2026)** have their
+prompts in [`prototypes/phase2-prompts/src/`](../prototypes/phase2-prompts/src/),
+frames 60a–67m: Home, Review, Exam pages, Sitting a paper, Marking and results,
+Assignments and quick add, Subject desks, Topic page. `0-rules.md` goes in front of each
+one. `build.py` makes the page they are copied from.
+
 ---
 
 ## 1 · Phone views
