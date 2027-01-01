@@ -72,7 +72,7 @@ record of what was asked for and decided. **What is left:**
    invariant 33e.)
 4. **Next piece of infrastructure: the state document from `localStorage` to
    IndexedDB** (`bk:data-integrity#1`). Decided 23 December 2026: it waits until
-   Phase 6 (`kos-qol-22`) is merged, then it is done in this Christmas holiday.
+   Phase 6 is merged, then it is done in this Christmas holiday.
    What Goals 2.0 needs from it is listed in
    [goals-roadmaps-plan.md](goals-roadmaps-plan.md) §4.4: read it when the move is
    designed.
@@ -1807,7 +1807,7 @@ The weekend project's completion page shipped in `kos-qol-17`
 
 The plan is [goals-roadmaps-plan.md](goals-roadmaps-plan.md) (revision 3; the
 user's decisions of 27 December 2026 are §19). **Nothing is built, and nothing starts until
-Phase 6 (`kos-qol-22`) and the state document's move to IndexedDB are both live.** The user
+Phase 6 and the state document's move to IndexedDB are both live.** The user
 may yet choose to run Slice 0 before them; until they say, it waits too.
 
 - **What:** simple goals stay as they are. A goal can also be, or become, a

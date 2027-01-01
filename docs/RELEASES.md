@@ -15,7 +15,19 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-assistant-2` (27 December 2026, main 321b1a16; immutable
+- Latest release: sw `kos-qol-22` (1 January 2027; immutable IMMUTABLE_URL). Branch
+  `feat/trust-fixes` on top of the eight Neon batches (main 84dd6d51); no new suite, gate 262.
+  **Phase 1 of the page audit: trust fixes**, everything that lost work, showed a wrong
+  result or left no way on in Study and Productivity, in six packages (Exams papers,
+  Exams plan, Study, Tasks and Home, Time, Code), each built and then reviewed by a
+  second agent. **The Life and Settings tabs.** A paper being sat is never
+  replaced; part-marked papers are not graded; a card's rating can be undone; a Focus
+  session on paper is held and asks; exam sessions reach Home, the Calendar and the reviews.
+  **A data repair runs by itself** (`quiz-attempts-from-exam-questions`, #149): quiz
+  attempts that were really logged exam questions are taken out, only where the ledger
+  explains every attempt. The Review queue loads on first use (`page-due`). No server function or migration changed.
+  KNOWN LIMITS: no photo on a logged mistake (#269); the layout work is Phase 2.
+- Previous release: sw `kos-assistant-2` (27 December 2026, main 321b1a16; immutable
   https://17b139ee.kurenai-os.pages.dev). Branch `feat/sync-and-tools`; smoke281 and smoke282 are new, gate 262:
   **Equal pay on two devices** (invariant 33e): gold, XP and HP merge piece by piece, each
   ledger entry's pay and each named HP loss once, so the same amount earned on two devices

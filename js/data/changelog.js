@@ -10,6 +10,16 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-qol-22"], d: "2027-01-01", t: "Work is kept, and results can be trusted", p: [
+    "Settings is a new tab with Connections, Notifications, Pen and ink, and Help & Guide. Money and Goals moved to a new Life tab. On a phone both are under More.",
+    "Exams: starting a second paper no longer loses the one you are sitting, and a part-marked paper is never graded as finished. Finish warns about blank and flagged questions, and the whole question, with its table or figure, shows while you mark.",
+    "Exam plans: changing an exam's details keeps its length and marks. The plan includes practice papers, says when it is out of date, and its sessions appear on Home, the Calendar and in the Morning review.",
+    "Cards: Undo takes back a rating. A mistake turned into a card joins Review at once, and a redo item shows its question and answer. Maths reads properly in every list.",
+    "Logging an exam question used to count as a failed quiz. It no longer does, and the false attempts it left behind are removed when the app opens. Your XP, gold and review dates do not change.",
+    "Homework that is due or late always shows on Home. Handing it in says so and offers Undo, and it counts towards badges before it is marked.",
+    "Focus: turn on “I'm working on paper” and a quiet half hour asks you instead of ending the session. Focus on this keeps the assignment and its topic.",
+    "Code has a Projects tab. What you finish today stays on the desk as done, the result of Check stays in view, and a retrieval you miss shows its answer.",
+    "Money, Goals, Reports, Japanese, Mind, Creatives, the Collection and the Labs had about a hundred smaller fixes."], open: ["Open Help & Guide", "help"] },
   { v: ["kos-assistant-2"], d: "2026-12-26", t: "The Assistant can do every area, many things at once", p: [
     "XP and gold are right on every device. Two devices that each earned the same amount used to keep only one of them; now both count, and a missed day still costs its HP once.",
     "The Assistant can read, add, change and delete in every area. It can do many in one go, such as clearing your whole plan or adding ten reminders.",

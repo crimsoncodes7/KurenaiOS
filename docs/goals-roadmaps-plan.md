@@ -6,7 +6,7 @@ goal can also be a plan that runs for years.
 
 **Parked.** Nothing here is built until both of these are live:
 
-1. Phase 6 of the quality programme (`kos-qol-22`, branch `feat/phase-6`);
+1. Phase 6 of the quality programme (branch `feat/phase-6`);
 2. the state document's move from `localStorage` to IndexedDB
    (`bk:data-integrity#1`).
 
