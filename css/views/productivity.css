@@ -359,6 +359,7 @@
 .k-rem-title { font-size: var(--fs-14); font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-rem-row[data-state~="done"] .k-rem-title { color: var(--muted); text-decoration: line-through; }
 .k-rem-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); font-size: var(--fs-12); color: var(--muted); }
+.k-rem-due { letter-spacing: var(--track-figure); }
 .k-rem-due[data-tone="crimson"] { color: var(--alarm); }
 .k-rem-due[data-tone="amber"] { color: var(--amber); }
 .k-rem-tagtext { color: var(--teal); }
@@ -471,7 +472,7 @@
    (invariant 69): a month cell cannot give each chip 44px — 44px per chip
    would show one title per day — so chips stay 24px tall with 2px of
    spacing, and every chip also opens from the day sheet's full-size rows. */
-.k-ev { display: flex; align-items: center; gap: var(--sp-4); min-inline-size: 0; min-block-size: var(--hit-dense); padding: var(--sp-2) var(--sp-6); border: 0; border-radius: var(--r-6); background: color-mix(in oklch, oklch(var(--cal-l) var(--cal-c) var(--ev-hue)) 16%, transparent); font: inherit; font-size: var(--fs-11); color: var(--text); text-align: start; cursor: pointer; }
+.k-ev { display: flex; align-items: center; gap: var(--sp-4); min-inline-size: 0; min-block-size: var(--hit-dense); padding: var(--sp-2) var(--sp-4); border: 0; border-radius: var(--r-6); background: color-mix(in oklch, oklch(var(--cal-l) var(--cal-c) var(--ev-hue)) 16%, transparent); font: inherit; font-size: var(--fs-11); color: var(--text); text-align: start; cursor: pointer; }
 .k-ev:hover { background: color-mix(in oklch, oklch(var(--cal-l) var(--cal-c) var(--ev-hue)) 26%, transparent); }
 .k-ev[data-type="exam"] { background: color-mix(in oklch, oklch(var(--cal-l) var(--cal-c) var(--ev-hue)) 28%, transparent); }
 .k-ev-dot { inline-size: var(--cal-dot); block-size: var(--cal-dot); flex: 0 0 auto; border-radius: 50%; background: oklch(var(--cal-l) var(--cal-c) var(--ev-hue)); }
