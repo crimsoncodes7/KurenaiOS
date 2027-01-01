@@ -228,6 +228,8 @@ step("F · a learner in unit 2 sees the later Rider projects folded; the toggle 
   const b2 = q("[data-ui~='code.rider-list'] [data-ui~='code.projects-later']");
   assert(b2 && b2.getAttribute("aria-expanded") === "true", "the page keeps the choice");
   eq(q("[data-ui~='ui.page-header'] h1, .k-pagehead h1, .k-pagehead h2").textContent, "Projects", "the page is Projects (305)");
+  const lit = () => [...app.document.querySelectorAll("#subnav [aria-current='page'], #subnav [aria-selected='true']")].map((n) => n.textContent.trim()).join("|");
+  assert(/Projects/.test(lit()), "the Study bar has Projects, and it is lit: " + lit());
   eq(qa("[data-ui~='code.rider-list'] [data-ui~='code.project-row']").length, K.code.projects().filter((p) => !p.capstone).length, "every Rider project is there");
   const caps = Object.keys(app.window.KOS_CODE.CAPSTONES).filter((c) => K.code.capstone(c));
   eq(qa("[data-ui~='code.capstone-list'] [data-ui~='code.capstone-row']").map((r) => r.getAttribute("data-id")), caps, "every capstone is there too");

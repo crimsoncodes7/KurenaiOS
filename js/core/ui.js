@@ -1634,6 +1634,7 @@
       items = items.slice(0, cut).concat([null,
         { label: "Retrieval", view: "code", arg: { page: "retrieval" }, count: "pc-code-due", tone: "neutral", page: "retrieval" },
         { label: "Katas", view: "code", arg: { page: "kata" }, page: "kata" },
+        { label: "Projects", view: "code", arg: { page: "weekend" }, page: "weekend" },
         { label: "Skill map", view: "code", arg: { page: "skills" }, page: "skills" },
         { label: "Curriculum map", view: "code", arg: { page: "map" }, page: "map" }]);
     }
@@ -1659,7 +1660,11 @@
     /* which entry is lit: the view itself, or the owning subject for ref pages */
     var activeView = viewId, activeArg = arg;
     if (viewId === "ref" && arg) { activeView = "subject"; activeArg = arg.subject; }
-    if (viewId === "code") { activeView = arg && items.some(function (it) { return it && it.view === "code" && it.page === arg.page; }) ? "code" : "subject"; activeArg = activeView === "code" ? arg.page : "code"; }
+    if (viewId === "code") {
+      /* a project, or a finished track's Rider project, is under Projects (305) */
+      var codeAt = arg && (arg.page === "project" || arg.page === "capstone" ? "weekend" : arg.page);
+      activeView = items.some(function (it) { return it && it.view === "code" && it.page === codeAt; }) ? "code" : "subject"; activeArg = activeView === "code" ? codeAt : "code";
+    }
     if (viewId === "japanese") { activeView = arg && ["reviews", "kana", "skills", "path", "checkpoints"].indexOf(arg.page) >= 0 ? "japanese" : "subject"; activeArg = activeView === "japanese" ? arg.page : "ja"; }
     if (viewId === "mind") { activeView = arg && ["path", "journal", "positions"].indexOf(arg.page) >= 0 ? "mind" : "subject"; activeArg = activeView === "mind" ? arg.page : "mind"; }
     if (viewId === "seasonal") activeView = "anime";
