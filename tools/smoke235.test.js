@@ -702,6 +702,21 @@ step("E2 · 286 / 287 / 288 / 314 / U3: the task bar, the short brief, the conce
       more: document.querySelector("[data-ui~='code.task-brief']").getClientRects().length };
   })()`);
   assert(nar.inBar && nar.seen && nar.h >= 32 && nar.more && nar.ex === 0, `287 portrait: ${JSON.stringify(nar)}`);
+  /* Run is in the bar there, its output below: the bar says what came of it */
+  const ran = await chSample.evaluate(`(async () => {
+    const run = KOS.codeRun.run; KOS.codeRun.run = () => Promise.resolve({ ok: true, stdout: "hello\\n" });
+    document.querySelector("[data-ui~='code.run']").click(); await new Promise((r) => setTimeout(r, 100));
+    KOS.codeRun.run = run;
+    const v = document.querySelector("[data-ui~='code.task-verdict']"), go = document.querySelector("[data-ui~='code.task-results-go']");
+    const out = { v: v.getClientRects().length && v.textContent, go: go && go.textContent };
+    /* Check from the keyboard: the focus is not dropped when the button rests */
+    const check = KOS.codeRun.check; KOS.codeRun.check = (s) => Promise.resolve({ passed: false, pass: 0, total: s.cases.length, results: s.cases.map((c, i) => ({ i, ok: false, out: c.out, got: "x" })) });
+    const b = document.querySelector("[data-ui~='code.check']"); b.focus(); b.click(); await new Promise((r) => setTimeout(r, 200));
+    KOS.codeRun.check = check;
+    out.focus = document.activeElement === b; out.fail = v.textContent;
+    return out;
+  })()`);
+  assert(/Ran/.test(ran.v) && ran.go === "See the output" && ran.focus && /^✗ 0 of/.test(ran.fail), `286 Run and the focus: ${JSON.stringify(ran)}`);
   await show(chSample, "code", { page: "skills" }, ".k-cx-skrow");
   const sk = await chSample.evaluate(`(async () => {
     const row = [...document.querySelectorAll(".k-cx-skrow")].filter((n) => n.getClientRects().length)[1]; row.click();

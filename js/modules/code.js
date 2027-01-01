@@ -1098,18 +1098,26 @@
       var nar = narrowNow();
       if (nar) { barRun.appendChild(runBtn); barRun.appendChild(checkBtn); }
       else { headAct.insertBefore(checkBtn, showTask); headAct.insertBefore(runBtn, checkBtn); }
+      var lim = page.querySelector("[data-ui~='code.run-limit']");
+      if (lim) runBtn.parentNode.insertBefore(lim, checkBtn);
       KOS.ui.state(bar, "holds", nar);
     }
     placeRun(); onNarrow(placeRun);
     function verdict(state, text, kids) {
       barSay.innerHTML = ""; barGo.innerHTML = "";
       barSay.hidden = !text; barGo.hidden = !(kids && kids.length);
-      KOS.ui.state(bar, "pass", state === "pass"); KOS.ui.state(bar, "fail", state === "fail"); KOS.ui.state(bar, "edited", false);
+      KOS.ui.state(bar, "pass", state === "pass"); KOS.ui.state(bar, "fail", state === "fail"); KOS.ui.state(bar, "ran", state === "ran"); KOS.ui.state(bar, "edited", false);
       if (text) barSay.appendChild(typeof text === "string" ? el("span", { text: text }) : text);
       (kids || []).forEach(function (k) { barGo.appendChild(k); });
     }
-    function seeResults() {
-      return el("button", { type: "button", class: "k-btn", "data-ui": "code.task-results-go", text: "See the results", onclick: function () { scrollTo(results, "start"); } });
+    /* a run's outcome, where Run lives in the bar: its output is below the
+       fold there. A pass keeps the bar: what comes next matters more */
+    function ranBar(text) {
+      if (KOS.ui.hasState(bar, "pass") && !KOS.ui.hasState(bar, "edited")) return;
+      verdict("ran", text, [seeResults("See the output")]);
+    }
+    function seeResults(label) {
+      return el("button", { type: "button", class: "k-btn", "data-ui": "code.task-results-go", text: label || "See the results", onclick: function () { scrollTo(results, "start"); } });
     }
     /* CO-04: the input is the WHOLE first example, one line per ReadLine —
        a one-line box fed only its first line, so a correct program reading
@@ -1191,6 +1199,7 @@
           probPane.appendChild(el("p", { class: "k-cx-note", text: "No problems. Compile errors appear here, each a link to its line." }));
           ed.state("ready", "Ran");
           outBody.appendChild(el("pre", { class: "k-cx-out-pre k-mono", "data-ui": "code.stdout", text: t.mode === "method" ? String(r.value) : (r.stdout || "(no output)").replace(/\n$/, "") }));
+          ranBar("▶ Ran");
           say("Runs. Output: " + (KOS.codeRun.firstLine(t.mode === "method" ? r.value : r.stdout) || "nothing") + ".");
         } else {
           lastCompile = r.error && r.error.kind === "compile" ? r.error : null;
@@ -1199,6 +1208,7 @@
             probPane.appendChild(el("p", { class: "k-cx-note", text: "No problems. Compile errors appear here, each a link to its line." }));
           }
           showError(r.error, outBody);
+          ranBar(errorWords(r.error));
           if (r.stdout) outBody.insertBefore(el("pre", { class: "k-cx-out-pre k-mono", text: r.stdout.replace(/\n$/, "") }), outBody.firstChild);
         }
         counts();
@@ -1207,6 +1217,10 @@
         var wn = KOS.codeUI.warningsPanel(r.warnings);
         if (wn) outBody.appendChild(wn);
       });
+    }
+    function errorWords(e) {
+      return e.kind === "compile" ? "✗ Did not compile" + (e.line ? " · line " + e.line : "") : e.kind === "timeout" ? "✗ Did not finish"
+        : e.kind === "runtime" ? "Needs the full C# runtime" : e.kind === "runner" ? "The runner did not start" : "✗ Stopped" + (e.line ? " · line " + e.line : "");
     }
     function showError(e, into) {
       if (e.kind === "runtime") { ed.state("ready"); into.appendChild(KOS.codeUI.errorCard(e, { context: "task", onReady: doRun })); say("This task needs the full C# runtime."); return; }
@@ -1230,6 +1244,9 @@
     function doCheck() {
       if (checkBtn.disabled) return;
       verdict();
+      /* a disabled button drops the keyboard focus: it comes back to Check,
+         or to what comes next when a pass has taken its place */
+      var hadFocus = document.activeElement === checkBtn;
       checking = true; checkBtn.disabled = true; runBtn.disabled = true; ed.running(true);
       selTab("tests");
       testsPane.innerHTML = "";
@@ -1246,6 +1263,7 @@
         testsPane.appendChild(KOS.codeUI.results(c, { method: t.mode === "method" ? t.method : null, context: "task", onReady: doCheck }));
         if (c.runner) {
           ed.state("ready", "Runner problem");
+          verdict("fail", "The runner did not start", [seeResults()]);
           say(c.runner.msg || "The runner did not start.");
           counts();
           return;
@@ -1283,7 +1301,7 @@
           paintReward(outcome, conceptNames, c);
         } else {
           paintReward();
-          verdict("fail", c.compile ? "✗ Did not compile" + (c.compile.line ? " · line " + c.compile.line : "") : c.stopped ? (c.stopped.error.kind === "timeout" ? "✗ Did not finish" : "✗ Stopped") + " · case " + (c.stopped.at + 1)
+          verdict("fail", c.compile ? errorWords(c.compile) : c.stopped ? (c.stopped.error.kind === "timeout" ? "✗ Did not finish" : "✗ Stopped") + " · case " + (c.stopped.at + 1)
             : c.rule ? "✗ Output right, a rule failed" : "✗ " + c.pass + " of " + c.total + " pass", [seeResults()]);
           if (KOS.errorLog && KOS.errorLog.inlinePill) {
             var failCtx = c.compile ? "Compile error" :
@@ -1306,6 +1324,10 @@
           }
         }
         counts();
+        if (hadFocus && page.isConnected && (document.activeElement === document.body || document.activeElement === checkBtn)) {
+          var to = narrowNow() && c.passed ? barGo.querySelector(".k-btn--primary") || barGo.querySelector("button") : checkBtn;
+          if (to) to.focus({ preventScroll: true });
+        }
         KOS.refreshRailCounters && KOS.refreshRailCounters();
       });
     }
@@ -1920,7 +1942,8 @@
       var c0 = cards.filter(function (cd) { var r = C().cardRow(cd.id); return r && r.due <= KOS.srs.todayISO(); })[0];
       if (c0) return { label: "Prove it now · retrieval", go: function () { KOS.show("code", { page: "retrieval", id: c0.id }); } };
       var ts = C().allTasks().filter(function (t) { return !t.retrievalOnly && (t.concepts || []).indexOf(s.id) >= 0 && C().lesson(t.lesson); });
-      var t0 = ts.filter(function (t) { var r = C().taskState(t.id); return !(r && r.passAt); })[0] || ts[0];
+      /* a task whose answer was opened proves nothing, so it comes last */
+      var t0 = ts.filter(function (t) { var r = C().taskState(t.id); return !r.passAt && !r.seen; })[0] || ts.filter(function (t) { return !C().taskState(t.id).passAt; })[0] || ts[0];
       if (t0) return { label: "Prove it in a task", go: function () { KOS.show("code", { page: "task", id: t0.id }); } };
       var c = C().content(s.lesson), pr = (c && c.practice) || {};
       var lead = C().conceptsOf(s.lesson).map(function (x) { return x.id; }).slice(0, 2);
@@ -1950,7 +1973,7 @@
           var row = nar && lists.querySelector('.k-cx-skrow[data-id="' + selected + '"]');
           (row ? row.parentNode : aside).appendChild(el("section", { class: "k-card k-cx-concept", "data-ui": "code.concept-panel", "aria-label": "Concept " + s.name }, [
             el("div", { class: "k-cx-concept-h" }, [el("span", { class: "k-kicker", text: "Concept" }),
-              el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Close the concept", text: "✕", onclick: function () { selected = null; draw(); } })]),
+              el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "aria-label": "Close the concept", text: "✕", onclick: function () { var was = selected; selected = null; draw(); var b = lists.querySelector('.k-cx-skrow[data-id="' + was + '"]'); if (b) b.focus(); } })]),
             el("h2", { class: "k-mono k-cx-concept-n", text: s.name }),
             el("p", { class: "k-muted", text: (cc.about ? cc.about + " · " : "") + (s.unit || "") + " · lesson " + s.lesson }),
             el("p", { class: "k-cx-concept-days" }, s.proven ? [el("b", { text: String(s.days) }), " days since last proven"] : [s.band === "later" ? "Recommended later" : "Not proven yet"]),

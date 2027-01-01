@@ -800,7 +800,8 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-tp-more:not([hidden]) { display: inline-flex; }
 .k-cx-taskpanel[data-state~="short"] .k-cx-tp-body > :not(.k-cx-stmt) { display: none; }
 .k-cx-taskpanel[data-state~="short"] .k-cx-stmt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.k-cx-taskpanel[data-state~="short"] .k-cx-stmt > :not(p, ol, ul) { display: none; }
+/* the words up to the first sample: what follows a hidden one would not follow on */
+.k-cx-taskpanel[data-state~="short"] .k-cx-stmt > :is(:not(p, ol, ul), :is(p, ol, ul) ~ :not(p, ol, ul) ~ *) { display: none; }
 .k-cx-taskpanel[data-state~="short"] .k-cx-stmt > :not(:first-child) { margin-block-start: var(--sp-6); }
 /* after a pass what comes next has the bar; an edit brings Run and Check back */
 .k-cx-taskbar[data-state~="pass"]:not([data-state~="edited"]) .k-cx-taskbar-run { display: none; }
@@ -845,11 +846,15 @@ button.k-cx-dia[data-state~="passed"] { background: var(--code); }
 .k-cx-taskbar { padding: var(--sp-8); }
 .k-cx-taskbar-v { flex-basis: 100%; padding-inline: var(--sp-4); }
 .k-cx-taskbar-go, .k-cx-taskbar-run { flex: 1 1 100%; flex-wrap: nowrap; }
-.k-cx-taskbar[data-state~="fail"] .k-cx-taskbar-v { flex: 1 1 0; }
-.k-cx-taskbar[data-state~="fail"] .k-cx-taskbar-go { flex: 0 1 auto; }
+.k-cx-taskbar:is([data-state~="fail"], [data-state~="ran"]) .k-cx-taskbar-v { flex: 1 1 0; }
+.k-cx-taskbar:is([data-state~="fail"], [data-state~="ran"]) .k-cx-taskbar-go { flex: 0 1 auto; }
 /* the title bar names the task; the page keeps its chips */
 #main[data-phone-title] .k-cx-task-name { display: none; }
 #main:has(> .k-cx-taskpage) > .k-ptitle { padding-inline: var(--sp-12); }
+#main[data-phone-title] > .k-cx-taskpage { padding-block-start: 0; }
+#main[data-phone-title] .k-cx-taskhead-txt { flex: 1 1 0; flex-flow: row wrap; align-items: center; }
+#main[data-phone-title] .k-cx-taskhead-txt > :is(.k-cx-crumb, .k-cx-note) { flex: 1 1 100%; }
+#main[data-phone-title] .k-cx-taskhead-txt > :is(.k-cx-task-title, .k-cx-phonebadge) { order: 1; align-self: center; }
 .k-cx-taskbar-go > .k-btn, .k-cx-taskbar-run > .k-btn { flex: 1 1 0; min-inline-size: 0; justify-content: center; }
 .k-cx-taskbar-go > .k-btn--primary { flex-grow: 2; }
 .k-cx-taskdock:has(> [data-state~="pass"]) > .k-cx-keys { display: none; }
