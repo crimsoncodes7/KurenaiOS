@@ -763,7 +763,10 @@ async function main() {
         const directFields = [...form.querySelectorAll(":scope > .k-field, :scope > label.k-check, :scope > .k-ex-form > .k-field")].filter((el) => !el.hidden && !el.closest("[hidden]") && !el.classList.contains("k-ex-span"));
         const byRow = new Map();
         for (const f of directFields) {
-          const y = Math.round(f.getBoundingClientRect().top / 20) * 20;
+          /* one row: tops within 24px (a tick box sits lower than a field; rows are 80px apart) */
+          const top = f.getBoundingClientRect().top;
+          const near = [...byRow.keys()].find((k) => Math.abs(k - top) <= 24);
+          const y = near === undefined ? top : near;
           byRow.set(y, (byRow.get(y) || 0) + 1);
         }
         const holes = [...byRow.values()].filter((n) => n === 1).length;
