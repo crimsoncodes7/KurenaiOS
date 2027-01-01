@@ -110,7 +110,7 @@
       evidence: { cards: tracked, quiz: q && q.attempts ? q.attempts : 0, papers: recs.length } };
   }
 
-  function some(n, one, many) { return n ? n + " " + (n === 1 ? one : many) : null; }
+  function some(n, one, many) { return n ? KOS.ui.plural(n, one, many) : null; }
   function ratedCards(sid, ref) {
     return KOS.srs.cardsFor(sid, ref).filter(function (c) { return (KOS.srs.peek(c.key) || {}).views; }).length;
   }

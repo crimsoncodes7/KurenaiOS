@@ -96,10 +96,11 @@ step("the world: records inside the goal's days, and decoys outside", async () =
   const f = (s, first) => ({ reps: 4, s, d: 5, firstAt: first || "2026-10-01", last: "2026-11-10", due: "2026-12-01" });
   S.japanese = Object.assign({}, K.ja.peek()); S.japanese.facets = { "k:あ|R": f(20), "k:ん|R": f(9), "k:が|R": f(30), "k:っ|R": f(30), "k:あ|W": f(30), "k:い|R": f(2), "w:猫|R": f(25), "w:犬|R": f(3), "w:猫|L": f(40) };
 
-  /* the plan: two ticked in range, one before; one row carried from last week */
+  /* the plan: two ticked in range, one before; one row carried from last week (not a seed id: a seed row
+     from before the record began is no backlog, 82a) */
   const pr = (id, wb, title, more) => Object.assign({ id, source: "personal", subject: "compsci", wb, title, refs: [], detail: "", kind: "", area: "", paper: "", note: "" }, more || {});
   S.pacing.entries.push(pr("p1", "2026-11-09", "Trees", { done: true, doneAt: ms("2026-11-10") }), pr("p2", "2026-11-09", "Graphs", { done: true, doneAt: ms("2026-11-13") }),
-    pr("p3", "2026-11-02", "Before", { done: true, doneAt: ms(OUT) }), pr("p4", "2026-11-09", "Hidden", { done: true, doneAt: ms("2026-11-13"), hidden: true }), pr("p5", "2026-11-09", "Carried over"));
+    pr("p3", "2026-11-02", "Before", { done: true, doneAt: ms(OUT) }), pr("p4", "2026-11-09", "Hidden", { done: true, doneAt: ms("2026-11-13"), hidden: true }), pr("own5", "2026-11-09", "Carried over"));
 
   K.assignments.add({ title: "Late essay", due: "2026-11-10", subject: "it" });
   K.assignments.add({ title: "Later lab", due: "2026-11-15" });

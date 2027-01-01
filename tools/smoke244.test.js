@@ -167,8 +167,11 @@ step("B · CL-04 / CO-23: Seasonal, Mangaka and Code pages light their rail item
   K.show("mangaka");
   await app.settle();
   assert(/Books|Manga/.test(lit()), "CL-04: Mangaka lights Books: " + lit());
-  const src = read("js/core/ui.js");
-  assert(/it\.view === "code" && it\.page === arg\.page/.test(src), "CO-23: Code's active check reads every Code item (Katas included)");
+  for (const [page, label] of [["retrieval", "Retrieval"], ["kata", "Katas"], ["weekend", "Projects"], ["skills", "Skill map"], ["map", "Curriculum map"]]) {
+    K.show("code", { page });
+    await app.settle();
+    assert(lit().split(" | ").includes(label), `CO-23: Code's ${page} page lights ${label}: ` + lit());
+  }
   await resize(402);
 });
 

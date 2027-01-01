@@ -288,7 +288,7 @@
   reg("exams", "ahead-of-time", "Ahead of time", "Assignments finished a day or more before they were due", ["organise"], [5, 20],
     function () {
       return KOS.assignments.all().filter(function (r) {
-        var at = r.submittedAt || r.completedAt;   /* when it was handed in; marked may be weeks later */
+        var at = r.submittedAt || r.completedAt;
         return !KOS.assignments.isOpen(r) && at && r.due && isoOf(at) <= addDays(r.due, -1);
       }).length;
     }, { unit: "assignments", glyph: "早", title: { id: "timekeeper", name: "Timekeeper", tier: 2 } });

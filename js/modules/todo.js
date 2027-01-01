@@ -119,14 +119,13 @@
   function homework() {
     var A = KOS.assignments;
     if (!A) return [];
-    var t = KOS.srs.todayISO();
+    var dayStart = new Date().setHours(0, 0, 0, 0);
     return A.query({ sort: "due" }).filter(function (a) {
       if (!a.due || A.daysLeft(a) > SOON_DAYS) return false;
       var at = a.submittedAt || a.completedAt;
-      return A.isOpen(a) || (!!at && isoOf(at) === t);
+      return A.isOpen(a) || at >= dayStart;
     }).sort(function (a, b) { return A.isOpen(b) - A.isOpen(a); });   /* a stable sort: still by due date */
   }
-  function isoOf(ms) { var d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function openAsg(id) {
     if (KOS.assignmentDetail) KOS.assignmentDetail(id, function () { KOS.rerender(); });
     else KOS.show("assignments", { id: id });

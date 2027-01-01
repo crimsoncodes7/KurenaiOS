@@ -153,7 +153,7 @@ step("B · ST-90, AP-26, HR-34, HR-36, HR-37, HR-39, HR-42", async () => {
   eq(K.reportWords.compare(2, 0, "Oct"), { dir: "new", text: "new this month" }, "HR-39: month new chip says 'new this month'");
   eq(K.reportWords.compare(2, 0, "last wk"), { dir: "new", text: "new this wk" }, "HR-39: week new chip stays 'new this wk'");
 
-  /* HR-37: Home Week's plan card splits remaining carried vs this-week rows */
+  /* HR-37: Home Week's plan card puts this week's rows first and the earlier ones behind one link, with no count (471) */
   const keepP = K.store.state.pacing.entries.slice();
   const baseRows = [];
   for (let i = 0; i < 7; i++) baseRows.push({ id: "c" + i, source: "personal", subject: "compsci", wb: "2026-10-12", title: "Carried " + i, refs: [], done: false });
@@ -161,7 +161,9 @@ step("B · ST-90, AP-26, HR-34, HR-36, HR-37, HR-39, HR-42", async () => {
   K.store.state.pacing.entries = baseRows;
   const pc = K.pacingHomeCard();
   K.store.state.pacing.entries = keepP;
-  assert(/2 more behind · 4 more this week/.test(pc.textContent), "HR-37: expected '2 more behind · 4 more this week', got: " + pc.textContent);
+  const rowsNow = [...pc.querySelectorAll(".k-plan-title-t")].map((n) => n.textContent);
+  eq(rowsNow, ["ThisWk 0", "ThisWk 1", "ThisWk 2", "ThisWk 3"], "HR-37: this week's four rows, none of the carried ones among them");
+  assert(pc.querySelector("[data-ui~='pace.catch-up']") && !/behind|\b7\b/.test(pc.textContent), "HR-37: the seven earlier rows are one link with no count, got: " + pc.textContent);
 
   /* HR-42: a tile's .k-rp-cmp is capped at the tile and wraps inside it (kos-qol-14's rule, never an ellipsis) */
   const repCss = fs.readFileSync(path.join(ROOT, "css/views/reports.css"), "utf8");

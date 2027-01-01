@@ -58,8 +58,8 @@ step("B · SC-16: the Paper button names a bought shop paper", async () => {
 step("C · SC-14: First snow carries its own scrim and glass; the chip is clamped", () => {
   const p = css("css/views/productivity.css"), t = css("css/tokens.css"), f = css("js/modules/focus.js");
   assert(/--art-scrim-stage-bright:/.test(t), "the bright-scene scrim token");
-  assert(/\.k-fx-stage\[data-scene="snow"\] > \.k-art \{[^}]*--art-scrim-stage-bright/.test(p), "the snow scrim rule");
-  assert(/\[data-scene="snow"\][^{]*\.k-fx-left[^{]*\{[^}]*var\(--art-glass\)/.test(p), "glass behind the side text");
+  assert(/\.k-fx-stage\[data-scene\] > \.k-art \{[^}]*--art-scrim-stage-bright/.test(p), "every scene takes the bright scrim, snow included (400)");
+  assert(/\[data-scene\][^{]*\.k-fx-left[^{]*\{[^}]*var\(--art-glass\)/.test(p), "glass behind the side text");
   assert(/\.k-fx-ctx \.k-chip \{[^}]*max-inline-size: 100%[^}]*overflow: hidden[^}]*text-overflow: ellipsis[^}]*white-space: nowrap/.test(p), "the chip clamp");
   assert(/setAttribute\("data-scene"/.test(f), "focus.js sets data-scene");
 });
