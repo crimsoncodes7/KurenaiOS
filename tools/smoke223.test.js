@@ -167,8 +167,30 @@ step("C · a kata's pass proves its concepts, logs a kata session and pays nothi
   K.show("code", { page: "kata" }); await app.settle();
   const row = q('[data-ui~="code.kata-item"][data-id="' + todayId + '"]');
   assert(row && /passed/.test(row.getAttribute("data-state")), "the bank lists it passed");
-  const next = q('[data-ui~="code.kata-today"]').getAttribute("data-id");
-  assert(next && next !== todayId && /^k-u[123]-/.test(next), "today's kata moves on to another open one: " + next);
+  /* held for the day (283): done, with what it proved, and another offered */
+  const held = q('[data-ui~="code.kata-today"]');
+  eq(held.getAttribute("data-id"), todayId, "today's kata holds until the day ends");
+  assert(/✓ Done today · Proven: /.test(q('[data-ui~="code.kata-done"]', held).textContent), "done, naming what it proved");
+  q('[data-ui~="code.kata-another"]', held).click(); await app.settle();
+  const next = (K.currentNav().arg || {}).id;
+  assert(next && next !== todayId && /^k-u[123]-/.test(next), "Another kata opens another open one: " + next);
+  /* that one passed with its answer opened (282): finished, not proven */
+  const C = K.code, before = JSON.stringify(K.store.state.code.proven), n1 = K.store.state.sessions.length;
+  q("[data-ui~='code.see-answer']").click(); await app.settle();
+  const dlg = q("[data-ui~='ui.confirm'], [data-ui~='ui.dialog']");
+  assert(/won't prove its skills/.test(dlg.textContent) && !/pays nothing now anyway/.test(dlg.textContent), "the dialog says what it costs");
+  qa("button", dlg).find((b) => b.textContent === "See the answer").click(); await app.settle();
+  const o2 = C.recordCheck(next, { passed: true, total: 3, pass: 3, results: [] });
+  assert(o2.seen && !o2.proved && !o2.pay, "seen, neither proven nor paid: " + JSON.stringify(o2));
+  eq(JSON.stringify(K.store.state.code.proven), before, "no skill proven");
+  eq([g.xp, g.gold], [xp0, gold0], "still no pay");
+  const e2 = K.store.state.sessions.slice(n1);
+  assert(e2.length === 1 && e2[0].metrics.seen, "logged once as practice: " + JSON.stringify(e2.map((e) => e.metrics)));
+  K.show("code", { page: "kata" }); await app.settle();
+  const r2 = q('[data-ui~="code.kata-item"][data-id="' + next + '"]');
+  assert(r2.getAttribute("data-state") === "seen" && /◐/.test(r2.textContent) && /answer opened/.test(r2.textContent), "a half tick in the bank");
+  q('[data-ui~="code.kata-another"]').click(); await app.settle();
+  assert([todayId, next].indexOf(K.currentNav().arg.id) < 0, "and neither comes back as the next kata");
   K.show("subject", "code"); await app.settle();
   const tile = qa("#main [data-ui~='study.analytics-tile']").find((x) => (q("[data-ui~='part.label']", x) || {}).textContent === "Katas");
   assert(tile && /1 kata passed/.test(tile.getAttribute("title") || ""), "the desk's Katas tile counts it: " + (tile && tile.getAttribute("title")));

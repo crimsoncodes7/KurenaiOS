@@ -381,11 +381,16 @@
   }
 
   /* ---------------- tasks ---------------- */
+  /* when a task was FINISHED: its first clean pass, else its first pass after
+     the answer was opened (`seenPass`; `practisedAt` in an older record),
+     which pays and proves nothing but is done all the same (1 January 2027) */
+  function finAt(s) { return s ? s.passAt || (s.seenPass > 1 ? s.seenPass : 0) || s.practisedAt || null : null; }
   function taskState(id) {
     var s = S().tasks[id];
     return s ? { tries: s.tries || 0, hints: s.hints || 0, seen: s.seen || null, passAt: s.passAt || null,
-      paid: !!s.paid, phonePaid: !!s.phonePaid, lastAt: s.lastAt || null, practisedAt: s.practisedAt || null }
-      : { tries: 0, hints: 0, seen: null, passAt: null, paid: false, phonePaid: false, lastAt: null, practisedAt: null };
+      paid: !!s.paid, phonePaid: !!s.phonePaid, lastAt: s.lastAt || null, practisedAt: s.practisedAt || null,
+      seenPass: !!(s.seenPass || (s.practisedAt && !s.passAt)), doneAt: finAt(s) }
+      : { tries: 0, hints: 0, seen: null, passAt: null, paid: false, phonePaid: false, lastAt: null, practisedAt: null, seenPass: false, doneAt: null };
   }
   function taskRec(id) { var T = S().tasks; return T[id] = obj(T[id]); }
   function openHint(id) {
@@ -396,7 +401,9 @@
   }
   function seeAnswer(id) {
     var r = taskRec(id);
-    if (!r.seen) r.seen = Date.now();
+    /* opened AFTER a pass it costs nothing, so nothing is recorded (U5) */
+    if (r.passAt || r.seen) return;
+    r.seen = Date.now();
     store.save();
   }
   /* the pay a task's pass is worth on this device now, before it happens:
@@ -449,7 +456,7 @@
       r.passAt = Date.now();
       if (seenStep) r.seenPass = true; else prove(t.concepts, q.why, id);
       var wp = t.wp && K().WEEKEND[t.wp], done = wp && wp.steps.every(function (s) { var x = S().tasks[s]; return x && x.passAt; });
-      KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: q.why, id: id, proved: (t.concepts || []).slice() } });
+      KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: q.why, id: id, proved: seenStep ? [] : (t.concepts || []).slice() } });
       if (done && !obj(S().weekend[wp.id]).done) {
         S().weekend[wp.id] = Object.assign(obj(S().weekend[wp.id]), { done: Date.now() });
         KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: "weekend", id: wp.id, first: true } });
@@ -457,12 +464,13 @@
       }
       syncChecks(t.lesson);
       store.save();
-      out.proved = true;
+      out.proved = !seenStep; out.seen = seenStep;
       return out;
     }
     /* a pass with the answer opened is practice: logged once a day as
        activity, the skills read "studied, not proven" (frame 26f2 ⑨) */
-    if (q.why === "answer opened" && (!r.practisedAt || isoOf(r.practisedAt) !== today())) {
+    if (r.seen && !r.passAt) { out.seen = true; if (!r.seenPass) r.seenPass = Date.now(); }
+    if (out.seen && (!r.practisedAt || isoOf(r.practisedAt) !== today())) {
       r.practisedAt = Date.now();
       KOS.sessions.log({ type: "code", subject: SID, ref: t.lesson, metrics: { kind: "task", id: id, seen: true } });
     }
@@ -977,7 +985,8 @@
     var day = at || today();
     var st = S();
     var another = !!(o && o.another);
-    var passedBefore = function (t) { var s = st.tasks[t.id]; return !!(s && s.passAt && (another || isoOf(s.passAt) < day)); };
+    var fin = function (t) { return finAt(st.tasks[t.id]); }, finOn = function (t) { var a = fin(t); return !!a && isoOf(a) === day; };
+    var passedBefore = function (t) { var a = fin(t); return !!(a && (another || isoOf(a) < day)); };
     var frontier = {};
     lessons().forEach(function (l) {
       if (!studied(l.ref)) return;
@@ -999,8 +1008,7 @@
     });
     /* the day's pick, once passed, holds all day: the FIRST bank task passed
        today, so an extra one ("Do another Daily 20") never takes its place */
-    var bt = another ? null : bank.filter(function (t) { var s = st.tasks[t.id]; return s && s.passAt && isoOf(s.passAt) === day; })
-      .sort(function (a, b) { return st.tasks[a.id].passAt - st.tasks[b.id].passAt; })[0];
+    var bt = another ? null : bank.filter(finOn).sort(function (a, b) { return fin(a) - fin(b); })[0];
     if (!bt) {
       var bp = bank.filter(function (t) { return !passedBefore(t); });
       var rusty = function (c) { var p = st.proven[c]; return p && (Date.parse(day) - p.at) / DAY > 14 ? 1 : 0; };
@@ -1010,10 +1018,10 @@
       }).sort(function (a, b) { return b.s - a.s || a.tie - b.tie; }).map(function (x) { return x.t; })[0];
     }
     if (bt) {
-      var bs = st.tasks[bt.id], bc = bt.concepts.map(concept).filter(Boolean)[0];
+      var bc = bt.concepts.map(concept).filter(Boolean)[0];
       var newSkill = bt.concepts.some(function (c) { return frontier[c]; });
       return { task: bt, bank: true, another: another, tier: bt.tier, minutes: bt.minutes || 20, review: reviewWeek(day),
-        done: !!(bs && bs.passAt && isoOf(bs.passAt) === day),
+        done: finOn(bt),
         why: newSkill ? "Practice for " + (bc ? bc.name : "a new skill") + ", from what you've studied." : "Keeps " + (bc ? bc.name : "a skill") + " fresh, from what you've studied." };
     }
     var cands = allTasks().filter(function (t) { return lesson(t.lesson) && !passedBefore(t) && !t.retrievalOnly; });
@@ -1023,7 +1031,9 @@
     /* caughtUp: every task for what is covered is passed, bank first */
     var caught = Object.keys(known).length > 0;
     if (!pool.length) {
-      var next = lessons().filter(function (l) { return !studied(l.ref) && hasLesson(l.ref); })[0] || null;
+      /* the desk's own current lesson, so the two never name different ones (304) */
+      var cl = stats().current;
+      var next = cl && hasLesson(cl.ref) && !studied(cl.ref) ? cl : lessons().filter(function (l) { return !studied(l.ref) && hasLesson(l.ref); })[0] || null;
       return { task: null, lesson: next, done: false, review: false, caughtUp: caught,
         why: caught ? "You've passed every task for what you've covered." + (next ? " Cover " + next.ref + " next for more." : "")
           : next ? "The Daily 20 practises lessons you've covered. Read every page of " + next.ref + " and run its listings to unlock it." : "" };
@@ -1036,13 +1046,13 @@
       var score = 3 * fr + (t.tier === tierWant ? 2 : 0) + (mixes ? 2 : 0) - order[t.lesson] * 0.01;
       return { t: t, score: score, fr: fr, tie: hash(seed + ":" + t.id) };
     }).sort(function (a, b) { return b.score - a.score || a.tie - b.tie; })[0];
-    var t = best.t, s = st.tasks[t.id];
+    var t = best.t;
     var why;
     var c0 = (t.concepts || []).map(concept).filter(Boolean)[0];
     if (best.fr) why = "You studied " + t.lesson + " and haven't proven " + (c0 ? c0.name : "it") + " in code yet.";
     else why = "Practice for " + t.lesson + ", the newest lesson you studied.";
     if (bank.length) why = "Every Daily 20 task you can do is passed, so today is one of " + t.lesson + "'s own tasks.";
-    return { task: t, why: why, another: another, caughtUp: bank.length > 0, done: !!(s && s.passAt && isoOf(s.passAt) === day), tier: t.tier,
+    return { task: t, why: why, another: another, caughtUp: bank.length > 0, done: finOn(t), tier: t.tier,
       minutes: t.minutes || 20, review: reviewWeek(day) };
   }
   /* ---------------- weekend projects (11 December 2026) ----------------
@@ -1155,8 +1165,12 @@
     var done = ls.filter(function (l) { var p = store.peekProgress(SID, l.ref); return p && p.status === "done"; }).length;
     var any = ls.some(function (l) { return studied(l.ref); });
     var cur = stats().current;
-    return { released: released(ref), state: done === ls.length ? "done" : cur && cur.unit === ref ? "current" : any ? "started" : "later",
-      done: done, total: ls.length, next: ls.filter(function (l) { var p = store.peekProgress(SID, l.ref); return !p || p.status !== "done"; })[0] || null };
+    /* one "current lesson" everywhere (304): the desk's Continue, when it is
+       in this unit; else the first still to read, run or pass; `learned`
+       counts those three checks, `done` waits for the retrieval too */
+    var left = ls.filter(function (l) { return lessonMissing(l.ref).length; });
+    return { learned: ls.length - left.length, released: released(ref), state: done === ls.length ? "done" : cur && cur.unit === ref ? "current" : any ? "started" : "later",
+      done: done, total: ls.length, next: cur && cur.unit === ref ? cur : left[0] || ls.filter(function (l) { var p = store.peekProgress(SID, l.ref); return !p || p.status !== "done"; })[0] || null };
   }
   /* ---------------- prerequisite locks (12 December 2026, invariant 2) ----------------
      The core path opens unit by unit (U1 … U6, Bridge B, U7 … U12): a unit

@@ -117,6 +117,37 @@ step("D · the editor says when live help is off and offers the download", async
   eq(app.errors, [], "errors");
 });
 
+step("D2 · a third miss shows your answer beside the right one and why; the session ends with a summary held all day (284, 285)", async () => {
+  await fresh();
+  const C = K.code, day = K.srs.todayISO(), st8 = st();
+  st8.cards = {};
+  ["u1-copy", "u1-charstr"].forEach((id) => { st8.cards[id] = { due: day, ivl: 1, ef: 2.5, reps: 0, lapses: 0, last: null, n: 1, grade: null }; });
+  K.codeRun.run = () => Promise.resolve({ ok: true, stdout: "4 2\n" });
+  const wait = async (sel) => { for (let i = 0; i < 40 && !q(sel); i++) await app.settle(); return q(sel); };
+  K.show("code", { page: "retrieval", id: "u1-copy" }); await app.settle();
+  const type = (t) => { q("[data-ui~='code.retrieval-card'] textarea").value = t; q("[data-ui~='code.retrieval-check']").click(); };
+  for (let i = 1; i <= 3; i++) { type("wrong " + i); await app.settle(); await app.settle(); }
+  assert(await wait("[data-ui~='code.retrieval-compare']"), "the comparison shows");
+  assert(/wrong 3/.test(q("[data-ui~='code.retrieval-mine']").textContent), "your third answer");
+  assert(/4 2/.test(q("[data-ui~='code.retrieval-right']").textContent), "the right one");
+  assert(/^Why: ./.test(q("[data-ui~='code.retrieval-why']").textContent), "and why");
+  const out = q("[data-ui~='code.retrieval-outcome']");
+  assert(qa("button", out).some((b) => /^Reread 1\.3/.test(b.textContent)), "Reread");
+  q("[data-ui~='code.retrieval-next']", out).click(); await app.settle();
+  type("4 2"); await wait("[data-ui~='code.retrieval-finish']");
+  q("[data-ui~='code.retrieval-finish']").click(); await app.settle();
+  const end = q("[data-ui~='code.retrieval-end']");
+  assert(end && /1 proven today/.test(end.textContent) && /1 to reread/.test(end.textContent), "the summary: " + (end && end.textContent));
+  const paid = K.store.state.sessions.filter((e) => e.metrics && e.metrics.kind === "retrieval").reduce((a, e) => a + (e.award ? e.award.xp : 0), 0);
+  assert(end.textContent.includes("+" + paid + " XP"), "what it paid: " + paid);
+  assert(q("[data-ui~='code.retrieval-reread'] button", end) && q("[data-ui~='code.retrieval-onward']", end), "the lesson to reread and the next step");
+  K.show("subject", "code"); await app.settle();
+  assert(/✓ 1 proven today/.test(q("[data-ui~='code.retrieval-day']").textContent), "the desk holds it");
+  K.show("code", { page: "retrieval" }); await app.settle();
+  assert(q("[data-ui~='code.retrieval-end']"), "and so does the page");
+  eq(app.errors, [], "errors");
+});
+
 step("E · Global Search finds no Kata, Daily 20 or Weekend step, while a lesson task stays found", async () => {
   const run = (qs) => new Promise((res) => { K.search.run(qs, (g, done) => { if (done) res(g); }); });
   const codeGroup = (g) => g.find((x) => x.id === "code");

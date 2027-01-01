@@ -37,6 +37,7 @@ function eq(a, b, m) {
 
 let app, K, doc;
 const q = (s, r) => (r || doc).querySelector(s);
+const qa = (s, r) => Array.from((r || doc).querySelectorAll(s));
 async function fresh() {
   if (app && app.window) app.window.close();
   app = await boot({ eager: true, clock: "2026-12-11T12:00:00" });
@@ -190,10 +191,77 @@ step("E · the desk card, the caught-up card and the bank task page", async () =
   eq(app.errors, [], "errors");
 });
 
-step("E2 · the reward after a pass goes back to the desk", async () => {
-  /* paintReward is drawn by a Check; the module's text is the contract */
-  const src = fs.readFileSync(path.join(ROOT, "js/modules/code.js"), "utf8");
-  assert(/if \(bank\) \{[\s\S]{0,400}"code\.back-desk"/.test(src), "a bank task's reward offers Back to the desk, not the lesson's next task");
+/* a Check that passes, without running C# */
+function passEverything() {
+  K.codeRun.check = (spec) => Promise.resolve({ passed: true, pass: spec.cases.length, total: spec.cases.length,
+    results: spec.cases.map((c, i) => ({ i, ok: true, hidden: !!c.hidden, out: c.out, got: c.out, stdin: c.stdin })) });
+}
+const until = async (sel) => { for (let i = 0; i < 60 && !q(sel); i++) await app.settle(); return q(sel); };
+
+step("E2 · a pass goes back to the desk; passed with the answer open it is done today, pays nothing and offers another (281)", async () => {
+  await fresh();
+  studied(["U1", "U2"]);
+  passEverything();
+  const C = K.code, g = K.store.state.governor, t = C.planDay().task, pay0 = [g.xp, g.gold], proven0 = JSON.stringify(K.store.state.code.proven);
+  K.show("code", { page: "task", id: t.id, from: "daily" }); await app.settle();
+  q("[data-ui~='code.see-answer']").click(); await app.settle();
+  const dlg = q("[data-ui~='ui.confirm'], [data-ui~='ui.dialog']");
+  assert(dlg && /will no longer pay a reward/.test(dlg.textContent), "before a pass the warning shows");
+  qa("button", dlg).find((b) => b.textContent === "See the answer").click(); await app.settle();
+  q("[data-ui~='code.check']").click();
+  assert(await until("[data-ui~='code.task-seen-done']"), "the pass reads Done today · answer opened");
+  assert(q("[data-ui~='code.back-desk']") && !q("[data-ui~='code.next-task']"), "Back to the desk, not the lesson's next task");
+  assert(q("[data-ui~='code.task-another']"), "and another is offered");
+  assert(/passed/.test(q("[data-ui~='code.task-bar'] [data-ui~='code.task-verdict']").textContent), "the verdict is in the bar (286)");
+  eq([g.xp, g.gold], pay0, "nothing paid");
+  const s = C.taskState(t.id);
+  assert(s.seenPass && s.doneAt && !s.passAt && !s.paid, "recorded as a pass with the answer seen: " + JSON.stringify(s));
+  eq(JSON.stringify(K.store.state.code.proven), proven0, "no skill proven by it");
+  const p = C.planDay();
+  assert(p.task.id === t.id && p.done, "the Daily 20 holds it as done");
+  assert(C.planDay(null, { another: true }).task.id !== t.id, "another is a different task");
+  K.show("subject", "code"); await app.settle();
+  assert(/Done today · answer opened/.test(q("[data-ui~='code.daily20-done']").textContent), "the desk says so");
+  assert(q("[data-ui~='code.daily20-another']"), "with Do another");
+  /* an older record (practisedAt only, before seenPass) reads the same */
+  const rec = K.store.state.code.tasks[t.id]; delete rec.seenPass;
+  assert(C.planDay().done && C.taskState(t.id).seenPass, "an older record still reads done");
+  eq(app.errors, [], "errors");
+});
+
+step("E3 · the desk shows what was really paid (302); once passed the answer opens with no warning (U5)", async () => {
+  await fresh();
+  studied(["U1", "U2"]);
+  const C = K.code, t = C.planDay().task;
+  C.recordCheck(t.id, { passed: true, total: 3, pass: 3 }, { phone: true });
+  const e = K.store.state.sessions.filter((x) => x.metrics && x.metrics.id === t.id)[0];
+  K.show("subject", "code"); await app.settle();
+  const line = q("[data-ui~='code.daily20-done']").textContent, full = C.award({ kind: "task", id: t.id });
+  assert(line.includes("+" + e.award.xp + " XP") && e.award.xp < full.xp, "the phone's reduced pay, not the full one: " + line);
+  const g0 = K.store.state.governor.gold;
+  K.show("code", { page: "task", id: t.id, from: "daily" }); await app.settle();
+  assert(!q("[data-ui~='code.answer-cost']"), "no note about losing the reward");
+  q("[data-ui~='code.see-answer']").click(); await app.settle();
+  assert(!q("[data-ui~='ui.confirm'], [data-ui~='ui.dialog']"), "no warning");
+  assert(q("[data-ui~='code.answer']"), "the answer is open");
+  assert(!C.taskState(t.id).seen, "and it is not held against the pass");
+  eq(K.store.state.governor.gold, g0, "nothing moved");
+});
+
+step("E4 · one current lesson: the desk's Continue, its unit card and the path agree; learned is not proven (304)", async () => {
+  await fresh();
+  const C = K.code;
+  C.lessons().filter((l) => l.unit === "U1").forEach((l) => {
+    for (let i = 0; i < C.evidence(l.ref).pages; i++) C.markPage(l.ref, i);
+    C.listingsOf(l.ref).forEach((x) => C.markListing(l.ref, x.id));
+    C.recordCheck(C.tasksOf(l.ref)[0].id, { passed: true, total: 1, pass: 1 });
+  });
+  const us = C.unitState("U1"), cur = C.stats().current;
+  assert(us.learned === us.total && us.done === 0, "all learned, none proven: " + JSON.stringify([us.learned, us.done, us.total]));
+  eq(C.unitState(cur.unit).next.ref, cur.ref, "the unit's next is the desk's current");
+  K.show("subject", "code"); await app.settle();
+  const foots = qa("[data-ui~='code.unit'] [data-ui~='study.unit-foot']").map((f) => f.textContent);
+  eq(foots[0], us.total + " / " + us.total + " learned · 0 proven", "the card says both");
 });
 
 /* ---------------- Z · the boot budget ---------------- */

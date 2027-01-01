@@ -135,7 +135,15 @@ Read this file before editing or testing anything in its domain.
     12/1, core 18/2, stretch 26/3) and +3 HP; a phone task (units 1–3 only)
     pays half the XP and gold and +1 HP, and a later computer pass pays
     exactly the rest. A re-run, a pass after "See the answer" (which also
-    proves nothing), lesson practice and a failed card pay nothing. A
+    proves nothing), lesson practice and a failed card pay nothing. SUCH A
+    PASS STILL FINISHES THE TASK (1 January 2027, smoke222–223): it is kept
+    as `seenPass` (a time; `practisedAt` alone in an older record, read the
+    same), logged once as `{seen: true}`, and `taskState().doneAt` counts it,
+    so the Daily 20 and the kata hold "✓ Done today · answer opened" and the
+    plan never gives that task again; a kata's row shows ◐. The answer
+    opened AFTER a pass is recorded nowhere, costs nothing and is not warned
+    about. What a card says was paid is read from the ledger entry's own
+    `award`, never worked out again. A
     retrieval proven pays +4 XP, at most 10 a day, counted from today's
     ledger; past the cap the card still moves. Every no-reward case shows
     "No reward · why". HP gates nothing (invariant 2). A capstone pays its
@@ -189,6 +197,15 @@ Read this file before editing or testing anything in its domain.
     against the project (another project's or an unknown step is refused
     and nothing stored) before it lands in `state.code.weekend[id].feedback`.
     Drawing writes nothing; the feedback pays, proves and rates nothing.
+    THE DAY KEEPS WHAT WAS FINISHED (1 January 2027, smoke222–224, 228): a
+    Daily 20, a kata, a retrieval session or a project finished today stays
+    on the desk as done for the rest of that day, with what it paid or
+    proved and a quiet way to another; all of it is read from the records
+    and the ledger, never stored. The reflection saves as it is typed and on
+    leaving (no button). A finished Rider project opens the same way: the
+    result, what it proved, what next, feedback by copy, and its milestones
+    and brief folded (smoke78). One page, Projects (`#/code/weekend`), lists
+    the weekend projects, the Rider projects and the capstones.
 107. STATUS FROM EVIDENCE. A Code lesson's four checks (notes read, listings
     run, a task passed, a retrieval passed) are derived from evidence in
     `state.code` and written to the shared progress record only by
@@ -243,7 +260,12 @@ Read this file before editing or testing anything in its domain.
     a unit with anything covered opens by default), every status pill one
     size. The Daily 20 (`KOS.code.planDay`) is computed from
     the date and the evidence, never stored: the pick holds all day and
-    reads Done once passed (the first bank task passed that day). Once it
+    reads Done once passed, with the answer opened or not (the first bank
+    task finished that day). THE CURRENT LESSON IS ONE READ,
+    `stats().current`: the desk's Continue, the unit card, the path and the
+    Daily 20's lesson to finish all name it (1 January 2027, smoke222);
+    `unitState().learned` counts lessons with the first three checks,
+    `done` waits for the retrieval too, and a surface names both. Once it
     is, "Do another Daily 20" asks `planDay(day, {another: true})` for the
     next best task with every passed one out — computed the same way,
     never stored, paying as any bank task does. `state.code` is keyed maps throughout (the

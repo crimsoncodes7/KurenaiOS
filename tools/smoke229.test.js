@@ -55,7 +55,7 @@ function finish(opts) {
   const st = K.store.state.code, w = K.code.weekend(ID), now = Date.now();
   w.steps.forEach((sid, i) => {
     st.tasks[sid] = opts.clean ? { tries: 1, hints: 0, seen: null, passAt: now - (4 - i) * 6e5, paid: true }
-      : { tries: [1, 5, 2, 2][i], hints: [0, 0, 0, 2][i], seen: i === 2 ? now - 9e5 : null, passAt: now - (4 - i) * 6e5, paid: true };
+      : { tries: [1, 5, 2, 2][i], hints: [0, 0, 0, 2][i], seen: i === 2 ? now - 13e5 : null, passAt: now - (4 - i) * 6e5, paid: true };
   });
   st.weekend[ID] = { done: now, note: opts.note || "" };
 }
@@ -73,6 +73,9 @@ step("A · the facts, the areas to improve and the congratulation", () => {
   eq(D.insights(f).map((i) => [i.kind, i.step.n]), [["tries", 2], ["seen", 3], ["hints", 4]], "one area for each step that needed it");
   assert(/read as studied, not proven/.test(D.insights(f)[1].text), "the opened answer says its skills are not proven");
   assert(/opened the answer/.test(D.cheer(f).body), "the congratulation points at the opened answer");
+  /* opened after that step had passed (U5): it took nothing away */
+  K.store.state.code.tasks[ID + "-3"].seen = Date.now();
+  eq(D.facts(ID).seen, 0, "an answer opened after the pass is not held against it");
   finish({ clean: true });
   const g = D.facts(ID);
   eq([g.clean, D.insights(g).length], [4, 0], "a clean run has nothing to improve");
