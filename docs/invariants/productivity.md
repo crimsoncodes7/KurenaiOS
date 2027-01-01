@@ -145,7 +145,8 @@ Read this file before editing or testing anything in its domain.
     reads, writes nothing, and is the one source for the reviews, Home's
     three and the Assistant's day; its `next` is Home's Focus ladder
     (invariant 53a), never re-derived. The day's exam sessions are rows of
-    kind `session` read from the plan (82b, issue 754). `KOS.today.spaces(day)` (design
+    kind `session` read from the plan (82b, issue 754), and lead its
+    timeline, above the all-day events. `KOS.today.spaces(day)` (design
     turn 40) is the study spaces' dailies read from each space's own
     `planDay`/`due` — started spaces only, each with its mark (碼 語 心 創),
     whether today's is done, what opens it and its review queue — and a

@@ -380,6 +380,8 @@ Read this file before editing or testing anything in its domain.
     included) on every VN, whatever its progress counts by, and never its
     hours, percent or chapters; a VN with no routes adds 0 (AG-36,
     invariant 10).
+    An assignment badge counts one that is no longer open (handed in or
+    complete, issue 333) and judges early by the day it was handed in.
 162. EARNED ONLY GOES UP. A tier once earned is never taken back — not by
     deleting its evidence, not by a new unit or shop item raising an "all"
     target (a fully earned badge draws at p = 1). The cloud merge treats
