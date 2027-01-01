@@ -104,6 +104,14 @@ step("G · AA-29: no backdated carry-over notice on a fresh account", async () =
   const began = K.sessions.since();
   assert(c1[0].ts >= began && c1[0].ts <= Date.now(), "stamped inside the record: " + new Date(c1[0].ts));
   dropCarry();
+  /* #741: a restored backup brings its own beginning with it, at once */
+  const made = K.store.state.created;
+  K.store.state.created = new Date("2026-09-01T12:00:00").getTime();
+  K.store.replaced("restore");
+  assert(K.pacing.carriedInto(now).some((c) => c.entry.id === seedRow.id), "after a restore the older record's own backlog is missing");
+  K.store.state.created = made;
+  K.store.replaced("restore");
+  assert(!K.pacing.carriedInto(now).some((c) => c.entry.id === seedRow.id), "and it goes with the record it came from");
   /* an account whose record began on 1 September: the seed row from the
      week of 7 Sep is its own backlog */
   const keep = K.store.state.created;

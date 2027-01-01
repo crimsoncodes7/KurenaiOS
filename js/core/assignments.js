@@ -325,7 +325,7 @@
   function finish(id, status) {
     var rec = get(id);
     if (!rec) return null;
-    status = status || "submitted";
+    status = status || (isOpen(rec) ? "submitted" : rec.status);
     var was = { status: rec.status, progress: rec.progress, submittedAt: rec.submittedAt || null, completedAt: rec.completedAt || null, rewarded: !!rec.rewarded };
     var entry = null, used = false;
     setStatus(id, status, { onPaid: function (e) { entry = e; } });

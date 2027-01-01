@@ -272,7 +272,9 @@ button.k-desk-row-v:hover { background: none; color: var(--desk-c); }
 @media (max-width: 860px) {
 .k-home-pair-top, .k-home-pair, .k-home-steps { grid-template-columns: minmax(0, 1fr); }
 .k-home-mid, .k-home-mid[data-state~="fresh"] { grid-template-columns: minmax(0, 1fr); }
-.k-home-mid > *, .k-home-mid > .k-home-pair { grid-column: 1 / -1; }
+/* the report's and the plan's own spans too: span 2 here made a second,
+   empty column and every other card stopped short of the edge */
+.k-home-mid > *, .k-home-mid > .k-home-pair, .k-home-mid > .k-rp-home:last-child, .k-home-mid:has(> .k-rp-home[hidden]) > .k-plan { grid-column: 1 / -1; }
 .k-home-hero-body { flex-wrap: wrap; }
 }
 

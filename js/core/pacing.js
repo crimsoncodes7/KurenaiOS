@@ -841,12 +841,14 @@
   /* #741, AA-29: a SHIPPED row from a week that ended before the record
      began was never this account's work. The start is derived
      (KOS.sessions.since, today with no evidence), never stored. It is kept
-     for the visit and read again when a copy arrives from elsewhere, so a
-     page that draws the plan does not depend on the whole session ledger. */
+     for the visit and read again when a copy replaces the document (a pull,
+     another tab, a restored backup) or the Sample account fills itself
+     ("*"), so a page that draws the plan does not depend on the whole session ledger. */
   var began = null;
   function readBegan() { return (began = KOS.sessions && KOS.sessions.since ? KOS.sessions.since() : null); }
   readBegan();
-  if (KOS.changes && KOS.changes.on) KOS.changes.on(function (keys, source) { if (source !== "local") readBegan(); });
+  window.addEventListener("kos-state-replaced", readBegan);
+  if (KOS.changes && KOS.changes.on) KOS.changes.on(function (keys, source) { if (source !== "local" || (keys && keys.indexOf("*") !== -1)) readBegan(); });
   function beforeBegan() {
     var d = began ? new Date(began) : new Date(), seed = {};
     var iso = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
@@ -921,9 +923,10 @@
     }).filter(function (x) { return x.date ? x.date === day : !x.entry.done; })
       .sort(function (a, b) { return (a.date ? 0 : 1) - (b.date ? 0 : 1); });
   }
-  /* "F201 · 45 min": what stands under a session's title */
+  /* "45 min · F201": what stands under a session's title; the time first,
+     since a narrow row cuts the end */
   function sessionLine(x) {
-    return [x.exam ? x.exam.title : null, x.mins ? x.mins + " min" : null, x.date ? null : "any day this week"].filter(Boolean).join(" · ");
+    return [x.mins ? x.mins + " min" : null, x.exam ? x.exam.title : null, x.date ? null : "any day this week"].filter(Boolean).join(" · ");
   }
 
   /* A class row's `detail` is the scheme of work's own list of the week's
