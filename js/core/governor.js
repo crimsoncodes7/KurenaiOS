@@ -1298,7 +1298,7 @@
     return overlay;
   }
 
-  /* the compact profile card — the rail chip's popover. The Governor hero
+  /* the compact profile card — the account panel's first part. The Governor hero
      keeps its own larger geometry (invariant 26c) but reads the same
      profile() record, so the two can never disagree. */
   function profileCard(opts) {
@@ -1352,7 +1352,8 @@
   }
 
   /* ================= HUD ================= */
-  /* the topbar profile popover — anchored to the HUD chip */
+  /* the account panel, anchored to the account button: the profile card,
+     then the day, sync with its one action, and Settings */
   var popNode = null;
   function closeProfilePopover() {
     if (!popNode) return;
@@ -1376,11 +1377,21 @@
   function openProfilePopover() {
     closeProfilePopover();
     var el = KOS.ui.el;
-    popNode = el("div", { class: "k-menu-panel k-profile-pop", "data-ui": "gov.profile-pop", role: "dialog", "aria-label": "Your profile" });
+    popNode = el("div", { class: "k-menu-panel k-profile-pop", "data-ui": "gov.profile-pop", role: "dialog", "aria-label": "Your account" });
     popNode.appendChild(profileCard({
       onNavigate: closeProfilePopover,
       onChange: function () { openProfilePopover(); }
     }));
+    var sync = KOS.cloudRow && KOS.cloudRow(closeProfilePopover);
+    popNode.appendChild(el("div", { class: "k-acct", "data-ui": "shell.account-rows" }, [
+      sync,
+      el("button", { type: "button", class: "k-menu-item", "data-ui": "shell.account-settings", onclick: function () {
+        closeProfilePopover();
+        var to = KOS.sectionLanding("settings");
+        KOS.show(to[0], to[1]);
+      } }, [el("span", { class: "k-menu-item-mark", lang: "ja", "aria-hidden": "true", text: "設" }), el("span", { class: "k-menu-item-label", text: "Settings" }),
+        el("span", { class: "k-acct-day", text: new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) })])
+    ].filter(Boolean)));
     document.body.appendChild(popNode);
     var btn = document.querySelector("#hud [data-ui~='gov.hud']");
     if (btn) {
@@ -1411,12 +1422,12 @@
     var state = hpState();
     holder.innerHTML = "";
     var wasOpen = !!popNode;
-    /* the rail's profile chip: the avatar inside an HP ring (teal while
+    /* the account button: the avatar inside an HP ring (teal while
        healthy, amber strained, crimson critical), level, state and gold */
     var btn = el("button", { type: "button", class: "k-profile", "data-ui": "gov.hud", "data-hp": state,
       "aria-haspopup": "dialog", "aria-expanded": "false",
       title: "Behavioural Governor — HP " + g.hp + " · Level " + li.level + " · " + KOS.ui.num(g.gold) + " gold",
-      "aria-label": "Your profile — Level " + li.level + ", " + hpStateInfo().label + ", " + KOS.ui.num(g.gold) + " gold",
+      "aria-label": "Your account — Level " + li.level + ", " + hpStateInfo().label + ", " + KOS.ui.num(g.gold) + " gold" + (holder.dataset.note ? ". " + holder.dataset.note : ""),
       onclick: function () { if (popNode) closeProfilePopover(); else openProfilePopover(); } }, [
       el("span", { class: "k-profile-ring", style: "--hp: " + Math.max(0, Math.min(100, g.hp)) + "%" }, [avatarNode(32)]),
       el("span", { class: "k-profile-txt" }, [

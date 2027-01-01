@@ -181,10 +181,6 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-btn-caret { font-size: var(--fs-11); color: var(--muted); }
 .k-iconbtn { position: relative; inline-size: var(--icon-btn); block-size: var(--icon-btn); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; padding: 0; background: var(--s1); color: var(--text-2); font-size: var(--fs-18); line-height: 1; }
 .k-iconbtn svg { inline-size: var(--icon-glyph); block-size: var(--icon-glyph); }
-/* the phone's search trigger (mobile-shell.js) is a .k-iconbtn, so it is
-   hidden HERE: a rule in the layout layer loses to this layer's display:grid
-   and left a dead search button in the desktop header */
-#mobile-search-trigger { display: none; }
 .k-iconbtn:hover { background: var(--s2); color: var(--text); }
 .k-iconbtn--sm { inline-size: var(--icon-btn-sm); block-size: var(--icon-btn-sm); font-size: var(--fs-15); }
 .k-iconbtn--sm svg { inline-size: var(--icon-glyph-sm); block-size: var(--icon-glyph-sm); }
@@ -245,7 +241,18 @@ button.k-day-row:hover .k-day-title { text-decoration: underline; text-decoratio
 
 /* ---------- the profile card and status editor (governor.js) ---------- */
 /* the profile popover (governor.profileCard), anchored to the chip */
-.k-menu-panel.k-profile-pop { inset-block-start: var(--pop-top, auto); inset-inline-start: var(--pop-left, auto); inset-inline-end: var(--pop-right, auto); inline-size: var(--pc-w); padding: 0; overflow: hidden; }
+.k-menu-panel.k-profile-pop { inset-block-start: var(--pop-top, auto); inset-inline-start: var(--pop-left, auto); inset-inline-end: var(--pop-right, auto); inline-size: var(--pc-w); max-block-size: calc(100dvh - var(--topbar-h) - var(--sp-24)); padding: 0; overflow-x: hidden; overflow-y: auto; }
+.k-acct { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-10) var(--sp-8) var(--sp-8); border-block-start: var(--hairline) solid var(--line); }
+.k-acct-sync { --sync-c: var(--muted); display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-6) var(--sp-8) var(--sp-6) var(--sp-12); }
+.k-acct-sync[data-sync="ok"] { --sync-c: var(--teal); }
+.k-acct-sync:is([data-sync="busy"], [data-sync="out"], [data-sync="offline"]) { --sync-c: var(--amber); }
+.k-acct-sync[data-sync="error"] { --sync-c: var(--red); }
+.k-acct-dot { inline-size: var(--sp-24); flex: 0 0 auto; display: grid; place-items: center; }
+.k-acct-dot::before { content: ""; inline-size: var(--sp-10); block-size: var(--sp-10); border-radius: 50%; background: var(--sync-c); }
+.k-acct-txt { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; font-size: var(--fs-14); }
+.k-acct-txt > b { font-weight: var(--weight-medium); }
+.k-acct-when, .k-acct-day { font-size: var(--fs-12); color: var(--muted); }
+.k-acct-day { margin-inline-start: auto; }
 .k-pc { --ring: var(--teal); display: flex; flex-direction: column; gap: var(--sp-12); padding-block-end: var(--sp-16); }
 .k-pc[data-hp="strained"] { --ring: var(--amber); }
 .k-pc[data-hp="critical"] { --ring: var(--alarm); }
@@ -427,7 +434,17 @@ box-shadow: var(--elev-4);
 .k-held-dot { flex: 0 0 auto; inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; background: var(--teal); }
 .k-held-act { color: var(--teal); font-weight: var(--weight-semibold); }
 /* on the phone, in the app's header: the dot and Refresh; the words are its name */
-.k-btn.k-held-chip[data-state~="bar"] > .k-held-label { display: none; }
+.k-btn.k-held-chip[data-state~="bar"] { display: grid; place-items: center; inline-size: var(--icon-btn); block-size: var(--icon-btn); padding: 0; border-radius: 50%; }
+.k-btn.k-held-chip[data-state~="bar"][hidden] { display: none; }
+.k-btn.k-held-chip[data-state~="bar"] > :not(.k-held-dot) { display: none; }
+.k-btn.k-held-chip[data-state~="bar"] > .k-held-dot { inline-size: auto; block-size: auto; border-radius: 0; background: none; color: var(--teal); font-size: var(--fs-18); line-height: 1; }
+.k-btn.k-held-chip[data-state~="bar"] > .k-held-dot::before { content: "↻"; }
+/* the scrolled bar's menus (topbar.js) */
+.k-btn.k-bar-menu { max-inline-size: 100%; gap: var(--sp-8); padding-inline: var(--sp-14); border-radius: var(--r-pill); background: color-mix(in oklch, var(--text) 9%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge); }
+.k-bar-menu > [data-ui~="ui.menu-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-bar-k { color: var(--crimson); font: var(--weight-semibold) var(--fs-16) / 1 var(--font-kanji); }
+.k-menu-here .k-menu-item-label { font-weight: var(--weight-semibold); }
+.k-menu-here .k-menu-item-mark, .k-menu-here:not(:has(.k-menu-item-mark)) .k-menu-item-label { color: var(--crimson); }
 .k-held-menu .k-menu-heading + .k-menu-heading { text-transform: none; letter-spacing: normal; font-size: var(--fs-13); color: var(--text-2); }
 .k-btn.k-held-chip:hover, .k-btn.k-held-chip:focus-visible { border-color: var(--teal); color: var(--text); }
 .k-btn.k-held-chip[data-state~="float"] { position: fixed; inset-block-end: var(--sp-24); inset-inline-start: 50%; z-index: var(--z-sticky); max-inline-size: calc(100% - var(--sp-32)); background: var(--s2); box-shadow: var(--elev-2); transform: translateX(-50%); }
@@ -790,7 +807,7 @@ body:has(.k-fc-rate, .k-ja-run, .k-mind-run) #toast { top: calc(var(--topbar-h) 
 .k-btn, .k-seg-item { min-inline-size: var(--hit-coarse); justify-content: center; }
 .k-input, .k-pill-select, .k-check, label:has(> .k-switch), label:has(> .k-box) { min-block-size: var(--hit-coarse); }
 .k-kicker--link { display: inline-flex; align-items: center; min-block-size: var(--hit-coarse); }
-.k-dr-chip { min-block-size: var(--hit-coarse); }
+.k-btn.k-held-chip[data-state~="bar"] { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
 .k-iconbtn, .k-ptitle-tools > .k-btn, .k-syncdot { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 /* the scroller's arrow meets the 44px touch floor on coarse pointers (CL-01/ST-09, invariant 69) */
 .k-scroller-arrow { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); font-size: var(--fs-20); line-height: 1; }

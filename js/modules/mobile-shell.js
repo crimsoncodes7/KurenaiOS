@@ -148,7 +148,7 @@
     el("span", { class: "k-rail-tile", lang: "ja", "aria-hidden": "true", text: "余" }),
     el("span", { class: "k-rail-label", "data-ui": "part.text", text: "More" })
   ]);
-  rail.insertBefore(moreButton, rail.querySelector("[data-ui~='shell.rail-foot']"));
+  rail.appendChild(moreButton);
 
   function updateMoreState() {
     var active = hiddenRail.some(function (item) {
@@ -163,7 +163,7 @@
     if (!phone.matches || activeMoreOverlay) return;
     var first = null;
     var list = el("div", { class: "k-msheet-list" });
-    /* the profile chip from the rail's foot leads the sheet (15a) */
+    /* the profile leads the sheet (15a): a phone has no account button */
     if (KOS.governor && KOS.governor.profile) {
       var p = KOS.governor.profile();
       list.appendChild(el("button", { type: "button", class: "k-msheet-profile", "data-ui": "shell.more-profile",
@@ -249,7 +249,7 @@
     "aria-label": "Search",
     "aria-haspopup": "dialog",
     "aria-expanded": "false",
-    title: "Search"
+    title: "Search  /"
   }, [KOS.ui.icon("search")]);
   topbarRight.insertBefore(searchTrigger, topbarRight.firstChild);
 
@@ -305,7 +305,9 @@
   }
   KOS.mobileShell = KOS.mobileShell || {};
   KOS.mobileShell.openSearch = openSearch;
-  searchTrigger.addEventListener("click", openSearch);
+  KOS.mobileShell.fitSubnav = enhanceSubnav;
+  /* above the phone tier the same button opens the field in the bar */
+  searchTrigger.addEventListener("click", function () { if (!openSearch()) KOS.hub.showSearch(); });
   /* the controller announces the choice and the sheet closes on being told:
      one order for click and Enter, and the route change still comes last */
   if (KOS.hub && typeof KOS.hub.onSearchChosen === "function") {

@@ -76,6 +76,8 @@ color-scheme: light;
 --art-op-hall: 0.5;
 --art-filter: saturate(0.85) brightness(1.18);
 --art-glass-edge: color-mix(in oklch, var(--gold) 30%, transparent);
+--glass-bg: color-mix(in oklch, var(--bg) 84%, transparent);
+--glass-read-bg: color-mix(in oklch, var(--bg) 92%, transparent);
 --gold-ink: var(--s1);
 --shr-gold-ink: var(--gold-ink);
 --shr-bronze: oklch(0.46 0.1 55);
@@ -198,5 +200,13 @@ color-scheme: light;
 [data-cr-space="art"], [data-cr-space="art"] [data-theme] { --cr: var(--cr-art); --cr-ink: var(--cr-art-ink); }
 [data-cr-space="design"], [data-cr-space="design"] [data-theme] { --cr: var(--cr-design); --cr-ink: var(--cr-design-ink); }
 [data-cr-space="write"], [data-cr-space="write"] [data-theme] { --cr: var(--cr-write); --cr-ink: var(--cr-write-ink); }
+
+/* glass is solid where the device asks for less transparency or cannot blur */
+@media (prefers-reduced-transparency: reduce) {
+:root, :root[data-theme] { --glass-bg: var(--bg); --glass-read-bg: var(--bg); --glass-blur: 0px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+:root, :root[data-theme] { --glass-bg: var(--bg); --glass-read-bg: var(--bg); }
+}
 
 }

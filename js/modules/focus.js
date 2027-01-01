@@ -1621,9 +1621,8 @@
   /* floating player: drag, snap, resize (16d, 16e) via clampMini() */
   var dragUi = null;
   function miniBounds() {
-    var rail = document.getElementById("rail"), top = document.getElementById("topbar");
-    var r = rail && rail.getBoundingClientRect(), t = top && top.getBoundingClientRect();
-    return { left: r && r.width && r.right < window.innerWidth / 2 ? Math.round(r.right) : 0, top: t ? Math.round(t.bottom) : 0 };
+    var top = document.getElementById("topbar"), t = top && top.getBoundingClientRect();
+    return { left: 0, top: t ? Math.round(t.bottom) : 0 };
   }
   function defaultMini(size) {
     var w = size === "large" ? MINI.large : MINI.compact;

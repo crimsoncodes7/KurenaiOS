@@ -95,8 +95,8 @@ button.k-gv-ring:hover { filter: brightness(1.08); }
 .k-gv-arc-note { position: absolute; inset-inline-start: 50%; inset-block-start: 62%; translate: -50% 0; max-inline-size: 56%; text-align: center; font-size: var(--fs-13); color: var(--text-2); }
 
 /* glass: the Wall and the record, the right panel, the rules */
-.k-gv-glass { border-radius: var(--r-22); padding: var(--sp-14) var(--sp-20); background: color-mix(in oklch, var(--bg) 74%, transparent);
-  -webkit-backdrop-filter: blur(var(--sp-10)); backdrop-filter: blur(var(--sp-10)); box-shadow: inset 0 0 0 var(--hairline) color-mix(in oklch, var(--gold) 22%, transparent); min-inline-size: 0; }
+.k-gv-glass { border-radius: var(--r-22); padding: var(--sp-14) var(--sp-20); background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); box-shadow: inset 0 0 0 var(--hairline) color-mix(in oklch, var(--gold) 22%, transparent); min-inline-size: 0; }
 .k-gv-wallg { display: flex; flex-direction: column; gap: var(--sp-12); }
 .k-gv-wallg-head { display: flex; align-items: baseline; gap: var(--sp-12); white-space: nowrap; padding-block-end: var(--sp-12); border-block-end: var(--hairline) solid color-mix(in oklch, var(--text) 12%, transparent); }
 .k-gv-wallg-n { font: italic var(--weight-medium) var(--fs-30) / 1 var(--font-read); }

@@ -245,14 +245,11 @@ color-scheme: dark;
 
 /* ---------- the shell's measures ---------- */
 --topbar-h: 60px;
---brand-w: 194px;
 --brand-logo: 34px;
 --search-w: 480px;
 --search-results-min: 480px;
 --search-h: 34px;
---rail-w: var(--rail-w-full);
---rail-w-full: 212px;
---rail-w-compact: 76px;
+--asst-nav-mini-w: 76px;
 --spine-w: 284px;
 --inspector-w: 284px;
 --pagehead-txt-min: 18rem;
@@ -1490,6 +1487,13 @@ color-scheme: dark;
 --art-scrim-desk-stack: linear-gradient(90deg, oklch(from var(--s1) l c h / 0.92) 0%, oklch(from var(--s1) l c h / 0.86) 55%, oklch(from var(--s1) l c h / 0.88) 100%);
 --art-scrim-ph: linear-gradient(0deg, oklch(from var(--bg) l c h / 0.96) 0%, oklch(from var(--bg) l c h / 0.72) 45%, oklch(from var(--bg) l c h / 0.2) 100%);
 --art-glass: var(--gv-glass);
+/* glass (the redesign): --glass-bg over a painting, --glass-read-bg behind
+   small or coloured words. Solid where the device asks for less transparency
+   or cannot blur */
+--glass-bg: color-mix(in oklch, var(--bg) 74%, transparent);
+--glass-read-bg: color-mix(in oklch, var(--bg) 88%, transparent);
+--glass-blur: 10px;
+--glass-edge: color-mix(in oklch, var(--text) 10%, transparent);
 --art-glass-edge: color-mix(in oklch, var(--gold) 22%, transparent);
 --art-spot: 160px;
 --art-spot-ph: 128px;
@@ -1502,11 +1506,11 @@ color-scheme: dark;
 
 /* ---------- the five tiers, widest first ---------- */
 @media (max-width: 1080px) {
-:root { --rail-w: var(--rail-w-compact); --search-w: 360px; }
+:root { --search-w: 360px; }
 }
 
 @media (max-width: 860px) {
-:root { --brand-w: auto; --search-w: 280px; }
+:root { --search-w: 280px; }
 }
 
 @media (max-width: 700px) {

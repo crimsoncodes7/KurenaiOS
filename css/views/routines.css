@@ -409,10 +409,13 @@ button.k-rt-cell { cursor: pointer; }
 /* the header chip (33i) */
 .k-dr-chipmount { display: inline-flex; }
 .k-dr-chipmount:empty { display: none; }
-.k-dr-chip { gap: var(--sp-8); min-block-size: var(--icon-btn); padding-inline: var(--sp-8) var(--sp-12); border-radius: var(--r-pill); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); font-size: var(--fs-13); white-space: nowrap; }
+/* its mark alone, one round button beside the bell; the words are its name
+   and the first line of its menu */
+.k-dr-chip { display: grid; place-items: center; inline-size: var(--icon-btn); block-size: var(--icon-btn); padding: 0; border-radius: 50%; background: var(--s1); }
+.k-dr-chip > span:not(.k-dr-chip-k) { display: none; }
 /* a review already finished, kept on the chip to read again */
 .k-dr-chip[data-state~="past"] { color: var(--muted); background: none; }
-.k-dr-chip-k { inline-size: var(--sp-24); block-size: var(--sp-24); display: grid; place-items: center; border-radius: 50%; background: var(--s3); font: var(--weight-semibold) var(--fs-12) / 1 var(--font-kanji); }
+.k-dr-chip-k { inline-size: var(--sp-24); block-size: var(--sp-24); display: grid; place-items: center; border-radius: 50%; color: var(--text); font: var(--weight-semibold) var(--fs-16) / 1 var(--font-kanji); }
 
 /* ================= the player (33o–33p) ================= */
 .k-pl { inline-size: min(100%, var(--rv-player-w)); block-size: min(100%, var(--rv-player-h)); display: grid; grid-template-columns: minmax(0, 1fr) var(--rv-player-side); padding: 0; overflow: hidden; border-radius: var(--r-28); }
@@ -513,9 +516,6 @@ button.k-rt-cell { cursor: pointer; }
 .k-rt-hab-f { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
 .k-rt-hab-l { padding-block-start: 0; }
 /* the phone: a full-height sheet, every action in the thumb zone */
-/* the header chip shrinks to its mark: the top bar has no room for the words */
-.k-dr-chip > span:not(.k-dr-chip-k) { display: none; }
-.k-dr-chip { padding-inline: var(--sp-4); min-inline-size: var(--hit-coarse); justify-content: center; }
 .k-dr-overlay { padding: 0; }
 .k-dialog.k-rv, .k-dialog.k-pl { inline-size: 100%; block-size: 100dvh; min-block-size: 0; max-block-size: none; border-radius: 0; padding: 0; }
 .k-dialog.k-rv::before, .k-dialog.k-pl::before { display: none; }
@@ -588,7 +588,7 @@ button.k-rt-cell { cursor: pointer; }
 .k-rt-check--rest::before { box-shadow: inset 0 0 0 var(--ring-1-5) var(--line); }
 .k-rt-settings .k-input, .k-rt-settings .k-rt-time, .k-rt-settings .k-rt-kit, .k-rt-settings .k-rt-pill { min-block-size: var(--hit-coarse); }
 .k-rt-settings .k-switch::before { content: ""; position: absolute; inset-block: calc((var(--fx-switch-h) - var(--hit-coarse)) / 2); inset-inline: calc((var(--fx-switch-w) - var(--hit-coarse)) / 2); }
-.k-dr-chip { min-block-size: var(--hit-coarse); }
+.k-dr-chip { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
 .k-rt-days { gap: var(--sp-2); }
 .k-rt-day { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); }
 }

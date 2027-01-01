@@ -511,6 +511,7 @@
     var w = words(), src = pending.source;
     chip.querySelector("[data-ui~='ui.menu-label']").textContent = w;
     chip.setAttribute("aria-label", w + ". What changed, and Refresh");
+    chip.title = w;
     chip.setAttribute("data-state", pending.count > 1 ? "several" : "arrived");
     var rows = Object.keys(pending.areas).sort(function (a, b) { return pending.areas[b] - pending.areas[a]; }).slice(0, 6).map(function (k) {
       var n = pending.areas[k];

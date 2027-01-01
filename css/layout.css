@@ -1,15 +1,16 @@
 /* KurenaiOS — css/layout.css · @layer layout
    The app shell and the layout primitives (UI rebuild, Graphite design).
 
-     #topbar   60px: brand (194px) · search pill (480px, centred) · clock,
-               bell, assistant, sync dot (194px)
-     #rail     212px: seven kanji tiles with labels, the profile chip at the
-               foot; 72px tiles-only when collapsed or beside the spec spine
+     #topbar   60px at every moment: brand · #rail, the one primary nav, as a
+               centred pill · search, review, bell, assistant, account.
+               Glass: the page scrolls under it. Scrolled, it
+               carries the page's tabs instead (data-slim, topbar.js)
+     #rail     on a phone the same nav is the bottom tab bar
      #tree     the spec spine, 284px, only where a view opens it
      #stage    the content area: padding 20/24/28, sections 20 apart;
                #subnav (the pill bar) then #main
 
-   State the shell reads (never a class): #cols[data-rail="compact"],
+   State the shell reads (never a class): #topbar[data-slim],
    #cols[data-tree="none|open|closed"], <html data-shell="ready"> for the
    phone enhancements (invariant 72), aria-current on the lit rail item.
 
@@ -25,17 +26,20 @@
 position: relative;
 z-index: var(--z-topbar);
 flex: 0 0 auto;
-display: flex;
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
 align-items: center;
 gap: var(--sp-16);
 block-size: var(--topbar-h);
 padding-inline: max(var(--sp-18), env(safe-area-inset-left)) max(var(--sp-20), env(safe-area-inset-right));
 border-block-end: var(--hairline) solid var(--line);
-background: var(--bg);
 }
-.k-topbar-brand { inline-size: var(--brand-w); flex: 0 0 auto; display: flex; align-items: center; }
-.k-topbar-centre { flex: 1 1 0; min-inline-size: 0; display: flex; justify-content: center; align-items: center; gap: var(--sp-8); }
-.k-topbar-end { min-inline-size: var(--brand-w); flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-10); }
+/* the glass is a layer of its own: a blur on #topbar itself would make it the
+   containing block of every fixed menu and sheet inside it */
+#topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--glass-read-bg); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.k-topbar-brand { min-inline-size: 0; display: flex; align-items: center; gap: var(--sp-8); }
+.k-topbar-centre { min-inline-size: 0; display: flex; justify-content: center; align-items: center; gap: var(--sp-8); }
+.k-topbar-end { position: relative; min-inline-size: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-10); }
 
 #cols { position: relative; flex: 1 1 0; min-block-size: 0; display: flex; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 
@@ -59,6 +63,9 @@ background: var(--s1);
 color: var(--muted);
 font-size: var(--fs-14);
 }
+/* above the phone tier it opens over the end of the bar (searchui.js) */
+:root[data-shell="ready"] .k-topbar-end > #searchbox { position: absolute; inset-block-start: 50%; inset-inline-end: 0; translate: 0 -50%; z-index: 1; max-inline-size: calc(100vw - var(--sp-40)); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line), var(--elev-2); }
+:root[data-shell="ready"] .k-topbar-end > #searchbox:not([data-state~="shown"]) { display: none; }
 .k-search:focus-within { box-shadow: inset 0 0 0 var(--hairline) var(--line); }
 .k-search-input { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font-size: var(--fs-14); outline: none; }
 .k-search-glyph { display: grid; place-items: center; color: var(--muted); line-height: 1; }
@@ -73,7 +80,7 @@ font-size: var(--fs-14);
 .k-search-results {
 position: absolute;
 inset-block-start: calc(100% + var(--sp-8));
-inset-inline: 0 auto;
+inset-inline: auto 0;
 /* never narrower than a readable result row, though the box narrows on
    an iPad in portrait */
 inline-size: max(100%, min(var(--search-results-min), 60vw));
@@ -99,9 +106,6 @@ display: none;
 .k-sr-snip { flex: 0 1 45%; min-inline-size: 0; font-size: var(--fs-11-5); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-sr-empty { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-12); font-size: var(--fs-13); color: var(--text-2); }
 .k-sr-scopes { display: none; }
-.k-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; margin-inline-end: var(--sp-4); }
-.k-clock-time { font: var(--weight-medium) var(--fs-14) var(--font-mono); }
-.k-clock-date { font-size: var(--fs-11); color: var(--muted); white-space: nowrap; }
 .k-trigger-dot { position: absolute; inset-block-start: var(--sp-6); inset-inline-end: var(--sp-7); inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; background: var(--bloom); box-shadow: 0 0 0 var(--focus-width) var(--s1); opacity: 0; transition: opacity var(--dur) var(--ease); }
 #assistant-trigger[data-state~="is-busy"] .k-trigger-dot, #assistant-trigger[data-state~="is-confirm"] .k-trigger-dot { opacity: 1; }
 #assistant-trigger[data-state~="is-confirm"] .k-trigger-dot { background: var(--amber); }
@@ -153,7 +157,7 @@ display: none;
 /* the phone title bar (15a): hidden above the phone tier */
 .k-ptitle { display: none; }
 /* a review account (store.js KOS.dataMode) names itself in the header */
-.k-datamode { white-space: nowrap; cursor: pointer; }
+.k-datamode { flex: 0 1 auto; display: inline-block; align-content: center; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .k-bell-badge { font-size: 0; }
 .k-bell-badge:not([data-state~="is-on"]) { display: none; }
 /* the sync state is an 8px dot drawn INSIDE a real button: on touch the
@@ -172,102 +176,62 @@ display: none;
 .k-syncdot[data-sync="offline"]::before { background: linear-gradient(90deg, var(--sync-c) 50%, transparent 50%); }
 
 
-/* ---------- the main rail ---------- */
-#rail {
-position: relative;
-z-index: var(--z-sticky);
-flex: 0 0 auto;
-inline-size: var(--rail-w);
-display: flex;
-flex-direction: column;
-gap: var(--sp-4);
-padding: var(--sp-18) var(--sp-14) var(--sp-16);
-border-inline-end: var(--hairline) solid var(--line);
-background: var(--bg);
-}
+/* ---------- the primary nav: a pill in the bar ---------- */
+#rail { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-pill); background: color-mix(in oklch, var(--text) 4%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge); }
 .k-rail-item {
 position: relative;
 display: flex;
 align-items: center;
-gap: var(--sp-12);
-padding: var(--sp-10) var(--sp-12);
-border-radius: var(--r-10);
+gap: var(--sp-8);
+min-block-size: var(--icon-btn);
+padding: 0 var(--sp-14);
+border-radius: var(--r-pill);
 color: var(--text-2);
-font-size: var(--fs-15);
+font-size: var(--fs-14);
 font-weight: var(--weight-medium);
-text-align: start;
+white-space: nowrap;
 transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.k-rail-item:hover { background: var(--s1); color: var(--text); }
-.k-rail-tile {
-inline-size: var(--tile);
-block-size: var(--tile);
-flex: 0 0 auto;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-border-radius: var(--r-9);
-color: var(--muted);
-font: var(--weight-semibold) var(--fs-16) / 1 var(--font-kanji);
-}
-.k-rail-count { margin-inline-start: auto; font: var(--weight-medium) var(--fs-11) var(--font-mono); color: var(--muted); }
+.k-rail-item:hover { color: var(--text); }
+.k-rail-tile { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font: var(--weight-semibold) var(--fs-16) / 1 var(--font-kanji); }
+.k-rail-count { padding: 0 var(--sp-6); border-radius: var(--r-pill); background: var(--wash-crimson); color: var(--seg-count-ink); font: var(--weight-semibold) var(--fs-11) var(--font-mono); pointer-events: none; }
 .k-rail-count:empty { display: none; }
-.k-rail-item[aria-current="page"] { color: var(--text); }
-.k-rail-item[aria-current="page"] .k-rail-tile {
-background: linear-gradient(150deg, var(--crimson-hi), var(--crimson-lo));
-color: var(--crimson-ink);
-box-shadow: var(--tile-lift);
-}
-.k-rail-item[aria-current="page"]::before {
-content: "";
-position: absolute;
-inset-inline-start: calc(var(--sp-14) * -1);
-inset-block: 22%;
-inline-size: var(--rail-mark);
-border-radius: 0 var(--rail-mark) var(--rail-mark) 0;
-background: var(--crimson);
-}
-.k-rail-toggle {
-position: absolute;
-inset-block-start: var(--sp-16);
-inset-inline-end: calc(var(--sp-12) * -1);
-z-index: var(--z-sticky);
-inline-size: var(--sp-24);
-block-size: var(--sp-24);
-display: grid;
-place-items: center;
-border-radius: 50%;
-background: var(--s2);
-border: var(--hairline) solid var(--line);
-color: var(--muted);
-font-size: var(--fs-12);
-}
-.k-rail-toggle:hover { color: var(--text); }
-/* SH-38 & invariant 69: on coarse pointers give shell controls a clean 44px
-   hit target without overlapping rail items or the spec spine */
+.k-rail-item[aria-current="page"] { color: var(--text); background: color-mix(in oklch, var(--text) 9%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge); }
+.k-rail-item[aria-current="page"] .k-rail-tile { color: var(--crimson); }
+.k-rail-more { display: none; }
+/* the Assistant has its emblem and Settings the account button; on a phone
+   these five wait in More (invariant 72: only once the shell is ready) */
+:root[data-shell="ready"] #rail [data-section="assistant"], :root[data-shell="ready"] #rail [data-section="settings"] { display: none; }
+#topbar:has([data-section="assistant"][aria-current="page"]) #assistant-trigger, #topbar:has([data-section="settings"][aria-current="page"]) .k-profile { box-shadow: 0 0 0 var(--focus-width) var(--crimson); }
+/* scrolled (topbar.js): the page's tabs, the section menu, a quiet Focus */
+#topbar[data-slim] { grid-template-columns: auto minmax(0, 1fr) auto; }
+#topbar[data-slim] :is(#rail, .k-brand-name, .k-datamode) { display: none; }
+#topbar[data-slim] .k-topbar-centre { justify-content: flex-start; }
+.k-bar-tabs { flex: 0 1 auto; min-inline-size: 0; }
+.k-bar-tabs[hidden], .k-bar-here[hidden], .k-bar-sect[hidden], .k-bar-focus[hidden] { display: none; }
+.k-bar-here { min-inline-size: 0; }
+.k-bar-sect { margin-inline-start: auto; }
+/* invariant 69: a clean 44px target for every control of the bar */
 @media (pointer: coarse) {
-.k-brand { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); justify-content: center; }
+.k-brand { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-search { block-size: var(--hit-coarse); }
 .k-search-input { block-size: 100%; min-block-size: var(--hit-coarse); }
-.k-profile { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); justify-content: center; }
-#rail { padding-block-start: calc(var(--hit-coarse) + var(--sp-16)); }
-.k-rail-toggle { inline-size: var(--hit-coarse); block-size: var(--hit-coarse); inset-block-start: var(--sp-8); inset-inline-end: 50%; translate: 50% 0; padding: 0; background: none; border: 0; }
-.k-rail-toggle::after { content: ""; position: absolute; inset: 0; margin: auto; inline-size: var(--sp-28); block-size: var(--sp-28); border-radius: 50%; background: var(--s2); border: var(--hairline) solid var(--line); z-index: -1; }
-#cols[data-rail="full"] .k-rail-toggle { inset-inline-end: var(--sp-8); translate: none; }
+.k-profile { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 }
 /* the profile chip: avatar in an HP ring, level, state and gold */
-.k-profile { inline-size: 100%; display: flex; align-items: center; gap: var(--sp-10); padding: var(--sp-8) var(--sp-10) var(--sp-8) var(--sp-8); border-radius: var(--r-16); background: var(--s1); box-shadow: none; text-align: start; }
-.k-profile:hover { background: var(--s2); }
+.k-account { position: relative; flex: 0 0 auto; }
+.k-profile { display: grid; place-items: center; padding: 0; border-radius: 50%; background: none; }
+.k-profile-txt { display: none; }
+/* sync needs you: red for an error, amber signed out, a half dot offline */
+.k-account[data-sync="error"]::after, .k-account[data-sync="out"]::after, .k-account[data-sync="offline"]::after { --sync-c: var(--amber); content: ""; position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: var(--sp-10); block-size: var(--sp-10); border-radius: 50%; background: var(--sync-c); box-shadow: 0 0 0 var(--focus-width) var(--bg); pointer-events: none; }
+.k-account[data-sync="error"]::after { --sync-c: var(--red); }
+.k-account[data-sync="offline"]::after { background: linear-gradient(90deg, var(--sync-c) 50%, var(--s3) 50%); }
+/* above the phone tier the account button carries the sync state; the chip
+   stays only while this device has never synced and asks for a sign-in */
+#sync-status:not([data-never]) { display: none; }
 .k-profile-ring { --ring: var(--teal); inline-size: var(--icon-btn); block-size: var(--icon-btn); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--ring) 0 var(--hp, 100%), var(--line) var(--hp, 100%) 100%); }
 .k-profile[data-hp="strained"] .k-profile-ring { --ring: var(--amber); }
 .k-profile[data-hp="critical"] .k-profile-ring { --ring: var(--alarm); }
-.k-profile-txt { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; line-height: var(--lh-snug); }
-.k-profile-name { font-size: var(--fs-13); font-weight: var(--weight-semibold); }
-.k-profile-meta { display: flex; gap: var(--sp-6); font-size: var(--fs-11-5); color: var(--muted); }
-.k-profile-state { color: var(--teal); }
-.k-profile[data-hp="strained"] .k-profile-state { color: var(--amber); }
-.k-profile[data-hp="critical"] .k-profile-state { color: var(--alarm); }
-.k-profile-gold { margin-inline-start: auto; font-family: var(--font-mono); color: var(--amber); }
 .k-avatar { inline-size: var(--avatar, var(--sp-32)); block-size: var(--avatar, var(--sp-32)); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--s2); }
 .k-avatar > img, .k-avatar > svg { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .k-avatar > .k-avatar-art { object-fit: contain; }
@@ -305,77 +269,6 @@ font-size: var(--fs-12);
 .k-avatar-host[data-frame="frame-amethyst"][data-fsize="l"]::after { --moon: var(--frame-moon-l); }
 /* each HP ring says how far outside the portrait it reaches */
 .k-profile-ring { --frame-out: var(--bar-3); }
-#cols[data-rail="compact"] .k-profile, #cols[data-tree="open"]:not([data-rail="full"]) .k-profile, #cols[data-tree="closed"]:not([data-rail="full"]) .k-profile { inline-size: auto; padding: 0; background: none; }
-#cols[data-rail="compact"] .k-profile-txt, #cols[data-tree="open"]:not([data-rail="full"]) .k-profile-txt, #cols[data-tree="closed"]:not([data-rail="full"]) .k-profile-txt { display: none; }
-.k-rail-more { display: none; }
-.k-rail-foot { margin-block-start: auto; padding-block-start: var(--sp-10); border-block-start: var(--hairline) solid var(--line); }
-
-/* the compact rail: tiles only (the user's choice, or beside the spine) */
-#cols[data-rail="compact"] #rail, #cols[data-tree="open"]:not([data-rail="full"]) #rail, #cols[data-tree="closed"]:not([data-rail="full"]) #rail {
-inline-size: var(--rail-w-compact);
-align-items: center;
-padding-inline: 0;
-gap: var(--sp-6);
-}
-#cols[data-rail="compact"] .k-rail-item, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item {
-min-inline-size: var(--hit-coarse);
-justify-content: center;
-padding: var(--sp-4) 0;
-background: none;
-}
-#cols[data-rail="compact"] .k-rail-item::before, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item::before, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item::before {
-inset-inline-start: calc(var(--sp-16) * -1);
-}
-#cols[data-rail="compact"] .k-rail-tile, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-tile, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-tile {
-inline-size: var(--sp-32);
-block-size: var(--sp-32);
-border-radius: var(--r-10);
-font-size: var(--fs-17);
-}
-#cols[data-rail="compact"] .k-rail-label, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-label, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-label {
-position: absolute;
-inline-size: var(--hairline);
-block-size: var(--hairline);
-overflow: hidden;
-clip: rect(0 0 0 0);
-white-space: nowrap;
-}
-/* SH-17: reveal the label as a tooltip on hover/focus and keep the due badge on the tile */
-#cols[data-rail="compact"] .k-rail-item:is(:hover, :focus-visible) .k-rail-label,
-#cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label,
-#cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label {
-inset-inline-start: calc(100% + var(--sp-8));
-inset-block-start: 50%;
-transform: translateY(-50%);
-inline-size: auto;
-block-size: auto;
-clip: auto;
-overflow: visible;
-padding: var(--sp-4) var(--sp-10);
-border-radius: var(--r-8);
-background: var(--s2);
-color: var(--text);
-font-size: var(--fs-12);
-box-shadow: var(--elev-2);
-z-index: var(--z-popover);
-pointer-events: none;
-}
-#cols[data-rail="compact"] .k-rail-count, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-count, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-count {
-position: absolute;
-inset-block-start: var(--sp-2);
-inset-inline-end: var(--sp-2);
-margin: 0;
-padding: 0 var(--sp-4);
-border-radius: var(--r-pill);
-background: var(--crimson);
-color: var(--crimson-ink);
-font-size: var(--fs-11);
-line-height: 1.25;
-pointer-events: none;
-}
-#cols[data-rail="compact"] .k-rail-foot, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-foot, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-foot {
-border-block-start: 0;
-}
 
 /* ---------- the spec spine ---------- */
 #tree {
@@ -400,6 +293,8 @@ gap: var(--sp-20);
 padding: var(--sp-20) var(--sp-24) var(--sp-28);
 overflow-y: auto;
 }
+/* the page scrolls under the glass; a sticky part rests below this padding */
+#stage:not([data-bleed]) { margin-block-start: calc(-1 * var(--topbar-h)); padding-block-start: calc(var(--topbar-h) + var(--sp-20)); scroll-padding-block-start: var(--topbar-h); }
 .k-stage-head { display: flex; align-items: center; gap: var(--sp-10); flex-wrap: wrap; min-inline-size: 0; }
 .k-stage-head:has(> #subnav[hidden]):has(> #page-actions[hidden]) { display: none; }
 /* the page's actions keep the tabs' line at every width: the tabs scroll */
@@ -426,36 +321,34 @@ overflow-y: auto;
 
 /* ---------- the five tiers, widest first ---------- */
 @media (max-width: 1240px) {
+#topbar { gap: var(--sp-10); }
+.k-rail-item { gap: var(--sp-6); padding-inline: var(--sp-10); }
 .k-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 1080px) {
-/* AX-06 & SH-38: iPad portrait rail shows kanji + label + due badge with >= 44px tiles */
-#cols:not([data-rail="full"]) #rail { align-items: center; padding-inline: var(--sp-4); }
-#cols:not([data-rail="full"]) .k-rail-item { inline-size: 100%; min-inline-size: var(--hit-coarse); flex-direction: column; justify-content: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-2); }
-#cols:not([data-rail="full"]) .k-rail-item::before { inset-inline-start: calc(var(--sp-4) * -1); }
-#cols:not([data-rail="full"]) .k-rail-tile { inline-size: var(--sp-32); block-size: var(--sp-32); border-radius: var(--r-10); font-size: var(--fs-16); }
-#cols:not([data-rail="full"]) .k-rail-label,
-#cols:not([data-rail="full"]) .k-rail-item:is(:hover, :focus-visible) .k-rail-label { position: static; transform: none; inline-size: auto; max-inline-size: calc(100% + var(--sp-8)); margin-inline: calc(-1 * var(--sp-4)); block-size: auto; clip: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font-size: var(--fs-11); line-height: 1.15; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#cols:not([data-rail="full"]) .k-rail-count { position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-2); margin: 0; padding: 0 var(--sp-4); border-radius: var(--r-pill); background: var(--crimson); color: var(--crimson-ink); font-size: var(--fs-11); line-height: 1.25; pointer-events: none; }
-/* the profile chip compacts with the rail: its ring alone, as in the compact rail */
-#cols:not([data-rail="full"]) .k-profile { inline-size: auto; padding: 0; background: none; }
-#cols:not([data-rail="full"]) .k-profile-txt { display: none; }
-#cols:not([data-rail="full"]) .k-rail-foot { border-block-start: 0; }
-#cols[data-rail="full"] #rail { inline-size: var(--rail-w-full); margin-inline-end: calc(var(--rail-w-compact) - var(--rail-w-full)); z-index: var(--z-drawer); box-shadow: var(--elev-3); }
+/* an upright iPad: kanji, with only the current section named */
+#rail { gap: 0; }
+.k-rail-item { min-inline-size: var(--hit-coarse); justify-content: center; padding: 0 var(--sp-8); }
+.k-rail-item[aria-current="page"] { padding-inline: var(--sp-14); }
+.k-rail-tile { font-size: var(--fs-18); }
+.k-rail-item:not([aria-current="page"]) > .k-rail-label { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip: rect(0 0 0 0); }
+.k-rail-item:not([aria-current="page"]):is(:hover, :focus-visible) > .k-rail-label { inset-block-start: calc(100% + var(--sp-10)); inset-inline-start: 50%; translate: -50% 0; inline-size: auto; block-size: auto; clip: auto; padding: var(--sp-4) var(--sp-10); border-radius: var(--r-8); background: var(--s2); color: var(--text); font-size: var(--fs-12); box-shadow: var(--elev-2); z-index: var(--z-popover); pointer-events: none; }
+.k-rail-item:not([aria-current="page"]) > .k-rail-count { position: absolute; inset-block-start: 0; inset-inline-end: 0; padding: 0 var(--sp-4); background: var(--crimson); color: var(--crimson-ink); line-height: 1.25; }
+.k-brand-name, #sync-status { display: none; }
 .k-split { grid-template-columns: repeat(min(var(--split, 2), 2), minmax(0, 1fr)); }
 }
 
 @media (max-width: 860px) {
 #topbar { gap: var(--sp-10); padding-inline: max(var(--sp-12), env(safe-area-inset-left)) max(var(--sp-12), env(safe-area-inset-right)); }
-.k-topbar-end { min-inline-size: 0; gap: var(--sp-6); }
-.k-clock { display: none; }
+.k-topbar-end { gap: var(--sp-6); }
 #cols[data-tree="closed"] #tree { display: none; }
 #tree { position: fixed; inset-block: var(--topbar-h) 0; inset-inline-start: 0; z-index: var(--z-drawer); background: var(--bg); box-shadow: var(--elev-3); }
 /* the scrim is an unclassed <button>, so it took base.css's pill radius
    and drew as a screen-sized ellipse over the page (phone review) */
 #cols[data-tree="open"] #tree-scrim { display: block; position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); padding: 0; border-radius: 0; box-shadow: none; background: var(--shadow-ink); }
 #stage { padding: var(--sp-16) var(--sp-16) var(--sp-24); }
+#stage:not([data-bleed]) { padding-block-start: calc(var(--topbar-h) + var(--sp-16)); }
 .k-split { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -465,6 +358,7 @@ overflow-y: auto;
    Assistant keeps its fixed height for the composer) */
 #stage[data-bleed] #main:has(> .k-topic) { flex: 1 0 auto; }
 /* the rail becomes the bottom tab bar (invariant 40) */
+#stage:not([data-bleed]) { margin-block-start: 0; padding-block-start: var(--sp-16); scroll-padding-block-start: 0; }
 #rail {
 position: fixed;
 inset-inline: 0;
@@ -476,41 +370,34 @@ flex-direction: row;
 justify-content: space-around;
 align-items: stretch;
 padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-border-inline-end: 0;
+gap: 0;
 border-block-start: var(--hairline) solid var(--line);
-}
-#cols[data-rail="compact"] #rail, #cols[data-tree="open"]:not([data-rail="full"]) #rail, #cols[data-tree="closed"]:not([data-rail="full"]) #rail {
-inline-size: auto;
-flex-direction: row;
-padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-padding-block-start: 0;
+border-radius: 0;
+box-shadow: none;
+background: var(--bg);
 }
 .k-rail-item { flex: 1 1 0; min-inline-size: 0; flex-direction: column; justify-content: center; gap: var(--sp-2); padding: var(--sp-6) 0; font-size: var(--fs-11); color: var(--muted); }
 .k-rail-item:hover { background: none; }
-/* 15a: no top mark; the lit tab is its crimson tile and a bright label */
-.k-rail-item[aria-current="page"]::before, .k-rail-more[data-state~="active"]::before { display: none; }
-.k-rail-item[aria-current="page"], .k-rail-more[data-state~="active"] { font-weight: var(--weight-semibold); }
-.k-rail-more[data-state~="active"] .k-rail-tile { background: linear-gradient(150deg, var(--crimson-hi), var(--crimson-lo)); color: var(--crimson-ink); box-shadow: var(--tile-lift); }
-.k-rail-tile { inline-size: var(--tab-tile); block-size: var(--tab-tile); font-size: var(--fs-15); }
-.k-rail-label { white-space: nowrap; }
-/* the tree states' and 1080 tier's compact-rail rules (ID-scoped) must not
-   clip the tab labels on a phone, where the rail is the tab bar (SH-04) */
-#cols:not([data-rail="full"]) .k-rail-label, #cols[data-rail="compact"] .k-rail-label, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-label, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-label { position: static; inline-size: auto; block-size: auto; clip: auto; overflow: visible; }
-#cols:not([data-rail="full"]) .k-rail-count, #cols[data-rail="compact"] .k-rail-count, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-count, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-count { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip: rect(0 0 0 0); padding: 0; background: none; }
-#cols:not([data-rail="full"]) .k-rail-item, #cols[data-rail="compact"] .k-rail-item, #cols[data-tree="open"]:not([data-rail="full"]) .k-rail-item, #cols[data-tree="closed"]:not([data-rail="full"]) .k-rail-item { inline-size: auto; padding: var(--sp-6) 0; }
-.k-rail-label { position: static; inline-size: auto; block-size: auto; clip: auto; overflow: visible; }
-.k-rail-foot, .k-rail-toggle { display: none; }
-#cols[data-rail="full"] #rail { inline-size: auto; margin-inline-end: 0; box-shadow: none; z-index: var(--z-tabbar); }
+/* 15a: the lit tab is its crimson tile and a bright label */
+.k-rail-item[aria-current="page"], .k-rail-more[data-state~="active"] { padding: var(--sp-6) 0; background: none; box-shadow: none; color: var(--text); font-weight: var(--weight-semibold); }
+.k-rail-tile { inline-size: var(--tab-tile); block-size: var(--tab-tile); border-radius: var(--r-9); font-size: var(--fs-15); }
+.k-rail-item[aria-current="page"] .k-rail-tile, .k-rail-more[data-state~="active"] .k-rail-tile { background: linear-gradient(150deg, var(--crimson-hi), var(--crimson-lo)); color: var(--crimson-ink); box-shadow: var(--tile-lift); }
+.k-rail-item > .k-rail-label, .k-rail-item:not([aria-current="page"]) > .k-rail-label, .k-rail-item:not([aria-current="page"]):is(:hover, :focus-visible) > .k-rail-label { position: static; translate: none; inline-size: auto; block-size: auto; clip: auto; overflow: visible; padding: 0; background: none; box-shadow: none; color: inherit; font-size: inherit; white-space: nowrap; }
+.k-rail-count, .k-rail-item:not([aria-current="page"]) > .k-rail-count { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip: rect(0 0 0 0); padding: 0; background: none; }
 :root[data-shell="ready"] .k-rail-more { display: flex; }
-#topbar { padding-inline: max(var(--sp-12), env(safe-area-inset-left)) max(var(--sp-12), env(safe-area-inset-right)); gap: var(--sp-8); padding-block-start: env(safe-area-inset-top); block-size: calc(var(--topbar-h) + env(safe-area-inset-top)); }
-.k-topbar-brand { inline-size: auto; }
-.k-topbar-end { flex: 1 1 auto; min-inline-size: 0; inline-size: auto; }
+/* no stacking context here: the tab bar inside it stands over the page */
+#topbar { z-index: auto; display: flex; background: var(--bg); padding-inline: max(var(--sp-12), env(safe-area-inset-left)) max(var(--sp-12), env(safe-area-inset-right)); gap: var(--sp-8); padding-block-start: env(safe-area-inset-top); block-size: calc(var(--topbar-h) + env(safe-area-inset-top)); }
+#topbar::before { display: none; }
+.k-topbar-centre { display: contents; }
+#sync-status, #sync-status:not([data-never]) { display: block; }
+.k-account { display: none; }
+.k-topbar-end { flex: 1 1 auto; }
 .k-topbar-end > * { flex: 0 0 auto; }
-.k-topbar-end > .k-datamode { display: inline-block; align-content: center; flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
+.k-topbar-brand { flex: 0 1 auto; }
 #main { padding-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 /* 15a: the compact header — the logo, search, the bell, the sync dot; the
-   wordmark, the clock and the Assistant emblem (in More) are dropped */
-.k-brand-name, .k-clock { display: none; }
+   wordmark and the Assistant emblem (in More) are dropped */
+.k-brand-name { display: none; }
 /* the section strip becomes the title bar's section switch */
 :root[data-shell="ready"] .k-stage-head { display: none; }
 .k-ptitle { display: flex; align-items: flex-end; gap: var(--sp-8); }
@@ -528,7 +415,7 @@ padding-block-start: 0;
 /* …except inside the full-screen search sheet, where it is the field, and
    the result list runs full width under it: the domain chips as a
    scroller, the groups as plain rows, no "/" hint and no snippet column */
-:root[data-shell="ready"] .k-msheet #searchbox { display: flex; flex-wrap: wrap; inline-size: 100%; min-block-size: var(--hit-coarse); }
+:root[data-shell="ready"] .k-msheet #searchbox { position: relative; display: flex; flex-wrap: wrap; inline-size: 100%; min-block-size: var(--hit-coarse); }
 .k-msheet .k-search-key, .k-msheet .k-sr-snip { display: none; }
 .k-msheet .k-search-input { font-size: var(--fs-16); }
 .k-msheet .k-search-results { position: fixed; inset: calc(env(safe-area-inset-top) + var(--sp-12) + var(--hit-coarse) + var(--sp-12)) 0 0; max-block-size: none; margin: 0; padding: 0 var(--sp-12) var(--sp-24); border-radius: 0; background: var(--s1); box-shadow: none; overflow-y: auto; }
@@ -541,21 +428,15 @@ padding-block-start: 0;
 .k-msheet .k-sr-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-msheet .k-sr-sub { font-size: var(--fs-12-5); }
 :root[data-shell="ready"] #mobile-search-trigger { inline-size: var(--icon-btn); block-size: var(--icon-btn); display: grid; place-items: center; border-radius: 50%; background: var(--s1); font-size: var(--fs-18); }
-:root[data-shell="ready"] #rail [data-section="life"], :root[data-shell="ready"] #rail [data-section="governor"], :root[data-shell="ready"] #rail [data-section="assistant"], :root[data-shell="ready"] #rail [data-section="system"], :root[data-shell="ready"] #rail [data-section="settings"] { display: none; }
+:root[data-shell="ready"] #rail [data-section="life"], :root[data-shell="ready"] #rail [data-section="governor"], :root[data-shell="ready"] #rail [data-section="system"] { display: none; }
 }
 
 @media (max-width: 560px) {
 .k-sidebar, .k-split, .k-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* SH-44: short landscape viewports (e.g. iPhone 874x402) let the rail scroll so the profile chip stays reachable */
-@media (max-height: 500px) {
-#rail { overflow-y: auto; scrollbar-width: none; gap: var(--sp-2); padding-block-end: var(--sp-8); }
-.k-rail-foot { padding-block-start: var(--sp-4); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-#assistant-trigger, .k-rail-item, #rail { transition: none; animation: none; }
+#assistant-trigger, .k-rail-item { transition: none; animation: none; }
 }
 
 }

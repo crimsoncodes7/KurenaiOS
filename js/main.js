@@ -1,4 +1,4 @@
-/* Kurenai OS — main.js: wire the rail, boot to the last view. */
+/* Kurenai OS — main.js: wire the nav, boot to the last view. */
 (function () {
   "use strict";
   document.querySelectorAll("[data-ui~='shell.rail-item']").forEach(function (btn) {
@@ -33,82 +33,12 @@
     }
   });
 
-  /* collapsible rail — persisted in ui.railOpen. Beside the spec spine
-     the rail starts as tiles; there it has its own remembered choice
-     (ui.railOpenSpine), and "full" overrides the spine's compact rule
-     (review B: the rail could not be opened on a topic page at all). */
-  var railBtn = document.getElementById("rail-toggle");
-  function besideSpine() {
-    var t = document.getElementById("cols").getAttribute("data-tree");
-    return t === "open" || t === "closed";
-  }
-  /* 701–1080px (an iPad in portrait): the rail is tiles by default and
-     opens OVER the page (layout.css), closing again on a destination or a
-     tap on the page; its own remembered choice is ui.railOpenNarrow */
-  var NARROW = "(max-width: 1080px) and (min-width: 701px)";
-  var narrowMq = window.matchMedia ? window.matchMedia(NARROW) : null;
-  function narrow() { return !!(window.matchMedia && window.matchMedia(NARROW).matches); }
-  function railIsOpen() {
-    var ui = KOS.store.state.ui;
-    return narrow() ? ui.railOpenNarrow === true : besideSpine() ? ui.railOpenSpine === true : ui.railOpen !== false;
-  }
-  function applyRail() {
-    var open = railIsOpen();
-    /* the collapsed rail is tiles only; layout.css reads the attribute */
-    var cols = document.getElementById("cols");
-    if (narrow() || besideSpine()) { if (open) cols.setAttribute("data-rail", "full"); else cols.removeAttribute("data-rail"); }
-    else if (open) cols.removeAttribute("data-rail"); else cols.setAttribute("data-rail", "compact");
-    if (railBtn) {
-      railBtn.textContent = open ? "‹" : "›";
-      railBtn.setAttribute("aria-label", open ? "Collapse sidebar" : "Expand sidebar");
-      railBtn.setAttribute("aria-expanded", String(open));
-      KOS.ui.state(railBtn, "open", open);
-    }
-  }
-  /* SH-33: the narrow overlay is a drawer, not a preference: it starts
-     closed, is never saved, and closes on Escape or a tap that it swallows */
-  KOS.store.state.ui.railOpenNarrow = false;
-  function setRail(open) {
-    var ui = KOS.store.state.ui;
-    if (narrow()) ui.railOpenNarrow = open;
-    else { if (besideSpine()) ui.railOpenSpine = open; else ui.railOpen = open; KOS.store.save(); }
-    applyRail();
-  }
-  if (railBtn) railBtn.addEventListener("click", function () { setRail(!railIsOpen()); });
-  if (narrowMq) {
-    if (narrowMq.addEventListener) narrowMq.addEventListener("change", applyRail);
-    else if (narrowMq.addListener) narrowMq.addListener(applyRail);
-    /* the overlay closes on a destination, or on a tap on the page */
-    document.getElementById("rail").addEventListener("click", function (e) {
-      if (narrow() && railIsOpen() && e.target.closest(".k-rail-item")) setRail(false);
-    });
-    var stage = document.getElementById("stage"), swallow = 0;
-    stage.addEventListener("pointerdown", function () {
-      if (narrow() && railIsOpen()) { setRail(false); swallow = Date.now(); }
-    });
-    stage.addEventListener("click", function (e) {
-      if (swallow && Date.now() - swallow < 600) { e.preventDefault(); e.stopPropagation(); }
-      swallow = 0;
-    }, true);
-    document.addEventListener("keydown", function (e) {
-      if (e.key !== "Escape" || !narrow() || !railIsOpen() || (KOS.ui.topDialog && KOS.ui.topDialog())) return;
-      setRail(false);
-      if (railBtn) railBtn.focus();
-    });
-  }
-  KOS.shell.applyRail = applyRail;
-  applyRail();
-
-  /* the top bar's clock: time over date, refreshed on the minute */
-  var clockTime = document.querySelector("[data-ui~='shell.clock-time']");
-  var clockDate = document.querySelector("[data-ui~='shell.clock-date']");
   /* SH-13: left open across midnight (the installed iPad app is), the day
      the page was drawn for has gone — Home's date line, greeting, Today and
      the daily goal. The open page is redrawn for the new day at the next
      safe moment (a page with work in it waits for its reader, js/core/redraw.js). */
   var clockDay = null;
   function tickClock() {
-    if (!clockTime || !clockDate) return;
     var d = new Date();
     var day = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
     if (clockDay && clockDay !== day && KOS.rerender) {
@@ -117,9 +47,6 @@
       KOS.rerender({ background: "soft", changed: null, source: "local" });
     }
     clockDay = day;
-    clockTime.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    clockDate.textContent = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + " " + d.getDate() + " " +
-      ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
   }
   tickClock();
   setInterval(tickClock, 20000);
@@ -345,11 +272,10 @@
      the current entry, so the first Back stays inside the app. */
   /* a review account says so in the header, with the way back */
   if (KOS.dataMode.mode) {
-    var headEnd = document.querySelector("[data-ui~='shell.header-actions']");
-    if (headEnd) headEnd.insertBefore(KOS.ui.el("button", { type: "button", class: "k-chip k-datamode", "data-ui": "shell.data-mode",
+    if (brand) brand.parentNode.appendChild(KOS.ui.el("button", { type: "button", class: "k-chip k-datamode", "data-ui": "shell.data-mode",
       "data-tone": "amber", title: "A separate review account — your own data is untouched. Press to go back to it.",
       text: (KOS.dataMode.mode === "sample" ? "Sample data" : "Empty account") + " · back to mine",
-      onclick: function () { KOS.dataMode.set(""); } }), headEnd.firstChild);
+      onclick: function () { KOS.dataMode.set(""); } }));
   }
 
   /* the Sample review namespace fills itself once (js/core/sample.js)

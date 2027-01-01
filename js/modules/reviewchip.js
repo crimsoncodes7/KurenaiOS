@@ -87,8 +87,8 @@
     chipMount.innerHTML = "";
     var c = chipState();
     if (!c || current()) return;
-    /* SH-12: the items name the review (the phone header hides the chip's
-       words), and a Skip can be undone */
+    /* SH-12: the items name the review (the header shows the chip's
+       mark alone), and a Skip can be undone */
     var name = V().LABEL[c.slot], low = name.charAt(0).toLowerCase() + name.slice(1);
     function redraw() { paintChip(); KOS.rerender({ background: "soft", changed: ["dayReview"] }); }
     var btn = KOS.ui.menu({ label: name + " " + c.sub, className: "k-dr-chip", hint: name, items: c.past ? [
@@ -103,6 +103,8 @@
     if (c.past) KOS.ui.state(btn, "past", true);
     btn.setAttribute("data-ui", (btn.getAttribute("data-ui") || "") + " review.chip");
     btn.setAttribute("data-slot", c.slot);
+    btn.setAttribute("aria-label", name + " " + c.sub);
+    btn.title = name + " " + c.sub;
     btn.insertBefore(el("span", { class: "k-dr-chip-k", lang: "ja", "aria-hidden": "true", text: MARK[c.slot] }), btn.firstChild);
     chipMount.appendChild(btn);
   }

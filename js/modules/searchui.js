@@ -206,6 +206,18 @@
      `preserveQuery` is what the phone sheet wants: closing the sheet is
      not the same act as abandoning the search, so reopening it should
      find the query still there. */
+  /* above the phone tier the field opens over the end of the bar */
+  var box = document.getElementById("searchbox");
+  function shown(on) {
+    KOS.ui.state(box, "shown", on);
+    var t = document.getElementById("mobile-search-trigger");
+    if (t) t.setAttribute("aria-expanded", String(!!on));
+  }
+  function showSearch() {
+    shown(true);
+    input.focus();
+    if (input.value.trim()) runSearch(input.value);
+  }
   function dismissSearch(opts) {
     opts = opts || {};
     seq++;                                  /* any pending answer is now stale */
@@ -214,6 +226,7 @@
     resultsEl.innerHTML = "";
     setExpanded(false);                     /* clears aria-expanded + activedescendant + selIdx */
     if (!opts.preserveQuery) input.value = "";
+    shown(false);
     var counter = document.getElementById("search-count");
     if (counter) counter.textContent = "";
   }
@@ -257,10 +270,18 @@
     else if (e.key === "Home" && options.length) { e.preventDefault(); selIdx = -1; moveSel(1); }
     else if (e.key === "End" && options.length) { e.preventDefault(); selIdx = 0; moveSel(-1); }
     else if (e.key === "Enter" && selIdx >= 0) { e.preventDefault(); choose(options[selIdx]); }
-    else if (e.key === "Escape") { e.preventDefault(); dismissSearch({ preserveQuery: true }); input.blur(); }
+    else if (e.key === "Escape") {
+      e.preventDefault(); dismissSearch({ preserveQuery: true }); input.blur();
+      var t = document.getElementById("mobile-search-trigger");
+      if (t && !(KOS.ui.topDialog && KOS.ui.topDialog())) t.focus();
+    }
   });
   document.addEventListener("click", function (e) {
-    if (!document.getElementById("searchbox").contains(e.target)) dismissSearch({ preserveQuery: true });
+    if (!box.contains(e.target) && !(e.target.closest && e.target.closest("#mobile-search-trigger"))) dismissSearch({ preserveQuery: true });
+  });
+  /* tabbing on closes it; a click on a result has nowhere to send focus */
+  box.addEventListener("focusout", function (e) {
+    if (e.relatedTarget && !box.contains(e.relatedTarget)) dismissSearch({ preserveQuery: true });
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -271,7 +292,7 @@
     if (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) return;
     if (KOS.ui.topDialog && KOS.ui.topDialog()) return;   /* a modal owns the keyboard */
     e.preventDefault();
-    input.focus();
+    showSearch();
   });
 
   KOS.hub.search = searchSpec;
@@ -279,5 +300,6 @@
      dismissSearch retracts this controller's async and ARIA state,
      onSearchChosen says a result was picked (before the route changes) */
   KOS.hub.dismissSearch = dismissSearch;
+  KOS.hub.showSearch = showSearch;
   KOS.hub.onSearchChosen = onSearchChosen;
 })();

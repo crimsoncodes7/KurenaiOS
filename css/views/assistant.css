@@ -137,7 +137,7 @@ transition: opacity .16s ease, scale .35s cubic-bezier(.3,.9,.3,1);
 
 /* ---------- the page: second sidebar + page ---------- */
 .k-asst { flex: 1 1 0; min-block-size: 0; display: grid; grid-template-columns: var(--asst-nav-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.k-asst[data-state~="is-side-collapsed"] { grid-template-columns: var(--rail-w-compact) minmax(0, 1fr); }
+.k-asst[data-state~="is-side-collapsed"] { grid-template-columns: var(--asst-nav-mini-w) minmax(0, 1fr); }
 .k-asst-nav { display: flex; flex-direction: column; gap: var(--sp-2); min-block-size: 0; padding: var(--sp-18) var(--sp-14) var(--sp-14); border-inline-end: var(--hairline) solid var(--line); overflow-y: auto; }
 .k-asst-brand { display: flex; align-items: center; gap: var(--sp-10); padding: 0 var(--sp-4) var(--sp-14); }
 .k-asst-emblem { inline-size: var(--brand-logo); block-size: var(--brand-logo); flex: 0 0 auto; object-fit: contain; }

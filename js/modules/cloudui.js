@@ -16,21 +16,60 @@
     synced: "Synced"
   };
 
+  var SYNC = { synced: "ok", syncing: "busy", pending: "busy", error: "error", signedOut: "out", offline: "offline" };
+
   /* ---------------- the topbar chip ---------------- */
+  function act() {
+    var s = KOS.cloudsync.getStatus();
+    if (s.state === "error") {
+      KOS.ui.toast("Cloud sync: " + (KOS.cloudsync.lastError() || "unknown error") + " — retrying…", true);
+      KOS.cloudsync.retry();
+    } else if (s.state === "signedOut") {
+      openSignIn();
+    } else {
+      KOS.cloudsync.syncNow();
+    }
+  }
+  /* the account panel's sync row: the state, when it last synced, one action */
+  var row = null;
+  function paintRow(s) {
+    if (!row) return;
+    var out = s.state === "signedOut", err = s.state === "error";
+    row.setAttribute("data-sync", SYNC[s.state] || "idle");
+    row.querySelector("b").textContent = err ? "Sync failed" : LABELS[s.state] || s.state;
+    row.querySelector(".k-acct-when").textContent = s.lastSyncAt ? "Last synced " + new Date(s.lastSyncAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "On this device only";
+    var b = row.querySelector("button");
+    b.textContent = out ? "Sign in" : err ? "Try again" : "Sync now";
+    b.disabled = s.state === "syncing";
+  }
+  KOS.cloudRow = function (close) {
+    var s = KOS.cloudsync && KOS.cloudsync.getStatus();
+    if (!s || s.state === "unconfigured") return null;
+    row = el("div", { class: "k-acct-sync", "data-ui": "shell.account-sync" }, [
+      el("span", { class: "k-acct-dot", "aria-hidden": "true" }),
+      el("span", { class: "k-acct-txt" }, [el("b"), el("span", { class: "k-acct-when" })]),
+      el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "shell.account-sync-action", onclick: function () {
+        if (KOS.cloudsync.getStatus().state === "signedOut") close();
+        act();
+      } })
+    ]);
+    paintRow(s);
+    return row;
+  };
+  /* …and its button's dot, only when sync needs you */
+  function warn(s) {
+    var hud = document.getElementById("hud");
+    if (!hud) return;
+    var note = s.state === "signedOut" && KOS.store.state.ui.localOnly ? "" : { error: "Sync failed", signedOut: "Signed out of sync", offline: "Offline" }[s.state] || "";
+    if (note) hud.setAttribute("data-sync", SYNC[s.state]); else hud.removeAttribute("data-sync");
+    if ((hud.dataset.note || "") === note) return;
+    hud.dataset.note = note;
+    if (KOS.refreshHUD) KOS.refreshHUD();
+  }
   function wireChip() {
     var chip = document.getElementById("sync-status");
     if (!chip || !KOS.cloudsync) return;
-    chip.addEventListener("click", function () {
-      var s = KOS.cloudsync.getStatus();
-      if (s.state === "error") {
-        KOS.ui.toast("Cloud sync: " + (KOS.cloudsync.lastError() || "unknown error") + " — retrying…", true);
-        KOS.cloudsync.retry();
-      } else if (s.state === "signedOut") {
-        openSignIn();
-      } else {
-        KOS.cloudsync.syncNow();
-      }
-    });
+    chip.addEventListener("click", act);
     /* ---- what the chip may SAY (Phase F, audit U-21/G-25) ----
        Only entering a state that needs the user (an error, a decision, a
        sign-out) and LEAVING one ("it recovered") are announced; the
@@ -51,6 +90,8 @@
     }
 
     KOS.cloudsync.onStatus(function (s) {
+      warn(s);
+      paintRow(s);
       var localSave = document.querySelector("[data-ui~='archive.cloud']");
       if (s.state === "unconfigured") {
         chip.hidden = true;
@@ -67,7 +108,7 @@
       if (localSave) localSave.hidden = true;
       /* the design draws the chip as a status dot: teal synced, amber
          in flight, red on error, muted when signed out or offline */
-      chip.setAttribute("data-sync", { synced: "ok", syncing: "busy", pending: "busy", error: "error", signedOut: "out", offline: "offline" }[s.state] || "idle");
+      chip.setAttribute("data-sync", SYNC[s.state] || "idle");
       var never = s.state === "signedOut" && KOS.welcome && KOS.welcome.neverSynced();
       chip.textContent = never ? "Not synced · Sign in" : LABELS[s.state] || s.state;
       chip.setAttribute("data-never", never ? "" : null);

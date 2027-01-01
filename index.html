@@ -71,8 +71,22 @@
       <button id="nav-back" class="k-iconbtn" data-ui="shell.back" type="button" aria-label="Back" title="Back" hidden>‹</button>
     </div>
     <div class="k-topbar-centre">
-      <!-- the router owns history (invariant 64): Back and Forward are the
-           browser's own, plus Alt+←/→ and the OS gestures in an installed app -->
+      <!-- the one primary nav: the pill in the bar, the bottom tabs on a phone -->
+      <nav id="rail" aria-label="Primary">
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="home" data-view="home" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">灯</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Home</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="study" data-view="subject" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">学</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Study</span><span class="k-rail-count" id="pc-due"></span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="productivity" data-view="focus" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">整</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Productivity</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="life" data-view="money" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">暮</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Life</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="collection" data-view="matrix" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">蒐</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Collection</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="governor" data-view="governor" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">守</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Governor</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="assistant" data-view="assistant" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">助</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Assistant</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="system" data-view="files" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">蔵</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Archive</span></button>
+        <button class="k-rail-item" data-ui="shell.rail-item" data-section="settings" data-view="connections" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">設</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Settings</span></button>
+      </nav>
+    </div>
+    <div class="k-topbar-end" data-ui="shell.header-actions">
+      <!-- search is a round button (mobile-shell.js puts it first); the field
+           opens over this end of the bar. The router owns history (invariant 64) -->
       <div id="searchbox" class="k-search">
         <span class="k-search-glyph" aria-hidden="true">⌕</span>
         <!-- Phase F: a real combobox over every domain the user authored or
@@ -84,12 +98,6 @@
         <kbd class="k-search-key" aria-hidden="true">/</kbd>
         <div id="search-results" class="k-search-results" role="listbox" aria-label="Search results"></div>
         <span id="search-count" class="sr-only" aria-live="polite"></span>
-      </div>
-    </div>
-    <div class="k-topbar-end" data-ui="shell.header-actions">
-      <div class="k-clock" id="shell-clock" data-ui="shell.clock">
-        <span class="k-clock-time" data-ui="shell.clock-time"></span>
-        <span class="k-clock-date" data-ui="shell.clock-date"></span>
       </div>
       <!-- the notification centre's bell — notifications.js mounts the
            button here (a KOS.ui.menu popover of the five most recent) -->
@@ -105,29 +113,13 @@
       <!-- Phase F: NOT a live region; cloudui.js announces the transitions
            that matter. The design draws it as a status dot. -->
       <button id="sync-status" class="k-syncdot" data-ui="shell.sync-chip" type="button" hidden></button>
+      <!-- the account button: the avatar in its HP ring (governor.js) -->
+      <div id="hud" class="k-account" data-ui="shell.account"></div>
+      <span id="node-count" class="sr-only"></span>
     </div>
   </header>
 
   <div id="cols" data-tree="none">
-    <nav id="rail" aria-label="Primary">
-      <button id="rail-toggle" class="k-rail-toggle" type="button" aria-label="Collapse sidebar" title="Collapse / expand sidebar">‹</button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="home" data-view="home" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">灯</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Home</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="study" data-view="subject" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">学</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Study</span><span class="k-rail-count" id="pc-due"></span></button>
-      <!-- Japanese (roadmap 5.5, frame 28a): its own tile under Study; lit on Japanese pages -->
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="productivity" data-view="focus" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">整</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Productivity</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="life" data-view="money" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">暮</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Life</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="collection" data-view="matrix" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">蒐</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Collection</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="governor" data-view="governor" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">守</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Governor</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="assistant" data-view="assistant" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">助</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Assistant</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="system" data-view="files" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">蔵</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Archive</span></button>
-      <button class="k-rail-item" data-ui="shell.rail-item" data-section="settings" data-view="connections" type="button"><span class="k-rail-tile" lang="ja" aria-hidden="true">設</span><span class="k-rail-label" data-ui="shell.rail-label part.text">Settings</span></button>
-      <!-- the profile chip: the Governor paints it into #hud (governor.js) -->
-      <div class="k-rail-foot" data-ui="shell.rail-foot">
-        <div id="hud"></div>
-        <span id="node-count" class="sr-only"></span>
-      </div>
-    </nav>
-
     <aside id="tree" hidden aria-label="Topic tree"></aside>
     <!-- at ≤860 the spine is an overlay drawer; the scrim dismisses it -->
     <button id="tree-scrim" type="button" tabindex="-1" aria-label="Close the spec spine"></button>
@@ -917,6 +909,7 @@
 <script src="js/core/sample.js"></script>
 </template>
 <script src="js/modules/mobile-shell.js"></script>
+<script src="js/modules/topbar.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
