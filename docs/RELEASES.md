@@ -15,7 +15,7 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-foundations-1` (2 January 2027; main and immutable URL: see the commit after this one). Branch
+- Latest release: sw `kos-foundations-1` (2 January 2027; main a49117e4, immutable https://7cf17482.kurenai-os.pages.dev). Branch
   `feat/foundations`; new suites 283 to 285, gate 265.
   **Step 1 of the redesign, Foundations** (`docs/redesign-plan.md`): the top bar in place of the rail
   above 700px, the page's tabs and the section menu in the bar once scrolled, the account panel, the

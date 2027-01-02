@@ -1,0 +1,494 @@
+[
+ {
+  "id": "pacing",
+  "name": "Pacing",
+  "file": "1-pacing.md",
+  "why": "This week leads, and everything carried over folds into one line.",
+  "shots": [
+   [
+    "d2/pacing.mac.jpg",
+    "The week, Mac"
+   ],
+   [
+    "d2/pacing.phone.jpg",
+    "The week, iPhone"
+   ],
+   [
+    "fin/dark/pacing.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/pacing.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/braid.mac.jpg",
+    "The Braid"
+   ],
+   [
+    "d2/pacerow.mac.jpg",
+    "Adding a row"
+   ],
+   [
+    "fin/light/pacing.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "error-log",
+  "name": "Error Log",
+  "file": "2-errorlog.md",
+  "why": "Mistakes become one-line rows, with patterns as real filters.",
+  "shots": [
+   [
+    "d2/errlog.mac.jpg",
+    "The list, Mac"
+   ],
+   [
+    "d2/errlog.phone.jpg",
+    "The list, iPhone"
+   ],
+   [
+    "fin/dark/errorlog.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/errorlog.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/errnew.mac.jpg",
+    "Logging one"
+   ],
+   [
+    "d2/errdrill.mac.jpg",
+    "The drill"
+   ],
+   [
+    "fin/light/errorlog.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "code",
+  "name": "Code",
+  "file": "3-code.md",
+  "why": "The approved subject desk, one task frame for lessons, retrieval and katas.",
+  "shots": [
+   [
+    "d2/code.mac.jpg",
+    "Desk, Mac"
+   ],
+   [
+    "d2/code.phone.jpg",
+    "Desk, iPhone"
+   ],
+   [
+    "fin/dark/code.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/code.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/codekata.mac.jpg",
+    "Katas"
+   ],
+   [
+    "d2/codeproj.mac.jpg",
+    "Projects"
+   ],
+   [
+    "d2/codeskills.mac.jpg",
+    "Skill map"
+   ],
+   [
+    "d2/codemap.mac.jpg",
+    "Curriculum map"
+   ],
+   [
+    "fin/light/code.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "japanese",
+  "name": "Japanese",
+  "file": "4-japanese.md",
+  "why": "One session to start, and lessons in sets of six.",
+  "shots": [
+   [
+    "d2/ja.mac.jpg",
+    "Desk, Mac"
+   ],
+   [
+    "d2/ja.phone.jpg",
+    "Desk, iPhone"
+   ],
+   [
+    "fin/dark/ja.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/ja.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/jarun.mac.jpg",
+    "A run, Mac"
+   ],
+   [
+    "d2/jarun.phone.jpg",
+    "A run, iPhone"
+   ],
+   [
+    "d2/jakana.mac.jpg",
+    "Kana"
+   ],
+   [
+    "d2/jaskills.mac.jpg",
+    "Skills"
+   ],
+   [
+    "d2/japath.mac.jpg",
+    "Path"
+   ],
+   [
+    "d2/jacheck.mac.jpg",
+    "Checkpoints"
+   ],
+   [
+    "fin/light/ja.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "mind",
+  "name": "Mind",
+  "file": "5-mind.md",
+  "why": "The Journal and Positions become places worth opening.",
+  "shots": [
+   [
+    "d2/mind.mac.jpg",
+    "Desk, Mac"
+   ],
+   [
+    "d2/mind.phone.jpg",
+    "Desk, iPhone"
+   ],
+   [
+    "fin/dark/mind.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/mind.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/mindpath.mac.jpg",
+    "Path"
+   ],
+   [
+    "d2/mindjournal.mac.jpg",
+    "Journal"
+   ],
+   [
+    "d2/mindpos.mac.jpg",
+    "Positions"
+   ],
+   [
+    "d2/minddaily.mac.jpg",
+    "Daily 15"
+   ],
+   [
+    "fin/light/mind.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "creatives",
+  "name": "Creatives",
+  "file": "6-creatives.md",
+  "why": "Your work becomes the heart of all three desks.",
+  "shots": [
+   [
+    "d2/art.mac.jpg",
+    "Art, Mac"
+   ],
+   [
+    "d2/art.phone.jpg",
+    "Art, iPhone"
+   ],
+   [
+    "fin/dark/cr.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/cr.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/design.mac.jpg",
+    "Graphic design"
+   ],
+   [
+    "d2/writing.mac.jpg",
+    "Writing"
+   ],
+   [
+    "d2/artsketch.mac.jpg",
+    "Sketchbook"
+   ],
+   [
+    "d2/artlog.mac.jpg",
+    "Practice Log"
+   ],
+   [
+    "d2/artfolio.mac.jpg",
+    "Portfolio"
+   ],
+   [
+    "d2/write.mac.jpg",
+    "Writing Desk"
+   ],
+   [
+    "fin/light/cr.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "reviews",
+  "name": "Daily Review and its menu",
+  "file": "11-reviews.md",
+  "why": "Makes the goal list that the new Home shows.",
+  "shots": [
+   [
+    "d2/m-review.mac.jpg",
+    "The menu, Mac"
+   ],
+   [
+    "d2/m-review.phone.jpg",
+    "The menu, iPhone"
+   ],
+   [
+    "d5/rv1.mac.jpg",
+    "Morning review, last night, Mac"
+   ],
+   [
+    "d5/rv1.phone.jpg",
+    "Morning review, last night, iPhone"
+   ],
+   [
+    "d5/rv2.mac.jpg",
+    "Morning review, today, Mac"
+   ],
+   [
+    "fin/dark/home.land.jpg",
+    "Home today, iPad landscape"
+   ]
+  ]
+ },
+ {
+  "id": "menus",
+  "name": "Account, Assistant and Notification menus",
+  "file": "12-menus.md",
+  "why": "One shared look for every menu in the top bar.",
+  "shots": [
+   [
+    "d2/m-bell.mac.jpg",
+    "Notifications, Mac"
+   ],
+   [
+    "d2/m-bell.phone.jpg",
+    "Notifications, iPhone"
+   ],
+   [
+    "d2/m-acct.mac.jpg",
+    "Account, Mac"
+   ],
+   [
+    "d2/m-acct.phone.jpg",
+    "Account, iPhone"
+   ],
+   [
+    "d2/m-asst.mac.jpg",
+    "Assistant"
+   ],
+   [
+    "d2/more.phone.jpg",
+    "More, iPhone"
+   ],
+   [
+    "fin/dark/notifications.land.jpg",
+    "Notifications page, iPad landscape"
+   ],
+   [
+    "fin/dark/notifications.port.jpg",
+    "Notifications page, iPad portrait"
+   ]
+  ]
+ },
+ {
+  "id": "focus",
+  "name": "Focus Timer",
+  "file": "7-focus.md",
+  "why": "One question, a length, and Start always in view.",
+  "shots": [
+   [
+    "d2/focus.mac.jpg",
+    "Setting up, Mac"
+   ],
+   [
+    "d2/focus.phone.jpg",
+    "Setting up, iPhone"
+   ],
+   [
+    "fin/dark/focus.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/focus.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/focusrun.mac.jpg",
+    "Running, Mac"
+   ],
+   [
+    "d2/focusrun.phone.jpg",
+    "Running, iPhone"
+   ],
+   [
+    "fin/light/focus.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "calendar",
+  "name": "Calendar",
+  "file": "8-calendar.md",
+  "why": "A readable week at every size, and a list on the Mac and iPad.",
+  "shots": [
+   [
+    "d2/cal.mac.jpg",
+    "Month, Mac"
+   ],
+   [
+    "d2/cal.phone.jpg",
+    "Month, iPhone"
+   ],
+   [
+    "fin/dark/calweek.mac.jpg",
+    "Week, Mac"
+   ],
+   [
+    "fin/dark/calweek.land.jpg",
+    "Week, iPad landscape"
+   ],
+   [
+    "fin/dark/calweek.port.jpg",
+    "Week, iPad portrait"
+   ],
+   [
+    "d2/calnew.mac.jpg",
+    "New event"
+   ],
+   [
+    "fin/light/calweek.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "reminders",
+  "name": "Reminders",
+  "file": "9-reminders.md",
+  "why": "Fast to add to, calm to read.",
+  "shots": [
+   [
+    "d2/rem.mac.jpg",
+    "The list, Mac"
+   ],
+   [
+    "d2/rem.phone.jpg",
+    "The list, iPhone"
+   ],
+   [
+    "fin/dark/reminders.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/reminders.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/remdetail.mac.jpg",
+    "One open, Mac"
+   ],
+   [
+    "d2/remdetail.phone.jpg",
+    "One open, iPhone"
+   ],
+   [
+    "fin/light/reminders.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ },
+ {
+  "id": "routines",
+  "name": "Routines",
+  "file": "10-routines.md",
+  "why": "What is on now leads, and history waits until it has something to say.",
+  "shots": [
+   [
+    "d2/rt.mac.jpg",
+    "Today, Mac"
+   ],
+   [
+    "d2/rt.phone.jpg",
+    "Today, iPhone"
+   ],
+   [
+    "fin/dark/routines.land.jpg",
+    "iPad landscape"
+   ],
+   [
+    "fin/dark/routines.port.jpg",
+    "iPad portrait"
+   ],
+   [
+    "d2/rtplay.mac.jpg",
+    "The player, Mac"
+   ],
+   [
+    "d2/rtplay.phone.jpg",
+    "The player, iPhone"
+   ],
+   [
+    "d2/rtnew.mac.jpg",
+    "Making one"
+   ],
+   [
+    "d2/rthist.mac.jpg",
+    "History"
+   ],
+   [
+    "d2/rtset.mac.jpg",
+    "Settings"
+   ],
+   [
+    "fin/light/routines.mac.jpg",
+    "Dawn"
+   ]
+  ]
+ }
+]

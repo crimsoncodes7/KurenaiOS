@@ -27,6 +27,10 @@ handoff maps back to the roadmap.
 | 17 | Daily Review and Routines | 5.10 | next |
 | 18 | Art slots, empty pages and the new shop (eight passes) | 5.13 | approved: 18.4, 18.6, 18.3, 18.7, 18.5, 18.8, then 18.1/18.2 |
 
+**The rest of Study, Productivity and the header menus** (2 January 2027,
+frames 69–80) have their twelve prompts in `prototypes/phase3-prompts/src/`;
+`build.py` there makes the page to copy them from.
+
 **The core redesigns (Phase 2 of the plan of 28 December 2026)** have their
 prompts in [`prototypes/phase2-prompts/src/`](../prototypes/phase2-prompts/src/),
 frames 60a–67m: Home, Review, Exam pages, Sitting a paper, Marking and results,

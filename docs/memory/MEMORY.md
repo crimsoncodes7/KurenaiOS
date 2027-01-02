@@ -7,7 +7,7 @@
 - [Code study space](code-study-space.md) — core, T1–T3, Python, D1–D6 and the core bank all RELEASED (bank in kos-bank-1); tracks on the further backlog
 - [No dead space in layouts](no-dead-space-layout.md) — every view fills its width; cards in a row end together (50d, smoke254); fix hollow cards inside, never with align-items: start
 - [Japanese study space](japanese-study-space.md) — roadmap 5.5; F1 and F2 RELEASED; lessons lazy since kos-companions-1; Stage 1 whole, F3–F6 RELEASED 2026-12-26 (kos-spaces-1)
-- [Branch and release state](project-branch-and-release-state.md) — prod kos-qol-22 (1 Jan 2027); Phase 2's eight design prompts written, the user is running them; Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
+- [Branch and release state](project-branch-and-release-state.md) — prod kos-foundations-1 (2 Jan 2027); Phase 2's eight design prompts written, the user is running them; Code lesson expansion paused by the user; feat/phase-6 waits for the user's W10 check (no deploy)
 - [Two-account workflow](two-account-workflow.md) — second Pro account added 2026-10-19; shared copy of this memory is docs/memory/, sync with tools/sync_memory.sh
 - [Stage by name](git-stage-by-name.md) — never commit -a; leave Live2D art, .claude/ and untracked scratch alone
 - [Money and Goals](money-goals.md) — roadmap 5.4 RELEASED 2026-10-20 (084a628, sw kos-money-1); smoke84–87; gate adds 84–87
@@ -45,4 +45,4 @@
 - [Test browsers block outside hosts](test-browsers-block-outside-hosts.md) — js/env.local.js holds the real settings: a faked sign-in reaches the real Supabase, Google and Todoist unless hosts are blocked first
 - [Goals 2.0 plan](goals-roadmaps-plan.md) — roadmap 5.24, spec settled 27 Dec, on main; parked until Phase 6 and the IndexedDB move; Slice 0 on hold until the user says
 - [Start focus on the tab row](start-focus-on-the-tab-row.md) — right end of the tabs' row on every desk, never in the hero; one shared button
-- [Redesign: Foundations](redesign-foundations-2027.md) — approved 1 Jan 2027, on feat/foundations; not live until the user tries it on their iPad; hold past 11 Jan until after F201; Home's two must-fixes
+- [Redesign: Foundations](redesign-foundations-2027.md) — RELEASED 2 Jan 2027 (kos-foundations-1); next Step 2 Home with its two must-fixes; prompts for the rest of Study/Productivity/menus written, the user runs them; Neon batches 9–16 handed over
