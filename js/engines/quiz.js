@@ -168,11 +168,26 @@
          its own counter: no set header */
       if (opts.bare) head.hidden = true;
       var stage = el("div", { class: "k-qz-stage" });
+      var stepsBar = el("div", { class: "k-qz-head k-qz-chips", "data-ui": "quiz.steps", role: "group", "aria-label": "Questions", hidden: opts.bare || items.length < 2 ? "" : null });
       var result = el("section", { class: "k-card k-qz-result", "data-ui": "quiz.result", hidden: "", "aria-live": "polite" });
-      /* design turn 36: a held change is said here while the attempt lasts */
       var heldLine = el("p", { class: "k-held-line", "data-ui": "quiz.held", "data-run-line": "", role: "status", hidden: "" });
-      [head, heldLine, stage, result].forEach(function (n) { holder.appendChild(n); });
-
+      [head, stepsBar, heldLine, stage, result].forEach(function (n) { holder.appendChild(n); });
+      function paintSteps() {
+        if (opts.bare || items.length < 2) { stepsBar.hidden = true; return; }
+        stepsBar.hidden = inSummary || !histBox.hidden;
+        stepsBar.innerHTML = "";
+        var front = order.findIndex(function (q) { return answered[q] == null; });
+        if (front < 0) front = order.length - 1;
+        order.forEach(function (qi, pos) {
+          var has = answered[qi] != null, ok = has && answered[qi] === items[qi].ans, can = has || pos === front;
+          stepsBar.appendChild(el("button", { type: "button", class: "k-qz-pill", "data-ui": "quiz.step",
+            "aria-label": "Question " + (pos + 1) + ", " + (has ? (ok ? "correct" : "incorrect") : pos === at ? "current" : "unanswered"),
+            "aria-current": pos === at ? "step" : null, "aria-pressed": String(pos === at),
+            "data-state": has ? (ok ? "right" : "wrong") : null, disabled: can ? null : "",
+            text: String(pos + 1) + (has ? (ok ? " ✓" : " ✕") : ""),
+            onclick: function () { if (!can || pos === at) return; at = pos; keep(Object.keys(answered).length === items.length); show(); } }));
+        });
+      }
       function paintHead() {
         var done = Object.keys(answered).length;
         retryBtn.hidden = done < items.length;
@@ -182,8 +197,9 @@
         meta.textContent = sc + (opts.practice ? " · practice: " + items.length + " to retry, the topic's score unchanged"
           : st.attempts ? " · best " + (own ? st.best + "/" + items.length : (bestPct(sid, ref, st) || 0) + "%") : " · first attempt");
         meta.textContent = meta.textContent.replace(/^ · /, "");
+        paintSteps();
       }
-      var card = null, next = null;
+      var card = null, next = null, prev = null;
       function errPayload(qi, oi) {
         var item = items[qi];
         var tNode = (KOS.spec && KOS.spec.node && sid && ref) ? KOS.spec.node(sid + ":" + ref) : null;
@@ -229,12 +245,15 @@
           ]);
           opts.appendChild(btn);
         });
+        prev = el("button", { type: "button", class: "k-btn", "data-ui": "quiz.prev",
+          hidden: opts.bare || at === 0 ? "" : null, "aria-keyshortcuts": "ArrowLeft", text: "← Previous",
+          onclick: stepBack });
         next = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "quiz.next",
           hidden: "", "aria-keyshortcuts": "Enter", title: "Enter", onclick: advance }, [
           el("span", { text: at < order.length - 1 ? "Next question →" : "See your score →" }),
           el("kbd", { class: "k-kbd k-qz-enter", "aria-hidden": "true", text: "↵" })
         ]);
-        card.appendChild(el("div", { class: "k-qz-foot" }, [next]));
+        card.appendChild(el("div", { class: "k-qz-foot" }, [prev, next]));
         stage.appendChild(card);
         KOS.content.typeset(card);
         /* a question answered before (an attempt picked up again) shows its answer */
@@ -287,6 +306,7 @@
         inSummary = true;
         if (persist !== false && !own) keep(Object.keys(answered).length === items.length);
         stage.hidden = true;
+        stepsBar.hidden = true;
         result.hidden = false;
         result.innerHTML = "";
         var retryMissed = function () {
@@ -324,8 +344,11 @@
         if (result.focus) result.focus();
         if (result.scrollIntoView) result.scrollIntoView({ block: "nearest" });
       }
+      function stepBack() {
+        if (at > 0) { at--; keep(Object.keys(answered).length === items.length); show(); if (card.scrollIntoView) card.scrollIntoView({ block: "nearest" }); }
+      }
       function advance() {
-        if (at < order.length - 1) { at++; keep(false); show(); if (card.scrollIntoView) card.scrollIntoView({ block: "nearest" }); }
+        if (at < order.length - 1) { at++; keep(Object.keys(answered).length === items.length); show(); if (card.scrollIntoView) card.scrollIntoView({ block: "nearest" }); }
         else if (Object.keys(answered).length === items.length) showSummary();
       }
       function restart() { if (RUN) RR.drop(RUN); inSummary = false; at = 0; correct = 0; answered = {}; missed = []; stage.hidden = false; result.hidden = true; show(); }
@@ -338,6 +361,9 @@
           if (!pick) return;
           e.preventDefault();
           answer(perm[qi][Number(e.key) - 1]);
+        } else if (e.key === "ArrowLeft" && !opts.bare && at > 0) {
+          e.preventDefault();
+          stepBack();
         } else if ((e.key === "Enter" || e.key === "ArrowRight") && answered[qi] != null) {
           if (e.key === "Enter" && e.target && e.target.closest && e.target.closest("summary,a,button,input,select,textarea")) return;
           e.preventDefault();
@@ -390,8 +416,8 @@
         if (!histBtn) return;
         histBtn.setAttribute("aria-pressed", String(on));
         histBox.hidden = !on;
-        if (on) { stage.hidden = true; result.hidden = true; }
-        else { stage.hidden = inSummary; result.hidden = !inSummary; return; }
+        if (on) { stage.hidden = true; result.hidden = true; stepsBar.hidden = true; }
+        else { stage.hidden = inSummary; result.hidden = !inSummary; paintSteps(); return; }
         var rows = QS.quizHistory(sid, ref, items.map(function (it, i) { return Object.assign({}, it, { qk: qkeys[i].split(":").pop() }); }));
         var seen = rows.filter(function (r) { return r.tries.length; });
         var best = bestPct(sid, ref, st);

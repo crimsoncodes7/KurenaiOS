@@ -149,7 +149,7 @@
 
     function updateTally() {
       var keys = Object.keys(logged);
-      if (!keys.length) { var before = timesBefore(); tally.textContent = before ? "Self-marked " + before + " time" + (before === 1 ? "" : "s") + " before — be a harsh marker." : ""; return; }
+      if (!keys.length) { var before = timesBefore(); tally.textContent = before ? "Self-marked " + before + " time" + (before === 1 ? "" : "s") + " before." : ""; return; }
       var got = 0, max = 0;
       keys.forEach(function (k) { got += logged[k].got; max += logged[k].max; });
       tally.innerHTML = "";
@@ -477,6 +477,30 @@
       return box;
     }
 
+    function showExamSummary() {
+      pads.splice(0).forEach(function (p) { p.destroy(); });
+      stage.innerHTML = "";
+      var keys = Object.keys(logged), got = 0, max = 0;
+      keys.forEach(function (k) { got += logged[k].got; max += logged[k].max; });
+      var pct = max ? Math.round(100 * got / max) : 0;
+      var box = el("section", { class: "k-card k-qz-result", "data-ui": "quiz.exam-summary", "aria-label": "Exam questions summary" }, [
+        el("div", { class: "k-qz-sumhead" }, [
+          el("div", { class: "k-qz-score" }, [
+            el("b", { text: got + " / " + max + " marks" }),
+            max ? el("span", { class: "k-chip", "data-tone": pct >= 80 ? "teal" : pct >= 50 ? "muted" : "danger", text: pct + "%" }) : null,
+            el("span", { class: "k-qz-verdict-line", text: "Logged across " + KOS.ui.plural(keys.length, "question", "questions") + ". Each comes back in Review." })
+          ].filter(Boolean))
+        ]),
+        el("div", { class: "k-qz-foot k-qz-exam-foot" }, [
+          el("button", { type: "button", class: "k-btn", "data-ui": "quiz.exam-summary-back", text: "Review questions", onclick: function () { at = 0; keepNow(); render(); } }),
+          sid && ref ? el("button", { type: "button", class: "k-btn", "data-ui": "quiz.exam-summary-notes", text: "Open the notes", onclick: function () { KOS.show("ref", { subject: sid, ref: ref, tab: "notes" }); } }) : null,
+          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "quiz.exam-summary-review", text: "Back to Review", onclick: function () { KOS.show("review", { tab: "due" }); } })
+        ].filter(Boolean))
+      ]);
+      stage.appendChild(box);
+      box.setAttribute("tabindex", "-1");
+      if (box.focus) box.focus();
+    }
     function render() {
       shown = order.map(function (i) { return norm[i]; }).filter(function (n) { return filter === "all" || tariff(n) === filter; });
       at = Math.max(0, Math.min(shown.length - 1, at));
@@ -526,13 +550,23 @@
         else card.appendChild(tryBox);
       }
       var done = el("span", { class: "k-qz-logged", "data-ui": "quiz.logged", text: logged[n.i] ? "Logged " + logged[n.i].got + "/" + logged[n.i].max : "" });
+      var isLast = at >= shown.length - 1;
+      var showNextAfter = !opts.back && shown.length > 1;
+      var nextAfterBtn = showNextAfter ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
+        "data-ui": "quiz.exam-next", hidden: logged[n.i] ? null : "",
+        text: isLast ? "Finish summary" : "Next question →",
+        onclick: function () {
+          if (isLast) { showExamSummary(); return; }
+          at++; keepNow(); render();
+          if (stage.scrollIntoView) stage.scrollIntoView({ block: "nearest" });
+        } }) : null;
       var revealBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "quiz.reveal", text: "Reveal mark scheme", onclick: function () {
         revealed = !revealed;
         blocks.forEach(function (b) { b.reveal(revealed); });
         revealBtn.textContent = revealed ? "Hide mark scheme" : "Reveal mark scheme";
         revealBtn.className = revealed ? "k-btn" : "k-btn k-btn--primary";
         if (revealed) revealBtn.removeAttribute("data-intent"); else revealBtn.setAttribute("data-intent", "primary");
-        logBtn.hidden = !revealed;
+        logBtn.hidden = !revealed || (showNextAfter && !!logged[n.i]);
         paintSum();
         var first = revealed && card.querySelector("[data-ui~='quiz.selfmark'] button, [data-ui~='quiz.selfmark'] input");
         if (first) first.focus();
@@ -570,21 +604,28 @@
         updateTally();
         done.textContent = "Logged " + got + "/" + n.total;
         logBtn.disabled = true;
+        if (nextAfterBtn) {
+          logBtn.hidden = true;
+          nextAfterBtn.hidden = false;
+          if (nextAfterBtn.isConnected) nextAfterBtn.focus();
+        }
         if (typeof opts.onLog === "function") opts.onLog({ got: got, max: n.total, key: qk });
-        KOS.ui.toast("Logged " + got + "/" + n.total, false, { label: "Undo", run: function () {
+        KOS.ui.toast("Logged " + got + "/" + n.total + (qk ? ". It will come back in Review." : "."), false, { label: "Undo", run: function () {
           /* answered again or the app was hidden since: its rating is written */
           if (KOS.sessions.undone(entry) || late || (qk && JSON.stringify(((store.state.questions || {}).items || {})[qk]) !== wrote) || (ans && ans.rated && !KOS.srs.undoRate(qk))) { KOS.ui.toast("That mark is saved now, so it stays. Log the question again when it comes back.", true); return; }
           if (qk) { var all = store.state.questions.items; if (had) all[qk] = JSON.parse(had); else delete all[qk]; }
           KOS.sessions.undo(entry.id, "Exam question", entry.ts);
           delete logged[n.i];
           store.save(); keepNow(); updateTally();
-          done.textContent = ""; logBtn.disabled = false; paintHist();
-          if (logBtn.isConnected) logBtn.focus();
+          done.textContent = ""; logBtn.disabled = false;
+          if (nextAfterBtn) { nextAfterBtn.hidden = true; logBtn.hidden = !revealed; }
+          paintHist();
+          if (logBtn.isConnected && !logBtn.hidden) logBtn.focus();
           if (typeof opts.onUndo === "function") opts.onUndo();
         } });
       }
       function paintHist() { var fresh = examHistory(qkeyOf(n), n); hist.replaceWith(fresh); hist = fresh; }
-      card.appendChild(el("div", { class: "k-qz-foot k-qz-exam-foot", "data-ui": "quiz.exam-foot" }, [sum, done, revealBtn, logBtn]));
+      card.appendChild(el("div", { class: "k-qz-foot k-qz-exam-foot", "data-ui": "quiz.exam-foot" }, [sum, done, revealBtn, logBtn, nextAfterBtn].filter(Boolean)));
       var hist = examHistory(qkeyOf(n), n);
       card.appendChild(hist);
       paintSum();
@@ -613,6 +654,24 @@
       ]),
       el("span", { class: "k-qz-meta", text: metaTxt })
     ]));
+
+    /* 193: put the next actions beside the score, before the wrong-answer breakdown */
+    var topicContent = !c.own && c.sid && c.ref && KOS.content && KOS.content.get ? KOS.content.get(c.sid, c.ref) : null;
+    var hasExam = !!(topicContent && Array.isArray(topicContent.exam) && topicContent.exam.length);
+    var acts = el("div", { class: "k-qz-foot k-qz-exam-foot", "data-ui": "quiz.summary-actions" }, [
+      c.missed.length && c.missed.length < total ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
+        "data-ui": "quiz.retry-missed", text: "Retry the " + c.missed.length + " missed", onclick: c.retryMissed }) : null,
+      el("button", { type: "button", class: c.missed.length && c.missed.length < total ? "k-btn" : "k-btn k-btn--primary",
+        "data-intent": c.missed.length && c.missed.length < total ? null : "primary", "data-ui": "quiz.retry", text: "Retry", onclick: c.again }),
+      !c.own && c.sid && c.ref ? el("button", { type: "button", class: "k-btn", "data-ui": "quiz.open-notes", text: "Open the notes",
+        onclick: function () { KOS.show("ref", { subject: c.sid, ref: c.ref, tab: "notes" }); } }) : null,
+      hasExam ? el("button", { type: "button", class: "k-btn", "data-ui": "quiz.open-exam", text: "Try exam questions",
+        onclick: function () { KOS.show("ref", { subject: c.sid, ref: c.ref, tab: "exam" }); } }) : null,
+      el("button", { type: "button", class: "k-btn", "data-ui": "quiz.shuffle-retry", text: "Shuffle & retry", onclick: c.shuffleRetry }),
+      el("button", { type: "button", class: "k-btn", "data-ui": "quiz.review-qs", text: "Review questions", onclick: c.reviewQuestions }),
+      !c.own && c.QS ? el("button", { type: "button", class: "k-btn", "data-ui": "quiz.summary-history", text: "History", onclick: c.history }) : null
+    ].filter(Boolean));
+    result.appendChild(acts);
 
     var missedIdx = [], rightIdx = [];
     c.order.forEach(function (qi, pos) {
@@ -673,16 +732,6 @@
       }
     }
 
-    var acts = el("div", { class: "k-qz-foot" }, [
-      el("button", { type: "button", class: "k-btn", "data-ui": "quiz.review-qs", text: "Review questions", onclick: c.reviewQuestions }),
-      !c.own && c.QS ? el("button", { type: "button", class: "k-btn", "data-ui": "quiz.summary-history", text: "History", onclick: c.history }) : null,
-      el("button", { type: "button", class: "k-btn", "data-ui": "quiz.shuffle-retry", text: "Shuffle & retry", onclick: c.shuffleRetry }),
-      el("button", { type: "button", class: c.missed.length && c.missed.length < total ? "k-btn" : "k-btn k-btn--primary",
-        "data-intent": c.missed.length && c.missed.length < total ? null : "primary", "data-ui": "quiz.retry", text: "Retry", onclick: c.again }),
-      c.missed.length && c.missed.length < total ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
-        "data-ui": "quiz.retry-missed", text: "Retry the " + c.missed.length + " missed", onclick: c.retryMissed }) : null
-    ].filter(Boolean));
-    result.appendChild(acts);
     KOS.content.typeset(result);
   }
 
