@@ -759,6 +759,210 @@ step("L · 648: solve sin finds Trig equations first", () => {
   eq(K.hub.search("binary search")[0].ref, "4.3.4.2", "a title still wins");
 });
 
+/* ---------------- M · Neon batch 10: Review, flashcards and quizzes ---------------- */
+step("M · 226, 227, 230, 232, 646, 242, 218: Review counts, Today so far, intro, Rework edit/LaTeX, run titles and catch-up", async () => {
+  const st = K.store.state, today = K.srs.todayISO();
+  const srs0 = JSON.stringify(st.srs), q0 = JSON.stringify(st.questions || null);
+  const edits0 = JSON.stringify(st.edits || null), cu0 = st.catchup;
+  st.srs = {}; st.catchup = null;
+  if (st.questions) st.questions.items = {};
+  /* 230: header intro says 'What is due today.' and never points at a missing ledger */
+  K.show("review", { tab: "due" }); await app.settle();
+  const sub = q("#main .k-pagehead-sub");
+  assert(sub && /What is due today/.test(sub.textContent) && !/ledger/i.test(sub.textContent), "230: header intro: " + (sub && sub.textContent));
+
+  /* 226: leech in Rework is excluded from Next 7 days today's bar so hero and chart agree */
+  const cCards = K.srs.cardsFor("compsci", "4.1.1.1").slice(0, 3);
+  const mCard = K.srs.cardsFor("maths", "5.7").find((c) => /\$/.test(c.q)) || K.srs.cardsFor("maths", "5.7")[0];
+  st.srs[cCards[0].key] = { due: K.srs.addDays(today, -2), last: K.srs.addDays(today, -5), views: 3, reps: 2, lapses: 0, s: 4, d: 5, ivl: 3, lastRating: 2, fl: K.srs.addDays(today, -5) };
+  st.srs[cCards[1].key] = { due: today, last: K.srs.addDays(today, -3), views: 2, reps: 1, lapses: 0, s: 3, d: 5, ivl: 3, lastRating: 2, fl: K.srs.addDays(today, -3) };
+  /* leech card with LaTeX (232 + 646) */
+  st.srs[mCard.key] = { due: today, last: K.srs.addDays(today, -1), views: 10, reps: 0, lapses: 8, leech: today, s: 1, d: 8, ivl: 1, lastRating: 0, fl: K.srs.addDays(today, -1) };
+  let rwTypeset = 0; const ts0 = K.content.typeset;
+  K.content.typeset = function (n) { if (n && n.matches && n.matches("[data-ui~='review.rework']")) rwTypeset++; return ts0.apply(this, arguments); };
+  K.show("review", { tab: "due" }); await app.settle();
+  K.content.typeset = ts0;
+  eq(+q("[data-ui~='review.due-count']").textContent, 2, "226: hero counts only non-leech due cards");
+  assert(/^Today 2(,|$)/.test(q(".k-rv-chart").getAttribute("aria-label")), "226: Next 7 days skips leeches: " + q(".k-rv-chart").getAttribute("aria-label"));
+  eq(q("[data-ui~='review.overdue-first']").textContent, "Only overdue", "242: button renamed Only overdue");
+
+  /* 646: Rework card typesets LaTeX; 232: Edit card opens dialog and offers Save & put back */
+  const rw = q("[data-ui~='review.rework']");
+  assert(rw && q("[data-ui~='review.leech-edit']", rw), "232: Edit card button on Rework");
+  assert(rwTypeset > 0, "646: Rework list calls KOS.content.typeset");
+  await tap(q("[data-ui~='review.leech-edit']", rw));
+  const dlg = q("[data-ui~='fc.dlg']");
+  assert(dlg && q("[data-ui~='fc.dlg-alt-save']", dlg), "232: dialog offers Save & put back");
+  q("[data-ui~='fc.dlg-q']", dlg).value = "Reworded question";
+  q("[data-ui~='fc.dlg-a']", dlg).value = "Reworded answer";
+  await tap(q("[data-ui~='fc.dlg-alt-save']", dlg));
+  assert(!st.srs[mCard.key].leech, "232: Save & put back un-leeches card");
+  const updated = K.srs.cardsFor("maths", "5.7").find((c) => c.key === mCard.key);
+  eq([updated.q, updated.a], ["Reworded question", "Reworded answer"], "232: reworded card keeps its schedule key");
+
+  /* 242: run titles without repeated/internal words */
+  K.show("review", { tab: "due", run: "cards" }); await app.settle();
+  assert(/^\d+ flashcards?$/.test(q("[data-ui~='review.runwhat']").textContent), "242: cards run title: " + q("[data-ui~='review.runwhat']").textContent);
+  K.show("review", { tab: "due", run: "overdue" }); await app.settle();
+  assert(/^1 overdue card$/.test(q("[data-ui~='review.runwhat']").textContent), "242: overdue run title: " + q("[data-ui~='review.runwhat']").textContent);
+
+  /* 227: answered returned questions count in Today so far */
+  const qk = K.questions.keyOf("quiz", "compsci", "4.1.1.1", app.window.KOS_CONTENT["compsci:4.1.1.1"].quiz[0], 0);
+  st.srs[qk] = { due: today, last: K.srs.addDays(today, -2), views: 1, reps: 1, lapses: 0, s: 2, d: 5, ivl: 2, lastRating: 2, fl: K.srs.addDays(today, -2) };
+  K.questions.answer(qk, { kind: "quiz", ok: true, back: true });
+  K.show("review", { tab: "due" }); await app.settle();
+  await new Promise((r) => setTimeout(r, 40)); await app.settle();
+  const td = q("[data-ui~='review.today']");
+  assert(td && !td.hidden, "227: Today so far is visible after answering returned questions");
+  assert(Number(q("[data-ui~='review.today-q']", td).textContent) >= 1, "227: Questions count shown in Today so far");
+
+  /* 218: catch-up offer HP line and info button for coming cards */
+  const pool = K.srs.allCards().filter((c) => c.sid === "compsci").slice(0, 35);
+  pool.slice(0, 32).forEach((c) => { st.srs[c.key] = { due: today, last: K.srs.addDays(today, -4), views: 2, reps: 1, lapses: 0, s: 4, d: 5, ivl: 4, lastRating: 2, fl: K.srs.addDays(today, -4) }; });
+  pool.slice(32).forEach((c) => { st.srs[c.key] = { due: K.srs.addDays(today, 2), last: K.srs.addDays(today, -4), views: 2, reps: 1, lapses: 0, s: 6, d: 5, ivl: 6, lastRating: 2, fl: K.srs.addDays(today, -4) }; });
+  K.show("review", { tab: "due" }); await app.settle();
+  const offer = q("[data-ui~='review.catchup-offer']");
+  assert(offer && /You lose 10 HP a day while more than 30 are due\. A plan stops that\./.test(offer.textContent), "218: plain HP wording");
+  const infoBtn = q("[data-ui~='review.catchup-info']", offer), coming = q("[data-ui~='review.catchup-coming']", offer);
+  assert(infoBtn && !infoBtn.hidden && coming && coming.hidden, "218: coming count behind info button");
+  await tap(infoBtn);
+  assert(!coming.hidden && /3 more cards/.test(coming.textContent), "218: clicking info button reveals coming count");
+
+  st.srs = JSON.parse(srs0);
+  if (q0 !== "null") st.questions = JSON.parse(q0); else delete st.questions;
+  if (edits0 !== "null") st.edits = JSON.parse(edits0); else delete st.edits;
+  st.catchup = cu0;
+  K.store.save();
+  eq(app.errors, [], "no errors");
+});
+
+step("M · 255, 256, 181, 187, 723, 238: Personal deck empty+new deck, per-card badges, New chip, topic title and Type compare", async () => {
+  const st = K.store.state;
+  const custom0 = JSON.stringify(st.custom);
+  const edits0 = JSON.stringify(st.edits || null);
+  st.custom.cards = st.custom.cards.filter((c) => c.sid !== "personal");
+
+  /* 255 & 256: empty personal deck shows one line, + New card button, open form with deck selector + New deck */
+  K.show("personaldeck"); await app.settle();
+  const empty = q("[data-ui~='fc.empty']");
+  assert(empty && !/under Deck/.test(empty.textContent), "255: no repeated 'under Deck' text");
+  assert(q("[data-ui~='fc.new']", empty), "255: + New card button on empty personal deck");
+  const form = q("[data-ui~='fc.form']");
+  assert(form, "255: New card form open on empty personal deck");
+  const deckSel = q("[data-ui~='fc.form-deck']", form), newDeckIn = q("[data-ui~='fc.form-deck-new']", form);
+  assert(deckSel && newDeckIn && newDeckIn.hidden, "256: deck selector with hidden new-deck input");
+  deckSel.value = "__new__";
+  deckSel.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  assert(!newDeckIn.hidden, "256: selecting + New deck reveals name input");
+  newDeckIn.value = "Quotes";
+  q("[data-ui~='fc.form-q']", form).value = "Front line";
+  q("[data-ui~='fc.form-a']", form).value = "Back line";
+  await tap(q("[data-ui~='fc.form-save']", form));
+  assert(st.custom.cards.some((c) => c.sid === "personal" && c.ref === "Quotes"), "256: card added to new named deck");
+
+  /* 181: per-card badges in forked deck (Yours / Edited / no label) */
+  const sid = "compsci", ref = "4.1.1.1";
+  const base = K.edits.material(sid, ref, "flashcards");
+  const mod = JSON.parse(JSON.stringify(base));
+  mod[0].q = base[0].q + " (reworded)";
+  mod.push({ id: "e_test181", k: sid + ":" + ref + ":e_test181", q: "Added Q", a: "Added A" });
+  K.edits.set(sid, ref, "flashcards", mod, { base });
+  const h = fcHost();
+  K.flashcards.mount(h, sid, ref, { deckOnly: true });
+  eq(qa("[data-ui~='fc.edited']", h).length, 1, "181: only the 1 modified card says Edited");
+  eq(qa("[data-ui~='fc.yours']", h).length, 1, "181: only the 1 added card says Yours");
+  assert(qa("[data-ui~='fc.row']", h).length >= 3, "181: unchanged curriculum cards carry no Edited label");
+  h.remove();
+
+  /* 187, 723, 238: New chip without duplicate history line, 'CS · <title>' chip, Type mode side-by-side compare */
+  const cards = K.srs.cardsFor(sid, ref).slice(0, 1);
+  delete st.srs[cards[0].key];
+  const prevMode = st.ui.fcMode;
+  st.ui.fcMode = "type";
+  const h2 = fcHost();
+  K.flashcards.session(h2, cards, { showTopic: true, noSessionLog: true });
+  eq(q("[data-ui~='fc.due']", h2).textContent, "New", "187: single New chip");
+  eq(q("[data-ui~='fc.history']", h2).textContent, "", "187: no repeated 'new card — enters the schedule' line");
+  const leafTitle = K.hub.BYREF[sid][ref].title;
+  eq(q("[data-ui~='fc.topic']", h2).textContent, "CS · " + leafTitle, "723: short subject + topic title");
+  const ta = q("[data-ui~='fc.typed']", h2);
+  ta.value = "My typed recall";
+  ta.dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  await tap(q("[data-ui~='fc.show']", h2));
+  assert(q("[data-ui~='fc.compare']", h2), "238: comparison grid shown on flip");
+  assert(q("[data-ui~='fc.yours']", h2).textContent.includes("My typed recall"), "238: Yours column shows typed answer");
+  assert(q("[data-ui~='fc.expected']", h2).textContent.includes("Answer"), "238: Answer column beside Yours");
+  assert(q("[data-ui~='fc.answer']", h2).hidden, "238: separate input box hidden while flipped");
+  h2.remove();
+
+  st.ui.fcMode = prevMode;
+  st.custom = JSON.parse(custom0);
+  if (edits0 !== "null") st.edits = JSON.parse(edits0); else delete st.edits;
+  K.store.save();
+  eq(app.errors, [], "no errors");
+});
+
+step("M · 193, 194, 196, 200: Quiz step back & top summary actions; Exam honest toast & Next/Finish after log", async () => {
+  await K.lazy.need(["quiz-extra"]);
+  const sid = "compsci", ref = "4.1.1.1";
+  const items = [
+    { q: "Q1?", opts: ["A1", "B1"], ans: 0, why: "Because A1." },
+    { q: "Q2?", opts: ["A2", "B2"], ans: 1, why: "Because B2." },
+    { q: "Q3?", opts: ["A3", "B3"], ans: 0, why: "Because A3." }
+  ];
+  const h = fcHost();
+  K.quiz.mountMCQ(h, sid, ref, items, { noShuffle: true, practice: true });
+  /* 194: progress marks allow read-only step back */
+  const steps1 = () => qa("[data-ui~='quiz.step']", h);
+  assert(steps1().length === 3 && steps1()[1].disabled, "194: future question disabled");
+  click(qa("[data-ui~='quiz.option']", h)[1]); /* Q1 wrong */
+  click(q("[data-ui~='quiz.next']", h));        /* move to Q2 */
+  assert(!q("[data-ui~='quiz.prev']", h).hidden && !steps1()[0].disabled, "194: Previous and Q1 mark active");
+  click(steps1()[0]);                           /* step back to Q1 */
+  assert(/Question 1 of 3/.test(q("[data-ui~='quiz.counter']", h).textContent), "194: stepped back to Q1");
+  assert(qa("[data-ui~='quiz.option']", h).every((b) => b.disabled), "194: earlier question is read-only");
+  click(steps1()[1]);                           /* back to Q2 */
+  click(qa("[data-ui~='quiz.option']", h)[1]);  /* Q2 right */
+  click(q("[data-ui~='quiz.next']", h));        /* move to Q3 */
+  click(qa("[data-ui~='quiz.option']", h)[1]);  /* Q3 wrong */
+  click(q("[data-ui~='quiz.next']", h));        /* See your score */
+
+  /* 193: actions sit above the wrong-answer breakdown, with Open the notes & Try exam questions */
+  const res = q("[data-ui~='quiz.result']", h);
+  const acts = q("[data-ui~='quiz.summary-actions']", res), brk = q("[data-ui~='quiz.breakdown']", res);
+  assert(acts && brk && (acts.compareDocumentPosition(brk) & 4), "193: actions appear before the breakdown");
+  assert(q("[data-ui~='quiz.retry-missed']", acts) && q("[data-ui~='quiz.open-notes']", acts) && q("[data-ui~='quiz.open-exam']", acts),
+    "193: Retry missed, Open the notes, and Try exam questions present");
+  h.remove();
+
+  /* 196 & 200: Exam question honest wording + Next question / Finish summary after logging */
+  const exItems = [
+    { q: "Exam 1", marks: 2, ms: ["Point 1 [1]", "Point 2 [1]"] },
+    { q: "Exam 2", marks: 2, ms: ["Point A [1]", "Point B [1]"] }
+  ];
+  const eh = fcHost();
+  K.quiz.mountExam(eh, sid, ref, exItems, {});
+  assert(!/harsh marker/i.test(q("[data-ui~='quiz.tally']", eh).textContent), "196: no harsh marker joke");
+  click(q("[data-ui~='quiz.reveal']", eh));
+  q("[data-ui~='quiz.selfmark'] input[type=checkbox]", eh).click();
+  click(q("[data-ui~='quiz.log']", eh));
+  const toasts = qa("[data-ui~='shell.toast-row']").map((t) => t.textContent);
+  assert(toasts.some((t) => /Logged 1\/2\. It will come back in Review\./.test(t)), "196: helpful log toast: " + toasts.join(" | "));
+  const nextEx = q("[data-ui~='quiz.exam-next']", eh);
+  assert(nextEx && !nextEx.hidden && /Next question/.test(nextEx.textContent), "200: Next question button appears after logging");
+  click(nextEx);
+  assert(/Question 2 of 2/.test(q("[data-ui~='quiz.counter']", eh).textContent), "200: advances to Q2");
+  click(q("[data-ui~='quiz.reveal']", eh));
+  q("[data-ui~='quiz.selfmark'] input[type=checkbox]", eh).click();
+  click(q("[data-ui~='quiz.log']", eh));
+  const finBtn = q("[data-ui~='quiz.exam-next']", eh);
+  assert(finBtn && !finBtn.hidden && /Finish summary/.test(finBtn.textContent), "200: Finish summary on last question");
+  click(finBtn);
+  assert(q("[data-ui~='quiz.exam-summary']", eh), "200: finish summary renders");
+  eh.remove();
+  eq(app.errors, [], "no errors");
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {
