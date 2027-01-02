@@ -234,12 +234,18 @@
       placeholder: "e.g. L07 or Kanji reading", "aria-label": "Topic or lesson (optional)" });
     topicIn.value = seed.topicTitle || seed.topicRef || "";
     var topicFallbackField = el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Topic / lesson (optional)" }), topicIn]);
+    var prevSubj = subjSel.value;
     function syncTopicField() {
-      var usePicker = !!(topicPick && isSpecSubj(subjSel.value));
+      var curSubj = subjSel.value;
+      var usePicker = !!(topicPick && isSpecSubj(curSubj));
       if (topicPick) {
         topicPick.el.hidden = !usePicker;
         if (usePicker) topicPick.refresh();
       }
+      if (curSubj !== prevSubj && !usePicker && isSpecSubj(prevSubj)) {
+        topicIn.value = "";
+      }
+      prevSubj = curSubj;
       topicFallbackField.hidden = usePicker;
     }
     subjSel.addEventListener("change", syncTopicField);
@@ -249,9 +255,25 @@
       close();
     }
 
+    var titleErrId = "el-title-err-" + Math.random().toString(36).slice(2, 7);
+    var titleErr = el("div", { class: "k-field-error", id: titleErrId, "data-ui": "errorlog.dlg-title-error", role: "alert", hidden: "" });
     var titleIn = el("input", { type: "text", class: "k-input", "data-ui": "errorlog.dlg-title",
       placeholder: "What question, problem, or step tripped you up?", "aria-label": "Question or task" });
     titleIn.value = seed.title || "";
+    function setTitleError(msg) {
+      if (msg) {
+        titleErr.textContent = msg;
+        titleErr.hidden = false;
+        titleIn.setAttribute("aria-invalid", "true");
+        titleIn.setAttribute("aria-describedby", titleErrId);
+      } else {
+        titleErr.textContent = "";
+        titleErr.hidden = true;
+        titleIn.removeAttribute("aria-invalid");
+        titleIn.removeAttribute("aria-describedby");
+      }
+    }
+    titleIn.addEventListener("input", function () { if (!titleErr.hidden && titleIn.value.trim()) setTitleError(""); });
 
     var wrongIn = el("textarea", { class: "k-input", rows: 2, "data-ui": "errorlog.dlg-wrong",
       placeholder: "Why did that slip happen? (optional)", "aria-label": "What went wrong" });
@@ -284,7 +306,8 @@
 
     function save() {
       var ttl = titleIn.value.trim();
-      if (!ttl) { KOS.ui.toast("Give the mistake a short title.", true); titleIn.focus(); return; }
+      if (!ttl) { setTitleError("Write the question or task first."); titleIn.focus(); return; }
+      setTitleError("");
       var data = {
         title: ttl,
         wrongNote: wrongIn.value.trim(),
@@ -293,21 +316,29 @@
       };
       /* only what was typed: one read out of the context stays there */
       if (rightIn.value.trim() !== knownRight.trim()) data.rightAnswer = rightIn.value.trim();
-      if (creating && !prefilled) {
-        data.subject = subjSel.value;
-        if (topicPick && isSpecSubj(subjSel.value)) {
+      if (!prefilled) {
+        var nextSubj = subjSel.value;
+        var nextMeta = subjMeta(nextSubj);
+        data.subject = nextSubj;
+        data.space = nextMeta.exam ? "study" : nextSubj;
+        if (topicPick && isSpecSubj(nextSubj)) {
           var pickedKey = (topicPick.value() || [])[0] || null;
           var pNode = pickedKey && KOS.spec && KOS.spec.node ? KOS.spec.node(pickedKey) : null;
           data.topicRef = pNode ? pNode.ref : null;
           data.topicTitle = pNode ? pNode.title : "";
-          data.deepLink = pNode ? { view: "ref", arg: { subject: pNode.subject, ref: pNode.ref } } : null;
+          if (creating || nextSubj !== existing.subject || data.topicRef !== (existing.topicRef || null)) {
+            data.deepLink = pNode ? { view: "ref", arg: { subject: pNode.subject, ref: pNode.ref } } : null;
+          }
         } else {
           var rawTop = topicIn.value.trim();
           data.topicRef = rawTop || null;
           data.topicTitle = rawTop;
+          if (!creating && (nextSubj !== existing.subject || data.topicRef !== (existing.topicRef || null))) {
+            data.deepLink = null;
+          }
         }
-        data.source = seed.source || "manual";
-      } else if (creating) {
+        if (creating) data.source = seed.source || "manual";
+      } else {
         data.subject = seed.subject || "general";
         data.space = seed.space || undefined;
         data.topicRef = seed.topicRef || null;
@@ -325,14 +356,16 @@
 
     var sm = subjMeta(seed.subject);
     var ctxPill = (prefilled || !creating) ? (function () {
-      var parts = [sm.short, seed.topicRef || seed.topicTitle || null, srcLabel(seed.source)].filter(Boolean);
+      var parts = prefilled
+        ? [sm.short, seed.topicRef || seed.topicTitle || null, srcLabel(seed.source)].filter(Boolean)
+        : [srcLabel(seed.source)];
       var c = el("span", { class: "k-chip k-el-ctxpill", text: parts.join(" · ") });
       c.style.setProperty("--chip-c", sm.hue);
       return c;
     })() : null;
 
     var bodyKids = [];
-    if (creating && !prefilled) {
+    if (!prefilled) {
       var topicWrap = el("div", { class: "k-el-topicwrap" }, [topicPick ? topicPick.el : null, topicFallbackField].filter(Boolean));
       bodyKids.push(el("div", { class: "k-el-fgrid" }, [
         el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Subject / Space" }), subjSel]),
@@ -343,7 +376,7 @@
       bodyKids.push(rt("p", "k-el-dlg-ctx", E().contextOf(seed)));
     }
     bodyKids.push(
-      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Question or task" }), titleIn]),
+      el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Question or task" }), titleIn, titleErr]),
       el("div", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Mistake type (optional, 1-tap)" }), chipsWrap]),
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "Right answer" }), rightIn]),
       el("label", { class: "k-field" }, [el("span", { class: "k-field-label", text: "What went wrong" }), wrongIn]),
@@ -393,18 +426,30 @@
     ["subject", "topicRef", "mistakeType", "source", "q"].forEach(function (k) { if (arg && arg[k]) filter[k] = arg[k]; });
     /* SY-31: the drill's queue, place and tallies are this visit's
        (KOS.view.memo): Refresh, the safe moment and Undo keep them */
-    var d = KOS.view.memo("errorlog.drill", function () { return { queue: E().all(filter), idx: 0, revealed: false, resolvedN: 0, revisitedN: 0 }; });
-    var queue = d.queue;
+    var d = KOS.view.memo("errorlog.drill", function () { return { queue: E().all(filter), idx: 0, revealed: false, resolvedN: 0, revisitedN: 0, shaky: [], typed: "" }; });
+    if (!Array.isArray(d.shaky)) d.shaky = [];
+    var DRILL_MODES = [["type", "Type"], ["write", "Write"], ["think", "Think"]];
+    var ui = KOS.store.state.ui;
+    var mode = DRILL_MODES.some(function (m) { return m[0] === ui.fcMode; }) ? ui.fcMode : "think";
+    var touch = !!(typeof window !== "undefined" && window.matchMedia &&
+      (window.matchMedia("(hover: none) and (pointer: coarse)").matches || window.matchMedia("(max-width: 700px)").matches));
+    var pad = null, padForId = null, padHost = null, revealBtn = null, typedEl = null, loadingInk = false;
+    function dropPad() { if (pad) { pad.destroy(); pad = null; } padForId = null; padHost = null; }
+    function answered() {
+      if (mode === "think") return true;
+      if (mode === "write") return !!(pad && pad.hasInk());
+      return !!String(d.typed || "").trim();
+    }
+    function kbd(t) { return el("kbd", { class: "k-kbd", text: t }); }
 
+    var backBtn = el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "errorlog.drill-back",
+      text: "← Back to Error Log",
+      onclick: function () { KOS.show("errorlog", hubArg(filter, true)); } });
     main.appendChild(KOS.ui.pageHeader({
       kicker: "Study · Error Log",
       title: "Quick Error Drill",
       sub: "Recall what went wrong and the rule before revealing your note.",
-      actions: [
-        el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "errorlog.drill-back",
-          text: "← Back to Error Log",
-          onclick: function () { KOS.show("errorlog", hubArg(filter, true)); } })
-      ]
+      actions: [backBtn]
     }));
 
     var stage = el("div", { class: "k-el-drill-wrap", "data-ui": "errorlog.drill" });
@@ -412,14 +457,73 @@
 
     /* a drill under way is a run: a held change waits for its end (165) */
     var heldLine = el("p", { class: "k-held-line", "data-ui": "errorlog.held", role: "status", hidden: "" });
+    function makeCardsFor(items) {
+      if (!items.length) return;
+      if (items.length === 1) { pushCard(items[0].id, paint); return; }
+      var made = [], needAns = [];
+      items.forEach(function (it) {
+        var r = E().toFlashcard(it.id);
+        if (r.ok && !r.already) made.push(r);
+        else if (!r.ok) needAns.push(it);
+      });
+      if (made.length) {
+        KOS.ui.toast(made.length + (made.length === 1 ? " flashcard saved." : " flashcards saved.") + " Coming back in Review tomorrow.", false, {
+          label: "Undo",
+          run: function () { made.forEach(function (m) { if (m.undo) m.undo(); }); paint(); }
+        });
+        paint();
+      }
+      if (needAns.length) pushCard(needAns[0].id, paint);
+    }
     function paint() {
-      stage.innerHTML = "";
+      var queue = d.queue;
       var on = queue.length && d.idx < queue.length;
       if (on) heldLine.setAttribute("data-run-line", ""); else if (heldLine.hasAttribute("data-run-line")) {
         heldLine.removeAttribute("data-run-line"); heldLine.hidden = true;
         setTimeout(KOS.changes.place, 0);
       }
       if (!on) {
+        dropPad();
+        stage.innerHTML = "";
+        var shakyList = d.shaky.map(function (id) { return E().get(id); }).filter(Boolean);
+        if (queue.length && shakyList.length) {
+          backBtn.hidden = false;
+          var unlinked = shakyList.filter(function (it) { return !E().hasLinkedCard(it); });
+          var doneCard = el("section", { class: "k-card k-el-drill", "data-ui": "errorlog.drill-done" }, [
+            el("span", { class: "k-kicker k-el-drill-k", text: "DRILL COMPLETE" }),
+            el("p", { class: "k-muted", text: "You reviewed " + queue.length + (queue.length === 1 ? " mistake" : " mistakes")
+              + " (" + d.resolvedN + " resolved · " + d.revisitedN + " marked to revisit)." }),
+            el("div", { class: "k-el-toplist", "data-ui": "errorlog.drill-shaky" }, shakyList.map(function (it) {
+              var sm2 = subjMeta(it.subject);
+              var lnk = E().hasLinkedCard(it);
+              var row = el("div", { class: "k-card-row", "data-ui": "errorlog.drill-shaky-item" }, [
+                el("span", { class: "k-el-dot", "aria-hidden": "true" }),
+                rt("span", "k-el-topname", it.title),
+                el("span", { class: "k-el-topref", text: sm2.short + (it.topicRef ? " " + it.topicRef : "") }),
+                el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "errorlog.drill-shaky-card",
+                  text: lnk ? "✓ Card ↗" : "→ Card",
+                  onclick: function () { pushCard(it.id, paint); } })
+              ]);
+              row.style.setProperty("--el-hue", sm2.hue);
+              return row;
+            })),
+            el("div", { class: "k-el-cfoot" }, [
+              el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-again",
+                text: "Go again",
+                onclick: function () {
+                  d.queue = shakyList.slice(); d.idx = 0; d.revealed = false;
+                  d.resolvedN = 0; d.revisitedN = 0; d.shaky = []; d.typed = "";
+                  paint();
+                } }),
+              unlinked.length ? el("button", { type: "button", class: "k-btn", "data-ui": "errorlog.drill-make-cards",
+                text: unlinked.length === 1 ? "Make card" : "Make cards",
+                onclick: function () { makeCardsFor(unlinked); } }) : null
+            ].filter(Boolean))
+          ]);
+          stage.appendChild(doneCard);
+          return;
+        }
+        backBtn.hidden = true;
         stage.appendChild(KOS.ui.emptyState({
           mark: "省",
           title: queue.length ? "Drill complete" : "No open errors to drill",
@@ -427,13 +531,31 @@
             ? "You reviewed " + queue.length + (queue.length === 1 ? " mistake" : " mistakes")
               + " (" + d.resolvedN + " resolved · " + d.revisitedN + " marked to revisit)."
             : "Every mistake in this filter is resolved. Nice work.",
-          action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary",
+          action: el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-back",
             text: "← Back to Error Log",
-            onclick: function () { KOS.show("errorlog"); } })
+            onclick: function () { KOS.show("errorlog", hubArg(filter, true)); } })
         }));
         return;
       }
+      backBtn.hidden = false;
       var cur = E().get(queue[d.idx].id) || queue[d.idx];
+      if (mode !== "write" || padForId !== cur.id) dropPad();
+      var keptPadHost = (mode === "write" && pad && padForId === cur.id) ? padHost : null;
+      stage.innerHTML = "";
+      revealBtn = null; typedEl = null;
+
+      var modeRow = el("div", { class: "k-fc-modes", "data-ui": "errorlog.drill-modes" }, [
+        KOS.ui.tabs(DRILL_MODES.map(function (m) {
+          return { label: m[1], active: mode === m[0], hook: "errorlog.drill-mode-" + m[0], onSelect: function () {
+            if (mode === m[0]) return;
+            mode = m[0]; ui.fcMode = mode; KOS.store.save();
+            if (mode !== "write") dropPad();
+            paint();
+          } };
+        }), { variant: "workspace", label: "Answer mode", className: "k-fc-modeseg" })
+      ]);
+      stage.appendChild(modeRow);
+
       var sm = subjMeta(cur.subject);
       var linked = E().hasLinkedCard(cur);
       var card = el("section", { class: "k-card k-el-drill", "data-ui": "errorlog.drill-card" });
@@ -455,15 +577,63 @@
       var ctx = E().contextOf(cur), right = E().rightOf(cur);
       if (ctx) card.appendChild(rt("p", "k-el-ctx", ctx));
 
+      var revealLabel = right ? "Show the answer and rule" : "Show the rule";
       if (!d.revealed) {
-        card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
-          el("p", { class: "k-muted", text: "Answer it again. Why did it go wrong, and what rule stops it next time?" }),
-          el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
-            "aria-keyshortcuts": "Space", text: right ? "Show the answer and rule" : "Show the rule",
-            onclick: function () { d.revealed = true; paint(); } })
-        ]));
+        if (mode === "type") {
+          typedEl = el("textarea", { class: "k-input k-fc-typed", "data-ui": "errorlog.drill-typed", rows: 2,
+            "aria-label": "Your answer", placeholder: "Your answer, before you look…" });
+          typedEl.value = d.typed || "";
+          revealBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
+            text: revealLabel, disabled: typedEl.value.trim() ? null : "",
+            onclick: function () { d.revealed = true; paint(); } });
+          typedEl.addEventListener("input", function () {
+            d.typed = typedEl.value;
+            if (revealBtn) revealBtn.disabled = !d.typed.trim();
+          });
+          card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
+            typedEl,
+            revealBtn
+          ]));
+        } else if (mode === "write") {
+          revealBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
+            text: revealLabel, disabled: (pad && pad.hasInk()) ? null : "",
+            onclick: function () { d.revealed = true; paint(); } });
+          if (keptPadHost) {
+            card.appendChild(keptPadHost);
+            card.appendChild(el("div", { class: "k-fc-answer-foot" }, [revealBtn]));
+          } else if (KOS.inkPad) {
+            padHost = el("div", { class: "k-fc-answer", "data-ui": "errorlog.drill-answer" });
+            pad = KOS.inkPad.mount(padHost, { kind: "strip", prefix: "review", item: "err:" + cur.id, title: "Error drill", q: cur.id });
+            padForId = cur.id;
+            pad.onInk(function () { if (revealBtn) revealBtn.disabled = false; });
+            card.appendChild(padHost);
+            card.appendChild(el("div", { class: "k-fc-answer-foot" }, [revealBtn]));
+          } else {
+            card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
+              el("p", { class: "k-muted", text: "Loading the writing pad…" }),
+              el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
+                "aria-keyshortcuts": "Space", text: revealLabel,
+                onclick: function () { d.revealed = true; paint(); } })
+            ]));
+            if (!loadingInk && KOS.lazy && KOS.lazy.need) {
+              loadingInk = true;
+              KOS.lazy.need(["ink-ui"]).then(function () { loadingInk = false; if (stage.isConnected) paint(); }, function () { loadingInk = false; });
+            }
+          }
+        } else {
+          card.appendChild(el("div", { class: "k-el-drill-prompt" }, [
+            el("p", { class: "k-muted", text: "Answer it again. Why did it go wrong, and what rule stops it next time?" }),
+            el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-reveal",
+              "aria-keyshortcuts": "Space", text: revealLabel,
+              onclick: function () { d.revealed = true; paint(); } })
+          ]));
+        }
       } else {
+        if (keptPadHost) card.appendChild(keptPadHost);
         var notes = [];
+        if (mode === "type" && String(d.typed || "").trim()) notes.push(el("div", { class: "k-el-note", "data-ui": "errorlog.drill-yours" }, [
+          el("span", { class: "k-el-notek", text: "Your answer" }), el("span", { class: "k-el-notet", text: d.typed.trim() })
+        ]));
         if (right) notes.push(el("div", { class: "k-el-note", "data-ui": "errorlog.drill-right" }, [
           el("span", { class: "k-el-notek", text: "Right answer" }), rt("div", "k-el-notet", right)
         ]));
@@ -489,23 +659,42 @@
           el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "errorlog.drill-revisit", "aria-keyshortcuts": "1",
             text: "Still shaky (Revisit later)",
             onclick: function () {
+              if (pad) pad.logged({ err: cur.id, outcome: "revisit" });
+              dropPad();
               E().markRevisited(cur.id);
               d.revisitedN++;
-              d.idx++; d.revealed = false;
+              if (d.shaky.indexOf(cur.id) === -1) d.shaky.push(cur.id);
+              d.idx++; d.revealed = false; d.typed = "";
               paint();
             } }),
           el("button", { type: "button", class: "k-btn k-btn--sm k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.drill-resolve",
             "aria-keyshortcuts": "2", text: "✓ Got it (Mark resolved)",
             onclick: function () {
               var prevSt = cur.status;
+              var at = d.idx;
+              if (pad) pad.logged({ err: cur.id, outcome: "resolved" });
+              dropPad();
               E().setStatus(cur.id, "resolved");
               d.resolvedN++;
               var again = KOS.view.redrawIfStill();
               KOS.ui.toast("Marked resolved.", false, {
                 label: "Undo",
-                run: function () { E().setStatus(cur.id, prevSt); d.resolvedN--; again(); }
+                run: function () {
+                  E().setStatus(cur.id, prevSt);
+                  d.resolvedN = Math.max(0, d.resolvedN - 1);
+                  if (at === d.idx - 1) {
+                    d.idx = at;
+                  } else if (at < d.idx && d.queue[at] && d.queue[at].id === cur.id) {
+                    var moved = d.queue.splice(at, 1)[0];
+                    d.idx = Math.max(0, d.idx - 1);
+                    d.queue.splice(d.idx, 0, moved);
+                  }
+                  d.revealed = false;
+                  d.typed = "";
+                  again();
+                }
               });
-              d.idx++; d.revealed = false;
+              d.idx++; d.revealed = false; d.typed = "";
               paint();
             } }),
           el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet k-spacer", "data-ui": "errorlog.drill-card-push",
@@ -515,7 +704,11 @@
             onclick: function () { KOS.show(cur.deepLink.view, cur.deepLink.arg); } }) : null
         ].filter(Boolean)));
       }
-      card.appendChild(el("p", { class: "k-el-drill-keys", text: "Shortcuts: Space reveal · 1 still shaky · 2 resolved" }));
+      if (!touch) {
+        card.appendChild(el("p", { class: "k-el-drill-keys", "data-ui": "errorlog.drill-keys" }, [
+          kbd("Space"), " reveal · ", kbd("1"), " still shaky · ", kbd("2"), " resolved"
+        ]));
+      }
       stage.appendChild(card);
     }
 
@@ -539,13 +732,20 @@
     function onKey(ev) {
       if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
       if (document.querySelector("[data-ui~='ui.dialog']")) return;
-      if (!queue.length || d.idx >= queue.length) return;
-      if (ev.code === "Space" && !d.revealed) { ev.preventDefault(); d.revealed = true; paint(); }
+      if (!d.queue.length || d.idx >= d.queue.length) return;
+      if (ev.code === "Space" && !d.revealed) {
+        ev.preventDefault();
+        if (!answered()) {
+          KOS.ui.toast(mode === "write" ? "Write your answer first, or switch to Think." : "Type your answer first, or switch to Think.");
+          return;
+        }
+        d.revealed = true; paint();
+      }
       else if (d.revealed && ev.key === "1") { ev.preventDefault(); var b1 = stage.querySelector("[data-ui~='errorlog.drill-revisit']"); if (b1) b1.click(); }
       else if (d.revealed && ev.key === "2") { ev.preventDefault(); var b2 = stage.querySelector("[data-ui~='errorlog.drill-resolve']"); if (b2) b2.click(); }
     }
     document.addEventListener("keydown", onKey);
-    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { document.removeEventListener("keydown", onKey); });
+    if (KOS.view && KOS.view.onDispose) KOS.view.onDispose(function () { document.removeEventListener("keydown", onKey); dropPad(); });
 
     paint();
   }
@@ -594,8 +794,8 @@
       });
       var autoTog = el("label", { class: "k-el-autotog" }, [autoSw, el("span", { text: "Auto-log quiz misses" })]);
 
-      /* Empty state: hide header + Log mistake so empty card's CTA is sole primary */
-      var headActions = [autoTog];
+      /* Empty state: hide header actions so empty card holds the CTA and auto-log switch */
+      var headActions = isEmpty ? [] : [autoTog];
       if (!isEmpty) {
         if (openItems.length) {
           /* ST-48: its count is the list's open entries, repainted with it */
@@ -620,21 +820,28 @@
 
       if (isEmpty) {
         var emp = KOS.ui.emptyState({
+          compact: true,
           mark: "省",
           title: "No mistakes logged yet",
-          body: "Whenever you miss a quiz question, drop marks on a past paper, hit a failing C# test, miss a Japanese reading, or catch a slip on Ink, tap + Log mistake in place — or add one manually here. Pattern insights appear automatically once you have a few entries.",
+          body: "Miss something? Tap Log mistake there, or add it here.",
           action: el("button", {
             type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "errorlog.empty-add",
             text: "+ Log your first mistake",
             onclick: function () { openDialog({ source: "manual" }, function () { renderAll(); }); }
           })
         });
-        emp.setAttribute("data-ui", (emp.getAttribute("data-ui") || "") + " errorlog.empty");
-        body.appendChild(emp);
+        body.appendChild(el("section", { class: "k-card k-el-icard", "data-ui": "errorlog.empty" }, [
+          emp,
+          el("div", { class: "k-el-cfoot", "data-ui": "errorlog.empty-auto" }, [
+            autoTog,
+            el("span", { class: "k-card-meta", text: "Saves missed quiz questions here automatically." })
+          ])
+        ]));
         return;
       }
 
       /* 1. Pattern Insights strip (derived on read; honest share-% bar scaling) */
+      var typeRows = [], topicRows = [];
       var ins = E().insights(allItems);
       if (ins.total >= 2 && (ins.byType.length || ins.byTopic.length)) {
         var insWrap = el("div", { class: "k-el-insights", "data-ui": "errorlog.insights" });
@@ -643,8 +850,9 @@
             var fill = el("span");
             fill.style.setProperty("--p", Math.max(4, t.pct) + "%");
             fill.style.setProperty("--bar-c", BAR_TONES[bi % BAR_TONES.length]);
-            return el("button", {
-              type: "button", class: "k-el-barrow", "data-ui": "errorlog.insight-type",
+            var rowBtn = el("button", {
+              type: "button", class: "k-el-barrow k-fill-switch", "data-ui": "errorlog.insight-type",
+              "aria-pressed": "false",
               "aria-label": "Filter by " + t.label + " (" + t.count + ", " + t.pct + "%)",
               onclick: function () { state.mistakeType = state.mistakeType === t.id ? "" : t.id; state.limit = PAGE_SIZE; paintList(); }
             }, [
@@ -652,11 +860,13 @@
               el("span", { class: "k-el-bartrack", "aria-hidden": "true" }, [fill]),
               el("span", { class: "k-el-barval", text: t.count + " · " + t.pct + "%" })
             ]);
+            typeRows.push({ id: t.id, btn: rowBtn });
+            return rowBtn;
           }));
           insWrap.appendChild(el("section", { class: "k-card k-el-icard" }, [
             el("div", { class: "k-el-icard-h" }, [
               el("h2", { text: "Most frequent mistake types" }),
-              el("span", { text: ins.total + " logged · " + ins.open + " open" })
+              el("span", { text: ins.total + " logged · " + ins.open + " open · tap to filter" })
             ]),
             bars
           ]));
@@ -665,7 +875,8 @@
           var tops = el("div", { class: "k-el-toplist" }, ins.byTopic.map(function (tp) {
             var sm = subjMeta(tp.subject);
             var row = el("button", {
-              type: "button", class: "k-el-toprow", "data-ui": "errorlog.insight-topic",
+              type: "button", class: "k-el-toprow k-fill-switch", "data-ui": "errorlog.insight-topic",
+              "aria-pressed": "false",
               onclick: function () {
                 if (state.subject === tp.subject && state.topicRef === (tp.topicRef || "")) {
                   state.subject = ""; state.topicRef = "";
@@ -682,6 +893,7 @@
               el("span", { class: "k-chip", "data-tone": tp.open >= 3 ? "crimson" : tp.open >= 2 ? "amber" : null, text: tp.open + " open" })
             ]);
             row.style.setProperty("--el-hue", sm.hue);
+            topicRows.push({ subject: tp.subject, topicRef: tp.topicRef || "", btn: row });
             return row;
           }));
           insWrap.appendChild(el("section", { class: "k-card k-el-icard" }, [
@@ -756,6 +968,18 @@
         subjF.value = state.subject;
         typeF.value = state.mistakeType;
         srcF.value = state.source;
+        typeRows.forEach(function (r) {
+          var on = state.mistakeType === r.id;
+          r.btn.setAttribute("aria-pressed", String(on));
+          KOS.ui.state(r.btn, "active", on);
+          r.btn.classList.toggle("k-el-note--rule", on);
+        });
+        topicRows.forEach(function (r) {
+          var on = state.subject === r.subject && state.topicRef === r.topicRef;
+          r.btn.setAttribute("aria-pressed", String(on));
+          KOS.ui.state(r.btn, "active", on);
+          r.btn.classList.toggle("k-el-note--rule", on);
+        });
         activeTopicBar.innerHTML = "";
         activeTopicBar.hidden = !state.topicRef;
         if (state.topicRef) {
@@ -787,8 +1011,8 @@
             compact: true, mark: "空",
             title: "No mistakes match these filters",
             body: "Clear a filter or switch between Open and Resolved.",
-            action: el("button", { type: "button", class: "k-btn k-btn--sm", text: "Reset filters",
-              onclick: function () { state.status = "all"; state.subject = ""; state.topicRef = ""; state.mistakeType = ""; state.source = ""; state.q = ""; renderAll(); } })
+            action: el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "errorlog.reset-filters", text: "Reset filters",
+              onclick: function () { state.status = "open"; state.subject = ""; state.topicRef = ""; state.mistakeType = ""; state.source = ""; state.q = ""; state.limit = PAGE_SIZE; renderAll(); } })
           }));
           return;
         }
