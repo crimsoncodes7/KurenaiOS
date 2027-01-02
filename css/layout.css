@@ -160,8 +160,6 @@ display: none;
 .k-msearch-cancel { min-block-size: var(--hit-coarse); font-size: var(--fs-15); color: var(--text-2); }
 /* the phone title bar (15a): hidden above the phone tier */
 .k-ptitle { display: none; }
-/* a review account (store.js KOS.dataMode) names itself in the header */
-.k-datamode { flex: 0 1 auto; display: inline-block; align-content: center; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .k-bell-badge { font-size: 0; }
 .k-bell-badge:not([data-state~="is-on"]) { display: none; }
 /* the sync state is an 8px dot drawn INSIDE a real button: on touch the
@@ -327,6 +325,8 @@ overflow-y: auto;
 /* ---------- the five tiers, widest first ---------- */
 @media (max-width: 1240px) {
 #topbar { gap: var(--sp-10); }
+/* the installed app's Back takes the wordmark's place beside the pill */
+.k-brand:has(+ #nav-back:not([hidden])) .k-brand-name { display: none; }
 .k-rail-item { gap: var(--sp-6); padding-inline: var(--sp-10); }
 .k-sidebar { grid-template-columns: minmax(0, 1fr); }
 }

@@ -270,14 +270,6 @@
   /* Category 7 Phase F: the router owns the opening view. A URL wins;
      with no hash it restores the stored last view and stamps its route on
      the current entry, so the first Back stays inside the app. */
-  /* a review account says so in the header, with the way back */
-  if (KOS.dataMode.mode) {
-    if (brand) brand.parentNode.appendChild(KOS.ui.el("button", { type: "button", class: "k-chip k-datamode", "data-ui": "shell.data-mode",
-      "data-tone": "amber", title: "A separate review account — your own data is untouched. Press to go back to it.",
-      text: (KOS.dataMode.mode === "sample" ? "Sample data" : "Empty account") + " · back to mine",
-      onclick: function () { KOS.dataMode.set(""); } }));
-  }
-
   /* the Sample review namespace fills itself once (js/core/sample.js)
      before the first page draws; the Collection lands asynchronously, so
      the page redraws when it has */

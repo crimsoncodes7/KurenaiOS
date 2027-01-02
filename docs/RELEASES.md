@@ -15,7 +15,15 @@ the service-worker version). Git holds the rest.
   `5bece3e`). `ai-chat` is deployed as version 6 (images for Gemini, 26 October 2026); the
   `kos_reports` migration `20261012000001` is applied; so is `kos_money`
   (`20261019000001`, 19 October 2026), live since the Money and Goals release.
-- Latest release: sw `kos-qol-22` (1 January 2027; main 7586778f, immutable https://ceaa6e8c.kurenai-os.pages.dev). Branch
+- Latest release: sw `kos-foundations-1` (2 January 2027; main and immutable URL: see the commit after this one). Branch
+  `feat/foundations`; new suites 283 to 285, gate 265.
+  **Step 1 of the redesign, Foundations** (`docs/redesign-plan.md`): the top bar in place of the rail
+  above 700px, the page's tabs and the section menu in the bar once scrolled, the account panel, the
+  bar's glass, nothing under 12px, the painted card and the finished dialog where a card session ends.
+  Tried by the user on their iPad from a preview link first. The review accounts' button left the
+  header; Governor's test menu is the way back. No server function or migration changed.
+  KNOWN LIMITS: the older faults listed in `docs/redesign-plan.md` wait for their steps.
+- Previous release: sw `kos-qol-22` (1 January 2027; main 7586778f, immutable https://ceaa6e8c.kurenai-os.pages.dev). Branch
   `feat/trust-fixes` on top of the eight Neon batches (main 84dd6d51); no new suite, gate 262.
   **Phase 1 of the page audit: trust fixes**, everything that lost work, showed a wrong
   result or left no way on in Study and Productivity, in six packages (Exams papers,

@@ -319,7 +319,7 @@ step("E · PR-52, EX-56/58, MI-28, HR-32/41, SH-48, CR-40, SC-42/43/44, AX-46/90
   const rpCss = readCss("css/views/reports.css");
   assert(/\.k-rp-topics\s*\{\s*container-type:\s*inline-size/.test(rpCss) && /@container\s*\(max-width:/.test(rpCss), "HR-41: .k-rp-topics uses container query");
   const layCss = readCss("css/layout.css");
-  assert(/\.k-datamode\s*\{[^}]*text-overflow:\s*ellipsis/.test(layCss), "SH-48: .k-datamode shrinks/ellipsises");
+  assert(!/datamode/.test(layCss + readCss("js/main.js")) && /\.k-brand:has\(\+ #nav-back:not\(\[hidden\]\)\) \.k-brand-name\s*\{\s*display:\s*none/.test(layCss), "SH-48: no review-account button in the header, and Back never sits on the wordmark");
   assert(/@media\s*\(max-width:\s*560px\)[\s\S]*\.k-cr-work\s*\{\s*flex-wrap:\s*wrap/.test(readCss("css/views/creatives.css")), "CR-40: .k-cr-work wraps <=560px");
   assert(/@media\s*\(max-width:\s*700px\)[\s\S]*\.k-gv-sheet-note\s*\{\s*flex:\s*1 1 100%/.test(readCss("css/views/governor.css")), "SC-42: .k-gv-sheet-note wraps onto full row <=700px");
   const codeCss = readCss("css/views/code.css");

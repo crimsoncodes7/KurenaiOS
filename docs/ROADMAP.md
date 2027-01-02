@@ -1835,11 +1835,11 @@ may yet choose to run Slice 0 before them; until they say, it waits too.
 
 ---
 
-### 5.25 The redesign (Claude Design handoff, 1 January 2027) — STEP 1 BUILT, NOT LIVE
+### 5.25 The redesign (Claude Design handoff, 1 January 2027) — STEP 1 RELEASED (kos-foundations-1)
 
 Eight steps: [redesign-plan.md](redesign-plan.md). Step 1, Foundations (the top
-bar, the text sizes, the painted card and the finished dialog), is on
-`feat/foundations`, waiting for the user's own try on their iPad. Step 2 is Home.
+bar, the text sizes, the painted card and the finished dialog), is
+live since 2 January 2027 (`kos-foundations-1`), after the user tried it on their iPad. Step 2 is Home.
 
 ## Phase 6 — The iPad and the Pencil (asked for 22 October 2026)
 

@@ -10,6 +10,13 @@
    VERSION and every name in RELEASES.md to a row. Words are for the person
    using the app: what they can now do, never file names or ticket numbers. */
 window.KOS_CHANGELOG = [
+  { v: ["kos-foundations-1"], d: "2027-01-02", t: "A new top bar", p: [
+    "The menu down the left side is now a bar along the top, so every page is wider. On a phone the tabs stay at the bottom, as before.",
+    "Scroll down on an iPad on its side or a Mac and the page's tabs move up into the bar. On an upright iPad the bar names the page you are on; tap the name for the others.",
+    "Your picture at the right of the bar opens your level, HP, XP, gold, sync and Settings. A dot on it means sync needs a look.",
+    "Small text is larger everywhere: nothing is below 12 px.",
+    "Finishing a card session shows one summary of how it went, what you earned and what is still to review.",
+    "Long lists of tabs no longer squeeze a subject's name, and the filters in the Session Log no longer overlap on a phone."], open: ["Open Home", "home"] },
   { v: ["kos-qol-22"], d: "2027-01-01", t: "Work is kept, and results can be trusted", p: [
     "Settings is a new tab with Connections, Notifications, Pen and ink, and Help & Guide. Money and Goals moved to a new Life tab. On a phone both are under More.",
     "Exams: starting a second paper no longer loses the one you are sitting, and a part-marked paper is never graded as finished.",
