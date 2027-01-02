@@ -129,7 +129,7 @@
           text: "Start today's share · " + CU.left, onclick: function () { KOS.show("review", { tab: "due", run: "catchup" }); } }) : null,
         el("button", { type: "button", class: "k-btn" + (CU ? "" : " k-btn--primary"), "data-intent": CU ? null : "primary", "data-ui": "review.start",
           text: nQ ? "Start the " + due.length + (due.length === 1 ? " card" : " cards") : (CU ? "All " : "Start review · all ") + due.length, onclick: function () { KOS.show("review", { tab: "due", run: "all" }); } }),
-        overdue && !CU ? el("button", { type: "button", class: "k-btn", "data-ui": "review.overdue-first", text: "Overdue first",
+        overdue && !CU ? el("button", { type: "button", class: "k-btn", "data-ui": "review.overdue-first", text: "Only overdue",
           onclick: function () { KOS.show("review", { tab: "due", run: "overdue" }); } }) : null
       ].filter(Boolean)) : el("div", { class: "k-rv-go" }, [nQ ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "review.start-questions",
         text: "Start the " + nQ + (nQ === 1 ? " question" : " questions"), onclick: function () { KOS.show("review", { tab: "due", run: "questions" }); } }) : nextStep()])
@@ -140,7 +140,7 @@
     for (var i = 0; i < 7; i++) days.push({ iso: KOS.srs.addDays(today, i), n: 0 });
     KOS.srs.allCards().forEach(function (c) {
       var m = KOS.srs.peek(c.key);
-      if (!m || !m.due) return;
+      if (!m || !m.due || m.leech) return;
       var at = m.due <= today ? 0 : KOS.srs.daysBetween(today, m.due);
       if (at < 7) { days[at].n++; scheduled++; }
     });
@@ -237,6 +237,54 @@
         ]),
         el("p", { class: "k-rv-side-p", text: "Lapsed " + KOS.srs.LEECH + " times or more, so they are out of the queue. Reread the notes, reword the card if it is the problem, then put it back." })
       ]);
+      function editLeech(c) {
+        function saveCard(q, a, putBack) {
+          if (c.custom && c.id != null) {
+            KOS.srs.updateCustom(c.id, q, a);
+          } else if (KOS.edits) {
+            var base = KOS.edits.material(c.sid, c.ref, "flashcards");
+            var mat = JSON.parse(JSON.stringify(base));
+            var row = mat.find(function (r) { return r && (r.k === c.key || (c.id && r.id === c.id)); });
+            if (!row) { KOS.ui.toast("Could not save that card right now.", true); return; }
+            row.q = q; row.a = a;
+            if (!KOS.edits.set(c.sid, c.ref, "flashcards", mat, { base: base })) {
+              KOS.ui.toast("Could not save that card right now.", true); return;
+            }
+          }
+          if (putBack) {
+            KOS.srs.unleech(c.key);
+            KOS.ui.toast("Card updated and back in the schedule.");
+          } else {
+            KOS.ui.toast("Card updated.", false, { label: "Put back", run: function () {
+              KOS.srs.unleech(c.key);
+              KOS.ui.toast("Back in the schedule.");
+              KOS.rerender();
+            } });
+          }
+          KOS.rerender();
+        }
+        function open() {
+          KOS.flashcards.cardDialog({
+            title: "Edit card",
+            q: c.q, a: c.a,
+            note: "Rewording keeps its review history.",
+            save: "Save",
+            altSave: { label: "Save & put back", onSave: function (q, a) { saveCard(q, a, true); } },
+            onSave: function (q, a) { saveCard(q, a, false); }
+          });
+        }
+        var raw = window.KOS_CONTENT && window.KOS_CONTENT[c.sid + ":" + c.ref];
+        var sum = !c.custom && KOS.lazy && KOS.lazy.summary ? KOS.lazy.summary(raw) : null;
+        if (sum && KOS.lazy.need) {
+          KOS.lazy.need(sum.bundle).then(function () {
+            var fresh = KOS.srs.cardsFor(c.sid, c.ref).find(function (x) { return x.key === c.key; });
+            if (fresh) c = fresh;
+            open();
+          }, function () { KOS.ui.toast("Could not load that card's topic.", true); });
+        } else {
+          open();
+        }
+      }
       leeches.slice(0, 5).forEach(function (c) {
         var custom = c.custom || c.sid === KOS.srs.PERSONAL_SID;
         rw.appendChild(el("div", { class: "k-rv-leech", "data-ui": "review.leech" }, [
@@ -246,6 +294,9 @@
             custom ? null : el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "review.leech-notes",
               text: "Notes", "aria-label": "Read the notes for " + topicTitle(c.sid, c.ref),
               onclick: function () { KOS.show("ref", { subject: c.sid, ref: c.ref }); } }),
+            !c.redo ? el("button", { type: "button", class: "k-btn k-btn--sm k-btn--quiet", "data-ui": "review.leech-edit",
+              text: "Edit card", "aria-haspopup": "dialog",
+              onclick: function () { editLeech(c); } }) : null,
             el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "review.leech-back", text: "Back in the schedule",
               onclick: function () { KOS.srs.unleech(c.key); KOS.ui.toast("Back in the schedule — due when its recall dips to your target."); KOS.rerender(); } })
           ].filter(Boolean))
@@ -265,23 +316,31 @@
       graded += n; good += (m.good || 0) + (m.easy || 0);
       secs += s.dur || m.secs || 0;
     });
+    var qDone = QB ? Object.keys(QB.by).reduce(function (a, s) { return a + (QB.by[s].done || 0); }, 0) : 0;
     var reviewedV = el("span", { class: "k-card-row-v", "data-ui": "review.today-n", text: String(reviewed) });
     var accV = el("span", { class: "k-card-row-v", "data-ui": "review.today-acc", text: graded ? Math.round(100 * good / graded) + "%" : "—" });
-    var todayCard = el("section", { class: "k-card", "data-ui": "review.today", "aria-label": "Today so far", hidden: reviewed ? null : "" }, [
+    var qDoneV = el("span", { class: "k-card-row-v", "data-ui": "review.today-q", text: String(qDone) });
+    var qRow = el("div", { class: "k-card-row", hidden: qDone ? null : "" }, [el("span", { class: "k-card-row-k", text: "Questions" }), qDoneV]);
+    var todayCard = el("section", { class: "k-card", "data-ui": "review.today", "aria-label": "Today so far", hidden: reviewed || qDone ? null : "" }, [
       el("div", { class: "k-card-head" }, [el("span", { class: "k-card-title", text: "Today so far" })]),
       el("div", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: "Reviewed" }), reviewedV]),
+      qRow,
       el("div", { class: "k-card-row" }, [el("span", { class: "k-card-row-k", text: "Accuracy" }), accV]),
       secs >= 60 ? el("div", { class: "k-card-row", "data-ui": "review.today-time" }, [el("span", { class: "k-card-row-k", text: "Time" }), el("span", { class: "k-card-row-v", text: Math.round(secs / 60) + " min" })]) : null
     ]);
     if (KOS.reviewLog && KOS.reviewLog.available() && KOS.reviewLog.range) {
       KOS.reviewLog.range(today, today, function (err, rows) {
         if (err || !reviewedV.isConnected) return;
-        var keys = {}, n = 0, ok = 0;
+        var keys = {}, qKeys = {}, n = 0, ok = 0;
         rows.filter(KOS.reviewLog.isCard).forEach(function (r) { keys[r.key] = true; n++; if (r.g >= 3) ok++; });
+        rows.forEach(function (r) { if (r && (r.src === "question" || /^[qe]:/.test(String(r.key)))) qKeys[r.key] = true; });
         var cnt = Object.keys(keys).length;
+        var qCnt = Math.max(qDone, Object.keys(qKeys).length);
         reviewedV.textContent = String(cnt);
+        qDoneV.textContent = String(qCnt);
+        qRow.hidden = !qCnt;
         accV.textContent = n ? Math.round(100 * ok / n) + "%" : "—";
-        todayCard.hidden = !cnt && !reviewed;
+        todayCard.hidden = !cnt && !reviewed && !qCnt;
       });
     }
     side.appendChild(todayCard);
@@ -441,6 +500,14 @@
   function offerCard(due) {
     var sug = KOS.catchup.suggest(due.length), pick = picked && KOS.catchup.DAYS.indexOf(picked) !== -1 ? picked : sug;
     var facts = el("p", { class: "k-rv-side-p", "data-ui": "review.catchup-facts", "aria-live": "polite" });
+    var comingNote = el("p", { class: "k-rv-side-p k-muted", "data-ui": "review.catchup-coming", hidden: "" });
+    var infoBtn = el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-ui": "review.catchup-info",
+      "aria-label": "How daily figures are worked out", "aria-expanded": "false", text: "ⓘ", hidden: "",
+      onclick: function () {
+        var open = comingNote.hidden;
+        comingNote.hidden = !open;
+        infoBtn.setAttribute("aria-expanded", String(open));
+      } });
     var go = el("button", { type: "button", class: "k-btn", "data-ui": "review.catchup-go", onclick: function () {
       KOS.catchup.start(pick, function () { picked = null; KOS.ui.toast("Catch-up plan started"); redraw("review.catchup-start"); });
     } });
@@ -462,17 +529,25 @@
         var on = b.getAttribute("data-days") === String(pick);
         KOS.ui.state(b, "active", on); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
       });
-      facts.textContent = "Done by " + dayWord(p.end) + ". " + firstUp(p.exams) + "." + (p.coming ? " The figures count the " + p.coming + " more that come due by then." : "");
+      facts.textContent = "Done by " + dayWord(p.end) + ". " + firstUp(p.exams) + ".";
+      infoBtn.hidden = !p.coming;
+      if (p.coming) {
+        comingNote.textContent = "The figures count the " + p.coming + " more " + (p.coming === 1 ? "card" : "cards") + " that come due by " + dayWord(p.end) + ".";
+      } else {
+        comingNote.hidden = true;
+        infoBtn.setAttribute("aria-expanded", "false");
+      }
       go.textContent = "Spread over " + pick + " days";
     }
     paint();
     return el("section", { class: "k-card k-rv-catchup", "data-ui": "review.backlog review.catchup-offer", "aria-label": "Catch up over a few days" }, [
       el("div", { class: "k-card-head" }, [
         el("span", { class: "k-card-title", text: "Too many for one day?" }),
-        el("span", { class: "k-card-meta", text: "Past " + KOS.governor.BACKLOG_LIMIT + " due costs 10 HP a day. Reviewing from a plan pauses that." })
+        el("span", { class: "k-card-meta", text: "You lose 10 HP a day while more than " + KOS.governor.BACKLOG_LIMIT + " are due. A plan stops that." })
       ]),
       group,
-      el("div", { class: "k-rv-cu-foot" }, [facts, go])
+      el("div", { class: "k-rv-cu-foot" }, [facts, infoBtn, go]),
+      comingNote
     ]);
   }
   /* the plan as it stands today */
@@ -540,10 +615,22 @@
     var plan = run === "catchup" ? KOS.catchup.status(null, due) : null, ending = null;
     var cards = cardsFor(run, due);
     var sa = run.indexOf("scope:") === 0 && KOS.exams ? KOS.exams.get(run.slice(6)) : null;
-    var what = run === "all" ? "the whole queue" : run === "catchup" ? "today's share of the catch-up" : run === "overdue" ? "overdue cards first" : sa ? "cram: " + sa.title + ", weakest first" : run.indexOf("cards:") === 0 ? "the drill's misses" : topicTitle(run.split(":")[0], run.slice(run.indexOf(":") + 1));
+    var what = run === "all" ? "the whole queue"
+      : run === "catchup" ? "today's share of the catch-up"
+      : run === "overdue" ? "overdue cards"
+      : run === "cards" ? "flashcards"
+      : run === "redo" ? "redo items"
+      : sa ? "cram: " + sa.title + ", weakest first"
+      : run.indexOf("cards:") === 0 ? "the drill's misses"
+      : topicTitle(run.split(":")[0], run.slice(run.indexOf(":") + 1));
+    var runTitle = !cards.length ? what
+      : run === "cards" ? KOS.ui.plural(cards.length, "flashcard", "flashcards")
+      : run === "redo" ? KOS.ui.plural(cards.length, "question to redo", "questions to redo")
+      : run === "overdue" ? KOS.ui.plural(cards.length, "overdue card", "overdue cards")
+      : KOS.ui.plural(cards.length, "card", "cards") + " · " + what;
     main.appendChild(el("div", { class: "k-rv-runhead" }, [
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "review.back", text: "← Queue", onclick: function () { KOS.show("review", { tab: "due" }); } }),
-      el("span", { class: "k-rv-runwhat", text: cards.length ? cards.length + (cards.length === 1 ? " card · " : " cards · ") + what : what })
+      el("span", { class: "k-rv-runwhat", "data-ui": "review.runwhat", text: runTitle })
     ]));
     if (!cards.length) {
       if (run === "catchup" && due.length) {
@@ -616,7 +703,13 @@
       d.refs.push(r.ref); d.count += r.count;
     });
     var refs = Object.keys(decksBy).map(function (k) { return decksBy[k]; });
-    if (!refs.length) refs = [{ ref: "vn", refs: ["vn"], count: 0 }];   // the manage tab can still create the first card
+    var emptyAll = !refs.length;
+    if (emptyAll) refs = [{ ref: "general", refs: ["general"], count: 0 }];   // the manage tab can still create the first card
+
+    /* 256: deck choices for adding a card (existing decks, plus defaults) */
+    var seenDeck = {}, deckChoices = [];
+    refs.forEach(function (r) { if (!seenDeck[r.ref]) { seenDeck[r.ref] = true; deckChoices.push({ ref: r.ref, label: deckName(r.ref) }); } });
+    ["general", "vn"].forEach(function (k) { if (!seenDeck[k]) { seenDeck[k] = true; deckChoices.push({ ref: k, label: deckName(k) }); } });
 
     /* { deck } opens that deck first (the Error Log's link to its card) */
     var at = Math.max(0, refs.findIndex(function (r) { return arg && r.ref === arg.deck; }));
@@ -638,11 +731,18 @@
       body.innerHTML = "";
       var inner = el("div", { "data-ui": "fc.wrap" });
       body.appendChild(inner);
-      KOS.flashcards.mount(inner, KOS.srs.PERSONAL_SID, d.ref, d.refs.length === 1 && d.refs[0] === d.ref ? undefined : {
-        cards: function () {
+      var mOpts = {
+        decks: deckChoices,
+        openFormWhenEmpty: emptyAll,
+        onDeckSaved: function (targetRef) { KOS.show("personaldeck", { deck: targetRef }); }
+      };
+      if (!(d.refs.length === 1 && d.refs[0] === d.ref)) {
+        mOpts.cards = function () {
           return KOS.srs.personalRefs().filter(function (r) { return deckOf(r.ref) === d.ref; })
             .reduce(function (a, r) { return a.concat(KOS.srs.cardsFor(KOS.srs.PERSONAL_SID, r.ref)); }, []);
-        } });
+        };
+      }
+      KOS.flashcards.mount(inner, KOS.srs.PERSONAL_SID, d.ref, mOpts);
     }
     mountRef(refs[at]);
   };

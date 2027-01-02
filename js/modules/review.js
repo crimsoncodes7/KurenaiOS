@@ -12,7 +12,7 @@
   function renderReview(main, arg, fallback) {
     var panel = panelFor(arg, fallback || "due");
     var copy = panel === "due"
-      ? ["The queue", "Clear the cards that are ready now, then use the ledger to see how the schedule is holding up."]
+      ? ["The queue", "What is due today."]
       : ["The memory ledger", "Inspect review volume, scheduling health, and where the lapses live."];
 
     KOS.shell.tree("none");
