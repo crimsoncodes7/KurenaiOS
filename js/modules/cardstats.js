@@ -191,8 +191,44 @@
     if (!tracked.length) {
       var scopeTile = KOS.ui.statTile({ value: cards.length, label: "Cards in scope", suppressZero: true });
       var strip = scopeTile ? el("div", { class: "k-cs-strip k-cs-strip--single", "data-ui": "review.stats-strip ui.stat-strip", "data-state": "single" }, [scopeTile]) : null;
+      var emptyActions = [];
+      function firstTopicFor(s) {
+        var leaves = (KOS.hub && KOS.hub.LEAVES && KOS.hub.LEAVES[s]) || [];
+        var arch = s === "it" && KOS.itUnits && KOS.itUnits.archived ? KOS.itUnits.archived : null;
+        var withCards = leaves.filter(function (l) {
+          return !(arch && l.unit && arch(l.unit)) && KOS.srs.cardsFor(s, l.ref).length > 0;
+        });
+        var unlearnt = withCards.filter(function (l) {
+          var st = KOS.hub.status ? KOS.hub.status(s, l.ref) : "";
+          return st !== "mastered" && !KOS.srs.cardsFor(s, l.ref).some(function (c) { var m = KOS.srs.peek(c.key); return m && m.views; });
+        });
+        return unlearnt[0] || withCards[0] || leaves[0] || null;
+      }
+      function shortTopic(l) {
+        var t = l.title || "";
+        return l.ref + (t ? " · " + (t.length > 28 ? t.slice(0, 26).replace(/\s+\S*$/, "") + "…" : t) : "");
+      }
+      var targetSid = sid || SUBJECTS.filter(function (s) { return !!firstTopicFor(s); })[0] || SUBJECTS[0];
+      if (targetSid) {
+        if (ref) {
+          emptyActions.push(el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm", "data-intent": "primary", "data-ui": "review.stats-first-topic",
+            text: "Open " + ref + " flashcards",
+            onclick: function () { KOS.show("ref", { subject: targetSid, ref: ref, tab: "cards" }); } }));
+        } else {
+          var firstLeaf = firstTopicFor(targetSid);
+          if (firstLeaf) {
+            emptyActions.push(el("button", { type: "button", class: "k-btn k-btn--primary k-btn--sm k-fit-btn", "data-intent": "primary", "data-ui": "review.stats-first-topic",
+              text: shortTopic(firstLeaf),
+              onclick: function () { KOS.show("ref", { subject: targetSid, ref: firstLeaf.ref, tab: "cards" }); } }));
+          }
+        }
+        emptyActions.push(el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "review.stats-open-subject",
+          text: "Open " + SHORT[targetSid],
+          onclick: function () { KOS.show("subject", targetSid); } }));
+      }
       var empty = KOS.ui.emptyState({ compact: true, mark: "記", title: "No review history in this scope",
-        body: "Rate some cards from a topic's Flashcards tab; the scheduling charts appear once there is enough evidence to read." });
+        body: "Rate some cards from a topic's Flashcards tab; the scheduling charts appear once there is enough evidence to read.",
+        action: emptyActions.length ? el("div", { class: "k-cluster" }, emptyActions) : null });
       empty.setAttribute("data-ui", empty.getAttribute("data-ui") + " review.stats-empty");
       main.appendChild(el("div", { class: "k-cs-emptywrap", "data-ui": "review.stats-emptywrap" }, [strip, empty].filter(Boolean)));
       return;
