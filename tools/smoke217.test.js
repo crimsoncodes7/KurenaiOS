@@ -291,12 +291,12 @@ step("H · ST-49: Undo in the drill keeps the card and the tallies (SY-31)", asy
   const undo = qa(".k-toast-act").find((b) => b.textContent === "Undo");
   assert(undo, "the Undo");
   undo.click(); await app.settle();
-  eq(kicker(), "DRILL · 2 OF 4", "Undo keeps the place, never card 1");
-  for (let i = 0; i < 3; i++) {
+  eq(kicker(), "DRILL · 1 OF 4", "Undo returns to the undone mistake");
+  for (let i = 0; i < 4; i++) {
     q("[data-ui~='errorlog.drill-reveal']").click(); await app.settle();
     q("[data-ui~='errorlog.drill-revisit']").click(); await app.settle();
   }
-  assert(/0 resolved · 3 marked to revisit/.test(q("#main").textContent), "the tallies are the run's: " + q("#main").textContent.slice(0, 200));
+  assert(/0 resolved · 4 marked to revisit/.test(q("#main").textContent), "the tallies are the run's: " + q("#main").textContent.slice(0, 200));
   K.show("home"); await app.settle();
   E.items = [];
   eq(app.errors, [], "errors");

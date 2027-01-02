@@ -579,6 +579,170 @@ step("H · Low-friction Error Log capture across Quiz/Exam-Q/Ink/Code/JA/Exams &
   eq(app.errors, [], "no page errors");
 });
 
+/* ---------------- I · Batch 9 Error Log & Card stats regressions ---------------- */
+step("I · Error Log & Card stats regressions (253, 258, 265, 267, 268, 274, 275, 276, 277, 280, 712)", async () => {
+  const K = app.KOS;
+  const E = K.errorLog;
+  K.store.state.errorLog = { v: 1, items: [], settings: { autoLogQuiz: false } };
+  K.store.state.ui.fcMode = "think";
+
+  /* 280: Empty Error Log uses concise copy and puts auto-log switch inside the same card */
+  K.show("errorlog"); await app.settle(); await app.settle();
+  const emptyCard = q("[data-ui~='errorlog.empty']");
+  assert(emptyCard, "empty card rendered");
+  assert(emptyCard.textContent.includes("Miss something? Tap Log mistake there, or add it here."), "280: concise empty copy");
+  assert(emptyCard.querySelector("[data-ui~='errorlog.auto-quiz']"), "280: auto-log switch lives inside empty card");
+  assert(!q("[data-ui~='ui.page-head'] [data-ui~='errorlog.auto-quiz']"), "280: auto-log switch not floating in header when empty");
+
+  /* 712: Empty Log mistake form shows inline error under Question or task */
+  click(q("[data-ui~='errorlog.empty-add']")); await app.settle();
+  click(q("[data-ui~='errorlog.dlg-save']")); await app.settle();
+  const titleErr = q("[data-ui~='errorlog.dlg-title-error']");
+  assert(titleErr && !titleErr.hidden && titleErr.textContent === "Write the question or task first.", "712: inline validation under Question or task");
+  eq(q("[data-ui~='errorlog.dlg-title']").getAttribute("aria-invalid"), "true", "712: marks title input aria-invalid");
+  K.ui.closeDialogs(); await app.settle();
+
+  /* Seed mistakes (including maths in wrongNote for 258) */
+  const m1 = E.add({
+    subject: "compsci", topicRef: "4.2.3.1", topicTitle: "Queues", source: "quiz",
+    title: "Circular queue wrap-around", rightAnswer: "(rear + 1) % size",
+    wrongNote: "Used $x^2$ instead of modulo", ruleNote: "Always apply `% size`",
+    mistakeTypes: ["concept"]
+  });
+  const m2 = E.add({
+    subject: "maths", topicRef: "5.7", topicTitle: "Trigonometric equations", source: "manual",
+    title: "Lost the negative root", rightAnswer: "$\\pm 3$",
+    wrongNote: "Ignored $-\\sqrt{9}$", ruleNote: "Check both signs",
+    mistakeTypes: ["careless"]
+  });
+  const m3 = E.add({
+    subject: "maths", topicRef: "5.7", topicTitle: "Trigonometric equations", source: "quiz",
+    title: "Dropped a quadrant", rightAnswer: "$\\frac{5\\pi}{6}$",
+    wrongNote: "Only took first quadrant", ruleNote: "Draw CAST diagram",
+    mistakeTypes: ["careless"]
+  });
+  E.setStatus(m3.id, "resolved");
+
+  /* 258: wrongNote passes through KOS.content.typeset (and inline markup) on the hub */
+  const typesetNodes = [];
+  const origTypeset = K.content.typeset;
+  K.content.typeset = function (n) { typesetNodes.push(n); return origTypeset.apply(this, arguments); };
+  K.show("errorlog"); await app.settle(); await app.settle();
+  assert(typesetNodes.some((n) => n && /\$x\^2\$/.test(n.textContent)), "258: wrongNote with maths is passed to KOS.content.typeset on Error Log list");
+  typesetNodes.length = 0;
+
+  /* 265: Pattern rows expose aria-pressed and selected state, and toggle off */
+  const typeBtn = qa("[data-ui~='errorlog.insight-type']")[0];
+  eq(typeBtn.getAttribute("aria-pressed"), "false", "265: type bar starts unpressed");
+  click(typeBtn); await app.settle();
+  eq(typeBtn.getAttribute("aria-pressed"), "true", "265: type bar marks aria-pressed=true when filtering");
+  assert(K.ui.hasState(typeBtn, "active"), "265: type bar marks active state");
+  click(typeBtn); await app.settle();
+  eq(typeBtn.getAttribute("aria-pressed"), "false", "265: pressing type bar again clears filter");
+
+  const topicBtn = qa("[data-ui~='errorlog.insight-topic']")[0];
+  eq(topicBtn.getAttribute("aria-pressed"), "false", "265: topic row starts unpressed");
+  click(topicBtn); await app.settle();
+  eq(topicBtn.getAttribute("aria-pressed"), "true", "265: topic row marks aria-pressed=true when filtering");
+  assert(K.ui.hasState(topicBtn, "active"), "265: topic row marks active state");
+  click(topicBtn); await app.settle();
+  eq(topicBtn.getAttribute("aria-pressed"), "false", "265: pressing topic row again clears filter");
+
+  /* 267: Reset filters lands on Open instead of All */
+  const searchIn = q("[data-ui~='errorlog.search']");
+  searchIn.value = "zzznomatchzzz";
+  searchIn.dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  await app.settle();
+  click(q("[data-ui~='errorlog.reset-filters']")); await app.settle();
+  const statusBtns = qa("[data-ui~='errorlog.status-filter'] button");
+  eq(statusBtns[0].getAttribute("aria-pressed"), "true", "267: Reset filters lands on Open");
+  eq(statusBtns[2].getAttribute("aria-pressed"), "false", "267: Reset filters does not land on All");
+
+  /* 268: Edit dialog allows changing subject and topic after saving */
+  const targetId = m2.id;
+  K.errorLogUI.openDialog(E.get(targetId), () => {}); await app.settle();
+  const edSubj = q("[data-ui~='errorlog.dlg-subject']");
+  assert(edSubj && edSubj.value === "maths", "268: Edit dialog shows Subject selector prefilled");
+  assert(q("[data-ui~='errorlog.dlg'] [data-ui~='topic-picker']"), "268: Edit dialog shows topic picker");
+  edSubj.value = "general";
+  edSubj.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  const edTopic = q("[data-ui~='errorlog.dlg-topic']");
+  edTopic.value = "General slip";
+  click(q("[data-ui~='errorlog.dlg-save']")); await app.settle();
+  eq(E.get(targetId).subject, "general", "268: Edit saves updated subject");
+  eq(E.get(targetId).space, "general", "268: Edit updates space to match subject");
+  eq(E.get(targetId).topicRef, "General slip", "268: Edit saves updated topic");
+  eq(E.get(targetId).deepLink, null, "268: Edit clears stale deepLink on subject change");
+
+  /* 274 & 275 & 276: Drill modes (Type/Write/Think), Undo returns to mistake, end state lists shaky with Go again & Make cards and keeps filter */
+  K.show("errorlog", { mode: "drill", subject: "compsci" }); await app.settle(); await app.settle();
+  assert(q("[data-ui~='errorlog.drill-mode-type']") && q("[data-ui~='errorlog.drill-mode-write']") && q("[data-ui~='errorlog.drill-mode-think']"), "274: Drill offers Type, Write, Think modes");
+  click(q("[data-ui~='errorlog.drill-mode-type']")); await app.settle();
+  const typedBox = q("[data-ui~='errorlog.drill-typed']");
+  assert(typedBox, "274: Type mode shows answer textarea");
+  assert(q("[data-ui~='errorlog.drill-reveal']").disabled, "274: Reveal waits until answer is typed");
+  typedBox.value = "(rear + 1) % size";
+  typedBox.dispatchEvent(new app.window.Event("input", { bubbles: true }));
+  assert(!q("[data-ui~='errorlog.drill-reveal']").disabled, "274: typing enables Reveal");
+  click(q("[data-ui~='errorlog.drill-reveal']")); await app.settle();
+  assert(q("[data-ui~='errorlog.drill-yours']") && q("[data-ui~='errorlog.drill-yours']").textContent.includes("(rear + 1) % size"), "274: typed answer shown alongside reveal");
+  assert(typesetNodes.some((n) => n && /\$x\^2\$/.test(n.textContent)), "258: wrongNote with maths is passed to KOS.content.typeset in drill");
+  K.content.typeset = origTypeset;
+
+  /* 275: Resolve then Undo returns to that mistake and corrects tally */
+  click(q("[data-ui~='errorlog.drill-resolve']")); await app.settle();
+  assert(!q("[data-ui~='errorlog.drill-card']"), "finished single-item drill");
+  const undoBtn = qa(".k-toast-act").find((b) => b.textContent === "Undo");
+  assert(undoBtn, "275: Undo toast present");
+  click(undoBtn); await app.settle();
+  assert(q("[data-ui~='errorlog.drill-card']") && q(".k-el-drill-k").textContent === "DRILL · 1 OF 1", "275: Undo brings mistake back into drill");
+  eq(E.get(m1.id).status, "open", "275: mistake status restored");
+
+  /* Switch back to Think, mark shaky -> 276 end screen lists shaky, Go again, Make card, and return keeps filter */
+  click(q("[data-ui~='errorlog.drill-mode-think']")); await app.settle();
+  click(q("[data-ui~='errorlog.drill-reveal']")); await app.settle();
+  click(q("[data-ui~='errorlog.drill-revisit']")); await app.settle();
+  assert(q("[data-ui~='errorlog.drill-done']"), "276: shaky end card rendered");
+  eq(qa("[data-ui~='errorlog.drill-shaky-item']").length, 1, "276: lists shaky mistakes");
+  assert(q("[data-ui~='errorlog.drill-again']"), "276: offers Go again");
+  assert(q("[data-ui~='errorlog.drill-make-cards']"), "276: offers Make card(s)");
+  eq(qa("[data-ui~='errorlog.drill-back']").length, 1, "276: only one Back to Error Log button");
+  click(q("[data-ui~='errorlog.drill-again']")); await app.settle();
+  assert(q("[data-ui~='errorlog.drill-card']") && q(".k-el-drill-k").textContent === "DRILL · 1 OF 1", "276: Go again restarts drill with shaky items");
+  /* Resolve to reach empty/all-done end screen and verify return keeps subject filter */
+  click(q("[data-ui~='errorlog.drill-reveal']")); await app.settle();
+  click(q("[data-ui~='errorlog.drill-resolve']")); await app.settle();
+  const visibleBacks = qa("[data-ui~='errorlog.drill-back']").filter((b) => !b.hidden);
+  eq(visibleBacks.length, 1, "276: single visible Back to Error Log button on all-resolved end screen");
+  click(visibleBacks[0]); await app.settle();
+  eq(q("[data-ui~='errorlog.filter-subject']").value, "compsci", "276: returning from drill end preserves filter");
+
+  /* 277: Touch screen hides keyboard shortcuts in drill */
+  const origMM = app.window.matchMedia;
+  app.window.matchMedia = (mq) => ({ matches: /pointer:\s*coarse|max-width:\s*700px/.test(mq), media: mq, addListener() {}, removeListener() {} });
+  E.setStatus(m1.id, "open");
+  K.show("errorlog", { mode: "drill", subject: "compsci" }); await app.settle();
+  assert(!q("[data-ui~='errorlog.drill-keys']"), "277: keyboard shortcuts hidden on touch/narrow");
+  app.window.matchMedia = origMM;
+
+  /* 253: Card stats for subject with no history shows Open Maths and first unlearnt topic */
+  const savedSrs = JSON.parse(JSON.stringify(K.store.state.srs));
+  Object.keys(K.store.state.srs).forEach((k) => { if (k.startsWith("maths:")) delete K.store.state.srs[k]; });
+  K.show("cardstats", { subject: "maths" }); await app.settle();
+  const openSubj = q("[data-ui~='review.stats-open-subject']");
+  const firstTop = q("[data-ui~='review.stats-first-topic']");
+  assert(openSubj && openSubj.textContent === "Open Maths", "253: Card stats empty Maths shows 'Open Maths'");
+  assert(firstTop && firstTop.textContent.trim().length > 0, "253: Card stats empty Maths shows first unlearnt topic");
+  click(firstTop); await app.settle();
+  eq(K.currentNav().viewId, "ref", "253: first topic button opens topic flashcards");
+  eq(K.currentNav().arg.subject, "maths", "253: opens Maths topic");
+  eq(K.currentNav().arg.tab, "cards", "253: opens Flashcards tab");
+  K.store.state.srs = savedSrs;
+  K.store.state.errorLog.items = [];
+  K.store.state.ui.fcMode = "think";
+  eq(app.errors, [], "no page errors");
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of steps) {

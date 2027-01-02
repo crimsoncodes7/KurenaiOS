@@ -353,11 +353,11 @@ step("L · SY-31: the Quick Error Drill keeps its place through Refresh, the saf
   const undo = qa(".k-toast-act").find((b) => b.textContent === "Undo");
   assert(undo, "the Undo");
   undo.click(); await app.settle();
-  eq(kicker(), "DRILL · 4 OF 6", "Undo keeps the place");
+  eq(kicker(), "DRILL · 3 OF 6", "Undo returns to the undone mistake (not card 1)");
   eq(K.store.state.errorLog.items.filter((x) => x.status === "resolved").length, 0, "the mistake is not resolved any more");
   /* the end of the drill: the line goes and the tallies are the run's */
-  for (let i = 0; i < 3; i++) await shaky();
-  assert(/0 resolved · 5 marked to revisit/.test(text(q("#main"))), "the tallies survive: " + text(q("#main")).slice(0, 160));
+  for (let i = 0; i < 4; i++) await shaky();
+  assert(/0 resolved · 6 marked to revisit/.test(text(q("#main"))), "the tallies survive: " + text(q("#main")).slice(0, 160));
   assert(!q("[data-run-line]"), "no run line once the drill is done");
   eq(app.errors, [], "no errors");
 });
