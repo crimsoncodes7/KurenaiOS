@@ -608,7 +608,7 @@
         } }, [
           el("span", { class: "k-trk-name", text: nameOf(e) }),
           el("span", { class: "k-trk-sub" }, [
-            e.subject ? SHORT[e.subject] + " · " : "",
+            e.subject ? SHORT[e.subject] + (e.ref || (e.paper && e.topic) ? " · " : "") : "",
             e.ref ? el("span", { class: "k-mono", text: e.ref + " " }) : null,
             e.paper && e.topic ? e.topic : "",
             e.role === "result" ? el("span", { class: "k-trk-tag", "data-ui": "tracker.result", text: "Result" }) : null,

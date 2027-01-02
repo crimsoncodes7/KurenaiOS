@@ -186,6 +186,8 @@ step("H · the keyboard is never lost", async () => {
   assert(await ev(gone), "Escape closes it, back on its button");
   await ev(`document.querySelector("#hud button").click(); document.querySelector("[data-ui~='shell.account-settings']").focus();`); await key("Tab", "Tab", 9);
   assert(await ev(gone), "Tab past its end does too");
+  await ev(`document.querySelector("#hud button").click(); KOS.show("matrix"); KOS.hub.showSearch(); KOS.show("home");`);
+  assert(await ev(`return !document.querySelector("[data-ui~='gov.profile-pop']") && document.getElementById("searchbox").getBoundingClientRect().width === 0;`), "a page change closes the panel and the search box");
 });
 
 (async () => {

@@ -49,3 +49,26 @@ Then Desk, and Screens after the exam.
 Review, the desks, the topic page, then the editor and blocks, in the
 handoff's order. An exam question is answered in its own table or diagram
 (`docs/ROADMAP.md`).
+
+## Seen while checking Step 1 (2 January 2027)
+
+600 screens (74 pages and states, both themes, Mac, both iPad ways up, phone).
+The quick faults were fixed on the branch. These were there before it and wait
+for the step that owns them:
+
+- **Step 2, Home:** words on the painting too faint (streak, date, quote, "+2 more").
+- **Step 5, desks:** the path strip over a hero ends in a black block on an iPad
+  (`.k-scroller` fades to solid `--bg`) and its later stages are faint; "completed ·
+  6 / started" wraps, so unit bars sit at two heights.
+- **Calendar week:** a review mark prints over an event at the same time
+  (`calpage.js`, `.k-cw-mark` has no lane).
+- **Exams & Papers (the user's design to come):** attempt rows cut their titles on an
+  upright iPad; New assessment has no close button and its foot is cut there;
+  three header buttons wrap on a phone; "Practice" hides under the arrow.
+- **Governor and the Wall, light:** headings on the six area cards and the tier
+  dots are too dark on their paintings.
+- **Anywhere:** native drop-down arrows touch the field's edge; the menu caret is
+  a speck on a phone; Kurenai's light emblem is pale in the bar; the season
+  banner shows a broken picture offline; Pacing's week card has an empty band on
+  an upright iPad; the guide's article stops at 620px there; small touch targets
+  (the IDE's tab close, the simulation slider, paper chips).

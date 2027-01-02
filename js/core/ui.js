@@ -1740,6 +1740,11 @@
        previous mount kept answering queries for the current one.) */
     /* SY-10: a redraw keeps a menu anchored outside the page (the bell) */
     if (!(KOS.ui.redrawing && openMenu && !document.getElementById("main").contains(openMenu.btn))) closeOpenMenu(false);
+    /* nor do the account panel and the open search box, which stand in the bar */
+    if (!KOS.ui.redrawing) {
+      if (KOS.governor && KOS.governor.closeAccount) KOS.governor.closeAccount();
+      if (KOS.hub && KOS.hub.dismissSearch && document.querySelector("#searchbox[data-state~='shown']")) KOS.hub.dismissSearch({ preserveQuery: true });
+    }
 
     var main = document.getElementById("main");
     main.innerHTML = "";

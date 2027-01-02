@@ -1850,7 +1850,7 @@
         stats.appendChild(el("span", { "data-ui": "gov.history-stat", text: nDays + " active day" + (nDays === 1 ? "" : "s") }));
         if (nMiles) stats.appendChild(el("span", { "data-ui": "gov.history-stat", text: nMiles + " milestone" + (nMiles === 1 ? "" : "s") }));
       } else stats.appendChild(el("span", { text: "Nothing logged this week" }));
-      col.appendChild(el("div", { class: "k-gv-log-bar" }, [band, stats]));
+      col.appendChild(el("div", { class: "k-gv-log-bar" }, [KOS.ui.scroller(band), stats]));
 
       var note = el("p", { class: "k-gv-log-note", role: "status", "aria-live": "polite" });
       col.appendChild(note);

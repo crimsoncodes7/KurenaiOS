@@ -1338,7 +1338,8 @@
     ]));
     return card;
 
-    function edit() { editProfileText(function () { opts.onChange && opts.onChange(); }); }
+    /* the panel stands over a dialog, so it closes first; saving opens it again */
+    function edit() { closeProfilePopover(true); editProfileText(function () { opts.onChange && opts.onChange(); }); }
     function meter(label, val, pct, kind, hint) {
       return el("div", { class: "k-pc-meter", "data-kind": kind }, [
         el("dt", { class: "k-pc-m-k", text: label }),
@@ -1474,6 +1475,7 @@
   KOS.governor = {
     hpState: hpState,
     hpStateInfo: hpStateInfo,
+    closeAccount: closeProfilePopover,
     tick: tick,
     onSession: onSession, onUpsert: onUpsert, sessionPrice: sessionPrice,
     /* Build 6.5: the focus deal, quotable without paying it */

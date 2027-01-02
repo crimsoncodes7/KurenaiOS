@@ -204,7 +204,7 @@
         /* the empty ones in one line, not a column of 0 B */
         var empty = rows.filter(function (r) { return r.getAttribute("data-bytes") === "0"; });
         empty.forEach(function (r) { r.hidden = true; });
-        if (empty.length) host.appendChild(el("p", { class: "k-st-note", "data-ui": "storage.empty", text: "Nothing kept yet: " + empty.map(function (r) { return r.firstChild.textContent; }).join(", ") + "." }));
+        if (empty.length) host.appendChild(el("p", { class: "k-st-note", "data-ui": "storage.empty", text: "Nothing kept yet: " + empty.map(function (r) { return r.firstChild.firstChild.textContent; }).join(", ") + "." }));
       }
       grid.appendChild(by);
 

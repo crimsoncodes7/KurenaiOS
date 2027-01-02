@@ -177,7 +177,7 @@ button.k-ja-stone { cursor: pointer; border-radius: var(--r-10); }
 /* ================= the desk (28a) ================= */
 /* ST-08: hero-grid and path-strip base live in study.css */
 .k-ja-hero .k-subj-name { display: flex; align-items: baseline; gap: var(--sp-10); flex-wrap: wrap; }
-.k-ja-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-14); }
+.k-ja-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-28); }
 .k-ja-skills .k-subj-paper-top { display: flex; align-items: center; gap: var(--sp-8); }
 .k-ja-today { display: flex; flex-direction: column; gap: var(--sp-10); }
 .k-ja-today-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }

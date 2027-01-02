@@ -523,7 +523,7 @@ button.k-subj-next:hover { background: var(--s2); }
 /* the panel under the card: this card, this deck, the keys — then the
    deck's actions (review B: the loose lines under the buttons went) */
 .k-fc-panel { inline-size: 100%; display: flex; flex-direction: column; gap: var(--sp-12); margin-block-start: var(--sp-18); padding: var(--sp-16) var(--sp-18); border-radius: var(--r-18); background: var(--s1); box-shadow: inset 0 0 0 var(--hairline) var(--line); text-align: start; }
-.k-fc-pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-16); }
+.k-fc-pgrid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-16); }
 .k-fc-pgroup { display: flex; flex-direction: column; gap: var(--sp-6); min-inline-size: 0; }
 .k-fc-pgroup > .k-kicker { margin: 0; }
 .k-fc-badges { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
@@ -1280,7 +1280,7 @@ body:has(.k-topic-workpane[data-state~="peek"]) .k-ink-pal { display: none; }
 .k-fc-pgroup:has(> .k-fc-keys) { display: none; }
 .k-fc-r { min-inline-size: 0; }
 .k-fc-modes { margin-block-end: var(--sp-12); }
-.k-fc-pgrid { grid-template-columns: minmax(0, 1fr); }
+.k-fc-pgrid { grid-auto-flow: row; }
 .k-topic-col { padding: var(--sp-16); }
 .k-topic-title { font-size: var(--fs-26); }
 /* 15d: ☰, the parent unit and the status chip; the title over one mono

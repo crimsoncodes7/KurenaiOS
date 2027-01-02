@@ -80,6 +80,7 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-seg-count:empty { display: none; }
 .k-seg-sep { flex: 0 0 auto; inline-size: var(--hairline); margin: var(--sp-6) var(--sp-4); background: var(--line); }
 .k-seg-dot { inline-size: var(--sp-7); block-size: var(--sp-7); flex: 0 0 auto; border-radius: 50%; background: var(--dot, var(--muted)); }
+.k-seg-item:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) > .k-seg-dot { background: color-mix(in oklch, var(--dot, var(--muted)) 60%, var(--bg)); }
 .k-seg-count[data-tone="urgent"] { background: var(--alarm-wash); color: var(--seg-count-urgent-ink); }
 .k-seg-count[data-tone="neutral"] { background: var(--s2); color: var(--seg-count-neutral-ink); }
 .k-seg-item[aria-current="page"] .k-seg-count, .k-seg-item[aria-selected="true"] .k-seg-count { background: var(--bg); color: var(--text); }
