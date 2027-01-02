@@ -1533,7 +1533,7 @@ color-scheme: dark;
 --glass-bg: color-mix(in oklch, var(--bg) 74%, transparent);
 --glass-read-bg: color-mix(in oklch, var(--bg) 88%, transparent);
 --glass-blur: 10px;
---glass-edge: color-mix(in oklch, var(--text) 10%, transparent);
+--glass-line: color-mix(in oklch, var(--text) 10%, transparent);
 --art-glass-edge: color-mix(in oklch, var(--gold) 22%, transparent);
 --art-spot: 160px;
 --art-spot-ph: 128px;

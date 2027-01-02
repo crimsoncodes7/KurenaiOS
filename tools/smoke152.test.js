@@ -114,7 +114,7 @@ step("F · SH-19: the header controls share one size token", () => {
   const l = css("css/layout.css"), r = css("css/views/routines.css"), c = css("css/components.css");
   assert(/\.k-syncdot \{[^}]*inline-size: var\(--icon-btn\)[^}]*block-size: var\(--icon-btn\)/.test(l), "the sync control");
   assert(/\.k-brand \{[^}]*min-block-size: var\(--icon-btn\)/.test(l), "the brand");
-  assert(/\.k-dr-chip \{[^}]*min-block-size: var\(--icon-btn\)/.test(r), "the review chip");
+  assert(/\.k-dr-chip \{[^}]*inline-size: var\(--icon-btn\); block-size: var\(--icon-btn\)/.test(r), "the review chip");
   assert(/\.k-dr-chip \{ min-block-size: var\(--hit-coarse\); \}/.test(c), "the chip takes the coarse minimum on touch");
   assert(/\.k-iconbtn \{[^}]*block-size: var\(--icon-btn\)/.test(c), "the bell and Assistant");
 });

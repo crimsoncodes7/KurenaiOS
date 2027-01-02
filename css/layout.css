@@ -177,7 +177,7 @@ display: none;
 
 
 /* ---------- the primary nav: a pill in the bar ---------- */
-#rail { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-pill); background: color-mix(in oklch, var(--text) 4%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge); }
+#rail { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-pill); background: color-mix(in oklch, var(--text) 4%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-line); }
 .k-rail-item {
 position: relative;
 display: flex;
@@ -196,7 +196,7 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 .k-rail-tile { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font: var(--weight-semibold) var(--fs-16) / 1 var(--font-kanji); }
 .k-rail-count { padding: 0 var(--sp-6); border-radius: var(--r-pill); background: var(--wash-crimson); color: var(--seg-count-ink); font: var(--weight-semibold) var(--fs-11) var(--font-mono); pointer-events: none; }
 .k-rail-count:empty { display: none; }
-.k-rail-item[aria-current="page"] { color: var(--text); background: color-mix(in oklch, var(--text) 9%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge); }
+.k-rail-item[aria-current="page"] { color: var(--text); background: color-mix(in oklch, var(--text) 9%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-line); }
 .k-rail-item[aria-current="page"] .k-rail-tile { color: var(--crimson); }
 .k-rail-more { display: none; }
 /* the Assistant has its emblem and Settings the account button; on a phone

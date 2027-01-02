@@ -865,7 +865,7 @@ Read this file before editing or testing anything in its domain.
     floating layers only. Dawn keeps the hierarchy with a warm, soft shadow
     of its own (on a light ground elevation reads from the shadow), never a
     hard-coded black one. GLASS (`--glass-bg`,
-    `--glass-read-bg` behind small words, `--glass-blur`, `--glass-edge`) is for
+    `--glass-read-bg` behind small words, `--glass-blur`, `--glass-line`) is for
     what lies over a painting or a moving page. Dawn has its own, more solid
     values, and it is solid where the device asks for less transparency or
     cannot blur. A blur never sits on an element that holds a fixed menu or
