@@ -63,9 +63,13 @@ background: var(--s1);
 color: var(--muted);
 font-size: var(--fs-14);
 }
-/* above the phone tier it opens over the end of the bar (searchui.js) */
-:root[data-shell="ready"] .k-topbar-end > #searchbox { position: absolute; inset-block-start: 50%; inset-inline-end: 0; translate: 0 -50%; z-index: 1; max-inline-size: calc(100vw - var(--sp-40)); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line), var(--elev-2); }
+/* above the phone tier it opens over the end of the bar (searchui.js),
+   as tall as the buttons it covers; what it would cut in half waits */
+:root[data-shell="ready"] .k-topbar-end > #searchbox { block-size: var(--icon-btn); position: absolute; inset-block-start: 50%; inset-inline-end: 0; translate: 0 -50%; z-index: 3; max-inline-size: calc(100vw - var(--sp-40)); background: var(--s2); box-shadow: inset 0 0 0 var(--hairline) var(--line), 0 0 0 var(--sp-8) var(--bg); }
+/* …and what runs under it fades out instead of being cut */
+:root[data-shell="ready"] .k-topbar-end > #searchbox::before { content: ""; position: absolute; inset-block: calc(-1 * var(--sp-8)); inset-inline-end: calc(100% + var(--sp-7)); inline-size: var(--sp-48); background: linear-gradient(90deg, transparent, var(--bg) 80%); pointer-events: none; }
 :root[data-shell="ready"] .k-topbar-end > #searchbox:not([data-state~="shown"]) { display: none; }
+#topbar:has(#searchbox[data-state~="shown"]) :is(.k-bar-sect, .k-bar-focus) { visibility: hidden; }
 .k-search:focus-within { box-shadow: inset 0 0 0 var(--hairline) var(--line); }
 .k-search-input { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font-size: var(--fs-14); outline: none; }
 .k-search-glyph { display: grid; place-items: center; color: var(--muted); line-height: 1; }
@@ -205,7 +209,7 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 #topbar:has([data-section="assistant"][aria-current="page"]) #assistant-trigger, #topbar:has([data-section="settings"][aria-current="page"]) .k-profile { box-shadow: 0 0 0 var(--focus-width) var(--crimson); }
 /* scrolled (topbar.js): the page's tabs, the section menu, a quiet Focus */
 #topbar[data-slim] { grid-template-columns: auto minmax(0, 1fr) auto; }
-#topbar[data-slim] :is(#rail, .k-brand-name, .k-datamode) { display: none; }
+#topbar[data-slim] :is(#rail, .k-brand-name) { display: none; }
 #topbar[data-slim] .k-topbar-centre { justify-content: flex-start; }
 .k-bar-tabs { flex: 0 1 auto; min-inline-size: 0; }
 .k-bar-tabs[hidden], .k-bar-here[hidden], .k-bar-sect[hidden], .k-bar-focus[hidden] { display: none; }
@@ -215,6 +219,7 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 @media (pointer: coarse) {
 .k-brand { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-search { block-size: var(--hit-coarse); }
+:root[data-shell="ready"] .k-topbar-end > #searchbox { block-size: var(--hit-coarse); }
 .k-search-input { block-size: 100%; min-block-size: var(--hit-coarse); }
 .k-profile { min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 }

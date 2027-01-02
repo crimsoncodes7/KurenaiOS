@@ -90,6 +90,17 @@
 .k-fin-next { flex: 0 0 auto; }
 .k-fin-miss, .k-fin-foot { padding-inline: var(--sp-8); }
 }
+/* a screen too short for the card and the list one above the other (a phone
+   held sideways): side by side, so what was missed and Undo are in view */
+@media (max-height: 560px) {
+.k-dialog.k-fin:has(.k-fin-miss), .k-dialog.k-fin[data-state~="list"] { inline-size: min(var(--fin-w-list), 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-16); row-gap: var(--sp-8); padding: var(--sp-12); }
+.k-fin > .k-fin-foot, .k-fin[data-state~="list"] > .k-fin-foot { grid-column: 1 / -1; }
+.k-fin[data-state~="list"] > .k-fin-miss, .k-fin > .k-fin-miss { block-size: 0; min-block-size: 100%; overflow-y: auto; }
+.k-fin > .k-fin-miss > .k-fin-list, .k-fin[data-state~="list"] > .k-fin-miss > .k-fin-list, .k-fin > .k-fin-miss > .k-fin-list[data-state~="open"] { flex: 0 0 auto; max-block-size: none; overflow-y: visible; }
+.k-fin .k-pcard-face { min-block-size: 0; padding: var(--sp-20); }
+.k-fin-main { gap: var(--sp-8); }
+.k-fin-title { font-size: var(--fs-22); }
+}
 @media (prefers-reduced-motion: reduce) {
 .k-pcard, .k-pcard-face { transition: none; }
 }

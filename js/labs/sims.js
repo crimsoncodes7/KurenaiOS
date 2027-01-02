@@ -213,7 +213,7 @@
     var query = "";
 
     if (!opened) {
-      var search = el("input", { type: "search", class: "k-input k-lab-search", placeholder: "Search simulations, topics or specs", "aria-label": "Search simulations" });
+      var search = el("input", { type: "search", class: "k-input k-lab-search", placeholder: "Search simulations", "aria-label": "Search simulations" });
       var seg = el("div", { class: "k-seg k-lab-subj", role: "group", "aria-label": "Subject" }, [["all", "All"], ["compsci", "CS"], ["maths", "Maths"]].map(function (c) {
         return el("button", { type: "button", class: "k-seg-item", "data-ui": "lab.category", "data-subject": c[0],
           "aria-pressed": String(c[0] === subj), onclick: function () {

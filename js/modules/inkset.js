@@ -29,6 +29,7 @@
   }
 
   KOS.views.pen = function (main) {
+    KOS.shell.tree("none");
     main.appendChild(KOS.ui.pageHeader({ kicker: "Settings · 筆", title: "Pen and ink", sub: "What this device saw of your pen, and the choices that change how ink behaves." }));
     var p = KOS.inkUI.prefs();
     var grid = el("div", { class: "k-pen-grid", "data-ui": "pen.page" });

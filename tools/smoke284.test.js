@@ -148,7 +148,11 @@ step("C2 · a rating saved for good takes the Undo away", async () => {
 
 step("D · Escape, focus and a navigation", async () => {
   due([["compsci", "4.2.3.1", 2]]);
-  await run("all", 0); await close();
+  await run("all", 0); await app.settle();
+  const box = q("[data-ui~='finish.dialog']"); q("[data-ui~='finish.title']").focus();
+  D.activeElement.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+  assert(D.activeElement !== q("[data-ui~='finish.title']") && box.contains(D.activeElement), "Shift+Tab on the title stays in the dialog, on its last control");
+  await close();
   const back = D.activeElement;
   assert(back && q("#main").contains(back), "focus is back on the page: " + (back && back.outerHTML.slice(0, 80)));
   due([["compsci", "4.2.3.1", 2]]);

@@ -293,7 +293,9 @@
       if (!list.length) { e.preventDefault(); box.focus(); return; }
       var first = list[0], last = list[list.length - 1];
       var active = document.activeElement;
-      if (e.shiftKey && (active === first || active === box || !box.contains(active))) {
+      /* a title given the focus (tabindex -1) stands before the first control */
+      var before = list.indexOf(active) === -1 && !!(active.compareDocumentPosition(first) & 4);
+      if (e.shiftKey && (active === first || active === box || before || !box.contains(active))) {
         e.preventDefault(); last.focus();
       } else if (!e.shiftKey && (active === last || !box.contains(active))) {
         e.preventDefault(); first.focus();

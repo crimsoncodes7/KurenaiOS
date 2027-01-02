@@ -45,3 +45,4 @@
 - [Test browsers block outside hosts](test-browsers-block-outside-hosts.md) — js/env.local.js holds the real settings: a faked sign-in reaches the real Supabase, Google and Todoist unless hosts are blocked first
 - [Goals 2.0 plan](goals-roadmaps-plan.md) — roadmap 5.24, spec settled 27 Dec, on main; parked until Phase 6 and the IndexedDB move; Slice 0 on hold until the user says
 - [Start focus on the tab row](start-focus-on-the-tab-row.md) — right end of the tabs' row on every desk, never in the hero; one shared button
+- [Redesign: Foundations](redesign-foundations-2027.md) — approved 1 Jan 2027, on feat/foundations; not live until the user tries it on their iPad; hold past 11 Jan until after F201; Home's two must-fixes

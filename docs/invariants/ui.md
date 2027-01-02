@@ -258,8 +258,9 @@ Read this file before editing or testing anything in its domain.
     button for what comes next, one quiet way back; what was missed with the
     day each comes back, folded after three; up to three facts; Undo, from its
     button and from Z. Every choice, and any navigation, closes it first.
-    Focus starts on the title, and for the first 400 ms no key and no press
-    does anything, so the key that rated the last card cannot choose. A held
+    The pay toast stays away from it (`saysPay`), so one figure is named once.
+    Focus starts on the title and never leaves the dialog, and for the first
+    400 ms no key and no press does anything, so the key that rated the last card cannot choose. A held
     background change waits until it closes (165). What it offers as practice
     says so and logs nothing. `KOS.ui.paintedCard` (`js/core/paintedcard.js`)
     is looks only, dark in every theme: whoever shows it owns its content, its
@@ -287,7 +288,9 @@ Read this file before editing or testing anything in its domain.
     The nav folds into one section menu beside it, and the page's Start focus
     into a quiet icon. At 1080 and below the current tab is a menu of the
     others. A page that shows no tab row (a topic) starts this way; a page with
-    no tabs (Home) and the phone never do.
+    no tabs (Home) and the phone never do. The keyboard is never lost in the
+    move: focus stays on the tab, or goes to what stands for the control that
+    left, and a key that scrolls is passed from the bar to the page.
 
 
 50c. Three figures do not need three card-sized boxes. `statTile` is for a

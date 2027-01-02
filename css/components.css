@@ -179,7 +179,7 @@ transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--
 /* a compact disclosure (invariant 72): mobile-shell.js adds the trigger,
    and only the compact tier shows it */
 .k-btn.k-disclosure { display: none; }
-.k-btn:disabled { opacity: 0.5; }
+.k-btn:disabled, .k-acct-sync .k-btn[aria-disabled="true"] { opacity: 0.5; }
 .k-btn-caret { font-size: var(--fs-11); color: var(--muted); }
 .k-iconbtn { position: relative; inline-size: var(--icon-btn); block-size: var(--icon-btn); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; padding: 0; background: var(--s1); color: var(--text-2); font-size: var(--fs-18); line-height: 1; }
 .k-iconbtn svg { inline-size: var(--icon-glyph); block-size: var(--icon-glyph); }
@@ -443,6 +443,11 @@ box-shadow: var(--elev-4);
 .k-btn.k-held-chip[data-state~="bar"] > .k-held-dot::before { content: "↻"; }
 /* the scrolled bar's menus (topbar.js) */
 .k-btn.k-bar-menu { max-inline-size: 100%; gap: var(--sp-8); padding-inline: var(--sp-14); border-radius: var(--r-pill); background: color-mix(in oklch, var(--text) 9%, transparent); box-shadow: inset 0 0 0 var(--hairline) var(--glass-line); }
+#topbar[data-slim] .k-datamode { display: none; }
+/* in the bar the tabs sit closer, so a Mac shows them all */
+.k-bar-tabs .k-subnav { gap: var(--sp-2); }
+.k-bar-tabs .k-subnav > .k-seg-sep { margin: 0 var(--sp-4); }
+.k-bar-tabs .k-subnav > .k-seg-item, .k-bar-tabs .k-subnav > .k-seg > .k-seg-item { padding-inline: var(--sp-10); }
 .k-bar-menu > span:not([class]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-bar-k { color: var(--crimson); font: var(--weight-semibold) var(--fs-16) / 1 var(--font-kanji); }
 .k-menu-here .k-menu-item-label { font-weight: var(--weight-semibold); }

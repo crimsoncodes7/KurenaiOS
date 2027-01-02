@@ -193,6 +193,7 @@
 
   /* ---------------- the page ---------------- */
   KOS.views.files = function (main) {
+    KOS.shell.tree("none");
     /* p.folder: the open folder, per device; "" every file */
     var p = prefs(), q = "", subj = "", kind = "", linked = "", inkOnly = false, uploaded = {};
     function folderLink() { return p.folder && F().folder(p.folder) ? { kind: "folder", id: p.folder } : null; }

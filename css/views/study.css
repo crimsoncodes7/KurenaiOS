@@ -136,7 +136,8 @@ button.k-subj-next:hover { background: var(--s2); }
 .k-spine-top > .k-scroller { flex: 1 1 0; min-inline-size: 0; }
 .k-spine-subjects { flex: 1 1 0; gap: var(--sp-2); padding: var(--sp-2); font-size: var(--fs-12); min-inline-size: 0; }
 .k-spine-subjects .k-seg-item { padding: var(--sp-4) var(--sp-4); min-inline-size: 0; }
-/* Creatives' three spaces share the width: nothing to scroll to */
+/* the choices share the width: nothing to scroll to */
+.k-scroller--track .k-spine-subjects > .k-seg-item { flex: 1 1 auto; }
 .k-scroller--track .k-spine-spaces > .k-seg-item { flex: 1 1 0; }
 .k-spine-filter-wrap { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-8) var(--sp-12); margin-block-end: var(--sp-14); border-radius: var(--r-pill); background: var(--s1); color: var(--muted); font-size: var(--fs-13); }
 .k-spine-filter { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; padding: 0; border: 0; background: none; color: var(--text); font-size: var(--fs-13); outline: none; }
@@ -230,6 +231,7 @@ button.k-subj-next:hover { background: var(--s2); }
    its line at the TOP the label floated far above the underline (phone
    review) — the one line is packed to the bottom, baselines kept */
 .k-topic-tab { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-content: flex-end; align-items: baseline; gap: var(--sp-6); padding: 0 0 var(--sp-10); white-space: nowrap; color: var(--muted); }
+.k-topic-tab > svg { align-self: center; inline-size: 1.15em; block-size: 1.15em; }
 .k-topic-tabrow .k-scroller-arrow { inset-block-start: auto; inset-block-end: var(--sp-6); translate: none; }
 .k-topic-tab:hover { color: var(--text); }
 .k-topic-tab[aria-selected="true"] { color: var(--text); font-weight: var(--weight-semibold); box-shadow: inset 0 calc(var(--sp-2) * -1) 0 var(--crimson); }
@@ -1350,6 +1352,9 @@ body:has(.k-topic-workpane[data-state~="peek"]) .k-ink-pal { display: none; }
 .k-cs-table .k-link { min-block-size: var(--hit-coarse); }
 .k-insp-asst button, .k-ts-select, .k-topic-page-select, .k-ts-check, .k-asg-tools .k-pill-select, .k-cs-target .k-pill-select, .k-asg-subin, .k-asg-form .k-input { min-block-size: var(--hit-coarse); }
 .k-topic-tab, .k-cs-scope .k-seg-item { min-inline-size: var(--hit-coarse); justify-content: center; }
+.k-spine-subjects .k-seg-item { min-block-size: var(--hit-coarse); }
+.k-spine-filter-wrap { padding-block: 0; }
+.k-spine-filter { min-block-size: var(--hit-coarse); }
 .k-sa-help > summary, .k-res-row .k-res-name { display: inline-flex; align-items: center; min-block-size: var(--hit-coarse); }
 .k-res-del { display: inline-grid; place-items: center; min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }
 .k-link[data-tone="crimson"] { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--hit-coarse); min-block-size: var(--hit-coarse); }

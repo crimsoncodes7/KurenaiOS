@@ -40,7 +40,7 @@
     row.querySelector(".k-acct-when").textContent = s.lastSyncAt ? "Last synced " + new Date(s.lastSyncAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "On this device only";
     var b = row.querySelector("button");
     b.textContent = out ? "Sign in" : err ? "Try again" : "Sync now";
-    b.disabled = s.state === "syncing";
+    b.setAttribute("aria-disabled", String(s.state === "syncing"));   /* never disabled: that would drop the keyboard */
   }
   KOS.cloudRow = function (close) {
     var s = KOS.cloudsync && KOS.cloudsync.getStatus();
@@ -49,7 +49,9 @@
       el("span", { class: "k-acct-dot", "aria-hidden": "true" }),
       el("span", { class: "k-acct-txt" }, [el("b"), el("span", { class: "k-acct-when" })]),
       el("button", { type: "button", class: "k-btn k-btn--sm", "data-ui": "shell.account-sync-action", onclick: function () {
-        if (KOS.cloudsync.getStatus().state === "signedOut") close();
+        var st = KOS.cloudsync.getStatus().state;
+        if (st === "syncing") return;
+        if (st === "signedOut") close();
         act();
       } })
     ]);

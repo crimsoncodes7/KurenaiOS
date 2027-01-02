@@ -50,6 +50,7 @@
   };
 
   KOS.views.storage = function (main) {
+    KOS.shell.tree("none");
     main.appendChild(KOS.ui.pageHeader({ kicker: "The archive · 庫", title: "Storage", sub: "What this device keeps, what's safe in your cloud, and room to free." }));
     var grid = el("div", { class: "k-st-grid", "data-ui": "storage.page" });
     main.appendChild(grid);

@@ -143,7 +143,7 @@
             pct: graded ? Math.round(100 * (counts.good + counts.easy) / graded) : 0,
             redo: redoG || undefined, reviews: reviews, secs: secs, done: !!done,
             bySubject: opts.split && Object.keys(bySid).length ? JSON.parse(JSON.stringify(bySid)) : undefined }
-        });
+        }, !!done && !!opts.saysPay && !!KOS.ui.finished);
       }
       if (!RUN) return;
       if (done) R.drop(RUN);

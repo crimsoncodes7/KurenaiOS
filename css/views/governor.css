@@ -429,6 +429,7 @@ button.k-gv-ring:hover { filter: brightness(1.08); }
 .k-gv-log-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-20); align-items: start; }
 .k-gv-log-page[data-state~="has-entry"] { grid-template-columns: minmax(0, 1fr) var(--gv-entry-w); }
 .k-gv-log-col { display: flex; flex-direction: column; gap: var(--sp-18); min-inline-size: 0; }
+.k-gv-log-cats > .k-seg-item { flex: 0 0 auto; }
 .k-gv-log-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .k-gv-log-week { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--sp-6); font-size: var(--fs-12-5); color: var(--muted); }
 .k-gv-log-week > span + span::before { content: "·"; margin-inline-end: var(--sp-6); }

@@ -515,7 +515,9 @@
   function openEnding(end, kicker) {
     if (!KOS.ui.finished || !end.reviews) return null;      /* every card was reviewed elsewhere: nothing ended here */
     var miss = end.missed, a = end.entry && end.entry.award;
-    var left = KOS.srs.dueCards().length + (KOS.questions ? KOS.questions.dueToday().total : 0);
+    /* what today still asks for, as nextUp() counts it: a plan's later days are not today */
+    var dueNow = KOS.srs.dueCards(), cu = KOS.catchup.status(null, dueNow);
+    var left = (cu ? cu.left : dueNow.length) + (KOS.questions ? KOS.questions.dueToday().total : 0);
     var result = end.cards ? [miss.length ? miss.length + " missed" : "None missed", end.redos ? KOS.ui.plural(end.redos, "question redone", "questions redone") : null].filter(Boolean).join(" · ")
       : "Marked and back on the schedule";
     return KOS.ui.finished({
@@ -582,12 +584,13 @@
       showTopic: true,
       /* 213: Restart asked rated cards again and moved their dates a second
          time; the misses come back as practice instead */
-      noRestart: true, practiseMissed: true,
+      noRestart: true, practiseMissed: true, saysPay: true,
       onFinish: function (end) {
         setTimeout(function () { if (KOS.refreshHUD) KOS.refreshHUD(); }, 50);
+        KOS.refreshRailCounters();
         ending = openEnding(end, plan ? "Day " + plan.day + " of " + plan.days : sa || run.indexOf(":") !== -1 ? what.charAt(0).toUpperCase() + what.slice(1) : null);
       },
-      onUndo: function () { if (ending) ending.remove(); },
+      onUndo: function () { KOS.refreshRailCounters(); if (ending) ending.remove(); },
       onUndoGone: function () { if (ending) ending.undoGone(); }
     });
   }

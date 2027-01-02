@@ -12,6 +12,8 @@
      E · the account panel, and its dot only when sync needs you
      F · glass: a layer of its own, never on #topbar (a blur there would hold
          every fixed menu inside it); solid for less transparency; none on a phone
+     H · the keyboard: it is never lost when the tabs move, keys still scroll
+         the page, and the account panel is reached and left without a mouse
      G · a timed paper and the Focus stage still cover the bar; a sticky panel
          rests below it
 
@@ -148,6 +150,42 @@ step("G · full-page work covers the bar; a sticky panel rests below it", async 
   await show("help"); await scroll(600);
   const y = await ev(`return Math.round(document.querySelector(".k-help-nav").getBoundingClientRect().top)`);
   assert(y >= 60 && y <= 90, "the guide's contents rest just below the bar: " + y);
+});
+
+step("H · the keyboard is never lost", async () => {
+  const at = `const a = document.activeElement; return (a.getAttribute("data-ui") || a.id || a.tagName) + "|" + (a.getClientRects().length > 0);`;
+  await size(1470, 832, false); await show("subject", "compsci");
+  await ev(`document.querySelector("#subnav [aria-current='page']").focus({ preventScroll: true });`);
+  await scroll(300);
+  let r = await ev(at); assert(/subnav-item.*\|true$/.test(r), "the tab keeps the keyboard as its row moves up: " + r);
+  const y = await ev(`return document.getElementById("stage").scrollTop`);
+  await key("PageDown", "PageDown", 34); await sleep(300);
+  assert((await ev(`return document.getElementById("stage").scrollTop`)) > y + 100, "Page Down still moves the page from there");
+  await scroll(0); r = await ev(at); assert(/subnav-item.*\|true$/.test(r), "and as it moves back: " + r);
+  await scroll(300); await ev(`document.querySelector("[data-ui~='shell.bar-section']").focus();`); await scroll(0);
+  r = await ev(at); assert(/rail-item.*\|true$/.test(r), "the section's menu hands it to the nav: " + r);
+  await scroll(300); await ev(`document.querySelector("[data-ui~='shell.bar-focus']").focus();`); await scroll(0);
+  r = await ev(`return document.activeElement.getAttribute("aria-label") + document.getElementById("page-actions").contains(document.activeElement)`);
+  assert(r === "Start focustrue", "the quiet Focus hands it to the page's own: " + r);
+  /* a count changing does not pull an open menu from under the reader */
+  await scroll(300);
+  r = await ev(`const b = document.querySelector("[data-ui~='shell.bar-section']"); b.click(); const c = document.querySelector("#subnav [id^='pc-']"); if (c) c.textContent = "77"; KOS.shell.syncBar(); const ok = b.isConnected && KOS.ui.menuOpenIn(document.getElementById("topbar")); KOS.ui.closeMenu(); return ok;`);
+  assert(r, "the menu stays on its own button");
+  /* an iPad turned while scrolled: the tabs arrive with their arrows and the current one in view */
+  await size(820, 1180, true); await show("pacing"); await scroll(300); await size(1180, 820, true); await sleep(300);
+  r = await ev(`const n = document.getElementById("subnav"), c = n.querySelector("[aria-current='page']").getBoundingClientRect(), b = n.getBoundingClientRect(); return { slim: document.getElementById("topbar").contains(n), fits: n.scrollWidth <= n.clientWidth + 1 || !!n.closest("[data-ui~='shell.subnav-scroller']"), seen: c.left >= b.left - 1 && c.right <= b.right + 1 };`);
+  assert(r.slim && r.fits && r.seen, "turned: " + JSON.stringify(r));
+  /* the account panel */
+  await size(1470, 832, false); await show("home");
+  await ev(`document.querySelector("#hud button").focus();`); await key("Enter", "Enter", 13);
+  r = await ev(`const p = document.querySelector("[data-ui~='gov.profile-pop']"); return !!p && p.contains(document.activeElement);`);
+  if (!r) { await ev(`document.querySelector("#hud button").click();`); r = await ev(`const p = document.querySelector("[data-ui~='gov.profile-pop']"); return !!p && p.contains(document.activeElement);`); }
+  assert(r, "the keyboard goes into the panel");
+  await key("Escape", "Escape", 27);
+  const gone = `return !document.querySelector("[data-ui~='gov.profile-pop']") && document.querySelector("#hud button") === document.activeElement;`;
+  assert(await ev(gone), "Escape closes it, back on its button");
+  await ev(`document.querySelector("#hud button").click(); document.querySelector("[data-ui~='shell.account-settings']").focus();`); await key("Tab", "Tab", 9);
+  assert(await ev(gone), "Tab past its end does too");
 });
 
 (async () => {

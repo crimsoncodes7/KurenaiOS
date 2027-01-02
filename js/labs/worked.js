@@ -948,7 +948,7 @@
       f.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
       controls.appendChild(el("label", { class: "k-wk-field" }, [inp.label, f]));
     });
-    controls.appendChild(el("button", { type: "button", class: "k-btn", "data-intent": "primary", text: "Generate working", onclick: run }));
+    controls.appendChild(el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "Generate working", onclick: run }));
     if (!opts.title) controls.appendChild(el("button", { type: "button", class: "k-btn", "data-ui": "lab.randomise", text: "↻ New numbers", onclick: randomise }));
     panel.appendChild(controls);
     var out = el("div", { class: "k-wk-out" });

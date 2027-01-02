@@ -468,7 +468,7 @@
   /* an entry KOS.sessions.upsert brought up to date: pay the difference
      between what it is worth now and its receipt. Never negative — a
      figure that fell is not taken back here (corrections do that). */
-  function onUpsert(e) {
+  function onUpsert(e, said) {
     var g = G(), m = e.metrics || {};
     if (e.type === "due-review" && m.done !== false && !m.cleared && KOS.srs.dueCount() === 0) m.cleared = true;
     var p = sessionPrice(e.type, m);
@@ -488,7 +488,8 @@
     /* the session's whole pay so far: what its end screen and toast name */
     lastAward = { xp: e.receipt.xp, gold: e.receipt.gold, hp: e.receipt.hp, notes: notes, levelUp: after > before, level: after,
       delta: { xp: dx, gold: dg, hp: dh } };
-    if (KOS.ui && m.done !== false && (dx || dg || dh)) {
+    /* said: the session ends in the finished dialog, which names its pay */
+    if (KOS.ui && !said && m.done !== false && (dx || dg || dh)) {
       KOS.ui.toast("+" + e.receipt.xp + " XP · +" + e.receipt.gold + " gold" + (notes.length ? " · " + notes.join(", ") : "") +
         (after > before ? " · LEVEL " + after + "!" : ""));
     } else if (KOS.ui && after > before) KOS.ui.toast("LEVEL " + after + "!");
@@ -1355,7 +1356,7 @@
   /* the account panel, anchored to the account button: the profile card,
      then the day, sync with its one action, and Settings */
   var popNode = null;
-  function closeProfilePopover() {
+  function closeProfilePopover(back) {
     if (!popNode) return;
     popNode.remove();
     popNode = null;
@@ -1363,8 +1364,20 @@
     document.removeEventListener("mousedown", onPopOutside, true);
     var btn = document.querySelector("#hud [data-ui~='gov.hud']");
     if (btn) btn.setAttribute("aria-expanded", "false");
+    if (btn && back === true) btn.focus();
   }
-  function onPopKey(e) { if (e.key === "Escape") closeProfilePopover(); }
+  /* Escape, and Tab past either end, close it and go back to its button */
+  function onPopKey(e) {
+    if ((e.key !== "Escape" && e.key !== "Tab") || KOS.ui.topDialog()) return;
+    if (e.key === "Tab") {
+      var list = [].filter.call(popNode.querySelectorAll("button, a[href], input, [tabindex='0']"), function (n) { return !n.disabled && !n.hidden; });
+      var at = document.activeElement, i = list.indexOf(at);
+      if (popNode.contains(at) && !(e.shiftKey ? i <= 0 : i === list.length - 1)) return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    closeProfilePopover(true);
+  }
   function onPopOutside(e) {
     if (!popNode) return;
     if (popNode.contains(e.target)) return;
@@ -1375,9 +1388,10 @@
     closeProfilePopover();
   }
   function openProfilePopover() {
+    var at = popNode && popNode.contains(document.activeElement) ? document.activeElement.getAttribute("data-ui") : null;
     closeProfilePopover();
     var el = KOS.ui.el;
-    popNode = el("div", { class: "k-menu-panel k-profile-pop", "data-ui": "gov.profile-pop", role: "dialog", "aria-label": "Your account" });
+    popNode = el("div", { class: "k-menu-panel k-profile-pop", "data-ui": "gov.profile-pop", role: "dialog", "aria-label": "Your account", tabindex: "-1" });
     popNode.appendChild(profileCard({
       onNavigate: closeProfilePopover,
       onChange: function () { openProfilePopover(); }
@@ -1411,6 +1425,8 @@
     }
     document.addEventListener("keydown", onPopKey, true);
     document.addEventListener("mousedown", onPopOutside, true);
+    /* the keyboard goes in with it, and stays put through a repaint */
+    if (!KOS.ui.topDialog()) ((at && popNode.querySelector('[data-ui="' + at + '"]')) || popNode).focus({ preventScroll: true });
     return popNode;
   }
 

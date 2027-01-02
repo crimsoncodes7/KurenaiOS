@@ -101,7 +101,7 @@
     for (var i = list.length - 1; i >= 0; i--) if (list[i].metrics && list[i].metrics.sid === sid) return list[i];
     return null;
   }
-  function upsert(sid, entry) {
+  function upsert(sid, entry, said) {
     var e = sid ? bySid(sid) : null;
     if (!e) {
       entry = Object.assign({}, entry);
@@ -113,7 +113,7 @@
     if (entry.dur != null) e.dur = entry.dur;
     e.at = Date.now();
     store.save();
-    if (KOS.governor && KOS.governor.onUpsert) KOS.governor.onUpsert(e);
+    if (KOS.governor && KOS.governor.onUpsert) KOS.governor.onUpsert(e, said);
     if (KOS.refreshHUD) KOS.refreshHUD();
     if (KOS.routines && KOS.routines.onSession) KOS.routines.onSession(e);
     if (KOS.achievements) KOS.achievements.onSession(e);
