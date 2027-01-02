@@ -31,7 +31,7 @@
     return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
   }
   function dueLabel(m) {
-    if (!m || !m.due) return "new card";
+    if (!m || !m.due) return "New";
     var d = KOS.srs.daysBetween(KOS.srs.todayISO(), m.due);
     if (d < 0) return (-d) + "d overdue";
     if (d === 0) return "due today";
@@ -71,7 +71,7 @@
   function historyLine(card, srs) {
     srs = srs || KOS.srs;
     var m = srs.peek(card.key);
-    if (!m || !m.views) return m && m.due ? "new card — " + (dueLabel(m) === "due in 1d" ? "due tomorrow" : dueLabel(m)) : "new card — enters the schedule on its first rating";
+    if (!m || !m.views) return m && m.due ? "New — " + (dueLabel(m) === "due in 1d" ? "due tomorrow" : dueLabel(m)) : "";
     var mem = srs.memory(card.key);
     return ["seen " + m.views + "×", m.last ? "last " + dayName(m.last) : null,
       m.lapses ? m.lapses + (m.lapses === 1 ? " lapse" : " lapses") : null,
@@ -85,8 +85,10 @@
     holder.innerHTML = "";
     if (!cards || !cards.length) {
       var empty = KOS.ui.emptyState({
-        compact: true, mark: "札", title: "No cards here yet",
-        body: opts.emptyText || "Add a custom card to begin this deck."
+        compact: true, mark: "札",
+        title: opts.emptyTitle === undefined ? "No cards here yet" : opts.emptyTitle,
+        body: opts.emptyText === undefined ? "Add a custom card to begin this deck." : opts.emptyText,
+        action: opts.emptyAction || null
       });
       empty.setAttribute("data-ui", (empty.getAttribute("data-ui") || "") + " fc.empty");
       holder.appendChild(empty);
@@ -303,7 +305,10 @@
 
     function badgeHtml(c) {
       var b = "";
-      if (opts.showTopic) b += '<span class="k-chip" data-ui="fc.topic">' + KOS.hub.esc(c.sid === KOS.srs.PERSONAL_SID ? "Personal deck" : ((KOS.subjects.meta(c.sid) || {}).short || c.sid) + " · " + c.ref) + "</span>";
+      if (opts.showTopic) {
+        var lf = KOS.hub && KOS.hub.BYREF && KOS.hub.BYREF[c.sid] && KOS.hub.BYREF[c.sid][c.ref];
+        b += '<span class="k-chip" data-ui="fc.topic">' + KOS.hub.esc(c.sid === KOS.srs.PERSONAL_SID ? "Personal deck" : ((KOS.subjects.meta(c.sid) || {}).short || c.sid) + " · " + (lf && lf.title || c.ref)) + "</span>";
+      }
       if (c.tag) b += '<span class="k-chip" data-ui="fc.tag">' + KOS.hub.esc(c.tag) + "</span>";
       if (c.concept) b += '<span class="k-chip" data-ui="fc.concept">' + KOS.hub.esc(c.concept) + "</span>";
       if (c.custom) b += '<span class="k-chip" data-ui="fc.custom" data-tone="bloom">' + (c.ai ? "AI · Custom" : "Custom") + "</span>";
@@ -323,14 +328,10 @@
       KOS.ui.state(stage, "flipped", false);
       faces();
       var richQ = KOS.content.isBlockText && KOS.content.isBlockText(c.q);
-      var richA = KOS.content.isBlockText && KOS.content.isBlockText(c.a);
-      var qLead = richQ ? String(c.q || "").split(/\n+/)[0].replace(/```.*$/, "").trim() || "Question" : c.q;
       front.innerHTML = MARK + '<span class="k-fc-kind k-fc-count" data-ui="fc.count">Question · ' + queue.length + " left of " + total + "</span>" +
         (richQ ? '<div class="k-fc-text k-prose">' : '<div class="k-fc-text">') + KOS.content.rich(c.q) + "</div>" +
         '<span class="k-fc-hint">' + (redoStep(c) ? (touch ? "tap to open the question" : "press to open the question") : flipHint) + "</span>";
-      back.innerHTML = MARK + '<span class="k-fc-kind k-fc-count">Answer</span>' +
-        (richA ? '<div class="k-fc-text k-prose">' : '<div class="k-fc-text">') + KOS.content.rich(c.a) + "</div>" +
-        '<span class="k-fc-q">Q · ' + KOS.content.inline(qLead) + "</span>";
+      paintBack(c, true);
       badges.innerHTML = badgeHtml(c);
       /* a redo item clipped from a paper carries its picture (files plan
          R4), kept in ink under "redo:<attempt>:<question>" */
@@ -412,6 +413,16 @@
         if (queue.length) { sync(false); show(); } else finish();
       }, 1000);
     }
+    function paintBack(c, noTypeset) {
+      var rQ = KOS.content.isBlockText && KOS.content.isBlockText(c.q), rA = KOS.content.isBlockText && KOS.content.isBlockText(c.a);
+      var qL = rQ ? String(c.q || "").split(/\n+/)[0].replace(/```.*$/, "").trim() || "Question" : c.q;
+      var yt = flipped && mode === "type" && typed ? typed.value.trim() : "";
+      back.innerHTML = MARK + '<span class="k-fc-kind k-fc-count">Answer</span>' + (yt
+        ? '<div class="k-fc-text k-prose k-el-notes" data-ui="fc.compare"><section class="k-el-note" data-ui="fc.yours" aria-label="Your answer"><span class="k-el-notek">Yours</span><p class="k-el-notet">' + KOS.hub.esc(yt).replace(/\n/g, "<br>") + '</p></section><section class="k-el-note k-el-note--rule" data-ui="fc.expected" aria-label="Answer"><span class="k-el-notek">Answer</span>' + (rA ? '<div class="k-el-notet k-prose">' : '<div class="k-el-notet">') + KOS.content.rich(c.a) + "</div></section></div>"
+        : (rA ? '<div class="k-fc-text k-prose">' : '<div class="k-fc-text">') + KOS.content.rich(c.a) + "</div>") +
+        '<span class="k-fc-q">Q · ' + KOS.content.inline(qL) + "</span>";
+      if (!noTypeset) KOS.content.typeset(back);
+    }
     function flip() {
       if (finished || skipping) return;
       if (redoStep(cur())) { openRedo(cur()); return; }
@@ -420,6 +431,10 @@
         return;
       }
       flipped = !flipped;
+      if (mode === "type" && typed) {
+        paintBack(cur());
+        answerBox.hidden = flipped;
+      }
       KOS.ui.state(stage, "flipped", flipped);
       faces();
       KOS.ui.state(rateRow, "concealed", !flipped);
@@ -652,24 +667,38 @@
   /* ---------------- custom-card form ----------------
      Used only where the study editor is not available (the Personal Deck,
      which has no topic page): a topic's own deck edits through the editor. */
-  function cardForm(sid, ref, existing, onDone) {
+  function cardForm(sid, ref, existing, onDone, opts) {
+    opts = opts || {};
+    var ds = null, nd = null, df = [];
+    if (!existing && Array.isArray(opts.decks) && opts.decks.length) {
+      var did = "fc-deck-" + Math.random().toString(36).slice(2, 6);
+      ds = el("select", { class: "k-input", id: did, "data-ui": "fc.form-deck", "aria-label": "Deck" },
+        opts.decks.map(function (d) { return el("option", { value: d.ref, text: d.label }); }).concat([el("option", { value: "__new__", text: "+ New deck…" })]));
+      ds.value = opts.decks.some(function (d) { return d.ref === ref; }) ? ref : opts.decks[0].ref;
+      nd = el("input", { type: "text", class: "k-input", "data-ui": "fc.form-deck-new", "aria-label": "New deck name", placeholder: "New deck name…", hidden: "" });
+      ds.addEventListener("change", function () { nd.hidden = ds.value !== "__new__"; if (!nd.hidden) nd.focus(); });
+      df.push(el("div", { class: "k-field" }, [el("label", { class: "k-field-label", for: did, text: "Deck" }), ds]), nd);
+    }
     var q = el("textarea", { class: "k-input", "data-ui": "ui.note-area fc.form-q", rows: 2, "aria-label": "Question", placeholder: "Question — what future-you gets asked" });
     var a = el("textarea", { class: "k-input", "data-ui": "ui.note-area fc.form-a", rows: 2, "aria-label": "Answer", placeholder: "Answer — the wording that earns the mark" });
     if (existing) { q.value = existing.q; a.value = existing.a; }
-    return el("div", { class: "k-card k-fc-form", "data-ui": "fc.form" }, [
-      el("h3", { class: "k-card-title", text: existing ? "Edit card" : "New card" }),
-      q, a,
+    return el("div", { class: "k-card k-fc-form", "data-ui": "fc.form" }, [el("h3", { class: "k-card-title", text: existing ? "Edit card" : "New card" })].concat(df, [q, a,
       el("div", { class: "k-fc-form-actions", "data-ui": "lab.controls" }, [
-        el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: onDone }),
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: existing ? "Save changes" : "+ Add card", onclick: function () {
+        el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { onDone(null, false); } }),
+        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "fc.form-save", text: existing ? "Save changes" : "+ Add card", onclick: function () {
+          var tr = ref;
+          if (ds) {
+            if (ds.value === "__new__") { tr = nd.value.trim().replace(/:/g, "-"); if (!tr) { KOS.ui.toast("Name the new deck first.", true); nd.focus(); return; } }
+            else tr = ds.value;
+          }
           if (!q.value.trim() || !a.value.trim()) { KOS.ui.toast("Both a question and an answer are needed.", true); return; }
           if (existing) KOS.srs.updateCustom(existing.id, q.value.trim(), a.value.trim());
-          else KOS.srs.addCustom(sid, ref, q.value.trim(), a.value.trim());
+          else KOS.srs.addCustom(sid, tr, q.value.trim(), a.value.trim());
           KOS.ui.toast(existing ? "Card updated." : "Card added — it joins this deck and the review schedule.");
-          onDone();
+          onDone(tr, true);
         } })
       ])
-    ]);
+    ]));
   }
 
   /* 178: a card written in a small dialog, not the whole deck editor. The
@@ -685,7 +714,7 @@
     }
     var overlay = el("div", { class: "k-dialog-overlay" });
     var said = el("p", { class: "k-field-hint", "data-ui": "fc.dlg-note", role: "status", text: o.note || "" });
-    function save(more) {
+    function save(mode) {
       var q = form.q.value.trim(), a = form.a.value.trim();
       if (!q || !a) {
         said.textContent = q ? "Write the answer first. A card needs one to check against." : "Write the question first.";
@@ -693,8 +722,10 @@
         (q ? form.a : form.q).focus();
         return;
       }
+      var more = mode === "more";
       if (!more) overlay.remove();
-      o.onSave(q, a, more);
+      if (mode === "alt" && o.altSave && o.altSave.onSave) o.altSave.onSave(q, a);
+      else o.onSave(q, a, more);
       if (!more) return;
       form.q.value = ""; form.a.value = "";
       said.removeAttribute("data-tone");
@@ -709,8 +740,9 @@
       el("div", { class: "k-dialog-body k-fc-dlg-body" }, [field("q", "Question", "What you will be asked"), field("a", "Answer", "The wording that earns the mark"), said]),
       el("div", { class: "k-dialog-foot" }, [
         el("button", { type: "button", class: "k-btn", text: "Cancel", onclick: function () { overlay.remove(); } }),
-        o.another ? el("button", { type: "button", class: "k-btn", "data-ui": "fc.dlg-another", text: "Save and add another", onclick: function () { save(true); } }) : null,
-        el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "fc.dlg-save", text: o.save || "Save", onclick: function () { save(false); } })
+        o.another ? el("button", { type: "button", class: "k-btn", "data-ui": "fc.dlg-another", text: "Save and add another", onclick: function () { save("more"); } }) : null,
+        el("button", { type: "button", class: o.altSave ? "k-btn" : "k-btn k-btn--primary", "data-intent": o.altSave ? null : "primary", "data-ui": "fc.dlg-save", text: o.save || "Save", onclick: function () { save("save"); } }),
+        o.altSave ? el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "fc.dlg-alt-save", text: o.altSave.label, onclick: function () { save("alt"); } }) : null
       ].filter(Boolean))
     ]));
     first = form.q.value && !form.a.value ? form.a : form.q;
@@ -742,9 +774,12 @@
     wrap.appendChild(head);
     var addHolder = el("div", {});
     if (inlineCrud) {
-      var addBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", text: "+ New card", onclick: function () {
+      var addBtn = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "fc.new", text: "+ New card", onclick: function () {
         addHolder.innerHTML = "";
-        addHolder.appendChild(cardForm(sid, ref, null, rerender));
+        addHolder.appendChild(cardForm(sid, ref, null, function (savedRef, saved) {
+          if (saved && savedRef && opts.onDeckSaved) opts.onDeckSaved(savedRef);
+          else rerender();
+        }, { decks: opts.decks }));
         addBtn.hidden = true;
       } });
       actions.appendChild(addBtn);
@@ -752,9 +787,14 @@
     }
     if (!cards.length) {
       wrap.appendChild(KOS.ui.emptyState({ compact: true, mark: "札", title: "No cards yet",
-        body: inlineCrud ? "Add the first card above." : opts.emptyText || "Edit the deck to write the first card." }));
+        body: inlineCrud ? "" : opts.emptyText || "Edit the deck to write the first card." }));
       holder.appendChild(wrap);
       return;
+    }
+    var shippedByKey = null, sc = forked && window.KOS_CONTENT && window.KOS_CONTENT[sid + ":" + ref] && window.KOS_CONTENT[sid + ":" + ref].flashcards;
+    if (Array.isArray(sc)) {
+      shippedByKey = {};
+      sc.forEach(function (p, i) { var o = p[2]; shippedByKey[o == null ? sid + ":" + ref + ":" + i : (typeof o === "string" && o.indexOf(":") >= 0 ? o : sid + ":" + ref + ":" + o)] = p; });
     }
     var list = el("ol", { class: "k-fc-list", "aria-label": "Cards in this deck" });
     cards.forEach(function (c, i) {
@@ -768,9 +808,12 @@
           info.setAttribute("aria-expanded", String(open));
           KOS.ui.state(info, "on", open);
         } }, [m && m.views ? m.views + " review" + (m.views === 1 ? "" : "s") : "new", el("span", { "aria-hidden": "true", text: " ▾" })]);
-      var badge = c.custom
-        ? el("span", { class: "k-chip", "data-ui": "fc.custom", "data-tone": "bloom", text: c.ai ? "AI · Custom" : "Custom" })
-        : el("span", { class: "k-chip", "data-tone": "muted", text: c.tag || (forked ? "Edited" : "Curriculum") });
+      var orig = shippedByKey && shippedByKey[c.key];
+      var badge = c.custom ? el("span", { class: "k-chip", "data-ui": "fc.custom", "data-tone": "bloom", text: c.ai ? "AI · Custom" : "Yours" })
+        : c.tag ? el("span", { class: "k-chip", "data-tone": "muted", text: c.tag })
+        : !shippedByKey ? null
+        : !orig ? el("span", { class: "k-chip", "data-ui": "fc.yours", "data-tone": "bloom", text: "Yours" })
+        : (String(orig[0] || "") !== String(c.q || "") || String(orig[1] || "") !== String(c.a || "")) ? el("span", { class: "k-chip", "data-ui": "fc.edited", "data-tone": "muted", text: "Edited" }) : null;
       var row = el("li", { class: "k-fc-row", "data-ui": "fc.row", "data-state": c.custom ? "custom" : null }, [
         el("span", { class: "k-fc-row-n k-mono", "aria-hidden": "true", text: String(i + 1) }),
         el("div", { class: "k-fc-row-main" }, [
@@ -782,11 +825,12 @@
           info,
           m && m.due ? el("span", { class: "k-fc-row-due", text: dueLabel(m) }) : null,
           inlineCrud && c.custom ? el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", text: "✎", "aria-label": "Edit card", onclick: function () {
-            detail.hidden = false; detail.innerHTML = ""; detail.appendChild(cardForm(sid, ref, c, rerender));
+            detail.hidden = false; detail.innerHTML = ""; detail.appendChild(cardForm(sid, ref, c, function () { rerender(); }));
           } }) : null,
           inlineCrud && c.custom ? el("button", { type: "button", class: "k-iconbtn k-iconbtn--sm", "data-intent": "danger", text: "✕", "aria-label": "Delete card", onclick: function () {
             KOS.ui.confirm({ title: "Delete this card?", body: "The card and its review history go with it.", danger: true, confirm: "Delete" }, function () {
-              KOS.srs.deleteCustom(c.id); KOS.ui.toast("Card deleted."); rerender();
+              KOS.srs.deleteCustom(c.id); KOS.ui.toast("Card deleted.");
+              if (opts.onDeckSaved) opts.onDeckSaved(ref); else rerender();
             });
           } }) : null
         ].filter(Boolean)),
@@ -859,6 +903,18 @@
         body.appendChild(holder2);
         var activeCards = newOnly ? fresh : cards;
         var baseRun = opts.runKey === null ? null : opts.runKey || "fc:" + sid + ":" + ref;
+        var inlineCrud = !opts.noCrud && !(opts.onEdit || opts.editing), emptyAction = null, emptyTitle, emptyText;
+        if (!activeCards.length && inlineCrud) {
+          var eh = el("div", { class: "k-fc-body" });
+          var openForm = function (foc) {
+            if (!eh.firstChild) eh.appendChild(cardForm(sid, ref, null, function (sr, sv) { if (!sv) { eh.innerHTML = ""; return; } if (sr && opts.onDeckSaved) opts.onDeckSaved(sr); else render(); }, { decks: opts.decks }));
+            var qIn = foc && eh.querySelector("[data-ui~='fc.form-q']"); if (qIn) qIn.focus();
+          };
+          emptyAction = el("button", { type: "button", class: "k-btn k-btn--primary", "data-intent": "primary", "data-ui": "fc.new", text: "+ New card", onclick: function () { openForm(true); } });
+          emptyTitle = null; emptyText = "No cards here yet.";
+          body.appendChild(eh);
+          if (opts.openFormWhenEmpty) openForm(false);
+        }
         session(holder2, activeCards, { sid: sid, ref: ref, type: "flashcards",
           runKey: baseRun ? baseRun + (newOnly ? ":new" : "") : null,
           srs: opts.srs, noSessionLog: opts.noSessionLog, noTally: opts.noTally,
@@ -872,7 +928,9 @@
             if (newOnly && left === 0) { newMemo.on = false; newBtn.hidden = true; newBtn.setAttribute("aria-pressed", "false"); }
             if (opts.onFinish) opts.onFinish();
           },
-          emptyText: opts.emptyText || (opts.onEdit ? "No cards on this topic yet — press Edit to write the first one." : "No cards yet — add the first one under Deck.") });
+          emptyTitle: emptyTitle,
+          emptyAction: emptyAction,
+          emptyText: emptyText || opts.emptyText || (opts.onEdit ? "No cards on this topic yet — press Edit to write the first one." : "No cards yet.") });
       } else {
         managePanel(body, sid, ref, render, opts);
       }
